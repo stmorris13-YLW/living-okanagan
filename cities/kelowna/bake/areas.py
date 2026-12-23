@@ -5,8 +5,8 @@
 Four of Kelowna's urban centres are the City's own outlines (Official Community Plan 2040), and the two Tsinstikeptum
 reserves are Westbank First Nation's as OpenStreetMap maps them. The rest are the
 built-up land nearest to each community's mapped point: right about where it is, approximate at its edges. West Kelowna
-publishes its own neighbourhood outlines, under terms each user has to accept, an indemnity among them, so they are not
-used here (westkelownacity.ca, Maps and GIS, Open Data)."""
+publishes its own neighbourhood outlines (westkelownacity.ca, Maps and GIS, Open Data), but its server could not be
+reached when this was made: see "Still to do" in docs/KELOWNA.md."""
 import json, os, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '../../../tools/bake'))
 

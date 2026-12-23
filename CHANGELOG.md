@@ -1,3 +1,23 @@
+# Change log
+
+## Living Kelowna
+
+Built on 23 December 2026 from Living Toronto's `toronto` branch, whose own log follows. How it is looked after is in
+[docs/KELOWNA.md](docs/KELOWNA.md).
+
+- **Kelowna, as a city folder**, `cities/kelowna/`: the valley from Peachland to Lake Country, 43 neighbourhoods, BC Transit's
+  buses, DriveBC, BC wildfires, Environment Canada's weather at the airport, and the city's own trees and street lights.
+- **Engine, for any city through a setting:**
+  - `lake` in `city.json`: a city on a lake above sea level.
+  - Hills are taken into account by the camera, the shadows and the choice of tiles to draw.
+  - Bridges seen from far away are solid decks, so they no longer vanish over water.
+  - `"osm": "overture"` in `bake.json`: a map baked from Overture alone. `"lit"`: neighbourhoods given estimated street lights.
+    A `bake/lamps.py` in the city's folder supplies real ones.
+  - `text.notice` in `city.json`: a notice visitors agree to before using the map.
+- **Online on Render**, set up by `render.yaml`.
+
+---
+
 # Living Toronto: change log
 
 Living Toronto is built on [Living Boston](https://github.com/RealMithrandir/living-boston), from its `main` at `a0ba8ba`
