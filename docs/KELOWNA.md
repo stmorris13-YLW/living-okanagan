@@ -71,7 +71,8 @@ is over the 4,096 pixels that older phones can draw.
   systems are far enough apart that this is always its own.
 - **The time zone** is `America/Fort_Nelson`: UTC-7 all year.
 - **Neighbourhood outlines** are approximate, except those of four urban centres (City of Kelowna) and the Westbank First Nation
-  reserves (OpenStreetMap). `bake/areas.py` makes them. `called` in `bake.json` has our names for places the map calls something else.
+  reserves (OpenStreetMap). `bake/areas.py` makes them: each house takes the name of the nearest place, going round the lakes and not
+  across them. `called` in `bake.json` has our names for places the map calls something else.
 - **The notice** visitors agree to is `text.notice` in `city.json`. When its words change, everyone is asked again.
 
 ## Terms to keep to

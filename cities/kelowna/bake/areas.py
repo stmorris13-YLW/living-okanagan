@@ -5,7 +5,7 @@
 Four of Kelowna's urban centres are the City's own outlines (Official Community Plan 2040), and the two Tsinstikeptum
 reserves are Westbank First Nation's as OpenStreetMap maps them. Okanagan 1 and Penticton 1 are mostly mountain, so only
 their built-up land is drawn. The rest are the
-built-up land nearest to each community's mapped point: right about where it is, approximate at its edges. West Kelowna
+built-up land nearest to each community's mapped point, never across a lake: right about where it is, approximate at its edges. West Kelowna
 publishes its own neighbourhood outlines (westkelownacity.ca, Maps and GIS, Open Data), but its server could not be
 reached when this was made, and nobody has looked yet for Vernon's or Penticton's: see "Still to do" in docs/KELOWNA.md."""
 import json, os, sys, urllib.request
@@ -22,12 +22,36 @@ SKIP = {'Kelowna', 'West Kelowna', 'Westbank', 'Lake Country', 'West Central Oka
 MORE = {'Airport': (-119.378, 49.9561), 'Penticton Airport': (-119.6022, 49.4631), 'South Penticton': (-119.5835, 49.4570), 'Big White': (-118.927778, 49.721389)}
 REACH = 3500.0      # metres: a building farther than this from every point is in no neighbourhood
 SMALLEST = 60000.0  # square metres: smaller islands of buildings are farms, not streets
+WIDE_WATER = 1e6    # square metres: a lake this large parts one neighbourhood from another
 
 def nearest(points, homes, reach=REACH):
     """index of the nearest point to each home, or -1 past reach"""
     import numpy as np
     from scipy.spatial import cKDTree
     d, i = cKDTree(points).query(homes, distance_upper_bound=reach); return np.where(np.isfinite(d), i, -1)
+
+def by_land(points, homes, lakes, reach=REACH, step=50.0, wet=100.0):
+    """nearest(), but no name crosses a lake: where the straight line to a home's nearest point runs over `wet` metres of water,
+    the home takes the point nearest by the way round on dry land, or -1 where that is half as far again as reach"""
+    import numpy as np, shapely
+    from rasterio.features import rasterize
+    from rasterio.transform import from_origin
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    from scipy.spatial import cKDTree
+    own = nearest(points, homes, reach); near = np.flatnonzero(own >= 0); lines = shapely.linestrings(np.stack([homes[near], points[own[near]]], 1))
+    shapely.prepare(lakes); over = np.flatnonzero(shapely.intersects(lakes, lines)); over = over[shapely.length(shapely.intersection(lines[over], lakes)) > wet]; k = near[over]
+    if not len(k): return own
+    every = np.vstack([points, homes[k]]); x0, y0 = every.min(0) - 2 * reach; x1, y1 = every.max(0) + 2 * reach; w, h = int((x1 - x0) / step) + 1, int((y1 - y0) / step) + 1
+    dry = rasterize([(lakes, 0)], out_shape=(h, w), fill=1, transform=from_origin(x0, y0 + h * step, step, step), dtype='u1', all_touched=True).astype(bool)[::-1]
+    cell = np.full((h, w), -1); cell[dry] = np.arange(dry.sum()); r, c = np.nonzero(dry); land = cKDTree(np.column_stack([x0 + (c + 0.5) * step, y0 + (r + 0.5) * step]))
+    a, b, far = [], [], []
+    for dr, dc, m in ((0, 1, 1.0), (1, 0, 1.0), (1, 1, 2 ** 0.5), (1, -1, 2 ** 0.5)):
+        p = cell[:h - dr, max(0, -dc):w - max(0, dc)].ravel(); q = cell[dr:, max(0, dc):w - max(0, -dc)].ravel(); ok = (p >= 0) & (q >= 0); a.append(p[ok]); b.append(q[ok]); far.append(np.full(ok.sum(), m * step))
+    way = coo_matrix((np.concatenate(far), (np.concatenate(a), np.concatenate(b))), shape=(len(r), len(r))).tocsr()
+    at = land.query(points)[1]; d, _, src = dijkstra(way, directed=False, indices=np.unique(at), min_only=True, limit=1.5 * reach, return_predecessors=True)
+    whose = {int(n): i for i, n in reversed(list(enumerate(at)))}; there = land.query(homes[k])[1]
+    own[k] = [whose[int(src[n])] if np.isfinite(d[n]) else -1 for n in there]; return own
 
 def built(homes, spread=110.0, back=45.0, least=SMALLEST):
     """the land those buildings stand on: each one's surroundings joined up, then drawn back in, without the small islands"""
@@ -52,7 +76,8 @@ def main():
     # land just outside an outline then has no name, except in Rutland, where the same name is the whole community's
     for k, g in fixed: pts.setdefault(k, (g.centroid.x, g.centroid.y))
     names = list(pts); b = shapely.centroid(shapely.from_wkb([bytes(r) for r in pq.read_table(f'{GEO}/overture/building.parquet', columns=['wkb'])['wkb'].to_pylist()]))
-    homes = np.column_stack(fwd(shapely.get_x(b), shapely.get_y(b))); own = nearest(np.array([pts[k] for k in names]), homes)
+    homes = np.column_stack(fwd(shapely.get_x(b), shapely.get_y(b))); lakes = [to_local(shapely.from_wkb(bytes(r['wkb']))).buffer(0) for r in pq.read_table(f'{GEO}/overture/water.parquet').to_pylist() if r['subtype'] == 'lake']
+    own = by_land(np.array([pts[k] for k in names]), homes, shapely.union_all([g for g in lakes if g.area > WIDE_WATER]))
     fixed = [(k, g) for k, g in fixed if k != 'Rutland']
     for k in sorted(WIDE):   # its homes, but for those of a neighbourhood whose own point is on the reserve
         g = reserve[k]; named = [i for i, n in enumerate(names) if g.contains(shapely.Point(pts[n]))]

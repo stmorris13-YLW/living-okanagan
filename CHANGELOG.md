@@ -9,6 +9,8 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **A bigger map**, 100 km by 70: north to Vernon, Coldstream and Lumby; south to Peachland, Summerland, Naramata, Penticton and Skaha
   Lake; east to Joe Rich, Myra Canyon, Little White Mountain and Big White. 91 neighbourhoods, 32 saved places, and the names of
   36 peaks and 29 lakes.
+- **Neighbourhood names stay on their own shore.** McKinley Landing stood on the west side of Okanagan Lake, and a few others claimed
+  houses across the water.
 - **Buses in three systems:** BC Transit's in Vernon and the South Okanagan as well as Kelowna's.
 - **Snow lies by height**, from nine of the Province's automated snow weather stations: on the ground, roofs, trees and roads. Small lakes
   freeze by the cold so far. Looking at high ground, the header gives the temperature and snow there. The six stations on the
