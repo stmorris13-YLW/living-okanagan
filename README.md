@@ -42,5 +42,11 @@ The city is the folder [`cities/kelowna/`](cities/kelowna); its sources are list
 [DATA_SOURCES.md](cities/kelowna/DATA_SOURCES.md). [docs/NEW_CITY.md](docs/NEW_CITY.md) explains how a city is put together and
 [docs/DEPLOY.md](docs/DEPLOY.md) how to put one online.
 
-Not affiliated with or endorsed by any city, First Nation, transit agency or data provider. Not for navigation, safety,
-wildfire or travel decisions. The code is under the [MIT license](LICENSE); data keeps its own terms.
+## Disclaimer
+
+For interest only, and provided as is, with no warranty of any kind. Positions, roads, wildfires and weather can be late, wrong or
+missing. Never use it while driving, and do not rely on it for navigation, travel, wildfire, emergency or safety decisions. You use
+it at your own risk: as far as the law allows, its maker is not liable for any loss, damage or injury from using or relying on it.
+Not affiliated with or endorsed by any city, First Nation, transit agency or data provider.
+
+The code is under the [MIT license](LICENSE); data keeps its own terms.

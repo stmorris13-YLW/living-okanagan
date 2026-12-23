@@ -73,11 +73,12 @@
     }
   },
   "text": {
-    "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, Westbank First Nation or any data provider. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
+    "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, Westbank First Nation or any data provider. Provided as is, with no warranty of any kind. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
     "searchHint": "A street, winery, park or bus",
     "form": "City form is from OpenStreetMap and Overture. In the City of Kelowna the street trees and street lights are the City's own inventories, the trees drawn by species; on the west side and in Lake Country and Peachland the lights are spaced along the streets as an estimate. Neighbourhood outlines are approximate. Colours and windows are stylized.",
     "buildingRest": "Footprint and height: OpenStreetMap and Overture, estimated from the kind of building where not recorded",
     "attribution": [
+      "For interest only, not for navigation or safety",
       [
         "© OpenStreetMap contributors",
         "https://www.openstreetmap.org/copyright"
@@ -183,7 +184,8 @@
       ],
       " by Matt Grant."
     ],
-    "picture": "Kelowna and West Kelowna either side of Okanagan Lake, joined by the Bennett Bridge"
+    "picture": "Kelowna and West Kelowna either side of Okanagan Lake, joined by the Bennett Bridge",
+    "notice": "For interest only. Positions, roads, wildfires and weather shown here can be late, wrong or missing. Never use this while driving, and do not rely on it for navigation, travel, wildfire, emergency or safety decisions: use official sources, and call 911 in an emergency. By continuing you agree that you use it at your own risk and that, as far as the law allows, its maker is not liable for any loss, damage or injury from using or relying on it."
   },
   "places": [
     [
