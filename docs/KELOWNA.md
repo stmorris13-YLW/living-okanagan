@@ -70,7 +70,8 @@ is over the 4,096 pixels that older phones can draw.
 - **Stuart Park's rink** has ice and simulated skaters by `rinks` in `city.json`. **Change `season` every autumn**: as it is, the ice goes on
   28 February 2027.
 - **The City's aerial photographs** would show exactly what is on every roof and lawn, but no licence is stated for them, so they
-  are not used here, not even to trace. The City would have to agree first.
+  are not used here, not even to trace. The City would have to agree first. It does offer them for download, the newest from 2023 at 10 cm
+  (its "Ortho download App", looked up 23 December 2026), so it is worth asking. Its 3D mesh of the city, from Nearmap, is marked for internal use.
 - **Forests** follow the Province's ecosystem map. How many trees stand in each zone, how tall and of what kind is an estimate,
   in `bake/forest.py`.
 - **Weather** in the valley is Environment Canada's hourly observation at Kelowna Airport, with snow depth from its UBC Okanagan station.
