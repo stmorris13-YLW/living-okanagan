@@ -1,6 +1,12 @@
 # Baked valley
 
-The map Living Kelowna draws, as one file. `tools/get-city.sh` on `main` downloads and checks it.
+The map Living Kelowna draws, as one file. `tools/get-city.sh` on `main` downloads the one named in `cities/kelowna/tiles.env`
+and checks it.
+
+- `living-kelowna-city-0d52182b78.tar`: Vernon to Penticton and up to Big White (23 December 2026)
+- `living-kelowna-city-fe405f0fb7.tar`: the first map, Kelowna and West Kelowna. Kept so the site can go back to it
 
 Built from OpenStreetMap and Overture Maps data (© OpenStreetMap contributors, ODbL), Mapzen terrain tiles, and City of Kelowna
-open data. Contains information licensed under the Open Government Licence – City of Kelowna.
+open data. Contains information licensed under the Open Government Licence – City of Kelowna. Forest zones and place names contain
+information licensed under the Open Government Licence – British Columbia. Land cover: © ESA WorldCover project / Contains modified
+Copernicus Sentinel data (2020) processed by ESA WorldCover consortium (CC BY 4.0).
