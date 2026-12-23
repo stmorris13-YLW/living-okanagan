@@ -13,7 +13,7 @@ What someone needs to know to keep it running or change it. How a city is put to
 | The code | the `main` branch: Render rebuilds the site whenever it changes |
 | The city | [`cities/kelowna/`](../cities/kelowna): words, places and credits in `city.json`, feeds in `adapters/`, map scripts in `bake/` |
 | The loading screen | `cities/kelowna/boot.svg` |
-| The baked map | one 56 MB file on the `tiles` branch, named with its checksum in `cities/kelowna/tiles.env` |
+| The baked map | one 41 MB file on the `tiles` branch, named with its checksum in `cities/kelowna/tiles.env` |
 
 `npm run build`, `npm test` and `npm run registry` work on Boston unless `CITY=kelowna` is in front of them.
 
@@ -42,10 +42,20 @@ names and stops if it is not there.
 
 ## Choices worth knowing
 
-- **Weather** is Environment Canada's hourly observation at Kelowna Airport, with snow depth from its UBC Okanagan station.
+- **Snow on the hills** comes from eight of the Province's automated snow weather stations, four of them on the map
+  (`adapters/env/mountain.ts`). Between stations depth is estimated by height alone, so one side of the valley is taken to have
+  as much as the other. The numbers are the Province's raw ones: a station that goes wrong shows on the map until it is fixed, or
+  until its line in `STATIONS` is taken out.
+- **When a lake freezes** is an estimate from the cold since 1 October, its height and its size. Rivers and the big lakes stay open.
+  Never use it to judge ice.
+- **Ski lifts** are where OpenStreetMap has them. Nobody publishes which are running, so the chairs go round by the season and
+  hours in `ski` in `city.json` and are marked simulated. **Change `season` every autumn**: as it is, they stop on 4 April 2027.
+- **Forests** follow the Province's ecosystem map. How many trees stand in each zone, how tall and of what kind is an estimate,
+  in `bake/forest.py`.
+- **Weather** in the valley is Environment Canada's hourly observation at Kelowna Airport, with snow depth from its UBC Okanagan station.
   The engine's Open-Meteo feed was over its free daily limit on Render. The station gives the sky in words, so
   cloud cover and rates of rain and snow are estimates.
-- **The lake** is drawn at a fixed 342 m, not from the live gauge.
+- **Okanagan Lake** is drawn at a fixed 342 m, not from the live gauge.
 - **The time zone** is `America/Fort_Nelson`: UTC-7 all year.
 - **Neighbourhood outlines** are approximate, except those of four urban centres (City of Kelowna) and the reserves
   (OpenStreetMap). `bake/areas.py` makes them.
