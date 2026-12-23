@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { legendRows } from '../web/src/ui/legend.ts';
-import { airSpeed, altitude, boatSpeed, speed } from '../shared/units.ts';
+import { airSpeed, altitude, boatSpeed, height, speed } from '../shared/units.ts';
 
 const T = 1_800_000_000_000;
 const e = (o: any) => ({ id: 'x', source: 's', basis: 'observed', label: '', lat: 43.65, lon: -79.38, t: T - 12_000, props: {}, ...o });
@@ -33,7 +33,7 @@ describe('the floating legend', () => {
   });
   it('tells a ship by its kind, destination, speed and length', () => {
     const r = legendRows(e({ kind: 'vessel', label: 'Ongiara', speed: 3, heading: 180, props: { class: 'ferry', dest: 'Toronto Island', length: 33 } }), { now: T });
-    expect(r.rows).toEqual(['Ferry', '→ Toronto Island', `${boatSpeed(3)} · heading south`, 'Length 33 m', 'Seen 12 s ago']);
+    expect(r.rows).toEqual(['Ferry', '→ Toronto Island', `${boatSpeed(3)} · heading south`, `Length ${height(33)}`, 'Seen 12 s ago']);
   });
   it('footnotes a train placed from the timetable', () => {
     const r = legendRows(e({ kind: 'commuter', basis: 'scheduled', label: 'Lakeshore West', props: { route: 'LW', routeName: 'Lakeshore West', to: 'Aldershot GO', next: 'Exhibition GO' } }), { now: T, kind: 'Train', model: 'mp40', note: 'From the timetable: live GO data is not connected yet.' });

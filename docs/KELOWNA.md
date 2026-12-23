@@ -64,9 +64,16 @@ is over the 4,096 pixels that older phones can draw.
 - **Weather** in the valley is Environment Canada's hourly observation at Kelowna Airport, with snow depth from its UBC Okanagan station.
   The engine's Open-Meteo feed was over its free daily limit on Render. The station gives the sky in words, so
   cloud cover and rates of rain and snow are estimates.
-- **One weather for the whole valley**, Kelowna Airport's. Vernon and Penticton can be a few degrees and a cloud apart from it.
-- **The lake** is drawn at a fixed 342 m, not from the live gauge. Skaha Lake is really 4 m lower; it is drawn as part of the same
-  lake, because the engine has one lake level and lower ground would be under it.
+- **The weather where you look**: temperature and wind come from the nearest stations (`adapters/env/stations.ts`), the sky from Kelowna's or
+  Penticton's airport, whichever is nearer. Vernon's sky is Kelowna's: its own station does not report one. From far out the
+  whole valley has Kelowna Airport's, and in the past its temperature and wind.
+- **The orchard stations' wind** is measured at 1.5 m, where it is lighter. The numbers shown are as measured. For drawing the wind they are raised to
+  10 m by the usual formula for open farmland, and only stations at 10 m are compared in City activity.
+- **The lake** follows its gauge at Kelowna (`adapters/env/water.ts`), and stands at 342 m when the gauge is silent. Skaha Lake is really 4 m lower;
+  it is drawn as part of the same lake, because the engine has one lake level and lower ground would be under it.
+- **What is usual for water** is the middle half of each month's averages over the last 30 years, for the 19 gauges with at least ten years of
+  them, in `adapters/env/_usual.json`. `node cities/kelowna/bake/usual.mjs` makes it again; once every few years is enough.
+- **City activity** is written by `rules.ts`. In the cold, a creek that reads more is said to be perhaps icing over, not rising.
 - **Buses of three transit systems share route numbers.** Each bus follows the nearest line of its number within 42 m, and the
   systems are far enough apart that this is always its own.
 - **The time zone** is `America/Fort_Nelson`: UTC-7 all year.
@@ -81,6 +88,9 @@ is over the 4,096 pixels that older phones can draw.
   `transit` in `city.json`.
 - **The credits** in About and the line on the map are required by OpenStreetMap, the City of Kelowna, the Province and
   Environment Canada.
+- **NAV CANADA and the Ministry of Agriculture and Food** mark their stations' readings "all rights reserved", though Environment Canada publishes
+  them as open data. They are named on every card, in About and in `/api/sensors`. If either objects, leave its stations out in `stations.ts` (`OWNER`
+  has their names).
 - **Some sources are for non-commercial use only.** Check DATA_SOURCES.md before adding advertising or taking money.
 
 ## Still to do
@@ -90,8 +100,6 @@ is over the 4,096 pixels that older phones can draw.
   accepted, and the city credited.
 - **Vernon's and Penticton's own data**: street trees, street lights and neighbourhood outlines, if the cities publish them. Until
   then their lights and outlines are estimates and they have only the trees OpenStreetMap has.
-- **Weather by place**: Environment Canada also observes Vernon (`bc-27`), Penticton (`bc-84`) and Summerland (`bc-54`), but the engine
-  has one weather at a time.
 - **A name for the whole valley**, now that the map is more than Kelowna.
 - **Satellites.** CelesTrak could not be reached from Render in December 2026.
 - **The globe.** Ask for the listing on [Living World](https://github.com/RealMithrandir/living-world/issues/new?template=city.yml).

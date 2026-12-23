@@ -18,6 +18,7 @@ import { Runner } from './core/runtime.ts';
 import { Store } from './core/store.ts';
 import { userAgent } from './core/http.ts';
 import { Intelligence } from './intel/engine.ts';
+import { sensors } from './core/sensors.ts';
 
 loadEnv(); installLog(); startWatchdog();
 const gz = promisify(gzip);
@@ -146,6 +147,11 @@ async function api(req: IncomingMessage, res: ServerResponse, u: URL) {
       const lat = num(q.get('lat'), NaN), lon = num(q.get('lon'), NaN), r = Math.min(num(q.get('r'), 800), 5000);
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return send(req, res, { error: 'lat, lon required' }, 400);
       return send(req, res, { entities: store.entityIndex.near(lat, lon, r).slice(0, 60).map((x) => ({ ...x.v, d: Math.round(x.d) })), events: store.eventIndex.near(lat, lon, r).slice(0, 60).map((x) => ({ ...x.v, d: Math.round(x.d) })) });
+    }
+    case '/api/sensors': {
+      // the one answer meant for other sites' pages: anyone may read it from anywhere, and it changes at most once a minute
+      const id = q.get('id'), source = q.get('source'); if ([id, source].some((x) => x !== null && !/^[\w:.-]{1,80}$/.test(x))) return send(req, res, { error: 'bad id or source' }, 400);
+      const b = await cachedBody(`sensors ${id ?? ''} ${source ?? ''}`, 30000, () => gz(JSON.stringify(sensors(store.entities.values(), registry, { id, source }, { city: CITY.name, now: Date.now() })))); res.setHeader('access-control-allow-origin', '*'); return body(res, b, 'public, max-age=60');
     }
     case '/api/history/range': return send(req, res, db ? { ...db.range(), density: await cached('density', 60000, async () => db!.density()) } : { from: 0, to: 0, frames: 0, density: [] });
     case '/api/history/block': {

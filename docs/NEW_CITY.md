@@ -159,6 +159,9 @@ its airport in place of the model.
 warning that coincides with fallen-tree reports. A city without the file runs fine and notices nothing yet.
 [Boston's](../cities/boston/rules.ts) is the example, and its tests are in `cities/boston/tests/`.
 
+**Your own sensors**, optional, are `devices` in `city.json`: a weather station on a roof or a level on a dock, read from any address that answers with JSON.
+[IOT.md](IOT.md) shows how. Sensors, gauges and buoys with `readings` appear in the Instruments panel once there are three.
+
 ## 7. Words, pictures and tests
 
 - **`city.json` → `places`, `labels`, `text`**: saved views, names on the water, the search hint, credits, and who runs it.

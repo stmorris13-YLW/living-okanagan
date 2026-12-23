@@ -4,6 +4,21 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### The valley's instruments (23 December 2026)
+
+- **More than 50 public instruments on the map**, with what each reads beside it: 25 weather stations, 25 gauges on lakes, rivers and
+  creeks, two air quality areas and the mountain snow stations. A card shows the last day as a line, and for water the range that is usual for the month.
+- **Instruments panel** (press **I**): temperature by height, wind, water against its usual, air quality and snow, side by side.
+- **Wind runs over the ground** between the stations, and **air temperature can be laid over the land**. Both are estimates, and
+  fade out where nobody measures.
+- **The weather is that of where you look**: the nearest stations, and the sky over Kelowna or Penticton.
+- **Okanagan Lake follows its gauge.** On 23 December it stood at 341.26 m, 39 cm under its usual range for December.
+- **City activity has something to say**: inversions, wind, new snow, creeks rising or icing, the lake, the air.
+- **Weather alerts** from Environment Canada.
+- **`/api/sensors`**: every reading as open data. [docs/IOT.md](docs/IOT.md) says how to use it.
+- **Engine, for any city:** `devices` in `city.json` puts your own sensors on the map with no code; `met`, `trace`, `usual` and `chip` in a
+  sensor's props; the `skies` record. Layers with nothing in them are folded away.
+
 ### The whole valley, and up to the snow (23 December 2026)
 
 - **A bigger map**, 100 km by 70: north to Vernon, Coldstream and Lumby; south to Peachland, Summerland, Naramata, Penticton and Skaha

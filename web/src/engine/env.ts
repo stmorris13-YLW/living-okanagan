@@ -16,6 +16,7 @@ export const U = {
   uNoise: { value: null as THREE.Texture | null }, uHeight: { value: null as THREE.Texture | null }, uHeightBox: { value: new THREE.Vector4(0, 0, 1, 1) },
   uCloudOff: { value: new THREE.Vector2() }, uCloud: f(0.2), uWind: { value: new THREE.Vector2(1, 0) }, uTide: f(CITY.lake?.level ?? 0), uWave: f(0.4),
   uRefl: f(0), uReflOn: f(0), uReflTex: { value: null as THREE.Texture | null }, uRes: { value: new THREE.Vector2(1, 1) }, uTraffic: f(0.5), uTrafficOn: f(1), uXray: f(0), uPx: f(0.001), uMoonDir: v3(-0.4, 0.5, 0.2), uMoon: f(0), uFlash: f(0), uPlain: f(0),
+  /** a colour laid over the land (web/src/live/warmth.ts), as strong as its alpha times uWarmOn */ uWarm: { value: null as THREE.Texture | null }, uWarmOn: f(0),
 };
 
 export const COMMON_FRAG = /* glsl */ `
@@ -23,7 +24,7 @@ precision highp float; precision highp sampler2D; precision highp sampler2DShado
 uniform vec3 uSunDir,uSunCol,uSkyCol,uGndCol,uHorizon,uZenith,uFogCol,uMoonDir;
 uniform float uFogDen,uHaze,uFocusDist,uNight,uLamps,uTime,uHour,uWet,uLeaf,uAutumn,uSpring,uGrass,uShadowOn,uShadowTexel,uShadowWorld,uCloud,uXray,uPx,uMoon,uFlash,uPlain,uTraffic,uTrafficOn,uTide,uWave,uRefl,uReflOn,uTreeFar,uEvergreen,uGrown,uEast; uniform float uSnowAt[8],uFrost[8]; uniform vec2 uSnowY;
 uniform vec2 uCloudOff,uWind; uniform vec4 uHeightBox;
-uniform sampler2DShadow uShadowMap; uniform sampler2D uNoise,uHeight; uniform mat4 uShadowMat;
+uniform sampler2DShadow uShadowMap; uniform sampler2D uNoise,uHeight,uWarm; uniform float uWarmOn; uniform mat4 uShadowMat;
 // true where a 4 km far tile must give way to a loaded 1 km tile. Integer maths, because floating-point powers of two are not exact on every GPU.
 bool farMasked(vec2 L,float mask){ vec2 c=floor((vec2(L.x,-L.y)+2000.)/1000.); if(c.x<0.||c.x>3.||c.y<0.||c.y>3.) return false; int b=int(c.y)*4+int(c.x); return ((int(mask+.5)>>b)&1)==1; }
 // the mirrored pass for water reflections keeps only what stands above the water
@@ -62,6 +63,7 @@ vec3 lit(vec3 alb, vec3 N, vec3 wp, float ao){
   return alb*(uSunCol*ndl*sh+(amb+moon)*ao+uFlash*vec3(1.6,1.7,2.1));
 }
 vec3 fog(vec3 c, vec3 wp, vec3 cam){
+  if(uWarmOn>.003){ vec4 w=texture(uWarm,(wp.xz-uHeightBox.xy)/uHeightBox.zw); vec3 t=pow(w.rgb,vec3(2.2)); float l=dot(c,vec3(.25,.6,.15)); c=mix(c,t*(l*.85+.04+.30*dot(uSkyCol+uGndCol,vec3(.17))+.10*uLamps),w.a*uWarmOn*.82); }
   float d=distance(wp,cam), k=1./(1.+uFocusDist/7000.); float x=max(0.,d-uFocusDist*.8);
   float f=1.-exp(-x*uFogDen*(.25+.75*k)); f=max(f,uHaze*(1.-exp(-d/uFocusDist*1.1))*(.35+.65*k)); f*=mix(1.,exp(-max(wp.y,0.)*.0016),.6);
   vec4 b=uHeightBox; float e=min(wp.x-b.x-700.,min(wp.z-b.y-1200.,b.y+b.w-1700.-wp.z)); e-=(noise(wp.xz*.00017)-.5)*2600.; f=max(f,1.-smoothstep(-200.,3000.,e)); float east=b.x+b.z-wp.x; f=max(f,1.-smoothstep(uEast,3000.,east));

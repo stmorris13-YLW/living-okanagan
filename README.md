@@ -20,12 +20,17 @@ ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouv
   are lit for night skiing light up.
 - **Snow and ice by height.** The valley can be bare while the plateau is white. The ground, roofs, trees and side roads whiten, small
   lakes freeze from the top of the hills down, and snow ghosts stand at the summit when it is deep enough.
-- **Live:** BC Transit buses in Kelowna, Vernon and the South Okanagan, aircraft, highway conditions from DriveBC, wildfires from the BC Wildfire Service, the weather
-  at Kelowna Airport from Environment Canada, and snow depth and temperature from the Province's mountain snow stations.
+- **Live:** BC Transit buses in Kelowna, Vernon and the South Okanagan, aircraft, highway conditions from DriveBC, wildfires from the BC Wildfire Service, weather
+  alerts from Environment Canada, and the light and sky of the airport nearest to where you look.
+- **More than 50 public instruments**, each where it stands with its reading beside it: 25 weather stations, 25 gauges on lakes, rivers and creeks, air
+  quality, and the Province's mountain snow stations. Press **I** for all of them, with the temperature by height that shows when
+  cold air is trapped in the valley. The wind they measure runs over the ground, and Okanagan Lake stands as high as its gauge says.
+- **Your own sensors**, from Home Assistant, ThingSpeak or anything that answers with JSON, and every reading as open data at
+  `/api/sensors`: [docs/IOT.md](docs/IOT.md).
 - **The City of Kelowna's own trees and street lights:** about 24,600 trees, drawn by species, and 16,800 lights.
 - **The forests** by zone, from the Province's ecosystem map: pine by the lake, fir above it, spruce at the top. Orchards and
   vineyards have their rows.
-- **Estimated:** snow between the stations, which lakes are frozen, how many trees stand in a forest, street lights outside the
+- **Estimated:** wind, temperature and snow between the stations, which lakes are frozen, how many trees stand in a forest, street lights outside the
   City of Kelowna, most neighbourhood outlines, and the height of any building whose height is not recorded. Cars on the streets and chairs on the lifts are simulated.
 
 ![Both shores of Okanagan Lake, joined by the William R. Bennett Bridge](docs/media/kelowna-both-shores.jpg)
