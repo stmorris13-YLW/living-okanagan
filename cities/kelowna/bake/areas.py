@@ -17,11 +17,19 @@ WIDE = {'Okanagan 1', 'Penticton 1'}   # reserves drawn only where they are buil
 SHOWN = json.load(open(os.path.join(HERE, '../bake.json'), encoding='utf8'))['called']   # the map's names for places, and ours
 # whole cities and wider areas, points an outline already covers, and places outside the built-up valley
 SKIP = {'Kelowna', 'West Kelowna', 'Westbank', 'Lake Country', 'West Central Okanagan Electoral Area', 'Myra Canyon', 'Pandosy', 'Midtown', 'Pixton Beach',
-        'Vernon', 'Area B (Westside/Swan Lake/Kalamalka Lake)', 'Area D (Trinity/West Creighton)', 'East Central Okanagan Electoral Area', 'Area E (Naramata/Greyback)', 'Chute Lake', 'Faulder'}
-# districts with no mapped point of their own; Big White's is the province's (BC Geographical Names). Penticton is long: its south end is out of reach of the point downtown
-MORE = {'Airport': (-119.378, 49.9561), 'Penticton Airport': (-119.6022, 49.4631), 'South Penticton': (-119.5835, 49.4570), 'Big White': (-118.927778, 49.721389)}
+        'Vernon', 'Area B (Westside/Swan Lake/Kalamalka Lake)', 'Area D (Trinity/West Creighton)', 'East Central Okanagan Electoral Area', 'Area E (Naramata/Greyback)', 'Chute Lake'}
+# places the map has no point for. Penticton is long: its south end is out of reach of the point downtown
+MORE = {'Kelowna Airport': (-119.378, 49.9561), 'Penticton Airport': (-119.6022, 49.4631), 'South Penticton': (-119.5835, 49.4570)}
+# the Province's points (BC Geographical Names); Ewings Landing is "Ewing" there, and Joe Rich is where Joe Rich Creek meets Highway 33
+MORE |= {'Big White': (-118.927778, 49.721389), 'West Bench': (-119.6299, 49.4968), 'Poplar Grove': (-119.5616, 49.5309), 'Garnet Valley': (-119.7135, 49.6423), 'Crescent Beach': (-119.6641, 49.6248), 'Trépanier': (-119.7106, 49.7862), 'Killiney Beach': (-119.4978, 50.1878), 'Wilson Landing': (-119.4923, 49.9879), 'Faulder': (-119.7819, 49.6111), 'East Kelowna': (-119.4184, 49.8599), 'Ewings Landing': (-119.5033, 50.1672), 'Joe Rich': (-119.1486, 49.865)}
+# City of Kelowna: a village centre of its 2040 plan, and the parks named after their neighbourhoods. The map's own point for
+# McKinley Landing is a kilometre north of the place, at McKinley Beach
+MORE |= {'McKinley Landing': (-119.4602, 49.9614), 'Guisachan': (-119.4754, 49.8735), 'Kirschner Mountain': (-119.3551, 49.8604), 'The Ponds': (-119.4668, 49.8055)}
+# by the streets that carry their names: developments no list has, and Benvoulin, whose official point is off by 2 km
+MORE |= {'Benvoulin': (-119.4515, 49.8654), 'Tower Ranch': (-119.3393, 49.9102), "Gallagher's Canyon": (-119.3803, 49.8387), 'McKinley Beach': (-119.445, 49.9868), 'Lakestone': (-119.4398, 50.0151), 'Wiltse': (-119.5655, 49.474)}
 REACH = 3500.0      # metres: a building farther than this from every point is in no neighbourhood
 SMALLEST = 60000.0  # square metres: smaller islands of buildings are farms, not streets
+BESIDE = 400.0      # metres: a name may stand this far outside the houses it is for
 WIDE_WATER = 1e6    # square metres: a lake this large parts one neighbourhood from another
 
 def nearest(points, homes, reach=REACH):
@@ -64,7 +72,7 @@ def main():
     from geo import CITY_DIR, CITY_ID, ROOT, fwd, inv, to_local
     from overture_layers import fetch, release
     GEO = os.path.join(ROOT, '.geo', CITY_ID)
-    fixed = [(f['properties']['NAME'], to_local(shapely.geometry.shape(f['geometry']))) for f in json.load(urllib.request.urlopen(CENTRES, timeout=60))['features'] if not f['properties']['NAME'].startswith('All')]
+    fixed = [(SHOWN.get(f['properties']['NAME'], f['properties']['NAME']), to_local(shapely.geometry.shape(f['geometry']))) for f in json.load(urllib.request.urlopen(CENTRES, timeout=60))['features'] if not f['properties']['NAME'].startswith('All')]
     land = fetch('base', 'land_use', release())[1]
     reserve = {(r['names'] or {}).get('primary'): to_local(shapely.from_wkb(r['geometry'])).buffer(0) for r in land if r['class'] == 'aboriginal_land'}
     fixed += [(k, reserve[k]) for k in sorted(RESERVES, key=lambda k: int(k.split()[-1]))]
@@ -72,12 +80,13 @@ def main():
     for p in pickle.load(open(f'{GEO}/osm/layers.pkl', 'rb'))['place']:
         if p[3] not in SKIP: pts.setdefault(SHOWN.get(p[3], p[3]), (p[0], p[1]))
     for k, (lo, la) in MORE.items(): pts[k] = tuple(float(v) for v in fwd(lo, la))
+    centres = {k for k, _ in fixed} | WIDE - set(pts)
     # the centres and reserves claim the buildings around them too, so a neighbour's name does not spread into them; the
     # land just outside an outline then has no name, except in Rutland, where the same name is the whole community's
     for k, g in fixed: pts.setdefault(k, (g.centroid.x, g.centroid.y))
     names = list(pts); b = shapely.centroid(shapely.from_wkb([bytes(r) for r in pq.read_table(f'{GEO}/overture/building.parquet', columns=['wkb'])['wkb'].to_pylist()]))
     homes = np.column_stack(fwd(shapely.get_x(b), shapely.get_y(b))); lakes = [to_local(shapely.from_wkb(bytes(r['wkb']))).buffer(0) for r in pq.read_table(f'{GEO}/overture/water.parquet').to_pylist() if r['subtype'] == 'lake']
-    own = by_land(np.array([pts[k] for k in names]), homes, shapely.union_all([g for g in lakes if g.area > WIDE_WATER]))
+    lakes = shapely.union_all([g for g in lakes if g.area > WIDE_WATER]); own = by_land(np.array([pts[k] for k in names]), homes, lakes)
     fixed = [(k, g) for k, g in fixed if k != 'Rutland']
     for k in sorted(WIDE):   # its homes, but for those of a neighbourhood whose own point is on the reserve
         g = reserve[k]; named = [i for i, n in enumerate(names) if g.contains(shapely.Point(pts[n]))]
@@ -93,8 +102,10 @@ def main():
         if not g.is_empty: out.append((k, g))
     feats = []
     for k, g in out:
-        q = shapely.set_precision(shapely.transform(g, lambda c: np.column_stack(inv(c[:, 0], c[:, 1]))), 1e-5)
-        feats.append({'type': 'Feature', 'properties': {'name': k}, 'geometry': json.loads(shapely.to_geojson(q))}); print(f'{k:32} {g.area / 1e6:6.2f} km2')
+        q = shapely.set_precision(shapely.transform(g, lambda c: np.column_stack(inv(c[:, 0], c[:, 1]))), 1e-5); at = {}
+        # the name stands at the place itself, where that is on land and by its houses
+        if k not in centres and (o := shapely.Point(pts[k])).distance(g) < BESIDE and not lakes.contains(o): at = {'at': [round(float(v), 5) for v in inv(o.x, o.y)]}
+        feats.append({'type': 'Feature', 'properties': {'name': k, **at}, 'geometry': json.loads(shapely.to_geojson(q))}); print(f'{k:32} {g.area / 1e6:6.2f} km2')
     with open(os.path.join(CITY_DIR, 'areas.geojson'), 'w', encoding='utf8') as fh: json.dump({'type': 'FeatureCollection', 'features': feats}, fh, ensure_ascii=False, separators=(',', ':')); fh.write('\n')
 
 if __name__ == '__main__': main()

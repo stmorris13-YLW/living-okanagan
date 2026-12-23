@@ -7,11 +7,11 @@
   ],
   "parts": true,
   "podiums": true,
-  "detail": ["Downtown"],
+  "detail": ["Downtown Kelowna"],
   "lanes": [["^Harvey Avenue$", 3]],
   "landmarks": [["Laurel Pack|VQA Wine|Train Station Pub", "brick", 0], ["Rotary Centre for the Arts", "brick", 0]],
   "dense": [
-    "Downtown",
+    "Downtown Kelowna",
     "Pandosy",
     "Capri Landmark",
     "Midtown",
@@ -82,9 +82,17 @@
     "Big White",
     "Lumby",
     "Lavington",
-    "Beaverdell"
+    "Beaverdell",
+    "West Bench",
+    "Poplar Grove",
+    "Wiltse",
+    "Crescent Beach",
+    "Trépanier",
+    "Lakestone",
+    "Ewings Landing"
   ],
   "called": {
+    "Downtown": "Downtown Kelowna",
     "University South": "UBC Okanagan",
     "Goats Peak / Gellatly": "Gellatly",
     "City Centre": "Downtown Vernon",

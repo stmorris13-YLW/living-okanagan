@@ -33,6 +33,16 @@ one, and `server/src/core/adapter.ts` for the contract and shared helpers (`csv`
 - Titles are sentence case, concise, and specific: "Orange Line: delays of about 15 minutes", not "ALERT: DELAY".
 - Keep each adapter's live payload bounded (hundreds of items, not tens of thousands). Aggregate or window if necessary.
 
+For a sensor of your own that answers with JSON, no adapter is needed: [IOT.md](IOT.md).
+
+## Records that drive the scene
+
+`ctx.env(name, value, t)` publishes one: `weather` (the city's), `skies` (`[{ name, lat, lon, text, cloud, wx, rainMmH, snowMmH, visibilityM }]`, the sky over
+several places: the nearest to where a visitor looks is used), `tide` (`{ levelMsl }`, how high the water stands), `snow`, and
+`radar`: `{ url, bounds: { west, south, east, north }, provider, attribution }`, a transparent picture of rain in degrees (EPSG:4326). With
+`frames: [{ t, url }]`, oldest first, it plays as a loop with a slider; `kind`, `units` and `scale: [[from, colour], …]` fill in its key. The
+server fetches only the picture addresses this record names, and only when somebody has the layer on.
+
 ## Props the renderer understands
 
 | kind | props |
@@ -42,8 +52,13 @@ one, and `server/src/core/adapter.ts` for the contract and shared helpers (`csv`
 | aircraft | `callsign`, `type` (ICAO type code), `typeName`, `category` (ADS-B A1..C3), `onGround`, `vr` (m/s), `squawk`, `from`, `to` |
 | vessel | `class`: cargo·container·tanker·tug·passenger·cruise·ferry·fishing·sailing·pleasure·pilot·research·other; `length`, `beam`, `dest`, `status` |
 | bikeshare | `bikes`, `ebikes`, `docks`, `capacity` |
-| gauge/buoy/sensor | `readings: [{ name, value, unit }]` |
+| gauge/buoy/sensor | `readings: [{ name, value, unit }]`, the most telling first: it is written beside the instrument on the map |
+| | `chip`: other words to write there (`""` for none) |
+| | `trace: { name, unit, t0, v }`: the last day, an hour apart, `null` where nothing was measured. Drawn as a line on the card |
+| | `usual: [low, high]`: the range that is usual now, in the unit of the first reading. Shown behind the line |
+| | `met: { c, mps, deg, h }`: air in °C, wind in m/s, where it comes from and the height it is measured at. Draws the wind and the warmth, and is the weather where a visitor looks |
 | venue | `venue` key; events refer to it via `props.venue` |
-| camera | `image` |
+| camera | `image`; `attribution`; an entity `heading`, which offers “Look the same way” on the card |
+| | `views: [{ image, heading, t }]`: several cameras on one pole, shown as one mark with a button for each way it looks |
 | roadsegment | `path: [[lat,lon],…]`, `ratio` (current ÷ free-flow), `mph` |
 | event with extent | `path` or `polygon: [[lat,lon],…]` |

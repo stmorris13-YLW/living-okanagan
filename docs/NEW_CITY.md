@@ -81,7 +81,7 @@ Optional files make the bake better. Add them when you want to, and bake again:
 | `bake.json` → `"gtfs": [addresses]` | Transit lines drawn on the map, from each agency's static GTFS zip. Vehicles then follow them. |
 | `bake.json` → `"tram_tracks": true` | Streetcar routes traced over the OpenStreetMap tram track, one line per direction, and the track network written to `tracks.json`, so streetcars can follow the rails (see `rails` under transit in `shared/city.ts`). |
 | `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern. |
-| `areas.geojson` | Named neighborhoods as polygons with a `name`. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
+| `areas.geojson` | Named neighborhoods as polygons with a `name`, and `at` ([lon, lat]) when the name should stand at a point of its own instead of the middle. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
 | `bake.json` → `"lit": [names]` | The areas whose streets get lamps spaced along them, when that is not the same list as `"dense"`. |
 | `bake.json` → `"called": {"City Centre": "Downtown Vernon"}` | Your names for places the map calls something else, on labels and in search. |
 | `bake.json` → `"osm": "overture"` | Builds the map from Overture Maps alone, downloading only your bounds, when the OpenStreetMap extract is too big or out of reach. Lane counts, lit streets and amenities mapped as points are lost. |
@@ -170,6 +170,9 @@ its airport in place of the model.
 warning that coincides with fallen-tree reports. A city without the file runs fine and notices nothing yet.
 [Boston's](../cities/boston/rules.ts) is the example, and its tests are in `cities/boston/tests/`.
 
+**Your own sensors**, optional, are `devices` in `city.json`: a weather station on a roof or a level on a dock, read from any address that answers with JSON.
+[IOT.md](IOT.md) shows how. Sensors, gauges and buoys with `readings` appear in the Instruments panel once there are three.
+
 ## 7. Words, pictures and tests
 
 - **`city.json` → `places`, `labels`, `text`**: saved views, names on the water, the search hint, credits, and who runs it.
@@ -206,8 +209,8 @@ Then add your city to [Living World](https://world.pja.fyi): send a pull request
 
 ## 9. Layers beside the tiles (optional)
 
-Six small layers can sit beside a city's tiles. The engine shows whichever exist, and none is required. Boston makes all
-six in the last steps of its bake; copy and adapt its scripts.
+Seven small layers can sit beside a city's tiles. The engine shows whichever exist, and none is required. Boston makes the
+first six in the last steps of its bake; copy and adapt its scripts.
 
 | Layer | Files | What the engine does | Boston's script |
 |---|---|---|---|
@@ -216,11 +219,20 @@ six in the last steps of its bake; copy and adapt its scripts.
 | Maps of the past | `past/maps.json` | Lists them in the time panel and relays their tiles from their makers | `cities/boston/bake/pastmaps.py` |
 | The city to come | `future/meta.json`, `future/mesh.bin.gz` | Shows approved and rising buildings from a switch in the time panel | `cities/boston/bake/future.py` |
 | Tours | `tours/tours.json` | Lists them in the places panel; flies stop to stop with text, picture and narration | `cities/boston/bake/tours.py` (needs a free key) |
+| Land that has burned | `burned.json` | A layer of past wildfires, with a slider by year and a Play button in the time panel | `cities/kelowna/bake/burned.mjs` (the Province of BC's perimeters) |
 | Years | `years/meta.json`, `years/<kind>/<tx>_<ty>.bin.gz` | A slider in the time panel shows the city as it stood in a year | `cities/boston/bake/years.ts` (needs the records) |
 
-The formats are described at the top of `web/src/live/records.ts`, `overlays.ts`, `pastmaps.ts`, `future.ts` and `tours.ts`. Each layer has its own
+The formats are described at the top of `web/src/live/records.ts`, `overlays.ts`, `pastmaps.ts`, `future.ts`, `burned.ts` and `tours.ts`. Each layer has its own
 version, so it can be rebuilt and deployed without touching the tiles; `deploy/push.sh` sends what changed. The letters
 `b f g l m t` are taken by the tiles themselves.
+
+**Small files can live with the code instead**, in `cities/<id>/static/city/`, under the same names: `static/city/tours/tours.json` is served as
+`/city/tours/tours.json` when the tiles have none. Kelowna keeps its tours, its wildfires and its pipes this way, so they change with a commit
+and no new bake.
+
+**A tour can be written by hand.** A stop needs a name `n`, a place `at: [lat, lon]` and its text `t`. It can also set the view (`v: { dist, az, tilt }`),
+show what a camera or an instrument says at that moment (`e`, the thing's id), go to a year of wildfires (`y`) and switch layers on while it lasts
+(`l`, their ids; overlays are `o:<id>`). `"route": false` leaves out the line between stops. The first tour in the file is offered to new visitors, once.
 
 ## Staying up to date
 

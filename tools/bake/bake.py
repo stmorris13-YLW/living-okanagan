@@ -504,11 +504,12 @@ STY = {k: i for i, k in enumerate(['wood', 'brick', 'brownstone', 'stone', 'conc
 # named areas, drawn by someone local in cities/<id>/areas.geojson (polygons with a "name"). Without the file the
 # 2.5 km about the centre is one area named after the city, so a first bake still has a lit, built-up middle.
 areas_path = os.path.join(CITY_DIR, 'areas.geojson')
-HOODS = []
+HOODS, HOOD_AT = [], {}   # name and shape; and where the name stands, when the file says so ("at": [lon, lat])
 if os.path.exists(areas_path):
   for f in json.load(open(areas_path, encoding='utf8'))['features']:
       g = to_local(shapely.geometry.shape(f['geometry'])); g = g if g.is_valid else g.buffer(0)
       HOODS.append((f['properties'].get('name') or '?', g))
+      if f['properties'].get('at'): HOOD_AT[HOODS[-1][0]] = tuple(float(v) for v in fwd(*f['properties']['at']))
 else:
     HOODS.append((CITY['name'], shapely.Point(0, 0).buffer(2500)))
 HTREE = STRtree([g for _, g in HOODS])
@@ -734,6 +735,7 @@ def hook(name):
     if not os.path.exists(path): return None
     import importlib.util
     sp = importlib.util.spec_from_file_location('city_' + name, path); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+if set(BAKE.get('detail', [])) - {n for n, _ in HOODS}: sys.exit(f"bake.json \"detail\" names no area here: {sorted(set(BAKE['detail']) - {n for n, _ in HOODS})}")
 FINE = [g for n, g in HOODS if n in set(BAKE.get('detail', []))]; FINE = shapely.union_all(FINE) if FINE else None
 KERB, BARE, PAINT, PROPS, SURVEY, STREET_G = {}, {}, collections.defaultdict(list), collections.defaultdict(list), [], None
 def stand(kind, x, n, b, z=None): PROPS[int(x // TILE), int(n // TILE)].append((x, n, float(height(x, n)) if z is None else z, detail.prop_code(kind, b)))
@@ -1044,7 +1046,8 @@ if __name__ == '__main__':
     called = BAKE.get('called', {})
     places = [dict(n=called.get(n, n), k=k, x=round(x), y=round(y)) for x, y, k, n, pop in L['place'] if k in ('city', 'town', 'suburb', 'neighbourhood', 'village', 'hamlet', 'quarter', 'island', 'islet', 'locality', 'square')]
     poi = [dict(n=n, k=f'{k}={v}', x=round(x), y=round(y), a=round(a), w=1 if wd else 0) for x, y, k, v, n, wd, a, oid in L['poi'] if X0 < x < X1 and N0 < y < N1]
-    hd = [dict(n=n, x=round(g.representative_point().x), y=round(g.representative_point().y), a=round(g.area), r=[[round(a), round(b)] for a, b in max(polys(g), key=lambda p: p.area).simplify(12).exterior.coords]) for n, g in HOODS]
+    stand = lambda n, g: HOOD_AT.get(n) or (g.representative_point().x, g.representative_point().y)
+    hd = [dict(n=n, x=round(stand(n, g)[0]), y=round(stand(n, g)[1]), a=round(g.area), r=[[round(a), round(b)] for a, b in max(polys(g), key=lambda p: p.area).simplify(12).exterior.coords]) for n, g in HOODS]
     st = {}
     for g, c, m, w, br, ly, one, nl, name, link, _lit in ROADS:
         if name and c <= 5:

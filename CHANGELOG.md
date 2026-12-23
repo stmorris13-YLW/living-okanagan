@@ -10,7 +10,8 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
   Place, and City Park's water park and playground. 23 places downtown have labels, and four have saved views.
 - **Stuart Park's ice rink**, with skaters (simulated) in its season and hours.
 - **Streets as they are:** kerb to kerb from the City's parking map, with crossings, stop bars, signals, sidewalks, parking lots with
-  their stalls, parked cars, benches, bus shelters and the City's two kinds of lamp post. The marinas have boats in them, fewer in winter.
+  their stalls, parked cars, benches, bus shelters and the City's two kinds of lamp post. The marinas have boats in them, fewer in winter,
+  floating where the lake's gauge has it.
 - **Buildings:** surveyed heights for about 770 of them, shopfronts and awnings, parapets, rooftop units, balconies, and roofs of gravel and membrane.
 - **Corrected:** UBCO Downtown was shown finished at 149 m and is now a frame of 11 floors with a crane. Four towers that were missing stand:
   Eli, the second Water Street by the Park tower, and both at One Water Street.
@@ -19,13 +20,42 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Engine, for any city:** `detail`, `podiums` and `lanes` in `bake.json`, `bake/buildings.py` and `bake/kerbs.py`; `look`, `landmarks` and `rinks` in
   `city.json`. Other cities look as they did.
 
+### Eyes, weather and memory (23 December 2026)
+
+- **Highway cameras**, 18 of them at 11 places, each with its newest picture. **Look the same way** puts you where the camera stands, looking
+  where it looks.
+- **Weather radar that moves**: the last hour, as a loop with a slider, laid over the hills. **Lightning** flashes where it was counted.
+- **A century of wildfire**: 631 fires since 1919, on the land they burned, with a slider and a Play button.
+- **Under the streets**: Kelowna's water mains, sewers and storm drains.
+- **Two tours**: "The valley, right now", whose stops show what an instrument or a camera there says at that moment, and "A century of wildfire".
+- **Engine, for any city:** `frames` in the `radar` record, `views` for cameras, `burned.json`, tours written by hand with live stops, and small city files
+  kept with the code in `static/city/`. The radar slot, overlays, tours and the lightning reader are Living Boston's, taken further.
+
+### The valley's instruments (23 December 2026)
+
+- **More than 50 public instruments on the map**, with what each reads beside it: 25 weather stations, 25 gauges on lakes, rivers and
+  creeks, two air quality areas and the mountain snow stations. A card shows the last day as a line, and for water the range that is usual for the month.
+- **Instruments panel** (press **I**): temperature by height, wind, water against its usual, air quality and snow, side by side.
+- **Wind runs over the ground** between the stations, and **air temperature can be laid over the land**. Both are estimates, and
+  fade out where nobody measures.
+- **The weather is that of where you look**: the nearest stations, and the sky over Kelowna or Penticton.
+- **Okanagan Lake follows its gauge.** On 23 December it stood at 341.26 m, 39 cm under its usual range for December.
+- **City activity has something to say**: inversions, wind, new snow, creeks rising or icing, the lake, the air.
+- **Weather alerts** from Environment Canada.
+- **`/api/sensors`**: every reading as open data. [docs/IOT.md](docs/IOT.md) says how to use it.
+- **Engine, for any city:** `devices` in `city.json` puts your own sensors on the map with no code; `met`, `trace`, `usual` and `chip` in a
+  sensor's props; the `skies` record. Layers with nothing in them are folded away.
+
 ### The whole valley, and up to the snow (23 December 2026)
 
 - **A bigger map**, 100 km by 70: north to Vernon, Coldstream and Lumby; south to Peachland, Summerland, Naramata, Penticton and Skaha
-  Lake; east to Joe Rich, Myra Canyon, Little White Mountain and Big White. 91 neighbourhoods, 32 saved places, and the names of
+  Lake; east to Joe Rich, Myra Canyon, Little White Mountain and Big White. 111 neighbourhoods and communities, 32 saved places, and the names of
   36 peaks and 29 lakes.
-- **Neighbourhood names stay on their own shore.** McKinley Landing stood on the west side of Okanagan Lake, and a few others claimed
-  houses across the water.
+- **Neighbourhood names are where the places are.** McKinley Landing stood on the west side of Okanagan Lake, Lumby 2.5 km outside the
+  village, and a few others claimed houses across the water. A name now stands at the place itself, and never crosses a lake.
+  Added: West Bench, Wiltse and Poplar Grove at Penticton; Crescent Beach, Garnet Valley and Faulder at Summerland; Trépanier; Killiney
+  Beach, Ewings Landing and Wilson Landing on the west side; Lakestone; Joe Rich; and in Kelowna McKinley Beach, Tower Ranch, Kirschner
+  Mountain, Gallagher's Canyon, The Ponds, Guisachan, Benvoulin and East Kelowna. Search finds names without their accents.
 - **Buses in three systems:** BC Transit's in Vernon and the South Okanagan as well as Kelowna's.
 - **Snow lies by height**, from nine of the Province's automated snow weather stations: on the ground, roofs, trees and roads. Small lakes
   freeze by the cold so far. Looking at high ground, the header gives the temperature and snow there. The six stations on the

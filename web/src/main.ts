@@ -12,7 +12,7 @@ import { Weather } from './engine/weather.ts';
 import { Live } from './live/store.ts';
 import { Fleet } from './live/fleet.ts';
 import { World } from './live/world.ts';
-import { layer, layerOfEntity, without } from './live/layers.ts';
+import { addLayer, layer, layerOfEntity, without } from './live/layers.ts';
 import { App, VIEWS, type Poi } from './ui/app.ts';
 import { Clock } from './ui/clock.ts';
 import { Labels, type Place } from './ui/labels.ts';
@@ -25,6 +25,12 @@ import { GRADE, Ski, liftKind } from './live/ski.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
 import { attributionEl } from './ui/attribution.ts';
+import { at10m, metOf, nearest, windAt, type Met } from './live/field.ts';
+import { WindLayer } from './live/wind.ts';
+import { tint, WarmthLayer } from './live/warmth.ts';
+import { Chips } from './ui/chips.ts';
+import { RadarLoop } from './live/radar.ts';
+import { Burned } from './live/burned.ts';
 const SQUARES = CITY.labels?.squares ? new RegExp(CITY.labels.squares) : null;
 
 const boot = document.querySelector('.boot') as HTMLElement, ink = boot.querySelector('.ink') as SVGPathElement;
@@ -50,9 +56,29 @@ try { await en.city.init((s) => prog(s === 'terrain' ? 'Raising the land' : s, 0
 prog('Finding everyone', 0.5);
 const live = new Live(), fleet = new Fleet(en), world = new World(en, live, fleet), weather = new Weather(en), labels = new Labels(en), clock = new Clock(live, fleet, world); world.time = () => clock.now();
 document.body.insertBefore(labels.el, document.getElementById('ui')); labels.on = pref('labels', true);
+// what the instruments say: written beside each, drawn as wind over the ground and as warmth on it, and used for the weather where you look
+const ground = (x: number, z: number) => Math.max(en.city.height(x, z), U.uTide.value), chips = new Chips(), wind = new WindLayer(en, ground), warm = new WarmthLayer(ground); document.body.insertBefore(chips.el, document.getElementById('ui')); labels.avoid = () => chips.boxes;
+let mets: Met[] = [], metsDirty = true, metsAt = 0; live.onStatic.push(() => (metsDirty = true)); live.onEnv.push((k) => { if (k === 'snow') metsDirty = true; });
+function readMets(now: number) {
+  if (!metsDirty && now - metsAt < 60e3) return; metsDirty = false; metsAt = now; mets = metOf(live.entities.values(), (x, z) => en.city.height(x, z), live.now());
+  // the hills' stations as the snow curve knows them, off the map as well as on it
+  for (const s of (live.get('snow') as SnowEnv | undefined)?.stations ?? []) { const x = toX(s.lon), z = toZ(s.lat); if (s.tempC != null && !mets.some((m) => Math.hypot(m.x - x, m.z - z) < 300)) mets.push({ id: 'mountain-snow:' + s.id, name: s.name, x, z, y: s.z, c: s.tempC }); }
+  wind.set(mets); warm.set(mets);
+  if (wind.any) addLayer({ id: 'wind', name: 'Wind over the ground', group: 'Harbor & sky', on: true, icon: 'wind', color: '#9ab7cc', far: 99, note: 'estimate', drawn: true });
+  if (warm.any) addLayer({ id: 'warmth', name: 'Air temperature on the land', group: 'Harbor & sky', on: false, icon: 'thermo', color: '#eb6834', far: 99, note: 'estimate', drawn: true });
+  if (wind.any || warm.any) radar();
+}
 // the two layers that are weather, not things: the clouds overhead and the radar drape
 weather.cloudsOn = layer('clouds').on; en.city.treesOn = layer('trees').on;
-const radar = () => { weather.cloudsOn = layer('clouds').on; en.city.treesOn = layer('trees').on; const on = layer('radar').on, r: any = live.get('radar'), m = weather.radar, u = r?.url, b = r?.bounds; m.visible = false; if (!on || !u || !b || u.includes('{')) return; const [w, s, e, n] = Array.isArray(b) ? b : [b.west, b.south, b.east, b.north]; new THREE.TextureLoader().load('/api/img?u=' + encodeURIComponent(u), (t) => { (m.material as THREE.ShaderMaterial).uniforms.t.value?.dispose?.(); (m.material as THREE.ShaderMaterial).uniforms.t.value = t; const x0 = toX(w), x1 = toX(e), z0 = toZ(n), z1 = toZ(s); m.position.set((x0 + x1) / 2, 900, (z0 + z1) / 2); m.scale.set(x1 - x0, 1, z1 - z0); m.visible = layer('radar').on; }); };
+const loop = new RadarLoop(weather.radar), burned = new Burned((x, z) => !!CITY.lake && en.city.height(x, z) <= CITY.lake.level + 0.4); let wasWarm = false;
+const radar = () => {
+  weather.cloudsOn = layer('clouds').on; en.city.treesOn = layer('trees').on; wind.on = clock.isLive && !!layer('wind')?.on;
+  // the land carries one picture at a time: whichever was switched on last
+  const w = layer('warmth'), b = layer('burned'); if (w?.on && b?.on) (wasWarm ? w : b).on = false; wasWarm = !!w?.on;
+  warm.on = clock.isLive && !!w?.on; burned.on = !!b?.on; if (!burned.on) burned.playing = false; if (warm.on || burned.on) weather.cloudsOn = false;
+  loop.set(live.get('radar') as any, clock.isLive && layer('radar').on); if (loop.on) weather.cloudsOn = false;   // drawn clouds would hide the measured ones
+};
+void burned.load().then((any) => { if (!any) return; addLayer({ id: 'burned', name: 'Land that has burned', group: 'Nature', on: false, icon: 'flame', color: '#e0561e', far: 99, note: `${burned.file!.from} to ${burned.file!.to}`, drawn: true }); radar(); });
 // neighbourhood outline
 const hoodLine = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe9c98c, transparent: true, opacity: 0.9, depthTest: false })); hoodLine.renderOrder = 46; hoodLine.frustumCulled = false; hoodLine.visible = false; en.scene.add(hoodLine);
 const drawHood = (r: [number, number][] | null) => { hoodLine.visible = !!r; if (!r) return; const P: number[] = []; for (let i = 0; i + 1 < r.length; i++) { const n = Math.max(1, Math.ceil(Math.hypot(r[i + 1][0] - r[i][0], r[i + 1][1] - r[i][1]) / 40)); for (let k = 0; k < n; k++) for (const f of [k / n, (k + 1) / n]) { const x = r[i][0] + (r[i + 1][0] - r[i][0]) * f, z = -(r[i][1] + (r[i + 1][1] - r[i][1]) * f); P.push(x, en.city.height(x, z) + 3, z); } } hoodLine.geometry.dispose(); hoodLine.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); };
@@ -66,7 +92,9 @@ const past = new PastMaps(en.scene, (x, z) => en.city.height(x, z), () => ({ x: 
 const overlays = new Overlays(en.scene, (x, z) => en.city.height(x, z)); void overlays.load().then((any) => { if (any) overlays.sync(); });
 /** what the weather is thought to be at the height looked at, where that is well above the city's own station; not from so far out that no one hill is looked at */
 let aloft: { z: number; tempC?: number; snowM?: number } | null = null;
-const app = new App(en, live, fleet, world, clock, { rink: (n) => rinks.state(n), aloft: () => aloft, radar, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
+/** what the stations nearest to where you look say, for the line under the title; not from so far out that no one place is looked at */
+let nearby: { tempC?: number; place?: string; windMps?: number; windDir?: number; text?: string } | null = null;
+const app = new App(en, live, fleet, world, clock, { rink: (n) => rinks.state(n), aloft: () => aloft, nearby: () => nearby, mets: () => mets, warmScale: () => (warm.on ? warm.scale : null), tint, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
 fetch('/api/sources', { priority: 'low' }).then((r) => r.json()).then((l) => app.setNames(l)).catch(() => {});
 fetch('/city/places.json?v=' + en.city.version, { priority: 'low' }).then((r) => r.json()).then((d) => {
   const inside = (p: { x: number; y: number }) => inBounds(toLat(-p.y), toLon(p.x)); d.places = d.places.filter(inside); d.poi = d.poi.filter(inside);   // no labels past the edge of the map
@@ -97,8 +125,16 @@ live.start(); void fleet.load().then(() => { if (fleet.tracksFile && (CITY.trans
 const S = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }; const cur = { snow: new Float32Array(SLOTS), frost: new Float32Array(SLOTS), wet: 0, cloud: 0.3, precip: 0, snowf: 0, vis: 16000 };
 const PREV: Record<string, any> = { snow: { wx: 'snow', snowMmH: 3, precipMmH: 2, cloud: 0.72, visibilityM: 11000, snowDepthM: 0.15, tempC: -3, windMps: 5 }, rain: { wx: 'rain', precipMmH: 5, rainMmH: 5, cloud: 1, visibilityM: 8000, tempC: 11, windMps: 7 }, fog: { wx: 'fog', visibilityM: 700, cloud: 1, tempC: 8, windMps: 1 }, spring: { cloud: 0.25 }, summer: { cloud: 0.2 }, autumn: { cloud: 0.2 } };
 let typical = 0.5; const TRAFFIC = [0.10, 0.06, 0.05, 0.05, 0.08, 0.2, 0.46, 0.78, 0.84, 0.66, 0.58, 0.6, 0.64, 0.64, 0.7, 0.8, 0.9, 0.92, 0.76, 0.58, 0.46, 0.38, 0.28, 0.18];
-let skyT = 0; function sky(dt: number) {
-  const w: any = { ...(clock.weather() ?? {}), ...(clock.preview ? PREV[clock.preview] : {}) }, f: any = clock.env('forecast'), t = clock.lightTime(), k = 1 - Math.exp(-dt * 1.2); const ph = phenology(t), recent = (f?.historyDays ?? []).slice(-5).reduce((s: number, d: any) => s + (d.snowMm ?? d.snow ?? 0), 0); 
+let skyT = 0, wasLive = true;
+/** the city's one weather, with the sky and the wind of the place looked at laid over it where those are measured */
+function localWeather(base: any): any {
+  const F = en.rig.focus, y = en.city.height(F.x, F.z), close = !clock.preview && en.rig.pose.dist < 45000; nearby = null; if (!close) return base; const w = { ...base };
+  const skies: any[] = (clock.env('skies') as any[]) ?? []; if (skies.length > 1) { const d = (s: any) => Math.hypot(toX(s.lon) - F.x, toZ(s.lat) - F.z), s = skies.reduce((a, b) => (d(b) < d(a) ? b : a)); for (const k of ['wx', 'cloud', 'rainMmH', 'snowMmH', 'precipMmH', 'visibilityM', 'text']) w[k] = s[k]; }
+  if (!clock.isLive) return w; const a = windAt(mets, F.x, F.z, y); if (a.sure > 0.25) { w.windMps = Math.hypot(a.u, a.v); w.windDir = ((Math.atan2(-a.u, a.v) * 180) / Math.PI + 360) % 360; }
+  const c = nearest(mets, F.x, F.z, y, 'c'), v = nearest(mets.filter((m) => at10m(1, m.h) === 1), F.x, F.z, y, 'mps', 14000); if (c) nearby = { tempC: c.c, place: c.name, text: w.text, windMps: v?.mps, windDir: v?.deg }; return w;
+}
+function sky(dt: number) {
+  const w: any = { ...localWeather(clock.weather() ?? {}), ...(clock.preview ? PREV[clock.preview] : {}) }, f: any = clock.env('forecast'), t = clock.lightTime(), k = 1 - Math.exp(-dt * 1.2); const ph = phenology(t), recent = (f?.historyDays ?? []).slice(-5).reduce((s: number, d: any) => s + (d.snowMm ?? d.snow ?? 0), 0); 
   // snow by height: the city's own station low down, and the snow stations above it (live/snow.ts). What falls is snow or rain by the warmth at the height looked at
   const mountain: SnowEnv | null = clock.preview ? null : ((clock.env('snow') as any) ?? null), z0 = w.stationM ?? CITY.airport?.groundM ?? U.uSnowY.value.x, here = en.city.height(en.rig.focus.x, en.rig.focus.z), warm = temps(w.tempC != null ? [z0, w.tempC] : null, mountain), tHere = warm ? warm(Math.max(here, z0)) : (w.tempC ?? 5);
   const falling = (w.precipMmH ?? 0) > 0 || (w.snowMmH ?? 0) > 0 || w.wx === 'snow' || w.wx === 'rain', snowingLow = (w.snowMmH ?? 0) > 0 || w.wx === 'snow', snowing = snowingLow || (falling && here > z0 + 150 && tHere < 0.5);
@@ -111,7 +147,7 @@ let skyT = 0; function sky(dt: number) {
   // representative traffic volume: typical curve by hour, pulled toward observed road speeds when a feed provides them
   const hr = hourIn(clock.now()), i = Math.floor(hr), base = TRAFFIC[i % 24] + (TRAFFIC[(i + 1) % 24] - TRAFFIC[i % 24]) * (hr - i), dow = new Date(clock.now()).getDay(); typical += (base * (dow === 0 || dow === 6 ? 0.78 : 1) - typical) * k; let obs = 0, n = 0; for (const e of live.entities.values()) if (e.kind === 'roadsegment' && typeof e.props.ratio === 'number') { obs += e.props.ratio as number; n++; } U.uTraffic.value = n > 5 ? typical * 0.5 + (1.15 - obs / n) * 0.6 : typical; U.uTrafficOn.value = layer('traffic').on ? 1 : 0; U.uXray.value += (fleet.xray - U.uXray.value) * (1 - Math.exp(-dt * 4)); weather.update(dt, w);
 }
-en.onFrame.push((dt, now) => { clock.tick(dt); sky(dt); fleet.update(now, dt, live.skew); world.update(dt); labels.update(); app.tick(now); if ((en.city.loadedOnce || (now > 6500 && en.city.stats().tiles >= 45)) && !boot.classList.contains('out')) openUp(7); else if (!boot.classList.contains('out')) prog(live.connected ? 'Building the city' : 'Finding everyone', 0.5 + 0.5 * Math.min(1, en.city.stats().tiles / 70)); if (now - skyT > 1500) { skyT = now; const p = en.rig.goal, n = `#${p.x.toFixed(0)},${p.z.toFixed(0)},${p.dist.toFixed(0)},${(((p.az % 360) + 360) % 360).toFixed(0)},${p.tilt.toFixed(0)}`; if (n !== location.hash && !app.ambient && boot.classList.contains('out')) history.replaceState(null, '', n); } });
+en.onFrame.push((dt, now) => { clock.tick(dt); if (clock.isLive !== wasLive) { wasLive = clock.isLive; radar(); } readMets(now); sky(dt); fleet.update(now, dt, live.skew); world.update(dt); wind.update(dt, en.night); warm.update(dt); burned.update(dt); loop.update(dt); chips.update(world.shown, en.rig.pose.az, canvas.clientWidth, canvas.clientHeight, clock.isLive && !clock.preview && en.mpp < 60, world.selected); labels.update(); app.tick(now); if ((en.city.loadedOnce || (now > 6500 && en.city.stats().tiles >= 45)) && !boot.classList.contains('out')) openUp(7); else if (!boot.classList.contains('out')) prog(live.connected ? 'Building the city' : 'Finding everyone', 0.5 + 0.5 * Math.min(1, en.city.stats().tiles / 70)); if (now - skyT > 1500) { skyT = now; const p = en.rig.goal, n = `#${p.x.toFixed(0)},${p.z.toFixed(0)},${p.dist.toFixed(0)},${(((p.az % 360) + 360) % 360).toFixed(0)},${p.tilt.toFixed(0)}`; if (n !== location.hash && !app.ambient && boot.classList.contains('out')) history.replaceState(null, '', n); } });
 // Dismissing the loading screen and landing the opening view are one step. When tiles are slow, the 15 s
 // fallback used to drop the screen alone, leaving the camera at its pulled-back start and the welcome unshown.
 function openUp(flySeconds: number) {
@@ -127,4 +163,4 @@ canvas.addEventListener('pointermove', (e) => { if (e.buttons || performance.now
 canvas.addEventListener('click', (e) => { if (en.rig.wasDrag) return; const [x, y] = at(e), m = world.pick(x, y); if (m) { app.select({ t: m.ev ? 'event' : 'entity', id: m.id }); return; } const t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); return; } const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, b = ray ? en.city.pick(ray) : null, f = ray ? future.pick(ray) : null; if (f && (!b || f.dist <= ray!.origin.distanceTo(b.point))) app.select({ t: 'building', name: f.m.n, x: (f.m.b[0] + f.m.b[2]) / 2, z: (f.m.b[1] + f.m.b[3]) / 2, top: f.m.b[5], base: f.m.b[4], kick: f.m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: f.m.p } }); else if (b) app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); else app.select(null); });
 canvas.addEventListener('dblclick', (e) => { const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }); });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
-en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather };
+en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned };
