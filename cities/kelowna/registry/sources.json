@@ -70,5 +70,29 @@
   },
   "limitations": "Never a source for evacuation alerts or orders. A perimeter can be days older than the fire's status; a point is shown without one.",
   "adapter": "cities/kelowna/adapters/env/wildfires.ts"
+ },
+ {
+  "category": "weather",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "near-real-time",
+  "status": "integrated",
+  "id": "weather-now",
+  "name": "Weather observed at Kelowna Airport",
+  "provider": "Environment and Climate Change Canada",
+  "docs": "https://api.weather.gc.ca/",
+  "endpoint": "https://api.weather.gc.ca/collections/citypageweather-realtime/items/bc-48?f=json",
+  "dataType": "JSON, station observation",
+  "coverage": "Kelowna Airport; snow on the ground from the UBC Okanagan station",
+  "rateLimit": "not published; polled every 10 min",
+  "updateFrequency": "hourly",
+  "license": "Environment and Climate Change Canada Data Services End-use Licence 2.1.1, https://github.com/ECCC-MSC/open-data/blob/master/docs/licence/readme_en.md (read 2026-12-23): free for any lawful use; name the source; as is",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200: -6.3 C, calm, Cloudy, 1 cm of snow on the ground"
+  },
+  "limitations": "The sky and what is falling come as words, so cloud cover and rates of rain and snow are estimates. Takes the place of the engine's Open-Meteo feed.",
+  "adapter": "cities/kelowna/adapters/env/weather.ts"
  }
 ]

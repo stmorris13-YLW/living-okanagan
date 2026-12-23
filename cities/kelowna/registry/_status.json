@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T17:03:34.245Z",
+ "generated": "2026-12-23T17:21:07.999Z",
  "sources": [
   {
    "id": "transit-bct",
@@ -8,12 +8,12 @@
    "class": "live",
    "status": "integrated",
    "state": "ok",
-   "lastSuccessfulRetrieval": "2026-12-23T17:03:29.123Z",
-   "newestObservation": "2026-12-23T17:03:20.000Z",
-   "observationAgeS": 9,
-   "responseMs": 166,
+   "lastSuccessfulRetrieval": "2026-12-23T17:20:56.363Z",
+   "newestObservation": "2026-12-23T17:20:45.000Z",
+   "observationAgeS": 11,
+   "responseMs": 199,
    "pollReliability": 1,
-   "entities": 41,
+   "entities": 36,
    "events": 0,
    "error": null
   },
@@ -24,10 +24,10 @@
    "class": "live",
    "status": "integrated",
    "state": "ok",
-   "lastSuccessfulRetrieval": "2026-12-23T17:01:44.747Z",
+   "lastSuccessfulRetrieval": "2026-12-23T17:19:30.947Z",
    "newestObservation": "2026-12-23T13:33:08.000Z",
-   "observationAgeS": 12517,
-   "responseMs": 1063,
+   "observationAgeS": 13583,
+   "responseMs": 947,
    "pollReliability": 1,
    "entities": 0,
    "events": 2,
@@ -40,10 +40,10 @@
    "class": "near-real-time",
    "status": "integrated",
    "state": "ok",
-   "lastSuccessfulRetrieval": "2026-12-23T16:57:05.633Z",
+   "lastSuccessfulRetrieval": "2026-12-23T17:12:06.246Z",
    "newestObservation": null,
    "observationAgeS": null,
-   "responseMs": 643,
+   "responseMs": 610,
    "pollReliability": 1,
    "entities": 0,
    "events": 0,
@@ -55,15 +55,15 @@
    "provider": "adsb.fi / adsb.lol",
    "class": "live",
    "status": "integrated",
-   "state": "ok",
-   "lastSuccessfulRetrieval": "2026-12-23T17:03:29.862Z",
-   "newestObservation": "2026-12-23T17:03:27.670Z",
+   "state": "stale",
+   "lastSuccessfulRetrieval": "2026-12-23T17:19:55.857Z",
+   "newestObservation": "2026-12-23T17:19:53.707Z",
    "observationAgeS": 2,
-   "responseMs": 449,
-   "pollReliability": 0.9595375722543352,
+   "responseMs": 465,
+   "pollReliability": 0.967984934086629,
    "entities": 2,
    "events": 0,
-   "error": null
+   "error": "HTTP 429 opendata.adsb.fi"
   },
   {
    "id": "celestrak",
@@ -88,8 +88,8 @@
    "class": "scheduled",
    "status": "integrated",
    "state": "ok",
-   "lastSuccessfulRetrieval": "2026-12-23T17:02:39.090Z",
-   "newestObservation": "2026-12-23T17:02:39.083Z",
+   "lastSuccessfulRetrieval": "2026-12-23T17:20:30.217Z",
+   "newestObservation": "2026-12-23T17:20:30.210Z",
    "observationAgeS": 0,
    "responseMs": null,
    "pollReliability": 1,
@@ -223,7 +223,7 @@
    "pollReliability": 0,
    "entities": 0,
    "events": 0,
-   "error": "HTTP 429 api.open-meteo.com: {\"error\":true,\"reason\":\"Daily API request limit exceeded. Please try again tomorrow.\"}"
+   "error": "HTTP 429 api.open-meteo.com: {\"reason\":\"Daily API request limit exceeded. Please try again tomorrow.\",\"error\":true}"
   }
  ]
 }

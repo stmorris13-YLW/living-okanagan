@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { driveEvents, onMap } from '../adapters/roads/drivebc.ts';
 import { fireEvents, outline } from '../adapters/env/wildfires.ts';
+import { sky, weather } from '../adapters/env/weather.ts';
 import { CITY } from '../../../shared/city.ts';
 
 const NOW = Date.parse('2026-12-23T16:20:00Z');
@@ -42,4 +43,31 @@ describe('BC wildfires', () => {
 
 it('keeps the clock BC has kept since March 2026: seven hours behind UTC all year', () => {
   for (const d of ['2026-12-23T20:00Z', '2027-07-01T20:00Z']) expect(new Intl.DateTimeFormat('en-CA', { timeZone: CITY.tz, hour: '2-digit', hour12: false }).format(new Date(d))).toBe('13');
+});
+
+describe('the weather at Kelowna Airport', () => {
+  const v = (n: unknown) => ({ value: { en: n } });
+  // as published on 23 December 2026
+  const page = { properties: { currentConditions: { timestamp: { en: '2026-12-23T17:00:00Z' }, relativeHumidity: v(80), wind: { speed: v('calm') }, pressure: v(102.9), temperature: v(-6.3), dewpoint: v(-9.2), condition: { en: 'Cloudy' } } } };
+  const snow = { features: [{ properties: { 'date_tm-value': '2026-12-23T17:17:00.000Z', snw_dpth: 1, 'snw_dpth-qa': 100 } }] }, now = Date.parse('2026-12-23T17:20:00Z');
+  it('reads the observation, with the snow on the ground', () => {
+    const w = weather(page, snow, now); expect(w.t).toBe(Date.parse('2026-12-23T17:00:00Z'));
+    expect(w.value).toMatchObject({ tempC: -6.3, feelsC: -6.3, dewC: -9.2, humidity: 80, windMps: 0, pressureHpa: 1029, cloud: 1, wx: 'cloudy', snowDepthM: 0.01, precipMmH: 0, text: 'Cloudy' });
+    expect(w.value).not.toHaveProperty('gustMps'); expect(weather(page, undefined, now).value).not.toHaveProperty('snowDepthM');
+  });
+  it('turns wind into metres a second and prefers the wind chill', () => {
+    const c = { ...page.properties.currentConditions, wind: { speed: v(36), gust: v(54), bearing: v(224.7) }, windChill: v(-14) };
+    expect(weather({ properties: { currentConditions: c } }, undefined, now).value).toMatchObject({ windMps: 10, gustMps: 15, windDir: 225, feelsC: -14 });
+  });
+  it('refuses an old observation or none', () => {
+    expect(() => weather(page, snow, now + 4 * 3600e3)).toThrow(/recent/); expect(() => weather({}, snow, now)).toThrow(/recent/);
+  });
+  it("draws every condition in the station's words", () => {
+    // the words in use across Canada that day, and some summer ones
+    const want: Record<string, string> = { Sunny: 'clear', Clear: 'clear', 'Mainly Sunny': 'clear', 'Mainly Clear': 'clear', 'Partly Cloudy': 'clear', 'Mostly Cloudy': 'cloudy', Cloudy: 'cloudy', Mist: 'fog', Fog: 'fog', 'Freezing Fog': 'fog', Smoke: 'fog', Haze: 'fog',
+      'Light Snow': 'snow', 'Light Snowshower': 'snow', 'Snow Grains': 'snow', 'Light Snow and Drifting Snow': 'snow', 'Heavy Snow': 'snow', 'Light Rain': 'rain', Rain: 'rain', 'Light Rainshower': 'rain', 'Light Drizzle': 'rain', 'Light Freezing Rain': 'sleet', 'Light Rain and Snow': 'sleet', 'Ice Pellets': 'sleet', Thunderstorm: 'thunder', 'Thunderstorm with Light Rainshowers': 'thunder',
+      'Drifting Snow': 'clear', 'Blowing Snow': 'clear', 'Ice Crystals': 'clear' };
+    for (const [w, wx] of Object.entries(want)) expect([w, sky(w).wx]).toEqual([w, wx]);
+    expect(sky('Light Snow')).toMatchObject({ snowMmH: 5, rainMmH: 0 }); expect(sky('Heavy Snow').snowMmH).toBe(30); expect(sky('Rain').rainMmH).toBe(4); expect(sky('')).toEqual({}); expect(sky('Something new').wx).toBeUndefined();
+  });
 });

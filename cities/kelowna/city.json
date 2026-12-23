@@ -153,10 +153,10 @@
       ],
       " (ODbL). Weather: ",
       [
-        "Open-Meteo",
-        "https://open-meteo.com/"
+        "Data Source: Environment and Climate Change Canada",
+        "https://github.com/ECCC-MSC/open-data/blob/master/docs/licence/readme_en.md"
       ],
-      " (CC BY 4.0). Sky and Earth: CelesTrak, NASA JPL, USGS. Wildlife: ",
+      ". Sky and Earth: CelesTrak, NASA JPL, USGS. Wildlife: ",
       [
         "iNaturalist",
         "https://www.inaturalist.org/"
