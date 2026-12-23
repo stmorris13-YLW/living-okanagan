@@ -21,6 +21,7 @@ describe('snow on the hills', () => {
     expect(e.props.readings).toEqual([{ name: 'Snow on the ground', value: 75, unit: 'cm' }, { name: 'Change in 24 hours', value: -3, unit: 'cm' }, { name: 'Air', value: -9.9, unit: '°C' }, { name: 'Height', value: 1780, unit: 'm' }]);
   });
   it('uses a station beyond the map for the hills but does not draw it', () => { const m = mountain({ depth: SD.replace('2F05P Mission Creek', '2F10P Silver Star Mountain') }, NOW); expect(m.value.stations.map((s) => s.id)).toEqual(['2F19P', '2F10P']); expect(m.entities.map((e) => e.id)).toEqual(['mountain-snow:2F19P']); });
+  it('shows a station on a cold valley floor, but leaves it out of the hills', () => { const m = mountain({ depth: SD.replace('2F05P Mission Creek', '2E08P Beaverdell'), air: TA.replace('2F05P Mission Creek', '2E08P Beaverdell') }, NOW); expect(m.value.stations.map((s) => s.id)).toEqual(['2F19P']); expect(m.entities.map((e) => e.id)).toEqual(['mountain-snow:2F19P', 'mountain-snow:2E08P']); });
   it('fails rather than guess when no station has reported lately', () => { expect(() => mountain({ depth: SD }, NOW + 3 * 24 * H)).toThrow('no recent reading'); });
   it('adds up the cold that freezes a lake, and lets a thaw take it back', () => {
     expect(frost([8, 3, -2, -5, 1, -4])).toBe(10); expect(frost([-10, 20, 5])).toBe(0);

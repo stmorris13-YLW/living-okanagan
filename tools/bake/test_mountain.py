@@ -39,6 +39,12 @@ def test_listed_keeps_the_downhill_runs_on_the_map_longest_first():
                     (LineString([(0, 0), (90, 0)]), 'nordic', 'Loop', 'easy', False, False), (LineString([(9000, 0), (9900, 0)]), 'downhill', 'Away', 'easy', False, False), (Polygon([(0, 0), (9, 0), (9, 9)]), 'downhill', '', 'easy', False, False)], box(-1000, -1000, 1000, 1000))
     assert [q['n'] for q in r] == ['Long', 'Short', ''] and r[0]['d'] == 4 and r[0]['g'] == 1 and r[1]['l'] == 1 and r[2]['a'] == 1 and r[1]['p'] == [0, 0, 50, 0]
 
+def test_a_cat_track_stops_at_the_edge_of_a_lit_run():
+    line = LineString([(0, 0), (200, 0)]); lit = ski.lit_ground([(line, 'downhill', 'Night', 'easy', False, True), (LineString([(500, 0), (600, 0)]), 'downhill', 'Day', 'easy', False, False)])
+    assert ski.clear(LineString([(10, 0), (190, 0)]), lit) == []
+    a, b = ski.clear(LineString([(100, -100), (100, 100)]), lit); assert abs(a.length - 82) < .1 and abs(b.length - 82) < .1
+    day = LineString([(510, 0), (590, 0)]); assert ski.clear(day, lit) == [day] and ski.clear(day, ski.lit_ground([])) == [day]
+
 if __name__ == '__main__':
     fails = 0
     for k, f in list(globals().items()):

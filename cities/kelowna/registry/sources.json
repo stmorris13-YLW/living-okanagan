@@ -156,7 +156,7 @@
   "docs": "https://open.canada.ca/data/en/dataset/3a34bdd1-61b2-4687-8b55-c5db5e13ff50",
   "endpoint": "https://www.env.gov.bc.ca/wsd/data_searches/snow/asws/data/SD.csv",
   "dataType": "CSV: a column for each station, a row for each hour since 1 October; SD depth, TA air temperature, SW water content",
-  "coverage": "Ten stations from 807 to 1,870 m on and around the map; six stand on it",
+  "coverage": "Ten stations from 807 to 1,870 m on and around the map; six stand on it. Beaverdell, on a cold valley floor, is shown but not used to estimate the hills",
   "rateLimit": "not published; polled every 30 min",
   "updateFrequency": "hourly",
   "license": "Open Government Licence – British Columbia (linked from the dataset's record on open.canada.ca, read 2026-12-23; re-read before going public)",
@@ -166,5 +166,51 @@
   },
   "limitations": "Provisional readings, not yet checked. Between stations the depth is estimated by height alone. When lakes freeze is estimated from the cold so far, with the airport's daily mean temperatures (Environment Canada) for the valley.",
   "adapter": "cities/kelowna/adapters/env/mountain.ts"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "historical",
+  "status": "baked",
+  "id": "forest-zones-bec",
+  "name": "Forest zones (Biogeoclimatic Ecosystem Classification)",
+  "provider": "BC Ministry of Forests",
+  "docs": "https://open.canada.ca/data/en/dataset/f358a53b-ffde-4830-a325-a5a03ff672c3",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/ows (WFS, WHSE_FOREST_VEGETATION.BEC_BIOGEOCLIMATIC_POLY)",
+  "dataType": "polygons of ecosystem zones and subzones",
+  "coverage": "the whole map",
+  "rateLimit": "not published; read once for a bake",
+  "updateFrequency": "a new version every few years",
+  "license": "Open Government Licence – British Columbia",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "zones from ponderosa pine by the lake to Engelmann spruce and subalpine fir at Big White"
+  },
+  "limitations": "Gives the kind of forest, not the trees: how many stand in a zone, how tall and of what kind is an estimate."
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "historical",
+  "status": "baked",
+  "id": "land-cover-worldcover",
+  "name": "Land cover (ESA WorldCover 2020, by way of Overture Maps)",
+  "provider": "ESA WorldCover consortium",
+  "docs": "https://esa-worldcover.org/",
+  "endpoint": "Overture Maps, theme base, type land_cover",
+  "dataType": "polygons of forest, shrub, grass, crop, wetland and bare ground, from 10 m satellite images",
+  "coverage": "the whole map, where OpenStreetMap says nothing",
+  "rateLimit": "none published; read once for a bake",
+  "updateFrequency": "2020",
+  "license": "CC BY 4.0",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "read for the bounds of the map"
+  },
+  "limitations": "As the ground was in 2020: logging and fires since then are missing, the 2023 McDougall Creek fire among them."
  }
 ]

@@ -43,6 +43,10 @@ Then check what it guessed:
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.
+- **`ski`.** For a place with a ski hill: `{ "season": ["2026-12-03", "2027-04-04"], "hours": [9.25, 16], "lifts": { "Lara's Gondola": [7.75, 22] } }`.
+  The bake finds the lifts and runs by itself. This says when the chairs go round, since no lift company publishes which are
+  running, and they are marked simulated. Left out, they stand still. Kelowna is the example.
+- **`labels.peaks`.** Names of summits: `["Little White Mountain", x, z, height in metres]`, in metres east and south of the centre.
 - **`units`.** How numbers and times are written. Left out (`"us"`): °F, mph, feet, knots and a 12-hour clock with the month
   first. `"metric"`: °C, km/h, metres and a 24-hour clock with the day first ("Thursday 10 December, 10:31"). The words stay English.
 
@@ -75,7 +79,13 @@ Optional files make the bake better. Add them when you want to, and bake again:
 | `bake.json` → `"lit": [names]` | The areas whose streets get lamps spaced along them, when that is not the same list as `"dense"`. |
 | `bake.json` → `"called": {"City Centre": "Downtown Vernon"}` | Your names for places the map calls something else, on labels and in search. |
 | `bake.json` → `"osm": "overture"` | Builds the map from Overture Maps alone, downloading only your bounds, when the OpenStreetMap extract is too big or out of reach. Lane counts, lit streets and amenities mapped as points are lost. |
+| `bake/forest.py` | What grows in the woods: `FOREST(geo)` gives `(name, kind, polygons)`, a kind being how thick, how tall and which trees (`tools/bake/woods.py`). `HIGH` thins the trees above a height and `PARKS` sets them for parks and golf courses. Without it, every wood is the same mix. Kelowna's reads the Province's ecosystem map. |
 | `bake/trees.py`, `bake/lamps.py` | The city's own street trees (`TREES(geo)`: longitude, latitude, height, group) and street lights (`LAMPS(geo)`: longitude, latitude). Leave the areas `lamps.py` covers out of `"lit"`. Kelowna's are short examples. |
+
+**Hills and wild land.** Where nobody has mapped what covers the ground, the bake takes it from satellite land cover, by way of
+Overture. Woods are not listed tree by tree: a tile says what grows in each 10 m cell and the page plants it, so a map can take in
+whole mountains. Kelowna's 8,007 tiles come to 36 MB. To try a change on part of the map, pass `tools/bake/bake.py` a third argument
+with the tiles wanted: `west,south,east,north`, in kilometres from the centre.
 
 A place with an official 3D model or LiDAR can have its own recipe instead, as `cities/<id>/bake.sh`; Boston's is the example.
 
@@ -134,6 +144,11 @@ it reads the tide gauge on the waterfront, and the harbor in the scene rises and
   non-commercial use, and the OpenStreetMap attribution has to stay visible.
 - **Privacy is part of the design.** Nothing about a named person. No medical calls. Crime and fire only delayed and
   generalized. A feed that maps people to their homes does not belong in a living city.
+
+**Snow by height.** One depth of snow does for a flat city. Where there are hills, a feed can publish
+`ctx.env('snow', { stations: [{ id, name, lat, lon, z, depthM, tempC }], frost: [[z, degreeDays]] })`: the ground, roofs, trees and
+roads whiten by their own height, small still lakes freeze by the cold so far, and the header gives the weather at the height being
+looked at. [Kelowna's](../cities/kelowna/adapters/env/mountain.ts) reads nine mountain stations.
 
 A feed in your folder with the same name as an engine feed replaces it. Boston does this for the weather, with the station at
 its airport in place of the model.

@@ -2,6 +2,24 @@
 
 ## Living Kelowna
 
+### The whole valley, and up to the snow (23 December 2026)
+
+- **A bigger map**, 100 km by 70: north to Vernon, Coldstream and Lumby; south to Peachland, Summerland, Naramata, Penticton and Skaha
+  Lake; east to Joe Rich, Myra Canyon, Little White Mountain and Big White. 91 neighbourhoods, 32 saved places, and the names of
+  36 peaks and 29 lakes.
+- **Buses in three systems:** BC Transit's in Vernon and the South Okanagan as well as Kelowna's.
+- **Snow lies by height**, from nine of the Province's automated snow weather stations: on the ground, roofs, trees and roads. Small lakes
+  freeze by the cold so far. Looking at high ground, the header gives the temperature and snow there. The six stations on the
+  map can be clicked for their readings.
+- **Big White:** lifts with moving chairs and cabins (simulated, by the resort's season and hours), runs in the colours of the trail map,
+  and light on the runs that are open at night.
+- **Forests** follow the Province's ecosystem map. Orchards and vineyards have rows.
+- **Engine, for any city:** `ski` and `labels.peaks` in `city.json`, `called` in `bake.json`, `bake/forest.py`, land cover for unmapped ground, and the `snow`
+  record a feed can publish. Woods are a grid the page plants instead of a list of trees, so the new map packs into 77 MB for 7,000 km²
+  where the old one was 56 MB for 1,300 km².
+
+### The first version
+
 Built on 23 December 2026 from Living Toronto's `toronto` branch, whose own log follows. How it is looked after is in
 [docs/KELOWNA.md](docs/KELOWNA.md).
 

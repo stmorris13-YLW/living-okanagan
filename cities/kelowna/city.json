@@ -105,8 +105,8 @@
   },
   "text": {
     "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, the City of Vernon, the City of Penticton, Westbank First Nation, the Okanagan Indian Band, the Penticton Indian Band or any data provider. Provided as is, with no warranty of any kind. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
-    "searchHint": "A street, winery, park or bus",
-    "form": "City form is from OpenStreetMap and Overture. In the City of Kelowna the street trees and street lights are the City's own inventories, the trees drawn by species; everywhere else the lights are spaced along the streets as an estimate. Neighbourhood outlines are approximate. Colours and windows are stylized.",
+    "searchHint": "A street, winery, ski run or bus",
+    "form": "City form is from OpenStreetMap and Overture. In the City of Kelowna the street trees and street lights are the City's own inventories, the trees drawn by species; everywhere else the lights are spaced along the streets as an estimate. The forests follow the Province's ecosystem map, zone by zone, with an estimated number and height of trees. Snow on the ground is measured at stations between 460 m and 1,870 m and estimated by height between and above them; which lakes are frozen is estimated from the cold so far. Lifts and ski runs are where OpenStreetMap has them; the chairs are simulated from the resort's published hours. Neighbourhood outlines are approximate. Colours and windows are stylized.",
     "buildingRest": "Footprint and height: OpenStreetMap and Overture, estimated from the kind of building where not recorded",
     "attribution": [
       "For interest only, not for navigation or safety",
@@ -139,7 +139,17 @@
         "Mapzen Terrain Tiles",
         "https://registry.opendata.aws/terrain-tiles/"
       ],
-      ". ",
+      ". Land cover: ",
+      [
+        "© ESA WorldCover project",
+        "https://esa-worldcover.org/"
+      ],
+      ", contains modified Copernicus Sentinel data (2020) processed by the ESA WorldCover consortium (",
+      [
+        "CC BY 4.0",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "), by way of Overture. ",
       "Street trees, street lights and urban centres: ",
       [
         "City of Kelowna Open Data",
@@ -165,6 +175,16 @@
       [
         "BC Wildfire Service",
         "https://wildfiresituation.nrs.gov.bc.ca/"
+      ],
+      "; snow on the hills: ",
+      [
+        "BC snow survey and weather stations",
+        "https://www2.gov.bc.ca/gov/content/environment/air-land-water/water/water-science-data/water-data-tools/snow-survey-data"
+      ],
+      "; forests: the BC ecosystem map (BEC); names of peaks and lakes: ",
+      [
+        "BC Geographical Names",
+        "https://apps.gov.bc.ca/pub/bcgnws/"
       ],
       ". Contains information licensed under the ",
       [

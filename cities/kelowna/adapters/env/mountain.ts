@@ -11,14 +11,16 @@ import { CITY } from '../../../../shared/city.ts';
  */
 const DATA = 'https://www.env.gov.bc.ca/wsd/data_searches/snow/asws/data/';
 const DAILY = 'https://api.weather.gc.ca/collections/climate-daily/items?f=json&CLIMATE_IDENTIFIER=1123939&limit=400&sortby=LOCAL_DATE&properties=LOCAL_DATE,MEAN_TEMPERATURE&datetime=';
-export interface Station { id: string; name: string; lat: number; lon: number; z: number }
+export interface Station { id: string; name: string; lat: number; lon: number; z: number; /** shown on the map, but not taken to stand for the hills at its height */ alone?: true }
 /** On and around the map: places and heights from the Province's own list (WHSE_WATER_MANAGEMENT.SSL_SNOW_ASWS_STNS_SP) */
 export const STATIONS: Station[] = [
   { id: '2F05P', name: 'Mission Creek', lat: 49.94467, lon: -118.9497, z: 1780 }, { id: '2F09P', name: 'Whiterocks Mountain', lat: 50.01669, lon: -119.7461, z: 1800 },
   { id: '2F19P', name: 'Oyama Lake', lat: 50.11633, lon: -119.279, z: 1360 }, { id: '2F03AP', name: 'McCulloch', lat: 49.76731, lon: -119.12403, z: 1245 },
   { id: '2F18P', name: 'Brenda Mine', lat: 49.86236, lon: -119.98211, z: 1460 }, { id: '2F08P', name: 'Greyback Reservoir', lat: 49.61634, lon: -119.42268, z: 1550 },
   { id: '2F10P', name: 'Silver Star Mountain', lat: 50.37136, lon: -119.06211, z: 1840 }, { id: '2E07P', name: 'Grano Creek', lat: 49.55197, lon: -118.6773, z: 1870 },
-  { id: '2E08P', name: 'Beaverdell', lat: 49.4564, lon: -119.0886, z: 807 }, { id: '2F26P', name: 'Ellis Creek', lat: 49.4127, lon: -119.38332, z: 1540 },
+  { id: '2F26P', name: 'Ellis Creek', lat: 49.4127, lon: -119.38332, z: 1540 },
+  // on the floor of a narrow valley where cold air settles: true there, but it would chill every slope at its height
+  { id: '2E08P', name: 'Beaverdell', lat: 49.4564, lon: -119.0886, z: 807, alone: true },
 ];
 const VALLEY_Z = 433, HOUR = 3600e3;
 
@@ -45,8 +47,8 @@ export function mountain(f: Files, now: number): { t: number; value: { stations:
   const ids = STATIONS.map((s) => s.id), D = columns(f.depth, ids), T = f.air ? columns(f.air, ids) : new Map(), W = f.water ? columns(f.water, ids) : new Map(), b = CITY.bounds, stations: (Station & { depthM?: number; tempC?: number; at: number })[] = [], entities: Entity[] = [], cold: [number, number][] = [];
   for (const s of STATIONS) {
     const air: [number, number][] = T.get(s.id) ?? [], d = steady(D.get(s.id), now), last = air.filter(([t]) => t <= now && t > now - 6 * HOUR).pop(), w = steady(W.get(s.id), now), before = d && steady(D.get(s.id), d.t - 24 * HOUR);
-    const good = d && d.v > -5 && d.v < 800, days = daily(air); if (days.length > 5) cold.push([s.z, frost(days)]); if (!good && !last) continue;
-    const t = Math.max(good ? d.t : 0, last?.[0] ?? 0), cm = good ? Math.max(0, Math.round(d.v)) : undefined; stations.push({ ...s, depthM: cm === undefined ? undefined : cm / 100, tempC: last?.[1], at: t });
+    const good = d && d.v > -5 && d.v < 800, days = daily(air); if (days.length > 5 && !s.alone) cold.push([s.z, frost(days)]); if (!good && !last) continue;
+    const t = Math.max(good ? d.t : 0, last?.[0] ?? 0), cm = good ? Math.max(0, Math.round(d.v)) : undefined; if (!s.alone) stations.push({ ...s, depthM: cm === undefined ? undefined : cm / 100, tempC: last?.[1], at: t });
     if (s.lat < b.south || s.lat > b.north || s.lon < b.west || s.lon > b.east) continue;
     entities.push({ id: 'mountain-snow:' + s.id, kind: 'sensor', source: 'mountain-snow', basis: 'observed', label: `${s.name} snow station`, lat: s.lat, lon: s.lon, alt: s.z, t, expires: now + 6 * HOUR, props: { readings: readings([
       ['Snow on the ground', cm, 'cm'], ['Change in 24 hours', cm !== undefined && before ? Math.round(d!.v - before.v) : undefined, 'cm'], ['Water in the snow', w && w.v >= 0 ? w.v : undefined, 'mm'], ['Air', last?.[1], '°C'], ['Height', s.z, 'm']]), status: 'As it arrives, not yet checked by the Province' } });

@@ -1,9 +1,10 @@
 # Living Kelowna
 
-**A miniature Okanagan Valley, from Vernon through Kelowna to Penticton, that runs on the real valley's data.** Buses and
-aircraft move where they really are, over the valley's real hills, and the light follows the real sun.
+**A miniature Okanagan, from Vernon through Kelowna to Penticton and up to Big White, that runs on the real valley's data.** Buses
+and aircraft move where they really are, over the valley's real hills. The light follows the real sun, and snow lies as deep as the
+stations on the mountains measure it.
 
-![Both shores of Okanagan Lake, joined by the William R. Bennett Bridge](docs/media/kelowna-both-shores.jpg)
+![Big White at dusk: the village, the gondola and the runs lit for night skiing](docs/media/big-white-dusk.jpg)
 
 **See it: [living-kelowna.onrender.com](https://living-kelowna.onrender.com)** (it sleeps when nobody is looking, so the first load can
 take a minute). Built on [Living Boston](https://github.com/RealMithrandir/living-boston)
@@ -13,15 +14,29 @@ ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouv
 
 ## What is in it
 
-- **The valley**, 100 km of it: Vernon, Coldstream and Kalamalka Lake in the north; Lake Country, Kelowna, West Kelowna and
+- **The valley**, 100 km of it: Vernon, Coldstream, Lumby and Kalamalka Lake in the north; Lake Country, Kelowna, West Kelowna and
   Peachland in the middle; Summerland, Naramata and Penticton, down to Skaha Lake, in the south.
-- **Live:** BC Transit buses in Kelowna, Vernon and the South Okanagan, aircraft, highway conditions from DriveBC, wildfires from the BC Wildfire Service, and the weather
-  at Kelowna Airport from Environment Canada.
+- **Big White**, up Highway 33 through Joe Rich: the village, the runs, and the lifts with their chairs going round. The runs that
+  are lit for night skiing light up.
+- **Snow and ice by height.** The valley can be bare while the plateau is white. The ground, roofs, trees and side roads whiten, small
+  lakes freeze from the top of the hills down, and snow ghosts stand at the summit when it is deep enough.
+- **Live:** BC Transit buses in Kelowna, Vernon and the South Okanagan, aircraft, highway conditions from DriveBC, wildfires from the BC Wildfire Service, the weather
+  at Kelowna Airport from Environment Canada, and snow depth and temperature from the Province's mountain snow stations.
 - **The City of Kelowna's own trees and street lights:** about 24,600 trees, drawn by species, and 16,800 lights.
-- **Estimated:** street lights outside the City of Kelowna, most neighbourhood outlines, and the height of any building whose
-  height is not recorded. Cars on the streets are simulated.
+- **The forests** by zone, from the Province's ecosystem map: pine by the lake, fir above it, spruce at the top. Orchards and
+  vineyards have their rows.
+- **Estimated:** snow between the stations, which lakes are frozen, how many trees stand in a forest, street lights outside the
+  City of Kelowna, most neighbourhood outlines, and the height of any building whose height is not recorded. Cars on the streets and chairs on the lifts are simulated.
+
+![Both shores of Okanagan Lake, joined by the William R. Bennett Bridge](docs/media/kelowna-both-shores.jpg)
+
+![Big White: runs, lifts and village](docs/media/big-white.jpg)
+
+![Lake Country, with Wood Lake to the north](docs/media/lake-country.jpg)
 
 ![West Kelowna, Highway 97 and Mount Boucherie](docs/media/kelowna-west.jpg)
+
+The pictures show the snow measured on 23 December 2026, under a clear sky chosen for them.
 
 ## Run it
 
