@@ -90,7 +90,7 @@ en.onFrame.push((dt, now) => { clock.tick(dt); sky(dt); fleet.update(now, dt, li
 function openUp(flySeconds: number) {
   boot.classList.add('out'); setTimeout(() => boot.remove(), 1400);
   if (!hash) en.rig.flyTo(OPENING, flySeconds);
-  setTimeout(() => app.welcome(), hash ? 2500 : 5200);
+  setTimeout(() => app.welcome(), CITY.text?.notice ? 0 : hash ? 2500 : 5200);
 }
 setTimeout(() => { if (!boot.classList.contains('out')) openUp(2.5); }, 15000);
 
