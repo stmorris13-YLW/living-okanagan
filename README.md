@@ -1,9 +1,10 @@
 # Baked valley
 
-The map Living Kelowna draws, as one file. `tools/get-city.sh` on `main` downloads the one named in `cities/kelowna/tiles.env`
+The map Living Okanagan draws, as one file. `tools/get-city.sh` on `main` downloads the one named in `cities/kelowna/tiles.env`
 and checks it.
 
-- `living-kelowna-city-0d52182b78.tar`: Vernon to Penticton and up to Big White (23 December 2026)
+- `living-kelowna-city-9248ccaa34.tar`: Vernon to Penticton and up to Big White, with neighbourhood names on their own shores (23 December 2026)
+- `living-kelowna-city-0d52182b78.tar`: the same, before the names were put right
 - `living-kelowna-city-fe405f0fb7.tar`: the first map, Kelowna and West Kelowna. Kept so the site can go back to it
 
 Built from OpenStreetMap and Overture Maps data (© OpenStreetMap contributors, ODbL), Mapzen terrain tiles, and City of Kelowna
