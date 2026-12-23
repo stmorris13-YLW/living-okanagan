@@ -2,21 +2,24 @@ import * as THREE from 'three';
 import { COMMON_FRAG, COMMON_VERT, U } from './env.ts';
 
 const V_BODY = /* glsl */ `
-attribute vec4 inst; varying vec3 vW; varying vec3 vN; varying float vR; varying float vY; varying vec3 vLp; varying float vG; uniform float uKeep,uLeaf;
+attribute vec4 inst; varying vec3 vW; varying vec3 vN; varying float vR; varying float vY; varying vec3 vLp; varying float vG; uniform float uKeep,uLeaf,uFat; uniform float uSnowAt[8]; uniform vec2 uSnowY; varying float vLoad;
+float deep(float y){ float f=clamp((y-uSnowY.x)/uSnowY.y,0.,6.999); int i=int(f); return mix(uSnowAt[i],uSnowAt[i+1],f-float(i)); }
 float hh(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
 void main(){
-  vec4 I=inst*32767.; float r=hh(I.xyz*.01); ${'' /* group × 1000 + height in decimetres (tools/bake/solids.py TREE): 0 unknown, 1 broad, 2 oak, 3 airy, 4 columnar, 5 spruce, 6 pine, 7 flowering */}
+  vec4 I=inst*32767.; float r=hh(I.xyz*.01); ${'' /* group × 1000 + height in decimetres (tools/bake/solids.py TREE): 0 unknown, 1 broad, 2 oak, 3 airy, 4 columnar, 5 spruce, 6 pine, 7 flowering, 8 subalpine fir */}
   float code=floor(I.w+.5), G=floor(code/1000.), H=mod(code,1000.)*.1; vG=G; vec3 p=position;
   float rad=min(H*(.30+.14*r),6.4)*(G==1.?1.12:G==2.?1.18:G==3.?.95:G==7.?1.15:1.); if(G==4.) rad=min(H*(.12+.04*r),2.6);
-  bool con=G==5.||G==6.||(G==0.&&r>.86); if(!con) rad*=mix(.84,1.,uLeaf); vR=G==0.?r:(con?.87+.12*r:.85*r); vY=position.y;
-  if(con){ float t=clamp((p.y-.12)/.88,0.,1.); p.xz*=G==6.?mix(.75,.9,sin(t*3.1416))*.62*(1.-.35*t):mix(1.25,.18,t)*.62; rad*=G==6.?1.05:.85; H*=1.08; } ${'' /* pine: a rounder, flatter crown */}
+  bool con=G==5.||G==6.||G==8.||(G==0.&&r>.86); if(!con) rad*=mix(.84,1.,uLeaf); vR=G==0.?r:(con?.87+.12*r:.85*r); vY=position.y;
+  if(con){ float t=clamp((p.y-.12)/.88,0.,1.); p.xz*=G==6.?mix(.75,.9,sin(t*3.1416))*.62*(1.-.35*t):mix(1.25,.18,t)*.62; rad*=G==6.?1.05:.85; H*=1.08; if(G==8.){ p.xz*=mix(.72,.9,t); H*=1.1; } } ${'' /* pine: a rounder, flatter crown; subalpine fir: a spire */}
   else { float w=.82+.36*hh(position*3.1+I.xyz*.01); p.xz*=w; p.y*=.92+.16*hh(position+I.zxy*.013); }
+  ${'' /* where the snow is deeper than a man, rime and snow build up until the trees are snow ghosts: stout white shapes */}
+  float dp=deep((modelMatrix*vec4(I.xyz*.0625,1.)).y); vLoad=con?clamp(dp/.12,0.,1.)*.30+smoothstep(.3,1.3,dp)*.18+smoothstep(1.,2.1,dp)*.52:clamp(dp/.12,0.,1.)*.4; if(con&&p.y>.1) rad*=1.+.35*smoothstep(1.1,2.3,dp); rad*=uFat;
   float a=r*40.; p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz; vec3 q=vec3(p.x*rad,p.y*H,p.z*rad); q.x+=sin(uTime*1.3+I.x*.02+I.z*.013)*.02*H*p.y*p.y; vLp=position;
   if(hh(I.zyx*.017)>uKeep) q*=0.;
   vec4 w=modelMatrix*vec4(I.xyz*.0625+q,1.); vW=w.xyz; vN=normalize(vec3(p.x/max(rad*.4,.1),(position.y-.55)*1.6,p.z/max(rad*.4,.1)));
   gl_Position=projectionMatrix*viewMatrix*w; }`;
 const FRAG = COMMON_FRAG + /* glsl */ `
-uniform float uA2C; varying vec3 vW; varying vec3 vN; varying float vR; varying float vY; varying vec3 vLp; varying float vG;
+uniform float uA2C; varying float vLoad; varying vec3 vW; varying vec3 vN; varying float vR; varying float vY; varying vec3 vLp; varying float vG;
 void main(){
   bool con=vR>.86; float r2=fract(vR*13.7), r3=fract(vR*31.3); vec3 N=normalize(vN); float bare=con?0.:1.-uLeaf;
   float alpha=1.;
@@ -34,13 +37,14 @@ void main(){
   if(vG==2.) fall=mix(vec3(.45,.20,.08),vec3(.36,.24,.12),r3); else if(vG==3.) fall=mix(vec3(.72,.60,.14),vec3(.62,.52,.18),r3); else if(vG==4.) fall=vec3(.82,.66,.10); else if(vG==7.) fall=mix(vec3(.62,.12,.10),vec3(.50,.16,.24),r3);
   if(vG==3.) g=mix(g,vec3(.20,.26,.10),.5); if(vG==5.&&r2>.55) g=mix(g,vec3(.20,.30,.33),.6); ${'' /* airy foliage lighter; some spruces blue */} vec3 spr=mix(vec3(.42,.50,.20),vec3(.82,.55,.60),step(.9,r3));
   if(!con){ g=mix(g,fall,uAutumn*smoothstep(0.,.35,uAutumn+.35-r2*.5)); g=mix(g,spr,uSpring*.6); g=mix(g,mix(vec3(.20,.17,.15),vec3(.27,.23,.20),r2),bare); }
-  float ao=mix(.42,1.,smoothstep(.05,.85,vY)); vec3 alb=mix(g,vec3(.86,.89,.93),uSnow*smoothstep(.1,.8,N.y)*(con?.75:.5)); alb*=.9+.2*h21(floor(vLp.xy*9.)+vR*77.);
+  float ao=mix(.42,1.,smoothstep(.05,.85,vY)); ${'' /* snow lies on the upper side of a branch, then all over as the load grows */}
+  float lay=con?vLoad*smoothstep(mix(.15,-.9,vLoad*vLoad),mix(.85,.25,vLoad),N.y+(h21(floor(vLp.xy*11.)+vR*53.)-.5)*.7*(1.-vLoad*.6)):vLoad*smoothstep(.1,.8,N.y); vec3 alb=mix(g,vec3(.84,.87,.92),clamp(lay*1.15,0.,.97)); alb*=.9+.2*h21(floor(vLp.xy*9.)+vR*77.);
   vec3 c=lit(alb,N,vW,ao); float back=pow(max(dot(normalize(vW-cameraPosition),uSunDir),0.),3.); c+=g*uSunCol*back*.35*(1.-bare);
   c+=vec3(1.,.72,.42)*alb*uLamps*.10*(1.-vY);
   if(uXray>.01) c=mix(c,c*.25,uXray);
   gl_FragColor=vec4(fog(c,vW,cameraPosition),alpha);
 }`;
-export const treeUniforms = { uKeep: { value: 1 }, uA2C: { value: 1 } };
+export const treeUniforms = { uKeep: { value: 1 }, uA2C: { value: 1 }, /** how much stouter the trees that are left are drawn, when the far ones are thinned out */ uFat: { value: 1 } };
 export const treeMaterial = new THREE.ShaderMaterial({ uniforms: { ...U, ...treeUniforms }, vertexShader: COMMON_VERT + V_BODY, fragmentShader: FRAG, alphaToCoverage: true });
 export const treeDepth = new THREE.ShaderMaterial({
   uniforms: { ...U, ...treeUniforms }, vertexShader: COMMON_VERT + V_BODY,

@@ -72,6 +72,12 @@ export interface City {
    * grass stays green.
    */
   seasons?: 'north' | 'south' | 'evergreen';
+  /**
+   * When the ski lifts turn, for a place whose tiles have some. No lift company publishes which are running at this minute,
+   * so the chairs go round by these hours and are marked simulated: first and last day of the season (YYYY-MM-DD), the usual
+   * hours of the day (decimal, 9.25 is a quarter past nine), and the hours of lifts that keep their own, by name.
+   */
+  ski?: { season: [string, string]; hours: [number, number]; lifts?: Record<string, [number, number]> };
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;
    * "metric" is °C, km/h, metres and a 24-hour clock with the day first. The words stay English either way. */
   units?: 'us' | 'metric';
@@ -81,6 +87,8 @@ export interface City {
   labels?: {
     /** names drawn on water and other open ground: [name, x, z, most kilometres of camera distance it shows at] */
     water?: [string, number, number, number][];
+    /** mountains, marked at the top: [name, x, z, most kilometres of camera distance it shows at] */
+    peaks?: [string, number, number, number][];
     /** squares worth a label, as a regular expression on the name */
     squares?: string;
   };
@@ -213,6 +221,8 @@ export function check(c: any, id: string): City {
     }
   }
   if (c.ships !== undefined && (typeof c.ships !== 'object' || Object.values(c.ships).some((v) => typeof v !== 'string'))) bad('"ships" maps a kind of ship to a model name, such as { "cargo": "bulk" }');
+  const hrs = (v: unknown) => Array.isArray(v) && v.length === 2 && num(v[0], 0, 24) && num(v[1], 0, 24) && v[0] < v[1], day = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v));
+  if (c.ski !== undefined && !(Array.isArray(c.ski?.season) && c.ski.season.length === 2 && c.ski.season.every(day) && c.ski.season[0] < c.ski.season[1] && hrs(c.ski.hours) && Object.values(c.ski.lifts ?? {}).every(hrs))) bad('"ski" needs a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first; "lifts" gives hours by name');
   if (c.seasons !== undefined && !['north', 'south', 'evergreen'].includes(c.seasons)) bad('"seasons" is "north", "south" or "evergreen"');
   return c as City;
 }

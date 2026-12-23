@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { COMMON_FRAG, COMMON_VERT, U } from './env.ts';
 
 const FRAG = COMMON_FRAG + /* glsl */ `
-varying vec3 vW; varying vec2 vL;
+varying vec3 vW; varying vec2 vL; varying float vSize;
 uniform float uMode,uMaskLo,uInland; uniform sampler2D uShore,uReflTex; uniform vec4 uShoreBox; uniform vec2 uRes;
 
 // Surface slope from three drifting octaves of the shared noise.
@@ -53,10 +53,19 @@ void main(){
     float cap=smoothstep(.80-uWave*.16,.94-uWave*.1,noise(vW.xz*.016+uWind*uTime*.006)*.6+noise(vW.xz*.06-uWind*uTime*.02)*.4)*smoothstep(8.,1.,px)*uWave;
     c+=(vec3(.8)*foam*.22+vec3(.75)*cap)*(uSunCol*.19+uSkyCol*.6);
   }
+  ${'' /* a lake freezes when enough cold has gone into it: the larger, the more (vSize: 30 log10 of its square metres) */}
+  float fz=uInland>.5&&vSize>1.?frost(vW.y):0.;
+  if(fz>1.){
+    float need=10.+60.*pow(pow(10.,vSize/30.)*1e-6,.7), nz=noise(vW.xz*.009)*.6+noise(vW.xz*.041)*.4, ice=smoothstep(.75,1.25,fz/need+(nz-.5)*.5);
+    if(ice>.01){
+      float white=hides(snowDepth(vW.y),.03), crack=smoothstep(.035,.0,abs(noise(vW.xz*.017)-.5))*smoothstep(3.,.4,px); vec3 a=mix(vec3(.36,.43,.46)+.10*nz+.12*crack,vec3(.86,.88,.92),clamp((white-nz*.5*(1.-white))*1.2,0.,1.)*.96);
+      vec3 s=lit(a,vec3(0.,1.,0.),vW,1.); s=mix(s,sky(reflect(-V,vec3(0.,1.,0.))),(1.-white)*(.06+.5*pow(1.-max(V.y,0.),4.))); c=mix(c,s,ice);
+    }
+  }
   if(uXray>.01) c=mix(c,c*.3+vec3(.008,.016,.026),uXray);
   gl_FragColor=vec4(fog(c,vW,cameraPosition),1.);
 }`;
-const VERT = COMMON_VERT + 'attribute vec4 pos4; varying vec3 vW; varying vec2 vL; void main(){ vec4 w=modelMatrix*vec4(pos4.xyz,1.); vW=w.xyz; vL=pos4.xz*2047.9375; gl_Position=projectionMatrix*viewMatrix*w; }';
+const VERT = COMMON_VERT + 'attribute vec4 pos4; attribute vec4 attr; varying vec3 vW; varying vec2 vL; varying float vSize; void main(){ vSize=floor(attr.w*255.+.5); vec4 w=modelMatrix*vec4(pos4.xyz,1.); vW=w.xyz; vL=pos4.xz*2047.9375; gl_Position=projectionMatrix*viewMatrix*w; }';
 export const shore = { uShore: { value: null as THREE.Texture | null }, uShoreBox: { value: new THREE.Vector4(0, 0, 1, 1) } };
 export function waterMaterial(kind: 'sea' | 'inland' | 'far') {
   const m = new THREE.ShaderMaterial({ uniforms: { ...U, ...shore, uInland: { value: kind === 'sea' ? 0 : 1 }, uMode: { value: kind === 'far' ? 2 : 0 }, uMaskLo: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG });

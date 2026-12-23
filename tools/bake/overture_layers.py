@@ -15,6 +15,12 @@ CONFIDENT = 0.95   # places come from business listings; below this many are clo
 NOT_WATER = {'swimming_pool', 'wastewater', 'fountain', 'reflecting_pool', 'hot_tub'}
 HOODS = {'neighborhood': 'neighbourhood', 'macrohood': 'suburb', 'microhood': 'neighbourhood'}
 
+# ski runs and lifts, for a place with a mountain
+PISTES = {'downhill', 'nordic', 'snow_park', 'sleigh'}
+LIFTS = {'gondola', 'cable_car', 'chair_lift', 'mixed_lift', 't-bar', 'j-bar', 'drag_lift', 'platter', 'rope_tow', 'magic_carpet'}
+# what grows where nobody has mapped it: satellite land cover (ESA WorldCover, by way of Overture) -> the bake's own words
+COVER = {'forest': 'wood', 'shrub': 'scrub', 'grass': 'grass', 'crop': 'grass', 'moss': 'scrub', 'barren': 'rock', 'wetland': 'wetland'}
+
 def spans(rules, key):
     """[(from, to, value)] of a list of Overture rules, whose `between` is a stretch of the segment or None for all of it"""
     return [(*(r.get('between') or (0.0, 1.0)), r[key]) for r in rules or []]
@@ -58,7 +64,7 @@ def layers(R):
     """the rows of each Overture type -> the layers of osm_extract.py, in local metres"""
     from geo import to_local
     from osm_tags import ROAD, AREA, POI
-    L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part')}
+    L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part', 'cover', 'piste', 'lift', 'pylon')}
     geo = lambda r: to_local(shapely.from_wkb(bytes(r['geometry'])))
     sound = lambda g: g if g.is_valid else g.buffer(0)
     for r in R['segment']:
@@ -88,10 +94,19 @@ def layers(R):
                 if g.geom_type in ('Polygon', 'MultiPolygon'): L['pier'].append((sound(g), c, t.get('floating', '')))
                 continue
             cls = next((v for (k, w), v in AREA.items() if t.get(k) == w), None)
-            if typ == 'land_use' and c in ('vineyard', 'orchard'): cls = 'wood' if c == 'orchard' else 'grass'
+            if typ == 'land_use' and c in ('vineyard', 'orchard'): cls = c
+            if r['subtype'] == 'winter_sports':
+                if c in PISTES: L['piste'].append((sound(g) if poly else g, c, nm or t.get('piste:name', ''), t.get('piste:difficulty', ''), t.get('gladed') == 'yes', t.get('lit') == 'yes'))
+                continue
+            if r['subtype'] == 'aerialway':
+                if c == 'pylon': L['pylon'].append((g.x, g.y)) if g.geom_type == 'Point' else None
+                elif g.geom_type == 'LineString' and c in LIFTS: L['lift'].append((g, c, nm, t.get('aerialway:occupancy', ''), t.get('aerialway:duration', ''), t.get('aerialway:capacity', '')))
+                continue
             if poly and cls: L['area'].append((sound(g), cls, nm, t.get('sport', '')))
             k = next((k for k, vs in POI.items() if t.get(k) in vs), None)
             if nm and k: p = g if g.geom_type == 'Point' else g.representative_point(); L['poi'].append((p.x, p.y, k, t[k], nm, r.get('wikidata') or '', g.area if poly else 0.0, r['id']))
+    for r in R.get('land_cover', []):
+        if COVER.get(r['subtype']) and ((r.get('cartography') or {}).get('min_zoom') or 0) >= 8: L['cover'].append((sound(geo(r)), COVER[r['subtype']]))   # the finer of its two drawings
     for r in R['water']:
         g = geo(r)
         if g.geom_type in ('Polygon', 'MultiPolygon') and r['class'] == 'swimming_pool': L['area'].append((sound(g), 'pool', '', '')); continue
@@ -114,8 +129,8 @@ def layers(R):
 
 if __name__ == '__main__':
     rel = release(); print('overture release', rel, flush=True)
-    with cf.ThreadPoolExecutor(5) as ex:
-        R = dict(ex.map(lambda a: fetch(*a, rel), [('transportation', 'segment'), ('base', 'land_use'), ('base', 'land'), ('base', 'infrastructure'), ('base', 'water'), ('buildings', 'building_part'), ('divisions', 'division'), ('places', 'place')]))
+    with cf.ThreadPoolExecutor(6) as ex:
+        R = dict(ex.map(lambda a: fetch(*a, rel), [('transportation', 'segment'), ('base', 'land_use'), ('base', 'land'), ('base', 'infrastructure'), ('base', 'land_cover'), ('base', 'water'), ('buildings', 'building_part'), ('divisions', 'division'), ('places', 'place')]))
     L = layers(R); print({k: len(v) for k, v in L.items() if v}, flush=True)
     assert len(L['road']) > 50, 'Overture has hardly any roads here: check the bounds'
     pickle.dump(L, open(sys.argv[1], 'wb'), protocol=5)

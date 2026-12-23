@@ -17,9 +17,9 @@ WIDE = {'Okanagan 1', 'Penticton 1'}   # reserves drawn only where they are buil
 SHOWN = json.load(open(os.path.join(HERE, '../bake.json'), encoding='utf8'))['called']   # the map's names for places, and ours
 # whole cities and wider areas, points an outline already covers, and places outside the built-up valley
 SKIP = {'Kelowna', 'West Kelowna', 'Westbank', 'Lake Country', 'West Central Okanagan Electoral Area', 'Myra Canyon', 'Pandosy', 'Midtown', 'Pixton Beach',
-        'Vernon', 'Area B (Westside/Swan Lake/Kalamalka Lake)', 'East Central Okanagan Electoral Area', 'Area E (Naramata/Greyback)', 'Chute Lake', 'Faulder'}
-# districts with no mapped point of their own. Penticton is long: its south end is out of reach of the point downtown
-MORE = {'Airport': (-119.378, 49.9561), 'Penticton Airport': (-119.6022, 49.4631), 'South Penticton': (-119.5835, 49.4570)}
+        'Vernon', 'Area B (Westside/Swan Lake/Kalamalka Lake)', 'Area D (Trinity/West Creighton)', 'East Central Okanagan Electoral Area', 'Area E (Naramata/Greyback)', 'Chute Lake', 'Faulder'}
+# districts with no mapped point of their own; Big White's is the province's (BC Geographical Names). Penticton is long: its south end is out of reach of the point downtown
+MORE = {'Airport': (-119.378, 49.9561), 'Penticton Airport': (-119.6022, 49.4631), 'South Penticton': (-119.5835, 49.4570), 'Big White': (-118.927778, 49.721389)}
 REACH = 3500.0      # metres: a building farther than this from every point is in no neighbourhood
 SMALLEST = 60000.0  # square metres: smaller islands of buildings are farms, not streets
 

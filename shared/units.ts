@@ -18,7 +18,9 @@ export const tempDiff = (c: number) => `${r(METRIC ? c : c * 1.8)}°`;
 export const speed = (mps: number) => (METRIC ? `${r(mps * 3.6)} km/h` : `${r(mps * 2.237)} mph`);
 /** a height or length: "45 m" or "148 ft" */
 export const height = (m: number) => (METRIC ? `${r(m)} m` : `${r(m * 3.281)} ft`);
-/** an aircraft's altitude, to the nearest 10 m or 100 ft */
+/** snow on the ground, in whole centimetres or inches */
+export const snowDepth = (m: number) => (METRIC ? `${r(m * 100)} cm` : `${r(m * 39.37)} in`);
+/** an aircraft's altitude, or a mountain's height, to the nearest 10 m or 100 ft */
 export const altitude = (m: number) => (METRIC ? `${(r(m / 10) * 10).toLocaleString(LOCALE)} m` : `${(r(m / 0.3048 / 100) * 100).toLocaleString(LOCALE)} ft`);
 /** an aircraft's speed: km/h or knots */
 export const airSpeed = (mps: number) => (METRIC ? `${r(mps * 3.6)} km/h` : `${r(mps / 0.5144)} kt`);

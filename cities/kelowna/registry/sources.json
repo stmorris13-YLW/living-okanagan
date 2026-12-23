@@ -36,7 +36,7 @@
   "docs": "https://www.bctransit.com/open-data",
   "endpoint": "https://bct.tmix.se/gtfs-realtime/vehicleupdates.pb?operatorIds=14",
   "dataType": "GTFS-realtime vehicle positions and trip updates; static GTFS",
-  "coverage": "Vernon and Coldstream, and the 90 to UBC Okanagan; Lumby, Enderby and the Shuswap are in the feed but off the map",
+  "coverage": "Vernon, Coldstream and Lumby, and the 90 to UBC Okanagan; Enderby and the Shuswap are in the feed but off the map",
   "rateLimit": "not published; polled every 15 s",
   "updateFrequency": "seconds",
   "license": "BC Transit Open Data Terms of Use, https://www.bctransit.com/open-data/terms-of-use (read 2026-12-23): free to use and redistribute; name BC Transit as the source; no use of its marks or domain name; the user indemnifies BC Transit; revocable",
@@ -142,5 +142,29 @@
   },
   "limitations": "One observation stands for the whole valley, Vernon and Penticton included. The sky and what is falling come as words, so cloud cover and rates of rain and snow are estimates. Takes the place of the engine's Open-Meteo feed.",
   "adapter": "cities/kelowna/adapters/env/weather.ts"
+ },
+ {
+  "category": "weather",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "near-real-time",
+  "status": "integrated",
+  "id": "mountain-snow",
+  "name": "Snow on the hills (automated snow weather stations)",
+  "provider": "Province of British Columbia (River Forecast Centre and partners)",
+  "docs": "https://open.canada.ca/data/en/dataset/3a34bdd1-61b2-4687-8b55-c5db5e13ff50",
+  "endpoint": "https://www.env.gov.bc.ca/wsd/data_searches/snow/asws/data/SD.csv",
+  "dataType": "CSV: a column for each station, a row for each hour since 1 October; SD depth, TA air temperature, SW water content",
+  "coverage": "Nine stations from 807 to 1,870 m on and around the map; six stand on it",
+  "rateLimit": "not published; polled every 30 min",
+  "updateFrequency": "hourly",
+  "license": "Open Government Licence – British Columbia (linked from the dataset's record on open.canada.ca, read 2026-12-23; re-read before going public)",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200: 75 cm at Mission Creek (1,780 m), 60 cm at Whiterocks Mountain (1,800 m), 18 cm at Oyama Lake (1,360 m)"
+  },
+  "limitations": "Provisional readings, not yet checked. Between stations the depth is estimated by height alone. When lakes freeze is estimated from the cold so far, with the airport's daily mean temperatures (Environment Canada) for the valley.",
+  "adapter": "cities/kelowna/adapters/env/mountain.ts"
  }
 ]

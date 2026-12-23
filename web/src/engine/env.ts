@@ -7,7 +7,11 @@ const f = (v = 0) => ({ value: v });
 export const U = {
   uSunDir: v3(0.4, 0.7, 0.3), uSunCol: v3(2.6, 2.4, 2.1), uSkyCol: v3(0.5, 0.6, 0.75), uGndCol: v3(0.3, 0.28, 0.25),
   uHorizon: v3(0.8, 0.85, 0.9), uZenith: v3(0.3, 0.5, 0.8), uFogCol: v3(0.8, 0.85, 0.9), uFogDen: f(0.00002), uHaze: f(0), uFocusDist: f(5000),
-  uYear: f(9999), uNight: f(0), uLamps: f(0), uTime: f(0), uHour: f(12), uWet: f(0), uSnow: f(0), uLeaf: f(1), uAutumn: f(0), uSpring: f(0), uGrass: f(1),
+  uYear: f(9999), uNight: f(0), uLamps: f(0), uTime: f(0), uHour: f(12), uWet: f(0), uLeaf: f(1), uAutumn: f(0), uSpring: f(0), uGrass: f(1),
+  /** metres of snow on open ground at eight heights: the first uSnowY.x metres above the sea, the rest uSnowY.y apart */
+  uSnowAt: { value: new Float32Array(8) }, uSnowY: { value: new THREE.Vector2(0, 300) }, /** degree-days of frost so far this winter at the same heights */ uFrost: { value: new Float32Array(8) },
+  /** how far off the trees stop being drawn one by one, and the share of the woods that keeps its needles */ uTreeFar: f(5000), uEvergreen: f(0.14), /** 1 where the tiles say how closely the woods stand */ uGrown: f(0),
+  /** where the haze that hides the map's east edge begins: far out over an ocean, at the edge for a map with land all round */ uEast: f(CITY.lake ? -200 : -30000),
   uShadowMap: { value: null as THREE.Texture | null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowOn: f(1), uShadowTexel: f(1 / 4096), uShadowWorld: f(1),
   uNoise: { value: null as THREE.Texture | null }, uHeight: { value: null as THREE.Texture | null }, uHeightBox: { value: new THREE.Vector4(0, 0, 1, 1) },
   uCloudOff: { value: new THREE.Vector2() }, uCloud: f(0.2), uWind: { value: new THREE.Vector2(1, 0) }, uTide: f(CITY.lake?.level ?? 0), uWave: f(0.4),
@@ -17,7 +21,7 @@ export const U = {
 export const COMMON_FRAG = /* glsl */ `
 precision highp float; precision highp sampler2D; precision highp sampler2DShadow;
 uniform vec3 uSunDir,uSunCol,uSkyCol,uGndCol,uHorizon,uZenith,uFogCol,uMoonDir;
-uniform float uFogDen,uHaze,uFocusDist,uNight,uLamps,uTime,uHour,uWet,uSnow,uLeaf,uAutumn,uSpring,uGrass,uShadowOn,uShadowTexel,uShadowWorld,uCloud,uXray,uPx,uMoon,uFlash,uPlain,uTraffic,uTrafficOn,uTide,uWave,uRefl,uReflOn;
+uniform float uFogDen,uHaze,uFocusDist,uNight,uLamps,uTime,uHour,uWet,uLeaf,uAutumn,uSpring,uGrass,uShadowOn,uShadowTexel,uShadowWorld,uCloud,uXray,uPx,uMoon,uFlash,uPlain,uTraffic,uTrafficOn,uTide,uWave,uRefl,uReflOn,uTreeFar,uEvergreen,uGrown,uEast; uniform float uSnowAt[8],uFrost[8]; uniform vec2 uSnowY;
 uniform vec2 uCloudOff,uWind; uniform vec4 uHeightBox;
 uniform sampler2DShadow uShadowMap; uniform sampler2D uNoise,uHeight; uniform mat4 uShadowMat;
 // true where a 4 km far tile must give way to a loaded 1 km tile. Integer maths, because floating-point powers of two are not exact on every GPU.
@@ -28,6 +32,12 @@ float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 float noise(vec2 p){return texture(uNoise,p).r;}
+// snow lies by height: metres of it on open ground at y. How much of a surface d metres hide is tanh(d/s), after Yang and others (1997), with s the roughness of the surface
+float snowDepth(float y){ float f=clamp((y-uSnowY.x)/uSnowY.y,0.,6.999); int i=int(f); return mix(uSnowAt[i],uSnowAt[i+1],f-float(i)); }
+float frost(float y){ float f=clamp((y-uSnowY.x)/uSnowY.y,0.,6.999); int i=int(f); return mix(uFrost[i],uFrost[i+1],f-float(i)); }
+float hides(float d,float s){ return tanh(min(d/s,6.)); } // a GPU's tanh of a large number is not a number
+// a thin fall lies in patches: k of the surface is white, chosen by the noise n
+float patchy(float k,float n){ return clamp((k*1.5-.25-(n-.5)*(1.-k)*2.4),0.,1.)*step(.004,k); }
 float shadowAt(vec3 wp, vec3 N){
   if(uShadowOn<.5) return 1.;
   float ndl=clamp(dot(N,uSunDir),0.,1.);
@@ -54,7 +64,7 @@ vec3 lit(vec3 alb, vec3 N, vec3 wp, float ao){
 vec3 fog(vec3 c, vec3 wp, vec3 cam){
   float d=distance(wp,cam), k=1./(1.+uFocusDist/7000.); float x=max(0.,d-uFocusDist*.8);
   float f=1.-exp(-x*uFogDen*(.25+.75*k)); f=max(f,uHaze*(1.-exp(-d/uFocusDist*1.1))*(.35+.65*k)); f*=mix(1.,exp(-max(wp.y,0.)*.0016),.6);
-  vec4 b=uHeightBox; float e=min(wp.x-b.x-700.,min(wp.z-b.y-1200.,b.y+b.w-1700.-wp.z)); e-=(noise(wp.xz*.00017)-.5)*2600.; f=max(f,1.-smoothstep(-200.,3000.,e)); float east=b.x+b.z-wp.x; f=max(f,1.-smoothstep(-30000.,3000.,east));
+  vec4 b=uHeightBox; float e=min(wp.x-b.x-700.,min(wp.z-b.y-1200.,b.y+b.w-1700.-wp.z)); e-=(noise(wp.xz*.00017)-.5)*2600.; f=max(f,1.-smoothstep(-200.,3000.,e)); float east=b.x+b.z-wp.x; f=max(f,1.-smoothstep(uEast,3000.,east));
   return mix(c,uFogCol,clamp(f,0.,1.));
 }
 vec3 terrainN(vec2 xz,float k){
