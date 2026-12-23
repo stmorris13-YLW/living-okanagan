@@ -135,6 +135,17 @@ def courses(golf, extra=(), near=45.0):
                         k={k: len(v) for k, v in sorted(o.items()) if k not in ('sky', 'rough') and v}))
     return out
 
+def rounded(p, times=3):
+    """an outline traced from square pixels with its corners cut, as a mower leaves them; much the same ground is inside"""
+    def ring(c):
+        c = np.asarray(c)[:-1]
+        for _ in range(times): n = np.roll(c, -1, 0); c = np.stack([.75 * c + .25 * n, .25 * c + .75 * n], 1).reshape(-1, 2)
+        return c
+    q = shapely.simplify(p, 6)
+    if q.geom_type != 'Polygon' or q.is_empty: return p
+    r = shapely.simplify(shapely.Polygon(ring(q.exterior.coords), [ring(h.coords) for h in q.interiors]).buffer(1.5), .4)
+    return r if r.geom_type == 'Polygon' and r.is_valid and not r.is_empty else p
+
 def unmapped(golf, seen):
     """the fairways seen from space that are still needed: those of courses with hardly any mapped"""
     C = [g for g, c, *_ in golf if c == 'golf_course']; F = [g for g, c, *_ in golf if c == 'fairway']

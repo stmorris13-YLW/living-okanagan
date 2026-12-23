@@ -37,6 +37,10 @@ def test_a_round_goes_from_each_green_to_the_next_tee():
 def test_a_fairway_alone_has_a_line_down_its_middle():
     w = G.lane(lane((0, 0), (0, 300))); assert len(w) >= 5 and all(abs(x) < 2 for x, _ in w) and abs(abs(w[0][1] - w[-1][1]) - 316) < 2 and G.lane(lane((0, 0), (0, 40))) is None
 
+def test_corners_are_rounded_and_the_ground_stays():
+    p = shapely.union_all([box(0, 0, 40, 100), box(20, 80, 60, 200), box(40, 180, 80, 300)]); q = G.rounded(p); assert q.is_valid and abs(q.area / p.area - 1) < .08 and shapely.intersection(p, q).area > .9 * p.area
+    turn = lambda g: max(G.bend((b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])) for a, b, c in zip(*(list(g.exterior.coords)[i:] for i in range(3)))); assert turn(p) == 90 and turn(q) < 45
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'): f(); print('ok', k)

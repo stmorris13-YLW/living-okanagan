@@ -120,11 +120,11 @@ export class Golf {
           const a = i * 1.7 + g, side = (i - 1.5) * 9 * k + Math.cos(a) * 2.4 * big * (1 - k), fore = (rnd(seed + g * 9 + i) - 0.5) * 16 * k + Math.sin(a) * 2.4 * big * (1 - k), x = q.x + q.dx * fore - q.dz * side, z = q.z + q.dz * fore + q.dx * side;
           this.people.pos.set([x, h(x, z), z, moving ? face : i ? Math.atan2(q.z - z, q.x - x) : face + Math.PI / 2], P * 4); this.people.col.set(SHIRTS[Math.floor(rnd(seed + g * 31 + i * 7) * SHIRTS.length)], P * 3); P++;
         }
-        if (g % 3) for (let i = 0; i < 2; i++) { const side = (i ? -1 : 1) * (6 + 9 * (1 - k)) , back = i ? 7 : 4, x = q.x - q.dx * back - q.dz * side, z = q.z - q.dz * back + q.dx * side; this.carts.pos.set([x, h(x, z), z, face], C * 4); this.carts.col.set(rnd(seed) > 0.5 ? [0.78, 0.77, 0.72] : [0.1, 0.26, 0.18], C * 3); C++; }
+        if (g % 3) for (let i = 0; i < 2; i++) { const side = (i ? -1 : 1) * (6 + 9 * (1 - k)), back = i ? 7 : 4, x = q.x - q.dx * back - q.dz * side, z = q.z - q.dz * back + q.dx * side; this.carts.pos.set([x, h(x, z), z, face], C * 4); this.carts.col.set(rnd(seed) > 0.5 ? [0.78, 0.77, 0.72] : [0.1, 0.26, 0.18], C * 3); C++; }
         const shot = r.shots.find((q) => u >= q[0] && u <= q[1]); if (shot) { const f = (u - shot[0]) / (shot[1] - shot[0]), a = point(r, shot[2]), b = point(r, shot[3]), x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f, y0 = h(a.x, a.z), y1 = h(b.x, b.z); this.balls.pos.set([x, y0 + (y1 - y0) * f + 4 * f * (1 - f) * Math.min(28, (shot[3] - shot[2]) * 0.17), z, 0], B * 4); B++; }
       }
     }
-    const put = (s: Instances, n: number) => { s.count(n); s.mesh.visible = n > 0; if (n) { s.touch(); (s.mesh.geometry.getAttribute('iCol') as THREE.InstancedBufferAttribute).needsUpdate = true; } }; put(this.people, P); put(this.carts, C); this.balls.col.fill(0.9); put(this.balls, B);
+    const put = (s: Instances, n: number) => { s.count(n); s.mesh.visible = n > 0; if (n) { s.touch(); (s.mesh.geometry.getAttribute('iCol') as THREE.InstancedBufferAttribute).needsUpdate = true; } }; put(this.people, P); put(this.carts, C); put(this.balls, B);
   }
 
   /** the course at a point on the ground, the smallest where two lie together */

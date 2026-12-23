@@ -105,7 +105,7 @@ wt_tree, oc_tree, pier_tree = STRtree(wt_geo), STRtree(ocean_parts), STRtree(pie
 area_order = ['residential', 'commercial', 'industrial', 'campus', 'aerodrome', 'railyard', 'cemetery', 'reserve', 'park', 'golf', 'wetland', 'wood', 'scrub', 'grass', 'orchard', 'vineyard', 'rough', 'fairway', 'tee', 'green', 'bunker', 'beach', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'playground', 'pool']
 # fairways nobody has mapped, seen from space: cities/<id>/fairways.geojson, made by a script of the city's own
 _fw = os.path.join(CITY_DIR, 'fairways.geojson')
-SEEN = golf.unmapped(L.get('golf', []), [to_local(shapely.geometry.shape(f['geometry'])) for f in json.load(open(_fw, encoding='utf8'))['features']]) if os.path.exists(_fw) else []
+SEEN = golf.unmapped(L.get('golf', []), [golf.rounded(to_local(shapely.geometry.shape(f['geometry']))) for f in json.load(open(_fw, encoding='utf8'))['features']]) if os.path.exists(_fw) else []
 GOLF = ('rough', 'fairway', 'tee', 'green', 'bunker')
 AREAS = sorted([(p, c) for g, c, n, s in L['area'] + [(g, 'fairway', '', '') for g in SEEN] for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > (8 if c in GOLF else 20)], key=lambda a: (area_order.index(a[1]), -a[0].area))
 ar_tree = STRtree([a[0] for a in AREAS])
