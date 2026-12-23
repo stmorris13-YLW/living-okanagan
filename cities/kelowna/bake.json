@@ -7,7 +7,7 @@
   ],
   "parts": true,
   "dense": [
-    "Downtown",
+    "Downtown Kelowna",
     "Pandosy",
     "Capri Landmark",
     "Midtown",
@@ -78,9 +78,17 @@
     "Big White",
     "Lumby",
     "Lavington",
-    "Beaverdell"
+    "Beaverdell",
+    "West Bench",
+    "Poplar Grove",
+    "Wiltse",
+    "Crescent Beach",
+    "Trépanier",
+    "Lakestone",
+    "Ewings Landing"
   ],
   "called": {
+    "Downtown": "Downtown Kelowna",
     "University South": "UBC Okanagan",
     "Goats Peak / Gellatly": "Gellatly",
     "City Centre": "Downtown Vernon",

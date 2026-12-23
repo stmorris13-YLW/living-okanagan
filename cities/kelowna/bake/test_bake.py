@@ -35,12 +35,24 @@ def test_nearest_and_built():
     street = [(x, y) for x in range(0, 600, 30) for y in (0, 40)]; g = A.built(street + [(9000, 9000)])
     assert g.contains(shapely.Point(300, 20)) and not g.intersects(shapely.Point(9000, 9000).buffer(50))
 
+def test_no_name_crosses_a_lake():
+    lake = shapely.box(1000, -6000, 2000, 6000); points = np.array([[500, 0], [2600, 3000]]); homes = np.array([[400, 0], [2100, 0], [2100, -5900], [2300, 2900]])
+    assert list(A.nearest(points, homes)) == [0, 0, -1, 1]          # straight across the water, the second home is nearest the first point
+    assert list(A.by_land(points, homes, lake)) == [0, 1, -1, 1]
+    bay = shapely.box(1000, -400, 1300, 200); assert list(A.by_land(np.array([[900, 0]]), np.array([[1400, 0]]), bay)) == [0]   # round a bay is still the same shore
+
 def test_places_fall_in_their_own_area():
     from geo import to_local
     H = {f['properties']['name']: to_local(shapely.geometry.shape(f['geometry'])) for f in json.load(open(os.path.join(HERE, '../areas.geojson'), encoding='utf8'))['features']}
     # x, z of places on both shores (z runs south)
-    for name, x, z in [('Glenrosa', -11919, 5383), ('Kettle Valley', -1472, 10392), ('Black Mountain', 10209, 1849), ('UBC Okanagan', 7005, -6115), ('Airport', 8387, -7585), ('Downtown', 43, -80), ('Westbank Centre', -9514, 6258), ('Lakeview Heights', -3950, 3008), ('Shannon Lake', -8186, 3655)]:
+    for name, x, z in [('Glenrosa', -11919, 5383), ('Kettle Valley', -1472, 10392), ('Black Mountain', 10209, 1849), ('UBC Okanagan', 7005, -6115), ('Kelowna Airport', 8387, -7585), ('Downtown Kelowna', 43, -80), ('Westbank Centre', -9514, 6258), ('Lakeview Heights', -3950, 3008), ('Shannon Lake', -8186, 3655)]:
         d = H[name].distance(shapely.Point(x, -z)); assert d < 450, (name, d)
+    # McKinley Landing is in Kelowna, on the east shore: its name once stood on the west one, over the houses of Traders Cove
+    label = H['McKinley Landing'].representative_point(); assert label.x > 2200 and H['McKinley Landing'].bounds[0] > 2000, label
+    # and at the landing itself, not at McKinley Beach to the north; Lumby's stood 2.5 km outside the village
+    at = {f['properties']['name']: to_local(shapely.Point(f['properties']['at'])) for f in json.load(open(os.path.join(HERE, '../areas.geojson'), encoding='utf8'))['features'] if 'at' in f['properties']}
+    for name, x, z in [('McKinley Landing', 2606, -8255), ('McKinley Beach', 3700, -11080), ('Lumby', 38415, -40446), ('West Bench', -9587, 43421), ('Killiney Beach', -96, -33437), ('Benvoulin', 3231, 2424)]:
+        assert at[name].distance(shapely.Point(x, -z)) < 500, (name, at[name])
     names = list(H)
     for i, a in enumerate(names):
         for b in names[i + 1:]: assert H[a].buffer(0).intersection(H[b].buffer(0)).area < 20000, (a, b)
