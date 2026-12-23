@@ -25,11 +25,12 @@ export class WarmthLayer {
   get any() { return this.list.length > 2; }
   update(dt: number) {
     const on = this.on && this.any; if (on && this.done !== this.key) { this.done = this.key; this.paint(); }
+    if (on) U.uWarm.value = this.tex; else if (U.uWarm.value !== this.tex) return;   // the land carries one picture at a time (burned.ts lays another)
     U.uWarmOn.value += ((on ? 1 : 0) - U.uWarmOn.value) * (1 - Math.exp(-dt * 3)); if (!on && U.uWarmOn.value < 0.004) U.uWarmOn.value = 0;
   }
   private paint() {
     const at = warmth(this.list), s = this.scale, b = U.uHeightBox.value; if (!at || !s) return;
     for (let j = 0, o = 0; j < H; j++) for (let i = 0; i < W; i++, o += 4) { const x = b.x + ((i + 0.5) / W) * b.z, z = b.y + ((j + 0.5) / H) * b.w, r = at(x, z, this.ground(x, z)), c = tint((r.c - s.mid) / s.reach); this.data[o] = c[0]; this.data[o + 1] = c[1]; this.data[o + 2] = c[2]; this.data[o + 3] = Math.round(r.sure * 255); }
-    this.tex.needsUpdate = true; U.uWarm.value = this.tex;
+    this.tex.needsUpdate = true;
   }
 }

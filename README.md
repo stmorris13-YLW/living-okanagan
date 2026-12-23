@@ -25,6 +25,11 @@ ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouv
 - **More than 50 public instruments**, each where it stands with its reading beside it: 25 weather stations, 25 gauges on lakes, rivers and creeks, air
   quality, and the Province's mountain snow stations. Press **I** for all of them, with the temperature by height that shows when
   cold air is trapped in the valley. The wind they measure runs over the ground, and Okanagan Lake stands as high as its gauge says.
+- **Eyes on the road:** 18 highway cameras. Open one and choose "Look the same way" to stand where it stands.
+- **The last hour of weather radar**, moving over the hills, and lightning where it is counted.
+- **A century of wildfire:** 631 fires since 1919, year by year, on the land they burned.
+- **Two tours:** the valley as it is this minute, told with its instruments and cameras, and the fires that shaped the hills.
+- **Under the streets:** Kelowna's water mains, sewers and storm drains.
 - **Your own sensors**, from Home Assistant, ThingSpeak or anything that answers with JSON, and every reading as open data at
   `/api/sensors`: [docs/IOT.md](docs/IOT.md).
 - **The City of Kelowna's own trees and street lights:** about 24,600 trees, drawn by species, and 16,800 lights.

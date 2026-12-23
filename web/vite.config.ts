@@ -27,8 +27,8 @@ const city: Plugin = {
   configureServer(s) {
     // the baked tiles, kept gzipped on disk
     s.middlewares.use('/city', (req, res, next) => {
-      const p = join(tiles, (req.url ?? '').split('?')[0]);
-      const z = p + '.gz';
+      const rel = (req.url ?? '').split('?')[0]; let p = join(tiles, rel);
+      const z = p + '.gz', own = normalize(join(cityStatic, 'city', rel)); if (!existsSync(z) && !existsSync(p) && own.startsWith(cityStatic) && existsSync(own)) p = own;   // small ones the city keeps with its code
       if (existsSync(z)) { res.setHeader('content-encoding', 'gzip'); res.setHeader('content-type', 'application/octet-stream'); createReadStream(z).pipe(res); }
       else if (existsSync(p) && p.includes('.')) { res.setHeader('content-type', p.endsWith('.json') ? 'application/json' : 'application/octet-stream'); createReadStream(p).pipe(res); }
       else { res.statusCode = 404; res.end(); }

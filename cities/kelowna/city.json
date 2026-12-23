@@ -150,7 +150,7 @@
         "https://creativecommons.org/licenses/by/4.0/"
       ],
       "), by way of Overture. ",
-      "Street trees, street lights and urban centres: ",
+      "Street trees, street lights, pipes and urban centres: ",
       [
         "City of Kelowna Open Data",
         "https://opendata.kelowna.ca/"
@@ -166,12 +166,12 @@
         "terms",
         "https://www.bctransit.com/open-data/terms-of-use"
       ],
-      "). Highway conditions: ",
+      "). Highway conditions and cameras: ",
       [
         "DriveBC",
         "https://www.drivebc.ca/"
       ],
-      "; wildfires: ",
+      "; wildfires, now and since 1919: ",
       [
         "BC Wildfire Service",
         "https://wildfiresituation.nrs.gov.bc.ca/"
@@ -207,7 +207,7 @@
         "Data Source: Environment and Climate Change Canada",
         "https://github.com/ECCC-MSC/open-data/blob/master/docs/licence/readme_en.md"
       ],
-      ", with observational data provided by NAV CANADA and by the BC Ministry of Agriculture and Food, all rights reserved. Lakes, rivers and creeks: Water Survey of Canada. Sky and Earth: CelesTrak, NASA JPL, USGS. Wildlife: ",
+      ", with observational data provided by NAV CANADA and by the BC Ministry of Agriculture and Food, all rights reserved. Radar and lightning: Environment and Climate Change Canada. Lakes, rivers and creeks: Water Survey of Canada. Sky and Earth: CelesTrak, NASA JPL, USGS. Wildlife: ",
       [
         "iNaturalist",
         "https://www.inaturalist.org/"

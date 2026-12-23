@@ -14,6 +14,7 @@ What someone needs to know to keep it running or change it. How a city is put to
 | The code | the `main` branch: Render rebuilds the site whenever it changes |
 | The city | [`cities/kelowna/`](../cities/kelowna): words, places and credits in `city.json`, feeds in `adapters/`, map scripts in `bake/` |
 | The loading screen | `cities/kelowna/boot.svg` |
+| Tours, past wildfires and city pipes | `cities/kelowna/static/city/`, small files that are served beside the map and change with a commit |
 | The baked map | one 77 MB file on the `tiles` branch, named with its checksum in `cities/kelowna/tiles.env`. GitHub takes no file over 100 MB |
 
 `npm run build`, `npm test` and `npm run registry` work on Boston unless `CITY=kelowna` is in front of them.
@@ -76,6 +77,19 @@ is over the 4,096 pixels that older phones can draw.
 - **City activity** is written by `rules.ts`. In the cold, a creek that reads more is said to be perhaps icing over, not rising.
 - **Buses of three transit systems share route numbers.** Each bus follows the nearest line of its number within 42 m, and the
   systems are far enough apart that this is always its own.
+- **Highway cameras** (`adapters/roads/cams.ts`): cameras on one pole are one mark. A picture is fetched only when somebody opens its card. A camera
+  that is switched off, marked stale or silent for three hours is left out.
+- **Radar** (`adapters/env/radar.ts`) is Environment Canada's, an hour of it. The same echoes are published as snow and as rain: at 1 °C or less
+  on the valley floor the snow picture is used, so on a mild day snow on the hills is drawn as rain. Clouds are hidden while it plays.
+- **Lightning** is counted on a 2.5 km grid. The square is known, not the spot. None had struck in Canada when this was written,
+  so the feed has only ever been seen empty: look at it in the first storm of the summer.
+- **Past wildfires**: `CITY=kelowna npx tsx cities/kelowna/bake/burned.mjs` reads the Province's outlines again. **Run it every autumn**, when the
+  season is over. The outlines carry numbers, not names: ours are in `NAMES` in that file. Some of the oldest are only circles about a rough place,
+  and a few of those reach over a lake, where they are not drawn.
+- **Pipes**: `CITY=kelowna npx tsx cities/kelowna/bake/pipes.mjs` reads the city's water mains, sewers and storm drains again. Only the City of
+  Kelowna's: there are no water mains in it for Rutland or Black Mountain and few for Glenmore, where other utilities supply the water.
+- **The two tours** are in `static/city/tours/tours.json`. The figures in the wildfire tour have to match `burned.json`: `npm test` checks. The
+  text about 2003, 2021 and 2023 speaks of homes people lost: keep it plain.
 - **The time zone** is `America/Fort_Nelson`: UTC-7 all year.
 - **Neighbourhood outlines** are approximate, except those of four urban centres (City of Kelowna) and the Westbank First Nation
   reserves (OpenStreetMap). `bake/areas.py` makes them. `called` in `bake.json` has our names for places the map calls something else.
@@ -91,9 +105,16 @@ is over the 4,096 pixels that older phones can draw.
 - **NAV CANADA and the Ministry of Agriculture and Food** mark their stations' readings "all rights reserved", though Environment Canada publishes
   them as open data. They are named on every card, in About and in `/api/sensors`. If either objects, leave its stations out in `stations.ts` (`OWNER`
   has their names).
+- **The highway cameras** may be used under the Open Government Licence, by the [camera programme's own terms](https://images.drivebc.ca/bchighwaycam/pub/html/www/terms.html)
+  and the [data catalogue](https://catalogue.data.gov.bc.ca/dataset/bc-highwaycams). An [older help page](https://legacy.drivebc.ca/static/mobile/webcams/help.html) still asks
+  sites to make an agreement first. To be sure, ask cameraprogram@gov.bc.ca. Taking out `cams.ts` takes the cameras off.
 - **Some sources are for non-commercial use only.** Check DATA_SOURCES.md before adding advertising or taking money.
 
 ## Still to do
+
+- **Weather balloons.** Living Boston shows them from SondeHub, and Kelowna is one of the places that sends them up twice a day. Its feed
+  (`cities/boston/adapters/science/earth.ts`) would have to move into the engine. Its host could not be reached when the rest was built.
+- **Smoke sensors.** PurpleAir needs a key, and its sensors stand at private homes, so their places would have to be blurred.
 
 - **West Kelowna's own neighbourhood outlines.** Its open data server (gis.westkelownacity.ca) refused every connection in December
   2026. When it answers, use its outlines in `bake/areas.py` and bake again. Its terms, which include an indemnity, have to be

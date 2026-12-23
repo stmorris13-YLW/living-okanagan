@@ -4,6 +4,17 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Eyes, weather and memory (23 December 2026)
+
+- **Highway cameras**, 18 of them at 11 places, each with its newest picture. **Look the same way** puts you where the camera stands, looking
+  where it looks.
+- **Weather radar that moves**: the last hour, as a loop with a slider, laid over the hills. **Lightning** flashes where it was counted.
+- **A century of wildfire**: 631 fires since 1919, on the land they burned, with a slider and a Play button.
+- **Under the streets**: Kelowna's water mains, sewers and storm drains.
+- **Two tours**: "The valley, right now", whose stops show what an instrument or a camera there says at that moment, and "A century of wildfire".
+- **Engine, for any city:** `frames` in the `radar` record, `views` for cameras, `burned.json`, tours written by hand with live stops, and small city files
+  kept with the code in `static/city/`. The radar slot, overlays, tours and the lightning reader are Living Boston's, taken further.
+
 ### The valley's instruments (23 December 2026)
 
 - **More than 50 public instruments on the map**, with what each reads beside it: 25 weather stations, 25 gauges on lakes, rivers and

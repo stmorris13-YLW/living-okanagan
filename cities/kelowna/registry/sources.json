@@ -96,6 +96,30 @@
   "adapter": "cities/kelowna/adapters/roads/drivebc.ts"
  },
  {
+  "category": "roads",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "near-real-time",
+  "status": "integrated",
+  "id": "drivebc-webcams",
+  "name": "Highway cameras",
+  "provider": "Province of British Columbia, DriveBC",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-highwaycams",
+  "endpoint": "https://www.drivebc.ca/api/webcams/",
+  "dataType": "JSON, with a JPEG for each camera",
+  "coverage": "18 cameras at 11 places in the valley: the Bennett Bridge, Highways 97, 33 and 6, and the lookout over Kalamalka Lake",
+  "rateLimit": "not published; the list is polled every 5 min, a picture is fetched only when its card is opened and kept a minute",
+  "updateFrequency": "each camera every 2 to 16 min",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content?id=A519A56BC2BF44E4A008B33FCF527F61. The camera programme's own terms (https://images.drivebc.ca/bchighwaycam/pub/html/www/terms.html) and the data catalogue both put the pictures under it. An older help page (https://legacy.drivebc.ca/static/mobile/webcams/help.html) still asks sites to make an agreement first; the camera programme answers questions at cameraprogram@gov.bc.ca",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200: 1,072 cameras in the Province, 18 on the map, every picture under 15 minutes old"
+  },
+  "limitations": "A camera marked stale, switched off or silent for three hours is left out. The bridge cameras are run with AtkinsRéalis and credited to them. The list and picture addresses are those of the public DriveBC site and are not a documented interface: they could change.",
+  "adapter": "cities/kelowna/adapters/roads/cams.ts"
+ },
+ {
   "category": "env",
   "auth": "none",
   "pricing": "free",
@@ -264,6 +288,54 @@
   "adapter": "cities/kelowna/adapters/env/mountain.ts"
  },
  {
+  "category": "weather",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "near-real-time",
+  "status": "integrated",
+  "id": "eccc-radar",
+  "name": "Weather radar",
+  "provider": "Environment and Climate Change Canada",
+  "docs": "https://geo.weather.gc.ca/geomet?service=WMS&version=1.3.0&request=GetCapabilities&layer=RADAR_1KM_RSNO",
+  "endpoint": "https://geo.weather.gc.ca/geomet?service=WMS&version=1.3.0&request=GetMap&layers=RADAR_1KM_RSNO",
+  "dataType": "WMS pictures (PNG)",
+  "coverage": "the valley and about 30 km around it, on a 1 km grid",
+  "rateLimit": "not published; one description every 6 min, and each picture once, only while somebody has the layer on",
+  "updateFrequency": "every 6 min",
+  "license": "Environment and Climate Change Canada Data Services End-use Licence 2.1.1, https://github.com/ECCC-MSC/open-data/blob/master/docs/licence/readme_en.md (read 2026-12-23): free for any lawful use; name the source; as is",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200: a band of snow over the valley, pictures of 20 to 45 kB, the newest 12 minutes old"
+  },
+  "limitations": "The same echoes are published twice, read as snow and as rain; which is shown follows the temperature on the valley floor, so snow on the hills may be drawn as rain. Mountains hide low precipitation from the radar.",
+  "adapter": "cities/kelowna/adapters/env/radar.ts"
+ },
+ {
+  "category": "weather",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "near-real-time",
+  "status": "integrated",
+  "id": "eccc-lightning",
+  "name": "Lightning",
+  "provider": "Environment and Climate Change Canada, Canadian Lightning Detection Network",
+  "docs": "https://geo.weather.gc.ca/geomet?service=WMS&version=1.3.0&request=GetCapabilities&layer=Lightning_2.5km_Density",
+  "endpoint": "https://geo.weather.gc.ca/geomet?service=WMS&version=1.3.0&request=GetMap&layers=Lightning_2.5km_Density",
+  "dataType": "WMS picture (PNG), flashes counted on a 2.5 km grid",
+  "coverage": "about 180 km around Kelowna",
+  "rateLimit": "not published; polled every 5 min",
+  "updateFrequency": "every 10 min",
+  "license": "Environment and Climate Change Canada Data Services End-use Licence 2.1.1, https://github.com/ECCC-MSC/open-data/blob/master/docs/licence/readme_en.md (read 2026-12-23): free for any lawful use; name the source; as is",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200 and an empty picture: no lightning in Canada at the time, so no strike has been seen through this feed yet"
+  },
+  "limitations": "The place is a grid square, not a strike. Not a warning: it is ten to twenty minutes behind the sky.",
+  "adapter": "cities/kelowna/adapters/env/radar.ts"
+ },
+ {
   "category": "Geodata",
   "auth": "none",
   "pricing": "free",
@@ -308,5 +380,125 @@
    "result": "read for the bounds of the map"
   },
   "limitations": "As the ground was in 2020: logging and fires since then are missing, the 2023 McDougall Creek fire among them."
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "id": "bcws-fire-perimeters",
+  "name": "Wildfire perimeters since 1919",
+  "provider": "BC Wildfire Service",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/fire-perimeters-historical",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/ows (PROT_HISTORICAL_FIRE_POLYS_SP, PROT_CURRENT_FIRE_POLYS_SP)",
+  "dataType": "WFS, GeoJSON",
+  "coverage": "631 fires that touch the map, 1919 to 2026",
+  "rateLimit": "one request by hand, about once a year",
+  "updateFrequency": "yearly, after the season",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content?id=A519A56BC2BF44E4A008B33FCF527F61",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200: 656 outlines of past years and those of 2026, 42 kB once thinned and packed"
+  },
+  "limitations": "Outlines before about 1940 were drawn by hand and hold mostly the larger fires, so the early years look emptier than they were. An outline takes in unburned islands. Six well-known fires are named by hand: the data carries numbers only.",
+  "adapter": "cities/kelowna/bake/burned.mjs"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "id": "kelowna-pipes",
+  "name": "Water mains, sewers and storm drains",
+  "provider": "City of Kelowna",
+  "docs": "https://opendata.kelowna.ca/",
+  "endpoint": "https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Utilities_Water (also _Sanitary, _Storm)",
+  "dataType": "ArcGIS REST, lines",
+  "coverage": "the City of Kelowna: 558 km of water main, 672 km of sewer, 475 km of storm drain",
+  "rateLimit": "15 requests by hand, about once a year",
+  "updateFrequency": "weekly at the source; baked by hand",
+  "license": "Open Government Licence - Kelowna, https://apps.kelowna.ca/images/opendata/opengovernmentlicence.pdf",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200: 5,839 + 11,175 + 10,072 mains, active ones kept"
+  },
+  "limitations": "Mains in service only, to about a metre: no private connections, valves or hydrants. Not for digging: call before you dig. West Kelowna and the valley’s irrigation districts are not in it.",
+  "adapter": "cities/kelowna/bake/pipes.mjs"
+ },
+ {
+  "category": "weather",
+  "auth": "free API key",
+  "pricing": "not checked: believed to be paid by points after a free allowance",
+  "observedLatency": null,
+  "class": "near-real-time",
+  "status": "verified",
+  "id": "purpleair",
+  "name": "PurpleAir smoke sensors",
+  "provider": "PurpleAir and the people who own the sensors",
+  "docs": "https://api.purpleair.com/",
+  "endpoint": "https://api.purpleair.com/v1/sensors",
+  "dataType": "JSON",
+  "coverage": "not known: the list cannot be read without a key",
+  "rateLimit": "not checked",
+  "updateFrequency": "every 2 min",
+  "license": "not checked: read PurpleAir's terms before showing the data in public",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 403 ApiKeyMissingError: answers, but only with a key"
+  },
+  "limitations": "Sensors stand at private homes, so their places would need to be blurred.",
+  "activation": "Get a read key at https://develop.purpleair.com/, and it can be fed in as a new adapter."
+ },
+ {
+  "category": "weather",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "near-real-time",
+  "status": "verified",
+  "id": "sensor-community",
+  "name": "Sensor.Community",
+  "provider": "Sensor.Community volunteers",
+  "docs": "https://sensor.community/en/",
+  "endpoint": "https://data.sensor.community/airrohr/v1/filter/box=49.42,-119.8,50.33,-118.83",
+  "dataType": "JSON",
+  "coverage": "none in the valley today",
+  "rateLimit": "not published",
+  "updateFrequency": "every 5 min",
+  "license": "not checked: nothing here to show",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200 and an empty list for the valley"
+  },
+  "limitations": "Nothing to show until somebody here puts one up.",
+  "activation": "Build a sensor and register it; a feed is then a few lines."
+ },
+ {
+  "category": "weather",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "near-real-time",
+  "status": "verified",
+  "id": "smart-citizen",
+  "name": "Smart Citizen kits",
+  "provider": "Fab Lab Barcelona and volunteers",
+  "docs": "https://developer.smartcitizen.me/",
+  "endpoint": "https://api.smartcitizen.me/v0/devices?near=49.8872,-119.4965",
+  "dataType": "JSON",
+  "coverage": "none in the valley: the nearest are in Coquitlam and New Westminster",
+  "rateLimit": "not published",
+  "updateFrequency": "every minute",
+  "license": "not checked: nothing here to show",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200: no kit within 200 km"
+  },
+  "limitations": "Nothing to show until somebody here puts one up.",
+  "activation": "A kit of your own can be shown today with \"devices\" in city.json (docs/IOT.md)."
  }
 ]

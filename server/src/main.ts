@@ -98,7 +98,8 @@ function file(req: IncomingMessage, res: ServerResponse, u: URL) {
   if (/^city\/past\/[^/]+\//.test(rel)) return past(res, rel);
   if (/^city\/tours\/(audio|img)\//.test(rel)) return tourMedia(res, rel);
   if (/^city\/wiki\//.test(rel)) return wiki(req, res, rel);
-  for (const root of city ? [PUB] : [DIST]) for (const enc of ['gzip', ''] as const) {
+  // a city may keep small baked files with its code, in static/city: they stand in where the tiles bring none
+  for (const root of city ? [PUB, DIST] : [DIST]) for (const enc of ['gzip', ''] as const) {
     const f = join(root, rel), p = enc ? f + '.gz' : f; if (!p.startsWith(root)) continue; const st = stat(p); if (!st) continue;
     const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`, versioned = rel.startsWith('assets/') || (city && u.searchParams.has('v'));
     const head: Record<string, string> = { ...SECURITY, 'content-type': MIME[extname(f)] ?? 'application/octet-stream', etag: tag, 'accept-ranges': 'none', 'cache-control': versioned ? 'public, max-age=31536000, immutable' : rel === 'city/meta.json' || rel === 'city/r/meta.json' || rel === 'city/o/meta.json' || rel === 'city/past/maps.json' || rel === 'city/future/meta.json' || rel === 'city/years/meta.json' || rel === 'city/tours/tours.json' ? 'public, max-age=60, must-revalidate' : 'public, max-age=3600' };
@@ -275,7 +276,7 @@ function allowedImage(url: string) {
   if (!url.startsWith('https://')) return false;
   if (Date.now() - imgAt > 15000) {
     imgAt = Date.now(); imgSet = new Set(); imgPrefix = [];
-    for (const e of store.entities.values() as Iterable<Entity>) if (typeof e.props.image === 'string') imgSet.add(e.props.image);
+    for (const e of store.entities.values() as Iterable<Entity>) { if (typeof e.props.image === 'string') imgSet.add(e.props.image); if (Array.isArray(e.props.views)) for (const v of e.props.views as { image?: unknown }[]) if (typeof v?.image === 'string') imgSet.add(v.image); }
     const r: any = store.envs.get('radar')?.value;
     if (r) { if (r.url) imgSet.add(r.url); for (const f of r.frames ?? []) if (f.url) imgSet.add(f.url); for (const u of [r.template, r.url, ...(r.frames ?? []).map((f: any) => f.url)]) { const i = typeof u === 'string' ? u.indexOf('{') : -1; if (i > 12) imgPrefix.push(u.slice(0, i)); } }
   }
