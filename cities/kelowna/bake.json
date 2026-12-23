@@ -1,0 +1,33 @@
+{
+  "osm": "overture",
+  "gtfs": [
+    "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=47"
+  ],
+  "parts": true,
+  "dense": [
+    "Downtown",
+    "Pandosy",
+    "Capri Landmark",
+    "Midtown"
+  ],
+  "lit": [
+    "Tsinstikeptum 9",
+    "Tsinstikeptum 10",
+    "West Kelowna Estates / Rose Valley",
+    "Casa Loma",
+    "Lakeview Heights",
+    "Boucherie Centre",
+    "South Boucherie",
+    "Green Bay",
+    "Shannon Lake",
+    "Smith Creek",
+    "Westbank Centre",
+    "Glenrosa",
+    "Gellatly",
+    "Traders Cove",
+    "Peachland",
+    "Winfield",
+    "Woodsdale",
+    "Okanagan Centre"
+  ]
+}

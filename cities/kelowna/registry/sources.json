@@ -1,0 +1,74 @@
+[
+ {
+  "category": "transit",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "live",
+  "status": "integrated",
+  "id": "transit-bct",
+  "name": "BC Transit buses, Kelowna Regional",
+  "provider": "BC Transit",
+  "docs": "https://www.bctransit.com/open-data",
+  "endpoint": "https://bct.tmix.se/gtfs-realtime/vehicleupdates.pb?operatorIds=47",
+  "dataType": "GTFS-realtime vehicle positions and trip updates; static GTFS",
+  "coverage": "Kelowna, West Kelowna, Lake Country and Peachland",
+  "rateLimit": "not published; polled every 15 s",
+  "updateFrequency": "seconds",
+  "license": "BC Transit open data terms of use, https://www.bctransit.com/open-data/terms-of-use (not yet read; read them before going public)",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200, 7 kB of protobuf: 50 buses, newest 4 s old, with route names, destinations, next stops and occupancy"
+  },
+  "limitations": "Buses only: the region has no rail. Served by the operator's supplier, Consat.",
+  "adapter": "server/src/adapters/transit/gtfs-rt.ts"
+ },
+ {
+  "category": "roads",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "live",
+  "status": "integrated",
+  "id": "drivebc",
+  "name": "Provincial highway conditions (DriveBC)",
+  "provider": "BC Ministry of Transportation and Transit",
+  "docs": "https://api.open511.gov.bc.ca/help",
+  "endpoint": "https://api.open511.gov.bc.ca/events",
+  "dataType": "Open511 JSON: incidents, closures, road work and road conditions with geometry",
+  "coverage": "Highways 97, 97C and 33; not city streets",
+  "rateLimit": "not published; polled every 3 min",
+  "updateFrequency": "minutes for incidents; twice a day for winter road conditions",
+  "license": "Open Government Licence – British Columbia (as reported; re-read before going public)",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200, 3 events in the bounds: compact snow and slippery sections on the highways"
+  },
+  "limitations": "City streets are not covered. Conditions are for a long stretch of highway; only the part on the map is drawn.",
+  "adapter": "cities/kelowna/adapters/roads/drivebc.ts"
+ },
+ {
+  "category": "env",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "near-real-time",
+  "status": "integrated",
+  "id": "wildfires-bc",
+  "name": "Wildfires and their perimeters",
+  "provider": "BC Wildfire Service",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-locations-current",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/ows",
+  "dataType": "WFS GeoJSON: current fire points and perimeters",
+  "coverage": "About 60 km around Kelowna",
+  "rateLimit": "not published; polled every 15 min",
+  "updateFrequency": "several times a day in fire season",
+  "license": "Open Government Licence – British Columbia (as reported; re-read before going public)",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200; 96 fires of 2026 in the wider area, all out, so none shown; 21 perimeters"
+  },
+  "limitations": "Never a source for evacuation alerts or orders. A perimeter can be days older than the fire's status; a point is shown without one.",
+  "adapter": "cities/kelowna/adapters/env/wildfires.ts"
+ }
+]

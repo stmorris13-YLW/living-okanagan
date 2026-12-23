@@ -1,0 +1,358 @@
+{
+  "v": 1,
+  "id": "kelowna",
+  "name": "Kelowna",
+  "title": "Living Kelowna",
+  "region": "Kelowna and the Central Okanagan",
+  "description": "A miniature Kelowna and West Kelowna, either side of Okanagan Lake, that runs on the real valley's data.",
+  "tz": "America/Fort_Nelson",
+  "center": {
+    "lat": 49.8872,
+    "lon": -119.4965
+  },
+  "bounds": {
+    "south": 49.76,
+    "west": -119.77,
+    "north": 50.08,
+    "east": -119.25
+  },
+  "lake": {
+    "names": [
+      "Okanagan Lake"
+    ],
+    "level": 342
+  },
+  "air": {
+    "lat": 49.95,
+    "lon": -119.4,
+    "nm": 40
+  },
+  "airport": {
+    "icao": "CYLW",
+    "iata": "YLW",
+    "name": "Kelowna",
+    "lat": 49.9561,
+    "lon": -119.378,
+    "groundM": 433,
+    "geoidM": -16.2,
+    "runways": [
+      [
+        "16",
+        49.969369,
+        -119.379624,
+        "34",
+        49.944697,
+        -119.376197
+      ]
+    ]
+  },
+  "units": "metric",
+  "transit": [
+    {
+      "id": "bct",
+      "name": "BC Transit Kelowna",
+      "vehicles": "https://bct.tmix.se/gtfs-realtime/vehicleupdates.pb?operatorIds=47",
+      "trips": "https://bct.tmix.se/gtfs-realtime/tripupdates.pb?operatorIds=47",
+      "gtfs": "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=47"
+    }
+  ],
+  "view": {
+    "open": {
+      "x": -1300,
+      "z": 900,
+      "dist": 9000,
+      "az": 20,
+      "tilt": 26
+    },
+    "openPhone": {
+      "x": -1300,
+      "z": 900,
+      "dist": 12000,
+      "az": 20,
+      "tilt": 32
+    }
+  },
+  "text": {
+    "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, Westbank First Nation or any data provider. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
+    "searchHint": "A street, winery, park or bus",
+    "form": "City form is from OpenStreetMap and Overture. In the City of Kelowna the street trees and street lights are the City's own inventories, the trees drawn by species; on the west side and in Lake Country and Peachland the lights are spaced along the streets as an estimate. Neighbourhood outlines are approximate. Colours and windows are stylized.",
+    "buildingRest": "Footprint and height: OpenStreetMap and Overture, estimated from the kind of building where not recorded",
+    "attribution": [
+      [
+        "© OpenStreetMap contributors",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      [
+        "Overture Maps",
+        "https://overturemaps.org/"
+      ],
+      [
+        "City of Kelowna",
+        "https://opendata.kelowna.ca/"
+      ]
+    ],
+    "credits": [
+      "Map: ",
+      [
+        "© OpenStreetMap contributors",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      " (ODbL) and the ",
+      [
+        "Overture Maps Foundation",
+        "https://overturemaps.org/"
+      ],
+      ". Terrain: ",
+      [
+        "Mapzen Terrain Tiles",
+        "https://registry.opendata.aws/terrain-tiles/"
+      ],
+      ". ",
+      "Street trees, street lights and urban centres: ",
+      [
+        "City of Kelowna Open Data",
+        "https://opendata.kelowna.ca/"
+      ],
+      ". ",
+      "Live buses and schedules: ",
+      [
+        "BC Transit",
+        "https://www.bctransit.com/open-data"
+      ],
+      ". Highway conditions: ",
+      [
+        "DriveBC",
+        "https://www.drivebc.ca/"
+      ],
+      "; wildfires: ",
+      [
+        "BC Wildfire Service",
+        "https://wildfiresituation.nrs.gov.bc.ca/"
+      ],
+      ", under the ",
+      [
+        "Open Government Licence – British Columbia",
+        "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
+      ],
+      ". ",
+      "Aircraft: ",
+      [
+        "adsb.fi",
+        "https://adsb.fi/"
+      ],
+      " and ",
+      [
+        "adsb.lol",
+        "https://adsb.lol/"
+      ],
+      " (ODbL). Weather: ",
+      [
+        "Open-Meteo",
+        "https://open-meteo.com/"
+      ],
+      " (CC BY 4.0). Sky and Earth: CelesTrak, NASA JPL, USGS. Wildlife: ",
+      [
+        "iNaturalist",
+        "https://www.inaturalist.org/"
+      ],
+      ". ",
+      "Engine: ",
+      [
+        "Living Boston",
+        "https://github.com/RealMithrandir/living-boston"
+      ],
+      " by ",
+      [
+        "Philip Anderson",
+        "https://pja.fyi"
+      ],
+      ", by way of ",
+      [
+        "Living Toronto",
+        "https://github.com/mmillar/living-toronto"
+      ],
+      " by Michael Millar, with code and ideas shared from ",
+      [
+        "Living Vancouver",
+        "https://github.com/mattsname/living-vancouver"
+      ],
+      " by Matt Grant."
+    ]
+  },
+  "places": [
+    [
+      "Both shores",
+      {
+        "x": -2500,
+        "z": 1500,
+        "dist": 17000,
+        "az": 10,
+        "tilt": 38
+      }
+    ],
+    [
+      "Downtown Kelowna",
+      {
+        "x": 0,
+        "z": -150,
+        "dist": 2600,
+        "az": 40,
+        "tilt": 28
+      }
+    ],
+    [
+      "Bennett Bridge",
+      {
+        "x": -1080,
+        "z": 865,
+        "dist": 2600,
+        "az": 20,
+        "tilt": 22
+      }
+    ],
+    [
+      "West Kelowna",
+      {
+        "x": -6200,
+        "z": 3100,
+        "dist": 5200,
+        "az": 30,
+        "tilt": 32
+      }
+    ],
+    [
+      "Mount Boucherie",
+      {
+        "x": -5494,
+        "z": 3700,
+        "dist": 5000,
+        "az": -40,
+        "tilt": 24
+      }
+    ],
+    [
+      "Westbank Centre",
+      {
+        "x": -9500,
+        "z": 6200,
+        "dist": 3600,
+        "az": 20,
+        "tilt": 30
+      }
+    ],
+    [
+      "Glenrosa",
+      {
+        "x": -11900,
+        "z": 5400,
+        "dist": 4600,
+        "az": 60,
+        "tilt": 30
+      }
+    ],
+    [
+      "Kelowna Airport",
+      {
+        "x": 8500,
+        "z": -7600,
+        "dist": 5000,
+        "az": 60,
+        "tilt": 28
+      }
+    ],
+    [
+      "UBC Okanagan",
+      {
+        "x": 7000,
+        "z": -6000,
+        "dist": 2800,
+        "az": 30,
+        "tilt": 30
+      }
+    ],
+    [
+      "Rutland",
+      {
+        "x": 7650,
+        "z": -250,
+        "dist": 4200,
+        "az": 20,
+        "tilt": 32
+      }
+    ],
+    [
+      "Black Mountain",
+      {
+        "x": 10400,
+        "z": 1500,
+        "dist": 5200,
+        "az": 70,
+        "tilt": 24
+      }
+    ],
+    [
+      "Kettle Valley",
+      {
+        "x": -1450,
+        "z": 10400,
+        "dist": 4000,
+        "az": 150,
+        "tilt": 28
+      }
+    ],
+    [
+      "Knox Mountain",
+      {
+        "x": 817,
+        "z": -2600,
+        "dist": 4200,
+        "az": 170,
+        "tilt": 22
+      }
+    ],
+    [
+      "Whole valley",
+      {
+        "x": -1000,
+        "z": -3600,
+        "dist": 46000,
+        "az": 0,
+        "tilt": 50
+      }
+    ]
+  ],
+  "labels": {
+    "water": [
+      [
+        "Okanagan Lake",
+        -3125,
+        7362,
+        60
+      ],
+      [
+        "Okanagan Lake",
+        1300,
+        -9000,
+        40
+      ],
+      [
+        "Rose Valley Lake",
+        -5030,
+        -1372,
+        12
+      ],
+      [
+        "Shannon Lake",
+        -8297,
+        3350,
+        9
+      ],
+      [
+        "Ellison Lake",
+        7177,
+        -11999,
+        20
+      ]
+    ]
+  }
+}
