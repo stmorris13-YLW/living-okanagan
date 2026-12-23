@@ -113,13 +113,18 @@
         "City of Kelowna Open Data",
         "https://opendata.kelowna.ca/"
       ],
-      ". ",
-      "Live buses and schedules: ",
+      ". Contains information licensed under the ",
       [
-        "BC Transit",
-        "https://www.bctransit.com/open-data"
+        "Open Government Licence – City of Kelowna",
+        "https://apps.kelowna.ca/images/opendata/opengovernmentlicence.pdf"
       ],
-      ". Highway conditions: ",
+      ". ",
+      "Live buses and schedules: BC Transit is the source of the data (",
+      [
+        "terms",
+        "https://www.bctransit.com/open-data/terms-of-use"
+      ],
+      "). Highway conditions: ",
       [
         "DriveBC",
         "https://www.drivebc.ca/"
@@ -129,7 +134,7 @@
         "BC Wildfire Service",
         "https://wildfiresituation.nrs.gov.bc.ca/"
       ],
-      ", under the ",
+      ". Contains information licensed under the ",
       [
         "Open Government Licence – British Columbia",
         "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"

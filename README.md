@@ -31,6 +31,13 @@ CITY=kelowna npm run bake     # downloads the map data and builds the valley
 CITY=kelowna npm run dev      # http://localhost:5173
 ```
 
+## Put it online
+
+[`render.yaml`](render.yaml) sets it up on [Render](https://render.com): sign in with GitHub, choose New, then Blueprint, pick
+this repository and press Apply. The baked valley is
+one file on the `tiles` branch. After a new bake, `CITY=kelowna tools/pack-city.sh` makes a new one: put it on that branch and commit
+`cities/kelowna/tiles.env`.
+
 The city is the folder [`cities/kelowna/`](cities/kelowna); its sources are listed in
 [DATA_SOURCES.md](cities/kelowna/DATA_SOURCES.md). [docs/NEW_CITY.md](docs/NEW_CITY.md) explains how a city is put together and
 [docs/DEPLOY.md](docs/DEPLOY.md) how to put one online.

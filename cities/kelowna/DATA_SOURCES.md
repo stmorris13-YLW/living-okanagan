@@ -1,6 +1,6 @@
 # Data sources
 
-Generated 2026-12-23 16:43 UTC by `npm run registry` from the registry files and a running server. Do not edit by hand; edit the registry.
+Generated 2026-12-23 17:03 UTC by `npm run registry` from the registry files and a running server. Do not edit by hand; edit the registry.
 
 **14 sources investigated.** 11 integrated with no credentials, 3 integrated but waiting for a key, 0 baked into the city, 0 verified but not integrated, 0 restricted by terms or access, 0 unavailable, 0 rejected. At generation time 5 adapters were healthy and 6 were failing.
 
@@ -18,14 +18,14 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 
 | Source | Provider | Class | State | Age | Response | License | Known limitations |
 |---|---|---|---|---|---|---|---|
-| [Live aircraft positions (adsb.fi, fallback adsb.lol)](https://github.com/adsbfi/opendata) | adsb.fi / adsb.lol | live | ok | 1 s | 253 ms | adsb.fi: personal, non-commercial use, must cite and link a… | PIA, LADD, military, government, police, medical and unowned rotorcraft are withheld. Private aircraft carry a salted id and no registratio… |
+| [Live aircraft positions (adsb.fi, fallback adsb.lol)](https://github.com/adsbfi/opendata) | adsb.fi / adsb.lol | live | ok | 2 s | 449 ms | adsb.fi: personal, non-commercial use, must cite and link a… | PIA, LADD, military, government, police, medical and unowned rotorcraft are withheld. Private aircraft carry a salted id and no registratio… |
 | [Earthquakes](https://earthquake.usgs.gov/fdsnws/event/1/) | USGS | live | error | – | 0.29 s | US Government work, public domain | Small events can appear hours later, after review. |
-| [Wildfires and their perimeters](https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-locations-current) | BC Wildfire Service | near-real-time | ok | – | 750 ms | Open Government Licence – British Columbia (as reported; re… | Never a source for evacuation alerts or orders. A perimeter can be days older than the fire's status; a point is shown without one. |
+| [Wildfires and their perimeters](https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-locations-current) | BC Wildfire Service | near-real-time | ok | – | 643 ms | Open Government Licence – British Columbia (as reported; re… | Never a source for evacuation alerts or orders. A perimeter can be days older than the fire's status; a point is shown without one. |
 | [Wildlife seen in the last 48 h](https://api.inaturalist.org/v2/docs/) | iNaturalist | near-real-time | error | – | 0.69 to 1.2 s | per observation, mostly CC BY-NC | People excluded by taxon. Positions rounded to 100 m, obscured ones to 0.1 degree and kept obscured. No observer names; photos only when CC… |
-| [Provincial highway conditions (DriveBC)](https://api.open511.gov.bc.ca/help) | BC Ministry of Transportation and Trans… | live | ok | 3 h | 776 ms | Open Government Licence – British Columbia (as reported; re… | City streets are not covered. Conditions are for a long stretch of highway; only the part on the map is drawn. |
+| [Provincial highway conditions (DriveBC)](https://api.open511.gov.bc.ca/help) | BC Ministry of Transportation and Trans… | live | ok | 3 h | 1063 ms | Open Government Licence – British Columbia (as reported; re… | City streets are not covered. Conditions are for a long stretch of highway; only the part on the map is drawn. |
 | [Asteroid close approaches](https://ssd-api.jpl.nasa.gov/doc/cad.html) | NASA JPL CNEOS | scheduled | error | – | 0.36 to 0.64 s | US Government work, public domain | Sizes are a range inferred from brightness. |
 | [Moon, planets, meteor showers, eclipses](https://www.imo.net/) | Computed (Meeus; JPL approximate elemen… | scheduled | ok | 0 s | – | own computation | Moon 0.02 degree, planets a few arcminutes; planet magnitudes rough. |
 | [Satellites overhead and ISS/Tiangong/Hubble passes](https://celestrak.org/NORAD/documentation/gp-data-formats.php) | CelesTrak + local SGP4 | live | error | – | 0.46 to 3.8 s | free, credit CelesTrak (as commonly published by the provid… | Basis is estimated. Near-Earth orbits only. Elements refreshed every 6 h (limit 1 per 2 h). Reboosts shift passes by seconds to minutes unt… |
-| [BC Transit buses, Kelowna Regional](https://www.bctransit.com/open-data) | BC Transit | live | ok | 6 s | 190 ms | BC Transit open data terms of use, https://www.bctransit.co… | Buses only: the region has no rail. Served by the operator's supplier, Consat. |
+| [BC Transit buses, Kelowna Regional](https://www.bctransit.com/open-data) | BC Transit | live | ok | 9 s | 166 ms | BC Transit open data terms of use, https://www.bctransit.co… | Buses only: the region has no rail. Served by the operator's supplier, Consat. |
 | [Open Waters AIS](https://openwaters.io/api/ais/) | Open Waters | live | error | – | median 40 s, 90% under … | Free personal use, beta, no SLA. Volunteer-receiver data CC… | Depends on volunteer receivers near the harbor; one station supplies most positions. Aids to navigation and base stations are dropped. Boat… |
 | [Current weather at the city's centre](https://open-meteo.com/en/docs) | Open-Meteo | near-real-time | error | – | – | CC BY 4.0, non-commercial free tier | A weather model, not a station: readings are marked estimated. A city with its own weather service replaces this feed with one of the same … |

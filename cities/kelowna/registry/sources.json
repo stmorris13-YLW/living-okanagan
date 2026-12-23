@@ -15,7 +15,7 @@
   "coverage": "Kelowna, West Kelowna, Lake Country and Peachland",
   "rateLimit": "not published; polled every 15 s",
   "updateFrequency": "seconds",
-  "license": "BC Transit open data terms of use, https://www.bctransit.com/open-data/terms-of-use (not yet read; read them before going public)",
+  "license": "BC Transit Open Data Terms of Use, https://www.bctransit.com/open-data/terms-of-use (read 2026-12-23): free to use and redistribute; name BC Transit as the source; no use of its marks or domain name; the user indemnifies BC Transit; revocable",
   "tested": {
    "at": "2026-12-23",
    "result": "HTTP 200, 7 kB of protobuf: 50 buses, newest 4 s old, with route names, destinations, next stops and occupancy"
