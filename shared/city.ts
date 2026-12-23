@@ -95,6 +95,8 @@ export interface City {
     credits?: (string | [string, string])[];
     /** a short credit line kept on the map at all times, the same way: [["© OpenStreetMap contributors", "https://…"], "City of Toronto"] */
     attribution?: (string | [string, string])[];
+    /** a notice every visitor has to answer before exploring (it stays until they do), repeated in About: what this must not be used for */
+    notice?: string;
     /** who runs this, and what it is not */
     standing?: string;
     /** the local name of the bike share, and of any layer in the Layers panel by its id */
@@ -190,6 +192,8 @@ export function check(c: any, id: string): City {
   if (c.credit !== undefined && typeof c.credit !== 'boolean') bad('"credit" is true or false');
   if (c.gtm !== undefined && !(typeof c.gtm === 'string' && /^GTM-[A-Z0-9]+$/.test(c.gtm))) bad('"gtm" is a Tag Manager container id, like "GTM-ABC1234"');
   if (c.lake !== undefined && !(Array.isArray(c.lake?.names) && c.lake.names.length && c.lake.names.every((n: unknown) => typeof n === 'string' && n) && num(c.lake.level, -500, 2000))) bad('"lake" needs its "names" and its "level" in metres above sea level');
+  const no = c.text?.notice;
+  if (no !== undefined && !(typeof no === 'string' && no.trim())) bad('"text.notice" is a sentence or two of text');
   const at = c.text?.attribution;
   if (at !== undefined && !(Array.isArray(at) && at.every((x: unknown) => (typeof x === 'string' && x) || (Array.isArray(x) && typeof x[0] === 'string' && x[0] && web(x[1]))))) bad('"text.attribution" is a list of strings and [text, https address] pairs');
   for (const f of c.transit ?? []) {

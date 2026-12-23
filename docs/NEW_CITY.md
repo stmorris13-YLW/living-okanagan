@@ -162,6 +162,7 @@ warning that coincides with fallen-tree reports. A city without the file runs fi
   `by` shows as "by Your Name" under the title and in About. `newsletter` is a plain form in About and under the last stop of a
   tour: one field named `email`, a hidden `tag` if you give one, posted in a new tab. With `home` set, the form shows only at
   that address, so a copy of your folder published elsewhere does not carry your signup.
+- **`text.notice`.** A notice every visitor has to answer on their first visit, repeated in About: what your city must not be used for.
 - **The credit.** Every city says "Part of Living World" under its title, linked to the globe at https://world.pja.fyi, and
   About adds "Built on Living Boston". Please keep it: it is how people find the other places. `"credit": false` in `city.json`
   takes it away.

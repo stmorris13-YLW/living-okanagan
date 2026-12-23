@@ -24,6 +24,14 @@ describe('the credit line on the map', () => {
   });
 });
 
+describe('the notice', () => {
+  it('is optional, and is words when a city has one', () => {
+    expect(() => check({ ...minimal(), text: {} }, 'toronto')).not.toThrow();
+    expect(() => check({ ...minimal(), text: { notice: 'Not for navigation.' } }, 'toronto')).not.toThrow();
+    for (const notice of ['', ' ', 5, ['a']]) expect(() => check({ ...minimal(), text: { notice } }, 'toronto')).toThrow(/notice/);
+  });
+});
+
 function minimal() {
   return JSON.parse(readFileSync(new URL('../cities/toronto/city.json', import.meta.url), 'utf8'));
 }
