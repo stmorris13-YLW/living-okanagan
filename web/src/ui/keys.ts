@@ -1,0 +1,51 @@
+import { LOCALE } from '../../../shared/units.ts';
+import type { Burned } from '../live/burned.ts';
+import { ember, yearOf } from '../live/burned.ts';
+import type { RadarLoop } from '../live/radar.ts';
+import { ago, fTime, h, svg } from './dom.ts';
+
+/** The keys to what is laid over the land, at the foot of the page while it is on: the radar's hour, and the years of wildfire. */
+const PLAY = 'M8 5l11 7-11 7z', PAUSE = 'M8 5v14M16 5v14', X = 'M6 6l12 12M18 6L6 18';
+const n = (v: number) => v.toLocaleString(LOCALE);
+const button = (label: string, icon: string, fn: () => void) => h('button', { 'aria-label': label, title: label, onclick: fn }, svg(icon, 15)) as HTMLButtonElement;
+const slider = (label: string, fn: (v: number) => void) => h('input', { type: 'range', step: '1', 'aria-label': label, oninput: (e: Event) => fn(+(e.target as HTMLInputElement).value) }) as HTMLInputElement;
+/** "0.1 to 10 cm/h": light to heavy, in the picture's own colours */
+export const ramp = (scale: [number, string][]) => `linear-gradient(90deg,${scale.map(([, c]) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888')).join(',')})`;
+
+export class RadarKey {
+  el = h('div', { class: 'key', hidden: true, role: 'group', 'aria-label': 'Radar' }); private was = ''; private shape = ''; private time = h('b', {}); private age = h('span', {}); private rng = slider('Radar time', (v) => this.loop.hold(v)); private btn = button('Pause', PAUSE, () => this.loop.hold(this.loop.playing ? this.loop.at : null));
+  constructor(private loop: RadarLoop, private off: () => void) {}
+  update(now: number) {
+    const l = this.loop, f = l.on ? l.frame : null, e = l.env; this.el.hidden = !f; if (!f || !e) { this.was = ''; return; }
+    const count = l.ready.length, shape = `${e.kind}${e.units}${e.scale?.length}${count > 1}`;
+    if (shape !== this.shape) {
+      this.shape = shape; const s = e.scale ?? [];
+      this.el.replaceChildren(h('div', { class: 'kl' }, count > 1 ? this.btn : null, h('span', { class: 'kt' }, e.kind === 'snow' ? 'Snow on the radar' : e.kind === 'rain' ? 'Rain on the radar' : 'Radar'), this.time, this.age, button('Switch the radar off', X, this.off)),
+        ...(count > 1 ? [this.rng] : []), ...(s.length ? [h('div', { class: 'kr' }, h('i', { style: `background:${ramp(s)}` }), h('b', {}, `Light, ${s[0][0]}`), h('b', {}, `${s.at(-1)![0]} ${e.units ?? ''}, heavy`))] : []), ...(e.attribution ? [h('small', {}, e.attribution)] : []));
+    }
+    const key = `${l.at}|${count}|${l.playing}|${f.t}|${Math.floor(now / 60e3)}`; if (key === this.was) return; this.was = key;
+    this.time.textContent = f.t ? fTime(f.t) : ''; this.age.textContent = f.t ? `${ago(now - f.t)} ago` : ''; this.rng.max = String(count - 1); this.rng.value = String(l.at);
+    this.btn.replaceChildren(svg(l.playing ? PAUSE : PLAY, 15)); this.btn.title = l.playing ? 'Pause' : 'Play'; this.btn.setAttribute('aria-label', this.btn.title);
+  }
+}
+
+export class BurnedKey {
+  el = h('div', { class: 'key wide', hidden: true, role: 'group', 'aria-label': 'Wildfire by year' }); private was = ''; private built = false; private year = h('b', { class: 'ky' }); private say = h('p', { 'aria-live': 'polite' }); private rng = slider('Year', (v) => { this.burned.playing = false; this.burned.show(v); }); private btn = button('Play', PLAY, () => this.burned.play());
+  constructor(private burned: Burned, private off: () => void) {}
+  update() {
+    const b = this.burned, f = b.file; this.el.hidden = !b.on || !f; if (!b.on || !f) { this.was = ''; return; }
+    if (!this.built) {
+      this.built = true; this.rng.min = String(f.from); this.rng.max = String(f.to); const at = (a: number) => { const c = ember(a); return `rgba(${c.rgb.join()},${c.a})`; };
+      this.el.append(h('div', { class: 'kl' }, this.btn, this.rng, this.year, button('Switch the wildfire years off', X, this.off)), this.say,
+        h('div', { class: 'kr' }, h('i', { style: `background:linear-gradient(90deg,${[0, 5, 20, 50, 110].map(at).join(',')})` }), h('b', {}, 'Burned that year'), h('b', {}, 'a century before')), h('small', {}, `Fire outlines: ${f.credit}. Sizes are of whole fires, on the map or past its edge.`));
+    }
+    const key = `${b.year}|${b.playing}`; if (key === this.was) return; this.was = key;
+    this.year.textContent = String(b.year); this.rng.value = String(b.year); this.btn.replaceChildren(svg(b.playing ? PAUSE : PLAY, 15)); this.btn.title = b.playing ? 'Pause' : 'Play'; this.btn.setAttribute('aria-label', this.btn.title);
+    this.say.textContent = yearText(b);
+  }
+}
+/** What to say of a year: how many fires, how much land, and the largest by name. */
+export function yearText(b: Pick<Burned, 'file' | 'year'>): string {
+  const y = yearOf(b.file!.fires, b.year), t = y.top; if (!t) return 'No fire mapped here'; const lit = t.c === 'lightning' ? ', lit by lightning' : t.c === 'people' ? ', started by people' : '';
+  const name = t.n ? `${t.n}, ` : '', ha = (v: number) => `${n(v)} ha`; return y.n === 1 ? `One fire: ${name}${ha(t.ha)}${lit}` : `${n(y.n)} fires, ${ha(y.ha)}. Largest: ${name}${ha(t.ha)}${lit}`;
+}

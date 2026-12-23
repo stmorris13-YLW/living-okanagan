@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { COMMON_FRAG, COMMON_VERT, U } from './env.ts';
 
 const V_BODY = /* glsl */ `
-attribute vec4 inst; varying vec3 vW; varying vec3 vN; varying float vR; varying float vY; varying vec3 vLp; varying float vG; uniform float uKeep,uLeaf,uFat; uniform float uSnowAt[8]; uniform vec2 uSnowY; varying float vLoad;
+attribute vec4 inst; varying vec3 vW; varying vec3 vN; varying float vR; varying float vY; varying vec3 vLp; varying float vG,vTall; varying vec3 vQ; uniform float uKeep,uLeaf,uFat; uniform float uSnowAt[8]; uniform vec2 uSnowY; varying float vLoad;
 float deep(float y){ float f=clamp((y-uSnowY.x)/uSnowY.y,0.,6.999); int i=int(f); return mix(uSnowAt[i],uSnowAt[i+1],f-float(i)); }
 float hh(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
 void main(){
@@ -14,12 +14,12 @@ void main(){
   else { float w=.82+.36*hh(position*3.1+I.xyz*.01); p.xz*=w; p.y*=.92+.16*hh(position+I.zxy*.013); }
   ${'' /* where the snow is deeper than a man, rime and snow build up until the trees are snow ghosts: stout white shapes */}
   float dp=deep((modelMatrix*vec4(I.xyz*.0625,1.)).y); vLoad=con?clamp(dp/.12,0.,1.)*.30+smoothstep(.3,1.3,dp)*.18+smoothstep(1.,2.1,dp)*.52:clamp(dp/.12,0.,1.)*.4; if(con&&p.y>.1) rad*=1.+.35*smoothstep(1.1,2.3,dp); rad*=uFat;
-  float a=r*40.; p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz; vec3 q=vec3(p.x*rad,p.y*H,p.z*rad); q.x+=sin(uTime*1.3+I.x*.02+I.z*.013)*.02*H*p.y*p.y; vLp=position;
+  float a=r*40.; p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz; vec3 q=vec3(p.x*rad,p.y*H,p.z*rad); vQ=q; vTall=H; q.x+=sin(uTime*1.3+I.x*.02+I.z*.013)*.02*H*p.y*p.y; vLp=position;
   if(hh(I.zyx*.017)>uKeep) q*=0.;
   vec4 w=modelMatrix*vec4(I.xyz*.0625+q,1.); vW=w.xyz; vN=normalize(vec3(p.x/max(rad*.4,.1),(position.y-.55)*1.6,p.z/max(rad*.4,.1)));
   gl_Position=projectionMatrix*viewMatrix*w; }`;
 const FRAG = COMMON_FRAG + /* glsl */ `
-uniform float uA2C; varying float vLoad; varying vec3 vW; varying vec3 vN; varying float vR; varying float vY; varying vec3 vLp; varying float vG;
+uniform float uA2C; varying float vLoad; varying vec3 vW; varying vec3 vN; varying float vR; varying float vY; varying vec3 vLp; varying float vG,vTall; varying vec3 vQ;
 void main(){
   bool con=vR>.86; float r2=fract(vR*13.7), r3=fract(vR*31.3); vec3 N=normalize(vN); float bare=con?0.:1.-uLeaf;
   float alpha=1.;
@@ -28,7 +28,10 @@ void main(){
     float px=length(dFdx(vW)), ang=atan(vLp.x,vLp.z), crown=smoothstep(.14,.36,vLp.y);
     float l1=abs(fract(ang*3.5+vR*9.)-.5), reach=.62+.6*h11(floor(ang*3.5+vR*9.)+vR*31.);
     float limb=smoothstep(.17,.06,l1)*step(vLp.y,reach), l2=abs(fract(ang*9.3+vR*3.+vLp.y*1.7)-.5), twig=smoothstep(.22,.08,l2)*.55*smoothstep(.3,.62,vLp.y);
-    float a=mix(max(limb,twig)*.9+.05,.2,smoothstep(.05,.28,px)); alpha=mix(1.,a,bare*crown);
+    if(uLook>.5){ ${'' /* boughs, branches and twigs fanning out from the top of the trunk, in the plane that faces the eye */}
+      vec3 V=normalize(cameraPosition-vW), rt=normalize(vec3(V.z,0.,-V.x)+1e-4), uu=cross(V,rt), d=vQ-vec3(0.,.24*vTall,0.); if(uu.y<0.) uu=-uu; vec2 b=vec2(dot(d,rt),dot(d,uu)); float r=length(b), f=r/max(vTall,1.), t=atan(b.x,b.y)+(noise(b*.34+vR*90.)-.5)*.62*smoothstep(0.,.3,f)+(noise(b*.9+vR*40.)-.5)*.10;
+      vec3 w=vec3(.15,.07,.034)*(1.25-f), off=abs(fract(vec3(t*1.43+vR*9.,t*3.5+vR*23.,t*8.6+vR*5.))-.5)/vec3(1.43,3.5,8.6)*r, on=vec3(1.,smoothstep(.10,.16,f),smoothstep(.22,.30,f)), c=clamp((w-off)/px+.5,0.,1.)*min(vec3(1.),w*2./px)*on; limb=max(c.x,c.y); twig=c.z; }
+    float a=mix(max(limb,twig)*.9+(uLook>.5?.02:.05),uLook>.5?.25:.2,smoothstep(uLook>.5?.17:.05,uLook>.5?.55:.28,px)); alpha=mix(1.,a,bare*crown);
     if(alpha<.1||(uA2C<.5&&alpha<fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))) discard;
   }
   vec3 g=mix(vec3(.115,.170,.070),vec3(.185,.225,.095),r2); if(con) g=mix(vec3(.060,.112,.072),vec3(.092,.140,.084),r2);
@@ -37,6 +40,11 @@ void main(){
   if(vG==2.) fall=mix(vec3(.45,.20,.08),vec3(.36,.24,.12),r3); else if(vG==3.) fall=mix(vec3(.72,.60,.14),vec3(.62,.52,.18),r3); else if(vG==4.) fall=vec3(.82,.66,.10); else if(vG==7.) fall=mix(vec3(.62,.12,.10),vec3(.50,.16,.24),r3);
   if(vG==3.) g=mix(g,vec3(.20,.26,.10),.5); if(vG==5.&&r2>.55) g=mix(g,vec3(.20,.30,.33),.6); ${'' /* airy foliage lighter; some spruces blue */} vec3 spr=mix(vec3(.42,.50,.20),vec3(.82,.55,.60),step(.9,r3));
   if(!con){ g=mix(g,fall,uAutumn*smoothstep(0.,.35,uAutumn+.35-r2*.5)); g=mix(g,spr,uSpring*.6); g=mix(g,mix(vec3(.20,.17,.15),vec3(.27,.23,.20),r2),bare); }
+  ${'' /* as from the air: a crown is clumps of leaves with gaps between them, not a smooth ball */}
+  if(uLook>.5){ float px=length(dFdx(vW)), near=smoothstep(.8,.10,px); vec3 q=vQ+vR*70., w=normalize(cross(dFdx(vQ),dFdy(vQ))); w*=w; ${'' /* in metres: clumps of about two, sprays of leaves in them */}
+    vec3 a=vec3(noise(q.zy*.55),noise(q.xz*.55),noise(q.xy*.55)), b=vec3(noise(q.zy*2.1),noise(q.xz*2.1),noise(q.xy*2.1)); float fb=smoothstep(.30,.09,px), fa=smoothstep(1.2,.35,px); a=mix(vec3(.5),a,fa); b=mix(vec3(.5),b,fb); float m1=dot(a,w), m2=dot(b,w), leaf=smoothstep(.26,.72,m1*.62+m2*.38);
+    if(near>.05&&vLp.y>.2&&bare<.5&&leaf<(.46-abs(dot(N,normalize(cameraPosition-vW)))*1.15)*near) discard;
+    N=normalize(N+((a-.48)*1.2+(b-.48)*1.5)*(con?.7:1.)); g*=mix(.50,1.28,leaf); }
   float ao=mix(.42,1.,smoothstep(.05,.85,vY)); ${'' /* snow lies on the upper side of a branch, then all over as the load grows */}
   float lay=con?vLoad*smoothstep(mix(.15,-.9,vLoad*vLoad),mix(.85,.25,vLoad),N.y+(h21(floor(vLp.xy*11.)+vR*53.)-.5)*.7*(1.-vLoad*.6)):vLoad*smoothstep(.1,.8,N.y); vec3 alb=mix(g,vec3(.84,.87,.92),clamp(lay*1.15,0.,.97)); alb*=.9+.2*h21(floor(vLp.xy*9.)+vR*77.);
   vec3 c=lit(alb,N,vW,ao); float back=pow(max(dot(normalize(vW-cameraPosition),uSunDir),0.),3.); c+=g*uSunCol*back*.35*(1.-bare);

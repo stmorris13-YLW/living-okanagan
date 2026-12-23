@@ -57,7 +57,21 @@ def test_places_fall_in_their_own_area():
     for i, a in enumerate(names):
         for b in names[i + 1:]: assert H[a].buffer(0).intersection(H[b].buffer(0)).area < 20000, (a, b)
     bake = json.load(open(os.path.join(HERE, '../bake.json'), encoding='utf8'))
-    assert set(bake['dense']) | set(bake['lit']) <= set(H), 'bake.json names an area that is not drawn'
+    assert set(bake['dense']) | set(bake['lit']) | set(bake['detail']) <= set(H), 'bake.json names an area that is not drawn'
+
+def test_landmarks_stand_where_they_say():
+    import landmarks as L
+    city = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); c = city['center']; at = {m['name']: m for m in L.MODELS}
+    assert len(at) == len(L.MODELS) and {'The Sails', 'Ogopogo', 'Bear', 'Stuart Park Ice Rink'} <= set(at)
+    for m in L.MODELS:
+        x, n = (m['lon'] - c['lon']) * 71863.334, (m['lat'] - c['lat']) * 111226.887; P = m['pieces'](x, n, 100.0); assert P, m['name']
+        for V, t, _, tint in P: V = np.asarray(V); assert np.isfinite(V).all() and np.asarray(t).max() < len(V) and 0 <= tint < 256, m['name']
+        V = np.vstack([np.asarray(p[0]) for p in P]); assert V[:, 2].min() > 90 and 101 < V[:, 2].max() < 220, (m['name'], V[:, 2].min(), V[:, 2].max())
+    tops = lambda n: max(np.asarray(p[0])[:, 2].max() for p in at[n]['pieces'](0.0, 0.0, 0.0)); assert 11 < tops('The Sails') < 14 and 9 < tops('W.A.C. Bennett Clock Tower') < 13
+
+def test_zoning_to_use():
+    import buildings as B
+    assert [B.use(z) for z in ('RU1', 'MF1', 'MF3', 'UC1', 'P1', None)] == ['house', 'house', 'flats', 'shop', 'hall', 'mixed']
 
 if __name__ == '__main__':
     fails = 0

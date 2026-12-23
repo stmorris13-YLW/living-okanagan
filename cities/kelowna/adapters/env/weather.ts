@@ -5,8 +5,12 @@ import { defineAdapter } from '../../../../server/src/core/adapter.ts';
  * the snow on the ground from its station at UBC Okanagan. It takes the place of the engine's Open-Meteo feed, whose free
  * tier counts everyone behind a shared host's address together. The station reports the sky and what is falling in words,
  * so the cloud cover and the rates of rain and snow drawn from them are estimates.
+ *
+ * Penticton's airport does the same, 55 km down the lake and often under another sky; the two are handed over together as
+ * "skies", and the scene takes the sky of the one nearer to where the visitor is looking. Vernon's and Summerland's pages
+ * give no words for the sky.
  */
-const API = 'https://api.weather.gc.ca/collections/', PAGE = API + 'citypageweather-realtime/items/bc-48?f=json';
+const API = 'https://api.weather.gc.ca/collections/', page = (id: string) => `${API}citypageweather-realtime/items/${id}?f=json`, PAGE = page('bc-48'), SOUTH = page('bc-84');
 const SNOW = API + 'swob-realtime/items?f=json&tc_id-value=VKU&limit=1&sortby=-date_tm-value&properties=date_tm-value,snw_dpth,snw_dpth-qa';
 type Wx = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'sleet' | 'thunder';
 
@@ -45,14 +49,22 @@ export function weather(page: any, snow: any, now: number): { t: number; value: 
   return { t, value: Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)) };
 }
 
+/** The sky over one airport as its page has it, for the part of the map it stands for. Nothing where the page is old or has no words for it. */
+export function skyOver(p: any, name: string, lat: number, lon: number, now: number) {
+  const c = p?.properties?.currentConditions, t = Date.parse(c?.timestamp?.en ?? ''), words = String(c?.condition?.en ?? '').trim(), s = sky(words);
+  return !Number.isFinite(t) || now - t > 3 * 3600e3 || s.cloud === undefined ? undefined : { name, lat, lon, t, text: words, visibilityM: sight(words), ...s };
+}
+
 export default defineAdapter({
   id: 'weather-now',
   intervalMs: 10 * 60e3,
   staleAfterMs: 150 * 60e3,
   async poll(ctx) {
-    const [page, snow] = await Promise.allSettled([ctx.json<any>(PAGE), ctx.json<any>(SNOW)]);
-    if (page.status === 'rejected') throw page.reason;
-    const w = weather(page.value, snow.status === 'fulfilled' ? snow.value : undefined, Date.now());
+    const [here, snow, south] = await Promise.allSettled([ctx.json<any>(PAGE), ctx.json<any>(SNOW), ctx.json<any>(SOUTH)]), now = Date.now();
+    if (here.status === 'rejected') throw here.reason;
+    const w = weather(here.value, snow.status === 'fulfilled' ? snow.value : undefined, now);
     ctx.env('weather', w.value, w.t, 'observed');
+    const skies = [skyOver(here.value, 'Kelowna Airport', 49.9572, -119.378, now), south.status === 'fulfilled' ? skyOver(south.value, 'Penticton Airport', 49.4626, -119.602, now) : undefined].filter((x) => x !== undefined);
+    ctx.env('skies', skies, Math.max(w.t, ...skies.map((x) => x.t)), 'observed');
   },
 });

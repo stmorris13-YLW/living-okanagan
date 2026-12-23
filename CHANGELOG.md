@@ -4,6 +4,60 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Golf courses (23 December 2026)
+
+- **Golf courses**, from Vernon to Penticton. Fairways, greens, tees and bunkers are drawn as what they are, with mown stripes and raked
+  sand, and the trees stand between the holes instead of on them. In the season flags stand on the greens, and by day golfers and carts go round
+  (simulated). Click a course for its holes, par, length, designer and season; "Fly the course" goes low over it hole by hole, and
+  "See it in summer" shows it out of season. All of them are listed under Places, and searching "golf" finds them.
+- **Fairways from space.** Ten courses, Gallagher's Canyon among them, have no fairways in OpenStreetMap. Theirs were traced from
+  Sentinel-2 pictures of summer 2026.
+- **Previews of spring, summer and autumn** show a fair day, where they kept today's snowfall and temperature.
+- **Engine, for any city:** the layer appears where the map has golf courses. `static/courses.json` in the city's folder has the facts for the
+  cards, `fairways.geojson` the fairways OpenStreetMap lacks. New ground: rough, fairway, green, tee and bunker.
+
+### Downtown up close (23 December 2026)
+
+- **Landmarks**, modelled by hand: the Sails, Ogopogo, Bear, the W.A.C. Bennett clock tower, the Rhapsody dolphins, the Island Stage, Prospera
+  Place, and City Park's water park and playground. 23 places downtown have labels, and four have saved views.
+- **Stuart Park's ice rink**, with skaters (simulated) in its season and hours.
+- **Streets as they are:** kerb to kerb from the City's parking map, with crossings, stop bars, signals, sidewalks, parking lots with
+  their stalls, parked cars, benches, bus shelters and the City's two kinds of lamp post. The marinas have boats in them, fewer in winter,
+  floating where the lake's gauge has it.
+- **Buildings:** surveyed heights for about 770 of them, shopfronts and awnings, parapets, rooftop units, balconies, and roofs of gravel and membrane.
+- **Corrected:** UBCO Downtown was shown finished at 149 m and is now a frame of 11 floors with a crane. Four towers that were missing stand:
+  Eli, the second Water Street by the Park tower, and both at One Water Street.
+- **The lake no longer covers low shores** in some views: it was drawn as two triangles 260 km long, too coarse for some machines to place.
+- **Colours as from the air** for the ground, trees and buildings everywhere on the map. Bare trees have branches in winter.
+- **Engine, for any city:** `detail`, `podiums` and `lanes` in `bake.json`, `bake/buildings.py` and `bake/kerbs.py`; `look`, `landmarks` and `rinks` in
+  `city.json`. Other cities look as they did.
+
+### Eyes, weather and memory (23 December 2026)
+
+- **Highway cameras**, 18 of them at 11 places, each with its newest picture. **Look the same way** puts you where the camera stands, looking
+  where it looks.
+- **Weather radar that moves**: the last hour, as a loop with a slider, laid over the hills. **Lightning** flashes where it was counted.
+- **A century of wildfire**: 631 fires since 1919, on the land they burned, with a slider and a Play button.
+- **Under the streets**: Kelowna's water mains, sewers and storm drains.
+- **Two tours**: "The valley, right now", whose stops show what an instrument or a camera there says at that moment, and "A century of wildfire".
+- **Engine, for any city:** `frames` in the `radar` record, `views` for cameras, `burned.json`, tours written by hand with live stops, and small city files
+  kept with the code in `static/city/`. The radar slot, overlays, tours and the lightning reader are Living Boston's, taken further.
+
+### The valley's instruments (23 December 2026)
+
+- **More than 50 public instruments on the map**, with what each reads beside it: 25 weather stations, 25 gauges on lakes, rivers and
+  creeks, two air quality areas and the mountain snow stations. A card shows the last day as a line, and for water the range that is usual for the month.
+- **Instruments panel** (press **I**): temperature by height, wind, water against its usual, air quality and snow, side by side.
+- **Wind runs over the ground** between the stations, and **air temperature can be laid over the land**. Both are estimates, and
+  fade out where nobody measures.
+- **The weather is that of where you look**: the nearest stations, and the sky over Kelowna or Penticton.
+- **Okanagan Lake follows its gauge.** On 23 December it stood at 341.26 m, 39 cm under its usual range for December.
+- **City activity has something to say**: inversions, wind, new snow, creeks rising or icing, the lake, the air.
+- **Weather alerts** from Environment Canada.
+- **`/api/sensors`**: every reading as open data. [docs/IOT.md](docs/IOT.md) says how to use it.
+- **Engine, for any city:** `devices` in `city.json` puts your own sensors on the map with no code; `met`, `trace`, `usual` and `chip` in a
+  sensor's props; the `skies` record. Layers with nothing in them are folded away.
+
 ### The whole valley, and up to the snow (23 December 2026)
 
 - **A bigger map**, 100 km by 70: north to Vernon, Coldstream and Lumby; south to Peachland, Summerland, Naramata, Penticton and Skaha
@@ -21,14 +75,7 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Big White:** lifts with moving chairs and cabins (simulated, by the resort's season and hours), runs in the colours of the trail map,
   and light on the runs that are open at night.
 - **Forests** follow the Province's ecosystem map. Orchards and vineyards have rows.
-- **Golf courses**, from Vernon to Penticton. Fairways, greens, tees and bunkers are drawn as what they are, with mown stripes and raked
-  sand, and the trees stand between the holes instead of on them. In the season flags stand on the greens, and by day golfers and carts go round
-  (simulated). Click a course for its holes, par, length, designer and season; "Fly the course" goes low over it hole by hole, and
-  "See it in summer" shows it out of season. All of them are listed under Places, and searching "golf" finds them.
-- **Fairways from space.** Ten courses, Gallagher's Canyon among them, have no fairways in OpenStreetMap. Theirs were traced from
-  Sentinel-2 pictures of summer 2026.
-- **Previews of spring, summer and autumn** show a fair day, where they kept today's snowfall and temperature.
-- **Engine, for any city:** golf courses (`golf.json` from the bake, facts in the city's `static/courses.json`), `ski` and `labels.peaks` in `city.json`, `called` in `bake.json`, `bake/forest.py`, land cover for unmapped ground, and the `snow`
+- **Engine, for any city:** `ski` and `labels.peaks` in `city.json`, `called` in `bake.json`, `bake/forest.py`, land cover for unmapped ground, and the `snow`
   record a feed can publish. Woods are a grid the page plants instead of a list of trees, so the new map packs into 77 MB for 7,000 km²
   where the old one was 56 MB for 1,300 km².
 

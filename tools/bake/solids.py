@@ -95,13 +95,26 @@ def part_solid(poly, base, top, roof='flat', roof_h=None, floor=None, below=None
     return np.vstack(Vs), np.concatenate(Is)
 
 # ---------------------------------------------------------------------------------------------------- materials
-TINT = {'goldglass': 10, 'titanium': 11, 'metal': 12, 'darkglass': 13, 'concrete': 14, 'stadium': 15, 'sandstone': 16, 'screen': 17}
+TINT = {'goldglass': 10, 'titanium': 11, 'metal': 12, 'darkglass': 13, 'concrete': 14, 'stadium': 15, 'sandstone': 16, 'screen': 17, 'shops': 18}
 NAMED = {'black': '#000000', 'white': '#ffffff', 'grey': '#808080', 'gray': '#808080', 'silver': '#c0c0c0', 'gold': '#ffd700',
          'blue': '#0000ff', 'darkgrey': '#404040', 'darkgray': '#404040', 'lightgrey': '#d3d3d3', 'brown': '#8b4513', 'red': '#ff0000'}
 def _rgb(c):
     c = NAMED.get(str(c).strip().lower(), str(c).strip())
     m = re.fullmatch(r'#?([0-9a-fA-F]{6})', c)
     return tuple(int(m.group(1)[i:i + 2], 16) / 255 for i in (0, 2, 4)) if m else None
+def palette():
+    """The plain colours a hand-built thing can have, as linear light: eight greys, eight of the same warmed to stone, then twelve hues in
+    three strengths and three shades. The shader works them out the same way (web/src/engine/buildings.ts)."""
+    grey = [.03 + .80 * (k / 7) ** 2 for k in range(8)]; out = [(g, g, g) for g in grey] + [(g, g * .90, g * .72) for g in grey]
+    for h in range(12):
+        for s in (.35, .65, .92):
+            for v in (.10, .30, .62): out.append(tuple(v * (1 - s + s * min(1.0, max(0.0, abs((h / 12 + o) % 1 * 6 - 3) - 1))) for o in (0, 2 / 3, 1 / 3)))
+    return out
+_PALETTE = palette()
+def paint(colour):
+    """The nearest plain colour to one, as a tint: 128 and up. A structure painted so has no windows; any other style keeps its own"""
+    lin = [(v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4) for v in _rgb(colour)]; r = [math.sqrt(v) for v in lin]
+    return 128 + min(range(len(_PALETTE)), key=lambda i: sum((math.sqrt(a) - b) ** 2 for a, b in zip(_PALETTE[i], r)) + .6 * sum(((math.sqrt(_PALETTE[i][a]) - math.sqrt(_PALETTE[i][b])) - (r[a] - r[b])) ** 2 for a, b in ((0, 1), (1, 2))))
 def part_material(tags):
     """(style, tint) for a part from building:material and building:colour, or None to keep the building's own"""
     mat = str(tags.get('building:material', '')).lower(); rgb = _rgb(tags.get('building:colour', ''))

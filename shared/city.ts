@@ -78,12 +78,27 @@ export interface City {
    * hours of the day (decimal, 9.25 is a quarter past nine), and the hours of lifts that keep their own, by name.
    */
   ski?: { season: [string, string]; hours: [number, number]; lifts?: Record<string, [number, number]> };
+  /**
+   * Outdoor ice rinks: where each lies (its middle in metres east and north, its length and width, and the bearing of its length
+   * in degrees from north), the first and last day of its season, and its decimal hours, local time. The skaters are simulated from
+   * those. Out of season it is the open ground it stands on. "plan" says so where the dates are the operator's intention.
+   */
+  rinks?: { name: string; at: [number, number]; size: [number, number]; bearing: number; season: [string, string]; hours: [number, number]; plan?: string; link?: string }[];
+  /** "natural": the ground and the buildings in the colours they have from the air, rather than those of a map */
+  look?: 'natural';
+  /** The city's own instruments, each read from an https address that answers with JSON: see Device below and docs/IOT.md. Shown by a feed named `devices`, which needs a source record of that name. */
+  devices?: Device[];
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;
    * "metric" is °C, km/h, metres and a 24-hour clock with the day first. The words stay English either way. */
   units?: 'us' | 'metric';
   view: { open: Pose; openPhone?: Pose };
   /** saved views offered under Places */
   places?: [string, Partial<Pose>][];
+  /**
+   * Places worth pointing out that the map's own records say little about: labelled out to `km` of camera distance (2.5 when left
+   * out), found by search, and told of on the card of a building or a hand-built model of the same name.
+   */
+  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string] }[];
   labels?: {
     /** names drawn on water and other open ground: [name, x, z, most kilometres of camera distance it shows at] */
     water?: [string, number, number, number][];
@@ -147,6 +162,28 @@ export interface Rails {
   delayS?: number;
   /** a pattern for the fleet numbers that are rail cars; any other vehicle on a rail route (a replacement bus) is a bus */
   vehicles?: string;
+}
+
+/** An instrument of the city's own: where it stands, the address it answers at, and where in the answer its numbers are. */
+export interface Device {
+  /** lowercase letters, digits and hyphens */
+  id: string; name: string;
+  /** shown to everyone: for one at a home, two decimals are enough (about 1 km) */
+  lat: number; lon: number;
+  /** answers with JSON */
+  url: string;
+  /** the name of a secret in .env, sent as "Authorization: Bearer …" */
+  key?: string;
+  /** minutes between readings: 1 to 1440, 5 when left out */
+  every?: number;
+  /** where the time it was measured is in the answer: "last_updated". Left out, the time it was read is shown, and said to be that */
+  time?: string;
+  /** who runs it, shown on its card */
+  by?: string;
+  /** metres above the ground of its wind sensor, for the wind drawn over the map: 10 when left out */
+  windHeightM?: number;
+  /** `path` leads to a number: "main.temp", "feeds.0.field1". It is multiplied by `times`, then `plus` is added. `as` lets the map's wind and warmth use it. */
+  readings: { name: string; path: string; unit?: string; times?: number; plus?: number; as?: 'air' | 'wind' | 'windFrom' }[];
 }
 
 /** The engine's own credit, which every city shows in About unless its file says `"credit": false`. */
@@ -223,6 +260,20 @@ export function check(c: any, id: string): City {
   if (c.ships !== undefined && (typeof c.ships !== 'object' || Object.values(c.ships).some((v) => typeof v !== 'string'))) bad('"ships" maps a kind of ship to a model name, such as { "cargo": "bulk" }');
   const hrs = (v: unknown) => Array.isArray(v) && v.length === 2 && num(v[0], 0, 24) && num(v[1], 0, 24) && v[0] < v[1], day = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v));
   if (c.ski !== undefined && !(Array.isArray(c.ski?.season) && c.ski.season.length === 2 && c.ski.season.every(day) && c.ski.season[0] < c.ski.season[1] && hrs(c.ski.hours) && Object.values(c.ski.lifts ?? {}).every(hrs))) bad('"ski" needs a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first; "lifts" gives hours by name');
+  if (c.landmarks !== undefined && !(Array.isArray(c.landmarks) && c.landmarks.every((m: any) => typeof m?.name === 'string' && m.name && typeof m.kind === 'string' && m.kind && Array.isArray(m.at) && m.at.length === 2 && m.at.every(Number.isFinite) && (m.km === undefined || m.km > 0) && (m.about === undefined || typeof m.about === 'string') && (m.link === undefined || (Array.isArray(m.link) && typeof m.link[0] === 'string' && web(m.link[1])))))) bad('"landmarks" is a list, each with a "name", a "kind" and its place "at" [metres east, metres north]; "km", "about" and "link" [text, https address] are optional');
+  if (c.look !== undefined && c.look !== 'natural') bad('"look" is "natural", or left out');
+  if (c.rinks !== undefined && !(Array.isArray(c.rinks) && c.rinks.every((r: any) => typeof r?.name === 'string' && r.name && [r.at, r.size].every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) && r.size[0] >= r.size[1] && r.size[1] > 4 && Number.isFinite(r.bearing) && Array.isArray(r.season) && r.season.length === 2 && r.season.every(day) && r.season[0] < r.season[1] && hrs(r.hours)))) bad('"rinks" is a list of rinks, each with a "name", its middle "at" [metres east, metres north], its "size" [length, width], the "bearing" of its length, a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first');
+  if (c.devices !== undefined) {
+    if (!Array.isArray(c.devices)) bad('"devices" is a list'); const ids = new Set<string>(), text = (v: unknown) => typeof v === 'string' && !!v.trim();
+    for (const d of c.devices) {
+      const w = `"devices" "${d?.id}"`; if (typeof d?.id !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d.id) || ids.has(d.id)) bad(`${w}: "id" is lowercase letters, digits and hyphens, and each is used once`); ids.add(d.id);
+      if (!text(d.name)) bad(`${w}: needs a "name"`); if (!num(d.lat, b.south, b.north) || !num(d.lon, b.west, b.east)) bad(`${w}: "lat" and "lon" must lie inside "bounds"`);
+      if (!web(d.url)) bad(`${w}: "url" must be an https address`); if (d.key !== undefined && !/^[A-Z][A-Z0-9_]*$/.test(d.key)) bad(`${w}: "key" names a secret in .env, like ROOF_TOKEN; the secret itself never goes in this file`);
+      if (d.every !== undefined && !num(d.every, 1, 1440)) bad(`${w}: "every" is between 1 and 1440 minutes`); if (d.time !== undefined && !text(d.time)) bad(`${w}: "time" is where the time is in the answer`); if (d.by !== undefined && !text(d.by)) bad(`${w}: "by" is a name`); if (d.windHeightM !== undefined && !num(d.windHeightM, 0.5, 200)) bad(`${w}: "windHeightM" is between 0.5 and 200`);
+      if (!Array.isArray(d.readings) || !d.readings.length || d.readings.length > 10) bad(`${w}: needs 1 to 10 "readings"`);
+      for (const r of d.readings) { if (!text(r?.name) || !text(r.path)) bad(`${w}: each reading needs a "name" and a "path"`); if ([r.times, r.plus].some((v) => v !== undefined && !num(v, -1e6, 1e6)) || (r.unit !== undefined && typeof r.unit !== 'string')) bad(`${w}: "times" and "plus" are numbers and "unit" is text`); const u = r.as === 'air' ? ['°C', '°F'] : r.as === 'wind' ? ['m/s', 'km/h', 'mph', 'kn'] : r.as === 'windFrom' ? ['°'] : r.as === undefined ? null : bad(`${w}: "as" is "air", "wind" or "windFrom"`); if (u && !u.includes(r.unit)) bad(`${w}: a reading used as "${r.as}" needs its "unit" to be one of ${u.join(', ')}`); }
+    }
+  }
   if (c.seasons !== undefined && !['north', 'south', 'evergreen'].includes(c.seasons)) bad('"seasons" is "north", "south" or "evergreen"');
   return c as City;
 }

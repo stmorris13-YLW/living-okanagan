@@ -18,6 +18,7 @@ import { Runner } from './core/runtime.ts';
 import { Store } from './core/store.ts';
 import { userAgent } from './core/http.ts';
 import { Intelligence } from './intel/engine.ts';
+import { sensors } from './core/sensors.ts';
 
 loadEnv(); installLog(); startWatchdog();
 const gz = promisify(gzip);
@@ -97,7 +98,8 @@ function file(req: IncomingMessage, res: ServerResponse, u: URL) {
   if (/^city\/past\/[^/]+\//.test(rel)) return past(res, rel);
   if (/^city\/tours\/(audio|img)\//.test(rel)) return tourMedia(res, rel);
   if (/^city\/wiki\//.test(rel)) return wiki(req, res, rel);
-  for (const root of city ? [PUB] : [DIST]) for (const enc of ['gzip', ''] as const) {
+  // a city may keep small baked files with its code, in static/city: they stand in where the tiles bring none
+  for (const root of city ? [PUB, DIST] : [DIST]) for (const enc of ['gzip', ''] as const) {
     const f = join(root, rel), p = enc ? f + '.gz' : f; if (!p.startsWith(root)) continue; const st = stat(p); if (!st) continue;
     const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`, versioned = rel.startsWith('assets/') || (city && u.searchParams.has('v'));
     const head: Record<string, string> = { ...SECURITY, 'content-type': MIME[extname(f)] ?? 'application/octet-stream', etag: tag, 'accept-ranges': 'none', 'cache-control': versioned ? 'public, max-age=31536000, immutable' : rel === 'city/meta.json' || rel === 'city/r/meta.json' || rel === 'city/o/meta.json' || rel === 'city/past/maps.json' || rel === 'city/future/meta.json' || rel === 'city/years/meta.json' || rel === 'city/tours/tours.json' ? 'public, max-age=60, must-revalidate' : 'public, max-age=3600' };
@@ -146,6 +148,11 @@ async function api(req: IncomingMessage, res: ServerResponse, u: URL) {
       const lat = num(q.get('lat'), NaN), lon = num(q.get('lon'), NaN), r = Math.min(num(q.get('r'), 800), 5000);
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return send(req, res, { error: 'lat, lon required' }, 400);
       return send(req, res, { entities: store.entityIndex.near(lat, lon, r).slice(0, 60).map((x) => ({ ...x.v, d: Math.round(x.d) })), events: store.eventIndex.near(lat, lon, r).slice(0, 60).map((x) => ({ ...x.v, d: Math.round(x.d) })) });
+    }
+    case '/api/sensors': {
+      // the one answer meant for other sites' pages: anyone may read it from anywhere, and it changes at most once a minute
+      const id = q.get('id'), source = q.get('source'); if ([id, source].some((x) => x !== null && !/^[\w:.-]{1,80}$/.test(x))) return send(req, res, { error: 'bad id or source' }, 400);
+      const b = await cachedBody(`sensors ${id ?? ''} ${source ?? ''}`, 30000, () => gz(JSON.stringify(sensors(store.entities.values(), registry, { id, source }, { city: CITY.name, now: Date.now() })))); res.setHeader('access-control-allow-origin', '*'); return body(res, b, 'public, max-age=60');
     }
     case '/api/history/range': return send(req, res, db ? { ...db.range(), density: await cached('density', 60000, async () => db!.density()) } : { from: 0, to: 0, frames: 0, density: [] });
     case '/api/history/block': {
@@ -269,7 +276,7 @@ function allowedImage(url: string) {
   if (!url.startsWith('https://')) return false;
   if (Date.now() - imgAt > 15000) {
     imgAt = Date.now(); imgSet = new Set(); imgPrefix = [];
-    for (const e of store.entities.values() as Iterable<Entity>) if (typeof e.props.image === 'string') imgSet.add(e.props.image);
+    for (const e of store.entities.values() as Iterable<Entity>) { if (typeof e.props.image === 'string') imgSet.add(e.props.image); if (Array.isArray(e.props.views)) for (const v of e.props.views as { image?: unknown }[]) if (typeof v?.image === 'string') imgSet.add(v.image); }
     const r: any = store.envs.get('radar')?.value;
     if (r) { if (r.url) imgSet.add(r.url); for (const f of r.frames ?? []) if (f.url) imgSet.add(f.url); for (const u of [r.template, r.url, ...(r.frames ?? []).map((f: any) => f.url)]) { const i = typeof u === 'string' ? u.indexOf('{') : -1; if (i > 12) imgPrefix.push(u.slice(0, i)); } }
   }

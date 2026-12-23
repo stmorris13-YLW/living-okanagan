@@ -1,0 +1,40 @@
+{"tours": [
+ {"id": "valley-now", "title": "The valley, right now", "route": false, "credit": "Living Okanagan", "about": "Eight looks at the Okanagan as it is this minute, each with an instrument or a camera that is there.", "stops": [
+  {"n": "Okanagan Lake", "at": [49.88613, -119.49966], "v": {"dist": 5200, "az": 212, "tilt": 20}, "e": "river-gauges:08NM083",
+   "t": "The lake runs about 135 km from Vernon to Penticton, and Kelowna sits at its middle.\n\nThe gauge here reads how high the water stands above the sea. The lake in this model is drawn at that height, so its shoreline moves with it."},
+  {"n": "The way out", "at": [49.49852, -119.61536], "v": {"dist": 6500, "az": 8, "tilt": 24}, "e": "river-gauges:08NM050",
+   "t": "All that water has one way out: past a dam at Penticton and down the Okanagan River, on its way to the Columbia and the Pacific.\n\nThe figure below is how much is being let go now."},
+  {"n": "The floating bridge", "at": [49.87867, -119.5156], "v": {"dist": 1900, "az": 262, "tilt": 22}, "e": "drivebc-webcams:148",
+   "t": "The William R. Bennett Bridge floats: its long middle rides on pontoons. It opened in 2008, in place of an older floating bridge from 1958.\n\nThe picture is from the camera at mid-span. Click a camera on the map and choose “Look the same way” to stand where it stands."},
+  {"n": "Where the cold lies", "at": [49.93, -119.42], "v": {"dist": 52000, "az": 8, "tilt": 44}, "l": ["warmth"], "e": "weather-stations:1123939",
+   "t": "Cold air is heavy. On still nights it runs downhill and pools on the valley floor, which is why so many orchards and vineyards stand on the benches above.\n\nHere the land is coloured by the temperature of the air over it, worked out between the valley’s weather stations: blue for the colder places, orange for the warmer."},
+  {"n": "Highway 33, on the way up", "at": [49.757721, -119.126135], "v": {"dist": 3800, "az": 350, "tilt": 20}, "e": "drivebc-webcams:249",
+   "t": "Forty kilometres from Kelowna and more than 850 m above the lake, winter is a different season. This camera is by the turn for Big White, and sends its pictures out by satellite."},
+  {"n": "Big White", "at": [49.7215, -118.929], "v": {"dist": 6200, "az": 78, "tilt": 26}, "l": ["lifts", "runs"], "e": "mountain-snow:2F03AP",
+   "t": "The ski hill’s summit is close to 2,000 m above the lake. How deep the snow lies on every slope here follows the snow stations of the hills around, not a drawing.\n\nIn the model the lifts turn in the hill’s own hours."},
+  {"n": "Under the streets", "at": [49.8868, -119.4925], "v": {"dist": 2300, "az": 20, "tilt": 50}, "l": ["o:watermains", "o:sewers", "o:stormdrains"],
+   "t": "Kelowna’s own maps of what lies below: water mains in blue, sewers in brown, storm drains in green. Together they run about 1,700 km.\n\nThey are here to look at, not to dig by."},
+  {"n": "What is falling", "at": [49.88, -119.45], "v": {"dist": 95000, "az": 0, "tilt": 58}, "l": ["radar"],
+   "t": "The last hour of Environment Canada’s weather radar, over the whole valley. If the map stays clear, nothing is falling.\n\nThat is the end of the tour. Everything you saw is a layer you can switch on yourself, under Layers."}
+ ]},
+ {"id": "century-of-fire", "title": "A century of wildfire", "route": false, "credit": "Living Okanagan. Fire outlines, dates and sizes: BC Wildfire Service", "about": "The fires that shaped the hills around the lake, from 1919 to now.", "stops": [
+  {"n": "Since 1919", "at": [49.88, -119.42], "v": {"dist": 98000, "az": 0, "tilt": 60}, "y": 2026,
+   "t": "More than 600 wildfires have been mapped on the land around you since 1919. The newest are the strongest orange, and the oldest are nearly grey.\n\nThese hills are dry, and they burned long before anybody drew a map of it. Use the slider below to go to any year."},
+  {"n": "The years around 1930", "at": [49.86, -119.40], "v": {"dist": 98000, "az": 0, "tilt": 60}, "y": 1931,
+   "t": "In the ten years from 1925 to 1934, 174 fires were mapped here. They came to about 190,000 hectares in all. The ninety years since have had about 230,000.\n\nThe record gives the source of their outlines in one word, “linens”: maps drawn on cloth."},
+  {"n": "Garnet fire, 1994", "at": [49.483, -119.535], "v": {"dist": 21000, "az": 25, "tilt": 36}, "y": 1994, "u": "https://www2.gov.bc.ca/gov/content/safety/wildfire-status/about-bcws/wildfire-history/major-historical-wildfires",
+   "t": "It started on 20 July 1994 in the hills above Penticton. More than 3,500 people had to leave."},
+  {"n": "Okanagan Mountain Park, 2003", "at": [49.775, -119.47], "v": {"dist": 30000, "az": 205, "tilt": 34}, "y": 2003, "u": "https://news.gov.bc.ca/releases/2013FLNR0146-001259",
+   "t": "Lightning struck the park across the lake before dawn on 16 August 2003. Within a week the fire had come north into Kelowna.\n\nTens of thousands of people had to leave, and a dozen of the old railway’s trestles burned."},
+  {"n": "Terrace Mountain, 2009", "at": [50.117, -119.62], "v": {"dist": 24000, "az": 320, "tilt": 36}, "y": 2009,
+   "t": "On the lake’s quiet west side, north of here, a fire started by people in July 2009 grew to 9,277 hectares."},
+  {"n": "White Rock Lake, 2021", "at": [50.25, -119.6], "v": {"dist": 42000, "az": 335, "tilt": 40}, "y": 2021, "u": "https://newsinteractives.cbc.ca/longform/white-rock-lake-fire",
+   "t": "It began on 12 July 2021, far to the north-west, and took nearly two months to bring under control. At 83,047 hectares it is the largest fire on this map, and most of it lies past the edge.\n\nIt came down to the shore of Okanagan Lake at Killiney Beach and Ewings Landing."},
+  {"n": "McDougall Creek, 2023", "at": [49.945, -119.53], "v": {"dist": 26000, "az": 345, "tilt": 36}, "y": 2023, "u": "https://en.wikipedia.org/wiki/McDougall_Creek_fire",
+   "t": "First seen on 15 August 2023 in the hills behind West Kelowna. Two days later it grew fast, came down to the lake and jumped it, lighting two smaller fires on the Kelowna side.\n\nIt burned 13,970 hectares."},
+  {"n": "Bald Range, 2026", "at": [49.63, -119.76], "v": {"dist": 30000, "az": 195, "tilt": 46}, "y": 2026,
+   "t": "First reported on 7 August 2026 in the hills west of Summerland, it was mapped at 25,163 hectares three weeks later: nearly as much as in 2003. Much of it lies past the edge of this map."},
+  {"n": "The same hills, today", "at": [49.80, -119.47], "v": {"dist": 9000, "az": 200, "tilt": 24}, "y": 2026,
+   "t": "This is where the fire of 2003 reached the edge of the city, with the marks of every year on it.\n\nWhen wildfires burn here, this map shows their outlines as they are published, which can be hours behind.\n\nFor evacuation alerts and orders, ask the BC Wildfire Service and your local government, not this page."}
+ ]}
+]}

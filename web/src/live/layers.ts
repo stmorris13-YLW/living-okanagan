@@ -2,7 +2,7 @@ import { CITY } from '../../../shared/city.ts';
 import type { CityEvent, Entity, EntityKind, EventKind } from '../../../shared/model.ts';
 
 /** What can be switched on and off. Anything not listed here still exists in search and the feed. */
-export interface Layer { id: string; name: string; group: 'Moving' | 'Harbor & sky' | 'Streets' | 'City life' | 'Nature' | 'Under the city' | 'World'; on: boolean; /** a baked overlay this layer shows, see overlays.ts */ overlay?: string; kinds?: EntityKind[]; events?: EventKind[]; icon: string; color: string; /** hide glyphs beyond this metres/pixel */ far: number; note?: string; sources?: RegExp; notSources?: RegExp; /** listed only in a city that has this */ only?: 'ski' | 'golf'; /** how many there are, where they are neither things nor events from a feed */ n?: number }
+export interface Layer { id: string; name: string; group: 'Moving' | 'Harbor & sky' | 'Streets' | 'City life' | 'Nature' | 'Under the city' | 'World'; on: boolean; /** a baked overlay this layer shows, see overlays.ts */ overlay?: string; kinds?: EntityKind[]; events?: EventKind[]; icon: string; color: string; /** hide glyphs beyond this metres/pixel */ far: number; note?: string; sources?: RegExp; notSources?: RegExp; /** listed only in a city that has this */ only?: 'ski' | 'golf'; /** drawn by the page itself, so there is nothing to count */ drawn?: true; /** how many there are, where they are neither things nor events from a feed */ n?: number }
 export const LAYERS: Layer[] = [
   { id: 'subway', name: 'Subway', group: 'Moving', on: true, kinds: ['subway'], icon: 'train', color: '#c9574d', far: 99 },
   { id: 'lightrail', name: 'Light rail & trolleys', group: 'Moving', on: true, kinds: ['lightrail'], icon: 'train', color: '#d1261d', far: 99 },
@@ -15,13 +15,13 @@ export const LAYERS: Layer[] = [
   { id: 'stations', name: 'Stations', group: 'Moving', on: true, kinds: ['station'], icon: 'T', color: '#3a3f45', far: 5.5 },
   { id: 'transitalerts', name: 'Transit alerts', group: 'Moving', on: true, events: ['transit-alert', 'elevator-outage'], icon: 'alert', color: '#d98a2b', far: 4 },
   { id: 'groundwater', name: 'Groundwater wells', group: 'Under the city', on: false, kinds: ['gauge'], icon: 'drop', color: '#4d86a8', far: 3, sources: /^groundwater/ },
-  { id: 'buoys', name: 'Buoys, tides & currents', group: 'Harbor & sky', on: true, kinds: ['buoy', 'gauge'], icon: 'wave', color: '#3f8fa8', far: 14 },
+  { id: 'buoys', name: 'Buoys, tides & currents', group: 'Harbor & sky', on: true, kinds: ['buoy', 'gauge'], icon: 'wave', color: '#3f8fa8', far: 14, notSources: /^river-gauges$/ },
   { id: 'marine', name: 'Notices to mariners', group: 'Harbor & sky', on: true, events: ['marine', 'port-call', 'bridge'], icon: 'anchor', color: '#4d6f8f', far: 7 },
   { id: 'sky', name: 'Sky & satellites', group: 'Harbor & sky', on: true, events: ['astronomy', 'satellite-pass', 'launch'], icon: 'star', color: '#8f86c9', far: 99 },
   { id: 'weatheralerts', name: 'Weather alerts', group: 'Harbor & sky', on: true, events: ['weather-alert', 'flood', 'lightning', 'emergency-alert'], icon: 'alert', color: '#c9574d', far: 99 },
   { id: 'clouds', name: 'Clouds', group: 'Harbor & sky', on: true, icon: 'cloud', color: '#9aa7b3', far: 99 },
   { id: 'radar', name: 'Precipitation radar', group: 'Harbor & sky', on: false, icon: 'cloud', color: '#5b93c9', far: 99 },
-  { id: 'cameras', name: 'Public webcams', group: 'Harbor & sky', on: true, kinds: ['camera'], icon: 'camera', color: '#4f5a63', far: 5 },
+  { id: 'cameras', name: 'Public webcams', group: 'Harbor & sky', on: true, kinds: ['camera'], icon: 'camera', color: '#4f5a63', far: 24 },
   { id: 'roads', name: 'Closures & incidents', group: 'Streets', on: true, events: ['traffic', 'road-closure', 'snow-emergency', 'flight-delay'], icon: 'cone', color: '#d9772b', far: 6 },
   { id: 'speed', name: 'Observed road speeds', group: 'Streets', on: true, kinds: ['roadsegment', 'sign'], icon: 'car', color: '#9a9a4d', far: 99 },
   { id: 'construction', name: 'Street work & construction', group: 'Streets', on: false, events: ['construction', 'public-works'], icon: 'cone', color: '#c9a23f', far: 3.2 },
@@ -44,6 +44,9 @@ export const LAYERS: Layer[] = [
   { id: 'runs', name: 'Ski runs', group: 'Nature', on: true, icon: 'slope', color: '#2a74c9', far: 99, only: 'ski' },
   { id: 'golf', name: 'Golf courses', group: 'Nature', on: true, icon: 'golf', color: '#6fae52', far: 99, note: 'golfers simulated', only: 'golf' },
   { id: 'snowstations', name: 'Snow stations', group: 'Nature', on: true, kinds: ['sensor'], icon: 'flake', color: '#5f9fc4', far: 40, sources: /snow/ },
+  { id: 'weatherstations', name: 'Weather stations', group: 'Nature', on: true, kinds: ['sensor'], icon: 'sensor', color: '#5b87b5', far: 75, sources: /^(weather-stations|devices)$/ },
+  { id: 'waterlevels', name: 'Lakes, rivers & creeks', group: 'Nature', on: true, kinds: ['gauge'], icon: 'drop', color: '#3f8fa8', far: 60, sources: /^river-gauges$/ },
+  { id: 'airquality', name: 'Air quality', group: 'Nature', on: true, kinds: ['sensor'], icon: 'cloud', color: '#5f9a7a', far: 75, sources: /^air-quality-health$/ },
   { id: 'wildlife', name: 'Wildlife sightings', group: 'Nature', on: false, kinds: ['wildlife'], events: ['wildlife'], icon: 'bird', color: '#5f8f4d', far: 12 },
   { id: 'air-sensors', name: 'Weather & environment sensors', group: 'Nature', on: false, kinds: ['sensor'], events: ['water-quality', 'air-quality', 'earthquake'], icon: 'sensor', color: '#5f9a9a', far: 24, notSources: /count/ },
   { id: 'infra', name: 'Internet & radio', group: 'World', on: false, kinds: ['radio', 'satellite', 'place', 'other'], events: ['other'], icon: 'sensor', color: '#7a6fb0', far: 24, sources: /./ },

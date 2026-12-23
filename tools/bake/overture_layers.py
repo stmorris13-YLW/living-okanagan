@@ -43,6 +43,15 @@ def oneway(row):
         if r.get('access_type') == 'denied' and w.get('heading') and not (w.get('mode') or w.get('during') or w.get('vehicle') or w.get('using') or w.get('recognized')): return 'yes' if w['heading'] == 'backward' else '-1'
     return ''
 
+# what stands along a street, for the neighbourhoods drawn in detail (detail.py): Overture's class -> the bake's word
+COURT = {'beachvolleyball': 'beach', 'basketball': 'plaza', 'skateboard': 'plaza'}   # what is underfoot where a game is not played on grass
+STREET = {'crossing': 'crossing', 'traffic_signals': 'signal', 'stop': 'stop', 'bench': 'bench', 'bus_stop': 'shelter', 'picnic_table': 'table'}
+def surface(row):
+    """what most of a road or path is made of, or ''"""
+    w = collections.Counter()
+    for a, b, v in spans(row.get('road_surface'), 'value'): w[v or ''] += b - a
+    return w.most_common(1)[0][0] if w else ''
+
 def name(row): return (row.get('names') or {}).get('primary') or ''
 
 def release():
@@ -64,7 +73,7 @@ def layers(R):
     """the rows of each Overture type -> the layers of osm_extract.py, in local metres"""
     from geo import to_local
     from osm_tags import ROAD, AREA, GOLF, POI
-    L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part', 'cover', 'piste', 'lift', 'pylon', 'golf')}
+    L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part', 'cover', 'piste', 'lift', 'pylon', 'surface', 'street', 'lot', 'court', 'golf')}
     geo = lambda r: to_local(shapely.from_wkb(bytes(r['geometry'])))
     sound = lambda g: g if g.is_valid else g.buffer(0)
     for r in R['segment']:
@@ -80,12 +89,14 @@ def layers(R):
                 if c in ('standard_gauge', 'subway', 'light_rail', 'tram', 'narrow_gauge'): L['rail'].append((q, 'rail' if c == 'standard_gauge' else c, br, tn, str(level), nm, '', ''))
                 continue
             link = sub == 'link' or 'is_link' in flags
-            L['road'].append((q, ROAD[c], link, br, tn, str(level), nm, '', ow, sub if sub in ('driveway', 'parking_aisle', 'alley') else '', '', '', c, '', ''))
+            L['road'].append((q, ROAD[c], link, br, tn, str(level), nm, '', ow, sub if sub in ('driveway', 'parking_aisle', 'alley', 'crosswalk', 'sidewalk') else '', '', '', c, '', '')); L['surface'].append(surface(r))
     for typ in ('land_use', 'land', 'infrastructure'):
         for r in R[typ]:
             t = dict(r.get('source_tags') or []); c = r['class']; g = geo(r); nm = name(r); poly = g.geom_type in ('Polygon', 'MultiPolygon')
             if c == 'tree': L['tree'].append((g.x, g.y, t.get('leaf_type', ''), t.get('height', ''))) if g.geom_type == 'Point' else None; continue
             if c == 'street_lamp': L['lamp'].append((g.x, g.y)) if g.geom_type == 'Point' else None; continue
+            if c in STREET and g.geom_type == 'Point' and not (c == 'bus_stop' and t.get('shelter') != 'yes'): L['street'].append((g.x, g.y, STREET[c], '/'.join((t.get('crossing', ''), t.get('crossing:markings', '')))))
+            if c == 'parking' and poly: L['lot'].append((sound(g), t.get('parking', '')))
             if c in ('runway', 'taxiway'):
                 if g.geom_type == 'LineString': L['runway'].append((g, c, t.get('ref', ''), t.get('width', '')))
                 continue
@@ -104,7 +115,8 @@ def layers(R):
                 if c == 'pylon': L['pylon'].append((g.x, g.y)) if g.geom_type == 'Point' else None
                 elif g.geom_type == 'LineString' and c in LIFTS: L['lift'].append((g, c, nm, t.get('aerialway:occupancy', ''), t.get('aerialway:duration', ''), t.get('aerialway:capacity', '')))
                 continue
-            if poly and cls: L['area'].append((sound(g), cls, nm, t.get('sport', '')))
+            if poly and c == 'pitch' and t.get('sport'): L['court'].append((sound(g), t['sport']))
+            if poly and cls: L['area'].append((sound(g), COURT.get(t.get('sport'), cls) if c == 'pitch' else cls, nm, t.get('sport', '')))
             k = next((k for k, vs in POI.items() if t.get(k) in vs), None)
             if nm and k: p = g if g.geom_type == 'Point' else g.representative_point(); L['poi'].append((p.x, p.y, k, t[k], nm, r.get('wikidata') or '', g.area if poly else 0.0, r['id']))
     for r in R.get('land_cover', []):
