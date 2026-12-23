@@ -7,6 +7,7 @@ const PAL: [string, string][] = [
   ['residential', '#c9c4ae'], ['commercial', '#d4cabb'], ['industrial', '#c9c3b8'], ['campus', '#d2cfb4'], ['railyard', '#b8b0a3'], ['construction', '#cdb997'], ['parking', '#b9b4aa'], ['plaza', '#d9cbb3'], ['aerodrome', '#b9bd96'], ['apron', '#bdb9b0'],
   ['pier', '#b39f84'], ['seawall', '#a1988a'], ['track', '#b56a50'], ['playground', '#cdb58b'], ['scrub', '#9ba878'], ['reserve', '#9fb07c'], ['pool', '#6fb7c4'], ['sidewalk', '#c3bbac'], ['footpath', '#d6cbb4'], ['service', '#a19b90'],
   ['street', '#86837f'], ['avenue', '#7a7774'], ['highway', '#6f6d6b'], ['runway', '#6e6f72'], ['taxiway', '#8a8987'], ['rail', '#8d8274'], ['breakwater', '#9c948a'], ['water', '#4f7f8e'], ['deckside', '#b2aca2'], ['busway', '#a0685a'], ['concourse', '#c8c0b0'],
+  ['piste', '#a9b487'], ['orchard', '#a3b27c'], ['vineyard', '#b1b288'],
 ];
 const col = PAL.map(([, c]) => { const k = new THREE.Color(c); return new THREE.Vector3(k.r, k.g, k.b); });
 export const MATS = Object.fromEntries(PAL.map(([n], i) => [n, i]));
@@ -18,7 +19,7 @@ void main(){ vec4 A=floor(attr*255.+.5); vec4 w=modelMatrix*vec4(pos4.xyz,1.); v
 
 const FRAG = COMMON_FRAG + /* glsl */ `
 varying vec3 vW; varying float vAlong; varying float vMat; varying float vW8; varying float vInfo; varying float vAcross; varying vec2 vL;
-uniform vec3 uPal[41]; uniform float uMode; uniform vec2 uFarO; uniform float uMaskLo;
+uniform vec3 uPal[${PAL.length}]; uniform float uMode; uniform vec2 uFarO; uniform float uMaskLo;
 float band(float x,float c,float w,float aa){return 1.-smoothstep(w,w+aa,abs(x-c));}
 void main(){
   int m=int(vMat+.5);
@@ -26,14 +27,16 @@ void main(){
   REFLCLIP
   if(uMode>1.5&&farMasked(vL,uMaskLo)) discard;
   float px=max(length(dFdx(vW)),length(dFdy(vW)));
-  vec3 alb=uPal[m]; vec3 N=terrainN(vW.xz,2.1); float rough=noise(vW.xz*.011)*.6+noise(vW.xz*.0017)*.4; vec3 emit=vec3(0.); float road=0.;
-  bool veg=(m>=1&&m<=6)||m==8||m==18||m==24||m==25;
+  vec3 alb=uPal[m]; vec3 N=terrainN(vW.xz,2.1); float rough=noise(vW.xz*.011)*.6+noise(vW.xz*.0017)*.4; vec3 emit=vec3(0.); float road=0., rows=0., canopy=0.;
+  bool veg=(m>=1&&m<=6)||m==8||m==18||m==24||m==25||m>=41;
   if(m==21||m==38||m==20&&abs(normalize(cross(dFdx(vW),dFdy(vW))).y)<.4){ N=normalize(cross(dFdx(vW),dFdy(vW))); if(m==21) alb*=.82+.18*step(.12,fract(vW.y*.8)); }
   if(veg||m==10||m==13){
     float g=veg?1.:.35; float s=noise(vW.xz*.05);
-    vec3 dorm=mix(vec3(.47,.45,.29),vec3(.40,.41,.27),s); alb=mix(alb,dorm,(1.-uGrass)*.5*g);
+    vec3 dorm=mix(vec3(.47,.45,.29),vec3(.40,.41,.27),s); alb=mix(alb,dorm,(1.-uGrass)*.72*g);
     if(m==2||m==24||m==25) alb=mix(alb,mix(vec3(.44,.25,.09),vec3(.50,.36,.12),s),uAutumn*uLeaf*.4);
     alb*=.86+.26*rough; if(m==4&&px<2.) alb*=.97+.06*step(.5,fract(dot(vW.xz,vec2(.7,.7))*.1));
+    ${'' /* rows of vines, or of fruit trees, along the field (info: their bearing) */}
+    if(m>=42){ float a=vInfo*3.14159/256., gap=m==43?2.6:4.2, u=dot(vW.xz,vec2(sin(a),cos(a)))/gap, row=1.-smoothstep(.10,.10+px/gap,abs(fract(u)-.5)); vec3 vine=mix(vec3(.20,.15,.11),m==43?vec3(.13,.21,.06):vec3(.12,.19,.07),uLeaf); vine=mix(vine,vec3(.62,.44,.10),uAutumn*uLeaf*.8); rows=mix(row,.24,smoothstep(gap*.3,gap*.8,px)); alb=mix(alb,vine,rows*.85); }
   } else if(m==0||m==11||m==12||m==15||m==16) alb*=.93+.13*rough;
   if(m==20){ alb*=.9+.14*step(.5,fract(vW.x*.35+vW.z*.2))*smoothstep(1.5,.2,px); }
   if(m==7) alb*=.95+.1*rough;
@@ -53,8 +56,24 @@ void main(){
   if(m==35&&vInfo>.5){ road=1.; alb=uPal[30]; float d=abs(vAcross*vW8*.5), vis=smoothstep(.5,.12,px); float ra=band(d,.75,.035,px*.8)+band(d,.68,.02,px*.8)*.5; alb=mix(alb,vec3(.33,.34,.36),min(1.,ra)*vis); }
   else if(m==35){ road=.3; float vis=smoothstep(1.4,.3,px); float tie=step(.55,fract(vAlong/1.6)); float ra=band(abs(vAcross*1.5),.72,.06,px*.6); alb=mix(mix(alb,vec3(.50,.46,.40),.5),mix(vec3(.52,.47,.41)*(.75+.35*tie),vec3(.40,.38,.37),ra),vis); }
   ${'' /* winter */}
-  float plow=road>.5?mix(.55,.12,smoothstep(28.5,31.5,float(m))):1.; float sn=uSnow*plow*smoothstep(.2,.75,N.y)*(.72+.28*smoothstep(.2,.7,rough)); if(m==26||m==37) sn*=.15;
-  alb=mix(alb,vec3(.86,.88,.92),clamp(sn,0.,1.)); alb*=1.-.34*uWet*(1.-sn)*(road>.5||!veg?1.:.45);
+  float dp=snowDepth(vW.y), sn=0.;
+  if(dp>.0005){
+    float k=hides(dp,veg?.020:.013), n=(noise(vW.xz*.071)*.55+noise(vW.xz*.013)*.45-.22)*1.8, far=smoothstep(2.,14.,px); sn=mix(clamp((k-n)/.4+.5,0.,1.),k,max(far,smoothstep(.85,1.,k)))*smoothstep(.2,.75,N.y);
+    ${'' /* streets are ploughed in town, and keep a packed white surface where the snow is deep */}
+    if(road>.5) sn*=mix(mix(.55,.12,smoothstep(28.5,31.5,float(m))),.80,smoothstep(.12,.8,dp)); else if(road>.1) sn*=.6; if(m==26||m==37) sn*=.15; sn*=1.-rows*(.75-.35*smoothstep(.3,1.,dp));
+  }
+  ${'' /* woods: the ground under them near by, their crowns from afar, where the trees are no longer drawn one by one */}
+  if(m==2){
+    ${'' /* info: how much of the ground the crowns hide, seen aslant */}
+    float shut=mix(1.,vInfo/255.,uGrown), s=noise(vW.xz*.021)*.6+noise(vW.xz*.0043)*.4, spot=noise(vW.xz*.093)*.55+noise(vW.xz*.22)*.45; canopy=smoothstep(.40,.95,distance(vW,cameraPosition)/uTreeFar);
+    vec3 flr=mix(alb,mix(vec3(.20,.18,.105),vec3(.135,.145,.075),s),uEvergreen*.75); flr=mix(flr,vec3(.74,.82,.95),clamp(sn,0.,1.)); flr*=mix(1.,.34,shut*shut*uEvergreen);   // in the shade of the trees
+    vec3 crown=mix(alb,mix(vec3(.028,.058,.045),vec3(.047,.082,.059),s),uEvergreen); float load=clamp(dp/.12,0.,1.)*.022+smoothstep(.3,1.3,dp)*.05+smoothstep(1.1,2.1,dp)*.55;
+    crown=mix(crown,vec3(.80,.84,.90),clamp(mix(sn,load*(.55+.9*s),uEvergreen),0.,.95)); float k=clamp(shut+(spot-.5)*1.5*(1.-abs(shut*2.-1.)*.6),0.,1.);
+    ${'' /* rough crowns shade each other when the sun is low */}
+    float low=mix(mix(.42,1.,smoothstep(.12,.75,uSunDir.y)),1.,uCloud); alb=mix(flr,crown,canopy*mix(k,shut,smoothstep(12.,50.,px)))*mix(1.,low,uEvergreen*shut*uGrown); sn=0.;
+  }
+  if(m==41&&sn>.4){ float hard=mod(vInfo,8.); alb=vec3(.9); sn=1.; if(px<.7&&hard<2.5) sn-=.10*step(.5,fract(vAcross*vW8*1.6))*smoothstep(.7,.2,px); } ${'' /* groomed: the comb marks of the snowcat */}
+  alb=mix(alb,road>.5?vec3(.74,.77,.81):vec3(.86,.88,.92),clamp(sn,0.,1.)); alb*=1.-.34*uWet*(1.-sn)*(road>.5||!veg?1.:.45);
   vec3 c=lit(alb,N,vW,1.);
   if(uWet>.02&&!veg&&sn<.5){ vec3 V=normalize(cameraPosition-vW); vec3 R=reflect(-V,normalize(N+vec3(noise(vW.xz*.09)-.5,0.,noise(vW.zx*.09+.4)-.5)*.05)); float fr=.03+.6*pow(1.-max(V.y,0.),5.); c+=sky(R)*fr*uWet*(road>.5?1.:.35); }
   ${'' /* street lamps */}
@@ -83,6 +102,7 @@ void main(){
       }
     }
   }
+  if(m==41&&vInfo>7.5) emit+=alb*vec3(1.,.90,.74)*uLamps*.26*mix(.62+.85*exp(-pow(fract(vAlong/48.+.08)-.5,2.)*16.),1.05,smoothstep(.6,2.6,px)); ${'' /* a run lit for skiing at night */}
   c+=emit;
   if(uXray>.01){ float g=max(0.,1.-abs(fract(vW.x/200.)-.5)*200./max(px*1.2,.6))*0.; c=mix(c,c*.32+vec3(.012,.018,.026),uXray); }
   gl_FragColor=vec4(fog(c,vW,cameraPosition),1.);

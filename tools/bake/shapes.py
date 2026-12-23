@@ -23,6 +23,7 @@ if _h[:4] == b'LBH2':
     HG = np.cumsum(np.cumsum(_d).astype('i2').astype('i4').reshape(GH, GW), axis=1).astype('i2') / 16
 else:
     HG = np.frombuffer(_h, '<i2').reshape(GH, GW) / 16
+HG = HG + (json.load(open(OUT + '/meta.json')).get('base') or 0)   # heights are kept above the map's lowest ground
 
 def height(x, n):
     fx = np.clip((np.asarray(x) - GX0) / CELL, 0, GW - 1.001)

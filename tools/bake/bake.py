@@ -5,11 +5,12 @@ areas.geojson beside it (see docs/NEW_CITY.md).
 
   web/public/city/
     meta.json                     frame constants, tile list, labels, areas
-    height.bin                    int16 (1/16 m) terrain grid
+    height.bin                    int16 (1/16 m) terrain grid, above meta.json "base"
     g/{x}_{y}.bin                 ground, 1 km
     f/{x}_{y}.bin                 ground, 4 km far LOD
     b/{x}_{y}.bin  m/  l/         buildings: full, mid, far (4 km)
-    t/{x}_{y}.bin                 trees + street lights
+    t/{x}_{y}.bin                 surveyed trees, what grows in each 10 m cell (woods.py), street lights
+    ski.json                      ski lifts and runs, where the place has any (ski.py)
 """
 import sys, os, json, struct, pickle, gzip, math, time, collections, traceback, re
 import numpy as np, shapely, mapbox_earcut as earcut
@@ -22,6 +23,7 @@ from multiprocessing import Pool
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
 from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_solid, part_material, level_profile, joint_height, joins, LEVEL, replaces, residual
+import woods, ski
 
 GEO, OUT = sys.argv[1], sys.argv[2]
 # what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "landmarks": [[regex, style, tint]]}
@@ -29,7 +31,7 @@ BAKE = json.load(open(os.path.join(CITY_DIR, 'bake.json'), encoding='utf8')) if 
 ONLY = sys.argv[3] if len(sys.argv) > 3 else ''
 Q = 16.0
 for d in 'gfbmlt': os.makedirs(f'{OUT}/{d}', exist_ok=True)
-MAT = {k: i for i, k in enumerate(['land', 'park', 'wood', 'grass', 'pitch', 'cemetery', 'golf', 'beach', 'wetland', 'rock', 'residential', 'commercial', 'industrial', 'campus', 'railyard', 'construction', 'parking', 'plaza', 'aerodrome', 'apron', 'pier', 'seawall', 'track', 'playground', 'scrub', 'reserve', 'pool', 'sidewalk', 'footpath', 'service', 'street', 'avenue', 'highway', 'runway', 'taxiway', 'rail', 'breakwater', 'water', 'deckside', 'busway', 'concourse'])}
+MAT = {k: i for i, k in enumerate(['land', 'park', 'wood', 'grass', 'pitch', 'cemetery', 'golf', 'beach', 'wetland', 'rock', 'residential', 'commercial', 'industrial', 'campus', 'railyard', 'construction', 'parking', 'plaza', 'aerodrome', 'apron', 'pier', 'seawall', 'track', 'playground', 'scrub', 'reserve', 'pool', 'sidewalk', 'footpath', 'service', 'street', 'avenue', 'highway', 'runway', 'taxiway', 'rail', 'breakwater', 'water', 'deckside', 'busway', 'concourse', 'piste', 'orchard', 'vineyard'])}
 t0 = time.time()
 def log(*a): print(f'[{time.time() - t0:6.1f}]', *a, flush=True)
 
@@ -40,7 +42,8 @@ con = duckdb.connect()
 ov = con.execute(f"select subtype, class, name, is_salt, wkb from '{GEO}/overture/water.parquet' where subtype not in ('physical','human_made')").fetchall()
 ocean = [to_local(shapely.from_wkb(bytes(r[4]))) for r in ov if r[0] == 'ocean' or r[2] in LAKE_NAMES]   # a lakeside city's lake is its sea (city.json "lake")
 ocean = [g if g.is_valid else g.buffer(0) for g in ocean]
-inland = [(g, n) for g, w, n, s, td in L['water'] if g.area > 200 and w not in ('wastewater',) and n not in LAKE_NAMES]
+RUNNING = {'river', 'riverbank', 'stream', 'canal'}
+inland = [(g, n, w in RUNNING) for g, w, n, s, td in L['water'] if g.area > 200 and w not in ('wastewater',) and n not in LAKE_NAMES]
 big_ocean = shapely.union_all(ocean) if ocean else Polygon()
 shapely.prepare(big_ocean)
 piers = [g for g, k, fl in L['pier'] if fl != 'yes' and g.area > 20]
@@ -49,7 +52,7 @@ log('water', len(ocean), len(inland), 'piers', len(piers))
 # height grid: smooth DTM from Terrarium, water filled from nearest shore
 dtm = np.load(GEO + '/ras/dtm10f.npy'); H10, W10 = dtm.shape; N_END = (TY1 + 1) * TILE
 T10 = Affine(10, 0, GX0, 0, -10, N_END)
-wet_geoms = [g for g in ocean + [g for g, _ in inland] if not g.is_empty]
+wet_geoms = [g for g in ocean + [q[0] for q in inland] if not g.is_empty]
 wet = rasterize([(g, 1) for g in wet_geoms], out_shape=dtm.shape, transform=T10, dtype='u1', all_touched=True).astype(bool) if wet_geoms else np.zeros(dtm.shape, bool)
 pier_r = rasterize([(g, 1) for g in piers], out_shape=dtm.shape, transform=T10, dtype='u1').astype(bool) if piers else np.zeros_like(wet)
 wet &= ~pier_r
@@ -69,7 +72,11 @@ gx = GX0 + np.arange(GW) * CELL; gn = GN0 + np.arange(GH) * CELL
 HG = ndimage.map_coordinates(land10, np.meshgrid((N_END - gn) / 10 - .5, (gx - GX0) / 10 - .5, indexing='ij'), order=1, mode='nearest').astype('f4')
 HG = np.round(HG * Q) / Q
 LOWG = ndimage.minimum_filter(ndimage.gaussian_filter(HG, 1), 13); LOWG = ndimage.gaussian_filter(LOWG, 4)
-log('height grid', HG.shape, float(HG.min()), float(HG.max()))
+# A tile holds heights as 16-bit sixteenths of a metre, up to 2,047 m. Where the land goes higher they are counted from BASE,
+# the lowest ground of the map (meta.json "base"; 0 where the map fits without).
+BASE = float(math.floor(HG.min())) if HG.max() > 1950 else 0.0
+if HG.max() - BASE > 2030: raise SystemExit(f'the map rises {HG.max() - BASE:.0f} m, more than the 2,030 m a tile can hold: narrow the bounds')
+log('height grid', HG.shape, float(HG.min()), float(HG.max()), 'base', BASE)
 def bil(G, x, n):
     fx = np.clip((np.asarray(x) - GX0) / CELL, 0, GW - 1.001); fn = np.clip((np.asarray(n) - GN0) / CELL, 0, GH - 1.001)
     i, j = fx.astype(int), fn.astype(int); a, b = fx - i, fn - j
@@ -83,21 +90,43 @@ def water_level(g):
 FRESH = ('Lake', 'Pond', 'Reservoir', 'Lough', 'Loch', 'Lac ', 'Lago') + tuple(BAKE.get('fresh', []))
 def fresh(n): return any(k in (n or '') for k in FRESH)
 W_ITEMS = []
-for g, n in inland:
+for g, n, runs_ in inland:
     for p in shapely.get_parts(g):
         lo, hi = water_level(p); tidal = False
         if not big_ocean.is_empty and lo < 2.2 and p.area > 3000 and p.distance(big_ocean) < 15:
             tidal = p.buffer(10).intersection(big_ocean).area > 20
         lvl = None if (hi - lo > 5 and p.area > 60000) else max(0.6, lo - 0.5)
-        W_ITEMS.append((p, lvl, tidal and not fresh(n), n))
+        W_ITEMS.append((p, lvl, tidal and not fresh(n), n, runs_))
 names = [w[3] for w in W_ITEMS if w[2]]; log('tidal inland polys', len(names), [x for x in names if x][:20])
 wt_geo = [w[0] for w in W_ITEMS]
 ocean_parts = [p for g in ocean for p in shapely.get_parts(g)]
 wt_tree, oc_tree, pier_tree = STRtree(wt_geo), STRtree(ocean_parts), STRtree(piers)
-area_order = ['residential', 'commercial', 'industrial', 'campus', 'aerodrome', 'railyard', 'cemetery', 'reserve', 'park', 'golf', 'wetland', 'wood', 'scrub', 'grass', 'beach', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'playground', 'pool']
+area_order = ['residential', 'commercial', 'industrial', 'campus', 'aerodrome', 'railyard', 'cemetery', 'reserve', 'park', 'golf', 'wetland', 'wood', 'scrub', 'grass', 'orchard', 'vineyard', 'beach', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'playground', 'pool']
 AREAS = sorted([(p, c) for g, c, n, s in L['area'] for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > 20], key=lambda a: (area_order.index(a[1]), -a[0].area))
 ar_tree = STRtree([a[0] for a in AREAS])
 log('areas', len(AREAS))
+# what covers the ground where nobody has mapped it, from satellite land cover (overture_layers.py; none in an OpenStreetMap
+# extract). It is cut into 4 km squares once, so that no tile has to clip a whole valley's forest.
+COVER_ORDER = ['wood', 'scrub', 'grass', 'wetland', 'rock']; COV = []
+for g, c in L.get('cover', []):
+    b = g.bounds
+    if b[2] < X0 or b[0] > X1 or b[3] < N0 or b[1] > N1: continue
+    if g.area < 8e6: COV.append((g, c)); continue
+    for i in range(math.floor(b[0] / 4000), math.floor(b[2] / 4000) + 1):
+        for j in range(math.floor(b[1] / 4000), math.floor(b[3] / 4000) + 1):
+            q = shapely.intersection(g, box(i * 4000, j * 4000, i * 4000 + 4000, j * 4000 + 4000))
+            if not q.is_empty: COV.append((q, c))
+COV = [(p, c) for g, c in COV for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > 300]
+cv_tree = STRtree([c[0] for c in COV])
+# rows of vines and fruit trees run along a field's longer side: that bearing, in 256ths of half a turn
+def rows_of(p):
+    c = shapely.get_coordinates(shapely.minimum_rotated_rectangle(p)); d = np.diff(c[:3], axis=0) if len(c) > 2 else np.zeros((2, 2)); d = d[int(np.hypot(*d[1]) > np.hypot(*d[0]))]
+    return int(round((math.atan2(d[1], d[0]) % math.pi) / math.pi * 256)) % 256
+AREA_INFO = {k: rows_of(p) for k, (p, c) in enumerate(AREAS) if c in ('orchard', 'vineyard')}
+# ski runs, hardest drawn first so the easy ones, which are wider, do not hide them; and lifts
+PISTES = sorted(L.get('piste', []), key=lambda r: ski.info(r[1], r[3], False)); ps_tree = STRtree([r[0] for r in PISTES])
+LIFTS = [l for l in (ski.lift(shapely.get_coordinates(g)[:, :2], c, n, o, d, k, L.get('pylon', []), height) for g, c, n, o, d, k in L.get('lift', []) if X0 < g.centroid.x < X1 and N0 < g.centroid.y < N1) if l]
+log('cover', len(COV), 'ski runs', len(PISTES), 'lifts', len(LIFTS))
 
 # ------------------------------------------------------------------ roads
 WIDTH = {0: 3.7, 1: 3.6, 2: 3.5, 3: 3.4, 4: 3.2, 5: 3.0, 6: 2.8, 7: 3.0, 8: 2.0, 9: 2.4}
@@ -167,9 +196,17 @@ class Mesh:
     def arrays(s, ox, on):
         if not s.n: return None
         v = np.concatenate(s.v); a = np.concatenate(s.a); i = np.concatenate(s.i).astype('u4')
-        p = np.empty((len(v), 4), 'i2'); p[:, 0] = np.clip(np.round((v[:, 0] - ox) * Q), -32767, 32767); p[:, 1] = np.clip(np.round(v[:, 2] * Q), -32767, 32767)
+        p = np.empty((len(v), 4), 'i2'); p[:, 0] = np.clip(np.round((v[:, 0] - ox) * Q), -32767, 32767); p[:, 1] = np.clip(np.round((v[:, 2] - BASE) * Q), -32767, 32767)
         p[:, 2] = np.clip(np.round(-(v[:, 1] - on) * Q), -32767, 32767); p[:, 3] = np.clip(v[:, 3], -32767, 32767)
         return p, a.astype('u1'), i
+    def shared(s, ox, on):
+        """the same, for a mesh whose triangles may be drawn in any order: corners used once and sorted from west to east, which
+        makes a tile of plain ground a third of the size"""
+        r = s.arrays(ox, on)
+        if r is None: return None
+        p, a, i = r; u, inv = np.unique(np.column_stack([p, a.astype('i2')]), axis=0, return_inverse=True); o = np.lexsort((u[:, 1], u[:, 2], u[:, 0])); rk = np.empty(len(o), 'i8'); rk[o] = np.arange(len(o))
+        t = rk[inv.ravel()[i]].reshape(-1, 3); k = t.argmin(1); n = np.arange(len(t)); t = np.stack([t[n, (k + j) % 3] for j in range(3)], 1); t = t[np.lexsort((t[:, 1], t[:, 0]))]
+        return u[o, :4], u[o, 4:].astype('u1'), t.ravel().astype('u4')
 def write(path, head, secs):
     body = b''; tab = {}
     for k, a in secs.items():
@@ -178,8 +215,8 @@ def write(path, head, secs):
     h = json.dumps({**head, 's': tab}, separators=(',', ':'), ensure_ascii=True).encode(); h += b' ' * (-len(h) % 4)
     d = struct.pack('<4sI', b'LBT1', len(h)) + h + body
     with open(path + '.gz', 'wb') as f: f.write(gzip.compress(d, 6))
-def secs(prefix, mesh, ox, on):
-    r = mesh.arrays(ox, on)
+def secs(prefix, mesh, ox, on, anyorder=False):
+    r = (mesh.shared if anyorder else mesh.arrays)(ox, on)
     if r is None: return {}
     p, a, i = r
     if len(p) < 65536: i = i.astype('u2')
@@ -196,6 +233,9 @@ def polys(g):
 def grid_cells(x0, n0, size, k):
     s = size / k; i, j = np.meshgrid(np.arange(k), np.arange(k)); i, j = i.ravel(), j.ravel()
     return shapely.box(x0 + i * s, n0 + j * s, x0 + (i + 1) * s, n0 + (j + 1) * s)
+def marks(mat, rnd, v):
+    """a drape's four bytes a corner: material, and a last one that is a number or is read off at each corner"""
+    a = np.tile([mat, 128, 0, 0], (len(v), 1)); a[:, 3] = rnd(v[:, 0], v[:, 1]) if callable(rnd) else rnd; return a
 def drape(mesh, g, cells, ctree, mat, hf, rnd=0):
     for p in polys(g):
         hit = ctree.query(p, predicate='intersects')
@@ -204,7 +244,7 @@ def drape(mesh, g, cells, ctree, mat, hf, rnd=0):
         full = shapely.contains_properly(p, cells[hit])
         for c in hit[full]:
             v = shapely.get_coordinates(cells[c])[:4]; z = hf(v[:, 0], v[:, 1])
-            mesh.add(np.column_stack([v, z, np.zeros(4)]), np.tile([mat, 128, 0, rnd], (4, 1)), [0, 1, 2, 0, 2, 3])
+            mesh.add(np.column_stack([v, z, np.zeros(4)]), marks(mat, rnd, v), [0, 1, 2, 0, 2, 3])
         for q in shapely.intersection(p, cells[hit[~full]]):
             for r in polys(q):
                 try: v, t = tri_poly(r)
@@ -212,7 +252,7 @@ def drape(mesh, g, cells, ctree, mat, hf, rnd=0):
                 if not len(t): continue
                 A = v[t]; cr = (A[:, 1, 0] - A[:, 0, 0]) * (A[:, 2, 1] - A[:, 0, 1]) - (A[:, 1, 1] - A[:, 0, 1]) * (A[:, 2, 0] - A[:, 0, 0])
                 t = np.where((cr < 0)[:, None], t[:, ::-1], t)
-                mesh.add(np.column_stack([v, hf(v[:, 0], v[:, 1]), np.zeros(len(v))]), np.tile([mat, 128, 0, rnd], (len(v), 1)), t)
+                mesh.add(np.column_stack([v, hf(v[:, 0], v[:, 1]), np.zeros(len(v))]), marks(mat, rnd, v), t)
 def densify(c, step):
     d = np.hypot(*np.diff(c, axis=0).T); n = np.maximum(1, np.ceil(d / step).astype(int)); out = [c[0]]
     for k in range(len(d)):
@@ -265,6 +305,54 @@ def land_water(bx, simp=0):
     if simp: oc, inl = oc.simplify(simp), inl.simplify(simp); oc = oc if oc.is_valid else oc.buffer(0); inl = inl if inl.is_valid else inl.buffer(0)
     land = bx.difference(oc).difference(inl)
     return land, oc, inl, wt, pr
+SHUT = None
+def shut(x, n):
+    """how much of the ground the crowns of a wood hide from someone looking across it, 0 to 255: eased between one kind of
+    forest and the next, for how the hills look where the trees are too far off to draw"""
+    global SHUT
+    if SHUT is None:
+        see = lambda k: 255 * (1 - math.exp(-4.6 * CANOPY[k]['d']))
+        if ZONE is None: SHUT = see('wood')
+        else: SHUT = ndimage.gaussian_filter(np.array([see('wood')] + [see(z) for z in ZNAME], 'f4')[ZONE], 6)
+    if np.isscalar(SHUT): return np.full(np.shape(x), round(SHUT))
+    v = SHUT[np.clip(((N_END - n) // ZC).astype(int), 0, SHUT.shape[0] - 1), np.clip(((x - GX0) // ZC).astype(int), 0, SHUT.shape[1] - 1)]
+    if HIGH: t = np.clip((height(x, n) - HIGH[0] + 60) / 120, 0, 1); v = v * (1 - t) + t * 255 * (1 - math.exp(-4.6 * CANOPY['high']['d']))
+    return np.round(v / 4) * 4   # in steps of four, so that corners a hair apart are still one corner
+def covered(land, bx, simp=0):
+    """the land in pieces by what covers it, [(material, geometry)], every bit of it once. Mapped woods count as cover too."""
+    if not COV: return [('land', land)]
+    hit = [k for k in cv_tree.query(bx, predicate='intersects')]; left, out = land, []
+    for c in COVER_ORDER:
+        gs = [COV[k][0] for k in hit if COV[k][1] == c and COV[k][0].area > simp * 400]
+        if c == 'wood': gs += [AREAS[k][0] for k in ar_tree.query(bx, predicate='intersects') if AREAS[k][1] == 'wood' and AREAS[k][0].area > simp * 400]
+        if not gs or left.is_empty: continue
+        g = shapely.intersection(shapely.union_all(gs), bx)
+        if simp: g = g.simplify(simp); g = g if g.is_valid else g.buffer(0)
+        q = shapely.intersection(left, g); left = shapely.difference(left, g); out.append((c, q))
+    return [('land', left)] + out
+def painted(byc, bx, land, shape):
+    """the kinds of land drawn over the ground, in order: [(class, place in AREAS, geometry)]. Where land cover is known the
+    woods are in the ground already: parks and reserves leave them showing, and mapped woods are drawn only over other land"""
+    wood = shapely.union_all([shape(k) for k in byc.get('wood', [])] + [shapely.intersection(COV[k][0], bx) for k in cv_tree.query(bx, predicate='intersects') if COV[k][1] == 'wood']) if COV else None; under = []
+    for c in area_order:
+        for k in sorted(byc.get(c, [])):
+            q = shape(k)
+            if q.is_empty: continue
+            if wood is not None and c == 'wood': q = shapely.intersection(q, shapely.union_all(under)) if under else Polygon()
+            elif wood is not None and c in ('park', 'reserve'): q = shapely.difference(q, wood)
+            elif c != 'wood': under.append(q)
+            if not q.is_empty: yield c, k, q
+def runs(mesh, bx, step, fine):
+    """the ski runs crossing a tile"""
+    for k in sorted(ps_tree.query(bx.buffer(30), predicate='intersects')):
+        g, c, _, d, gladed, lit = PISTES[k]; w = ski.width(c, d); a = ski.info(c, d, lit)
+        if gladed or not fine and c != 'downhill': continue   # a glade is woods with fewer trees, not a cut
+        if g.geom_type.endswith('Polygon'): continue   # drawn with the areas
+        for p in clip_lines(g if fine else g.simplify(5), bx):
+            r = ski.swath(densify(shapely.get_coordinates(p)[:, :2], step), w, height, 9.0 if fine else 17.0)
+            if r is None: continue
+            v, f, s, t = r; at = np.empty((len(v), 4)); at[:] = [MAT['piste'], 0, min(255, round(w * 4)), a]; at[:, 1] = np.round(f * 255)
+            mesh.add(np.column_stack([v, np.mod(s, 8000) * 4]), at, t)
 def skirt_edges(mesh, g, bx, hf, depth, mat):
     x0, n0, x1, n1 = bx.bounds
     for p in polys(g):
@@ -279,6 +367,9 @@ def skirt_edges(mesh, g, bx, hf, depth, mat):
             V[0::4] = np.column_stack([a, za, 0 * za]); V[1::4] = np.column_stack([b, zb, 0 * zb]); V[2::4] = np.column_stack([a, za - depth, 0 * za]); V[3::4] = np.column_stack([b, zb - depth, 0 * zb])
             o = np.arange(n) * 4; mesh.add(V, np.tile([mat, 128, 0, 0], (4 * n, 1)), np.column_stack([o, o + 2, o + 1, o + 1, o + 2, o + 3]))
 
+def wide(k):
+    """how large a lake is, for how soon it freezes: 30 times the decimal logarithm of its square metres; 0 for running water, which stays open"""
+    return 0 if W_ITEMS[k][4] else int(np.clip(round(math.log10(max(W_ITEMS[k][0].area, 1)) * 30), 0, 255))
 def ground_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; bx = box(x0, n0, x0 + TILE, n0 + TILE)
     if not bx.intersects(LIMIT): return None
@@ -289,22 +380,22 @@ def ground_tile(tx, ty):
     if not hasland and inl.area < 1 and not crossed: return None
     cells = grid_cells(x0, n0, TILE, 32); ct = STRtree(cells)
     base, ov_, st, wa = Mesh(), Mesh(), Mesh(), Mesh()
-    drape(base, land, cells, ct, MAT['land'], height)
+    for c, q in covered(land, bx): drape(base, q, cells, ct, MAT[c], height, rnd=shut if c == 'wood' else 0)
     skirt_edges(base, land, bx, height, 7, MAT['seawall'])
     po = pr.difference(land).buffer(0)
     pz = lambda x, n: np.maximum(height(x, n), 2.5)
     if not po.is_empty: drape(base, po, cells, ct, MAT['pier'], pz); skirt_edges(base, po, bx, pz, 1.6, MAT['pier'])
     for q, k in wt:
         lvl = W_ITEMS[k][1]; hf = (lambda x, n, l=lvl: np.full(np.shape(x), l)) if lvl is not None else (lambda x, n: np.maximum(bil(LOWG, x, n) - 0.4, 0.75))
-        drape(wa, q.buffer(0), cells, ct, MAT['water'], hf)
+        drape(wa, q.buffer(0), cells, ct, MAT['water'], hf, rnd=wide(k))
     seen_land = land if land.area < TILE * TILE - 1 else None
     byc = collections.defaultdict(list)
     for k in ar_tree.query(bx, predicate='intersects'): byc[AREAS[k][1]].append(k)
-    for c in area_order:
-        for k in sorted(byc.get(c, [])):
-            q = shapely.intersection(AREAS[k][0], bx)
-            if seen_land is not None and not q.is_empty: q = shapely.intersection(q, seen_land)
-            drape(ov_, q, cells, ct, MAT[c], height, rnd=k % 256)
+    def shape(k): q = shapely.intersection(AREAS[k][0], bx); return q if seen_land is None or q.is_empty else shapely.intersection(q, seen_land)
+    for c, k, q in painted(byc, bx, land, shape): drape(ov_, q, cells, ct, MAT[c], height, rnd=shut if c == 'wood' else AREA_INFO.get(k, k % 256))
+    for k in ps_tree.query(bx, predicate='intersects'):
+        if PISTES[k][0].geom_type.endswith('Polygon'): drape(ov_, shapely.intersection(shapely.intersection(PISTES[k][0], bx), land), cells, ct, MAT['piste'], height, rnd=ski.info(PISTES[k][1], PISTES[k][3], PISTES[k][5]))
+    runs(ov_, bx, 12, True)
     rk = [k for k in rd_tree.query(bx.buffer(20), predicate='intersects')]
     surf = sorted([k for k in rk if not ROADS[k][4]], key=lambda k: (-ROADS[k][1], k))
     def pieces(k):
@@ -341,7 +432,7 @@ def ground_tile(tx, ty):
             sw_ = cl in (2, 3, 4, 5) and tag == 'r'
             ribbon(st, p, w + (2.4 if sw_ else 0.8), MAT['sidewalk'] if sw_ else MAT['deckside'], z - 0.06, cap=False, skirt=1.2 if cl < 6 else 0.5, skmat=MAT['deckside'] if cl < 6 else None)
             ribbon(st, p, w, mat, z + 0.05, info, cap=False)
-    S_ = {**secs('b', base, x0 + 500, n0 + 500), **secs('o', ov_, x0 + 500, n0 + 500), **secs('s', st, x0 + 500, n0 + 500), **secs('w', wa, x0 + 500, n0 + 500)}
+    S_ = {**secs('b', base, x0 + 500, n0 + 500, True), **secs('o', ov_, x0 + 500, n0 + 500), **secs('s', st, x0 + 500, n0 + 500), **secs('w', wa, x0 + 500, n0 + 500, True)}
     if not S_: return None
     write(f'{OUT}/g/{tx}_{ty}.bin', {}, S_)
     return (tx, ty, base.n, ov_.n, st.n)
@@ -353,17 +444,18 @@ def far_tile(tx, ty):
     land, oc, inl, wt, pr = land_water(bx, 6)
     if land.is_empty and inl.is_empty: return None
     cells = grid_cells(x0, n0, SZ, 32); ct = STRtree(cells); base, ov_, st, wa = Mesh(), Mesh(), Mesh(), Mesh()
-    drape(base, land, cells, ct, MAT['land'], height); skirt_edges(base, land, bx, height, 7, MAT['seawall'])
+    for c, q in covered(land, bx, 14): drape(base, q, cells, ct, MAT[c], height, rnd=shut if c == 'wood' else 0)
+    skirt_edges(base, land, bx, height, 7, MAT['seawall'])
     for q, k in wt:
         if q.area < 3000: continue
         lvl = W_ITEMS[k][1]; hf = (lambda x, n, l=lvl: np.full(np.shape(x), l)) if lvl is not None else (lambda x, n: np.maximum(bil(LOWG, x, n) - 0.4, 0.75))
-        drape(wa, q.simplify(5).buffer(0), cells, ct, MAT['water'], hf)
+        drape(wa, q.simplify(5).buffer(0), cells, ct, MAT['water'], hf, rnd=wide(k))
     byc = collections.defaultdict(list)
     for k in ar_tree.query(bx, predicate='intersects'):
         if AREAS[k][0].area > 4000 and AREAS[k][1] not in ('parking', 'pitch', 'track', 'playground', 'pool') or AREAS[k][0].area > 15000: byc[AREAS[k][1]].append(k)
-    for c in area_order:
-        for k in byc.get(c, []):
-            g = AREAS[k][0].simplify(8); q = shapely.intersection(g if g.is_valid else g.buffer(0), bx); q = shapely.intersection(q, land); drape(ov_, q, cells, ct, MAT[c], height, rnd=k % 256)
+    def shape(k): g = AREAS[k][0].simplify(8); return shapely.intersection(shapely.intersection(g if g.is_valid else g.buffer(0), bx), land)
+    for c, k, q in painted(byc, bx, land, shape): drape(ov_, q, cells, ct, MAT[c], height, rnd=shut if c == 'wood' else AREA_INFO.get(k, k % 256))
+    runs(ov_, bx, 45, False)
     for k in sorted(rd_tree.query(bx, predicate='intersects'), key=lambda k: -ROADS[k][1]):
         g, cl, mat, w, br, ly, one, nl, _, link, _ = ROADS[k]
         if cl > 4: continue
@@ -377,7 +469,7 @@ def far_tile(tx, ty):
     for k in rn_tree.query(bx, predicate='intersects'):
         g, kd, w = RUN[k]
         for p in clip_lines(g, bx): c = densify(shapely.get_coordinates(p)[:, :2], 125); ribbon(ov_, c, w, MAT[kd], height(c[:, 0], c[:, 1]), 0, cap=False)
-    S_ = {**secs('b', base, x0 + 2000, n0 + 2000), **secs('o', ov_, x0 + 2000, n0 + 2000), **secs('s', st, x0 + 2000, n0 + 2000), **secs('w', wa, x0 + 2000, n0 + 2000)}
+    S_ = {**secs('b', base, x0 + 2000, n0 + 2000, True), **secs('o', ov_, x0 + 2000, n0 + 2000), **secs('s', st, x0 + 2000, n0 + 2000), **secs('w', wa, x0 + 2000, n0 + 2000, True)}
     if not S_: return None
     write(f'{OUT}/f/{tx}_{ty}.bin', {}, S_)
     return (tx, ty, base.n, ov_.n)
@@ -476,7 +568,7 @@ def rnd01(x, n): return (math.sin(x * 12.9898 + n * 78.233) * 43758.5453) % 1.0
 class BMesh:
     def __init__(s): s.p = []; s.a = []; s.i = []; s.n = 0
     def add(s, v, base, sty, rnd, idx, top, ox, on, tint=0):
-        q = np.empty((len(v), 4), 'i2'); q[:, 0] = np.clip(np.round((v[:, 0] - ox) * Q), -32767, 32767); q[:, 1] = np.clip(np.round(v[:, 2] * Q), -32767, 32767)
+        q = np.empty((len(v), 4), 'i2'); q[:, 0] = np.clip(np.round((v[:, 0] - ox) * Q), -32767, 32767); q[:, 1] = np.clip(np.round((v[:, 2] - BASE) * Q), -32767, 32767)
         q[:, 2] = np.clip(np.round(-(v[:, 1] - on) * Q), -32767, 32767); q[:, 3] = np.clip(np.round((v[:, 2] - base) * 8), -32767, 32767)
         a = np.tile(np.array([sty, int(rnd * 255), hbyte(top - base), tint], 'u1'), (len(v), 1))
         s.p.append(q); s.a.append(a); s.i.append(np.asarray(idx, 'i8').reshape(-1) + s.n); s.n += len(v)
@@ -549,8 +641,65 @@ for g, cl, mat, w, br, lyr, one, nl, name, link, lit in ROADS:
         LIGHTS[(int(pt.x // TILE), int(pt.y // TILE))].append((float(pt.x), float(pt.y)))
 LIGHTS = {k: np.array(v[:1200]) for k, v in LIGHTS.items()}
 
-# Canopy areas for organic tree synthesis in woods, parks & nature reserves 
-CANOPY_DENSITY = {'wood': 18.0, 'park': 28.0, 'reserve': 34.0, 'golf': 48.0, 'scrub': 42.0, 'cemetery': 38.0}
+# Lamps beside a run lit for skiing at night, on both sides by turns
+for g, c, nm, d, gl, lit in PISTES:
+    if not lit or g.geom_type != 'LineString' or c == 'nordic': continue
+    w = ski.width(c, d) / 2
+    for i, s_ in enumerate(np.arange(20, g.length, 48.0)):
+        a, b = g.interpolate(float(s_)), g.interpolate(float(s_) + 1); u = np.array([b.x - a.x, b.y - a.y]); u /= max(np.hypot(*u), 1e-6); q = np.array([a.x, a.y]) + np.array([-u[1], u[0]]) * w * (1 if i % 2 else -1)
+        key = (int(q[0] // TILE), int(q[1] // TILE)); LIGHTS[key] = np.vstack([LIGHTS.get(key, np.zeros((0, 2))), q[None]])
+
+# What grows where nobody has surveyed the trees (woods.py). A city may know its forests (cities/<id>/bake/forest.py: FOREST(geo)
+# -> [(name, kind, polygons)], HIGH = (metres, kind) for the thin woods above a height, PARKS = {class of land: kind}).
+CANOPY, ZONE = dict(woods.KINDS), None
+CANOPY['glade'] = woods.kind(.16, (7, 14), {'unknown': 1})
+_ff = os.path.join(CITY_DIR, 'bake', 'forest.py'); HIGH = None
+if os.path.exists(_ff):
+    import importlib.util
+    _sp = importlib.util.spec_from_file_location('city_forest', _ff); _fm = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_fm)
+    CANOPY.update(getattr(_fm, 'PARKS', {})); _z = _fm.FOREST(GEO); CANOPY.update({n: k for n, k, _ in _z}); HIGH = getattr(_fm, 'HIGH', None)
+    if HIGH: CANOPY['high'] = HIGH[1]
+    ZC = 50; ZONE = rasterize([(to_local(g), i + 1) for i, (_, _, gs) in enumerate(_z) for g in gs], out_shape=((TY1 - TY0 + 1) * TILE // ZC, (TX1 - TX0 + 1) * TILE // ZC), transform=Affine(ZC, 0, GX0, 0, -ZC, N_END), dtype='u1'); ZNAME = [n for n, _, _ in _z]
+    log('forest zones', {n: round(float((ZONE == i + 1).mean()), 3) for i, n in enumerate(ZNAME)})
+C_ORDER = list(CANOPY)
+# where land cover and the map disagree, trees stand on these but not on the open kinds of land
+WOODED = ('park', 'reserve', 'residential', 'campus', 'commercial', 'industrial')
+
+def canopy(tx, ty, solid):
+    """the woods of a tile: 100 x 100 bytes, or None where nothing grows"""
+    x0, n0 = tx * TILE, ty * TILE; bx = box(x0, n0, x0 + TILE, n0 + TILE); cm = woods.CELL; T_ = Affine(cm, 0, x0, 0, -cm, n0 + TILE)
+    hit = [k for k in ar_tree.query(bx, predicate='intersects')]; cov = collections.defaultdict(list)
+    for k in cv_tree.query(bx, predicate='intersects'): cov[COV[k][1]].append(COV[k][0])
+    ras = lambda gs, t=T_, n=woods.N: rasterize([(g, 1) for g in gs], out_shape=(n, n), transform=t, dtype='u1').astype(bool) if gs else np.zeros((n, n), bool)
+    M_ = {'scrub': ras(cov['scrub'])}; wood = ras(cov['wood'])
+    for c in area_order:   # in the order they are painted, a later kind of land taking the place of an earlier one
+        gs = [AREAS[k][0] for k in hit if AREAS[k][1] == c]
+        if not gs: continue
+        m = ras(gs)
+        for k in M_: M_[k] &= ~m
+        if c == 'wood': wood |= m
+        elif c not in WOODED: wood &= ~m
+        if c in CANOPY and c != 'wood': M_[c] = m
+    glade = ras([PISTES[k][0].buffer(ski.width(*PISTES[k][1:4:2]) / 2) for k in ps_tree.query(bx, predicate='intersects') if PISTES[k][4]]) & wood
+    if ZONE is not None:
+        j, i = np.meshgrid(np.arange(woods.N), np.arange(woods.N)); cx, cn = x0 + (j + .5) * cm, n0 + TILE - (i + .5) * cm
+        z = ZONE[np.clip(((N_END - cn) // ZC).astype(int), 0, ZONE.shape[0] - 1), np.clip(((cx - GX0) // ZC).astype(int), 0, ZONE.shape[1] - 1)]
+        for q in np.unique(z[wood]): M_[ZNAME[q - 1] if q else 'wood'] = wood & (z == q)
+        if HIGH: M_['high'] = wood & (height(cx, cn) > HIGH[0])
+    else: M_['wood'] = wood
+    M_['glade'] = glade
+    if not any(m.any() for m in M_.values()): return None
+    kill = list(solid)
+    kill += [shapely.intersection(ocean_parts[k], bx) for k in oc_tree.query(bx, predicate='intersects')]
+    kill += [wt_geo[k] for k in wt_tree.query(bx, predicate='intersects')]
+    kill += [ROADS[k][0].buffer(ROADS[k][3] / 2 + 2.5) for k in rd_tree.query(bx.buffer(20), predicate='intersects') if ROADS[k][1] != 8]
+    kill += [RUN[k][0].buffer(RUN[k][2] / 2 + 30) for k in rn_tree.query(bx.buffer(60), predicate='intersects')]
+    kill += [RAILS[k][0].buffer(5) for k in rl_tree.query(bx.buffer(5), predicate='intersects')]
+    kill += [AREAS[k][0] for k in hit if AREAS[k][1] in ('aerodrome', 'pitch', 'apron', 'beach', 'parking')]
+    kill += [r[0] if r[0].geom_type.endswith('Polygon') else r[0].buffer(ski.width(r[1], r[3]) / 2 + 2) for r in (PISTES[k] for k in ps_tree.query(bx.buffer(30), predicate='intersects')) if not r[4]]
+    kill += [shapely.LineString([(q[0], q[1]) for q in l['p']]).buffer(8) for l in LIFTS]
+    G_ = woods.grid(M_, ras([g for g in kill if not g.is_empty and g.intersects(bx)], Affine(5, 0, x0, 0, -5, n0 + TILE), 200), C_ORDER)
+    return G_ if G_.any() else None
 
 def building_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; ox, on = x0 + 500, n0 + 500; bx = box(x0, n0, x0 + TILE, n0 + TILE)
@@ -663,52 +812,17 @@ def building_tile(tx, ty):
         if M.n: write(f'{OUT}/m/{tx}_{ty}.bin', {}, M.secs())
         out = (tx, ty, B.n, M.n)
 
-    # ---- trees: OSM tree nodes + organic woodland/park canopy scatter
+    # ---- trees: the ones somebody has mapped, and what grows where nobody has
     pts_list = []
     for px, py, ph, pg in OSM_TREES.get((tx, ty), []):
         pts_list.append((px - x0, py - n0, ph, pg))
-    canopy_hits = [k for k in ar_tree.query(bx, predicate='intersects') if AREAS[k][1] in CANOPY_DENSITY]
-    if canopy_hits:
-        kill = list(bld_geoms)
-        kill += [shapely.intersection(ocean_parts[k], bx) for k in oc_tree.query(bx, predicate='intersects')]
-        kill += [wt_geo[k] for k in wt_tree.query(bx, predicate='intersects')]
-        kill += [ROADS[k][0].buffer(ROADS[k][3] / 2 + 2.5) for k in rd_tree.query(bx, predicate='intersects') if ROADS[k][1] <= 5]
-        kill += [RUN[k][0].buffer(RUN[k][2] / 2 + 30) for k in rn_tree.query(bx, predicate='intersects')]
-        kill += [RAILS[k][0].buffer(5) for k in rl_tree.query(bx, predicate='intersects')]
-        kill += [AREAS[k][0] for k in ar_tree.query(bx, predicate='intersects') if AREAS[k][1] in ('aerodrome', 'pitch', 'apron', 'beach', 'parking')]
-        T4 = Affine(4, 0, x0, 0, -4, n0 + TILE)
-        bm = rasterize([(g, 1) for g in kill if not g.is_empty], out_shape=(250, 250), transform=T4, dtype='u1').astype(bool) if kill else np.zeros((250, 250), bool)
-        rng = np.random.default_rng((tx + 500) * 1009 + ty + 500)
-        for k in canopy_hits:
-            poly, cls = AREAS[k]; step = CANOPY_DENSITY[cls]
-            q = shapely.intersection(poly, bx)
-            if q.is_empty or q.area < step * step * 0.4: continue
-            shapely.prepare(q)
-            bx0, bn0, bx1, bn1 = q.bounds
-            xs = np.arange(bx0 + step * 0.5, bx1, step); ys = np.arange(bn0 + step * 0.5, bn1, step)
-            if not len(xs) or not len(ys): continue
-            gx_, gy_ = np.meshgrid(xs, ys); gx_, gy_ = gx_.ravel(), gy_.ravel()
-            gx_ += rng.uniform(-step * 0.38, step * 0.38, len(gx_))
-            gy_ += rng.uniform(-step * 0.38, step * 0.38, len(gy_))
-            inside = shapely.contains_xy(q, gx_, gy_)
-            gx_, gy_ = gx_[inside], gy_[inside]
-            if not len(gx_): continue
-            cc = np.clip(((gx_ - x0) / 4).astype(int), 0, 249)
-            rr = np.clip(((n0 + TILE - gy_) / 4).astype(int), 0, 249)
-            ok = ~bm[rr, cc]
-            gx_, gy_ = gx_[ok], gy_[ok]
-            for px, py in zip(gx_, gy_):
-                th = (8.5 if cls == 'wood' else 6.5 if cls != 'scrub' else 4.2) + rng.uniform(0, 6.5 if cls == 'wood' else 4.0)
-                pts_list.append((float(px - x0), float(py - n0), float(th), 0))
-                if len(pts_list) >= 3200: break
-            if len(pts_list) >= 3200: break
-
+    cg = canopy(tx, ty, bld_geoms)
     pts = np.array(pts_list, 'f4') if pts_list else np.zeros((0, 4), 'f4')
     tr = np.zeros((len(pts), 4), 'i2')
     if len(pts):
         z = height(pts[:, 0] + x0, pts[:, 1] + n0)
         tr[:, 0] = np.clip(np.round((pts[:, 0] - 500) * Q), -32767, 32767)
-        tr[:, 1] = np.clip(np.round(z * Q), -32767, 32767)
+        tr[:, 1] = np.clip(np.round((z - BASE) * Q), -32767, 32767)
         tr[:, 2] = np.clip(np.round(-(pts[:, 1] - 500) * Q), -32767, 32767)
         tr[:, 3] = pts[:, 3].astype('i4') * 1000 + np.clip(np.round(pts[:, 2] * 10), 20, 350)   # solids.tree_code
         tr = tr[np.random.default_rng((tx + 100) * 1000 + ty + 100).permutation(len(tr))]
@@ -716,11 +830,11 @@ def building_tile(tx, ty):
     if li is not None and len(li):
         z = height(li[:, 0], li[:, 1]); la = np.zeros((len(li), 4), 'i2')
         la[:, 0] = np.clip(np.round((li[:, 0] - ox) * Q), -32767, 32767)
-        la[:, 1] = np.clip(np.round(z * Q), -32767, 32767)
+        la[:, 1] = np.clip(np.round((z - BASE) * Q), -32767, 32767)
         la[:, 2] = np.clip(np.round(-(li[:, 1] - on) * Q), -32767, 32767)
-    if len(tr) or len(la): write(f'{OUT}/t/{tx}_{ty}.bin', {}, {'t': tr if len(tr) else None, 'l': la if len(la) else None})
+    if len(tr) or len(la) or cg is not None: write(f'{OUT}/t/{tx}_{ty}.bin', {}, {'t': tr if len(tr) else None, 'l': la if len(la) else None, 'c': cg})
     keep = [t for t in tall if t[5] - t[1] > 10 or t[6] > 320]
-    return (tx, ty, B.n, M.n, len(tr), len(la), keep)
+    return (tx, ty, B.n, M.n, len(tr), len(la), keep, np.bincount(cg.ravel(), minlength=len(C_ORDER) + 1) if cg is not None else 0)
 
 def run(job):
     k, tx, ty = job
@@ -731,10 +845,11 @@ if __name__ == '__main__':
     jobs = []
     rng = [(tx, ty) for tx in range(TX0, TX1 + 1) for ty in range(TY0, TY1 + 1)]
     if ONLY == 'core': rng = [(x, y) for x, y in rng if -14 <= x <= 14 and -12 <= y <= 12]
+    elif ONLY: _w = [int(v) for v in ONLY.split(',')]; rng = [(x, y) for x, y in rng if _w[0] <= x <= _w[2] and _w[1] <= y <= _w[3]]   # west,south,east,north in tiles
     jobs += [('b', *t) for t in rng] + [('g', *t) for t in rng]
     fr = sorted({(math.floor(x / 4), math.floor(y / 4)) for x, y in rng}); jobs += [('f', *t) for t in fr]
     jobs.sort(key=lambda j: (abs(j[1]) + abs(j[2])) * (4 if j[0] == 'f' else 1))
-    man = {'g': [], 'f': [], 'b': [], 'm': [], 'l': [], 't': []}; far = collections.defaultdict(list); tot = collections.Counter()
+    man = {'g': [], 'f': [], 'b': [], 'm': [], 'l': [], 't': []}; far = collections.defaultdict(list); tot = collections.Counter(); grown = np.zeros(len(C_ORDER) + 1, 'i8')
     ncpu = min(16, max(4, (os.cpu_count() or 8) - 1))
     with Pool(ncpu) as p:
         for c, (k, r) in enumerate(p.imap_unordered(run, jobs, chunksize=2)):
@@ -743,10 +858,10 @@ if __name__ == '__main__':
             if k == 'g': man['g'].append(r[:2]); tot['gbase'] += r[2]; tot['gover'] += r[3]
             elif k == 'f': man['f'].append(r[:2]); tot['fover'] += r[3]
             else:
-                tx, ty, bn, mn, tn, ln, keep = r; tot['bv'] += bn; tot['mv'] += mn; tot['trees'] += tn; tot['lamps'] += ln
+                tx, ty, bn, mn, tn, ln, keep, gn_ = r; grown = grown + gn_; tot['bv'] += bn; tot['mv'] += mn; tot['trees'] += tn; tot['lamps'] += ln
                 if bn: man['b'].append((tx, ty))
                 if mn: man['m'].append((tx, ty))
-                if tn or ln: man['t'].append((tx, ty))
+                if tn or ln or np.any(gn_): man['t'].append((tx, ty))
                 far[(math.floor(tx / 4), math.floor(ty / 4))] += keep
     for (tx, ty), items in far.items():
         B = BMesh(); ox, on = tx * 4000 + 2000, ty * 4000 + 2000
@@ -756,7 +871,12 @@ if __name__ == '__main__':
     # wrong, and an empty city ships silently otherwise.
     if not tot['bv']:
         raise SystemExit('bake produced no building vertices: check the Overture clip against geo.py')
-    HG16 = np.round(HG * Q).astype('<i2')
+    # the share of the woods that keeps its needles, for how the hills look from afar in winter
+    stems = grown[1:] * np.array([CANOPY[k]['d'] for k in C_ORDER]); needles = np.array([sum(w for g, w in CANOPY[k]['mix'] if g in (5, 6, 8)) / sum(w for _, w in CANOPY[k]['mix']) for k in C_ORDER])
+    evergreen = round(float((stems * needles).sum() / max(stems.sum(), 1)), 2)
+    log('woods', {k: round(float(n) / 1e4) for k, n in zip(C_ORDER, grown[1:]) if n}, 'square km;', f'{stems.sum() / 1e6:.1f} million trees, {evergreen:.0%} evergreen')
+    if LIFTS: json.dump(dict(lifts=LIFTS, runs=ski.listed(PISTES, LIMIT)), open(f'{OUT}/ski.json', 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
+    HG16 = np.round((HG - BASE) * Q).astype('<i2')
     open(f'{OUT}/height.bin.gz', 'wb').write(gzip.compress(HG16.tobytes(), 6))
     places = [dict(n=n, k=k, x=round(x), y=round(y)) for x, y, k, n, pop in L['place'] if k in ('city', 'town', 'suburb', 'neighbourhood', 'village', 'hamlet', 'quarter', 'island', 'islet', 'locality', 'square')]
     poi = [dict(n=n, k=f'{k}={v}', x=round(x), y=round(y), a=round(a), w=1 if wd else 0) for x, y, k, v, n, wd, a, oid in L['poi'] if X0 < x < X1 and N0 < y < N1]
@@ -766,6 +886,6 @@ if __name__ == '__main__':
         if name and c <= 5:
             p = g.interpolate(.5, normalized=True); k = (name, round(p.x / 2500), round(p.y / 2500))
             if k not in st or g.length > st[k][2]: st[k] = (round(p.x), round(p.y), g.length)
-    json.dump(dict(lat0=LAT0, lon0=LON0, mLat=M_LAT, mLon=M_LON, tile=TILE, cell=CELL, gx0=GX0, gn0=GN0, gw=GW, gh=GH, mats=list(MAT), styles=list(STY), tiles=man, hoods=hd, built=time.strftime('%Y-%m-%d'), city=CITY_ID), open(f'{OUT}/meta.json', 'w'), separators=(',', ':'))
+    json.dump(dict(lat0=LAT0, lon0=LON0, mLat=M_LAT, mLon=M_LON, tile=TILE, cell=CELL, gx0=GX0, gn0=GN0, gw=GW, gh=GH, base=BASE, mats=list(MAT), styles=list(STY), canopy=[CANOPY[k] for k in C_ORDER], evergreen=evergreen, ski=bool(LIFTS), tiles=man, hoods=hd, built=time.strftime('%Y-%m-%d'), city=CITY_ID), open(f'{OUT}/meta.json', 'w'), separators=(',', ':'))
     json.dump(dict(places=places, poi=poi, streets=[[k[0], v[0], v[1]] for k, v in st.items()]), open(f'{OUT}/places.json', 'w'), separators=(',', ':'))
     log('done', dict(tot), {k: len(v) for k, v in man.items()})

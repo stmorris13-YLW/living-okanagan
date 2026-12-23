@@ -191,6 +191,6 @@ def joins(coords, q, tol=1.0):
 
 # ---------------------------------------------------------------------------------------------------- trees
 # A tree's last number in the tile is group × 1000 + height in decimetres; group 0 is a tree of unknown kind (as before).
-TREE = {'unknown': 0, 'broad': 1, 'oak': 2, 'airy': 3, 'columnar': 4, 'spruce': 5, 'pine': 6, 'flowering': 7}
+TREE = {'unknown': 0, 'broad': 1, 'oak': 2, 'airy': 3, 'columnar': 4, 'spruce': 5, 'pine': 6, 'flowering': 7, 'subalpine': 8}
 def tree_code(group, h):
     return int(group) * 1000 + int(np.clip(round(h * 10), 20, 350))

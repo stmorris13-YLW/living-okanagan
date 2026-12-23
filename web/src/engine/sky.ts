@@ -28,7 +28,7 @@ const KEYS: { a: number; sun: number[]; sky: number[]; gnd: number[]; hor: numbe
   { a: 60, sun: [2.7, 2.46, 2.1], sky: [0.45, 0.55, 0.66], gnd: [0.30, 0.28, 0.25], hor: [0.78, 0.86, 0.92], zen: [0.26, 0.50, 0.78] },
 ];
 export interface SkyState { alt: number; night: number; sunAlt: number; phase: number }
-export function applySky(ms: number, w: WeatherLike, season: { leaf: number; autumn: number; spring: number; grass: number; snow: number; wet: number }): SkyState {
+export function applySky(ms: number, w: WeatherLike, season: { leaf: number; autumn: number; spring: number; grass: number; wet: number }): SkyState {
   const { sun, moon, illum, phase } = sunMoon(ms), a = sun.alt; let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1].a < a) i++;
   const k0 = KEYS[i], k1 = KEYS[i + 1], t = Math.min(1, Math.max(0, (a - k0.a) / (k1.a - k0.a))), mix = (n: 'sun' | 'sky' | 'gnd' | 'hor' | 'zen') => k0[n].map((v, j) => v + (k1[n][j] - v) * t);
   const cl = Math.min(1, w.cloud ?? 0.25), ov = S(0.55, 1, cl), thick = Math.max(ov, Math.min(1, (w.precipMmH ?? 0) * 0.35)), s = mix('sun'), sk = mix('sky'), gd = mix('gnd'), ho = mix('hor'), ze = mix('zen');
@@ -41,7 +41,7 @@ export function applySky(ms: number, w: WeatherLike, season: { leaf: number; aut
   const vis = w.visibilityM ?? 16000; U.uHaze.value = Math.min(0.9, S(9000, 400, vis) * 0.85 + (w.wx === 'fog' ? 0.15 : 0)); U.uFogDen.value = 0.000016 + S(12000, 500, vis) * 0.00022 + thick * 0.000008;
   dir(moon.alt, moon.az, U.uMoonDir.value); U.uMoon.value = S(-2, 12, moon.alt) * illum * (1 - thick * 0.9) * (1 - day);
   const lampThr = S(3.5, -3.5, a + (thick > 0.6 ? -2.5 : 0)); /* the city lights up through sunset, earlier under heavy cloud */ U.uLamps.value = lampThr; U.uNight.value = S(0, -10, a); U.uCloud.value = cl;
-  U.uLeaf.value = season.leaf; U.uAutumn.value = season.autumn; U.uSpring.value = season.spring; U.uGrass.value = season.grass; U.uSnow.value = season.snow; U.uWet.value = season.wet;
+  U.uLeaf.value = season.leaf; U.uAutumn.value = season.autumn; U.uSpring.value = season.spring; U.uGrass.value = season.grass; U.uWet.value = season.wet;
   U.uWave.value = Math.min(1, (w.windMps ?? 3) / 13); const wd = ((w.windDir ?? 230) + 180) * R; U.uWind.value.set(Math.sin(wd), -Math.cos(wd));
   return { alt: a, night: U.uNight.value, sunAlt: a, phase };
 }
