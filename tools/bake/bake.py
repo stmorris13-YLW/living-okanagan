@@ -38,9 +38,9 @@ L = pickle.load(open(GEO + '/osm/layers.pkl', 'rb'))
 import duckdb
 con = duckdb.connect()
 ov = con.execute(f"select subtype, class, name, is_salt, wkb from '{GEO}/overture/water.parquet' where subtype not in ('physical','human_made')").fetchall()
-ocean = [to_local(shapely.from_wkb(bytes(r[4]))) for r in ov if r[0] == 'ocean']
+ocean = [to_local(shapely.from_wkb(bytes(r[4]))) for r in ov if r[0] == 'ocean' or r[2] in LAKE_NAMES]   # a lakeside city's lake is its sea (city.json "lake")
 ocean = [g if g.is_valid else g.buffer(0) for g in ocean]
-inland = [(g, n) for g, w, n, s, td in L['water'] if g.area > 200 and w not in ('wastewater',)]
+inland = [(g, n) for g, w, n, s, td in L['water'] if g.area > 200 and w not in ('wastewater',) and n not in LAKE_NAMES]
 big_ocean = shapely.union_all(ocean) if ocean else Polygon()
 shapely.prepare(big_ocean)
 piers = [g for g, k, fl in L['pier'] if fl != 'yes' and g.area > 20]
@@ -53,14 +53,18 @@ wet_geoms = [g for g in ocean + [g for g, _ in inland] if not g.is_empty]
 wet = rasterize([(g, 1) for g in wet_geoms], out_shape=dtm.shape, transform=T10, dtype='u1', all_touched=True).astype(bool) if wet_geoms else np.zeros(dtm.shape, bool)
 pier_r = rasterize([(g, 1) for g in piers], out_shape=dtm.shape, transform=T10, dtype='u1').astype(bool) if piers else np.zeros_like(wet)
 wet &= ~pier_r
-dtm[pier_r & (dtm < 2.2)] = 2.6
+if LAKE_LEVEL is None: dtm[pier_r & (dtm < 2.2)] = 2.6
+else:
+    lake = rasterize([(g, 1) for g in ocean], out_shape=dtm.shape, transform=T10, dtype='u1', all_touched=True).astype(bool) if ocean else np.zeros_like(wet)
+    dtm[pier_r & lake] = LAKE_LEVEL + 1.0   # docks stand clear of the water
 if wet.any() and (~wet).any():
     idx = ndimage.distance_transform_edt(wet, return_distances=False, return_indices=True)
     land10 = dtm[idx[0], idx[1]]
 else:
     land10 = dtm.copy()
 land10 = ndimage.gaussian_filter(land10, 0.9)
-land10 = np.maximum(land10, 1.15)
+land10 = np.maximum(land10, 1.15 + (LAKE_LEVEL or 0))   # dry land stands clear of the water, whatever the elevation tiles say
+if LAKE_LEVEL is not None: land10[wet & lake] = LAKE_LEVEL   # boats float at the lake's level, not at the height of the nearest cliff
 gx = GX0 + np.arange(GW) * CELL; gn = GN0 + np.arange(GH) * CELL
 HG = ndimage.map_coordinates(land10, np.meshgrid((N_END - gn) / 10 - .5, (gx - GX0) / 10 - .5, indexing='ij'), order=1, mode='nearest').astype('f4')
 HG = np.round(HG * Q) / Q
@@ -280,7 +284,9 @@ def ground_tile(tx, ty):
     if not bx.intersects(LIMIT): return None
     land, oc, inl, wt, pr = land_water(bx)
     hasland = not land.is_empty and land.area > 1 or pr.area > 1
-    if not hasland and inl.area < 1: return None
+    # open water has no ground of its own, but a long bridge may cross it
+    crossed = any(('r', k) in PROF for k in rd_tree.query(bx, predicate='intersects')) or any(('t', k) in PROF for k in rl_tree.query(bx, predicate='intersects'))
+    if not hasland and inl.area < 1 and not crossed: return None
     cells = grid_cells(x0, n0, TILE, 32); ct = STRtree(cells)
     base, ov_, st, wa = Mesh(), Mesh(), Mesh(), Mesh()
     drape(base, land, cells, ct, MAT['land'], height)
@@ -346,7 +352,7 @@ def far_tile(tx, ty):
     bx = bx.intersection(LIMIT)
     land, oc, inl, wt, pr = land_water(bx, 6)
     if land.is_empty and inl.is_empty: return None
-    cells = grid_cells(x0, n0, SZ, 32); ct = STRtree(cells); base, ov_, wa = Mesh(), Mesh(), Mesh()
+    cells = grid_cells(x0, n0, SZ, 32); ct = STRtree(cells); base, ov_, st, wa = Mesh(), Mesh(), Mesh(), Mesh()
     drape(base, land, cells, ct, MAT['land'], height); skirt_edges(base, land, bx, height, 7, MAT['seawall'])
     for q, k in wt:
         if q.area < 3000: continue
@@ -364,14 +370,14 @@ def far_tile(tx, ty):
         for p in clip_lines(g.simplify(4), bx):
             c = densify(shapely.get_coordinates(p)[:, :2], 125); z = height(c[:, 0], c[:, 1])
             if ('r', k) in PROF: s, pp, zz = PROF[('r', k)]; z = np.maximum(z, np.interp([shapely.line_locate_point(g, shapely.points(q)) for q in c], s, zz))
-            ribbon(ov_, c, w + (2.5 if cl < 4 else 1.0), mat, z, min(nl, 15) | (16 if one else 0), cap=False)
+            ribbon(st if br else ov_, c, w + (2.5 if cl < 4 else 1.0), mat, z, min(nl, 15) | (16 if one else 0), cap=False)
     for k in rl_tree.query(bx, predicate='intersects'):
         if RAILS[k][0].length < 40 or RAILS[k][5]: continue
         for p in clip_lines(RAILS[k][0].simplify(4), bx): c = densify(shapely.get_coordinates(p)[:, :2], 125); ribbon(ov_, c, 4, MAT['rail'], height(c[:, 0], c[:, 1]), 0, cap=False)
     for k in rn_tree.query(bx, predicate='intersects'):
         g, kd, w = RUN[k]
         for p in clip_lines(g, bx): c = densify(shapely.get_coordinates(p)[:, :2], 125); ribbon(ov_, c, w, MAT[kd], height(c[:, 0], c[:, 1]), 0, cap=False)
-    S_ = {**secs('b', base, x0 + 2000, n0 + 2000), **secs('o', ov_, x0 + 2000, n0 + 2000), **secs('w', wa, x0 + 2000, n0 + 2000)}
+    S_ = {**secs('b', base, x0 + 2000, n0 + 2000), **secs('o', ov_, x0 + 2000, n0 + 2000), **secs('s', st, x0 + 2000, n0 + 2000), **secs('w', wa, x0 + 2000, n0 + 2000)}
     if not S_: return None
     write(f'{OUT}/f/{tx}_{ty}.bin', {}, S_)
     return (tx, ty, base.n, ov_.n)
@@ -392,6 +398,8 @@ else:
 HTREE = STRtree([g for _, g in HOODS])
 # areas built up enough for town streets and lamps: the city's list, or every named area
 TOWNS = set(BAKE.get('dense') or [n for n, _ in HOODS])
+# areas whose streets get lamps spaced along them where no map has any: bake.json "lit", or the same areas
+LIT = set(BAKE['lit']) if 'lit' in BAKE else TOWNS
 
 def parse_num(s):
     m = re.search(r'[\d.]+', str(s or ''))
@@ -516,6 +524,16 @@ if os.path.exists(_tf):
 LIGHTS = collections.defaultdict(list)
 for x, y in L.get('lamp', []):
     LIGHTS[(int(x // TILE), int(y // TILE))].append((x, y))
+# A city may know its street lights (cities/<id>/bake/lamps.py, LAMPS(geo) -> [(lon, lat)]): they are drawn as they stand.
+# Leave the areas they cover out of "lit", or their streets get the spaced-out lamps as well.
+_lf = os.path.join(CITY_DIR, 'bake', 'lamps.py')
+if os.path.exists(_lf):
+    import importlib.util
+    _sp = importlib.util.spec_from_file_location('city_lamps', _lf); _lm = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_lm)
+    _la = np.array(_lm.LAMPS(GEO), 'f8').reshape(-1, 2); _lx, _ln = fwd(_la[:, 0], _la[:, 1])
+    for x, n_ in zip(_lx, _ln):
+        if X0 < x < X1 and N0 < n_ < N1: LIGHTS[(int(x // TILE), int(n_ // TILE))].append((float(x), float(n_)))
+    log('street lights', len(_la))
 # Supplement lamps along lit or town-centre streets so built-up areas glow at night
 for g, cl, mat, w, br, lyr, one, nl, name, link, lit in ROADS:
     if cl > 5 or link or g.length < 15: continue
@@ -523,7 +541,7 @@ for g, cl, mat, w, br, lyr, one, nl, name, link, lit in ROADS:
     if not is_lit:
         mp = g.interpolate(0.5, normalized=True)
         h_name = hood_at(mp.x, mp.y)
-        is_lit = (cl <= 5 and h_name in TOWNS)
+        is_lit = (cl <= 5 and h_name in LIT)
     if not is_lit: continue
     step = 44.0 if cl <= 3 else 56.0
     for s in np.arange(step * 0.5, g.length, step):

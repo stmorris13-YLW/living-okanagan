@@ -38,6 +38,8 @@ Then check what it guessed:
   near a border. If you widen the bounds, check the extract still contains them.
 - **`airport.geoidM`.** The geoid height at the airport, in metres. Left at 0, aircraft are drawn a few tens of metres too high or low.
 - **`sea`.** `[south, west, north, east]` of the water you want ships on. Left out, the bounds are used.
+- **`lake`.** For a city on a lake well above sea level: `{ "names": ["Okanagan Lake"], "level": 342 }`. The lake is drawn as the
+  sea is elsewhere, at that height in metres, the one your elevation tiles give it. Kelowna is the example.
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.
@@ -62,7 +64,7 @@ reading the state's OpenStreetMap file.
 If you already have another city's tiles there (Boston's, from `tools/get-city.sh`), the bake stops and tells you. Move them, or
 set `TILES_DIR` to another folder.
 
-Three optional files make the bake better. Add them when you want to, and bake again:
+Optional files make the bake better. Add them when you want to, and bake again:
 
 | File | What it adds |
 |---|---|
@@ -70,6 +72,9 @@ Three optional files make the bake better. Add them when you want to, and bake a
 | `bake.json` → `"tram_tracks": true` | Streetcar routes traced over the OpenStreetMap tram track, one line per direction, and the track network written to `tracks.json`, so streetcars can follow the rails (see `rails` under transit in `shared/city.ts`). |
 | `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern. |
 | `areas.geojson` | Named neighborhoods as polygons with a `name`. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
+| `bake.json` → `"lit": [names]` | The areas whose streets get lamps spaced along them, when that is not the same list as `"dense"`. |
+| `bake.json` → `"osm": "overture"` | Builds the map from Overture Maps alone, downloading only your bounds, when the OpenStreetMap extract is too big or out of reach. Lane counts, lit streets and amenities mapped as points are lost. |
+| `bake/trees.py`, `bake/lamps.py` | The city's own street trees (`TREES(geo)`: longitude, latitude, height, group) and street lights (`LAMPS(geo)`: longitude, latitude). Leave the areas `lamps.py` covers out of `"lit"`. Kelowna's are short examples. |
 
 A place with an official 3D model or LiDAR can have its own recipe instead, as `cities/<id>/bake.sh`; Boston's is the example.
 

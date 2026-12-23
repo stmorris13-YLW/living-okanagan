@@ -27,13 +27,16 @@ describe('where a trip is', () => {
 });
 
 import { serviceDays } from '../server/src/adapters/transit/_schedule.ts';
+import { localTime } from '../server/src/core/adapter.ts';
+import { CITY } from '../shared/city.ts';
+const eastern = ['America/Toronto', 'America/New_York'].includes(CITY.tz);   // the hours below are Eastern; not every city changes its clocks
 describe('service days across a clock change', () => {
-  it('counts GTFS time from noon less twelve hours, which moves on the day the clocks do', () => {
+  it.runIf(eastern)('counts GTFS time from noon less twelve hours, which moves on the day the clocks do', () => {
     const d = serviceDays(Date.UTC(2027, 2, 14, 15)); // 14 March 2027, the clocks went forward at 02:00
     expect(d.find((x) => x.day === '20270314')!.ref).toBe(Date.UTC(2027, 2, 14, 4));
   });
   it('looks back to the day before, even just after midnight on the day after a change', () => {
-    const d = serviceDays(Date.UTC(2027, 2, 15, 4, 30)); // 00:30 on 15 March, local
+    const d = serviceDays(localTime('2027-03-15 00:30')!);
     expect(d.map((x) => x.day)).toEqual(['20270315', '20270314']);
   });
 });

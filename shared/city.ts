@@ -25,6 +25,12 @@ export interface City {
   bounds: { south: number; west: number; north: number; east: number };
   /** where ships are followed: [south, west, north, east]. Left out, the bounds are used. */
   sea?: [number, number, number, number];
+  /**
+   * The lake the city stands on, drawn as its sea: at its own height, with waves, depth and reflections, and ships on it.
+   * `names` are its names in OpenStreetMap and Overture, `level` its surface in metres above sea level. A feed that sets
+   * env('tide', { levelMsl }) moves it. Bake again after changing it.
+   */
+  lake?: { names: string[]; level: number };
   /** where aircraft are asked for: a point and a radius in nautical miles. Left out, the centre and 40. */
   air?: { lat: number; lon: number; nm: number };
   /** the model drawn for a kind of ship, by AIS class: { "cargo": "bulk" } where cargo ships are mostly bulk carriers */
@@ -183,6 +189,7 @@ export function check(c: any, id: string): City {
   if (n !== undefined && (!web(n?.action) || typeof n.label !== 'string' || !n.label || (n.tag !== undefined && !/^[a-z0-9-]+$/.test(n.tag)) || (n.credit !== undefined && !(Array.isArray(n.credit) && typeof n.credit[0] === 'string' && web(n.credit[1]))))) bad('"newsletter" needs an https "action" and a "label"; "tag" is lowercase letters, digits and hyphens; "credit" is [text, https address]');
   if (c.credit !== undefined && typeof c.credit !== 'boolean') bad('"credit" is true or false');
   if (c.gtm !== undefined && !(typeof c.gtm === 'string' && /^GTM-[A-Z0-9]+$/.test(c.gtm))) bad('"gtm" is a Tag Manager container id, like "GTM-ABC1234"');
+  if (c.lake !== undefined && !(Array.isArray(c.lake?.names) && c.lake.names.length && c.lake.names.every((n: unknown) => typeof n === 'string' && n) && num(c.lake.level, -500, 2000))) bad('"lake" needs its "names" and its "level" in metres above sea level');
   const at = c.text?.attribution;
   if (at !== undefined && !(Array.isArray(at) && at.every((x: unknown) => (typeof x === 'string' && x) || (Array.isArray(x) && typeof x[0] === 'string' && x[0] && web(x[1]))))) bad('"text.attribution" is a list of strings and [text, https address] pairs');
   for (const f of c.transit ?? []) {
