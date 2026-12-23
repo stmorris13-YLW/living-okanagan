@@ -8,6 +8,7 @@ const PAL: [string, string][] = [
   ['pier', '#b39f84'], ['seawall', '#a1988a'], ['track', '#b56a50'], ['playground', '#cdb58b'], ['scrub', '#9ba878'], ['reserve', '#9fb07c'], ['pool', '#6fb7c4'], ['sidewalk', '#c3bbac'], ['footpath', '#d6cbb4'], ['service', '#a19b90'],
   ['street', '#86837f'], ['avenue', '#7a7774'], ['highway', '#6f6d6b'], ['runway', '#6e6f72'], ['taxiway', '#8a8987'], ['rail', '#8d8274'], ['breakwater', '#9c948a'], ['water', '#4f7f8e'], ['deckside', '#b2aca2'], ['busway', '#a0685a'], ['concourse', '#c8c0b0'],
   ['piste', '#a9b487'], ['orchard', '#a3b27c'], ['vineyard', '#b1b288'],
+  ['rough', '#9aaf72'], ['fairway', '#89ae62'], ['green', '#74aa57'], ['tee', '#82ad60'], ['bunker', '#ecdfbd'],
 ];
 const col = PAL.map(([, c]) => { const k = new THREE.Color(c); return new THREE.Vector3(k.r, k.g, k.b); });
 export const MATS = Object.fromEntries(PAL.map(([n], i) => [n, i]));
@@ -28,7 +29,7 @@ void main(){
   if(uMode>1.5&&farMasked(vL,uMaskLo)) discard;
   float px=max(length(dFdx(vW)),length(dFdy(vW)));
   vec3 alb=uPal[m]; vec3 N=terrainN(vW.xz,2.1); float rough=noise(vW.xz*.011)*.6+noise(vW.xz*.0017)*.4; vec3 emit=vec3(0.); float road=0., rows=0., canopy=0.;
-  bool veg=(m>=1&&m<=6)||m==8||m==18||m==24||m==25||m>=41;
+  bool veg=(m>=1&&m<=6)||m==8||m==18||m==24||m==25||m>=41&&m!=48;
   if(m==21||m==38||m==20&&abs(normalize(cross(dFdx(vW),dFdy(vW))).y)<.4){ N=normalize(cross(dFdx(vW),dFdy(vW))); if(m==21) alb*=.82+.18*step(.12,fract(vW.y*.8)); }
   if(veg||m==10||m==13){
     float g=veg?1.:.35; float s=noise(vW.xz*.05);
@@ -36,10 +37,13 @@ void main(){
     if(m==2||m==24||m==25) alb=mix(alb,mix(vec3(.44,.25,.09),vec3(.50,.36,.12),s),uAutumn*uLeaf*.4);
     alb*=.86+.26*rough; if(m==4&&px<2.) alb*=.97+.06*step(.5,fract(dot(vW.xz,vec2(.7,.7))*.1));
     ${'' /* rows of vines, or of fruit trees, along the field (info: their bearing) */}
-    if(m>=42){ float a=vInfo*3.14159/256., gap=m==43?2.6:4.2, u=dot(vW.xz,vec2(sin(a),cos(a)))/gap, row=1.-smoothstep(.10,.10+px/gap,abs(fract(u)-.5)); vec3 vine=mix(vec3(.20,.15,.11),m==43?vec3(.13,.21,.06):vec3(.12,.19,.07),uLeaf); vine=mix(vine,vec3(.62,.44,.10),uAutumn*uLeaf*.8); rows=mix(row,.24,smoothstep(gap*.3,gap*.8,px)); alb=mix(alb,vine,rows*.85); }
+    if(m==42||m==43){ float a=vInfo*3.14159/256., gap=m==43?2.6:4.2, u=dot(vW.xz,vec2(sin(a),cos(a)))/gap, row=1.-smoothstep(.10,.10+px/gap,abs(fract(u)-.5)); vec3 vine=mix(vec3(.20,.15,.11),m==43?vec3(.13,.21,.06):vec3(.12,.19,.07),uLeaf); vine=mix(vine,vec3(.62,.44,.10),uAutumn*uLeaf*.8); rows=mix(row,.24,smoothstep(gap*.3,gap*.8,px)); alb=mix(alb,vine,rows*.85); }
+    ${'' /* golf: the light and dark stripes a mower leaves, along the hole on a fairway, both ways on a green */}
+    if(m>=45){ float a=vInfo*3.14159/256., gap=m==45?7.:1.8; vec2 q=vec2(dot(vW.xz,vec2(sin(a),cos(a))),dot(vW.xz,vec2(cos(a),-sin(a))))/gap, w=smoothstep(-.12-px/gap,.12+px/gap,abs(fract(q*.5)-.5)-.25)-.5; alb*=1.+(m==46?w.x+w.y*.8:w.x)*(m==45?.10:.06)*(1.-smoothstep(gap*.25,gap*.9,px)); }
   } else if(m==0||m==11||m==12||m==15||m==16) alb*=.93+.13*rough;
   if(m==20){ alb*=.9+.14*step(.5,fract(vW.x*.35+vW.z*.2))*smoothstep(1.5,.2,px); }
-  if(m==7) alb*=.95+.1*rough;
+  if(m==7) alb*=(.95+.1*rough)*(1.+(noise(vW.xz*.31)*.6+noise(vW.xz*.93)*.4-.5)*.22*smoothstep(1.2,.15,px)); ${'' /* trodden sand */}
+  if(m==48) alb*=.97+.05*step(.5,fract(length(vW.xz-floor(vW.xz/40.)*40.)*1.1))*smoothstep(.5,.1,px); ${'' /* raked */}
   if(m>=28&&m<=34||m==39){
     road=1.; float ax=abs(vAcross), hw=vW8*.5, d=vAcross*hw, aa=px*.9; float n=floor(mod(vInfo,16.)+.5), one=step(15.5,mod(vInfo,32.));
     alb*=.94+.1*noise(vW.xz*.021);

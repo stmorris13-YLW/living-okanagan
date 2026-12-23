@@ -46,6 +46,14 @@ Then check what it guessed:
 - **`ski`.** For a place with a ski hill: `{ "season": ["2026-12-03", "2027-04-04"], "hours": [9.25, 16], "lifts": { "Lara's Gondola": [7.75, 22] } }`.
   The bake finds the lifts and runs by itself. This says when the chairs go round, since no lift company publishes which are
   running, and they are marked simulated. Left out, they stand still. Kelowna is the example.
+- **Golf courses** need no setting. The bake paints their fairways, greens, tees and bunkers, lists them in `golf.json`, and the map gets a
+  layer with flags, and golfers in season. What a visitor reads on a course's card comes from `cities/<id>/static/courses.json`:
+  `{ "season": ["03-15", "10-31"], "hours": [7, 19], "s": [pages the season was read on], "courses": [{ "n": "Harvest Golf Club", "at": [lat, lon],
+  "holes": 18, "par": 72, "yards": 7109, "by": "Graham Cooke", "year": 1994, "t": "a sentence", "u": "its own site", "s": [pages the facts were read on] }] }`.
+  All but `n` and `at` may be left out. Each entry goes with the nearest course within 900 m, or stands by itself. `season` in an entry is
+  for a course with its own, `closed` for one that has shut, `parts` for a club with several courses, `k` for what is not a course
+  ("Driving range"). Without the file every mapped course still has its name and flags. A course with an outline and no fairways can have them
+  from `cities/<id>/fairways.geojson`: Kelowna makes its own from satellite pictures in `bake/fairways.py`.
 - **`labels.peaks`.** Names of summits: `["Little White Mountain", x, z, height in metres]`, in metres east and south of the centre.
 - **`units`.** How numbers and times are written. Left out (`"us"`): °F, mph, feet, knots and a 12-hour clock with the month
   first. `"metric"`: °C, km/h, metres and a 24-hour clock with the day first ("Thursday 10 December, 10:31"). The words stay English.

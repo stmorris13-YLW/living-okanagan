@@ -59,6 +59,17 @@ is over the 4,096 pixels that older phones can draw.
   Never use it to judge ice.
 - **Ski lifts** are where OpenStreetMap has them. Nobody publishes which are running, so the chairs go round by the season and
   hours in `ski` in `city.json` and are marked simulated. **Change `season` every autumn**: as it is, they stop on 4 April 2027.
+- **Golf courses** are drawn from OpenStreetMap where somebody has mapped their holes. Ten had only an outline or little more (Gallagher's Canyon and the
+  Pinnacle, Black Mountain, Kelowna Springs, Mission Creek, Michaelbrook, Vernon, Hillview, The Rise, Wow). Their fairways come from
+  Sentinel-2 pictures of summer 2026 (`bake/fairways.py`, saved in `fairways.geojson`): about two thirds right when tried on
+  courses that are mapped. Their greens, tees and bunkers are not drawn, and their cards say so. Once somebody maps three or more
+  fairways of a course in OpenStreetMap, the next bake uses those instead.
+- **Golfers** are simulated, and so is the order of the holes: the map does not say which tee belongs to which green, so
+  `tools/bake/golf.py` works it out.
+- **Facts about the courses** are in `static/courses.json`, each with the page it was read on. They came from listings and news
+  pages in December 2026, not from the clubs. Where listings disagreed the number was left out or both are given. A change there needs no bake.
+  The season (mid-March to the end of October, Predator Ridge early April to mid-October) is a usual one: the weather decides each year.
+  Look again at Kelowna Springs, which is changing hands, and Lake Okanagan Resort, marked closed since the fire of 2023.
 - **Forests** follow the Province's ecosystem map. How many trees stand in each zone, how tall and of what kind is an estimate,
   in `bake/forest.py`.
 - **Weather** in the valley is Environment Canada's hourly observation at Kelowna Airport, with snow depth from its UBC Okanagan station.
@@ -90,6 +101,7 @@ is over the 4,096 pixels that older phones can draw.
 - **West Kelowna's own neighbourhood outlines.** Its open data server (gis.westkelownacity.ca) refused every connection in December
   2026. When it answers, use its outlines in `bake/areas.py` and bake again. Its terms, which include an indemnity, have to be
   accepted, and the city credited.
+- **Greens, tees and bunkers for the ten courses without them.** The way to get them is to map them in OpenStreetMap, then bake again.
 - **Vernon's and Penticton's own data**: street trees, street lights and neighbourhood outlines, if the cities publish them. Until
   then their lights and outlines are estimates and they have only the trees OpenStreetMap has.
 - **Weather by place**: Environment Canada also observes Vernon (`bc-27`), Penticton (`bc-84`) and Summerland (`bc-54`), but the engine

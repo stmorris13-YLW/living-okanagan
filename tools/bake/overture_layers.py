@@ -63,8 +63,8 @@ def fetch(theme, typ, rel):
 def layers(R):
     """the rows of each Overture type -> the layers of osm_extract.py, in local metres"""
     from geo import to_local
-    from osm_tags import ROAD, AREA, POI
-    L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part', 'cover', 'piste', 'lift', 'pylon')}
+    from osm_tags import ROAD, AREA, GOLF, POI
+    L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part', 'cover', 'piste', 'lift', 'pylon', 'golf')}
     geo = lambda r: to_local(shapely.from_wkb(bytes(r['geometry'])))
     sound = lambda g: g if g.is_valid else g.buffer(0)
     for r in R['segment']:
@@ -95,6 +95,8 @@ def layers(R):
                 continue
             cls = next((v for (k, w), v in AREA.items() if t.get(k) == w), None)
             if typ == 'land_use' and c in ('vineyard', 'orchard'): cls = c
+            if r['subtype'] == 'golf' and c in GOLF: cls = GOLF[c]
+            if poly and (c in GOLF or c == 'golf_course'): L['golf'].append((sound(g), c, nm, t.get('ref', ''), t.get('par', '')))
             if r['subtype'] == 'winter_sports':
                 if c in PISTES: L['piste'].append((sound(g) if poly else g, c, nm or t.get('piste:name', ''), t.get('piste:difficulty', ''), t.get('gladed') == 'yes', t.get('lit') == 'yes'))
                 continue

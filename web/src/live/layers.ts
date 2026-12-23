@@ -2,7 +2,7 @@ import { CITY } from '../../../shared/city.ts';
 import type { CityEvent, Entity, EntityKind, EventKind } from '../../../shared/model.ts';
 
 /** What can be switched on and off. Anything not listed here still exists in search and the feed. */
-export interface Layer { id: string; name: string; group: 'Moving' | 'Harbor & sky' | 'Streets' | 'City life' | 'Nature' | 'Under the city' | 'World'; on: boolean; /** a baked overlay this layer shows, see overlays.ts */ overlay?: string; kinds?: EntityKind[]; events?: EventKind[]; icon: string; color: string; /** hide glyphs beyond this metres/pixel */ far: number; note?: string; sources?: RegExp; notSources?: RegExp; /** listed only in a city that has this */ only?: 'ski'; /** how many there are, where they are neither things nor events from a feed */ n?: number }
+export interface Layer { id: string; name: string; group: 'Moving' | 'Harbor & sky' | 'Streets' | 'City life' | 'Nature' | 'Under the city' | 'World'; on: boolean; /** a baked overlay this layer shows, see overlays.ts */ overlay?: string; kinds?: EntityKind[]; events?: EventKind[]; icon: string; color: string; /** hide glyphs beyond this metres/pixel */ far: number; note?: string; sources?: RegExp; notSources?: RegExp; /** listed only in a city that has this */ only?: 'ski' | 'golf'; /** how many there are, where they are neither things nor events from a feed */ n?: number }
 export const LAYERS: Layer[] = [
   { id: 'subway', name: 'Subway', group: 'Moving', on: true, kinds: ['subway'], icon: 'train', color: '#c9574d', far: 99 },
   { id: 'lightrail', name: 'Light rail & trolleys', group: 'Moving', on: true, kinds: ['lightrail'], icon: 'train', color: '#d1261d', far: 99 },
@@ -42,6 +42,7 @@ export const LAYERS: Layer[] = [
   { id: 'safety', name: 'Published safety reports', group: 'City life', on: false, events: ['crime-report', 'fire-report'], icon: 'dot', color: '#7a7f88', far: 30, note: 'historical' },
   { id: 'trees', name: 'Trees', group: 'Nature', on: true, icon: 'tree', color: '#4f7d45', far: 99 },
   { id: 'runs', name: 'Ski runs', group: 'Nature', on: true, icon: 'slope', color: '#2a74c9', far: 99, only: 'ski' },
+  { id: 'golf', name: 'Golf courses', group: 'Nature', on: true, icon: 'golf', color: '#6fae52', far: 99, note: 'golfers simulated', only: 'golf' },
   { id: 'snowstations', name: 'Snow stations', group: 'Nature', on: true, kinds: ['sensor'], icon: 'flake', color: '#5f9fc4', far: 40, sources: /snow/ },
   { id: 'wildlife', name: 'Wildlife sightings', group: 'Nature', on: false, kinds: ['wildlife'], events: ['wildlife'], icon: 'bird', color: '#5f8f4d', far: 12 },
   { id: 'air-sensors', name: 'Weather & environment sensors', group: 'Nature', on: false, kinds: ['sensor'], events: ['water-quality', 'air-quality', 'earthquake'], icon: 'sensor', color: '#5f9a9a', far: 24, notSources: /count/ },

@@ -21,7 +21,14 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Big White:** lifts with moving chairs and cabins (simulated, by the resort's season and hours), runs in the colours of the trail map,
   and light on the runs that are open at night.
 - **Forests** follow the Province's ecosystem map. Orchards and vineyards have rows.
-- **Engine, for any city:** `ski` and `labels.peaks` in `city.json`, `called` in `bake.json`, `bake/forest.py`, land cover for unmapped ground, and the `snow`
+- **Golf courses**, from Vernon to Penticton. Fairways, greens, tees and bunkers are drawn as what they are, with mown stripes and raked
+  sand, and the trees stand between the holes instead of on them. In the season flags stand on the greens, and by day golfers and carts go round
+  (simulated). Click a course for its holes, par, length, designer and season; "Fly the course" goes low over it hole by hole, and
+  "See it in summer" shows it out of season. All of them are listed under Places, and searching "golf" finds them.
+- **Fairways from space.** Ten courses, Gallagher's Canyon among them, have no fairways in OpenStreetMap. Theirs were traced from
+  Sentinel-2 pictures of summer 2026.
+- **Previews of spring, summer and autumn** show a fair day, where they kept today's snowfall and temperature.
+- **Engine, for any city:** golf courses (`golf.json` from the bake, facts in the city's `static/courses.json`), `ski` and `labels.peaks` in `city.json`, `called` in `bake.json`, `bake/forest.py`, land cover for unmapped ground, and the `snow`
   record a feed can publish. Woods are a grid the page plants instead of a list of trees, so the new map packs into 77 MB for 7,000 km²
   where the old one was 56 MB for 1,300 km².
 
