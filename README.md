@@ -6,7 +6,7 @@ stations on the mountains measure it.
 
 ![Big White at dusk: the village, the gondola and the runs lit for night skiing](docs/media/big-white-dusk.jpg)
 
-**See it: [living-kelowna.onrender.com](https://living-kelowna.onrender.com)** (it sleeps when nobody is looking, so the first load can
+**See it: [living-okanagan.onrender.com](https://living-okanagan.onrender.com)** (it sleeps when nobody is looking, so the first load can
 take a minute). Built on [Living Boston](https://github.com/RealMithrandir/living-boston)
 by Philip Anderson, by way of [Living Toronto](https://github.com/mmillar/living-toronto) by Michael Millar, with code and
 ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouver) by Matt Grant. Part of

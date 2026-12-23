@@ -22,24 +22,16 @@ services:
       - { key: FRAME_HOURS, value: "6" }
       - { key: EVENT_DAYS, value: "2" }
 
+  # the first address, which was shared before the site had its present name: it sends everyone on to the new one
   - type: web
-    name: living-kelowna            # the first address, until the new one is working
+    name: living-kelowna
     runtime: node
-    plan: free                      # sleeps after 15 minutes without visitors; 0.5c-512mb ($7 a month) stays awake
+    plan: free                      # asleep, and so using none of the plan's free hours, until someone follows an old link
     region: oregon
     branch: main
-    buildCommand: npm ci --include=dev && npm run build && sh tools/get-city.sh && npm prune --omit=dev
-    startCommand: mkdir -p data && node --import tsx server/src/main.ts
-    healthCheckPath: /city/meta.json
+    buildCommand: echo nothing to build
+    startCommand: node tools/forward.mjs
+    healthCheckPath: /healthz
     envVars:
-      - { key: CITY, value: kelowna }
       - { key: NODE_VERSION, value: "22" }
-      - { key: NODE_ENV, value: production }
-      - { key: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD, value: "1" }
-      - { key: TRUST_PROXY, value: cloudflare }  # Render sits behind Cloudflare; the last forwarded address is Render's own
-      - { key: PUBLIC_URL, value: "https://living-kelowna.onrender.com" }
-      - { key: AIRCRAFT_PROVIDER, value: adsb.lol }      # adsb.fi is for personal use, not public sites
-      - { key: TILE_CACHE_MB, value: "24" }               # the plan has 512 MB of memory
-      - { key: NODE_OPTIONS, value: "--max-old-space-size=256" }
-      - { key: FRAME_HOURS, value: "6" }
-      - { key: EVENT_DAYS, value: "2" }
+      - { key: FORWARD_TO, value: "https://living-okanagan.onrender.com" }

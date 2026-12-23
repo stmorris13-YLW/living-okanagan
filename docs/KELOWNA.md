@@ -8,8 +8,9 @@ What someone needs to know to keep it running or change it. How a city is put to
 
 | | |
 |---|---|
-| The site | [living-kelowna.onrender.com](https://living-kelowna.onrender.com), a web service on [Render](https://render.com) |
-| Its settings | [`render.yaml`](../render.yaml), if Render was set up as a Blueprint; otherwise the service's Environment page |
+| The site | [living-okanagan.onrender.com](https://living-okanagan.onrender.com), a web service on [Render](https://render.com) |
+| The old address | living-kelowna.onrender.com, a second service that only runs [`tools/forward.mjs`](../tools/forward.mjs): it sends visitors on to the same page at the new one |
+| Their settings | [`render.yaml`](../render.yaml): Render reads it again whenever `main` changes |
 | The code | the `main` branch: Render rebuilds the site whenever it changes |
 | The city | [`cities/kelowna/`](../cities/kelowna): words, places and credits in `city.json`, feeds in `adapters/`, map scripts in `bake/` |
 | The loading screen | `cities/kelowna/boot.svg` |
@@ -27,9 +28,10 @@ What someone needs to know to keep it running or change it. How a city is put to
 - `TRUST_PROXY` has to be `cloudflare`. Render sits behind Cloudflare, and with `proxy` the limits count Render's own machines
   instead of visitors.
 - `AIRCRAFT_PROVIDER` is `adsb.lol` because adsb.fi is for personal use, not public sites.
-- If the address changes, change `PUBLIC_URL` as well.
-- The site was called Living Kelowna until 23 December 2026. Its web address, its service on Render, the folder `cities/kelowna` and
-  `CITY=kelowna` keep that name. Do not change `name` in `render.yaml`: a Blueprint would take it for a second site.
+- If the address changes, change `PUBLIC_URL` as well, and `FORWARD_TO` for the old address.
+- The site was called Living Kelowna until 23 December 2026. The folder `cities/kelowna` and `CITY=kelowna` keep that name. A changed
+  `name` in `render.yaml` makes another site with another address, and leaves the old one as it was.
+- Run one full copy of the site at a time. Two on Render ask DriveBC from the same address, and it turns the second away.
 - `/api/health` says whether the site is well, and `/api/sources` how each feed is doing.
 
 ## Updating the map
