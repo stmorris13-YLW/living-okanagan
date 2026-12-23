@@ -14,7 +14,7 @@ services:
       - { key: NODE_VERSION, value: "22" }
       - { key: NODE_ENV, value: production }
       - { key: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD, value: "1" }
-      - { key: TRUST_PROXY, value: proxy }
+      - { key: TRUST_PROXY, value: cloudflare }  # Render sits behind Cloudflare; the last forwarded address is Render's own
       - { key: PUBLIC_URL, value: "https://living-kelowna.onrender.com" }
       - { key: AIRCRAFT_PROVIDER, value: adsb.lol }      # adsb.fi is for personal use, not public sites
       - { key: TILE_CACHE_MB, value: "24" }               # the plan has 512 MB of memory
