@@ -1,4 +1,4 @@
-# Living Kelowna
+# Living Okanagan
 
 **A miniature Okanagan, from Vernon through Kelowna to Penticton and up to Big White, that runs on the real valley's data.** Buses
 and aircraft move where they really are, over the valley's real hills. The light follows the real sun, and snow lies as deep as the

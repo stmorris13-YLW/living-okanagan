@@ -2,7 +2,7 @@
   "v": 1,
   "id": "kelowna",
   "name": "Kelowna",
-  "title": "Living Kelowna",
+  "title": "Living Okanagan",
   "region": "Kelowna and the Okanagan Valley, from Vernon to Penticton and up to Big White",
   "description": "A miniature Okanagan, from Vernon through Kelowna to Penticton and up to Big White, that runs on the real valley's data, from the lakes to the snow.",
   "tz": "America/Fort_Nelson",
@@ -992,5 +992,5 @@
       ]
     ]
   },
-  "repo": "https://github.com/stmorris13-YLW/living-kelowna"
+  "repo": "https://github.com/stmorris13-YLW/living-okanagan"
 }

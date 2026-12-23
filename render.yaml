@@ -1,7 +1,7 @@
-# Living Kelowna on Render (https://render.com): New > Blueprint > this repository. The steps are in README.md.
+# Living Okanagan on Render (https://render.com): New > Blueprint > this repository. The steps are in README.md.
 services:
   - type: web
-    name: living-kelowna
+    name: living-kelowna            # its name on Render and in its address; a new name here would make a second site
     runtime: node
     plan: free                      # sleeps after 15 minutes without visitors; 0.5c-512mb ($7 a month) stays awake
     region: oregon

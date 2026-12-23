@@ -1,6 +1,8 @@
 # Change log
 
-## Living Kelowna
+## Living Okanagan
+
+Called Living Kelowna until 23 December 2026. The web address is still living-kelowna.onrender.com.
 
 ### The whole valley, and up to the snow (23 December 2026)
 

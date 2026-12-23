@@ -1,4 +1,4 @@
-# Looking after Living Kelowna
+# Looking after Living Okanagan
 
 What someone needs to know to keep it running or change it. How a city is put together in general is in
 [NEW_CITY.md](NEW_CITY.md); where each feed comes from, with its terms, is in
@@ -28,6 +28,8 @@ What someone needs to know to keep it running or change it. How a city is put to
   instead of visitors.
 - `AIRCRAFT_PROVIDER` is `adsb.lol` because adsb.fi is for personal use, not public sites.
 - If the address changes, change `PUBLIC_URL` as well.
+- The site was called Living Kelowna until 23 December 2026. Its web address, its service on Render, the folder `cities/kelowna` and
+  `CITY=kelowna` keep that name. Do not change `name` in `render.yaml`: a Blueprint would take it for a second site.
 - `/api/health` says whether the site is well, and `/api/sources` how each feed is doing.
 
 ## Updating the map
