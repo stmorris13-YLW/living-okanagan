@@ -43,6 +43,12 @@ Then check what it guessed:
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.
+- **`look`.** `"natural"` draws the ground, trees and buildings in the colours they have from the air: asphalt, concrete, lawn, gravel roofs.
+  Left out, the city keeps the engine's paler map colours.
+- **`landmarks`.** Places the map's own records say little about: `{ "name": "The Sails", "kind": "Public art, 1978", "at": [-206, -98], "km": 3, "about": "...", "link": ["City", "https://..."] }`,
+  `at` being metres east and north of `center`. Each gets a label out to `km` of camera distance and is found by search; the card of a building or a hand-built model of the same name shows `about`.
+- **`rinks`.** Outdoor ice: `{ "name": "...", "at": [-45, 137], "size": [58, 22.5], "bearing": 7.7, "season": ["2026-12-21", "2027-02-28"], "hours": [6, 23] }`.
+  There is ice for the season and simulated skaters in the hours. Change the season every year.
 - **`ski`.** For a place with a ski hill: `{ "season": ["2026-12-03", "2027-04-04"], "hours": [9.25, 16], "lifts": { "Lara's Gondola": [7.75, 22] } }`.
   The bake finds the lifts and runs by itself. This says when the chairs go round, since no lift company publishes which are
   running, and they are marked simulated. Left out, they stand still. Kelowna is the example.
@@ -80,7 +86,12 @@ Optional files make the bake better. Add them when you want to, and bake again:
 | `bake.json` → `"called": {"City Centre": "Downtown Vernon"}` | Your names for places the map calls something else, on labels and in search. |
 | `bake.json` → `"osm": "overture"` | Builds the map from Overture Maps alone, downloading only your bounds, when the OpenStreetMap extract is too big or out of reach. Lane counts, lit streets and amenities mapped as points are lost. |
 | `bake/forest.py` | What grows in the woods: `FOREST(geo)` gives `(name, kind, polygons)`, a kind being how thick, how tall and which trees (`tools/bake/woods.py`). `HIGH` thins the trees above a height and `PARKS` sets them for parks and golf courses. Without it, every wood is the same mix. Kelowna's reads the Province's ecosystem map. |
-| `bake/trees.py`, `bake/lamps.py` | The city's own street trees (`TREES(geo)`: longitude, latitude, height, group) and street lights (`LAMPS(geo)`: longitude, latitude). Leave the areas `lamps.py` covers out of `"lit"`. Kelowna's are short examples. |
+| `bake.json` → `"detail": [names]` | Neighbourhoods (from `areas.geojson`) drawn up close: streets from kerb to kerb, crossings, stop bars, signals, parking stalls, parked cars, boats at the docks, benches, lines on courts, parapets, rooftop units, balconies and shopfronts. Where things stand comes from the map; which stalls and berths are full, and what is on a roof, is representative, so say that in `text.form`. Best with `"osm": "overture"`, which brings the crossings, signals, lots and stalls. It adds about 1 MB for a downtown. |
+| `bake/buildings.py`, `bake/kerbs.py` | What the city knows of a detailed neighbourhood, for a box (west, south, east, north): `BUILDINGS(geo, box)` gives (outline, height in metres or `None`, use) and `KERBS(geo, box)` gives (a line along the kerb, the share of it full of parked cars). Without them the widths of streets are typical ones. Kelowna's read its open data. |
+| `bake.json` → `"podiums": true` | A tower mapped only as a part of a building it does not cover is drawn, standing on the rest of the building. |
+| `bake.json` → `"lanes": [[regex, lanes]]` | How many lanes a street has, by its name, where the map does not say. |
+| `bake/landmarks.py` | Landmarks modelled by hand: `MODELS`, each with a name, a place, a radius and `pieces(x, n, ground)`. `solids.py` has the shapes and `paint("#hex")` for plain colours. Toronto's and Kelowna's are examples. |
+| `bake/trees.py`, `bake/lamps.py` | The city's own street trees (`TREES(geo)`: longitude, latitude, height, group) and street lights (`LAMPS(geo)`: longitude, latitude, and if known `"davit"` or `"post"`, the kind of pole drawn in a detailed neighbourhood). Leave the areas `lamps.py` covers out of `"lit"`. Kelowna's are short examples. |
 
 **Hills and wild land.** Where nobody has mapped what covers the ground, the bake takes it from satellite land cover, by way of
 Overture. Woods are not listed tree by tree: a tile says what grows in each 10 m cell and the page plants it, so a map can take in

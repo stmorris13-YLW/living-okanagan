@@ -22,11 +22,14 @@ ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouv
   lakes freeze from the top of the hills down, and snow ghosts stand at the summit when it is deep enough.
 - **Live:** BC Transit buses in Kelowna, Vernon and the South Okanagan, aircraft, highway conditions from DriveBC, wildfires from the BC Wildfire Service, the weather
   at Kelowna Airport from Environment Canada, and snow depth and temperature from the Province's mountain snow stations.
+- **Downtown Kelowna up close:** the Sails, Ogopogo, the Bear, the clock tower and other landmarks, the skating rink at Stuart Park,
+  shopfronts, crossings, parking lots, rooftops and the marinas. It is the first neighbourhood done this way; the others follow.
 - **The City of Kelowna's own trees and street lights:** about 24,600 trees, drawn by species, and 16,800 lights.
 - **The forests** by zone, from the Province's ecosystem map: pine by the lake, fir above it, spruce at the top. Orchards and
   vineyards have their rows.
 - **Estimated:** snow between the stations, which lakes are frozen, how many trees stand in a forest, street lights outside the
-  City of Kelowna, most neighbourhood outlines, and the height of any building whose height is not recorded. Cars on the streets and chairs on the lifts are simulated.
+  City of Kelowna, most neighbourhood outlines, and the height of any building whose height is not recorded. Cars on the streets, skaters on the rink and chairs on the lifts are simulated, and
+  downtown's parked cars, boats and rooftop units are representative.
 
 ![Both shores of Okanagan Lake, joined by the William R. Bennett Bridge](docs/media/kelowna-both-shores.jpg)
 

@@ -78,12 +78,25 @@ export interface City {
    * hours of the day (decimal, 9.25 is a quarter past nine), and the hours of lifts that keep their own, by name.
    */
   ski?: { season: [string, string]; hours: [number, number]; lifts?: Record<string, [number, number]> };
+  /**
+   * Outdoor ice rinks: where each lies (its middle in metres east and north, its length and width, and the bearing of its length
+   * in degrees from north), the first and last day of its season, and its decimal hours, local time. The skaters are simulated from
+   * those. Out of season it is the open ground it stands on. "plan" says so where the dates are the operator's intention.
+   */
+  rinks?: { name: string; at: [number, number]; size: [number, number]; bearing: number; season: [string, string]; hours: [number, number]; plan?: string; link?: string }[];
+  /** "natural": the ground and the buildings in the colours they have from the air, rather than those of a map */
+  look?: 'natural';
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;
    * "metric" is °C, km/h, metres and a 24-hour clock with the day first. The words stay English either way. */
   units?: 'us' | 'metric';
   view: { open: Pose; openPhone?: Pose };
   /** saved views offered under Places */
   places?: [string, Partial<Pose>][];
+  /**
+   * Places worth pointing out that the map's own records say little about: labelled out to `km` of camera distance (2.5 when left
+   * out), found by search, and told of on the card of a building or a hand-built model of the same name.
+   */
+  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string] }[];
   labels?: {
     /** names drawn on water and other open ground: [name, x, z, most kilometres of camera distance it shows at] */
     water?: [string, number, number, number][];
@@ -223,6 +236,9 @@ export function check(c: any, id: string): City {
   if (c.ships !== undefined && (typeof c.ships !== 'object' || Object.values(c.ships).some((v) => typeof v !== 'string'))) bad('"ships" maps a kind of ship to a model name, such as { "cargo": "bulk" }');
   const hrs = (v: unknown) => Array.isArray(v) && v.length === 2 && num(v[0], 0, 24) && num(v[1], 0, 24) && v[0] < v[1], day = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v));
   if (c.ski !== undefined && !(Array.isArray(c.ski?.season) && c.ski.season.length === 2 && c.ski.season.every(day) && c.ski.season[0] < c.ski.season[1] && hrs(c.ski.hours) && Object.values(c.ski.lifts ?? {}).every(hrs))) bad('"ski" needs a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first; "lifts" gives hours by name');
+  if (c.landmarks !== undefined && !(Array.isArray(c.landmarks) && c.landmarks.every((m: any) => typeof m?.name === 'string' && m.name && typeof m.kind === 'string' && m.kind && Array.isArray(m.at) && m.at.length === 2 && m.at.every(Number.isFinite) && (m.km === undefined || m.km > 0) && (m.about === undefined || typeof m.about === 'string') && (m.link === undefined || (Array.isArray(m.link) && typeof m.link[0] === 'string' && web(m.link[1])))))) bad('"landmarks" is a list, each with a "name", a "kind" and its place "at" [metres east, metres north]; "km", "about" and "link" [text, https address] are optional');
+  if (c.look !== undefined && c.look !== 'natural') bad('"look" is "natural", or left out');
+  if (c.rinks !== undefined && !(Array.isArray(c.rinks) && c.rinks.every((r: any) => typeof r?.name === 'string' && r.name && [r.at, r.size].every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) && r.size[0] >= r.size[1] && r.size[1] > 4 && Number.isFinite(r.bearing) && Array.isArray(r.season) && r.season.length === 2 && r.season.every(day) && r.season[0] < r.season[1] && hrs(r.hours)))) bad('"rinks" is a list of rinks, each with a "name", its middle "at" [metres east, metres north], its "size" [length, width], the "bearing" of its length, a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first');
   if (c.seasons !== undefined && !['north', 'south', 'evergreen'].includes(c.seasons)) bad('"seasons" is "north", "south" or "evergreen"');
   return c as City;
 }

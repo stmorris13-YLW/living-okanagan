@@ -59,6 +59,18 @@ is over the 4,096 pixels that older phones can draw.
   Never use it to judge ice.
 - **Ski lifts** are where OpenStreetMap has them. Nobody publishes which are running, so the chairs go round by the season and
   hours in `ski` in `city.json` and are marked simulated. **Change `season` every autumn**: as it is, they stop on 4 April 2027.
+- **Downtown is drawn up close** (`detail` in `bake.json`), the first neighbourhood to be. The kerbs come from the City's street parking
+  map and the heights of about 770 buildings from its survey of outlines. The parked cars, boats, rooftop units, awnings and balconies are
+  representative. To do another neighbourhood, add its name from `areas.geojson` to `detail`, look at what comes out, and put its
+  landmarks in `bake/landmarks.py` and in `landmarks` in `city.json`.
+- **The landmarks** in `bake/landmarks.py` are our own models, made from written descriptions and published sizes, not from
+  photographs or anyone's drawings. The sculptures are their artists' work: keep the shapes simple and the credits on the cards.
+- **UBCO Downtown is still going up.** The map data has it finished at 149 m. It is drawn with 11 floors, as reported at the start of December
+  2026: change `floors` in `ubco()` as it rises, and take the model out when it is done.
+- **Stuart Park's rink** has ice and simulated skaters by `rinks` in `city.json`. **Change `season` every autumn**: as it is, the ice goes on
+  28 February 2027.
+- **The City's aerial photographs** would show exactly what is on every roof and lawn, but no licence is stated for them, so they
+  are not used here, not even to trace. The City would have to agree first.
 - **Forests** follow the Province's ecosystem map. How many trees stand in each zone, how tall and of what kind is an estimate,
   in `bake/forest.py`.
 - **Weather** in the valley is Environment Canada's hourly observation at Kelowna Airport, with snow depth from its UBC Okanagan station.
@@ -86,6 +98,9 @@ is over the 4,096 pixels that older phones can draw.
 
 ## Still to do
 
+- **The other neighbourhoods up close**, one at a time, as downtown is: see `detail` above.
+- **Ogopogo's new place.** The City planned to refurbish the statue and move it about 20 m north, beside the Sails. When that is done, move it in
+  `bake/landmarks.py` and `city.json`.
 - **West Kelowna's own neighbourhood outlines.** Its open data server (gis.westkelownacity.ca) refused every connection in December
   2026. When it answers, use its outlines in `bake/areas.py` and bake again. Its terms, which include an indemnity, have to be
   accepted, and the city credited.

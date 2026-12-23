@@ -2,7 +2,7 @@
 
 Generated 2026-12-23 19:19 UTC by `npm run registry` from the registry files and a running server. Do not edit by hand; edit the registry.
 
-**19 sources investigated.** 14 integrated with no credentials, 3 integrated but waiting for a key, 2 baked into the city, 0 verified but not integrated, 0 restricted by terms or access, 0 unavailable, 0 rejected. At generation time 9 adapters were healthy and 5 were failing.
+**20 sources investigated.** 14 integrated with no credentials, 3 integrated but waiting for a key, 3 baked into the city, 0 verified but not integrated, 0 restricted by terms or access, 0 unavailable, 0 rejected. At generation time 9 adapters were healthy and 5 were failing.
 
 Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulated*. "Age" is how old the newest observation was when we last heard from the source. Full fields (endpoints, limits, licenses, caveats) are in the registry files and in the app under data sources.
 
@@ -33,9 +33,10 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [Snow on the hills (automated snow weather stations)](https://open.canada.ca/data/en/dataset/3a34bdd1-61b2-4687-8b55-c5db5e13ff50) | Province of British Columbia (River For… | near-real-time | ok | 73 min | – | Open Government Licence – British Columbia (linked from the… | Provisional readings, not yet checked. Between stations the depth is estimated by height alone. When lakes freeze is estimated from the col… |
 | [Weather observed at Kelowna Airport](https://api.weather.gc.ca/) | Environment and Climate Change Canada | near-real-time | ok | 12 min | – | Environment and Climate Change Canada Data Services End-use… | One observation stands for the whole valley, Vernon and Penticton included. The sky and what is falling come as words, so cloud cover and r… |
 
-## Baked into the city (2)
+## Baked into the city (3)
 
 | Source | Provider | License | Result | Limitations |
 |---|---|---|---|---|
 | [Forest zones (Biogeoclimatic Ecosystem Classification)](https://open.canada.ca/data/en/dataset/f358a53b-ffde-4830-a325-a5a03ff672c3) | BC Ministry of Forests | Open Government Licence – British Columbia | zones from ponderosa pine by the lake to Engelmann spruce and subalpine fir at Big White | Gives the kind of forest, not the trees: how many stand in a zone, how tall and of what kind is an estimate. |
 | [Land cover (ESA WorldCover 2020, by way of Overture Maps)](https://esa-worldcover.org/) | ESA WorldCover consortium | CC BY 4.0 | read for the bounds of the map | As the ground was in 2020: logging and fires since then are missing, the 2023 McDougall Creek fire among them. |
+| [Trees, street lights, building outlines, zoning, street parking and urban centres](https://opendata.kelowna.ca/) | City of Kelowna | Open Government Licence – City of Kelowna | about 24,600 trees, 16,800 lights, and 767 building outlines matched downtown | Buildings finished since the 2021 survey have no surveyed height. The parking lines say where a kerb is, not which stalls are ful… |

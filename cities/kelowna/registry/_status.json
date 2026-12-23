@@ -114,6 +114,22 @@
    "error": null
   },
   {
+   "id": "kelowna-open-data",
+   "name": "Trees, street lights, building outlines, zoning, street parking and urban centres",
+   "provider": "City of Kelowna",
+   "class": "static",
+   "status": "baked",
+   "state": null,
+   "lastSuccessfulRetrieval": null,
+   "newestObservation": null,
+   "observationAgeS": null,
+   "responseMs": null,
+   "pollReliability": null,
+   "entities": null,
+   "events": null,
+   "error": null
+  },
+  {
    "id": "forest-zones-bec",
    "name": "Forest zones (Biogeoclimatic Ecosystem Classification)",
    "provider": "BC Ministry of Forests",

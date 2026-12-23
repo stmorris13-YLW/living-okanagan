@@ -4,6 +4,21 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Downtown up close (23 December 2026)
+
+- **Landmarks**, modelled by hand: the Sails, Ogopogo, Bear, the W.A.C. Bennett clock tower, the Rhapsody dolphins, the Island Stage, Prospera
+  Place, and City Park's water park and playground. 23 places downtown have labels, and four have saved views.
+- **Stuart Park's ice rink**, with skaters (simulated) in its season and hours.
+- **Streets as they are:** kerb to kerb from the City's parking map, with crossings, stop bars, signals, sidewalks, parking lots with
+  their stalls, parked cars, benches, bus shelters and the City's two kinds of lamp post. The marinas have boats in them, fewer in winter.
+- **Buildings:** surveyed heights for about 770 of them, shopfronts and awnings, parapets, rooftop units, balconies, and roofs of gravel and membrane.
+- **Corrected:** UBCO Downtown was shown finished at 149 m and is now a frame of 11 floors with a crane. Four towers that were missing stand:
+  Eli, the second Water Street by the Park tower, and both at One Water Street.
+- **The lake no longer covers low shores** in some views: it was drawn as two triangles 260 km long, too coarse for some machines to place.
+- **Colours as from the air** for the ground, trees and buildings everywhere on the map.
+- **Engine, for any city:** `detail`, `podiums` and `lanes` in `bake.json`, `bake/buildings.py` and `bake/kerbs.py`; `look`, `landmarks` and `rinks` in
+  `city.json`. Other cities look as they did.
+
 ### The whole valley, and up to the snow (23 December 2026)
 
 - **A bigger map**, 100 km by 70: north to Vernon, Coldstream and Lumby; south to Peachland, Summerland, Naramata, Penticton and Skaha
