@@ -73,6 +73,7 @@ Optional files make the bake better. Add them when you want to, and bake again:
 | `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern. |
 | `areas.geojson` | Named neighborhoods as polygons with a `name`. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
 | `bake.json` → `"lit": [names]` | The areas whose streets get lamps spaced along them, when that is not the same list as `"dense"`. |
+| `bake.json` → `"called": {"City Centre": "Downtown Vernon"}` | Your names for places the map calls something else, on labels and in search. |
 | `bake.json` → `"osm": "overture"` | Builds the map from Overture Maps alone, downloading only your bounds, when the OpenStreetMap extract is too big or out of reach. Lane counts, lit streets and amenities mapped as points are lost. |
 | `bake/trees.py`, `bake/lamps.py` | The city's own street trees (`TREES(geo)`: longitude, latitude, height, group) and street lights (`LAMPS(geo)`: longitude, latitude). Leave the areas `lamps.py` covers out of `"lit"`. Kelowna's are short examples. |
 
