@@ -67,7 +67,7 @@ void main(){
     p+=q;
   } else if(uKind<2.5){ p*=vec3(.86+.3*r2); if(r>mix(.30,.79,uLeaf)) p*=0.; ${'' /* most boats are out of the water in winter */}
     p.y+=sin(uTime*1.1+r*40.)*.035; p.z+=p.y*sin(uTime*.8+r*70.)*.02; }
-  float s=sin(a), c=cos(a); p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c); vP=p; vec4 w=modelMatrix*vec4(I.xyz*.0625+p,1.); if(uKind>.5&&uKind<2.5) w.y=uTide+p.y; ${'' /* boats float at whatever height the water has */} vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  float s=sin(a), c=cos(a); p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c); vP=p; vec4 w=modelMatrix*vec4(I.xyz*.0625+p,1.); if(uKind>.5&&uKind<2.5&&abs(w.y-p.y-uTide)<3.) w.y=uTide+p.y; ${'' /* boats float at whatever height the water has; on another lake, at that lake's */} vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const F = COMMON_FRAG + /* glsl */ `
 varying vec3 vW,vP; varying float vPart,vR,vAng; uniform float uKind;
 void main(){

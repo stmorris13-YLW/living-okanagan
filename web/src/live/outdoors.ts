@@ -1,0 +1,84 @@
+import type { Engine } from '../engine/engine.ts';
+import { CITY } from '../../../shared/city.ts';
+import { LOCALE, METRIC, height as tall } from '../../../shared/units.ts';
+import type { PlaceCard, Poi } from '../ui/app.ts';
+import type { Place } from '../ui/labels.ts';
+import { Courts, type Court } from './courts.ts';
+import { Docks, type DockTile } from './docks.ts';
+import { addLayer, layer, type Layer } from './layers.ts';
+import { heights, namesAt, nearestTrail, rankOf, Trails, type Trail } from './trails.ts';
+import type { Spot } from './world.ts';
+
+/**
+ * What there is to do out of doors, for a city whose map has it: courts and fields, named trails, docks with their boats, and where
+ * wine, beer, cider and spirits are made. /city/outdoors.json is written by tools/bake/outdoors.py; a city without it goes without.
+ */
+export interface Ground { n: string; x: number; y: number; k: Record<string, number>; l: number }
+export interface Marina { n: string; x: number; y: number; /** boats its docks have room for, as mapped */ b: number }
+export interface Maker { k: string; n: string; x: number; y: number; a?: string; u?: string }
+export interface OutdoorsFile { v: string; courts: Court[]; grounds: Ground[]; trails: Trail[]; marinas: Marina[]; tiles: Record<string, DockTile>; makers: Maker[] }
+export interface Hood { n: string; a: number; r: [number, number][] }
+
+/** a sport's name, and what its ground is called: one, and more than one */
+const SPORT: Record<string, [string, string, string]> = { tennis: ['Tennis', 'court', 'courts'], pickleball: ['Pickleball', 'court', 'courts'], basketball: ['Basketball', 'court', 'courts'], volleyball: ['Beach volleyball', 'court', 'courts'], soccer: ['Soccer', 'field', 'fields'], gridiron: ['Football', 'field', 'fields'], baseball: ['Baseball', 'diamond', 'diamonds'], softball: ['Softball', 'diamond', 'diamonds'], track: ['Running', 'track', 'tracks'] };
+export const sportWords = (k: string, n: number) => `${SPORT[k]?.[0] ?? k} ${SPORT[k]?.[n === 1 ? 1 : 2] ?? ''}`.trim();
+const MAKER: Record<string, [layer: string, name: string]> = { winery: ['wineries', 'Winery'], meadery: ['wineries', 'Meadery'], brewery: ['breweries', 'Brewery'], cidery: ['cideries', 'Cidery'], distillery: ['distilleries', 'Distillery'] };
+/** a length on the ground: "850 m", "12.4 km"; "2,800 ft", "7.7 mi" */
+export const far = (m: number) => { const u = METRIC ? m / 1000 : m / 1609.344; return u < (METRIC ? 1 : 0.2) ? tall(m) : `${u.toLocaleString(LOCALE, { maximumFractionDigits: u < 20 ? 1 : 0 })} ${METRIC ? 'km' : 'mi'}`; };
+/** A court behind somebody's house is drawn, but it is no place to send people: only those in a park or a school, or of several together, are named. */
+export const isPublic = (g: Ground) => !!g.n || Object.values(g.k).reduce((a, b) => a + b, 0) > 1 || Object.keys(g.k).some((k) => k !== 'tennis' && k !== 'basketball');
+/** the smallest neighbourhood a point lies in */
+export function hoodAt(hoods: Hood[], x: number, n: number): string | undefined {
+  let best: Hood | undefined; for (const q of hoods) { if (best && best.a <= q.a) continue; let on = false; for (let i = 0, j = q.r.length - 1; i < q.r.length; j = i++) { const [ax, an] = q.r[i], [bx, bn] = q.r[j]; if (an > n !== bn > n && x < ((bx - ax) * (n - an)) / (bn - an) + ax) on = !on; } if (on) best = q; } return best?.n;
+}
+/** a surface in words, by the share of it that is paved */
+export const paved = (h: number) => (h > 0.9 ? 'Paved' : h > 0.55 ? 'Mostly paved' : h > 0.1 ? 'Partly paved' : 'Not paved');
+
+export class Outdoors {
+  file: OutdoorsFile | null = null; trails: Trails | null = null; private courts: Courts | null = null; private docks: Docks | null = null; private source = '';
+  constructor(private en: Engine, /** the water of the big lake now, metres above the sea, where a gauge gives it */ private lake: () => number | undefined = () => undefined) {}
+  async load(): Promise<OutdoorsFile | null> {
+    try { const r = await fetch('/city/outdoors.json', { priority: 'low', cache: 'no-cache' }); if (!r.ok) return null; this.file = (await r.json()) as OutdoorsFile; } catch { return null; }
+    const f = this.file, h = (x: number, z: number) => this.en.city.height(x, z), count = (l: string) => f.makers.filter((m) => MAKER[m.k]?.[0] === l).length; this.source = `OpenStreetMap and Overture Maps (${f.v.slice(0, 7)})`;
+    const add = (id: string, name: string, group: Layer['group'], icon: string, color: string, far: number, n: number, note?: string) => { if (n) addLayer({ id, name, group, on: true, icon, color, far, note, drawn: true, n }); };
+    add('docks', 'Docks & marinas', 'Harbor & sky', 'anchor', '#3f7f96', 11, f.marinas.length || Object.keys(f.tiles).length, 'boats simulated');
+    add('wineries', 'Wineries', 'City life', 'wine', '#8a2f4d', 12, count('wineries')); add('breweries', 'Breweries', 'City life', 'beer', '#b9771e', 9, count('breweries')); add('cideries', 'Cideries', 'City life', 'apple', '#b8452f', 12, count('cideries')); add('distilleries', 'Distilleries', 'City life', 'still', '#5f6f8f', 9, count('distilleries'));
+    add('courts', 'Courts & playing fields', 'City life', 'court', '#4f8a4a', 2.4, f.courts.length); add('trails', 'Walking & cycling trails', 'Nature', 'walk', '#9a4a24', 99, f.trails.length);
+    const s = this.en.scene; this.courts = new Courts(f.courts, h); this.trails = new Trails(f.trails, h); this.docks = new Docks(this.en, f.tiles); s.add(this.courts.group, this.trails.group, this.docks.group); return f;
+  }
+  /** what stands on the map as a mark that can be pressed */
+  spots(): Spot[] {
+    const f = this.file; if (!f) return [];
+    return [...f.makers.map((m, i) => ({ id: `maker:${i}`, n: m.n, x: m.x, z: -m.y, layer: MAKER[m.k][0] })), ...f.marinas.map((m, i) => ({ id: `marina:${i}`, n: m.n, x: m.x, z: -m.y, layer: 'docks' })), ...f.grounds.flatMap((g, i) => (isPublic(g) ? [{ id: `ground:${i}`, n: this.title(g), x: g.x, z: -g.y, layer: 'courts', size: 7.5 }] : []))];
+  }
+  names(): Place[] {
+    const f = this.file; if (!f) return []; const on = (id: string) => () => !!layer(id)?.on, L: Place[] = [];
+    f.makers.forEach((m) => L.push({ n: m.n, x: m.x, z: -m.y, rank: 41, cls: 'mark', lo: 0, hi: 1.7, pad: 4, when: on(MAKER[m.k][0]) }));
+    f.marinas.forEach((m) => L.push({ n: m.n, x: m.x, z: -m.y, rank: 33 - Math.min(4, m.b / 200), cls: 'mark', lo: 0, hi: m.b > 100 ? 5 : 2.5, pad: 4, when: on('docks') }));
+    f.trails.forEach((t) => { const r = rankOf(t.m); for (const [x, n] of namesAt(t)) L.push({ n: t.n, x, z: -n, rank: 47 - 12 * r, cls: 'trail', lo: 0, hi: 1.4 + 26 * r * r, when: on('trails') }); });
+    return L;
+  }
+  poi(): Poi[] {
+    const f = this.file; if (!f) return [];
+    return [...f.makers.map((m, i): Poi => ({ n: m.n, k: MAKER[m.k][1], x: m.x, z: -m.y, w: 1, card: () => this.maker(i) })), ...f.marinas.map((m, i): Poi => ({ n: m.n, k: 'Marina', x: m.x, z: -m.y, w: 1, card: () => this.marina(i) })), ...f.trails.map((t, i): Poi => { const [x, n] = namesAt(t)[0]; return { n: t.n, k: `Trail, ${far(t.m)}`, x, z: -n, w: 0.5 * rankOf(t.m), card: () => this.trail(i) }; }),
+      ...f.grounds.flatMap((g, i): Poi[] => (isPublic(g) ? Object.entries(g.k).map(([k, n]) => ({ n: `${sportWords(k, n)}, ${this.where(g)}`, k: n > 1 ? `${n} ${SPORT[k][2]}` : 'Courts and fields', x: g.x, z: -g.y, w: 0, card: () => this.ground(i) })) : []))];
+  }
+  private where(g: { n?: string; x: number; y: number }) { return g.n || hoodAt(this.en.city.meta.hoods, g.x, g.y) || CITY.name; }
+  private title(g: Ground) { const k = Object.keys(g.k); return g.n || (k.length === 1 ? sportWords(k[0], g.k[k[0]]) : 'Courts and playing fields'); }
+  private stands(x: number, n: number): [string, string] { const y = this.en.city.height(x, -n), l = CITY.lake?.level; return ['Height', l !== undefined && y - l > 3 ? `${tall(y)} above the sea, ${tall(y - l)} above the lake` : `${tall(y)} above the sea`]; }
+  maker(i: number): PlaceCard { const m = this.file!.makers[i]; return { t: 'place', id: `maker:${i}`, name: m.n, kind: MAKER[m.k][1], x: m.x, z: -m.y, dist: 900, rows: [...(m.a ? [['Address', m.a] as [string, string]] : []), this.stands(m.x, m.y)], site: m.u, prov: `Listed by ${this.source.replace('OpenStreetMap and ', '')}. Opening hours, and whether it takes visitors, are not known here: ask before you go.` }; }
+  marina(i: number): PlaceCard { const m = this.file!.marinas[i], l = this.lake(); return { t: 'place', id: `marina:${i}`, name: m.n, kind: 'Marina', x: m.x, z: -m.y, dist: 900, rows: [...(m.b > 9 ? [['Room for', `about ${(m.b > 100 ? Math.round(m.b / 10) * 10 : m.b).toLocaleString(LOCALE)} boats, reckoned from the docks on the map`] as [string, string]] : []), ...(l !== undefined ? [['The lake now', `${l.toFixed(2)} m above the sea`] as [string, string]] : [])], prov: `Docks from ${this.source}. The boats are simulated: nobody publishes which are in.` }; }
+  ground(i: number): PlaceCard { const g = this.file!.grounds[i]; return { t: 'place', id: `ground:${i}`, name: this.title(g), kind: `Courts and fields${g.n ? '' : ` · ${this.where(g)}`}`, x: g.x, z: -g.y, dist: 420, rows: [...Object.entries(g.k).map(([k, n]): [string, string] => [SPORT[k][0], `${n} ${SPORT[k][n === 1 ? 1 : 2]}`]), ...(g.l ? [['Lights', 'Some are lit in the evening'] as [string, string]] : [])], prov: `From ${this.source}. The nets, goals, fences and colours are drawn as such courts usually are.` }; }
+  trail(i: number, at?: [number, number]): PlaceCard {
+    const t = this.file!.trails[i], [lo, hi] = heights(t, (x, z) => this.en.city.height(x, z)), [x, n] = at ?? namesAt(t)[namesAt(t).length >> 1];
+    return { t: 'place', id: `trail:${i}`, name: t.n, kind: t.k === 'cycle' ? 'Cycling and walking path' : 'Trail', x, z: -n, dist: Math.min(9000, Math.max(1500, t.m * 0.5)), rows: [['Length on this map', far(t.m)], ['Surface', paved(t.h)], ['Lowest point', `${tall(lo)} above the sea`], ['Highest point', `${tall(hi)} above the sea`]], prov: `From ${this.source}. All the ways mapped under this name are counted. Closures and conditions are not known here.` };
+  }
+  /** the card of a mark */
+  card(id: string): PlaceCard | null { const [k, i] = id.split(':'), n = +i; return !this.file ? null : k === 'maker' ? this.maker(n) : k === 'marina' ? this.marina(n) : k === 'ground' ? this.ground(n) : k === 'trail' ? this.trail(n) : null; }
+  /** the card of the trail under the pointer; near: how many metres off still counts */
+  trailAt(x: number, z: number, near: number): PlaceCard | null { if (!this.trails || !layer('trails')?.on) return null; const i = nearestTrail(this.trails.list, x, z, near); return i < 0 ? null : this.trail(i, [x, -z]); }
+  /** picked: the mark whose card is open */
+  update(dt: number, picked: string | null) {
+    if (!this.file) return; const cam = this.en.rig.cam.position, d = this.en.rig.pose.dist; this.trails!.selected = picked?.startsWith('trail:') ? +picked.slice(6) : -1; this.trails!.update(!!layer('trails')?.on, dt); this.courts!.update(!!layer('courts')?.on, cam, d); this.docks!.update(!!layer('docks')?.on, cam, dt);
+  }
+}
