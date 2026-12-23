@@ -15,7 +15,7 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Corrected:** UBCO Downtown was shown finished at 149 m and is now a frame of 11 floors with a crane. Four towers that were missing stand:
   Eli, the second Water Street by the Park tower, and both at One Water Street.
 - **The lake no longer covers low shores** in some views: it was drawn as two triangles 260 km long, too coarse for some machines to place.
-- **Colours as from the air** for the ground, trees and buildings everywhere on the map.
+- **Colours as from the air** for the ground, trees and buildings everywhere on the map. Bare trees have branches in winter.
 - **Engine, for any city:** `detail`, `podiums` and `lanes` in `bake.json`, `bake/buildings.py` and `bake/kerbs.py`; `look`, `landmarks` and `rinks` in
   `city.json`. Other cities look as they did.
 

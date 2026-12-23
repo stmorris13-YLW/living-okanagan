@@ -31,6 +31,8 @@ ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouv
   City of Kelowna, most neighbourhood outlines, and the height of any building whose height is not recorded. Cars on the streets, skaters on the rink and chairs on the lifts are simulated, and
   downtown's parked cars, boats and rooftop units are representative.
 
+![Downtown Kelowna: Bernard Avenue, the marina and Stuart Park](docs/media/kelowna-downtown.jpg)
+
 ![Both shores of Okanagan Lake, joined by the William R. Bennett Bridge](docs/media/kelowna-both-shores.jpg)
 
 ![Big White: runs, lifts and village](docs/media/big-white.jpg)
