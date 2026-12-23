@@ -3,22 +3,23 @@
   "id": "kelowna",
   "name": "Kelowna",
   "title": "Living Kelowna",
-  "region": "Kelowna and the Central Okanagan",
-  "description": "A miniature Kelowna and West Kelowna, either side of Okanagan Lake, that runs on the real valley's data.",
+  "region": "Kelowna and the Okanagan Valley, from Vernon to Penticton",
+  "description": "A miniature Okanagan Valley, from Vernon through Kelowna to Penticton, that runs on the real valley's data.",
   "tz": "America/Fort_Nelson",
   "center": {
     "lat": 49.8872,
     "lon": -119.4965
   },
   "bounds": {
-    "south": 49.76,
-    "west": -119.77,
-    "north": 50.08,
-    "east": -119.25
+    "south": 49.42,
+    "west": -119.8,
+    "north": 50.33,
+    "east": -119.15
   },
   "lake": {
     "names": [
-      "Okanagan Lake"
+      "Okanagan Lake",
+      "Skaha Lake"
     ],
     "level": 342
   },
@@ -54,6 +55,20 @@
       "vehicles": "https://bct.tmix.se/gtfs-realtime/vehicleupdates.pb?operatorIds=47",
       "trips": "https://bct.tmix.se/gtfs-realtime/tripupdates.pb?operatorIds=47",
       "gtfs": "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=47"
+    },
+    {
+      "id": "bct-vernon",
+      "name": "BC Transit Vernon",
+      "vehicles": "https://bct.tmix.se/gtfs-realtime/vehicleupdates.pb?operatorIds=14",
+      "trips": "https://bct.tmix.se/gtfs-realtime/tripupdates.pb?operatorIds=14",
+      "gtfs": "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=14"
+    },
+    {
+      "id": "bct-south-okanagan",
+      "name": "BC Transit South Okanagan",
+      "vehicles": "https://bct.tmix.se/gtfs-realtime/vehicleupdates.pb?operatorIds=15",
+      "trips": "https://bct.tmix.se/gtfs-realtime/tripupdates.pb?operatorIds=15",
+      "gtfs": "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=15"
     }
   ],
   "view": {
@@ -73,9 +88,9 @@
     }
   },
   "text": {
-    "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, Westbank First Nation or any data provider. Provided as is, with no warranty of any kind. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
+    "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, the City of Vernon, the City of Penticton, Westbank First Nation, the Okanagan Indian Band, the Penticton Indian Band or any data provider. Provided as is, with no warranty of any kind. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
     "searchHint": "A street, winery, park or bus",
-    "form": "City form is from OpenStreetMap and Overture. In the City of Kelowna the street trees and street lights are the City's own inventories, the trees drawn by species; on the west side and in Lake Country and Peachland the lights are spaced along the streets as an estimate. Neighbourhood outlines are approximate. Colours and windows are stylized.",
+    "form": "City form is from OpenStreetMap and Overture. In the City of Kelowna the street trees and street lights are the City's own inventories, the trees drawn by species; everywhere else the lights are spaced along the streets as an estimate. Neighbourhood outlines are approximate. Colours and windows are stylized.",
     "buildingRest": "Footprint and height: OpenStreetMap and Overture, estimated from the kind of building where not recorded",
     "attribution": [
       "For interest only, not for navigation or safety",
@@ -319,13 +334,93 @@
       }
     ],
     [
+      "Vernon",
+      {
+        "x": 16000,
+        "z": -42000,
+        "dist": 6500,
+        "az": 20,
+        "tilt": 30
+      }
+    ],
+    [
+      "Kalamalka Lake",
+      {
+        "x": 11600,
+        "z": -32500,
+        "dist": 15000,
+        "az": 10,
+        "tilt": 32
+      }
+    ],
+    [
+      "Predator Ridge",
+      {
+        "x": 7400,
+        "z": -34100,
+        "dist": 5000,
+        "az": 40,
+        "tilt": 30
+      }
+    ],
+    [
+      "Peachland",
+      {
+        "x": -18200,
+        "z": 13400,
+        "dist": 5000,
+        "az": 300,
+        "tilt": 30
+      }
+    ],
+    [
+      "Summerland",
+      {
+        "x": -12200,
+        "z": 31900,
+        "dist": 6500,
+        "az": 300,
+        "tilt": 30
+      }
+    ],
+    [
+      "Naramata",
+      {
+        "x": -7400,
+        "z": 32100,
+        "dist": 5000,
+        "az": 60,
+        "tilt": 28
+      }
+    ],
+    [
+      "Penticton",
+      {
+        "x": -6900,
+        "z": 43600,
+        "dist": 8000,
+        "az": 0,
+        "tilt": 28
+      }
+    ],
+    [
+      "Penticton Airport",
+      {
+        "x": -7600,
+        "z": 47000,
+        "dist": 4500,
+        "az": 20,
+        "tilt": 28
+      }
+    ],
+    [
       "Whole valley",
       {
-        "x": -1000,
-        "z": -3600,
-        "dist": 46000,
-        "az": 0,
-        "tilt": 50
+        "x": 2000,
+        "z": 12000,
+        "dist": 130000,
+        "az": 15,
+        "tilt": 27
       }
     ]
   ],
@@ -360,6 +455,54 @@
         7177,
         -11999,
         20
+      ],
+      [
+        "Okanagan Lake",
+        4260,
+        -35626,
+        40
+      ],
+      [
+        "Okanagan Lake",
+        1712,
+        -21695,
+        40
+      ],
+      [
+        "Okanagan Lake",
+        -14447,
+        22312,
+        40
+      ],
+      [
+        "Okanagan Lake",
+        -7723,
+        37344,
+        40
+      ],
+      [
+        "Kalamalka Lake",
+        11833,
+        -31687,
+        35
+      ],
+      [
+        "Wood Lake",
+        8309,
+        -23871,
+        20
+      ],
+      [
+        "Swan Lake",
+        17245,
+        -48258,
+        15
+      ],
+      [
+        "Skaha Lake",
+        -7205,
+        49902,
+        30
       ]
     ]
   },

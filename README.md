@@ -1,6 +1,6 @@
 # Living Kelowna
 
-**A miniature Kelowna and West Kelowna, either side of Okanagan Lake, that runs on the real valley's data.** Buses and
+**A miniature Okanagan Valley, from Vernon through Kelowna to Penticton, that runs on the real valley's data.** Buses and
 aircraft move where they really are, over the valley's real hills, and the light follows the real sun.
 
 ![Both shores of Okanagan Lake, joined by the William R. Bennett Bridge](docs/media/kelowna-both-shores.jpg)
@@ -13,9 +13,9 @@ ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouv
 
 ## What is in it
 
-- **The valley**, from Peachland to Lake Country: Glenrosa, Westbank, Mount Boucherie and Lakeview Heights on the west side;
-  downtown, Rutland, Black Mountain, Kettle Valley, UBC Okanagan and the airport on the east.
-- **Live:** BC Transit buses, aircraft, highway conditions from DriveBC, wildfires from the BC Wildfire Service, and the weather
+- **The valley**, 100 km of it: Vernon, Coldstream and Kalamalka Lake in the north; Lake Country, Kelowna, West Kelowna and
+  Peachland in the middle; Summerland, Naramata and Penticton, down to Skaha Lake, in the south.
+- **Live:** BC Transit buses in Kelowna, Vernon and the South Okanagan, aircraft, highway conditions from DriveBC, wildfires from the BC Wildfire Service, and the weather
   at Kelowna Airport from Environment Canada.
 - **The City of Kelowna's own trees and street lights:** about 24,600 trees, drawn by species, and 16,800 lights.
 - **Estimated:** street lights outside the City of Kelowna, most neighbourhood outlines, and the height of any building whose

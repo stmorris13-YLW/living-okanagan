@@ -3,11 +3,11 @@ import type { CityEvent } from '../../../../shared/model.ts';
 import { CITY } from '../../../../shared/city.ts';
 
 /**
- * Wildfires from the BC Wildfire Service, with their mapped perimeters: every fire not yet out within about 60 km. Nothing
+ * Wildfires from the BC Wildfire Service, with their mapped perimeters: every fire not yet out on the map or within about 40 km of it. Nothing
  * shows outside fire season. This is a picture of what is published and hours can pass between updates: never a source for
  * evacuation alerts or orders.
  */
-const WFS = 'https://openmaps.gov.bc.ca/geo/pub/ows', AROUND = [CITY.center.lon - 0.85, CITY.center.lat - 0.55, CITY.center.lon + 0.85, CITY.center.lat + 0.55];
+const WFS = 'https://openmaps.gov.bc.ca/geo/pub/ows', B = CITY.bounds, AROUND = [B.west - 0.55, B.south - 0.36, B.east + 0.55, B.north + 0.36];
 const query = (layer: string) => WFS + '?' + new URLSearchParams({ service: 'WFS', version: '2.0.0', request: 'GetFeature', outputFormat: 'application/json', srsName: 'EPSG:4326',
   typeNames: `pub:WHSE_LAND_AND_NATURAL_RESOURCE.${layer}`, cql_filter: `FIRE_STATUS<>'Out' AND BBOX(SHAPE,${AROUND.join(',')},'EPSG:4326')` });
 
@@ -27,7 +27,7 @@ export function fireEvents(points: any[], polys: any[], now: number): CityEvent[
     const named = p.INCIDENT_NAME && p.INCIDENT_NAME !== p.FIRE_NUMBER, ha = +p.CURRENT_SIZE;
     return {
       id: 'wildfires-bc:' + p.FIRE_NUMBER, kind: 'emergency-alert', source: 'wildfires-bc', basis: 'observed', title: `${named ? p.INCIDENT_NAME : p.FIRE_NUMBER} wildfire: ${String(p.FIRE_STATUS).toLowerCase()}`,
-      detail: `${ha >= 1 ? Math.round(ha).toLocaleString('en-CA') : ha} hectares${p.GEOGRAPHIC_DESCRIPTION ? `, ${String(p.GEOGRAPHIC_DESCRIPTION).trim()}` : ''}. For evacuation alerts and orders, see the Central Okanagan Emergency Operations Centre.`,
+      detail: `${ha >= 1 ? Math.round(ha).toLocaleString('en-CA') : ha} hectares${p.GEOGRAPHIC_DESCRIPTION ? `, ${String(p.GEOGRAPHIC_DESCRIPTION).trim()}` : ''}. For evacuation alerts and orders, see EmergencyInfoBC and your regional district.`,
       lat: +p.LATITUDE, lon: +p.LONGITUDE, t: Number.isFinite(mapped) ? Math.min(mapped, now) : Number.isFinite(start) ? Math.min(start, now) : now, start: Number.isFinite(start) ? start : undefined,
       severity: SEVERITY[p.FIRE_STATUS] ?? 1, expires: now + 6 * 3600e3, url: p.FIRE_URL || undefined,
       props: { polygon: outline(o?.geometry), hectares: ha, cause: p.FIRE_CAUSE || undefined, 'of note': p.FIRE_OF_NOTE_IND === 'Y' ? 'yes' : undefined },

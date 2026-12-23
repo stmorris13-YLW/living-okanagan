@@ -24,6 +24,54 @@
   "adapter": "server/src/adapters/transit/gtfs-rt.ts"
  },
  {
+  "category": "transit",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "live",
+  "status": "integrated",
+  "id": "transit-bct-vernon",
+  "name": "BC Transit buses, Vernon Regional",
+  "provider": "BC Transit",
+  "docs": "https://www.bctransit.com/open-data",
+  "endpoint": "https://bct.tmix.se/gtfs-realtime/vehicleupdates.pb?operatorIds=14",
+  "dataType": "GTFS-realtime vehicle positions and trip updates; static GTFS",
+  "coverage": "Vernon and Coldstream, and the 90 to UBC Okanagan; Lumby, Enderby and the Shuswap are in the feed but off the map",
+  "rateLimit": "not published; polled every 15 s",
+  "updateFrequency": "seconds",
+  "license": "BC Transit Open Data Terms of Use, https://www.bctransit.com/open-data/terms-of-use (read 2026-12-23): free to use and redistribute; name BC Transit as the source; no use of its marks or domain name; the user indemnifies BC Transit; revocable",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200: 10 buses on the map, newest 14 s old, with route names and headings"
+  },
+  "limitations": "Buses only. The feed also carries the Shuswap system, whose buses are left out where they are off the map. Served by the operator's supplier, Consat.",
+  "adapter": "server/src/adapters/transit/gtfs-rt.ts"
+ },
+ {
+  "category": "transit",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "live",
+  "status": "integrated",
+  "id": "transit-bct-south-okanagan",
+  "name": "BC Transit buses, South Okanagan-Similkameen",
+  "provider": "BC Transit",
+  "docs": "https://www.bctransit.com/open-data",
+  "endpoint": "https://bct.tmix.se/gtfs-realtime/vehicleupdates.pb?operatorIds=15",
+  "dataType": "GTFS-realtime vehicle positions and trip updates; static GTFS",
+  "coverage": "Penticton, Naramata and Summerland, and the 70 to Kelowna; Okanagan Falls, Osoyoos and Princeton are in the feed but off the map",
+  "rateLimit": "not published; polled every 15 s",
+  "updateFrequency": "seconds",
+  "license": "BC Transit Open Data Terms of Use, https://www.bctransit.com/open-data/terms-of-use (read 2026-12-23): free to use and redistribute; name BC Transit as the source; no use of its marks or domain name; the user indemnifies BC Transit; revocable",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200: 9 buses on the map, newest 16 s old, with route names and headings"
+  },
+  "limitations": "Buses only. Served by the operator's supplier, Consat.",
+  "adapter": "server/src/adapters/transit/gtfs-rt.ts"
+ },
+ {
   "category": "roads",
   "auth": "none",
   "pricing": "free",
@@ -36,7 +84,7 @@
   "docs": "https://api.open511.gov.bc.ca/help",
   "endpoint": "https://api.open511.gov.bc.ca/events",
   "dataType": "Open511 JSON: incidents, closures, road work and road conditions with geometry",
-  "coverage": "Highways 97, 97C and 33; not city streets",
+  "coverage": "Highways 97, 97A, 97C, 6 and 33; not city streets",
   "rateLimit": "not published; polled every 3 min",
   "updateFrequency": "minutes for incidents; twice a day for winter road conditions",
   "license": "Open Government Licence – British Columbia (as reported; re-read before going public)",
@@ -60,7 +108,7 @@
   "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-locations-current",
   "endpoint": "https://openmaps.gov.bc.ca/geo/pub/ows",
   "dataType": "WFS GeoJSON: current fire points and perimeters",
-  "coverage": "About 60 km around Kelowna",
+  "coverage": "The map, Vernon to Penticton, and about 40 km around it",
   "rateLimit": "not published; polled every 15 min",
   "updateFrequency": "several times a day in fire season",
   "license": "Open Government Licence – British Columbia (as reported; re-read before going public)",
@@ -92,7 +140,7 @@
    "at": "2026-12-23",
    "result": "HTTP 200: -6.3 C, calm, Cloudy, 1 cm of snow on the ground"
   },
-  "limitations": "The sky and what is falling come as words, so cloud cover and rates of rain and snow are estimates. Takes the place of the engine's Open-Meteo feed.",
+  "limitations": "One observation stands for the whole valley, Vernon and Penticton included. The sky and what is falling come as words, so cloud cover and rates of rain and snow are estimates. Takes the place of the engine's Open-Meteo feed.",
   "adapter": "cities/kelowna/adapters/env/weather.ts"
  }
 ]

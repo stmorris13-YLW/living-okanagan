@@ -1,14 +1,17 @@
 {
   "osm": "overture",
   "gtfs": [
-    "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=47"
+    "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=47",
+    "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=14",
+    "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=15"
   ],
   "parts": true,
   "dense": [
     "Downtown",
     "Pandosy",
     "Capri Landmark",
-    "Midtown"
+    "Midtown",
+    "Downtown Vernon"
   ],
   "lit": [
     "Tsinstikeptum 9",
@@ -28,6 +31,56 @@
     "Peachland",
     "Winfield",
     "Woodsdale",
-    "Okanagan Centre"
-  ]
+    "Okanagan Centre",
+    "Okanagan 1",
+    "Penticton 1",
+    "Skaha Hills",
+    "Prairie Valley",
+    "Naramata",
+    "Summerland",
+    "Trout Creek",
+    "Redlands",
+    "Penticton",
+    "Uplands",
+    "The Commonage",
+    "Ellison Landing",
+    "Oyama",
+    "La Casa",
+    "Carr's Landing",
+    "Fintry",
+    "Harwood",
+    "Roxborough by the Creek",
+    "North Vernon",
+    "Amblands",
+    "BX Creek Estates",
+    "Blue Jay",
+    "Foothills",
+    "Kedleston",
+    "Parker Cove",
+    "Adventure Bay",
+    "Middleton Mountain",
+    "Beachcomber Bay",
+    "Bella Vista West",
+    "Bella Vista",
+    "West Vernon",
+    "Mission Hill",
+    "Okanagan Landing",
+    "The Cliffs",
+    "The Terraces",
+    "Polson",
+    "Alexis Park",
+    "Downtown Vernon",
+    "East Hill",
+    "Predator Ridge",
+    "Coldstream",
+    "Penticton Airport",
+    "South Penticton"
+  ],
+  "called": {
+    "University South": "UBC Okanagan",
+    "Goats Peak / Gellatly": "Gellatly",
+    "City Centre": "Downtown Vernon",
+    "Bella Vista West / Canadian Lakeview Estates": "Bella Vista West",
+    "Parker Cove Real Estate": "Parker Cove"
+  }
 }
