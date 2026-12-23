@@ -111,7 +111,7 @@
   "coverage": "18 cameras at 11 places in the valley: the Bennett Bridge, Highways 97, 33 and 6, and the lookout over Kalamalka Lake",
   "rateLimit": "not published; the list is polled every 5 min, a picture is fetched only when its card is opened and kept a minute",
   "updateFrequency": "each camera every 2 to 16 min",
-  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content?id=A519A56BC2BF44E4A008B33FCF527F61. The camera programme's own terms (https://images.drivebc.ca/bchighwaycam/pub/html/www/terms.html) and the data catalogue both put the pictures under it. An older help page (https://legacy.drivebc.ca/static/mobile/webcams/help.html) still asks sites to make an agreement first; the camera programme answers questions at cameraprogram@gov.bc.ca",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content?id=A519A56BC2BF44E4A008B33FCF527F61. The camera programme's own terms (https://images.drivebc.ca/bchighwaycam/pub/html/www/terms.html) and the data catalogue both put the pictures under it",
   "tested": {
    "at": "2026-12-23",
    "result": "HTTP 200: 1,072 cameras in the Province, 18 on the map, every picture under 15 minutes old"

@@ -89,7 +89,7 @@ is over the 4,096 pixels that older phones can draw.
 - **Pipes**: `CITY=kelowna npx tsx cities/kelowna/bake/pipes.mjs` reads the city's water mains, sewers and storm drains again. Only the City of
   Kelowna's: there are no water mains in it for Rutland or Black Mountain and few for Glenmore, where other utilities supply the water.
 - **The two tours** are in `static/city/tours/tours.json`. The figures in the wildfire tour have to match `burned.json`: `npm test` checks. The
-  text about 2003, 2021 and 2023 speaks of homes people lost: keep it plain.
+  text leaves out the homes that were lost, by choice.
 - **The time zone** is `America/Fort_Nelson`: UTC-7 all year.
 - **Neighbourhood outlines** are approximate, except those of four urban centres (City of Kelowna) and the Westbank First Nation
   reserves (OpenStreetMap). `bake/areas.py` makes them. `called` in `bake.json` has our names for places the map calls something else.
@@ -105,9 +105,8 @@ is over the 4,096 pixels that older phones can draw.
 - **NAV CANADA and the Ministry of Agriculture and Food** mark their stations' readings "all rights reserved", though Environment Canada publishes
   them as open data. They are named on every card, in About and in `/api/sensors`. If either objects, leave its stations out in `stations.ts` (`OWNER`
   has their names).
-- **The highway cameras** may be used under the Open Government Licence, by the [camera programme's own terms](https://images.drivebc.ca/bchighwaycam/pub/html/www/terms.html)
-  and the [data catalogue](https://catalogue.data.gov.bc.ca/dataset/bc-highwaycams). An [older help page](https://legacy.drivebc.ca/static/mobile/webcams/help.html) still asks
-  sites to make an agreement first. To be sure, ask cameraprogram@gov.bc.ca. Taking out `cams.ts` takes the cameras off.
+- **The highway cameras** are used under the Open Government Licence, by the [camera programme's own terms](https://images.drivebc.ca/bchighwaycam/pub/html/www/terms.html)
+  and the [data catalogue](https://catalogue.data.gov.bc.ca/dataset/bc-highwaycams). Taking out `cams.ts` takes the cameras off.
 - **Some sources are for non-commercial use only.** Check DATA_SOURCES.md before adding advertising or taking money.
 
 ## Still to do
