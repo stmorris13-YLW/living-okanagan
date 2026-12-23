@@ -9,12 +9,12 @@
   {"n": "Where the cold lies", "at": [49.93, -119.42], "v": {"dist": 52000, "az": 8, "tilt": 44}, "l": ["warmth"], "e": "weather-stations:1123939",
    "t": "Cold air is heavy. On still nights it runs downhill and pools on the valley floor, which is why so many orchards and vineyards stand on the benches above.\n\nHere the land is coloured by the temperature of the air over it, worked out between the valley’s weather stations: blue for the colder places, orange for the warmer."},
   {"n": "Highway 33, on the way up", "at": [49.757721, -119.126135], "v": {"dist": 3800, "az": 350, "tilt": 20}, "e": "drivebc-webcams:249",
-   "t": "Forty kilometres from Kelowna and nearly 900 m above the lake, winter is a different season. This camera is by the turn for Big White, and sends its pictures out by satellite."},
+   "t": "Forty kilometres from Kelowna and more than 850 m above the lake, winter is a different season. This camera is by the turn for Big White, and sends its pictures out by satellite."},
   {"n": "Big White", "at": [49.7215, -118.929], "v": {"dist": 6200, "az": 78, "tilt": 26}, "l": ["lifts", "runs"], "e": "mountain-snow:2F03AP",
    "t": "The ski hill’s summit is close to 2,000 m above the lake. How deep the snow lies on every slope here follows the snow stations of the hills around, not a drawing.\n\nIn the model the lifts turn in the hill’s own hours."},
   {"n": "Under the streets", "at": [49.8868, -119.4925], "v": {"dist": 2300, "az": 20, "tilt": 50}, "l": ["o:watermains", "o:sewers", "o:stormdrains"],
    "t": "Kelowna’s own maps of what lies below: water mains in blue, sewers in brown, storm drains in green. Together they run about 1,700 km.\n\nThey are here to look at, not to dig by."},
-  {"n": "What is coming", "at": [49.88, -119.45], "v": {"dist": 95000, "az": 0, "tilt": 58}, "l": ["radar"],
+  {"n": "What is falling", "at": [49.88, -119.45], "v": {"dist": 95000, "az": 0, "tilt": 58}, "l": ["radar"],
    "t": "The last hour of Environment Canada’s weather radar, over the whole valley. If the map stays clear, nothing is falling.\n\nThat is the end of the tour. Everything you saw is a layer you can switch on yourself, under Layers."}
  ]},
  {"id": "century-of-fire", "title": "A century of wildfire", "route": false, "credit": "Living Okanagan. Fire outlines, dates and sizes: BC Wildfire Service", "about": "The fires that shaped the hills around the lake, from 1919 to now.", "stops": [
@@ -34,7 +34,7 @@
    "t": "First seen on 15 August 2023 in the hills behind West Kelowna. Two days later it grew fast, came down to the lake and jumped it, lighting two smaller fires on the Kelowna side.\n\nIt burned 13,970 hectares, and nearly 200 homes and other buildings with them."},
   {"n": "Bald Range, 2026", "at": [49.63, -119.76], "v": {"dist": 30000, "az": 195, "tilt": 46}, "y": 2026,
    "t": "First reported on 7 August 2026 in the hills west of Summerland, it was mapped at 25,163 hectares three weeks later: nearly as much as in 2003. Much of it lies past the edge of this map."},
-  {"n": "What grows back", "at": [49.80, -119.47], "v": {"dist": 9000, "az": 200, "tilt": 24}, "y": 2026,
-   "t": "This is the ground of 2003 today. When wildfires burn here, this map shows their outlines as they are published, which can be hours behind.\n\nFor evacuation alerts and orders, ask the BC Wildfire Service and your local government, not this page."}
+  {"n": "The same hills, today", "at": [49.80, -119.47], "v": {"dist": 9000, "az": 200, "tilt": 24}, "y": 2026,
+   "t": "This is where the fire of 2003 reached the edge of the city, with the marks of every year on it.\n\nWhen wildfires burn here, this map shows their outlines as they are published, which can be hours behind.\n\nFor evacuation alerts and orders, ask the BC Wildfire Service and your local government, not this page."}
  ]}
 ]}

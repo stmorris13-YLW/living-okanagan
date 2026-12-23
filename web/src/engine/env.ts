@@ -63,7 +63,7 @@ vec3 lit(vec3 alb, vec3 N, vec3 wp, float ao){
   return alb*(uSunCol*ndl*sh+(amb+moon)*ao+uFlash*vec3(1.6,1.7,2.1));
 }
 vec3 fog(vec3 c, vec3 wp, vec3 cam){
-  if(uWarmOn>.003){ vec4 w=texture(uWarm,(wp.xz-uHeightBox.xy)/uHeightBox.zw); vec3 t=pow(w.rgb,vec3(2.2)); float l=dot(c,vec3(.25,.6,.15)); c=mix(c,t*(l*.85+.04+.30*dot(uSkyCol+uGndCol,vec3(.17))+.10*uLamps),w.a*uWarmOn*.82); }
+  if(uWarmOn>.003){ vec4 w=texture(uWarm,(wp.xz-uHeightBox.xy)/uHeightBox.zw); vec3 t=pow(w.rgb,vec3(2.2)); float l=dot(c,vec3(.25,.6,.15)); c=mix(c,t*(l*.85+(.04+.10*uLamps)*(1.-.62*uNight)+.30*dot(uSkyCol+uGndCol,vec3(.17))),w.a*uWarmOn*.82); }
   float d=distance(wp,cam), k=1./(1.+uFocusDist/7000.); float x=max(0.,d-uFocusDist*.8);
   float f=1.-exp(-x*uFogDen*(.25+.75*k)); f=max(f,uHaze*(1.-exp(-d/uFocusDist*1.1))*(.35+.65*k)); f*=mix(1.,exp(-max(wp.y,0.)*.0016),.6);
   vec4 b=uHeightBox; float e=min(wp.x-b.x-700.,min(wp.z-b.y-1200.,b.y+b.w-1700.-wp.z)); e-=(noise(wp.xz*.00017)-.5)*2600.; f=max(f,1.-smoothstep(-200.,3000.,e)); float east=b.x+b.z-wp.x; f=max(f,1.-smoothstep(uEast,3000.,east));
