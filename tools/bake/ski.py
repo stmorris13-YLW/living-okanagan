@@ -1,6 +1,6 @@
 """Ski runs and lifts, for a place with a mountain. Runs are mapped as lines, so their width is a guess by how hard they
 are; lifts carry their own ride time and seats where a mapper has timed them."""
-import math, numpy as np
+import math, numpy as np, shapely
 WIDTH = {'novice': 34, 'easy': 36, 'intermediate': 34, 'advanced': 28, 'expert': 24, 'freeride': 24}   # metres
 RANK = {'novice': 1, 'easy': 1, 'intermediate': 2, 'advanced': 3, 'expert': 4, 'freeride': 4}
 
@@ -8,6 +8,18 @@ def width(cls, difficulty): return 7.0 if cls == 'nordic' else 9.0 if cls == 'sl
 def info(cls, difficulty, lit):
     """what the renderer is told of a run: how hard it is (1 to 4; 0 for a trail), +8 where it is lit at night"""
     return (0 if cls in ('nordic', 'sleigh') else RANK.get(difficulty, 2)) + (8 if lit else 0)
+
+def lit_ground(pistes):
+    """the runs lit at night, as one area: a cat track along the middle of one would be a dark stripe down a bright slope"""
+    a = [g if g.geom_type.endswith('Polygon') else g.buffer(width(c, d) / 2) for g, c, _, d, gladed, lit in pistes if lit and not gladed]
+    a = shapely.union_all(a) if a else None
+    if a is not None: shapely.prepare(a)
+    return a
+
+def clear(g, area):
+    """the pieces of a service road or path outside an area; the line itself when it does not touch it"""
+    if area is None or not area.intersects(g): return [g]
+    return [q for q in shapely.get_parts(shapely.difference(g, area)) if q.geom_type == 'LineString' and q.length > 4]
 
 def swath(c, w, height, step=9.0):
     """A wide strip laid over uneven ground: rows across the line, each point at the ground's own height, where a road's

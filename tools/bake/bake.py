@@ -134,7 +134,7 @@ DEFL = {0: 2, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 1, 7: 2, 8: 1, 9: 1}
 def lanes(s, d):
     try: return max(1, min(6, int(float(s.split(';')[0]))))
     except Exception: return d
-ROADS = []
+ROADS = []; UNDER = ski.lit_ground(PISTES)
 for g, c, link, br, tn, ly, name, ln, ow, svc, ref, sw, hw, ms, lit in L['road']:
     if tn: continue
     one = ow in ('yes', '1', '-1')
@@ -151,7 +151,7 @@ for g, c, link, br, tn, ly, name, ln, ow, svc, ref, sw, hw, ms, lit in L['road']
     try: lyr = int(float(ly))
     except Exception: lyr = 0
     if hw == 'footway' and g.length < 4: continue
-    ROADS.append((g, c, MAT[mat], w, br, lyr, one, n, name, link, lit))
+    for q in ski.clear(g, UNDER) if c in (6, 8, 9) and not br else [g]: ROADS.append((q, c, MAT[mat], w, br, lyr, one, n, name, link, lit))
 rd_tree = STRtree([r[0] for r in ROADS])
 RAILS = [(g, k, br, tn, n, s) for g, k, br, tn, ly, n, s, u in L['rail'] if not tn]
 rl_tree = STRtree([r[0] for r in RAILS])

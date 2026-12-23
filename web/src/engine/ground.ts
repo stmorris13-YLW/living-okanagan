@@ -66,9 +66,9 @@ void main(){
   if(m==2){
     ${'' /* info: how much of the ground the crowns hide, seen aslant */}
     float shut=mix(1.,vInfo/255.,uGrown), s=noise(vW.xz*.021)*.6+noise(vW.xz*.0043)*.4, spot=noise(vW.xz*.093)*.55+noise(vW.xz*.22)*.45; canopy=smoothstep(.40,.95,distance(vW,cameraPosition)/uTreeFar);
-    vec3 flr=mix(alb,mix(vec3(.20,.18,.105),vec3(.135,.145,.075),s),uEvergreen*.75); flr=mix(flr,vec3(.74,.82,.95),clamp(sn,0.,1.)); flr*=mix(1.,.34,shut*shut*uEvergreen);   // in the shade of the trees
-    vec3 crown=mix(alb,mix(vec3(.028,.058,.045),vec3(.047,.082,.059),s),uEvergreen); float load=clamp(dp/.12,0.,1.)*.022+smoothstep(.3,1.3,dp)*.05+smoothstep(1.1,2.1,dp)*.55;
-    crown=mix(crown,vec3(.80,.84,.90),clamp(mix(sn,load*(.55+.9*s),uEvergreen),0.,.95)); float k=clamp(shut+(spot-.5)*1.5*(1.-abs(shut*2.-1.)*.6),0.,1.);
+    vec3 flr=mix(alb,mix(vec3(.20,.18,.105),vec3(.135,.145,.075),s),uEvergreen*.75); flr=mix(flr,vec3(.74,.82,.95),clamp(sn,0.,1.)); flr*=mix(1.,mix(.80,.36,smoothstep(.5,4.,px)),shut*shut*uEvergreen);   // in the shade of the trees
+    vec3 crown=mix(alb,mix(vec3(.028,.058,.045),vec3(.047,.082,.059),s),uEvergreen); float load=clamp(dp/.12,0.,1.)*.022+smoothstep(.05,.42,dp)*.10+smoothstep(1.1,2.1,dp)*.55;
+    crown=mix(crown,mix(vec3(.56,.74,1.),vec3(.80,.84,.90),smoothstep(.15,.5,load)),clamp(mix(sn,load*(.55+.9*s),uEvergreen),0.,.95)); float k=clamp(shut+(spot-.5)*1.5*(1.-abs(shut*2.-1.)*.6),0.,1.);
     ${'' /* rough crowns shade each other when the sun is low */}
     float low=mix(mix(.42,1.,smoothstep(.12,.75,uSunDir.y)),1.,uCloud); alb=mix(flr,crown,canopy*mix(k,shut,smoothstep(12.,50.,px)))*mix(1.,low,uEvergreen*shut*uGrown); sn=0.;
   }

@@ -23,6 +23,11 @@ export function turning(l: Lift, ms: number, ski: City['ski'] | null = CITY.ski,
   if (day < ski.season[0] || day > ski.season[1]) return false; const [a, b] = ski.lifts?.[l.n] ?? ski.hours; return h >= a && h < b;
 }
 
+/** Is this lift part of the ski hill: does a run pass within 300 m of either end? Another kind of lift (a sightseeing gondola) does not keep a ski hill's hours. */
+export function onHill(l: Lift, runs: Run[]): boolean {
+  const ends = [l.p[0], l.p[l.p.length - 1]]; return runs.some((r) => { for (let i = 0; i + 1 < r.p.length; i += 2) for (const e of ends) if (Math.hypot(r.p[i] - e[0], r.p[i + 1] - e[1]) < 300) return true; return false; });
+}
+
 /** A lift's rope: points every few metres, hung from tower to tower with a little sag and never into the snow. */
 export function rope(l: Lift): { s: number[]; x: number[]; y: number[]; z: number[]; length: number; towers: [number, number, number, number][] } {
   const S = [0]; for (let i = 1; i < l.p.length; i++) S.push(S[i - 1] + Math.hypot(l.p[i][0] - l.p[i - 1][0], l.p[i][1] - l.p[i - 1][1])); const L = S[S.length - 1];
@@ -78,7 +83,7 @@ export class Ski {
   private build() {
     const groups = new Map<string, { l: Lift; r: ReturnType<typeof rope>; n: number }[]>(), towers: number[][] = [], ends: number[][] = [], P: number[] = [], box = new THREE.Box3();
     for (const l of this.file.lifts) {
-      const r = rope(l), k = shapeOf(l), n = k && l.n ? Math.max(2, Math.round((2 * r.length) / l.gap)) : 0; if (k && n) groups.set(k, [...(groups.get(k) ?? []), { l, r, n }]);
+      const r = rope(l), k = shapeOf(l), n = k && l.n && (onHill(l, this.file.runs) || CITY.ski?.lifts?.[l.n]) ? Math.max(2, Math.round((2 * r.length) / l.gap)) : 0; if (k && n) groups.set(k, [...(groups.get(k) ?? []), { l, r, n }]);
       const head = (i: number) => { const a = Math.max(0, i - 1), b = Math.min(r.x.length - 1, i + 1), dx = r.x[b] - r.x[a], dz = r.z[b] - r.z[a], d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d]; }, low = GROUND.has(l.k), half = low ? 0.5 : /bar|drag|platter/.test(l.k) ? 1.6 : HALF;
       for (let i = 0; i + 1 < r.x.length; i++) { const [ax, az] = head(i), [bx, bz] = head(i + 1); for (const s of low && l.k === 'rope_tow' ? [1] : [1, -1]) P.push(r.x[i] - az * half * s, r.y[i], r.z[i] + ax * half * s, r.x[i + 1] - bz * half * s, r.y[i + 1], r.z[i + 1] + bx * half * s); }
       for (const [x, g, z, h] of r.towers) { let i = 0, d = Infinity; for (let j = 0; j < r.x.length; j++) { const e = Math.hypot(r.x[j] - x, r.z[j] - z); if (e < d) { d = e; i = j; } } const [dx, dz] = head(i); towers.push([x, g, z, Math.atan2(dz, dx), 1, h, 1, 3]); }
