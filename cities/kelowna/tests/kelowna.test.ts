@@ -15,7 +15,11 @@ describe('DriveBC', () => {
     const [e] = driveEvents([snow], NOW);
     expect(e.title).toBe('Highway 33: compact snow and slippery sections'); expect(e.kind).toBe('traffic'); expect(e.id).toBe('drivebc:RIDE-112017');
     expect(e.detail).toBe('Compact snow and Slippery sections between Mission Creek Bridge and Highway 97 (Kelowna).');
-    expect(e.props.path).toEqual([[49.88, -119.3], [49.885, -119.35], [49.89, -119.4]]); expect(e.t).toBe(Date.parse('2026-12-23T13:32:54Z')); expect(e.start).toBe(Date.parse('2026-12-23T11:52Z'));
+    expect(e.props.path).toEqual([[49.86633, -119.14984], [49.87, -119.24], [49.88, -119.3], [49.885, -119.35], [49.89, -119.4]]); expect(e.t).toBe(Date.parse('2026-12-23T13:32:54Z')); expect(e.start).toBe(Date.parse('2026-12-23T11:52Z'));
+  });
+  it('cuts a highway off at the edge of the map', () => {
+    const [e] = driveEvents([{ ...snow, geography: { type: 'LineString', coordinates: [[-120.1, 49.79], [-119.9, 49.8], [-119.7, 49.82], [-119.6, 49.85]] } }], NOW);
+    expect(e.props.path).toEqual([[49.82, -119.7], [49.85, -119.6]]);
   });
   it('tells a closure from road work', () => {
     const at = { type: 'Point', coordinates: [-119.5, 49.88] };

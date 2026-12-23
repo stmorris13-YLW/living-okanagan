@@ -14,8 +14,8 @@ CENTRES = 'https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenDa
 RESERVES = {'Tsinstikeptum 9', 'Tsinstikeptum 10'}
 SHOWN = {'University South': 'UBC Okanagan', 'Goats Peak / Gellatly': 'Gellatly'}
 # whole cities and wider areas, points an outline already covers, and places outside the built-up valley
-SKIP = {'Kelowna', 'West Kelowna', 'Westbank', 'Lake Country', 'West Central Okanagan Electoral Area', 'Myra Canyon', 'Pandosy', 'Midtown', 'Pixton Beach'}
-MORE = {'Airport': (-119.378, 49.9561)}   # a district with no mapped point of its own
+SKIP = {'Kelowna', 'West Kelowna', 'Westbank', 'Lake Country', 'West Central Okanagan Electoral Area', 'East Central Okanagan Electoral Area', 'Area D (Trinity/West Creighton)', 'Myra Canyon', 'Pandosy', 'Midtown', 'Pixton Beach', 'The Commonage'}
+MORE = {'Airport': (-119.378, 49.9561), 'Big White': (-118.927778, 49.721389)}   # places with no mapped point of their own; Big White's is the province's (BC Geographical Names)
 REACH = 3500.0      # metres: a building farther than this from every point is in no neighbourhood
 SMALLEST = 60000.0  # square metres: smaller islands of buildings are farms, not streets
 

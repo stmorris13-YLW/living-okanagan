@@ -4,17 +4,17 @@
   "name": "Kelowna",
   "title": "Living Kelowna",
   "region": "Kelowna and the Central Okanagan",
-  "description": "A miniature Kelowna and West Kelowna, either side of Okanagan Lake, that runs on the real valley's data.",
+  "description": "A miniature Kelowna, West Kelowna, Lake Country and Big White that runs on the real valley's data, from the lakes up to the snow.",
   "tz": "America/Fort_Nelson",
   "center": {
     "lat": 49.8872,
     "lon": -119.4965
   },
   "bounds": {
-    "south": 49.76,
+    "south": 49.68,
     "west": -119.77,
-    "north": 50.08,
-    "east": -119.25
+    "north": 50.18,
+    "east": -118.83
   },
   "lake": {
     "names": [
@@ -45,6 +45,22 @@
         -119.376197
       ]
     ]
+  },
+  "ski": {
+    "season": [
+      "2026-12-03",
+      "2027-04-04"
+    ],
+    "hours": [
+      9.25,
+      16
+    ],
+    "lifts": {
+      "Lara's Gondola": [
+        7.75,
+        22
+      ]
+    }
   },
   "units": "metric",
   "transit": [
@@ -259,23 +275,33 @@
       }
     ],
     [
-      "Kelowna Airport",
+      "Peachland",
       {
-        "x": 8500,
-        "z": -7600,
-        "dist": 5000,
-        "az": 60,
-        "tilt": 28
+        "x": -18000,
+        "z": 13300,
+        "dist": 4600,
+        "az": -60,
+        "tilt": 26
       }
     ],
     [
-      "UBC Okanagan",
+      "Knox Mountain",
       {
-        "x": 7000,
-        "z": -6000,
-        "dist": 2800,
-        "az": 30,
-        "tilt": 30
+        "x": 817,
+        "z": -2600,
+        "dist": 4200,
+        "az": 170,
+        "tilt": 22
+      }
+    ],
+    [
+      "Kettle Valley",
+      {
+        "x": -1450,
+        "z": 10400,
+        "dist": 4000,
+        "az": 150,
+        "tilt": 28
       }
     ],
     [
@@ -299,23 +325,113 @@
       }
     ],
     [
-      "Kettle Valley",
+      "UBC Okanagan",
       {
-        "x": -1450,
-        "z": 10400,
-        "dist": 4000,
-        "az": 150,
+        "x": 7000,
+        "z": -6000,
+        "dist": 2800,
+        "az": 30,
+        "tilt": 30
+      }
+    ],
+    [
+      "Kelowna Airport",
+      {
+        "x": 8500,
+        "z": -7600,
+        "dist": 5000,
+        "az": 60,
         "tilt": 28
       }
     ],
     [
-      "Knox Mountain",
+      "Lake Country",
       {
-        "x": 817,
-        "z": -2600,
-        "dist": 4200,
-        "az": 170,
-        "tilt": 22
+        "x": 6900,
+        "z": -16600,
+        "dist": 12000,
+        "az": 20,
+        "tilt": 30
+      }
+    ],
+    [
+      "Wood Lake and Oyama",
+      {
+        "x": 7900,
+        "z": -22800,
+        "dist": 9000,
+        "az": -18,
+        "tilt": 26
+      }
+    ],
+    [
+      "Kalamalka Lake",
+      {
+        "x": 10900,
+        "z": -26800,
+        "dist": 11500,
+        "az": 14,
+        "tilt": 26
+      }
+    ],
+    [
+      "Joe Rich and Highway 33",
+      {
+        "x": 24900,
+        "z": 2700,
+        "dist": 8000,
+        "az": 60,
+        "tilt": 28
+      }
+    ],
+    [
+      "Myra Canyon",
+      {
+        "x": 13035,
+        "z": 11725,
+        "dist": 5600,
+        "az": -30,
+        "tilt": 28
+      }
+    ],
+    [
+      "Little White Mountain",
+      {
+        "x": 11850,
+        "z": 20300,
+        "dist": 9000,
+        "az": 190,
+        "tilt": 24
+      }
+    ],
+    [
+      "Big White village",
+      {
+        "x": 40950,
+        "z": 18650,
+        "dist": 3000,
+        "az": -15,
+        "tilt": 26
+      }
+    ],
+    [
+      "Big White runs",
+      {
+        "x": 40500,
+        "z": 17700,
+        "dist": 6500,
+        "az": -8,
+        "tilt": 26
+      }
+    ],
+    [
+      "Big White summit",
+      {
+        "x": 40340,
+        "z": 16050,
+        "dist": 3600,
+        "az": 150,
+        "tilt": 20
       }
     ],
     [
@@ -326,6 +442,16 @@
         "dist": 46000,
         "az": 0,
         "tilt": 50
+      }
+    ],
+    [
+      "From the lake to Big White",
+      {
+        "x": 14000,
+        "z": 2500,
+        "dist": 68000,
+        "az": -10,
+        "tilt": 38
       }
     ]
   ],
@@ -344,9 +470,21 @@
         40
       ],
       [
+        "Okanagan Lake",
+        800,
+        -22500,
+        40
+      ],
+      [
+        "Okanagan Lake",
+        -15300,
+        14800,
+        40
+      ],
+      [
         "Rose Valley Lake",
-        -5030,
-        -1372,
+        -4830,
+        -1500,
         12
       ],
       [
@@ -360,6 +498,224 @@
         7177,
         -11999,
         20
+      ],
+      [
+        "Wood Lake",
+        7679,
+        -21568,
+        45
+      ],
+      [
+        "Kalamalka Lake",
+        11578,
+        -30800,
+        55
+      ],
+      [
+        "Swalwell Lake",
+        19373,
+        -18459,
+        22
+      ],
+      [
+        "Oyama Lake",
+        16057,
+        -24746,
+        20
+      ],
+      [
+        "Postill Lake",
+        20763,
+        -11196,
+        14
+      ],
+      [
+        "Crooked Lake",
+        20999,
+        -20031,
+        14
+      ],
+      [
+        "Grizzly Lake",
+        29539,
+        -20771,
+        18
+      ],
+      [
+        "Aberdeen Lake",
+        31614,
+        -25336,
+        20
+      ],
+      [
+        "Haddo Lake",
+        29830,
+        -23080,
+        14
+      ],
+      [
+        "Ideal Lake",
+        28662,
+        -14845,
+        18
+      ],
+      [
+        "McCulloch Reservoir",
+        22171,
+        12946,
+        20
+      ],
+      [
+        "Haynes Lake",
+        23642,
+        15209,
+        12
+      ],
+      [
+        "Idabel Lake",
+        22375,
+        16824,
+        12
+      ],
+      [
+        "Lambly Lake",
+        -15140,
+        -7400,
+        14
+      ],
+      [
+        "Big Horn Reservoir",
+        -12340,
+        -20626,
+        12
+      ],
+      [
+        "James Lake",
+        18022,
+        -7604,
+        10
+      ]
+    ],
+    "peaks": [
+      [
+        "Big White Mountain",
+        40340,
+        15930,
+        60
+      ],
+      [
+        "Little White Mountain",
+        11850,
+        20970,
+        50
+      ],
+      [
+        "Okanagan Mountain",
+        -8140,
+        18980,
+        45
+      ],
+      [
+        "Terrace Mountain",
+        -9310,
+        -23300,
+        45
+      ],
+      [
+        "Whiterocks Mountain",
+        -18460,
+        -13850,
+        45
+      ],
+      [
+        "Black Knight Mountain",
+        13650,
+        1140,
+        22
+      ],
+      [
+        "Carrot Mountain",
+        -11700,
+        -3030,
+        22
+      ],
+      [
+        "Mount Swite",
+        -10300,
+        -8420,
+        20
+      ],
+      [
+        "Mount Hayman",
+        -5930,
+        -5740,
+        18
+      ],
+      [
+        "Blue Grouse Mountain",
+        -2450,
+        -8900,
+        18
+      ],
+      [
+        "Mount Boucherie",
+        -5510,
+        3590,
+        18
+      ],
+      [
+        "Knox Mountain",
+        1170,
+        -3170,
+        14
+      ],
+      [
+        "Mount Dilworth",
+        4450,
+        -1710,
+        12
+      ],
+      [
+        "Spion Kop",
+        5600,
+        -24610,
+        18
+      ],
+      [
+        "Long Mountain",
+        17780,
+        -22080,
+        18
+      ],
+      [
+        "Buck Mountain",
+        42660,
+        -18710,
+        28
+      ],
+      [
+        "Mount Law",
+        -16880,
+        6740,
+        16
+      ],
+      [
+        "Mount Eneas",
+        -18790,
+        21450,
+        20
+      ],
+      [
+        "Mount Drought",
+        -14180,
+        8370,
+        14
+      ],
+      [
+        "Grizzly Hill",
+        27550,
+        -18740,
+        16
       ]
     ]
   },
