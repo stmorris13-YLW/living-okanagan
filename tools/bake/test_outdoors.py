@@ -1,0 +1,57 @@
+"""  CITY=kelowna .geo/venv-world/bin/python tools/bake/test_outdoors.py"""
+import math, os, sys, unittest, numpy as np, shapely
+from shapely.geometry import LineString, Point, Polygon, box
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import detail, outdoors as o
+turned = lambda g, deg: shapely.affinity.rotate(g, -deg, origin=(0, 0))   # deg clockwise, as a bearing
+import shapely.affinity
+
+class Courts(unittest.TestCase):
+    def test_share(self):
+        self.assertEqual(o.share('tennis', 36, 18), (1, 1, False)); self.assertEqual(o.share('tennis', 73, 37), (2, 2, False)); self.assertEqual(o.share('tennis', 55, 37), (3, 1, True)); self.assertEqual(o.share('soccer', 100, 60), (1, 1, False))
+    def test_court_keeps_its_bearing_and_fits(self):
+        for deg in (0, 30, 77, 120):
+            c = o.court(turned(box(-9, -18, 9, 18), deg), 'tennis', 'yes'); k, x, n, b, l, w, i, j, turn, L, W, f = c
+            self.assertEqual((k, i, j, turn, f), ('tennis', 1, 1, 0, 1)); self.assertLess(min(abs(b - deg) % 180, 180 - abs(b - deg) % 180), 1.1); self.assertAlmostEqual(l, 36, 1); self.assertLessEqual(L, l); self.assertLessEqual(W, w)
+    def test_small_and_strange_outlines(self):
+        self.assertIsNone(o.court(box(0, 0, 9, 4), 'tennis')); self.assertIsNone(o.court(box(0, 0, 30, 15), 'chess')); self.assertEqual(o.court(box(0, 0, 14, 15), 'basketball')[-1], 2)
+        c = o.court(box(0, 0, 50, 30), 'soccer'); self.assertLess(c[9], 50); self.assertLess(c[10], 30)
+    def test_ball_field_has_home_at_its_square_corner(self):
+        arc = [(90 * math.cos(t), 90 * math.sin(t)) for t in np.linspace(0, math.pi / 2, 24)]; k, x, n, b, reach, base, lit = o.court(Polygon([(0, 0), *arc]), 'baseball')
+        self.assertLess(math.hypot(x, n), 1); self.assertLess(abs(b - 45), 3); self.assertEqual((round(reach), base, lit), (90, 27.4, 0))
+    def test_track_counts_lanes(self):
+        ring = lambda r: LineString([(0, -42), (0, 42)]).buffer(r, 32); c = o.court(shapely.difference(ring(46.2), ring(36.5)), 'running'); self.assertEqual((c[0], c[6]), ('track', 8))
+    def test_grounds_gather_and_name(self):
+        rows = [(box(x, 0, x + 18, 36), o.court(box(x, 0, x + 18, 36), 'tennis')) for x in (0, 40, 400)]; g = o.grounds(rows, [(box(-50, -50, 200, 200), 'City Park'), (box(-5000, -5000, 5000, 5000), 'Everything')])
+        self.assertEqual([(q['n'], q['k']) for q in g], [('City Park', {'tennis': 2}), ('Everything', {'tennis': 1})])
+
+class Trails(unittest.TestCase):
+    def test_joined_measured_and_read_back(self):
+        rows = [(LineString([(0, 0), (600, 0)]), 'Creek Greenway', 'path', 'gravel'), (LineString([(600, 0), (600, 600)]), 'Creek Greenway', 'cycleway', 'paved'), (LineString([(0, 0), (2000, 0)]), 'Smith Road', 'track', ''), (LineString([(0, 9), (2000, 9)]), 'Snowmobile Loop', 'track', ''), (LineString([(0, 0), (90, 0)]), 'Short Cut', 'path', '')]
+        t = o.trails(rows, box(-10, -10, 5000, 5000), skip='Snowmobile'); self.assertEqual([(q['n'], q['m'], q['h']) for q in t], [('Creek Greenway', 1200, .5)])
+        p = np.array(t[0]['p'][0]).reshape(-1, 2).cumsum(0) * 2; self.assertAlmostEqual(LineString(p).length, 1200, delta=6)
+        self.assertEqual(o.trails([(LineString([(0, 0), (900, 0)]), 'Phase I', 'path', '')], box(-10, -10, 5000, 5000), call={'Phase I': 'Greenway'})[0]['n'], 'Greenway')
+
+class Docks(unittest.TestCase):
+    lake = box(-500, 0, 500, 1000)
+    def test_a_mark_on_the_shore_becomes_a_dock_over_the_water(self):
+        d = o.typical([Point(0, 0), Point(300, -200)], [self.lake], []); self.assertEqual(len(d), 1); self.assertGreater(d[0].intersection(self.lake).length, 7); self.assertLess(abs(d[0].coords[-1][0]), 1)
+        self.assertEqual(o.typical([Point(0, 0)], [self.lake], [LineString([(1, 0), (1, 20)])]), [])
+    def test_a_boat_lies_in_open_water_beside_the_dock(self):
+        line = LineString([(0, -2), (0, 22)]); deck = line.buffer(.95, cap_style='flat'); x, n, b = o.beside(line, .95, self.lake, deck)
+        hull = detail._box(np.array([x, n]), np.array([math.cos(b), math.sin(b)]), np.array([-math.sin(b), math.cos(b)]), 3.6, 1.2); self.assertFalse(hull.intersects(deck)); self.assertTrue(self.lake.contains(hull)); self.assertLess(hull.distance(deck), 1.2)
+        self.assertIsNone(o.beside(LineString([(0, 0), (0, 4)]), .95, self.lake, deck))
+    def test_groups_and_spine(self):
+        self.assertEqual(o.groups([box(0, 0, 9, 1), box(9, 0, 10, 9), box(50, 0, 60, 1)]), [[0, 1], [2]]); l, h = o.spine(box(0, 0, 2, 20)); self.assertAlmostEqual(l.length, 20); self.assertAlmostEqual(h, 1); self.assertIsNone(o.spine(box(0, 0, 30, 60))[0])
+    def test_marina_takes_the_nearest_listing(self):
+        m = o.marinas([(box(0, 0, 100, 100), ''), (box(900, 0, 999, 99), 'Yacht Club')], [('Bay Marina', 120, 50), ('Far Marina', 5000, 0)], {'Bay Marina': 'Shelter Bay'}, ['Far Marina']); self.assertEqual([q[0] for q in m], ['Shelter Bay', 'Yacht Club', 'Far Marina'])
+
+class Makers(unittest.TestCase):
+    def row(self, n, k='winery', at=(0, 0), c=.99, street='1 Hill Rd', web=(), **q): return dict(id=n, names={'primary': n}, basic_category=k, confidence=c, at=at, addresses=[{'freeform': street, 'locality': 'Naramata'}], websites=list(web), **q)
+    def test_kinds_doubles_and_what_the_city_says(self):
+        rows = [self.row('Hill Winery'), self.row('Hill Winery Ltd', c=.96), self.row('Oak Cider Co', 'brewery', street='2 Hill Rd'), self.row('Bee Meadery', street='3 Hill Rd'), self.row('Valley Wine Tours', street='4 Hill Rd'), self.row('Doubtful Winery', c=.6), self.row('Known Winery', c=.6, street='5 Hill Rd'), self.row('Shut Winery', operating_status='permanently_closed'), self.row('U Brew')]
+        got = o.makers(rows, lambda q: True, {'also': ['Known Winery'], 'skip': ['U Brew'], 'call': {'Known Winery': 'Known Estate'}}); self.assertEqual([(q['k'], q['n']) for q in got], [('cidery', 'Oak Cider Co'), ('meadery', 'Bee Meadery'), ('winery', 'Hill Winery'), ('winery', 'Known Estate')]); self.assertEqual(got[0]['a'], '2 Hill Rd, Naramata')
+    def test_only_a_place_s_own_page(self):
+        self.assertEqual(o.own_page('Hill Winery', 'http://www.HillWinery.ca/?utm=1'), 'https://www.hillwinery.ca'); self.assertEqual(o.own_page('Hill Winery', 'https://www.news.ca/hill'), ''); self.assertEqual(o.own_page('Hill Winery', 'https://linktr.ee/hillwinery'), 'https://linktr.ee/hillwinery'); self.assertEqual(o.own_page('Kelowna Winery', 'https://kelownanews.com', {'kelowna'}), '')
+
+if __name__ == '__main__': unittest.main()

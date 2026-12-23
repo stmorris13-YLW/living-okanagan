@@ -1,0 +1,284 @@
+"""What there is to do out of doors, for a city whose map has it: courts and pitches, named trails, docks with the boats at them, and
+where wine, beer, cider and spirits are made. It writes cities/<CITY>/static/city/outdoors.json, which is kept with the code, so it
+needs no new tiles (web/src/live/outdoors.ts draws it).
+
+  CITY=... .geo/venv-world/bin/python tools/bake/outdoors.py [--fresh]
+
+It reads Overture Maps (as overture_layers.py does) and keeps the rows it downloads in .geo/<CITY>/overture/rows; --fresh gets the newest
+release. What the map cannot know (which listings are shops, what a place calls itself) a city may say in cities/<CITY>/outdoors.json:
+see docs/NEW_CITY.md. Coordinates here are local metres, x east and n north; the file's units are given where each part is made."""
+import collections, json, math, os, pickle, re, sys, unicodedata, numpy as np, shapely, shapely.ops
+from shapely import STRtree
+from shapely.geometry import LineString, Point, Polygon
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import detail
+from overture_layers import name, surface
+
+FILE_NOTE = 'made by tools/bake/outdoors.py'
+xy = lambda g: (float(g.x), float(g.y))
+polys = lambda g: [p for p in shapely.get_parts(g) if p.geom_type == 'Polygon']
+def tags(r): return dict(r.get('source_tags') or {})
+def bearing(dx, dn): return round(math.degrees(math.atan2(dx, dn)) % 360)   # degrees clockwise from north
+
+def frame(p):
+    """(x, n of the middle, unit vector of the long side, length, width) of an outline"""
+    c = shapely.get_coordinates(shapely.minimum_rotated_rectangle(p))
+    if len(c) < 5: return None
+    a, b = c[1] - c[0], c[2] - c[1]; la, lb = math.hypot(*a), math.hypot(*b)
+    if lb > la: a, la, lb = b, lb, la
+    if lb < .5: return None
+    m = c[:4].mean(0); return float(m[0]), float(m[1]), a / la, la, lb
+
+# ------------------------------------------------------------------ courts and pitches
+SPORT = {'tennis': 'tennis', 'pickleball': 'pickleball', 'basketball': 'basketball', 'beachvolleyball': 'volleyball', 'volleyball': 'volleyball', 'soccer': 'soccer', 'baseball': 'baseball', 'softball': 'softball', 'canadian_football': 'gridiron', 'american_football': 'gridiron', 'running': 'track'}
+SIZE = {'tennis': (23.77, 10.97), 'pickleball': (13.41, 6.10), 'basketball': (28, 15), 'volleyball': (16, 8), 'soccer': (105, 68), 'gridiron': (137.2, 59.4)}   # the playing lines, in metres
+ROOM = {'tennis': (36.6, 18.3), 'pickleball': (18.3, 9.1), 'basketball': (30, 17), 'volleyball': (22, 14)}   # with the room round them
+FIELD = {'soccer', 'gridiron'}
+def share(kind, l, w):
+    """How courts fill an outline l by w: (how many along it, how many across it, whether they lie across it)"""
+    if kind not in ROOM: return 1, 1, False
+    a, c = ROOM[kind]; best = None
+    for turn, (p, q) in ((False, (a, c)), (True, (c, a))):
+        i, j = max(1, round(l / p)), max(1, round(w / q)); off = abs(math.log(l / i / p)) + abs(math.log(w / j / q)) + (1e-6 if turn else 0)
+        if best is None or off < best[0]: best = (off, min(i, 12), min(j, 8), turn)
+    return best[1:]
+
+def court(g, sport, lit='', hoops=''):
+    """One outline as the file has it: [sport, x, n, bearing of its long side, length, width, how many along, how many across, 1 where they
+    lie across it, length and width of the playing lines, 1 lit | 2 half a court], or None. A ball field is [sport, x, n of home plate,
+    bearing to second base, how far it reaches, metres between the bases, 1 lit], a running track [.., length, width, lanes, 1 lit]."""
+    k = next((SPORT[s] for s in str(sport or '').split(';') if s in SPORT), None)
+    if not k or not polys(g): return None
+    big = max(polys(g), key=lambda p: p.area); f = frame(big); on = int(lit == 'yes')
+    if not f: return None
+    x, n, u, l, w = f; b = bearing(*u)
+    if k in ('baseball', 'softball'):
+        if w < 25: return None
+        h, to, reach = home(big); return [k, round(h[0], 1), round(h[1], 1), bearing(*to), round(reach), 27.4 if k == 'baseball' and reach > 85 else 18.3, on]
+    if k == 'track':
+        if not big.interiors or l < 60: return None
+        wide = min(LineString(big.interiors[0].coords).distance(Point(c)) for c in big.exterior.coords); return [k, round(x, 1), round(n, 1), b, round(l, 1), round(w, 1), max(1, min(10, round(wide / 1.22))), on]
+    L, W = SIZE[k]; i, j, turn = share(k, l, w); al, aw = (w / j, l / i) if turn else (l / i, w / j); half = 0
+    if k in FIELD:   # a field for children is smaller, and its lines keep in step with it
+        if l < 25 or w < 15: return None
+        L, W = min(L, al * .93), min(W, aw * .92)
+    else:
+        if k == 'basketball' and (hoops == '1' or l < 19 or l / w < 1.25) and i == j == 1: half = 2; L, W = min(14, l * .95), min(15, w * .95)
+        s = min(1.0, al * .97 / L, aw * .97 / W); L, W = L * s, W * s
+        if s < .5 or min(L, W) < 3.4: return None
+    return [k, round(x, 1), round(n, 1), b, round(l, 1), round(w, 1), i, j, int(turn), round(L, 1), round(W, 1), on | half]
+
+def home(p):
+    """A ball field is a fan with home plate at its sharpest square corner: ((x, n), unit vector to second base, how far the field reaches)"""
+    c = shapely.get_coordinates(p.simplify(4).exterior)[:-1]; m = np.array(xy(p.centroid)); best = None
+    for i in range(len(c)):
+        a, b = c[i - 1] - c[i], c[(i + 1) % len(c)] - c[i]; la, lb = np.hypot(*a), np.hypot(*b)
+        if min(la, lb) < 12: continue
+        t = math.degrees(math.acos(max(-1, min(1, float(a @ b) / (la * lb))))); h = a / la + b / lb; h /= max(np.hypot(*h), 1e-9)
+        if h @ (m - c[i]) <= 0: continue   # a corner that points into the field
+        s = abs(t - 90) - min(la, lb) * .15
+        if best is None or s < best[0]: best = (s, c[i], h)
+    if best is None: q = c[np.argmax(np.hypot(*(c - m).T))]; best = (0, q, (m - q) / max(np.hypot(*(m - q)), 1e-9))
+    return best[1], best[2], max(0.0, *((shapely.get_coordinates(p.exterior) - best[1]) @ best[2]))
+
+PLACES = {'park', 'school', 'college', 'university', 'recreation_ground', 'camp_site', 'military', 'barracks', 'resort', 'stadium', 'playground', 'sports_centre'}   # what courts may be named after
+def grounds(rows, parks, near=70.0):
+    """Courts that lie together, as one place to go to: [{n the park or school they are in, x, n, k {sport: how many}, l 1 where lit}].
+    rows: [(outline, court())]; parks: [(outline, name)]"""
+    left, out = set(range(len(rows))), []; tree = STRtree([g for g, _ in rows]) if rows else None; pt = STRtree([g for g, _ in parks]) if parks else None
+    while left:
+        todo, got = [min(left)], []; left.discard(todo[0])
+        while todo:
+            i = todo.pop(); got.append(i); hit = [int(j) for j in tree.query(rows[i][0], predicate='dwithin', distance=near) if int(j) in left]; left.difference_update(hit); todo += hit
+        k = collections.Counter()
+        for i in got: r = rows[i][1]; k[r[0]] += r[6] * r[7] if len(r) == 12 else 1
+        c = shapely.union_all([rows[i][0] for i in got]); p = rows[max(got, key=lambda i: -rows[i][0].centroid.distance(c.centroid))][0].representative_point()
+        inside = sorted((parks[j][0].area, parks[j][1]) for j in pt.query(p, predicate='within')) if pt is not None else []
+        out.append(dict(n=inside[0][1] if inside else '', x=round(p.x), y=round(p.y), k=dict(k.most_common()), l=int(any(rows[i][1][-1] & 1 for i in got))))
+    return out
+
+# ------------------------------------------------------------------ trails
+WAYS = {'path', 'footway', 'cycleway', 'track', 'pedestrian', 'steps', 'bridleway'}
+HARD = {'paved', 'asphalt', 'concrete', 'paving_stones'}
+ROADS = r'\b(Road|Rd|Street|St|Avenue|Ave|Drive|Crescent|Court|Lane|Highway|FSR|F S R|Forest Service)$'
+def trails(rows, limit, least=700.0, skip=None, call=None):
+    """[{n, m its length, k path|cycle|track, h share of it paved, p [lines: x, n, then steps, in units of 2 m]}] of the paths that have
+    a name, longest first. rows: (line, name, class, surface). `skip` is a pattern of names that are not for walking or cycling."""
+    by = collections.defaultdict(list); no = re.compile('|'.join(q for q in (ROADS, skip) if q))
+    for g, n, c, s in rows:
+        n = (call or {}).get(n, n)
+        if c in WAYS and n and not no.search(n) and g.intersects(limit): by[n].append((shapely.intersection(g, limit), c, s))
+    out = []
+    for n, gs in by.items():
+        g = shapely.line_merge(shapely.union_all([q for q, *_ in gs])); m = g.length
+        if m < least: continue
+        w = collections.Counter(); hard = 0.0
+        for q, c, s in gs: w['cycle' if c == 'cycleway' else 'track' if c == 'track' else 'path'] += q.length; hard += q.length * (s in HARD)
+        P = []
+        for p in sorted((p for p in shapely.get_parts(g) if p.geom_type == 'LineString' and p.length > 25), key=lambda p: -p.length):
+            c = np.round(shapely.get_coordinates(p.simplify(4)) / 2).astype(int); d = np.diff(c, axis=0); d = d[np.any(d != 0, 1)]; P.append([int(v) for v in np.vstack([c[:1], d]).ravel()])
+        if P: out.append(dict(n=n, m=round(m), k=w.most_common(1)[0][0], h=round(hard / max(sum(w.values()), 1), 2), p=P))
+    return sorted(out, key=lambda t: -t['m'])
+
+# ------------------------------------------------------------------ docks, and boats at them
+FLOATS, MARINA, INLAND, TYPICAL = 1, 2, 4, 8
+def typical(points, waters, avoid, long=(16, 28)):
+    """A dock where the map has only a mark on the shore: straight out over the water, of a usual length for its place."""
+    out, tree, at = [], STRtree(waters), STRtree(avoid) if avoid else None
+    for p in points:
+        w = waters[tree.nearest(p)]; e = shapely.boundary(w)
+        if e.distance(p) > 12: continue
+        q = e.interpolate(e.project(p)) if e.geom_type != 'MultiLineString' else shapely.ops.nearest_points(e, p)[0]; ring = Point(q).buffer(14); arc = shapely.intersection(ring, w)
+        if arc.is_empty: continue
+        c = arc.centroid; d = np.array([c.x - q.x, c.y - q.y]); L = float(np.hypot(*d))
+        if L < 1: continue
+        d /= L; a = np.array([q.x, q.y]) - d * 2.5; r = long[0] + (long[1] - long[0]) * detail.chance(p.x, p.y, 7)
+        for m in (r, long[0], 10):
+            g = LineString([a, a + d * m])
+            if w.contains(LineString([a + d * 4, a + d * (m + 5)])) and (at is None or not len(at.query(g, predicate='dwithin', distance=5))): out.append(g); break
+    return out
+
+def groups(gs, near=2.4):
+    """docks that touch, together: [[index]]"""
+    tree, left, out = STRtree(gs), set(range(len(gs))), []
+    while left:
+        todo, got = [min(left)], []; left.discard(todo[0])
+        while todo:
+            i = todo.pop(); got.append(i); hit = [int(j) for j in tree.query(gs[i], predicate='dwithin', distance=near) if int(j) in left]; left.difference_update(hit); todo += hit
+        out.append(sorted(got))
+    return out
+
+def beside(line, half, water, solid):
+    """a boat at a dock of someone's own: alongside its outer end, on whichever side has the room. (x, n, bearing in radians from east) or None"""
+    c = shapely.get_coordinates(line); ends = [(c[-1], c[-2]), (c[0], c[1])]; ends.sort(key=lambda e: -shapely.boundary(water).distance(Point(e[0])))
+    e, b = ends[0]; d = e - b; L = float(np.hypot(*d)); left = 1 if detail.chance(*e, 3) < .5 else -1
+    if L < 6: return None
+    d /= L; s = np.array([-d[1], d[0]])
+    for q in (left, -left):
+        m = e - d * 4.4 + s * q * (half + 1.75); hull = detail._box(m, d, s, 3.8, 1.3)
+        if water.contains(hull) and not solid.intersects(hull): return float(m[0]), float(m[1]), math.atan2(d[1], d[0])
+    return None
+
+def spine(p):
+    """the line down the middle of a dock drawn as an outline, and half its width; a broad pier has none"""
+    f = frame(p)
+    if not f or p.area > 260 or f[4] > 9: return None, 0
+    x, n, u, l, w = f; return LineString([(x - u[0] * l / 2, n - u[1] * l / 2), (x + u[0] * l / 2, n + u[1] * l / 2)]), w / 2
+
+def marinas(outlines, listed, call=None, also=(), skip=()):
+    """[(name, x, n, outline or None)]. An outline without a name takes that of the nearest listing; a listing with no outline stands alone if the city asks for it.
+    outlines: [(outline, name)]; listed: [(name, x, n)]"""
+    call = call or {}; out = []
+    for g, n in outlines:
+        if not n:
+            near = sorted((g.distance(Point(x, y)), m) for m, x, y in listed if m not in skip); n = near[0][1] if near and near[0][0] < 160 else ''
+        p = g.representative_point(); out.append((call.get(n, n), p.x, p.y, g))
+    for n in also:
+        hit = next(((x, y) for m, x, y in listed if m == n), None)
+        if hit and not any(q[0] == call.get(n, n) for q in out): out.append((call.get(n, n), *hit, None))
+    return out
+
+# ------------------------------------------------------------------ where wine, beer, cider and spirits are made
+MAKES = {'winery': 'winery', 'brewery': 'brewery', 'distillery': 'distillery'}
+CIDER, MEAD, NOT = re.compile(r'\bcider|cidery', re.I), re.compile(r'\bmead(ery)?\b|honey wine', re.I), re.compile(r'\b(Tours?|Trail|Route|Wine Shop(pe)?|Accessories)\b', re.I)
+CONFIDENT = .95   # listings come from businesses' own pages; below this many are closed, moved or listed twice
+COMMON = {'winery', 'estate', 'cellars', 'farm', 'farms', 'brewing', 'brewery', 'wine', 'wines', 'family', 'vineyard', 'vineyards', 'company', 'cider', 'cidery', 'craft', 'distillery', 'spirits', 'organic'}
+flat = lambda t: re.sub('[^a-z0-9]', '', unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode().lower())
+def own_page(n, url, common=()):
+    """the address, if it looks like the place's own: a word of its name stands in it. Listings give strangers' pages for some."""
+    u = re.sub('^(https?://)([^/]+)', lambda m: m[1] + m[2].lower(), (url or '').split('?')[0].rstrip('/'))
+    if not re.match(r'https?://', u): return ''
+    host = flat(u.split('/', 3)[2] + (u.split('/', 3)[3] if u.count('/') > 2 and re.search(r'linktr\.ee|instagram', u) else ''))
+    words = {w for w in map(flat, re.split(r"[^\w']+", n)) if len(w) > 2 and w not in COMMON and w not in common}
+    return re.sub('^http:', 'https:', u) if any(w in host for w in words) else ''
+
+def makers(rows, inside, say=None, common=()):
+    """[{k winery|brewery|cidery|distillery|meadery, n, x, y, a address, u page}] of the places that make a drink and pour it. rows: Overture places.
+    say: what the city knows better: {"skip": [names], "also": [names below CONFIDENT], "kind": {name: kind}, "call": {name: name}, "page": {name: address}}"""
+    say = say or {}; also, skip, kind, call, page = (say.get(k, {}) for k in ('also', 'skip', 'kind', 'call', 'page')); out = []; seen = collections.defaultdict(list)
+    for r in sorted(rows, key=lambda r: (-(r.get('confidence') or 0), r['id'])):
+        n = re.sub(r'\s+', ' ', name(r)).strip(); k = MAKES.get(r.get('basic_category'))
+        if not n or n in skip or r.get('operating_status') not in (None, 'open'): continue
+        k = kind.get(n) or ('cidery' if CIDER.search(n) else 'meadery' if MEAD.search(n) else k)
+        if not k or n not in also and ((r.get('confidence') or 0) < CONFIDENT or NOT.search(n)): continue
+        g = r['at']
+        if not inside(g): continue
+        shown = call.get(n, n); key = re.sub('(ltd|inc|co|company)$', '', flat(shown.replace('&', 'and')))
+        a = (r.get('addresses') or [{}])[0]; street = re.sub(r'\s+', ' ', a.get('freeform') or '').strip(); town = a.get('locality') or ''
+        if any(n in also or math.dist(g, q) < 1500 or street and street == t for q, t in seen[key]): continue   # listed twice
+        seen[key].append((g, street))
+        if not re.match(r'^[\d#]', street) or re.search(r'(\d+) \1 ', street): street = ''
+        u = page[n] if n in page else next((q for q in (own_page(shown, w, common) for w in r.get('websites') or []) if q), '')
+        out.append(dict(k=k, n=shown, x=round(g[0]), y=round(g[1]), **({'a': ', '.join(q for q in (street, '' if re.search('Okanagan', town) else town) if q)} if street else {}), **({'u': u} if u else {})))
+    return sorted(out, key=lambda o: (o['k'], o['n'].lower()))
+
+# ------------------------------------------------------------------ the file
+TYPES = [('base', 'land_use'), ('base', 'infrastructure'), ('base', 'water'), ('transportation', 'segment'), ('places', 'place')]
+def rows(fresh=False):
+    """the rows of Overture this needs, downloaded once: (release, {type: rows})"""
+    from geo import CITY_ID, ROOT
+    d = os.path.join(ROOT, '.geo', CITY_ID, 'overture', 'rows'); os.makedirs(d, exist_ok=True); v = os.path.join(d, 'release'); need = [t for t in TYPES if fresh or not os.path.exists(f'{d}/{t[1]}.pkl')]
+    if need:
+        import concurrent.futures as cf; from overture_layers import fetch, release
+        rel = open(v).read().strip() if os.path.exists(v) and not fresh and len(need) < len(TYPES) else release()
+        with cf.ThreadPoolExecutor(3) as ex:
+            for t, l in ex.map(lambda t: fetch(*t, rel), need): pickle.dump(l, open(f'{d}/{t}.pkl', 'wb'))
+        open(v, 'w').write(rel)
+    return open(v).read().strip(), {t: pickle.load(open(f'{d}/{t}.pkl', 'rb')) for _, t in TYPES}
+
+def main():
+    from geo import CITY, CITY_DIR, LAKE_NAMES, N, E, S, W, fwd, to_local
+    rel, R = rows('--fresh' in sys.argv); p = os.path.join(CITY_DIR, 'outdoors.json'); say = json.load(open(p, encoding='utf8')) if os.path.exists(p) else {}
+    limit = shapely.box(*(float(v) for v in fwd(W, S)), *(float(v) for v in fwd(E, N)))
+    geo = lambda r: (lambda g: g if g.is_valid else g.buffer(0))(to_local(shapely.from_wkb(r['geometry'])))
+    # courts
+    use = [(geo(r), r) for r in R['land_use'] if r['class'] in ('pitch', 'track') or name(r)]; C = []
+    for g, r in use:
+        t = tags(r)
+        if r['class'] not in ('pitch', 'track') or not limit.contains(g): continue
+        c = court(g, t.get('sport') or ('running' if r['class'] == 'track' else ''), t.get('lit', ''), t.get('hoops', ''))
+        if c and not any(q.intersection(g).area > .5 * g.area for q, o in C[-60:] if o[0] == c[0]): C.append((g, c))
+    parks = [(g, name(r)) for g, r in use if name(r) and polys(g) and r['class'] in PLACES]
+    play = grounds(C, parks)
+    # trails
+    t = say.get('trails', {}); T = trails([(geo(r), name(r), r.get('class'), surface(r)) for r in R['segment'] if r.get('subtype') == 'road' and name(r) and r.get('class') in WAYS], limit, t.get('least', 700), t.get('skip'), t.get('call'))
+    # docks: lines the bake leaves out, the broad ones it draws, and marks on a shore
+    waters = [(q, name(r)) for r in R['water'] if r['class'] in ('lake', 'reservoir', 'ocean', 'bay', 'river') or r['subtype'] == 'ocean' for q in polys(geo(r)) if q.area > 2e4]; wet = [q for q, _ in waters]; tree = STRtree(wet)
+    lines, broad, marks = [], [], []
+    for r in R['infrastructure']:
+        if r['class'] != 'pier': continue
+        g, q = geo(r), tags(r)
+        if not limit.contains(g): continue
+        if g.geom_type == 'LineString' and g.length > 4: lines.append((g, q))
+        elif g.geom_type == 'Point': marks.append(g)
+        else: broad += polys(g)
+    lines += [(g, {'typical': '1'}) for g in typical(marks, wet, [g for g, _ in lines] + broad)]
+    m = say.get('marinas', {}); boat = re.compile('marina|yacht|boat', re.I); listed = [(name(r), *xy(geo(r))) for r in R['place'] if (r.get('basic_category') == 'marina' or name(r) in m.get('also', []) or name(r) in m.get('call', {})) and (boat.search(name(r)) or name(r) in m.get('also', []))]
+    M = [q for q in marinas([(g, name(r)) for r in R['land_use'] if r['class'] == 'marina' or tags(r).get('leisure') == 'marina' for g in [geo(r)] if polys(g) and limit.contains(g)], listed, m.get('call'), m.get('also', ()), m.get('skip', ()))]
+    MA = shapely.union_all([q[3].buffer(25) for q in M if q[3] is not None] or [Polygon()]); shapely.prepare(MA)
+    half = lambda g, q, big: (float(q['width']) / 2 if re.fullmatch(r'[\d.]+', q.get('width', '')) else 1.0 if big and g.length > 45 else .75 if big else .95)
+    solid = [g for g, _ in lines] + broad; tiles = collections.defaultdict(lambda: dict(d=[], b=[])); berths = []
+    for got in groups(solid):
+        gs = [solid[i] for i in got]; whole = shapely.union_all(gs); big = MA.intersects(whole) or sum(solid[i].length if i < len(lines) else solid[i].length / 2 for i in got) > 170 and len(got) > 4
+        k = int(tree.nearest(whole)); w = shapely.intersection(wet[k], whole.buffer(60)); inland = waters[k][1] not in LAKE_NAMES and waters[k][1] != ''
+        hs = [half(*lines[i], big) if i < len(lines) else 0 for i in got]; decks = [solid[i].buffer(h, cap_style='flat', join_style='mitre') if h else solid[i] for i, h in zip(got, hs)]
+        for i, h in zip(got, hs):
+            if not h: continue
+            g, q = lines[i]; c = np.round(shapely.get_coordinates(g.simplify(.3)) * 10).astype(int); fl = (FLOATS if q.get('floating') == 'yes' or big else 0) | (MARINA if big else 0) | (INLAND if inland else 0) | (TYPICAL if q.get('typical') else 0)
+            tiles[int(c[0][0] // 10000), int(c[0][1] // 10000)]['d'].append([fl, round(h * 20), *(int(v) for v in np.vstack([c[:1], np.diff(c, axis=0)]).ravel())])
+        if big: B = detail.berths(decks, w)
+        else: s = shapely.union_all(decks); B = [b for i, h in zip(got, hs) for g, k_ in [(solid[i], h) if h else spine(solid[i])] if g is not None and detail.chance(*shapely.get_coordinates(solid[i])[0], 5) < .72 for b in [beside(g, k_, w, s)] if b]
+        for x, n, b in B: berths.append((x, n)); tx, ty = int(x // 1000), int(n // 1000); tiles[tx, ty]['b'] += [round((x - tx * 1000 - 500) * 16), round((n - ty * 1000 - 500) * 16), detail.prop_code('yacht' if detail.chance(x, n, 4) < (.27 if big else .05) else 'launch', b)]
+    bt = STRtree([Point(b) for b in berths]) if berths else None
+    H = [dict(n=n, x=round(x), y=round(y), b=len(bt.query((g.buffer(25) if g is not None else Point(x, y).buffer(130)), predicate='intersects')) if bt is not None else 0) for n, x, y, g in M if n]
+    # places
+    for r in R['place']: r['at'] = xy(to_local(shapely.from_wkb(r['geometry'])))
+    P = makers(R['place'], lambda q: limit.contains(Point(q)), say.get('makers'), {flat(CITY['name']), *map(flat, CITY.get('region', '').split())})
+    out = dict(note=FILE_NOTE, v=rel, courts=[c for _, c in C], grounds=play, trails=T, marinas=sorted(H, key=lambda h: -h['b']), tiles={f'{a}_{b}': {k: v for k, v in t.items() if v} for (a, b), t in sorted(tiles.items())}, makers=P)
+    f = os.path.join(CITY_DIR, 'static', 'city', 'outdoors.json'); os.makedirs(os.path.dirname(f), exist_ok=True)
+    row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
+    with open(f, 'w', encoding='utf8') as o:   # a line to each thing, so that a change to the file can be read
+        o.write('{' + ',\n'.join(f'{row(k)}:' + ('[\n' + ',\n'.join(map(row, v)) + ']' if isinstance(v, list) else '{\n' + ',\n'.join(f'{row(a)}:{row(b)}' for a, b in v.items()) + '}' if isinstance(v, dict) else row(v)) for k, v in out.items()) + '}\n')
+    print(f'{f}: {os.path.getsize(f) / 1024:.0f} kB from Overture {rel}: courts', dict(collections.Counter(c[0] for _, c in C)), 'in', len(play), 'places; trails', len(T), f"{sum(q['m'] for q in T) / 1000:.0f} km; docks", sum(len(t['d']) for t in tiles.values()), 'berths', len(berths), 'marinas', len(H), '; makers', dict(collections.Counter(q['k'] for q in P)))
+
+if __name__ == '__main__': main()

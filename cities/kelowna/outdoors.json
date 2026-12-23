@@ -1,0 +1,50 @@
+{
+  "trails": {
+    "least": 1000,
+    "skip": "Snowmobile|Moto|Dirt Bike|A Sanchez|^Quad|RV Access|^Private|[Cc]losed|^Trail$|^Lower trail$|^Connector$|^Nature Trail$|Tree Skiing|^Racing Trail|^Bellevue Access$|^Abandoned|Protected Bike lane|dog park|^Playground$|^Park Loop$|^STD$|She Goes Down|Cat's Ass|Moose Knuckle|2 Joints|Pol-E-Am|38DD|Hot Lips|Stinky Pinky|Yo Momma|Dope On A Rope|Big Drop",
+    "call": {
+      "Mission Creek Greenway Phase I": "Mission Creek Greenway",
+      "Mission Creek Greenway Phase II": "Mission Creek Greenway",
+      "Kettle Valley Railway": "Kettle Valley Rail Trail",
+      "Adra Tunnel": "Kettle Valley Rail Trail",
+      "Highlands Trail - High Rim Trail": "High Rim Trail",
+      "High Rim Trail - Upper Kal Park": "High Rim Trail",
+      "McCullough Snowmobile Trails / High Rim Trail": "High Rim Trail",
+      "Gray Canal Trail": "Grey Canal Trail",
+      "Silver Star Rd Multi Use path": "Silver Star Road Multi-Use Path",
+      "Mcdougall Rim": "McDougall Rim Trail",
+      "Wildhorse Canyon": "Wildhorse Canyon Trail",
+      "Casorso ATC": "Casorso Active Transportation Corridor"
+    }
+  },
+  "marinas": {
+    "also": ["West Harbour Resort", "Turtle Bay Marina", "Oyama Yacht Club", "West Kelowna Yacht Club", "Newport Beach Marina"],
+    "call": { "Pentowna Marina Peachland": "Pentowna Marina", "West Harbour Resort": "West Harbour Marina" }
+  },
+  "makers": {
+    "also": ["Quail's Gate Winery", "Bella Sparkling Winery", "Monster Vineyards", "Pamplemousse Jus Natural Winery Inc.", "OnZi Wines", "Cutwater Brewing and Lounge", "Freddy's Brewpub", "Double Cross Cidery", "Tony's Craft Cidery", "Forbidden Spirits", "Legend Distillery", "Wiseacre Distillery"],
+    "skip": ["The Vibrant Vine", "Hainle Vineyards Estate Winery", "Vice and Virtue Brewing Co.", "Fitzpatrick Family Vineyards", "Lock and Worth Winery", "Jason Parkes Customs", "MotherLove Ferments", "Mission Creek Wine Cellars", "Vernon Vintners", "Wine Central", "Winston Estate Vineyard"],
+    "kind": { "OnZi Wines": "winery", "Freddy's Brewpub": "brewery", "Ve Oh Lay Acres Honey Winery and Farm": "meadery" },
+    "call": {
+      "Quail's Gate Winery": "Quails' Gate Estate Winery",
+      "St Hubertus & Oak Bay Estate Winery": "St. Hubertus & Oak Bay Estate Winery",
+      "Pamplemousse Jus Natural Winery Inc.": "Pamplemousse Jus",
+      "Kettle Valley Winery LTD": "Kettle Valley Winery",
+      "Rollingdale Winery Inc": "Rollingdale Winery",
+      "Railside Brewing Ltd": "Railside Brewing",
+      "Maple Leaf Spirits Inc.": "Maple Leaf Spirits",
+      "Legend Distillery": "Legend Distilling",
+      "Indigenous World": "Indigenous World Winery",
+      "Tender Hope Winery 濠久酒莊": "Tender Hope Winery",
+      "Sage Hills Estate Winery and Vineyards": "Sage Hills Estate Winery",
+      "Cutwater Brewing and Lounge": "Cutwater Brewing",
+      "Highway 97 Brewing Company": "Highway 97 Brewing",
+      "Detonate Brewing Company": "Detonate Brewing",
+      "Copper Brewing Company": "Copper Brewing",
+      "Unleashed Brewing Company": "Unleashed Brewing",
+      "Britannia Brewing Co": "Britannia Brewing",
+      "Tin Whistle Brewing Co": "Tin Whistle Brewing"
+    },
+    "page": { "Quail's Gate Winery": "https://www.quailsgate.com", "Railside Brewing Ltd": "https://railsidebrewing.ca", "Lang Vineyards": "" }
+  }
+}
