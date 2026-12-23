@@ -18,7 +18,7 @@ export const STATIONS: Station[] = [
   { id: '2F19P', name: 'Oyama Lake', lat: 50.11633, lon: -119.279, z: 1360 }, { id: '2F03AP', name: 'McCulloch', lat: 49.76731, lon: -119.12403, z: 1245 },
   { id: '2F18P', name: 'Brenda Mine', lat: 49.86236, lon: -119.98211, z: 1460 }, { id: '2F08P', name: 'Greyback Reservoir', lat: 49.61634, lon: -119.42268, z: 1550 },
   { id: '2F10P', name: 'Silver Star Mountain', lat: 50.37136, lon: -119.06211, z: 1840 }, { id: '2E07P', name: 'Grano Creek', lat: 49.55197, lon: -118.6773, z: 1870 },
-  { id: '2E08P', name: 'Beaverdell', lat: 49.4564, lon: -119.0886, z: 807 },
+  { id: '2E08P', name: 'Beaverdell', lat: 49.4564, lon: -119.0886, z: 807 }, { id: '2F26P', name: 'Ellis Creek', lat: 49.4127, lon: -119.38332, z: 1540 },
 ];
 const VALLEY_Z = 433, HOUR = 3600e3;
 

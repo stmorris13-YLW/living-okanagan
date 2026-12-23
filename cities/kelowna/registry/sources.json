@@ -156,7 +156,7 @@
   "docs": "https://open.canada.ca/data/en/dataset/3a34bdd1-61b2-4687-8b55-c5db5e13ff50",
   "endpoint": "https://www.env.gov.bc.ca/wsd/data_searches/snow/asws/data/SD.csv",
   "dataType": "CSV: a column for each station, a row for each hour since 1 October; SD depth, TA air temperature, SW water content",
-  "coverage": "Nine stations from 807 to 1,870 m on and around the map; six stand on it",
+  "coverage": "Ten stations from 807 to 1,870 m on and around the map; six stand on it",
   "rateLimit": "not published; polled every 30 min",
   "updateFrequency": "hourly",
   "license": "Open Government Licence – British Columbia (linked from the dataset's record on open.canada.ca, read 2026-12-23; re-read before going public)",
