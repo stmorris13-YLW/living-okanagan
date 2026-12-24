@@ -3,7 +3,7 @@ are the City of Kelowna's open building outlines; the shapes come from the writt
 source gives is our own reading: city.json "landmarks" says so on each card. Read by landmarks.py, in its frame: local metres,
 x east, n north, z up."""
 import math, numpy as np
-from shapely.geometry import Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 from solids import extrude, lathe, TINT
 
 DARK, TRIM, GLASS = '#3a3d40', '#e8e2d4', '#26303a'
@@ -24,15 +24,16 @@ def gable_wall(k, x0, y0, x1, y1, eave, ridge, colour, along='x', below=1.0):
     P = [(a, lo, eave), (a, hi, eave), (a, (lo + hi) / 2, ridge), (b, lo, eave), (b, hi, eave), (b, (lo + hi) / 2, ridge)]; T = np.array([(0, 2, 1), (3, 4, 5), (0, 3, 5), (0, 5, 2), (1, 2, 5), (1, 5, 4)])
     if along != 'x': P = [(q[1], q[0], q[2]) for q in P]; T = T[:, ::-1]
     k.add((np.array(P, float), T.reshape(-1)), colour)
-def opening(k, x, y, z0, w, h, face, colour=GLASS, arch=0.0, trim=TRIM, deep=.14):
-    """a window or door standing a little proud of a wall that faces 'e', 'w', 'n' or 's', its head an arc `arch` high, over a sill"""
+def opening(k, x, y, z0, w, h, face, colour=GLASS, arch=0.0, trim=TRIM, deep=.14, lit='glass'):
+    """a window or door standing a little proud of a wall that faces 'e', 'w', 'n' or 's', its head an arc `arch` high, over a sill;
+    glass is lit as an office is (lit='glass': hardly at night) or as a home is (lit='modern': most of the evening)"""
     a = np.linspace(0, math.pi, 9); head = [(-w / 2 * -math.cos(t), z0 + h - arch + arch * math.sin(t)) for t in a] if arch else [(-w / 2, z0 + h), (w / 2, z0 + h)]
     ring = [(w / 2, z0), (-w / 2, z0)] + sorted(head); s = 1 if face in 'en' else -1; n = len(ring); ax = face in 'ew'
     def at(u, z, o): return (x + s * o, y + u, z) if ax else (x + u, y + s * o, z)
     V = np.array([at(u, z, o) for o in (-.05, deep) for u, z in ring]); C = np.array([at(0, z0 + h / 2, o) for o in (-.05, deep)]); V = np.vstack([V, C]); T = []
     for i in range(n): j = (i + 1) % n; T += [(i, j, n + j), (i, n + j, n + i), (2 * n, j, i), (2 * n + 1, n + i, n + j)]
     T = np.array(T); A = V[T]; out = np.einsum('ij,ij->i', np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]), A.mean(1) - V.mean(0)); T[out < 0] = T[out < 0][:, ::-1]
-    k.add((V, T.reshape(-1)), *((TINT['darkglass'], 'glass') if colour == GLASS else (colour,)))          # glass is lit at night
+    k.add((V, T.reshape(-1)), *((TINT['darkglass'], lit) if colour == GLASS else (colour,)))
     if trim: q = [at(-w / 2 - .12, 0, -.05), at(w / 2 + .12, 0, deep + .1)]; k.block(min(q[0][0], q[1][0]), min(q[0][1], q[1][1]), max(q[0][0], q[1][0]), max(q[0][1], q[1][1]), z0 - .2, z0, trim)
 
 def chute(path, wide, thick=.15):
@@ -70,10 +71,10 @@ def brick_school(Kit):
         k.add(extrude(box(-WX + 2.1, -C, WX - 2.1, C), 0, .9, 1.0), S); k.block(-.6, -.6, .6, .6, 11, 13.6, B); k.block(-.75, -.75, .75, .75, 13.6, 13.85, S)
         for z in (1.6, 5.0):                                                                          # tall windows under segmental arches
             for s in (-1, 1):
-                for u in (-3.3, -1.1, 1.1, 3.3): opening(k, WX, s * 9.5 + u, z, 1.25, 2.3, 'e', arch=.3); opening(k, -WX, s * 9.5 + u, z, 1.25, 2.3, 'w', arch=.3)
-                for px in (-7, -4.2, -1.4, 1.4, 4.2, 7): opening(k, px, s * WY, z, 1.25, 2.3, 'n' if s > 0 else 's', arch=.3)
-            for u in (-2.9, 2.9): opening(k, WX - 2.2, u, z, 1.1, 2.1, 'e', arch=.3); opening(k, 2.2 - WX, u, z, 1.1, 2.1, 'w', arch=.3)
-        opening(k, WX - 2.2, 0, 5.0, 1.9, 2.3, 'e', arch=.3); opening(k, WX - 2.2, 0, 1.0, 2.2, 3.0, 'e', '#5b3a26', arch=.6, trim=None)
+                for u in (-3.3, -1.1, 1.1, 3.3): opening(k, WX, s * 9.5 + u, z, 1.25, 2.3, 'e', arch=.3, lit='modern'); opening(k, -WX, s * 9.5 + u, z, 1.25, 2.3, 'w', arch=.3, lit='modern')
+                for px in (-7, -4.2, -1.4, 1.4, 4.2, 7): opening(k, px, s * WY, z, 1.25, 2.3, 'n' if s > 0 else 's', arch=.3, lit='modern')
+            for u in (-2.9, 2.9): opening(k, WX - 2.2, u, z, 1.1, 2.1, 'e', arch=.3, lit='modern'); opening(k, 2.2 - WX, u, z, 1.1, 2.1, 'w', arch=.3, lit='modern')
+        opening(k, WX - 2.2, 0, 5.0, 1.9, 2.3, 'e', arch=.3, lit='modern'); opening(k, WX - 2.2, 0, 1.0, 2.2, 3.0, 'e', '#5b3a26', arch=.6, trim=None)
         for i in range(5): k.add(extrude(box(WX - 2.2, -1.9, WX + .9 - i * .45, 1.9), 0, .2 + i * .2, 1.0), S)           # the steps
         return k.set(x, n, g)
     return pieces
@@ -103,10 +104,51 @@ def orchard_play(Kit):
         k.disc(4.6, -4.8, 1.5, .05, .2, A, 20); k.bar((4.6, -4.8, .2), (4.6, -4.8, 1.2), .08, W); k.tube([(4.6 + .7 * math.cos(t), -4.8 + .7 * math.sin(t), 1.1) for t in np.linspace(0, 2 * math.pi, 13)], .065, W, 5); return k.set(x, n, g)
     return pieces
 
+# ---------------------------------------------------------------------------------------------------- Rutland Centennial Hall
+def centennial_hall(Kit):
+    """a wide gabled hall lying west to east, two low rooms at the front with the way in between them, to Shepherd Road, and a door to Roxby Square"""
+    def pieces(x, n, g):
+        k, W, B, R, P = Kit(), '#d9d2c2', '#7d6a58', '#5b6166', '#efece4'; e, top, f = 4.6, 7.2, 8.4
+        gable_wall(k, -18.9, -11.1, 19.3, f, e, top - .15, W, 'x', 1.6); k.add(roof(-18.9, -11.1, 19.3, f, e, top, over=.7, along='x'), R); k.add(extrude(box(-19, -11.2, 19.4, f + .1), 0, 1.0, 1.6), B)
+        for x0, x1 in ((-18.9, -10.6), (11.3, 19.3)):
+            k.add(extrude(box(x0, f - .3, x1, 11.7), 0, 3.5, 1.6), W); k.add(extrude(box(x0 - .1, f - .3, x1 + .1, 11.8), 0, 1.0, 1.6), B); k.block(x0 - .25, f, x1 + .25, 11.95, 3.5, 3.8, R)
+            for px in (x0 + 2.2, x1 - 2.2): opening(k, px, 11.7, 1.3, 2.0, 1.5, 'n', lit='modern')
+        k.block(-10.6, f, 11.3, 11.9, 3.1, 3.45, P); k.add(extrude(box(-10.6, f, 11.3, 12.1), -.5, .02, 1.0), '#b9b2a4')                    # the canopy, and the porch under it
+        for px in (-7, -2.3, 3, 7.7): k.tube([(px, 11.5, 0), (px, 11.5, 3.1)], .14, P, 8)
+        for px in (-3.6, 0.35, 4.3): opening(k, px, f, .05, 3.0, 2.7, 'n', trim=None, lit='modern', deep=.2)
+        for px in (-8.4, 9.1): opening(k, px, f, 1.3, 2.2, 1.4, 'n', lit='modern')
+        for px in (-14, -8.4, -2.8, 2.8, 8.4, 14): opening(k, px, -11.1, 2.3, 2.4, 1.3, 's', lit='modern')
+        opening(k, -18.9, -1.3, .05, 2.4, 2.5, 'w', trim=None, lit='modern', deep=.2); k.block(-20.0, -3.1, -18.9, .5, 2.75, 2.95, P); opening(k, -18.9, -1.3, 4.6, 2.0, 1.1, 'w', lit='modern')
+        opening(k, 19.3, 4.5, .05, 1.6, 2.3, 'e', '#6d747a', trim=None); return k.set(x, n, g)
+    return pieces
+
+# ---------------------------------------------------------------------------------------------------- Roxby Square
+LIGHTS = [(3.4, -11.7), (-3.1, -10.1), (-.4, -5.8), (1.7, -2.3), (-3.3, -.6), (2.7, 4.7), (0, 7.9)]              # the City's survey of its street lights has these seven
+SQUARE = [(-12.3, -17.6), (6.3, -17.7), (8.8, -16.8), (10.2, -15.1), (11.5, -11.7), (11.5, 18.3), (-12.1, 18.5)]        # the City's outline of the park
+def roxby_square(Kit):
+    """a paved floor winding between metal trees, which stand where the square's seven lights do; round the fir a bench, and banners to the highway"""
+    def pieces(x, n, g):
+        k, M, S, D = Kit(), '#a7adb0', '#c4b9a5', '#8f7f6d'; path = LineString([(-5.5, -22), (-1, -11), (.3, -5), (-.6, 1), (0, 7.5), (-4, 22)]); lot = Polygon(SQUARE)
+        k.add(extrude(path.buffer(4.6) & lot, 0, .12, 1.0), S); k.add(extrude(path.buffer(1.1) & lot, 0, .22, 1.0), D)
+        for i, (px, py) in enumerate(LIGHTS):
+            h = 4.3 + .35 * (i % 3); k.disc(px, py, .55, 0, .3, D, 12); k.tube([(px, py, 0), (px + .05, py, h * .55), (px, py, h)], [.13, .1, .07], M, 6)
+            for j in range(6):                                                                          # branches, each ending in a leaf of sheet metal
+                a = j * math.pi / 3 + i * .7; c, d = math.cos(a), math.sin(a); z = h * (.52 + .07 * (j % 3)); r = 1.5 - .2 * (j % 3); q = (px + r * c, py + r * d, z + 1.0); k.bar((px, py, z), q, .07, M)
+                L = Polygon([(q[0] - .5 * c, q[1] - .5 * d), (q[0] - .28 * d, q[1] + .28 * c), (q[0] + .55 * c, q[1] + .55 * d), (q[0] + .28 * d, q[1] - .28 * c)]); k.add(extrude(L, q[2] - .06, q[2] + .07, 0), '#6fae5a' if (i + j) % 3 else '#d9a23a')
+        k.add(extrude(Point(-2, 7.9).buffer(1.7, quad_segs=5).difference(Point(-2, 7.9).buffer(1.15, quad_segs=5)), 0, .55, 1.0), D)
+        for px, py, a in ((-3.9, -5.5, 1.3), (4.0, -7.4, 1.5), (3.2, .9, 1.9), (-4.0, 3.2, 1.7)):
+            u = np.array([math.cos(a), math.sin(a)]); v = np.array([-u[1], u[0]]); c = np.array([px, py]); seat = lambda l, w: Polygon([c - u * l - v * w, c + u * l - v * w, c + u * l + v * w, c - u * l + v * w]); k.add(extrude(seat(.9, .24), .42, .55, 0), '#8a6239'); k.add(extrude(seat(.7, .14), 0, .42, .3), M)
+        for px, col in ((-9.5, '#2f7f86'), (-1.2, '#c8322b'), (7.4, '#d98a1f')):
+            k.tube([(px, -16.4, -.3), (px, -16.4, 5)], .08, M, 6); k.block(px + .1, -16.46, px + 1.0, -16.34, 2.6, 4.8, col)
+        return k.set(x, n, g)
+    return pieces
+
 def models(Kit, _m):
     ring = lambda *b: list(box(*b).exterior.coords)[:-1]
     return [
         _m("St. Aidan's Church", 7907, 579, 9, st_aidans(Kit), clear=14, outline=ring(-12, -13.5, 11, 22)),
         _m('Old Rutland Elementary School', 7828.85, 1275.1, 10, brick_school(Kit), clear=17, outline=ring(-10.2, -15, 10.2, 15)),
         _m('Rutland Centennial Park playground', 7799, 407, 11, orchard_play(Kit)),
+        _m('Rutland Centennial Hall', 7725.5, 338.5, 12, centennial_hall(Kit), clear=22, outline=ring(-20.3, -12.4, 21, 12.4)),
+        _m('Roxby Square', 7649, 229, 12, roxby_square(Kit)),
     ]

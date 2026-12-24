@@ -37,12 +37,15 @@ def test_nothing_is_too_thin_to_keep():
 def test_as_tall_as_the_survey():
     top = {m['name']: max(v[:, 2].max() for v, _, _ in shape(m)) for m in MINE}
     assert abs(top["St. Aidan's Church"] - 6.86) < .1 and 12.1 <= top['Old Rutland Elementary School'] < 14      # its chimney is above the roof
+    assert abs(top['Rutland Centennial Hall'] - 7.4) < .3
 
 def test_each_keeps_to_its_own_ground():
     """within the City's outline of the building (local to the model), give or take the eaves"""
     church = [(8.3, 12.2), (-2.8, 12.3), (-2.9, 6.6), (-11.1, 6.7), (-11.2, -1.5), (-2.9, -1.6), (-3.1, -12.4), (8, -12.5), (8.2, -1.1), (10.6, -.9), (10.6, 5.7), (8.2, 5.6)]
     school = [(9.7, 14.4), (-9.7, 14.4), (-9.7, -14.4), (9.7, -14.4)]; play = [(6.1, 14.5), (-6.6, 13.8), (-11, 4.4), (-8.7, -8.3), (0, -14.4), (13, -4.2), (8.6, 5.1)]
-    for name, o, slack in (("St. Aidan's Church", church, 1.7), ('Old Rutland Elementary School', school, 1.0), ('Rutland Centennial Park playground', play, .6)):
+    hall = [(-10.6, 11.3), (-18.9, 11.3), (-18.6, 3.1), (-19.3, 3.1), (-19.1, -8.5), (-19.7, -8.5), (-19.7, -11.2), (19.4, -11.1), (19.3, 11.7), (11.3, 11.7), (11.3, 8.4), (-10.6, 8.4)]
+    porch = Polygon(hall).union(shapely.box(-10.6, 8, 11.3, 12))
+    for name, o, slack in (('Rutland Centennial Hall', porch, 1.0), ('Roxby Square', R.SQUARE, .1), ("St. Aidan's Church", church, 1.7), ('Old Rutland Elementary School', school, 1.0), ('Rutland Centennial Park playground', play, .6)):
         ground = Polygon(o).buffer(slack, join_style='mitre'); m = next(m for m in MINE if m['name'] == name)
         for v, _, _ in shape(m):
             out = [tuple(p) for p in v[:, :2] if not ground.contains(shapely.Point(p))]; assert not out, (name, out[:3])
@@ -50,14 +53,24 @@ def test_each_keeps_to_its_own_ground():
 def test_the_maps_own_blocks_make_way():
     """the outlines of these buildings as the map has them (metres from the model) leave nothing behind"""
     from solids import residual, replaces
-    church, school = MINE[0], MINE[1]
-    for m, o in ((church, [(5.1, 20.5), (-6.7, 20.7), (-6.8, 12.7), (7.4, 13.7), (7.5, 19.4)]), (school, [(10.85, -15), (10.75, 14), (-8.65, 14), (-8.65, -15)])):
+    church, school = MINE[0], MINE[1]; hall = next(m for m in MINE if m['name'] == 'Rutland Centennial Hall')
+    for m, o in ((hall, [(-18.5, -11.8), (20.5, -11.8), (20.5, 11.1), (-18.5, 11.1)]), (church, [(5.1, 20.5), (-6.7, 20.7), (-6.8, 12.7), (7.4, 13.7), (7.5, 19.4)]), (school, [(10.85, -15), (10.75, 14), (-8.65, 14), (-8.65, -15)])):
         c = Polygon(o).centroid; mdl = (0, 0, m['radius'], m['outline']); assert replaces([mdl], c.x, c.y) and residual(Polygon(o), mdl) is None, m['name']
 
 def test_every_model_has_a_card_that_owns_up():
     cards = {c['name']: c for c in CITY['landmarks']}
     for m in MINE:
         c = cards[m['name']]; assert np.hypot(*(np.array(c['at']) - at(m))) < 3 and 'representative' in c['about'], m['name']
+
+def test_lots_are_drawn_only_where_the_map_or_the_zoning_says():
+    """a mapped aisle, or a service road on shops' land, gets a row of stalls on either side; nothing else does"""
+    import lots; from shapely.geometry import LineString as Line, box
+    yard = [box(0, 0, 100, 60)]; aisle = [Line([(10, 30), (90, 30)])]
+    a = lots.rows(aisle, [], [], [], yard); assert len(a) == 1 and abs(a[0].area - 80 * 2 * lots.REACH) < 15
+    assert lots.rows([], aisle, [], [], yard) == [] and lots.rows([], [], [], yard, yard) == []            # a service road among houses, and a shop's yard with none
+    b = lots.rows([], aisle, [], [box(0, 0, 50, 60)], yard); assert len(b) == 1 and b[0].bounds[2] <= 50.1
+    c = lots.rows(aisle, [], [box(0, 0, 50, 60)], [], yard); assert len(c) == 1 and c[0].bounds[0] >= 50.4                          # what the map has already is left to it
+    d = lots.rows([Line([(10, 3), (90, 3)])], [], [], [], yard); assert d[0].bounds[1] > .5                       # and none reaches into the street
 
 if __name__ == '__main__':
     fails = 0
