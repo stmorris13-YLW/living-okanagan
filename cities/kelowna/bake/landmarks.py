@@ -185,3 +185,4 @@ MODELS = [
     _m('Rhapsody', -11, 704, 8, rhapsody), _m('Island Stage', -254.6, 575.2, 9, island_stage), _m('Prospera Place', 109.6, 629.9, 30, prospera, outline=[tuple(q) for q in Polygon(ARENA - (109.6, 629.9)).buffer(1.5, join_style='mitre').exterior.coords[:-1]]), _m('UBCO Downtown', 369.8, 233.7, 12, ubco, outline=[(-34, -17), (21, -17), (21, 24), (4, 32), (-28, 2)]),
     _m('Stuart Park Ice Rink', -28.4, 112.6, 8, skate_hut, clear=11), _m('City Park Water Park', -450, -292, 14, water_park), _m('City Park playground', -509, -387, 14, playground),
 ]
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import beachside; MODELS += beachside.models(Kit, _m)
