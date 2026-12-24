@@ -49,7 +49,7 @@ done
 
 An error for a branch means unknown, not nobody.
 
-**Register.** New work gets its entry, from the template, committed and pushed before the build begins. Write `none` under Owns until the user has agreed to an owner. Edit only your own section. If the register is not on this branch, do not make a copy of it: put the entry in your report.
+**Register.** New work gets its entry, from the template, and its row in the overview, under a one-word ID (`WS-GOLF`, not `WS-GOLF-CARTS`), committed and pushed before the build begins. Write `none` under Owns until the user has agreed to an owner. Edit only your own section. If the register is not on this branch, do not make a copy of it: put the entry in your report.
 
 **Paused work stays paused.** A request typed in a paused workstream's own session resumes what the request names, and nothing else.
 

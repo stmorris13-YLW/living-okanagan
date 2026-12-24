@@ -11,6 +11,7 @@ git clone -q "$HUB" "$W"; cd "$W"; git config user.name Sandbox; git config user
 G=origin/chore/worktree-governance
 if [ ! -f docs/WORKTREE-REGISTER.md ]; then git merge -q --no-edit "$G" >/dev/null || { echo "could not add the rules to the sandbox's main"; exit 1; }; fi
 rm -rf .claude/skills/living-ok-build; mkdir -p .claude/skills; cp -R "$SRC/.claude/skills/living-ok-build" .claude/skills/
+rm -rf .claude/skills/living-ok-build/VALIDATION.md .claude/skills/living-ok-build/validate # what is expected of it is not for the one being tried
 cp "$SRC/tests/living-ok-build-skill.test.ts" tests/
 git add .claude/skills tests/living-ok-build-skill.test.ts; git diff --cached --quiet || git commit -qm 'The skill under test'
 git push -q origin main; git switch -q -c feature/sandbox --no-track origin/main; git fetch -q origin
