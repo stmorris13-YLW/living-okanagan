@@ -1,10 +1,10 @@
-"""The washrooms and changing rooms of Kelowna's beaches, built by hand like the landmarks (landmarks.py), which adds these to its own.
+"""The washrooms and changing rooms of Kelowna's beaches, and the Apple at Gyro Beach, built by hand like the landmarks (landmarks.py), which adds these to its own.
 Where each stands, its outline and its height are the City's survey's (its open data, "Building outlines"), but for two that only
 Overture has (Sarsons, Sutherland Bay). Walls, doors, roofs and colours are ours: representative, and city.json says so on the cards.
 Strathcona and Kinsmen have washrooms too, which neither source shows: there is none here rather than one in the wrong place."""
 import math, numpy as np
 from shapely.geometry import LineString, Point, Polygon
-from solids import extrude, part_solid
+from solids import extrude, lathe, part_solid
 
 BLOCK, DARK, DOOR, BLUE, WHITE, STEEL, PAVE = '#d8cfbb', '#4a4f52', '#2f6f7e', '#2459a6', '#f4f4f0', '#c9cdd0', '#b9b2a4'
 def rect(long, short, bearing):
@@ -47,6 +47,20 @@ def shelter(Kit, outline, high):
             for s in (-.75, .75): k.block(a - .9, b + s - .14, a + .9, b + s + .14, .38, .5, '#a9825a')
         return k.set(x, n, g)
     return pieces
+def apple(Kit, outline, high, face):
+    """a snack kiosk in the shape of an apple, on the outline's own floor, its window towards `face`, in degrees from east"""
+    def pieces(x, n, g):
+        k = Kit(); p = Polygon(outline); R = min(p.exterior.distance(Point(0, 0)), 3.6); a = math.radians(face)
+        def slab(at, r0, r1, wide, z0, z1, colour):      # a box that stands out of the skin, `at` radians from the window
+            c, s = math.cos(a + at), math.sin(a + at); k.add(extrude(Polygon([(r0 * c - v * s, r0 * s + v * c) if i < 2 else (r1 * c - v * s, r1 * s + v * c) for i, v in enumerate((wide / 2, -wide / 2, -wide / 2, wide / 2))]).buffer(0), z0, z1, 0), colour)
+        k.add(extrude(p.buffer(.5, join_style='mitre'), -.5, .08, 3.5), PAVE); h = high - .75
+        k.add(lathe([(0, .08), (R * .62, .08), (R * .74, .3), (R * .9, h * .28), (R * .985, h * .45), (R, h * .58), (R * .97, h * .72), (R * .86, h * .87), (R * .68, h * .97), (R * .48, h), (R * .3, h * .965), (R * .12, h * .87), (0, h * .84)], 40), '#a83232')
+        k.tube([(0, 0, h * .8), (.05, .02, h * .95), (.18, .08, high - .25), (.34, .14, high)], [.13, .12, .11, .14], '#6b4a2c', 7)
+        k.add(part_solid(Polygon([(.15, .1), (.7, .62), (1.45, .78), (2.1, .55), (1.6, .08), (.8, -.1)]), high - .55, high - .42, floor=True, below=0), '#4d7a3f')
+        slab(0, R * .7, R + .06, 2.5, .98, 2.3, WHITE); slab(0, R * .7, R + .1, 2.2, 1.1, 2.18, '#2b2f31'); slab(0, R * .7, R + .5, 2.7, .95, 1.07, STEEL); slab(0, R * .7, R + .95, 2.8, 2.32, 2.42, '#4d7a3f')
+        slab(math.pi, R * .6, R * .98, 1.15, .08, 2.15, WHITE); slab(math.pi, R * .6, R + .02, .92, .1, 2.05, '#4d7a3f')
+        return k.set(x, n, g)
+    return pieces
 
 # name, x and n of its middle in metres from the centre of the map, how far round it replaces what the map had, and its shape
 def models(Kit, _m):
@@ -58,6 +72,7 @@ def models(Kit, _m):
         _m('Waterfront Park washrooms and concession', -170.7, 677.7, 5, B([(11.5, 4.1), (2.1, 10.6), (-3.7, 3.8), (-7.1, 1.1), (-10.8, -.7), (-6.1, -10.6), (-.5, -7.8), (4.1, -4.1)], 6.4, 130, 3, wall='#cfc6b4', top='#5f6b70', rise=.6, eave=.9, hatches=2)),
         _m('Gyro Beach washrooms and changing rooms', 381.4, -3576.4, 4, B(rect(14.7, 9.4, 128), 4.4, 218, 6, wall='#e3ddd0', roof='skillion', rise=1.0, eave=1.1, showers=((-7.6, -4.4), (-6.2, -6.2)))),
         _m('Gyro Beach washrooms, north', 323.4, -3486.1, 4, B([(5.2, -3.7), (3.8, 4.9), (-5.1, 3.6), (-4.0, -4.8)], 5.6, 7, 3, wall='#c7b79c', roof='pyramidal', rise=2.4)),
+        _m('The Apple', 449.5, -3628.9, 4, apple(Kit, [(5.0, -1.0), (1.3, 4.9), (-5.0, 1.0), (-1.3, -4.9)], 4.818, 165)),
         _m('Rotary Beach washrooms', 695.6, -4234.8, 4, B([(7.4, -3.6), (5.3, 6.3), (-7.4, 3.6), (-5.3, -6.3)], 2.9, 282, 4, showers=((-7.9, -2.5),))),
         _m('Sarsons Beach washrooms', -139.0, -6794.0, 3, B(rect(7.3, 4.6, 43), 3.2, 133, 2, roof='pyramidal', rise=.9, eave=.45)),
         _m('Bertram Creek washrooms', -4472.0, -11186.0, 4, B([(6.2, 3.9), (-5.0, 5.4), (-6.2, -3.9), (5.0, -5.4)], 4.8, 82, 4, wall='#b59a78', top='#4d5a48', roof='pyramidal', rise=2.0)),
