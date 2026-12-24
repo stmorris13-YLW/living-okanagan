@@ -13,7 +13,7 @@ import { Live } from './live/store.ts';
 import { Fleet } from './live/fleet.ts';
 import { World } from './live/world.ts';
 import { addLayer, layer, layerOfEntity, without } from './live/layers.ts';
-import { Golf } from './live/golf.ts';
+import { byDay, Golf } from './live/golf.ts';
 import { App, VIEWS, type Poi } from './ui/app.ts';
 import { Clock } from './ui/clock.ts';
 import { Labels, type Place } from './ui/labels.ts';
@@ -88,7 +88,7 @@ if (!en.city.meta.ski) without('ski');
 const ski = new Ski(en, () => clock.now(), () => ({ lifts: !!layer('lifts')?.on, runs: !!layer('runs')?.on })), skiFile = ski.load(); en.onFrame.push((dt) => ski.update(dt));
 // golf courses: what stands on them and who is out, where the tiles have some
 if (!en.city.meta.golf) without('golf');
-const golf = new Golf(en, { now: () => clock.now(), hour: () => clock.lightHour(), preview: () => clock.preview, setPreview: (p) => { clock.preview = p; clock.fire(); }, on: () => !!layer('golf')?.on, changed: () => app.refreshPanel(true) }), golfFile = golf.load(); en.onFrame.push((dt) => golf.update(dt));
+const golf = new Golf(en, { now: () => clock.now(), hour: () => clock.lightHour(), preview: () => clock.preview, setPreview: byDay(clock, () => en.soft > 0.9), on: () => !!layer('golf')?.on, changed: () => app.refreshPanel(true) }), golfFile = golf.load(); en.onFrame.push((dt) => golf.update(dt));
 const rinks = new Rinks(en, () => clock.now(), () => ['spring', 'summer', 'autumn'].includes(clock.preview ?? '')); if (CITY.rinks?.length) en.onFrame.push((dt) => rinks.update(dt));
 const future = new Future(en.scene); void future.load().then((any) => { if (any && app.wantsFuture()) void future.show(true); });
 const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); void tours.load();

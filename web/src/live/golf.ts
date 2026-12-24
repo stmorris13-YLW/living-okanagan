@@ -66,6 +66,17 @@ const rnd = (i: number) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453;
 /** pixels a golfer is kept at least wide */
 const FOLK = 4;
 
+/** what `byDay` needs of the page's clock */
+interface Light { preview: string | null; lightOffset: number | null; onChange: (() => void)[]; setLight: (h: number | null) => void; fire: () => void }
+const DAY = 14;
+/** "See it in summer" and back, for a clock: when the sun is down the course is shown in early afternoon light, for a black one shows nothing. However
+ *  the visitor leaves the season again, the light is as they had it, and a light they choose meanwhile is theirs to keep. */
+export function byDay(clock: Light, dark: () => boolean): (p: 'summer' | null) => void {
+  let lent: { was: number | null } | null = null;
+  clock.onChange.push(() => { if (!lent || (clock.preview && clock.lightOffset === DAY)) return; const { was } = lent; lent = null; if (!clock.preview && clock.lightOffset === DAY) clock.setLight(was); });
+  return (p) => { clock.preview = p; if (p && dark()) { lent = { was: clock.lightOffset }; clock.setLight(DAY); } else clock.fire(); };
+}
+
 interface Crew { l: Links; r: Round; groups: number }
 export class Golf {
   group = new THREE.Group(); list: Links[] = []; private season: [string, string] = ['04-01', '10-31']; private hours: [number, number] = [7, 19]; private sources: string[] = [];

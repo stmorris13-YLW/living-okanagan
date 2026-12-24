@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { about, along, apart, inSeason, pair, point, round, within, type Course, type Facts } from '../web/src/live/golf.ts';
+import { about, along, apart, byDay, inSeason, pair, point, round, within, type Course, type Facts } from '../web/src/live/golf.ts';
 import { toLat, toLon } from '../shared/geo.ts';
 
 const course = (n: string, x: number, north: number): Course => ({ n, c: [x, north], a: 40, o: [], greens: [], tees: [], holes: [], lanes: [], k: {} });
@@ -29,4 +29,18 @@ describe('golf', () => {
   it('gathers its golfers at tees and greens', () => { const r = round(ways); expect([0, 330, 355, 380, 480].map((s) => apart(r, s))).toEqual([0, 0, 0, 0, 0]); expect(apart(r, 165)).toBe(1); });
   it('says nothing about a course without holes', () => { const r = round([]); expect(r.x).toEqual([]); expect(r.time).toBe(0); });
   it('tells which course is clicked, in either of two pieces', () => { const o = [[0, 0, 10, 0, 10, 10, 0, 10], [20, 0, 30, 0, 30, 10]]; expect([within(o, 5, 5), within(o, 28, 4), within(o, 15, 5), within(o, 21, 9)]).toEqual([true, true, false, false]); });
+});
+
+describe('summer by daylight', () => {
+  const page = (light: number | null, down: boolean) => { const c = { preview: null as string | null, lightOffset: light, onChange: [] as (() => void)[], setLight(h: number | null) { this.lightOffset = h; this.fire(); }, fire() { this.onChange.forEach((f) => f()); } }; return { c, go: byDay(c, () => down) }; };
+  const now = (c: { preview: string | null; lightOffset: number | null }) => [c.preview, c.lightOffset];
+  it('lights the course when the sun is down, and gives the night back', () => { const { c, go } = page(null, true); go('summer'); expect(now(c)).toEqual(['summer', 14]); go(null); expect(now(c)).toEqual([null, null]); });
+  it('leaves the light alone by day', () => { const { c, go } = page(null, false); go('summer'); expect(now(c)).toEqual(['summer', null]); go(null); expect(now(c)).toEqual([null, null]); });
+  it('gives back a light chosen before', () => { const { c, go } = page(22, true); go('summer'); expect(c.lightOffset).toBe(14); go(null); expect(c.lightOffset).toBe(22); const d = page(10, false); d.go('summer'); d.go(null); expect(d.c.lightOffset).toBe(10); });
+  it('keeps a light chosen while looking', () => { const { c, go } = page(null, true); go('summer'); c.setLight(19); go(null); expect(now(c)).toEqual([null, 19]); });
+  it('leaves no afternoon behind when the season is left elsewhere: the bar, or Actual in the drawer', () => {
+    const bar = page(22, true); bar.go('summer'); bar.c.preview = null; bar.c.setLight(null); bar.c.fire(); expect(now(bar.c)).toEqual([null, null]);
+    const drawer = page(null, true); drawer.go('summer'); drawer.c.preview = null; drawer.c.fire(); expect(now(drawer.c)).toEqual([null, null]);
+  });
+  it('stays light from summer to autumn', () => { const { c, go } = page(null, true); go('summer'); c.preview = 'autumn'; c.fire(); expect(now(c)).toEqual(['autumn', 14]); c.preview = null; c.fire(); expect(now(c)).toEqual([null, null]); });
 });
