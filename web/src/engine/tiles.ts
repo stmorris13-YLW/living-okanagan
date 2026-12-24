@@ -8,13 +8,14 @@ import { toX, toZ } from '../../../shared/geo.ts';
 import { buildingMaterial, depthMaterial } from './buildings.ts';
 import { waterMaterial, shore } from './water.ts';
 import { decodeHeight, type Sections } from './codec.ts';
+import { Finer, type FineMeta } from './finer.ts';
 import { plant, type Wood } from './canopy.ts';
 import { propDepth, propGeometry, propMaterial, REACH, runsOf } from './props.ts';
 import { lampMaterial, treeDepth, treeGeometry, treeMaterial, treeUniforms } from './trees.ts';
 
 export interface CityMeta {
   lat0: number; lon0: number; tile: number; cell: number; gx0: number; gn0: number; gw: number; gh: number; built: string; v?: string;
-  /** what tile heights are counted from, metres above the sea (0 where the bake does not say) */ base?: number; /** the kinds of wood its tiles name (canopy.ts), and the share that keeps its needles */ canopy?: Wood[]; evergreen?: number; /** there are ski lifts and runs in ski.json */ ski?: boolean;
+  /** what tile heights are counted from, metres above the sea (0 where the bake does not say) */ base?: number; /** the kinds of wood its tiles name (canopy.ts), and the share that keeps its needles */ canopy?: Wood[]; evergreen?: number; /** there are ski lifts and runs in ski.json */ ski?: boolean; /** ground known better than the rest (finer.ts) */ fine?: FineMeta[];
   tiles: Record<'g' | 'f' | 'b' | 'm' | 'l' | 't', [number, number][]>; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[]; styles: string[];
 }
 type Decoded = { head: any; s: Sections; bytes: number };
@@ -37,6 +38,7 @@ function geom(p: Int16Array, a: Uint8Array, i: Uint16Array | Uint32Array, r: num
 export class City {
   group = new THREE.Group();
   heightData!: Float32Array; meta!: CityMeta; version = ''; /** what the tiles count their heights from */ base = 0; /** the highest ground */ top = 0; /** the GPU can filter 32-bit float textures */ floatTex = false;
+  private finer: { at: Finer; tex: THREE.DataTexture; cover: THREE.DataTexture | null; box: [number, number, number, number] }[] = [];
   private have: Record<string, Set<string>> = {};
   private tiles = new Map<string, Tile>();
   private queue: Tile[] = []; private inflight = 0; private ready: (() => void)[] = [];
@@ -64,6 +66,12 @@ export class City {
     U.uEvergreen.value = m.evergreen ?? 0.14; U.uGrown.value = m.canopy ? 1 : 0;
     const t = new THREE.DataTexture(tex, m.gw, m.gh, THREE.RedFormat, F ? THREE.FloatType : THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
     U.uHeight.value = t; const z0 = -(m.gn0 + (m.gh - 1) * m.cell); U.uHeightBox.value.set(m.gx0 - m.cell / 2, z0 - m.cell / 2, m.gw * m.cell, m.gh * m.cell);
+    await Promise.all((m.fine ?? []).map(async (f, k) => {
+      const r = await fetch(`/city/fine_${k}.bin?v=${this.version}`); if (!r.ok) throw new Error('no fine ground'); const at = new Finer(f, Float32Array.from(decodeHeight(await r.arrayBuffer(), f.w, f.h), (v) => v / 16 + B));
+      const smooth = (d: Uint8Array, w: number, h: number) => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
+      const c = f.cover ? await fetch(`/city/cover_${k}.bin?v=${this.version}`).then((r) => (r.ok ? r.arrayBuffer() : null)) : null, q = c && at.covering(new Uint8Array(c));
+      this.finer.push({ at, tex: smooth(at.shading(), f.w, f.h), cover: q && smooth(q.data, q.w, q.h), box: q ? q.box : [1e9, 1e9, 1, 1] }); this.top = Math.max(this.top, at.range().hi);
+    }));
     try {
       const b = await (await fetch('/city/shore.bin?v=' + this.version)).arrayBuffer(), dv = new Float32Array(b, 0, 6), [x, z, w, hh, nw, nh] = dv; this.shoreData = new Uint8Array(b, 24); this.shoreBox = [x, z, w, hh, nw, nh];
       const st = new THREE.DataTexture(new Uint8Array(b, 24), nw, nh, THREE.RedFormat); st.minFilter = st.magFilter = THREE.LinearFilter; st.wrapS = st.wrapT = THREE.ClampToEdgeWrapping; st.needsUpdate = true;
@@ -84,6 +92,7 @@ export class City {
     }
   }
   height(x: number, z: number): number {
+    for (const f of this.finer) if (f.at.holds(x, z)) return f.at.height(x, z);
     const m = this.meta, fx = Math.min(Math.max((x - m.gx0) / m.cell, 0), m.gw - 1.001), fn = Math.min(Math.max((-z - m.gn0) / m.cell, 0), m.gh - 1.001), i = fx | 0, j = fn | 0, a = fx - i, b = fn - j, H = this.heightData, o = j * m.gw + i;
     return (H[o] * (1 - a) + H[o + 1] * a) * (1 - b) + (H[o + m.gw] * (1 - a) + H[o + m.gw + 1] * a) * b;
   }
@@ -161,9 +170,14 @@ export class City {
   }
   private show(t: Tile | null, on: boolean) { if (t && t.state === 2) for (const o of t.objs) o.visible = on; }
 
+  /** The shading of the fine ground nearest to what is looked at: one piece at a time, for a city with several. */
+  private fineNear(focus: THREE.Vector3) {
+    let best = this.finer[0], d = Infinity; for (const f of this.finer) { const e = Math.hypot(Math.max(f.at.m.x0 - focus.x, 0, focus.x - f.at.x1), Math.max(f.at.m.n0 + focus.z, 0, -focus.z - f.at.n1)); if (e < d) { d = e; best = f; } }
+    if (best && U.uFine.value !== best.tex) { U.uFine.value = best.tex; U.uFineBox.value.set(...best.at.box()); U.uCover.value = best.cover; U.uCoverBox.value.set(...best.box); }
+  }
   /** Choose levels for this frame. `dist` is camera distance to each tile in metres. */
   update(cam: THREE.PerspectiveCamera, frustum: THREE.Frustum, focus: THREE.Vector3, budgetMs = 5) {
-    this.frame++;
+    this.frame++; this.fineNear(focus);
     const end = performance.now() + budgetMs; while (this.ready.length && performance.now() < end) this.ready.shift()!();
     const pxScale = Math.tan((cam.fov * Math.PI) / 360) * 2, q = this.quality, sph = new THREE.Sphere();
     const NEAR_G = (3300 * q) / pxScale, FULL = (2100 * q) / pxScale, MID = (6400 * q) / pxScale, TREE = (2700 * q) / pxScale, TREE1 = (1000 * q) / pxScale, PROP = (1500 * q) / pxScale; let water = false;

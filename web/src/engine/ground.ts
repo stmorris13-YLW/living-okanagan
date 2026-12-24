@@ -26,7 +26,7 @@ void main(){ vec4 A=floor(attr*255.+.5); vec4 w=modelMatrix*vec4(pos4.xyz,1.); v
 
 const FRAG = COMMON_FRAG + /* glsl */ `
 varying vec3 vW; varying float vAlong; varying float vMat; varying float vW8; varying float vInfo; varying float vAcross; varying vec2 vL;
-uniform vec3 uPal[${PAL.length}]; uniform float uMode; uniform vec2 uFarO; uniform float uMaskLo;
+uniform sampler2D uCover; uniform vec4 uCoverBox; uniform vec3 uPal[${PAL.length}]; uniform float uMode; uniform vec2 uFarO; uniform float uMaskLo;
 float band(float x,float c,float w,float aa){return 1.-smoothstep(w,w+aa,abs(x-c));}
 void main(){
   int m=int(vMat+.5);
@@ -34,7 +34,7 @@ void main(){
   REFLCLIP
   if(uMode>1.5&&farMasked(vL,uMaskLo)) discard;
   float px=max(length(dFdx(vW)),length(dFdy(vW)));
-  vec3 alb=uPal[m]; vec3 N=terrainN(vW.xz,2.1); float rough=noise(vW.xz*.011)*.6+noise(vW.xz*.0017)*.4; vec3 emit=vec3(0.); float road=0., rows=0., canopy=0.;
+  vec3 alb=uPal[m]; vec3 N=terrainN(vW.xz,2.1); vec4 F=finer(vW.xz); if(F.w>0.) N=normalize(mix(N,normalize(vec3(-F.x*1.25,1.,-F.y*1.25)),F.w)); float rough=noise(vW.xz*.011)*.6+noise(vW.xz*.0017)*.4; vec3 emit=vec3(0.); float road=0., rows=0., canopy=0.;
   bool veg=(m>=1&&m<=6)||m==8||m==18||m==24||m==25||m>=41&&m<=43;
   if(m==21||m==38||m==20&&abs(normalize(cross(dFdx(vW),dFdy(vW))).y)<.4){ N=normalize(cross(dFdx(vW),dFdy(vW))); if(m==21) alb*=.82+.18*step(.12,fract(vW.y*.8)); }
   if(veg||m==10||m==13){
@@ -54,6 +54,19 @@ void main(){
     else if(m==27||m==28||m==17||m==40){ vec2 g=abs(fract(vW.xz/(m==17?1.:1.6))-.5); float j=max(smoothstep(.47,.495,g.x),smoothstep(.47,.495,g.y))*(1.-smoothstep(.03,.12,px)); alb*=(.90+.18*n2)*(1.-.16*j); if(m==17) alb*=.92+.16*h21(floor(vW.xz))*fine; }
     else if(veg&&m<41) alb*=mix(1.,.80+.34*n1+.10*n2,.75); else if(m==10||m==11||m==12||m==0){ alb*=.86+.28*n2; if(m==10) alb=mix(alb,vec3(.20,.26,.10)*(.7+.5*n1),smoothstep(.40,.62,noise(vW.xz*.021+.3))*.6*mix(.5,1.,uGrass)); }
   }
+  ${'' /* open country a city knows closely (finer.ts): dry grass, green in the damp and the shade, needles under the pines, rock where it is steep */}
+  float wild=0., pines=0., ao=1.;
+  if(F.w>0.&&uLook>.5&&(veg&&m!=4&&m!=5&&m!=6&&m<41||m==0||m==9||m==28||m==46)){
+    vec4 K=texture(uCover,(vW.xz-uCoverBox.xy)/uCoverBox.zw); wild=K.a*F.w; pines=K.r;
+    if(m==28||m==46) alb=mix(alb,uPal[46]*(.86+.22*noise(vW.xz*.4)),wild);
+    else if(wild>.003){
+      float n0=noise(vW.xz*.013), n1=noise(vW.xz*.052), n2=noise(vW.xz*.19), n3=noise(vW.xz*.73), close=1.-smoothstep(.25,1.4,px), steep=length(F.xy);
+      vec3 gold=mix(vec3(.33,.27,.13),vec3(.44,.37,.20),n1*.6+n0*.4), green=mix(vec3(.115,.150,.055),vec3(.175,.205,.085),n1), straw=mix(vec3(.30,.25,.155),vec3(.38,.33,.22),n1);
+      vec3 g=mix(straw,mix(gold,green,clamp(max(uSpring*.9,smoothstep(.30,.95,K.b+(n1-.5)*.5+(n2-.5)*.3))-uAutumn*.35,0.,1.)),smoothstep(.15,.75,uGrass));
+      ${'' /* sagebrush and rose bushes stand about in it, and the soil shows between the tufts */}
+      g=mix(g,vec3(.30,.245,.165),smoothstep(.56,.80,n2)*(.30+.35*smoothstep(.25,.6,steep))); g*=1.-.42*smoothstep(.60,.74,n3+(K.b-.4)*.18)*close; g*=.90+.20*noise(vW.xz*1.9)*close+.10*(1.-close);
+      float bare=smoothstep(.40,.62,K.g+smoothstep(.72,1.10,steep)*.55+(n2-.5)*.55+(n3-.5)*.30*close); float bed=noise(vec2(vW.y*.21+n1*1.5,vW.x*.012+vW.z*.009)); vec3 rock=mix(mix(vec3(.235,.205,.175),vec3(.40,.355,.30),bed),vec3(.33,.27,.20),n1*.4)*(.78+.40*n3*close+.20*(1.-close));
+      g=mix(g,rock,bare); g=mix(g,vec3(.165,.120,.075)*(.75+.5*n2),pines*.62*(1.-bare)); alb=mix(alb,g,wild); ao=mix(1.,clamp(1.+F.z*.55,.62,1.12),wild); } }
   if(m==45){ road=1.; vec3 tar=uPal[30]; vec3 c0=vInfo>.5?vec3(.74,.50,.08):alb; float worn=.82+.18*noise(vW.xz*.4); alb=mix(tar,c0,worn*(1.-.55*smoothstep(.35,2.2,px))); }
   if(m>=28&&m<=34||m==39||m==44||m==47){
     road=1.; float ax=abs(vAcross), hw=vW8*.5, d=vAcross*hw, aa=px*.9; float n=floor(mod(vInfo,16.)+.5), one=step(15.5,mod(vInfo,32.));
@@ -80,18 +93,18 @@ void main(){
     if(road>.5) sn*=mix(mix(.55,.12,smoothstep(28.5,31.5,m==44||m==45?31.:m==47?29.:float(m))),.80,smoothstep(.12,.8,dp)); else if(road>.1) sn*=.6; if(m==26||m==37) sn*=.15; sn*=1.-rows*(.75-.35*smoothstep(.3,1.,dp));
   }
   ${'' /* woods: the ground under them near by, their crowns from afar, where the trees are no longer drawn one by one */}
-  if(m==2){
+  if(m==2||wild>.003&&m!=28&&m!=46){
     ${'' /* info: how much of the ground the crowns hide, seen aslant */}
-    float shut=mix(1.,vInfo/255.,uGrown), s=noise(vW.xz*.021)*.6+noise(vW.xz*.0043)*.4, spot=noise(vW.xz*.093)*.55+noise(vW.xz*.22)*.45; canopy=smoothstep(.40,.95,distance(vW,cameraPosition)/uTreeFar);
-    vec3 flr=mix(alb,mix(vec3(.20,.18,.105),vec3(.135,.145,.075),s),uEvergreen*.75); flr=mix(flr,vec3(.74,.82,.95),clamp(sn,0.,1.)); flr*=mix(1.,mix(.80,.36,smoothstep(.5,4.,px)),shut*shut*uEvergreen);   // in the shade of the trees
-    vec3 crown=mix(alb,mix(vec3(.028,.058,.045),vec3(.047,.082,.059),s),uEvergreen); float load=clamp(dp/.12,0.,1.)*.022+smoothstep(.05,.42,dp)*.10+smoothstep(1.1,2.1,dp)*.55;
-    crown=mix(crown,mix(vec3(.56,.74,1.),vec3(.80,.84,.90),smoothstep(.15,.5,load)),clamp(mix(sn,load*(.55+.9*s),uEvergreen),0.,.95)); float k=clamp(shut+(spot-.5)*1.5*(1.-abs(shut*2.-1.)*.6),0.,1.);
+    float shut=m==2?mix(1.,vInfo/255.,uGrown):0., ev=mix(uEvergreen,1.,wild), s=noise(vW.xz*.021)*.6+noise(vW.xz*.0043)*.4, spot=noise(vW.xz*.093)*.55+noise(vW.xz*.22)*.45; canopy=smoothstep(.40,.95,distance(vW,cameraPosition)/uTreeFar);
+    shut=mix(shut,min(1.,pines*1.15),wild); vec3 flr=mix(alb,mix(vec3(.20,.18,.105),vec3(.135,.145,.075),s),m==2?uEvergreen*.75*(1.-wild):0.); flr=mix(flr,vec3(.74,.82,.95),clamp(sn,0.,1.)); flr*=mix(1.,mix(.80,.36,smoothstep(.5,4.,px)),shut*shut*uEvergreen*(1.-wild));   // in the shade of the trees
+    vec3 crown=mix(alb,mix(vec3(.028,.058,.045),vec3(.047,.082,.059),s),ev); float load=clamp(dp/.12,0.,1.)*.022+smoothstep(.05,.42,dp)*.10+smoothstep(1.1,2.1,dp)*.55;
+    crown=mix(crown,mix(vec3(.56,.74,1.),vec3(.80,.84,.90),smoothstep(.15,.5,load)),clamp(mix(sn,load*(.55+.9*s),ev),0.,.95)); float k=clamp(shut+(spot-.5)*1.5*(1.-abs(shut*2.-1.)*.6),0.,1.);
     ${'' /* rough crowns shade each other when the sun is low */}
     float low=mix(mix(.42,1.,smoothstep(.12,.75,uSunDir.y)),1.,uCloud); alb=mix(flr,crown,canopy*mix(k,shut,smoothstep(12.,50.,px)))*mix(1.,low,uEvergreen*shut*uGrown); sn=0.;
   }
   if(m==41&&sn>.4){ float hard=mod(vInfo,8.); alb=vec3(.9); sn=1.; if(px<.7&&hard<2.5) sn-=.10*step(.5,fract(vAcross*vW8*1.6))*smoothstep(.7,.2,px); } ${'' /* groomed: the comb marks of the snowcat */}
   alb=mix(alb,road>.5?vec3(.74,.77,.81):vec3(.86,.88,.92),clamp(sn,0.,1.)); alb*=1.-.34*uWet*(1.-sn)*(road>.5||!veg?1.:.45);
-  vec3 c=lit(alb,N,vW,1.);
+  vec3 c=lit(alb,N,vW,ao)*mix(1.,ao,.5);
   if(uWet>.02&&!veg&&sn<.5){ vec3 V=normalize(cameraPosition-vW); vec3 R=reflect(-V,normalize(N+vec3(noise(vW.xz*.09)-.5,0.,noise(vW.zx*.09+.4)-.5)*.05)); float fr=.03+.6*pow(1.-max(V.y,0.),5.); c+=sky(R)*fr*uWet*(road>.5?1.:.35); }
   ${'' /* street lamps */}
   if(road>.5&&m!=33&&m!=34&&uLamps>.01){
