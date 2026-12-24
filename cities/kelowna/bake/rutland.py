@@ -143,6 +143,38 @@ def roxby_square(Kit):
         return k.set(x, n, g)
     return pieces
 
+# ---------------------------------------------------------------------------------------------------- Okanagan Sikh Temple
+TEMPLE = [(24.7, 15.4), (-10.8, 15.4), (-10.8, 11), (-14.8, 11), (-14.8, 9.5), (-18.9, 9.5), (-18.9, 5.9), (-28, 5.9), (-28, -5.2), (-18.7, -5.2), (-18.7, -9), (-14.5, -9),      # the City's outline
+          (-14.5, -10.4), (-7.2, -10.4), (-7.2, -11.4), (-3.2, -11.4), (-3.2, -15.1), (15.3, -15.1), (15.3, -13.2), (21.1, -13.2), (21.1, -11.2), (27.2, -11.2), (27.2, 7.9), (24.7, 7.9)]
+def sikh_temple(Kit):
+    """a pale hall on a slope that falls east, its way in at the narrow end toward Rutland Road; over the middle a gold dome on a drum, and small domes at the corners"""
+    def pieces(x, n, g):
+        k, W, B, G, R, T = Kit(), '#ece7da', '#b9ad98', '#d9a21f', '#a8322c', '#d8d2c4'; ground = Polygon(TEMPLE)
+        k.add(extrude(ground, 0, 8.0, 3.2), W); k.add(extrude(ground.buffer(.12, join_style='mitre'), 0, 1.6, 3.2), B)
+        k.add(extrude(ground.buffer(.35, join_style='mitre'), 7.55, 7.95, 0), T); k.add(extrude(ground.buffer(.1, join_style='mitre') - ground.buffer(-.35, join_style='mitre'), 7.95, 8.6, 0), W)          # a cornice, and the parapet over it
+        def dome(px, py, z, r, h, colour, sides=20):                                                 # swelling a little past its drum, then drawn up to a point
+            k.add(lathe([(0, z), (r * .92, z), (r * 1.04, z + h * .16), (r * 1.03, z + h * .32), (r * .86, z + h * .52), (r * .52, z + h * .72), (r * .2, z + h * .86), (0, z + h)], sides, px, py), colour)
+        for (ax, ay), (bx, by) in zip(TEMPLE, TEMPLE[1:] + TEMPLE[:1]):
+            l = math.hypot(bx - ax, by - ay); dx, dy = (bx - ax) / l, (by - ay) / l; face = ('e' if dy > 0 else 'w') if abs(dy) > .5 else 'n' if -dx > 0 else 's'; m = int((l - 1.2) // 3.3)
+            if l < 5 or face == 'w' and ax < -20: continue
+            for i in range(m):
+                t = l / 2 + (i - (m - 1) / 2) * 3.3; px, py = ax + dx * t, ay + dy * t
+                opening(k, px, py, 2.2, 1.3, 1.7, face, lit='modern'); opening(k, px, py, 4.9, 1.3, 2.1, face, arch=.6, lit='modern')
+                if px > 6 and py > 1: opening(k, px, py, -.4, 1.3, 1.3, face, lit='modern')                                 # the lower floor, where the slope lays it bare
+        k.add(extrude(box(-2.5, -8.5, 16.5, 8.9), 7.7, 10.4, 0), W); k.add(extrude(box(-2.8, -8.8, 16.8, 9.2), 10.1, 10.5, 0), T)
+        cx, cy = 7, .2; k.disc(cx, cy, 5.0, 10.3, 12.2, W, 32); k.disc(cx, cy, 5.25, 12.0, 12.35, T, 32); dome(cx, cy, 12.3, 4.7, 4.1, G, 28); k.tube([(cx, cy, 16.2), (cx, cy, 17.0)], .09, G, 6)
+        for i in range(8): a = (i + .5) * math.pi / 4; k.tube([(cx + 5.02 * math.cos(a), cy + 5.02 * math.sin(a), 10.5), (cx + 5.02 * math.cos(a), cy + 5.02 * math.sin(a), 12.0)], .22, G, 6)
+        for px in (-1.2, 15.2):
+            for py in (-7.2, 7.6): k.disc(px, py, 1.15, 10.4, 11.3, W, 16); dome(px, py, 11.3, 1.25, 1.9, R, 14); k.tube([(px, py, 13.1), (px, py, 13.6)], .07, G, 6)
+        f = 1.45; k.add(extrude(box(-31.6, -5.4, -28, 6.1), 0, f, 2.5), T)                                  # the porch, at the level of the ground on that side
+        for py in (-4.8, -1.9, 2.6, 5.5): k.tube([(-31, py, f), (-31, py, 5.6)], .24, W, 10)
+        k.block(-31.8, -5.6, -28, 6.3, 5.6, 6.3, W); k.block(-31.95, -5.75, -28, 6.45, 6.3, 6.5, G)
+        opening(k, -28, .35, f, 3.2, 3.3, 'w', arch=.9, trim=None, lit='modern', deep=.2)
+        for py in (-3.4, 4.1): opening(k, -28, py, f + .8, 1.3, 2.2, 'w', arch=.6, lit='modern')
+        for py in (-4.3, 5.0): k.disc(-26.8, py, .95, 8.0, 9.2, W, 16); dome(-26.8, py, 9.2, 1.05, 1.7, R, 14); k.tube([(-26.8, py, 10.8), (-26.8, py, 11.3)], .07, G, 6)
+        return k.set(x, n, g)
+    return pieces
+
 def models(Kit, _m):
     ring = lambda *b: list(box(*b).exterior.coords)[:-1]
     return [
@@ -151,4 +183,5 @@ def models(Kit, _m):
         _m('Rutland Centennial Park playground', 7799, 407, 11, orchard_play(Kit)),
         _m('Rutland Centennial Hall', 7725.5, 338.5, 12, centennial_hall(Kit), clear=22, outline=ring(-20.3, -12.4, 21, 12.4)),
         _m('Roxby Square', 7649, 229, 12, roxby_square(Kit)),
+        _m('Okanagan Sikh Temple', 7968, 1788, 26, sikh_temple(Kit), clear=30, outline=[tuple(q) for q in Polygon(TEMPLE).buffer(2.2, join_style='mitre').exterior.coords[:-1]]),
     ]

@@ -37,7 +37,7 @@ def test_nothing_is_too_thin_to_keep():
 def test_as_tall_as_the_survey():
     top = {m['name']: max(v[:, 2].max() for v, _, _ in shape(m)) for m in MINE}
     assert abs(top["St. Aidan's Church"] - 6.86) < .1 and 12.1 <= top['Old Rutland Elementary School'] < 14      # its chimney is above the roof
-    assert abs(top['Rutland Centennial Hall'] - 7.4) < .3
+    assert abs(top['Rutland Centennial Hall'] - 7.4) < .3 and abs(top['Okanagan Sikh Temple'] + 1.9 - 18.9) < .1          # read as measured from the foot of the east side, about 1.9 m below the middle
 
 def test_each_keeps_to_its_own_ground():
     """within the City's outline of the building (local to the model), give or take the eaves"""
@@ -45,8 +45,8 @@ def test_each_keeps_to_its_own_ground():
     school = [(9.7, 14.4), (-9.7, 14.4), (-9.7, -14.4), (9.7, -14.4)]; play = [(6.1, 14.5), (-6.6, 13.8), (-11, 4.4), (-8.7, -8.3), (0, -14.4), (13, -4.2), (8.6, 5.1)]
     hall = [(-10.6, 11.3), (-18.9, 11.3), (-18.6, 3.1), (-19.3, 3.1), (-19.1, -8.5), (-19.7, -8.5), (-19.7, -11.2), (19.4, -11.1), (19.3, 11.7), (11.3, 11.7), (11.3, 8.4), (-10.6, 8.4)]
     porch = Polygon(hall).union(shapely.box(-10.6, 8, 11.3, 12))
-    for name, o, slack in (('Rutland Centennial Hall', porch, 1.0), ('Roxby Square', R.SQUARE, .1), ("St. Aidan's Church", church, 1.7), ('Old Rutland Elementary School', school, 1.0), ('Rutland Centennial Park playground', play, .6)):
-        ground = Polygon(o).buffer(slack, join_style='mitre'); m = next(m for m in MINE if m['name'] == name)
+    for name, o, slack in (('Rutland Centennial Hall', porch, 1.0), ('Roxby Square', R.SQUARE, .1), ('Okanagan Sikh Temple', shapely.box(-32, -5.8, -28, 6.5).union(Polygon(R.TEMPLE)), .5), ("St. Aidan's Church", church, 1.7), ('Old Rutland Elementary School', school, 1.0), ('Rutland Centennial Park playground', play, .6)):
+        ground = (Polygon(o) if isinstance(o, list) else o).buffer(slack, join_style='mitre'); m = next(m for m in MINE if m['name'] == name)
         for v, _, _ in shape(m):
             out = [tuple(p) for p in v[:, :2] if not ground.contains(shapely.Point(p))]; assert not out, (name, out[:3])
 
