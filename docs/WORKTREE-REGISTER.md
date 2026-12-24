@@ -8,6 +8,8 @@ in `backticks`.
 change, and when it stops. Nobody edits another's section. The hooks read each section from that workstream's own branch on GitHub, so
 others see it after their next `git fetch origin`, without waiting for a merge.
 
+Where the workstreams meet, and an order for bringing them together, is in [INTEGRATION.md](INTEGRATION.md); numbers are in [SHARED-NUMBERS.md](SHARED-NUMBERS.md).
+
 **What it does not say.** Having changed a file does not make a workstream its owner. Where nobody has agreed an owner, it says so.
 
 ## Roles
@@ -70,25 +72,27 @@ Two pushed branches are compared as they are on GitHub. For the other six, the f
 | `web/src/engine/env.ts` | NORTHEND, BEACHES |
 | `cities/kelowna/bake/landmarks.py` | MIDTOWN, KETTLE |
 
-Clashes that no file comparison shows:
+What each of them changes there, and the clashes that no file comparison shows, are in [INTEGRATION.md](INTEGRATION.md).
 
-- **Ground type numbers.** GOLF uses 48 to 52, and MISSION uses 48 to 50 for other surfaces. A merge without a conflict would still draw the
-  wrong ground. MIDTOWN, NORTHEND and BEACHES also change `ground.ts`; whether they use new numbers is unknown.
-- **The `ground.py` hook.** `bake.py` on main does not call it. NORTHEND, MISSION and MIDTOWN each added a file of that name and a call of their own.
-- **Mission Recreation Park's sports fields.** COURTS already draws 13 there. MISSION builds the same park.
-- **Docks and launches.** COURTS proposed to keep docks, marinas and boats and leave beaches, washrooms and launch ramps to BEACHES. Not answered.
-- **Shared shapes.** PANDOSY has `forms.py`, MIDTOWN has `kit.py`: they may do the same job.
-- **Lake level.** COURTS plans a level for each lake. BEACHES draws one fixed level, for Okanagan Lake.
-- **Height of the ground.** KETTLE changes how `bake.py` works out ground height, and `tiles.ts` and `shapes.py` still use the old way.
+## Still to be cleared up
+
+**Six workstreams are not preserved.** On 24 December, about 05:45 UTC, each was asked to save, and each answered that it needs the user's yes in its own session. Nothing of theirs is on GitHub, so their
+entries below stay *reported*. They are to be checked against the branches, and trial merges run, once those are pushed.
+
+What did not agree, or could not be explained:
+
+- WS-PANDOSY has more than its 11 files. Stash `cdb6e06` holds the only copy of an earlier `cities/kelowna/bake/detail.py` and earlier changes to `overture_layers.py`, `solids.py` and
+  `ground.ts`; stash `3b2e61e` holds about a dozen earlier lines. The session says both are replaced and not needed. **Saving the 11 files does not save the stashes.** The commit `ad267a4` in its checkout is, it
+  says, its own earlier merge of what is now on main, and holds nothing else.
+- WS-KETTLE's local branch `kv-wip` stands at `a78765f`, which is on main (verified): nothing to save there.
+- WS-COURTS and WS-MISSION: WS-MISSION had not checked whether WS-COURTS draws its fields. It does, all 13 (compared by position).
+- WS-MIDTOWN and WS-MISSION: both claim prop number 9. No report mentioned it.
 
 ## Decisions waiting for the user
 
-1. **Save the six unpushed workstreams.** Each asked to commit and push to its own branch only, and is waiting for a yes.
-2. **Who owns `bake.py`, `ground.ts` and `bake.json`**, and the order the branches reach main in.
-3. **One `ground.py`**: which workstream's becomes the shared one.
-4. **The ground type numbers** for each workstream.
-5. **Mission Recreation Park's fields**: COURTS or MISSION. **Docks and launches**: COURTS or BEACHES.
-6. **Who releases the map.** Every one of these needs new tiles, so there should be one combined bake after the merges, not eight.
+1. **Save the six unpushed workstreams**: a yes in each session. It commits and pushes to that session's own branch, and nothing else.
+2. **The numbers** in [SHARED-NUMBERS.md](SHARED-NUMBERS.md).
+3. **Who decides what**, the open questions 1 to 7 and the order, in [INTEGRATION.md](INTEGRATION.md).
 
 ## Workstreams
 
@@ -151,7 +155,7 @@ Clashes that no file comparison shows:
 | Depends on | nothing |
 | Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
 | Tests | reported: 73 bake tests, 310 passed and 2 skipped (Kelowna), types pass. No full bake or production build |
-| Risks | the work is lost if its container is deleted. `web/public/city` there is a mixture of maps and must not be packaged |
+| Risks | the work is lost if its container is deleted, and the two stashes even after the 11 files are saved. `web/public/city` there is a mixture of maps and must not be packaged |
 | Can resume | after saving; must coordinate shared files |
 | Next action | with the user's yes, commit the 11 files and push this branch only. Then the saved view, labels and credits |
 
@@ -168,7 +172,7 @@ Clashes that no file comparison shows:
 | Owner | that session |
 | Owns | not agreed |
 | Modifies | `tools/bake/bake.py` `tools/bake/codec.py` `tools/bake/finer.py` `tools/bake/test_finer.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/tiles.ts` `web/src/engine/finer.ts` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/ground.py` `cities/kelowna/bake/cover.py` `cities/kelowna/bake/crowns.py` |
-| Interfaces | the `ground`, `cover` and `crowns` bake hooks; `fine` in `meta.json`; new `fine_*.bin` and `cover_*.bin` files |
+| Interfaces | no new numbers; the `ground` (heights, not cover), `cover` and `crowns` bake hooks; `height()` in the bake and the page; `fine` in `meta.json`; new `fine_*.bin` and `cover_*.bin` files |
 | Depends on | nothing |
 | Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
 | Tests | reported: types pass, 310 passed and 2 skipped (Kelowna), 70 bake tests, 2 failed (Boston, the same two on a clean main). The new shader has never been run |
@@ -189,7 +193,7 @@ Clashes that no file comparison shows:
 | Owner | that session |
 | Owns | not agreed |
 | Modifies | `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/osm_extract.py` `tools/bake/overture_layers.py` `web/src/engine/ground.ts` `web/src/engine/props.ts` `web/src/engine/water.ts` `cities/kelowna/bake.json` `cities/kelowna/detail.geojson` `cities/kelowna/bake/buildings.py` `cities/kelowna/bake/forest.py` `cities/kelowna/bake/lamps.py` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/ground.py` |
-| Interfaces | ground types 48 to 50, which GOLF uses for turf; more kinds of prop; another field in stream records; the water and prop shaders, in every city |
+| Interfaces | ground types 48 to 50 and props 9 to 17, which clash with GOLF's and MIDTOWN's; the `GROUND` and `STANDS` hooks; another field in stream records; the water and prop shaders, in every city |
 | Depends on | WS-GOLF, for the ground type numbers; WS-COURTS, for the sports fields |
 | Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
 | Tests | reported: `test_detail.py` 10 of 10 and types pass, both before the last edits. `npm test` and builds not run |
@@ -210,7 +214,7 @@ Clashes that no file comparison shows:
 | Owner | that session |
 | Owns | not agreed |
 | Modifies | `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/solids.py` `web/src/engine/buildings.ts` `web/src/engine/ground.ts` `web/src/engine/props.ts` `cities/kelowna/bake.json` `cities/kelowna/bake/landmarks.py` `cities/kelowna/bake/ground.py` `cities/kelowna/bake/kit.py` `cities/kelowna/bake/midtown.py` |
-| Interfaces | the `mast` prop and `store` material, which must match between bake and page; `corridors`, `hov` and an area for `lanes` in `bake.json`; the `ground.py` hook; new kerbs and store fronts in every city that uses `detail` |
+| Interfaces | the `mast` prop (9, which MISSION also uses) and `store` material (19), which must match between bake and page; `corridors`, `hov` and an area for `lanes` in `bake.json`; the `ground.py` hook; new kerbs and store fronts in every city that uses `detail` |
 | Depends on | nothing |
 | Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
 | Tests | reported: types pass, 310 passed and 2 skipped (Kelowna), bake tests pass. None for the new code; no production build |
@@ -231,7 +235,7 @@ Clashes that no file comparison shows:
 | Owner | that session |
 | Owns | not agreed |
 | Modifies | `tools/bake/bake.py` `tools/bake/beach.py` `tools/bake/overture_layers.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/tiles.ts` `web/src/engine/shallows.ts` `cities/kelowna/bake.json` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/waterfront.py` |
-| Interfaces | how the lake's edge is drawn, at one fixed level; a rewritten ground-drawing step in `bake.py`, for every city |
+| Interfaces | no new ground types, but type 7 (beach) gets a second value; replaces `height()`; how the lake's edge is drawn, at one fixed level; a rewritten ground-drawing step in `bake.py`, for every city |
 | Depends on | WS-COURTS, for docks and launches and for a level for each lake |
 | Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
 | Tests | reported: types pass, 310 passed and 2 skipped, 64 bake tests. None for the new code |
@@ -256,7 +260,7 @@ Clashes that no file comparison shows:
 | Depends on | WS-PANDOSY, for `forms.py` and `roofs.py`: real roof shapes wait for them, the rest does not |
 | Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
 | Tests | reported: a bake of its own tiles runs. No test suite, type check or full bake |
-| Risks | the work is lost if its container is deleted. **The last change to `bake.py` is half finished and cuts the ground through some streets: it must not be merged as it is** |
+| Risks | the work is lost if its container is deleted. **The last change to `bake.py`, to `height()` and `drape()`, is half finished and cuts the ground through some streets: it must not be merged as it is**. The rest does not need it |
 | Can resume | after saving; must coordinate shared files |
 | Next action | with the user's yes, commit the 6 files and push this branch only. Then finish or remove the ground-drawing change |
 
@@ -271,11 +275,11 @@ Clashes that no file comparison shows:
 | Branch | `chore/worktree-governance` |
 | Worktree | `/home/user/living-okanagan-governance`, in that session's container |
 | Owner | that session |
-| Owns | `CLAUDE.md` `.claude/` `docs/WORKTREE-PROTOCOL.md` `tests/worktree-hooks.test.ts` |
+| Owns | `CLAUDE.md` `.claude/` `docs/WORKTREE-PROTOCOL.md` `docs/SHARED-NUMBERS.md` `docs/INTEGRATION.md` `tests/worktree-hooks.test.ts` `tests/shared-numbers.test.ts` |
 | Agreed shared files | none |
 | Modifies | `docs/WORKTREE-REGISTER.md` `CONTRIBUTING.md` `docs/KELOWNA.md` |
 | Interfaces | the layout of this file, which the hooks read |
-| Tests | types, tests for Boston, Kelowna and Seattle, and both builds pass (24 December 2026). The hooks have been run by themselves, not yet inside a live Claude Code session |
+| Tests | types; tests and builds for Boston, Kelowna and Seattle; the bake's own tests; a full Kelowna bake, not looked at on screen: all pass (24 December 2026). The hooks have been run by themselves, not yet inside a live Claude Code session |
 | Depends on | nothing |
 | Next action | the user reviews the pull request |
 
