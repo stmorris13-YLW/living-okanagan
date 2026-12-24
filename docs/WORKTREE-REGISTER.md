@@ -78,16 +78,17 @@ What each of them changes there, and the clashes that no file comparison shows, 
 
 **All eight workstreams are on GitHub.** The six that were not were pushed about 13:30 UTC on 24 December. Each branch holds one commit on `090e4fe` with exactly the files its report listed.
 
-Still only in a container, and lost with it:
+**What was only in containers is saved too**, on the branch [`archive/recovered-work`](https://github.com/stmorris13-YLW/living-okanagan/tree/archive/recovered-work), commit `bc123c9`. It is to be read, never merged or deployed, and shares no history with main. Its README says
+what each file is, and `SHA256SUMS` has the checksums.
 
-- WS-GOLF: the beach and courts code it dropped, which those two sessions asked for.
-- WS-PANDOSY: its two stashes. The user has a patch of `cdb6e06`.
-- WS-MISSION: the two map files it replaced, in its scratchpad.
+- WS-GOLF: the beach and courts code it dropped, with the checksum the session gave. Four small edits that went with it were made again from the session's record: there is no original left to compare them with.
+- WS-PANDOSY: patches of both stashes, `cdb6e06` and `3b2e61e`, with the checksums the session gave. The stashes themselves are still in its container (reported, 24 December). **`cdb6e06` must not be applied to current code**: its numbers mean other things now.
+- WS-MISSION: nothing needed saving. The nine tiles it replaced are the same as in the published map (compared by checksum), and `layers.pkl` can be made again while Overture still offers release 2026-12-16.0.
 
 What did not agree, or could not be explained:
 
-- WS-PANDOSY has more than its 11 files. Stash `cdb6e06` holds the only copy of an earlier `cities/kelowna/bake/detail.py` and earlier changes to `overture_layers.py`, `solids.py` and
-  `ground.ts`; stash `3b2e61e` holds about a dozen earlier lines. The session says both are replaced and not needed. **Saving the 11 files does not save the stashes.** The commit `ad267a4` in its checkout is, it
+- WS-PANDOSY has more than its 11 files. Stash `cdb6e06` holds an earlier `cities/kelowna/bake/detail.py` and earlier changes to `overture_layers.py`, `solids.py` and
+  `ground.ts`; stash `3b2e61e` holds about a dozen earlier lines. The session says both are replaced and not needed. The 11 files do not hold them; the archive does. The commit `ad267a4` in its checkout is, it
   says, its own earlier merge of what is now on main, and holds nothing else.
 - WS-KETTLE's local branch `kv-wip` stands at `a78765f`, which is on main (verified): nothing to save there.
 - WS-COURTS and WS-MISSION: WS-MISSION had not checked whether WS-COURTS draws its fields. It does, all 13 (compared by position).
@@ -117,7 +118,7 @@ What did not agree, or could not be explained:
 | Depends on | a map release, before golf shows on the live site |
 | Against main | verified on GitHub: `95a0e43`, 4 ahead, 0 behind |
 | Tests | reported: 321 passed and 2 skipped (Kelowna), types and 7 bake test files passed, on the merged code. Production build not run since the merge. Boston had 3 failures before the merge and has not been run since |
-| Risks | `city.json` was reformatted (338 changed lines for a change of credits), which invites conflicts. `release/living-kelowna-city-ab5d0a6311.tar` in its container is out of date and must not be published. The beaches and courts sessions asked for code it dropped, which is only in its container |
+| Risks | `city.json` was reformatted (338 changed lines for a change of credits), which invites conflicts. `release/living-kelowna-city-ab5d0a6311.tar` in its container is out of date and must not be published. The beaches and courts sessions asked for code it dropped: it is on `archive/recovered-work` |
 | Can resume | ready for validation |
 | Next action | check golf in the browser on the new map, run the production build, and put back the formatting of `city.json` |
 
@@ -151,7 +152,7 @@ What did not agree, or could not be explained:
 | Status | checkpointed, paused |
 | Session | "Pandosy village details", `session_01VtiR9Q4KTqKzXcJDgEjpPY`. Verified session: idle |
 | Branch | `claude/modest-ptolemy-5amail` |
-| Worktree | the session's own container (not checked since the push; reported: two stashes, `3b2e61e` and `cdb6e06`) |
+| Worktree | the session's own container (not checked since the push; reported: two stashes, `3b2e61e` and `cdb6e06`, both also on `archive/recovered-work`) |
 | Owner | that session |
 | Owns | not agreed |
 | Modifies | `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/test_detail.py` `tools/bake/forms.py` `tools/bake/test_forms.py` `web/src/engine/buildings.ts` `cities/kelowna/areas.geojson` `cities/kelowna/bake.json` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/test_bake.py` `cities/kelowna/bake/roofs.py` |
@@ -159,7 +160,7 @@ What did not agree, or could not be explained:
 | Depends on | nothing |
 | Against main | verified on GitHub: `ed83381`, one commit, 1 ahead, 0 behind; exactly the 11 files listed above |
 | Tests | run on `ed83381`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. No bake or build. The session's report: 73 bake tests, 310 passed and 2 skipped (Kelowna), types pass. No full bake or production build |
-| Risks | The two stashes are only in its container; the user was sent a patch of `cdb6e06`. `web/public/city` there is a mixture of maps and must not be packaged |
+| Risks | `web/public/city` there is a mixture of maps and must not be packaged |
 | Can resume | when the user says so; must coordinate shared files |
 | Next action | wait for the user. Then the saved view, labels and credits |
 
@@ -201,7 +202,7 @@ What did not agree, or could not be explained:
 | Depends on | WS-GOLF, for the ground type numbers; WS-COURTS, for the sports fields |
 | Against main | verified on GitHub: `b8a5f69`, one commit, 1 ahead, 0 behind; exactly the 14 files listed above |
 | Tests | run on `b8a5f69`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. The numbers test fails, as it should: 48 to 50 and 9 to 17 are not agreed. No bake or build. The session's report: `test_detail.py` 10 of 10 and types pass, both before the last edits. `npm test` and builds not run |
-| Risks | Known fault: the ground hides parts of the infields and some paths. The two map files it replaced are kept only in its scratchpad |
+| Risks | Known fault: the ground hides parts of the infields and some paths. The two map files it replaced need no saving: see "Still to be cleared up" |
 | Can resume | when the user says so; must coordinate shared files |
 | Next action | wait for the user. Then agree the ground type numbers |
 
@@ -283,7 +284,7 @@ What did not agree, or could not be explained:
 | Agreed shared files | none |
 | Modifies | `docs/WORKTREE-REGISTER.md` `CONTRIBUTING.md` `docs/KELOWNA.md` |
 | Interfaces | the layout of this file, which the hooks read |
-| Tests | types; tests and builds for Boston, Kelowna and Seattle; the bake's own tests; a full Kelowna bake, not looked at on screen: all pass (24 December 2026). The hooks have been run by themselves, not yet inside a live Claude Code session |
+| Tests | types; tests and builds for Boston, Kelowna and Seattle; the bake's own tests; a full Kelowna bake, not looked at on screen: all pass (24 December 2026). The hooks ran in one live Claude Code session on this branch (24 December): the start report appeared, a build was stopped, a checkpoint dry run passed. Pushing to main, an unregistered branch and a real checkpoint commit were tried only by calling the hook |
 | Depends on | nothing |
 | Next action | the user reviews the pull request |
 
