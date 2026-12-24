@@ -110,7 +110,7 @@ wt_tree, oc_tree, pier_tree = STRtree(wt_geo), STRtree(ocean_parts), STRtree(pie
 area_order = ['residential', 'commercial', 'industrial', 'campus', 'aerodrome', 'railyard', 'cemetery', 'reserve', 'park', 'golf', 'wetland', 'wood', 'scrub', 'grass', 'orchard', 'vineyard', 'beach', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'playground', 'pool']
 # The beaches of a lake (bake.json "beaches"): their true slope, and the bed below them, in finer squares (beach.py). A city may
 # know more of its shore than the map does, in cities/<id>/bake/waterfront.py: CONTOURS(geo, boxes) -> [(line, metres above the sea)],
-# PARKS(geo) -> [(outline, name)] and SHORES(geo) -> [(outline of a park, how deep its band of beach is, 0 sand or 1 stones, name)].
+# PARKS(geo) and LAWNS(geo) -> [(outline, name)] and SHORES(geo) -> [(outline of a park, how deep its band of beach is, 0 sand or 1 stones, name)].
 SHORE, STONES = None, []
 if BAKE.get('beaches') and LAKE_LEVEL is not None and ocean:
     hs_ = hook('waterfront'); mine = lambda f: [(to_local(r[0]).buffer(0), *r[1:]) for r in getattr(hs_, f)(GEO)] if hasattr(hs_, f) else []
@@ -127,6 +127,7 @@ if BAKE.get('beaches') and LAKE_LEVEL is not None and ocean:
     bed_ = [beach.under(soft_, big_ocean), beach.under(stony_, big_ocean)]; BEDS = [(p, k) for k, g in enumerate((bed_[0], shapely.difference(bed_[1], bed_[0]))) for p in beach.polygons(g)]
     GAPS = [(p, k) for k, l in enumerate((soft_, stony_)) for q in l for p in beach.polygons(beach.joined(q, big_ocean))]; bd_tree, gp_tree = STRtree([b[0] for b in BEDS]), STRtree([b[0] for b in GAPS])
 AREAS = sorted([(p, c) for g, c, n, s in L['area'] for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > 20], key=lambda a: (area_order.index(a[1]), -a[0].area))
+if SHORE is not None: AREAS += [(p, 'grass') for g, n in mine('LAWNS') for p in beach.polygons(g)]      # mown parks, whatever a satellite makes of their trees: last, so that every other area keeps its number, and its shade
 ar_tree = STRtree([a[0] for a in AREAS])
 log('areas', len(AREAS))
 if SHORE is not None:

@@ -5,6 +5,11 @@ squares a finer grid of their own instead: heights from the contours the city pu
 like that of the beaches it has measured; and below the shore a bed that goes on falling, so that the water's edge moves up
 and down the sand with the level of the lake. How the bed falls is nobody's survey: it is representative.
 
+A known fault, for whoever works on the ground next: the ground just behind some beaches is up to half a metre too low. Of 607 mapped
+trees within 25 m of Kelowna's sand, 105 stand below the full lake (342.48 m), and real trees do not. By depth: under 0.1 m 23,
+0.1 to 0.25 m 35, 0.25 to 0.5 m 43, 0.5 to 1 m 4. By place: more than 10 m inland of the map's shoreline 40, 5 to 10 m 34,
+0 to 5 m 15, and up to 5 m out in the lake 16. Kinsmen Park has 35 of them, Cedar Creek and Bluebird Beach 11 each.
+
 Everything here takes and gives plain geometry in local metres, x east and n north, z up, so it is tested apart from bake.py."""
 import math, numpy as np, shapely
 from shapely import STRtree

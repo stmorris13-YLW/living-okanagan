@@ -29,7 +29,7 @@ def PARKS(geo):
     """[(outline in lon/lat, name)]"""
     return [(g, (p['LOCATIONDESC'] or '').strip()) for g, p in _parks(geo)]
 # The parks that are lawn under trees. From above, a satellite sees the crowns and calls the whole of each a wood.
-LAWN = {'City Park', 'Boyce-Gyro Beach Park', 'Kinsmen Park', 'Strathcona Beach Park', 'Rotary Beach Park', 'Sarsons Beach Park'}      # only parks mown throughout
+LAWN = {'Boyce-Gyro Beach Park', 'Kinsmen Park', 'Strathcona Beach Park', 'Rotary Beach Park', 'Sarsons Beach Park'}      # only parks mown throughout: City Park has woods of its own, and the map has its grass already
 def LAWNS(geo):
     """[(outline in lon/lat, name)]"""
     return [(g, n) for g, n in PARKS(geo) if n in LAWN]
