@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { check } from '../shared/city.ts';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { check, type City } from '../shared/city.ts';
 import { Labels, type Place } from '../web/src/ui/labels.ts';
 import { again, ASK, cardFor, foldName, foot, HOOD, landmarkCard, MAP, once, placeCard, settled, sites, type Around, type Poi } from '../web/src/ui/place.ts';
 
@@ -57,8 +57,13 @@ describe('one place, one card', () => {
   it('gives a landmark its text, its source and, as its text or the city says so, a shape that is not a survey', () => {
     const m = { name: 'Sails', kind: 'Public art', at: [0, 0] as [number, number], link: ['City', 'https://a.example/'] as [string, string] };
     expect(landmarkCard({ ...m, about: 'White sails. The shape here is our own reading of published sizes.' })).toMatchObject({ shape: 'representative', text: 'White sails. The shape here is our own reading of published sizes.', from: [['City', 'https://a.example/']] });
-    expect(landmarkCard({ ...m, about: 'A lookout. The shape here is representative, our own reading.' }).shape).toBe('representative'); expect(landmarkCard({ ...m, about: 'The boats are representative.' })).toMatchObject({ shape: undefined, text: 'The boats are representative.' });
+    expect(landmarkCard({ ...m, about: 'A lookout. The shape here is representative, our own reading.' }).shape).toBe('representative'); expect(landmarkCard({ ...m, about: 'The boats are representative.' })).toMatchObject({ shape: 'partly', text: 'The boats are representative.' }); expect(landmarkCard({ ...m, drawn: 'The windows are representative.' }).shape).toBe('partly'); expect(landmarkCard({ ...m, about: 'A tower.' }).shape).toBeUndefined();
     expect(landmarkCard({ ...m, shape: 'representative', drawn: 'Guessed.' })).toMatchObject({ shape: 'representative', drawn: 'Guessed.' }); expect(landmarkCard(m, 'Open now').open).toBe('Open now'); expect(landmarkCard(m, null).open).toBeUndefined();
+  });
+  it('says in its first line, in every city, what its text calls representative, so that a short card says it too', () => {
+    const root = new URL('../cities/', import.meta.url), all = readdirSync(root).filter((c) => existsSync(new URL(c + '/city.json', root))).flatMap((c) => (JSON.parse(readFileSync(new URL(c + '/city.json', root), 'utf8')) as City).landmarks ?? []); expect(all.length).toBeGreaterThan(0);
+    for (const m of all) { const e = page({ n: m.name, k: m.kind, x: 0, z: 0, w: 1, card: () => landmarkCard(m) }), first = of(e, 'kick').textContent, said = `${m.about ?? ''} ${m.drawn ?? ''}`;
+      expect([m.name, /representative/.test(first)]).toEqual([m.name, !!m.shape || /\brepresentative\b|shape here is our own/i.test(said)]); expect(e.textContent).toContain(m.about ?? ''); expect(e.textContent).toContain(m.drawn ?? ''); }
   });
   it('has settings that are checked', () => {
     const base = JSON.parse(readFileSync(new URL('../cities/toronto/city.json', import.meta.url), 'utf8')), ok = (more: object) => check({ ...base, landmarks: [{ name: 'A', kind: 'Statue', at: [1, 2], ...more }] }, 'toronto');

@@ -6,7 +6,7 @@ import { h, safeUrl, svg } from './dom.ts';
 export type From = [name: string, url?: string][];
 /** What is known of a place beside its name and kind. One shape for every kind of place; what is left out is not shown. */
 export interface PlaceCard {
-  /** the shape on the map is our own reading of what is known of the place, not a survey: said beside its kind */ shape?: 'representative';
+  /** the shape on the map is our own reading of what is known of the place, not a survey; or only some of what is drawn there is: said beside its kind, where a short card shows it too */ shape?: 'representative' | 'partly';
   /** what to say of it, a blank line between paragraphs */ text?: string;
   /** when it is open, in words; null where that is not known and a visitor has to ask; left out where the question does not arise */ open?: string | null;
   /** what can be done here, before "Go there" and "Website"; true for the first thing to press */ acts?: [string, () => void, true?][];
@@ -50,7 +50,7 @@ export function placeCard(p: Poi, o: Around): Node[] {
   const small = t ? foot(t.next && ['On to the next stop: ', t.next], t.more && safeUrl(t.more) && [link('More about this place', t.more)], t.credit && [`${t.said === false ? `Text${t.img ? ' and picture' : ''}` : `Text${t.img ? ', picture' : ''} and narration`}: ${t.credit}${t.img?.[2] ? ` (picture: ${t.img[2]})` : ''}`])
     : foot(c.drawn && [c.drawn], c.from?.length && ['From ', ...links(c.from)], !p.card && p.from && ['Name and kind from ', ...links(p.from, ' or ')], ...(o.foot ?? []));
   return ([
-    h('p', { class: 'kick' }, p.k + (c.shape ? ` · ${c.shape} shape` : '')), h('h2', {}, p.n),
+    h('p', { class: 'kick' }, p.k + (c.shape ? ` · ${c.shape === 'partly' ? 'partly representative' : 'representative shape'}` : '')), h('h2', {}, p.n),
     t?.img && h('img', { class: 'stopimg', src: t.img[0], alt: t.img[1] || '', loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
     say.length ? h('div', { class: 'say' }, ...say.map((q) => h('p', {}, q))) : null, open ? h('p', { class: 'open' }, open) : null, ...(o.live ?? []),
     t ? null : h('div', { class: 'acts' }, ...(c.acts ?? []).map(([n, f, first]) => h('button', { class: first ? 'pri' : '', onclick: () => { f(); o.done(); } }, n)), h('button', { onclick: o.go }, 'Go there'), site ? h('a', { href: site, target: '_blank', rel: 'noopener noreferrer' }, 'Website', svg(OUT, 11, 'out')) : null),
@@ -65,9 +65,9 @@ export const foldName = (facts: boolean, near: boolean, cut: boolean, small = tr
 export function cardFor(l: Poi[], name: string, x: number, z: number, near = 500): Poi | null {
   let best: Poi | null = null, d = near; if (name) for (const p of l) if (p.card && p.n === name) { const q = Math.hypot(p.x - x, p.z - z); if (q <= d) { d = q; best = p; } } return best;
 }
-/** The card of a landmark from the city's own list. One that does not say so in "shape" is taken at the word of its text: that its shape is a reading, not a survey, is said beside its kind too. */
+/** The card of a landmark from the city's own list. One that does not say so in "shape" is taken at the word of its text: that its shape is a reading, not a survey, or that something else there is representative, is said beside its kind too. */
 export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null): PlaceCard {
-  return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(m.about ?? '') ? 'representative' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, from: m.link ? [m.link] : undefined };
+  const told = `${m.about ?? ''} ${m.drawn ?? ''}`; return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(told) ? 'representative' : /\brepresentative\b/i.test(told) ? 'partly' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, from: m.link ? [m.link] : undefined };
 }
 /** the word as the city spells it */
 export const HOOD = METRIC ? 'Neighbourhood' : 'Neighborhood';

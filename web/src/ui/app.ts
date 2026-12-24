@@ -178,7 +178,7 @@ export class App {
     if (s.t === 'building') { const b = this.building(s); return [h('p', { class: 'kick' }, s.kick ?? b.hood ?? 'Building'), h('h2', {}, b.title), h('dl', {}, ...b.rows), ...b.parts, h('div', { class: 'async' }), foot(...b.foot)]; }
     const p = s.poi, card = p.card?.(), q = card && !s.b ? this.hooks.built?.(p.x, p.z) : null; if (q && q.name === p.n) { s.b = { t: 'building', id: q.id, name: q.name, x: q.x, z: q.z, top: q.top, base: q.base }; if (this.shown === s) this.learn(s, s.b); }   // its tile may come after the card
     const b = s.b ? this.building(s.b) : null;
-    return placeCard(p, { go: () => this.select(s, true), done: () => this.refreshPanel(true), fold: () => { this.whole = !this.whole; this.fit(); if (!this.whole) this.panel.scrollTop = 0; }, tell: s.tell, live: s.tell?.live ? this.alive(s.tell.live) : [], end: s.tell?.end ? this.tourEnd() : [], rows: b?.rows, parts: b?.parts, foot: card?.shape ? b?.foot.slice(0, -1) : b?.foot });
+    return placeCard(p, { go: () => this.select(s, true), done: () => this.refreshPanel(true), fold: () => { this.whole = !this.whole; this.fit(); if (!this.whole) this.panel.scrollTop = 0; }, tell: s.tell, live: s.tell?.live ? this.alive(s.tell.live) : [], end: s.tell?.end ? this.tourEnd() : [], rows: b?.rows, parts: b?.parts, foot: card?.shape === 'representative' ? b?.foot.slice(0, -1) : b?.foot });
   }
   /** What is known of a building: for its own card, or for the card of the place it is. The last line of its small print is where its shape comes from. */
   private building(s: Built): { title: string; hood: string | null; rows: Node[]; parts: Node[]; foot: (Node | string | null)[][] } {
