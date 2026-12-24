@@ -46,7 +46,14 @@ void main(){
     if(m>=42){ float a=vInfo*3.14159/256., gap=m==43?2.6:4.2, u=dot(vW.xz,vec2(sin(a),cos(a)))/gap, row=1.-smoothstep(.10,.10+px/gap,abs(fract(u)-.5)); vec3 vine=mix(vec3(.20,.15,.11),m==43?vec3(.13,.21,.06):vec3(.12,.19,.07),uLeaf); vine=mix(vine,vec3(.62,.44,.10),uAutumn*uLeaf*.8); rows=mix(row,.24,smoothstep(gap*.3,gap*.8,px)); alb=mix(alb,vine,rows*.85); }
   } else if(m==0||m==11||m==12||m==15||m==16) alb*=.93+.13*rough;
   if(m==20){ alb*=.9+.14*step(.5,fract(vW.x*.35+vW.z*.2))*smoothstep(1.5,.2,px); }
-  if(m==7) alb*=.95+.1*rough;
+  if(m==7&&uBeach<.5) alb*=.95+.1*rough;
+  else if(m==7){ ${'' /* a beach: sand (info 0) or stones (1), raked and trodden where it is dry, dark and firm where the water has just been */}
+    float fine=1.-smoothstep(.08,.7,px), near=1.-smoothstep(.02,.12,px), n1=noise(vW.xz*.23), n2=noise(vW.xz*.049), stone=step(.5,vInfo)*step(vInfo,1.5);
+    alb*=.90+.10*rough+.12*n2; alb=mix(alb,vec3(dot(alb,vec3(.33)))*vec3(.80,.78,.74),stone*.85);
+    float gr=h21(floor(vW.xz*mix(26.,7.,stone)))-.5; alb*=1.+gr*mix(.10,.42,stone)*mix(near,fine,stone); alb*=1.-(1.-stone)*fine*(.09*smoothstep(.45,.75,n1)+.05*step(.5,fract((vW.x*.6+vW.z*.8)*1.6+n2*3.)));
+    float up=vW.y-uTide; float wet=1.-smoothstep(.05,.24,up+(n2-.5)*.16), line=smoothstep(.05,.0,abs(up-.30-(noise(vW.xz*.031)-.5)*.22))*smoothstep(.45,.7,noise(vW.xz*.17))*fine;
+    alb=mix(alb,alb*vec3(.60,.57,.55),wet); alb=mix(alb,vec3(.23,.19,.13),line*.45);
+  }
   ${'' /* as from the air: grain and patches in asphalt, joints in concrete, mown and worn grass */}
   if(uLook>.5){
     float fine=1.-smoothstep(.10,.55,px), n1=noise(vW.xz*.31), n2=noise(vW.xz*.057);

@@ -114,7 +114,7 @@ def layers(R):
                 elif g.geom_type == 'LineString' and c in LIFTS: L['lift'].append((g, c, nm, t.get('aerialway:occupancy', ''), t.get('aerialway:duration', ''), t.get('aerialway:capacity', '')))
                 continue
             if poly and c == 'pitch' and t.get('sport'): L['court'].append((sound(g), t['sport']))
-            if poly and cls: L['area'].append((sound(g), COURT.get(t.get('sport'), cls) if c == 'pitch' else cls, nm, t.get('sport', '')))
+            if poly and cls: L['area'].append((sound(g), COURT.get(t.get('sport'), cls) if c == 'pitch' else cls, nm, t.get('sport') or ('shingle' if t.get('natural') == 'shingle' else '')))
             k = next((k for k, vs in POI.items() if t.get(k) in vs), None)
             if nm and k: p = g if g.geom_type == 'Point' else g.representative_point(); L['poi'].append((p.x, p.y, k, t[k], nm, r.get('wikidata') or '', g.area if poly else 0.0, r['id']))
     for r in R.get('land_cover', []):
