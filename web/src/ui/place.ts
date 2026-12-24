@@ -1,3 +1,4 @@
+import type { City } from '../../../shared/city.ts';
 import { h, safeUrl, svg } from './dom.ts';
 
 /** Where a thing was read: the words, and the page if there is one. */
@@ -62,6 +63,10 @@ export const foldName = (facts: boolean, near: boolean, cut: boolean, small = tr
 /** The place that has a card for a building, by its name: the nearest of that name, and no farther than `near` metres. */
 export function cardFor(l: Poi[], name: string, x: number, z: number, near = 500): Poi | null {
   let best: Poi | null = null, d = near; if (name) for (const p of l) if (p.card && p.n === name) { const q = Math.hypot(p.x - x, p.z - z); if (q <= d) { d = q; best = p; } } return best;
+}
+/** The card of a landmark from the city's own list. One that does not say so in "shape" is taken at the word of its text: that its shape is a reading, not a survey, is said beside its kind too. */
+export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null): PlaceCard {
+  return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(m.about ?? '') ? 'representative' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, from: m.link ? [m.link] : undefined };
 }
 /** Which control of a redrawn card has the keyboard: the one that stands where it was, unless the same words are now elsewhere. */
 export const again = (now: string[], i: number, was: string): number => (now[i] === was || !now.includes(was) ? Math.min(i, now.length - 1) : now.indexOf(was));

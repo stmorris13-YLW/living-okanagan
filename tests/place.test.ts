@@ -1,5 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { again, ASK, cardFor, foldName, foot, MAP, placeCard, sites, type Around, type Poi } from '../web/src/ui/place.ts';
+import { readFileSync } from 'node:fs';
+import { check } from '../shared/city.ts';
+import { Labels, type Place } from '../web/src/ui/labels.ts';
+import { again, ASK, cardFor, foldName, foot, landmarkCard, MAP, placeCard, sites, type Around, type Poi } from '../web/src/ui/place.ts';
 
 // as much of a page as the cards need: there is no browser here
 class El {
@@ -9,7 +12,8 @@ class El {
   get textContent(): string { return this.kids.map((q) => (typeof q === 'string' ? q : q.textContent)).join(''); }
   all(f: (e: El) => boolean): El[] { return this.kids.flatMap((q) => (typeof q === 'string' ? [] : [...(f(q) ? [q] : []), ...q.all(f)])); }
 }
-beforeAll(() => { vi.stubGlobal('Node', El); vi.stubGlobal('document', { createElement: (t: string) => new El(t), createElementNS: (_: string, t: string) => new El(t) }); });
+beforeAll(() => { vi.stubGlobal('Node', El); vi.stubGlobal('document', { createElement: (t: string) => new El(t), createElementNS: (_: string, t: string) => new El(t), body: { classList: { contains: (c: string) => c === 'bare' && bare } } }); });
+let bare = false;
 afterAll(() => vi.unstubAllGlobals());
 const page = (p: Poi, o: Partial<Around> = {}) => { const e = new El('aside'); e.append(...(placeCard(p, { go() {}, done() {}, fold() {}, ...o }) as unknown as El[])); return e; };
 const kinds = (e: El) => e.kids.map((q) => (q as El).className || (q as El).tag), of = (e: El, c: string) => e.all((q) => q.className === c)[0];
@@ -50,4 +54,20 @@ describe('the card of a place', () => {
 describe('one place, one card', () => {
   const l = [poi(undefined, { n: 'Hall' }), poi(() => ({}), { n: 'Hall', x: 90 }), poi(() => ({}), { n: 'Hall', x: 30 }), poi(() => ({}), { n: '' })];
   it('finds the card of a building by its name, the nearest one', () => { expect(cardFor(l, 'Hall', 0, 0)).toBe(l[2]); expect(cardFor(l, 'Hall', 5000, 0)).toBeNull(); expect(cardFor(l, '', 0, 0)).toBeNull(); expect(cardFor(l, 'Other', 0, 0)).toBeNull(); });
+  it('gives a landmark its text, its source and, as its text or the city says so, a shape that is not a survey', () => {
+    const m = { name: 'Sails', kind: 'Public art', at: [0, 0] as [number, number], link: ['City', 'https://a.example/'] as [string, string] };
+    expect(landmarkCard({ ...m, about: 'White sails. The shape here is our own reading of published sizes.' })).toMatchObject({ shape: 'representative', text: 'White sails. The shape here is our own reading of published sizes.', from: [['City', 'https://a.example/']] });
+    expect(landmarkCard({ ...m, about: 'A lookout. The shape here is representative, our own reading.' }).shape).toBe('representative'); expect(landmarkCard({ ...m, about: 'The boats are representative.' })).toMatchObject({ shape: undefined, text: 'The boats are representative.' });
+    expect(landmarkCard({ ...m, shape: 'representative', drawn: 'Guessed.' })).toMatchObject({ shape: 'representative', drawn: 'Guessed.' }); expect(landmarkCard(m, 'Open now').open).toBe('Open now'); expect(landmarkCard(m, null).open).toBeUndefined();
+  });
+  it('has settings that are checked', () => {
+    const base = JSON.parse(readFileSync(new URL('../cities/toronto/city.json', import.meta.url), 'utf8')), ok = (more: object) => check({ ...base, landmarks: [{ name: 'A', kind: 'Statue', at: [1, 2], ...more }] }, 'toronto');
+    expect(ok({ shape: 'representative', drawn: 'Guessed.' }).landmarks).toHaveLength(1); expect(() => ok({ shape: 'surveyed' })).toThrow(/landmarks/); expect(() => ok({ drawn: 3 })).toThrow(/landmarks/);
+  });
+  it('is found by a press on its name, or near it, while the name is shown', () => {
+    const l = new Labels({} as never), name = (n: string, q: [number, number] | undefined, on = true) => { const p = { n, x: 0, z: 0 } as Place; (l as any).cur.set(n, { p, q, classList: { contains: () => on } }); (l as any).widths.set(n, 60); return p; }, any = () => true;
+    const park = name('Park', [100, 100]), hall = name('Hall', [100, 130]); name('Gone', [300, 100], false); name('Behind', undefined);
+    expect(l.at(125, 104, 5, any)).toBe(park); expect(l.at(134, 100, 5, any)).toBe(park); expect(l.at(140, 100, 5, any)).toBeNull(); expect(l.at(140, 100, 15, any)).toBe(park); expect(l.at(100, 117, 15, any)).toBe(hall); expect(l.at(100, 100, 15, (p) => p !== park)).toBeNull();
+    expect(l.at(300, 100, 15, any)).toBeNull(); bare = true; expect(l.at(100, 100, 5, any)).toBeNull(); bare = false; l.on = false; expect(l.at(100, 100, 5, any)).toBeNull();
+  });
 });
