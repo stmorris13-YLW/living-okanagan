@@ -19,7 +19,9 @@ import forms
 from buildings import use
 from opendata import shapes
 
-NAMES = {'SOPA Square': (-119.49186, 49.86341)}      # buildings the maps have no name for: a point inside each
+# buildings the maps have no name for, or only a wing's: a point inside each. The name is what finds a building's card in city.json
+NAMES = {'SOPA Square': (-119.49186, 49.86341), 'Okanagan College': (-119.48163, 49.86174), 'Kelowna Secondary School': (-119.47822, 49.86409),
+         'KLO Middle School': (-119.47676, 49.86017), 'Raymer Elementary School': (-119.48869, 49.86491)}
 HRDEM = 'https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/2_3-mosaic-1m-%s.tif'
 SHOPS = {'1220', '1090', '1056', '1150', '1110'}      # licences that mean a shop: sales, food, cannabis, liquor, petrol
 DESKS = {'1240', '1120', '1080'}                      # and that may: services, health, culture. Two on a lot count as a shop
