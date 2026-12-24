@@ -1,4 +1,5 @@
-"""Midtown's and Benvoulin's landmarks, built by hand: Orchard Park, Benvoulin Church and the Father Pandosy Mission (our own work: no
+"""Midtown's and Benvoulin's landmarks, built by hand: Orchard Park, Benvoulin Church, the Father Pandosy Mission, the Landmark
+towers, the Parkinson Recreation Centre with the one being built beside it, and Brent's Grist Mill (our own work: no
 third-party models, and nothing traced from a photograph). The outlines are the map's and the heights the City's survey's, where
 they give them; the rest is our reading of written descriptions, and city.json "landmarks" says so on each card. Read by
 landmarks.py: local metres, x east, n north, z up. The bake keeps sixteenths of a metre, so nothing here is thinner than 0.12 m."""
@@ -108,7 +109,95 @@ def mission(x, n, g):
     for i, (cx, cy, L, W, deg, kind) in enumerate(YARD): k.parts += cabin(L, W, kind, i).set(cx, cy, 0, deg)
     return k.set(x, n, g)
 
+# ---------------------------------------------------------------------------------------------------- the Landmark towers
+# the map's outline of each, about a point: (middle, outline, height by the City's survey, storeys as published, height of the plant on its roof)
+OFFICES = {
+    'Landmark 1': ((2710.0, -841.5), [(-21.4, -12.3), (20.4, -12.4), (20.5, -9.1), (23.9, -9.1), (23.9, 8.6), (20.6, 8.7), (20.7, 12.1), (-21.2, 12.4), (-21.2, 8.9), (-24.7, 8.9), (-24.8, -8.9), (-21.4, -9.0)], 28.8, 7, 3.0),
+    'Landmark 2': ((2589.3, -847.3), [(10.7, 20.7), (-10.3, 20.8), (-10.3, 17.4), (-13.5, 17.4), (-13.9, -17.1), (-10.3, -17.3), (-10.3, -20.7), (10.4, -20.8), (10.4, -17.5), (13.5, -17.5), (13.8, 17.3), (10.7, 17.3)], 48.8, 11, 3.6),
+    'Landmark 3': ((2542.1, -676.3), [(14.6, 18.1), (14.5, 21.7), (3.2, 21.7), (3.2, 20.5), (-.1, 20.5), (-.1, 21.7), (-15.2, 21.7), (-15.2, 18.0), (-18.7, 18.0), (-18.7, 3.0), (-17.5, 3.0), (-17.5, -3.8), (-18.5, -3.8), (-18.5, -15.1), (-15.0, -15.1), (-15.0, -18.9), (-11.1, -18.9), (-11.1, -22.5), (.4, -22.5), (.4, -21.0), (3.6, -21.0), (3.6, -22.3), (14.8, -22.3), (14.8, -18.7), (18.1, -18.6), (18.1, -3.7), (17.0, -3.7), (17.0, 3.1), (18.2, 3.1), (18.1, 18.1)], 26.2, 8, 0.0),
+    'Landmark 4': ((2495.4, -629.5), [(22.1, 14.7), (3.2, 14.8), (3.2, 13.6), (-3.6, 13.7), (-3.6, 14.6), (-22.2, 14.6), (-22.3, 11.2), (-25.7, 11.2), (-25.8, -.4), (-24.6, -.4), (-24.6, -3.5), (-25.7, -3.5), (-25.8, -11.2), (-22.1, -11.2), (-22.1, -14.6), (-3.4, -14.8), (-3.4, -13.8), (3.5, -13.9), (3.5, -14.6), (22.1, -14.9), (22.1, -11.1), (25.5, -11.1), (25.6, -3.3), (24.5, -3.3), (24.6, -.1), (25.7, -.1), (25.7, 11.4), (22.1, 11.3)], 31.8, 8, 3.0),
+    'Landmark 5': ((2450.3, -694.6), [(18.5, 3.5), (18.3, 22.1), (3.5, 22.0), (3.5, 20.8), (.3, 20.7), (.2, 22.1), (-18.5, 22.0), (-18.3, 3.1), (-17.2, 3.1), (-17.2, -3.4), (-18.3, -3.4), (-18.2, -22.3), (.7, -22.2), (.6, -20.8), (3.7, -20.7), (3.7, -22.0), (18.5, -21.9), (18.3, -3.3), (17.4, -3.4), (17.3, 3.5)], 30.5, 8, 3.0),
+}
+FOUND = 1.5                                                             # how far a wall goes below the ground at the middle, for a slope
+def storeys(k, p, z0, z1, n, band, wall, glass=TINT['darkglass'], proud=.16, first=False):
+    """n storeys between two heights: glass, with the edge of each floor standing out from it as a band"""
+    k.add(extrude(p.buffer(-proud, join_style='mitre'), z0 - (FOUND if z0 == 0 else 0), z1, 0), glass, 'glass'); f = (z1 - z0) / n
+    for i in range(0 if first else 1, n + 1): z = z0 + i * f; k.add(extrude(p, max(z - band * .35, z0), min(z + band * .65, z1 + .5), 0), wall)
+    return k
+def office(name):
+    (cx, cy), outline, top, n, roof = OFFICES[name]
+    def pieces(x, n_, g):
+        k = Kit(); p = Polygon(outline); storeys(k, p, 0, top - roof - .5, n, 1.35, '#c9c2b2')
+        if roof: a, b, c, d = p.bounds; k.block(a * .45, b * .4, c * .45, d * .4, top - roof - .5, top, '#8f8f8a')
+        return k.set(x, n_, g)
+    return pieces
+def around(outline, by=2.0): return [tuple(q) for q in Polygon(outline).buffer(by, join_style='mitre').exterior.coords[:-1]]
+SIX, SEVEN = [(-15.8, -18.9), (15.6, -18.9), (15.6, 18.9), (-15.8, 18.9)], [(-34.3, -25.0), (34.3, -25.0), (34.3, 25.0), (-34.3, 25.0)]
+def landmark_six(x, n, g):
+    """18 storeys of glass, 81 m to the top of what stands on its roof"""
+    k = Kit(); p = Polygon(SIX); storeys(k, p, 0, 75.6, 18, .4, '#c9cdd0', 2)
+    for sx in (-1, 1):
+        for sy in (-1, 1): k.block(sx * 15.3 - .55, sy * 18.5 - .55, sx * 15.3 + .55, sy * 18.5 + .55, -FOUND, 76.6, '#c9cdd0')
+    k.block(-9, -11, 9, 11, 75.6, 81.0, '#8f8f8a'); k.add(extrude(box(-16.6, -23.0, 16.6, -18.7), 4.2, 4.7, 0), '#c9cdd0'); return k.set(x, n, g)
+def landmark_seven(x, n, g):
+    """seven levels of parking, then 16 of offices behind dark glass and two of plant: 91 m"""
+    k = Kit(); base = Polygon(SEVEN); deck, office_top = 22.4, 84.0; k.add(extrude(base.buffer(-1.2), -FOUND, deck, 0), '#3b3d40')
+    k.add(extrude(box(-33.0, -24.6, 33.0, -20), -FOUND, 4.0, 0), TINT['darkglass'], 'glass')
+    for i in range(1, 8): z = i * deck / 7; k.add(extrude(base, z - .35, z + (.85 if i < 7 else 1.0), 0), '#c9c2b2')
+    for u in np.linspace(-33.6, 33.6, 9):
+        for v in (-24.3, 24.3): k.block(u - .4, v - .4, u + .4, v + .4, -FOUND, deck, '#c9c2b2')
+    tower = box(-24, -23.5, 24, 3.5); storeys(k, tower, deck, office_top, 16, .3, '#3b3d40'); k.add(extrude(tower.buffer(-2.6, join_style='mitre'), office_top, 91.0, 0), '#3b3d40'); return k.set(x, n, g)
+
+# ---------------------------------------------------------------------------------------------------- the Parkinson Recreation Centre
+REC, NEWREC = (2744.4, -421.7), (2712.0, -232.0)
+REC_AT = [(6.3, 13.9), (6.2, 39.7), (-13.1, 39.6), (-13.1, 38.8), (-22.6, 38.7), (-22.5, 23.2), (-26.2, 23.2), (-35.1, 14.5), (-35.1, 10.7), (-41.0, 10.6), (-40.9, -9.8), (-49.8, -9.9), (-49.6, -35.9), (3.3, -35.5), (3.3, -33.5), (14.1, -33.4), (13.9, -2.8), (16.6, -2.8), (16.6, -5.5), (25.0, -5.4), (25.0, -2.9), (27.6, -2.8), (27.6, -5.6), (62.7, -5.4), (62.7, 5.3), (58.0, 5.3), (57.9, 7.2), (61.4, 7.2), (61.3, 26.4), (53.3, 26.4), (53.3, 25.4), (41.2, 25.3), (41.1, 27.5), (33.7, 27.5), (33.7, 25.1), (20.4, 25.1), (20.5, 10.0), (17.3, 10.0), (17.3, 12.6), (10.0, 12.6), (10.0, 13.9)]
+def recreation_centre(x, n, g):
+    """the centre of 1972: low wings round a pool hall and a gymnasium, which stand to the 7.3 m the City's survey gives"""
+    k = Kit(); p = Polygon(REC_AT); low = 4.6; wall, trim = '#c9c2b2', '#6b5a48'; k.add(detail.crown(p, 0, low, .5), wall); k.add(extrude(p.buffer(.2, join_style='mitre'), low - .9, low - .3, 0), trim)
+    for hall in (box(-48.0, -34.0, 2.0, -11.0), box(-21.5, 13.0, 5.0, 38.0)):
+        hall = hall.intersection(p.buffer(-.8, join_style='mitre')); a, b, c, d = hall.bounds; k.add(detail.crown(hall, low - .8, 7.3, .5), wall); k.add(extrude(hall.buffer(.15, join_style='mitre'), 5.2, 6.3, 0), TINT['darkglass'], 'glass')
+        for u in np.arange(a + 5, c - 3, 7.5): k.block(u - 1.2, (b + d) / 2 - 4, u + 1.2, (b + d) / 2 + 4, 6.7, 7.2, '#c9cdd0')
+    k.block(16.9, -5.9, 24.7, -5.3, -FOUND, 3.4, TINT['darkglass'], 'glass'); k.block(14.6, -11.0, 27.2, -5.0, 3.4, 3.9, trim); [k.block(u - .2, -10.6, u + .2, -10.2, -FOUND, 3.4, trim) for u in (15.4, 20.9, 26.4)]
+    for u in np.arange(-46, 1, 5.9): k.block(u, -36.0, u + 3.4, -35.4, .9, 3.2, TINT['darkglass'], 'glass')
+    for u in np.arange(30, 60, 5.9): k.block(u, -5.8, u + 3.4, -5.2, .9, 3.2, TINT['darkglass'], 'glass')
+    return k.set(x, n, g)
+LONG, SHORT = (-62.0, 3.0, 58.0, 45.0), (18.0, -60.0, 58.0, 3.0)        # the two arms of the L, each (x0, y0, x1, y1)
+def new_centre(x, n, g):
+    """what is being built beside it: an L on its slab, part of the frame up, with curved roof beams over the end that has them"""
+    k = Kit(); steel, slab = '#6d7a80', '#b9b6ae'; k.add(extrude(box(*LONG).union(box(*SHORT)), -FOUND, .4, 0), slab)
+    for (x0, y0, x1, y1), done in ((LONG, .62), (SHORT, 1.0)):
+        X = np.linspace(x0 + 1.5, x1 - 1.5, round((x1 - x0) / 8)); Y = np.linspace(y0 + 1.5, y1 - 1.5, round((y1 - y0) / 11.5)); X = X[X >= x1 - (x1 - x0) * done]; timber = (x0, y0) == SHORT[:2]; wave = lambda v: 10.1 + 1.7 * math.sin((v - Y[0]) / (Y[-1] - Y[0]) * 2 * math.pi)
+        for u in X:
+            for v in Y: k.block(u - .22, v - .22, u + .22, v + .22, .4, wave(v) if timber else 9.6, steel)
+            if not timber: [k.block(u - .18, Y[0], u + .18, Y[-1], z - .5, z, steel) for z in (5.2, 9.6)]
+            else: k.tube([(u, v, wave(v)) for v in np.linspace(Y[0], Y[-1], 13)], .48, '#a8845a', 4)
+        if not timber: [k.block(X[0], v - .18, X[-1], v + .18, z - .45, z, steel) for v in Y for z in (5.2, 9.6)]; k.block(X[len(X) // 2], Y[0], X[-1], Y[-1], 5.2, 5.45, slab)
+        else: [k.block(X[0], v - .18, X[-1], v + .18, 9.3, 9.7, steel) for v in (Y[0], Y[-1])]
+    for i in range(3): k.block(-58 + i * 13.5, -30, -46 + i * 13.5, -27, .1, 2.9, '#e6e6e2'); k.block(-54 + i * 13.5, -30.2, -52.8 + i * 13.5, -29.9, .5, 2.4, '#3b3d40')
+    return k.set(x, n, g)
+
+# ---------------------------------------------------------------------------------------------------- Brent's Grist Mill
+MILL, BARN = (4054.0, -35.6), (4110.6, -21.9)
+def grist_mill(x, n, g):
+    """the mill of 1871: two floors of old boards under a gable, the ground a step lower at one end; and the dairy barn that came with it"""
+    k = Kit(); a, b = 5.5, 4.9; k.block(-a - .1, -b - .1, a + .1, b + .1, -FOUND, .5, '#9b968c'); gabled(k, -a, -b, a, b, 4.9, 7.9, BOARD, SHAKE, 'x', .45, .5, .24)
+    for u in np.arange(-a + .5, a, 1.0):                                # the battens of its boards, and the posts at the corners
+        for v, f in ((-b, 270), (b, 90)): k.add(flatwise(box(-.07, .5, .07, 4.8), (u, v), f, 0, .13), LOG)
+    for sx in (-1, 1):
+        for sy in (-1, 1): k.block(sx * a - .2, sy * b - .2, sx * a + .2, sy * b + .2, .5, 4.9, LOG)
+        for z in (1.2, 3.6, 5.5): k.add(flatwise(box(-.4, z, .4, z + 1.0), (sx * a, 0 if z > 5 else 2.2), 0 if sx > 0 else 180, .02), TINT['darkglass'], 'glass')
+        k.add(flatwise(box(-b, 2.8, b, 3.05), (sx * a, 0), 0 if sx > 0 else 180, 0, .13), LOG)
+    k.add(flatwise(box(-.9, .5, .9, 2.6), (.5, -b), 270, .02, .18), '#4a3a2a'); k.block(-a, b, a * .2, b + 2.6, -FOUND, 2.3, BOARD)
+    V = [(u, v, z + t) for t in (0, .2) for u, v, z in ((-a - .3, b, 3.2), (a * .2 + .3, b, 3.2), (a * .2 + .3, b + 3.0, 2.3), (-a - .3, b + 3.0, 2.3))]; k.add((V, np.array([2, 1, 0, 2, 0, 3, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7])), SHAKE)
+    w = Kit(); a, b = 5.75, 5.4; w.block(-a - .1, -b - .1, a + .1, b + .1, -FOUND, .4, '#9b968c'); gabled(w, -a, -b, a, b, 3.1, 6.2, '#a58f6e', SHAKE, 'x', .45, .4, .24)
+    for sx in (-1, 1): w.add(flatwise(box(-1.2, .4, 1.2, 2.8), (sx * a, 0), 0 if sx > 0 else 180, .02, .16), '#4a3a2a'); w.add(flatwise(box(-.5, 3.7, .5, 4.8), (sx * a, 0), 0 if sx > 0 else 180, .02, .16), '#4a3a2a')
+    k.parts = [(v, t, s, c) for v, t, s, c in k.set(0, 0, 0, 2.5)] + w.set(BARN[0] - MILL[0], BARN[1] - MILL[1], 0, 67); return k.set(x, n, g)
+
 MODELS = [
     _m('Orchard Park', *MALL, 130, orchard_park, outline=[tuple(q) for q in Polygon([(a - MALL[0], b - MALL[1]) for a, b in PARK]).buffer(2, join_style='mitre').exterior.coords[:-1]]),
     _m('Benvoulin Church', *CHURCH, 17, church, clear=19), _m('Father Pandosy Mission', *MISSION, 30, mission, outline=[(-52, -8), (-52, -32), (-28, -60), (40, -62), (54, 22), (34, 38), (12, 46), (-28, 50)]),
+    *[_m(name, *at, 21, office(name), outline=around(P)) for name, (at, P, *_) in OFFICES.items()],
+    _m('Landmark 6', 2533.9, -775.7, 22, landmark_six, outline=around(SIX)), _m('Landmark 7', 2633.1, -689.5, 34, landmark_seven, outline=around(SEVEN)),
+    _m('Parkinson Recreation Centre', *REC, 40, recreation_centre, outline=around(REC_AT)), _m('New Parkinson Recreation Centre', *NEWREC, 40, new_centre, clear=72),
+    _m("Brent's Grist Mill", *MILL, 9, grist_mill, clear=11, outline=[(-9, -9), (48, -5), (68, 5), (65, 26), (48, 24), (-9, 11)]),
 ]

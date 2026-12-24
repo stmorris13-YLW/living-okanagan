@@ -1,6 +1,6 @@
 """Tests for kit.py and midtown.py. Run: PYTHONPATH=tools/bake .geo/venv-world/bin/python cities/kelowna/bake/test_midtown.py"""
 import json, math, os, sys, numpy as np
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Point, Polygon, box
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '../../../tools/bake')]
 import kit as K, midtown as M
 
@@ -46,6 +46,20 @@ def test_the_mission_stands_on_its_outlines():
     rect = lambda x, y, L, W, deg: Polygon([(x + a * math.cos(math.radians(deg)) - b * math.sin(math.radians(deg)), y + a * math.sin(math.radians(deg)) + b * math.cos(math.radians(deg))) for a, b in ((-L / 2, -W / 2), (L / 2, -W / 2), (L / 2, W / 2), (-L / 2, W / 2))])
     R = [rect(*y[:5]) for y in M.YARD]; assert all(hull.contains(r.centroid) for r in R) and all(a.intersection(b).area < .01 for i, a in enumerate(R) for b in R[i + 1:])
     assert 6 < extent(pieces('Father Pandosy Mission'))[1][2] < 10
+
+def test_the_landmark_towers_have_their_published_heights():
+    for name, h in dict({k: v[2] for k, v in M.OFFICES.items()}, **{'Landmark 6': 81.0, 'Landmark 7': 91.0}).items():
+        P = pieces(name); lo, hi = extent(P); assert abs(hi[2] - h) < .05 and lo[2] == -M.FOUND, (name, hi[2]); out = Polygon(next(m for m in M.MODELS if m['name'] == name)['outline'])
+        assert out.is_valid and all(out.buffer(2.6).contains(Point(q)) for p in P for q in np.asarray(p[0])[:, :2]), name      # it keeps to its own ground
+    P = [m for m in M.MODELS if m['name'].startswith('Landmark')]; at = [Polygon([(a + m['lon'] * K.M_LON, b + m['lat'] * K.M_LAT) for a, b in m['outline']]) for m in P]; assert len(P) == 7 and all(not a.intersects(b) for i, a in enumerate(at) for b in at[i + 1:])
+
+def test_parkinson_old_and_new():
+    p = Polygon(M.REC_AT); assert p.is_valid and abs(p.area - 5099) < 60; assert abs(extent(pieces('Parkinson Recreation Centre'))[1][2] - 7.3) < .01
+    L = box(*M.LONG).union(box(*M.SHORT)); assert L.geom_type == 'Polygon' and abs(2 * L.area - 15169) < 200 and len(L.exterior.coords) in (7, 8)      # an L; two storeys of it are the 15,169 m² published
+    a, b = M.REC, M.NEWREC; assert not Polygon([(x + a[0], y + a[1]) for x, y in M.REC_AT]).intersects(Polygon([(x + b[0], y + b[1]) for x, y in L.exterior.coords]))
+
+def test_the_grist_mill_has_two_floors():
+    lo, hi = extent(pieces("Brent's Grist Mill")); assert 7.5 < hi[2] < 8.5; hull = Polygon(next(m for m in M.MODELS if m['name'] == "Brent's Grist Mill")['outline']); assert hull.is_valid and hull.contains(Point(0, 0)) and hull.contains(Point(M.BARN[0] - M.MILL[0], M.BARN[1] - M.MILL[1]))
 
 def test_solids_are_sound_and_no_thinner_than_the_bake_keeps():
     for m in M.MODELS:
