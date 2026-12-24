@@ -1,11 +1,11 @@
 """A neighbourhood of Kelowna building by building, as it was surveyed from the air. Read by tools/bake/bake.py for the names in
 bake.json "roofs": ROOFS(geo, name, area) gives its buildings, the trees in its yards, its gardens and paved lots, and its bike lanes.
 
-  Outlines and heights       City of Kelowna, Building Outlines
-  The shape of each roof     Natural Resources Canada, HRDEM: a lidar survey of the Okanagan flown in 2018, a point a metre
-  Trees in yards and lots    the same survey. Street and park trees are the City's inventory (trees.py)
-  Where the shops are        City of Kelowna, Business License: how many shops and places to eat a lot has. Only the kind of
-                             business is read, never whose it is
+  Outlines and heights         City of Kelowna, Building Outlines
+  The shape of each roof       Natural Resources Canada, HRDEM: a lidar survey of the Okanagan flown in 2018, a point a metre
+  Trees on the lots            the same survey. Street and park trees are the City's inventory (trees.py)
+  Where the shops are          City of Kelowna, Business License: how many shops and places to eat a lot has. Only the kind of
+                               business is read, never whose it is
   Gardens, paving, bike lanes  City of Kelowna, Zoning and Legal Parcel; Active Transportation
 
 What is newer than the survey has the City's outline and height under a plain roof. Another neighbourhood needs only its name in
@@ -98,12 +98,16 @@ def ROOFS(geo, name, area):
     cleared = [lots[j][0] for q in rebuilt for j in lt.query(q.representative_point(), predicate='within') if lots[j][0].area < 40000]
     import trees
     lon, lat = np.array([t[:2] for t in trees.TREES(geo)]).T; grown = yard_trees(area, top, bare, [g.buffer(1.3) for g in foots] + cleared, np.column_stack(fwd(lon, lat)))
-    # a lot where somebody trades, or with a large building on land zoned for trade, is paved, and so is the street's own land beside it; the rest are gardens
+    # on the lots only: the trees of the street are the City's, which has its own list of them, and how wide a street is nobody here knows
+    lots_ = shapely.union_all([g for g, _ in lots]); shapely.prepare(lots_); every = len(grown); grown = [t for t in grown if lots_.contains(Point(t[0], t[1]))]
+    # a lot where somebody trades, or with a large low building on land zoned for trade, is paved, and so is the street's own land beside it; the rest are gardens,
+    # those of blocks of flats too, which stand on the same zoning
+    tall = lambda b: max((p[4] for p in b['parts'] or []), default=b['high'] or 0.0)
     paved, green, ot = [], [], STRtree([b['foot'].representative_point() for b in out])
     for g, _ in lots:
         c = g.representative_point(); z = next((zones[j][1]['ZONINGCODE'] or '' for j in zt.query(c, predicate='within')), ''); on = [out[j] for j in ot.query(g, predicate='contains')]
-        (paved if use(z) == 'shop' and any(b['shops'] or b['foot'].area > 300 for b in on) else green).append(g)
-    lots_ = shapely.union_all([g for g, _ in lots]); paved = shapely.union_all(paved) if paved else Polygon(); yards = shapely.intersection(shapely.union_all(green).difference(paved), area); paved = shapely.intersection(paved.union(paved.buffer(9).difference(lots_)), area)
+        (paved if use(z) == 'shop' and any(b['shops'] or b['foot'].area > 300 and tall(b) < 9 for b in on) else green).append(g)
+    paved = shapely.union_all(paved) if paved else Polygon(); yards = shapely.intersection(shapely.union_all(green).difference(paved), area); paved = shapely.intersection(paved.union(paved.buffer(9).difference(lots_)), area)
     lanes = [p for g, k in ways if k['FacilityType'] in ('Bike Lane', 'Cycle Track') for p in shapely.get_parts(shapely.intersection(g, area)) if p.geom_type == 'LineString' and p.length > 4]
-    print(f'{name}: {len(out)} buildings, {len(rebuilt)} newer than the survey, {sum(b["shops"] for b in out)} with shops; {len(grown)} trees in yards; {sum(l.length for l in lanes) / 1000:.1f} km of bike lanes', flush=True)
+    print(f'{name}: {len(out)} buildings, {len(rebuilt)} newer than the survey, {sum(b["shops"] for b in out)} with shops; {len(grown)} trees in yards, {every - len(grown)} off the lots left out; {sum(l.length for l in lanes) / 1000:.1f} km of bike lanes', flush=True)
     return dict(buildings=out, trees=grown, yards=yards, paved=paved, lanes=lanes)

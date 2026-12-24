@@ -16,6 +16,7 @@ from shapely.geometry import Polygon
 from solids import extrude
 
 STEP = 0.5       # metres: the grid a building is read on, laid along its own walls
+PAD = 4          # cells of open ground kept round a building, so that a roof can be traced past its walls
 GONE = 1.8       # metres: a "roof" lower than this is bare ground
 STOREY = 1.4     # metres: roofs closer in height than this are one roof
 SLOPING = 0.25   # the share of a roof that slopes before a pitched one is tried
@@ -31,7 +32,7 @@ class Frame:
     """a building turned square to its walls, with the surveyed heights inside it"""
     def __init__(s, p, at):
         s.a, s.o = axis(p), p.centroid; s.p = s.turn(p, -1); x0, n0, x1, n1 = s.p.bounds
-        s.t = Affine(STEP, 0, x0 - STEP, 0, -STEP, n1 + STEP); s.shape = (int(math.ceil((n1 - n0) / STEP)) + 2, int(math.ceil((x1 - x0) / STEP)) + 2)
+        s.t = Affine(STEP, 0, x0 - PAD * STEP, 0, -STEP, n1 + PAD * STEP); s.shape = (int(math.ceil((n1 - n0) / STEP)) + 2 * PAD, int(math.ceil((x1 - x0) / STEP)) + 2 * PAD)
         s.m = s.cells(s.p); j, i = np.mgrid[:s.shape[0], :s.shape[1]]; x, n = s.t.c + (i + .5) * STEP, s.t.f - (j + .5) * STEP
         c, q = math.cos(s.a), math.sin(s.a); z = at(s.o.x + (x - s.o.x) * c - (n - s.o.y) * q, s.o.y + (x - s.o.x) * q + (n - s.o.y) * c)
         # a survey is unsure of the last metre before an edge: that takes the height of the roof beside it
@@ -42,7 +43,9 @@ class Frame:
     def turn(s, g, way): return shapely.affinity.rotate(g, way * s.a, origin=s.o, use_radians=True)
     def cells(s, g): return rasterize([(g, 1)], out_shape=s.shape, transform=s.t, dtype='u1').astype(bool) if not g.is_empty else np.zeros(s.shape, bool)
     def outline(s, m, least=6.0):
-        """cells back to polygons, without the steps of the grid and never outside the building"""
+        """cells back to polygons, without the steps of the grid. Where they reach a wall they are traced past it and cut along it,
+        so that the edge there is the building's own and not the grid's"""
+        d, k = ndimage.distance_transform_edt(~s.m, return_indices=True); m = m | (m[k[0], k[1]] & ~s.m & (d < PAD))
         for g, v in shapes(m.astype('u1'), mask=m, transform=s.t):
             q = Polygon(g['coordinates'][0], g['coordinates'][1:]).simplify(STEP * 1.5)
             if not q.is_valid: q = q.buffer(0)
@@ -99,7 +102,7 @@ def levels(f):
     for k in order[1:]: groups[-1].append(k) if hs[k] - hs[groups[-1][-1]] < STOREY else groups.append([k])
     tops = [sum(hs[k] * size[k] for k in g) / sum(size[k] for k in g) for g in groups]; of = {k: i for i, g in enumerate(groups) for k in g}
     near = ndimage.distance_transform_edt(~np.isin(lab, keep), return_distances=False, return_indices=True); lvl = np.vectorize(lambda k: of.get(k, 0))(lab[near[0], near[1]])
-    out, below = [], 0.0; box = np.ones((5, 5), bool)
+    out, below = [], 0.0; box = np.ones((7, 7), bool)
     for i, h in enumerate(tops):
         if h < GONE: continue
         m = (lvl >= i) & f.m; m = m if m.sum() == f.m.sum() else ndimage.binary_closing(ndimage.binary_opening(m, box), box) & f.m
