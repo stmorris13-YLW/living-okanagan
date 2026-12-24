@@ -62,16 +62,16 @@ def apple(Kit, outline, high, face):
         return k.set(x, n, g)
     return pieces
 
-# name, x and n of its middle in metres from the centre of the map, how far round it replaces what the map had, and its shape
+# name (its card's in city.json, to the letter: a click finds the card by it), x and n of its middle in metres from the centre of the map, how far round it replaces what the map had, and its shape
 def models(Kit, _m):
     B = lambda *a, **kw: block(Kit, *a, **kw)
     return [
-        _m('City Park washrooms, north', -430.6, -248.0, 4, B([(6.7, .1), (.9, 6.6), (-6.7, -.1), (-.9, -6.6)], 4.1, 220, 3, roof='pyramidal', rise=1.3)),
-        _m('City Park washrooms, Hot Sands Beach', -547.9, -457.3, 4, B([(4.8, -8.9), (-.1, 10.1), (-4.8, 8.9), (.1, -10.1)], 2.9, 14, 5, eave=.45, showers=((-5.6, 3), (-5.2, 1)))),
-        _m('City Park special events washrooms', -493.0, -455.7, 5, B([(17.6, -4.8), (-12.8, 12.9), (-15.4, 3.2), (10.5, -11.8)], 3.4, 60, 7, wall='#c9bda6', eave=.5)),
-        _m('Waterfront Park washrooms and concession', -170.7, 677.7, 5, B([(11.5, 4.1), (2.1, 10.6), (-3.7, 3.8), (-7.1, 1.1), (-10.8, -.7), (-6.1, -10.6), (-.5, -7.8), (4.1, -4.1)], 6.4, 130, 3, wall='#cfc6b4', top='#5f6b70', rise=.6, eave=.9, hatches=2)),
-        _m('Gyro Beach washrooms and changing rooms', 381.4, -3576.4, 4, B(rect(14.7, 9.4, 128), 4.4, 218, 6, wall='#e3ddd0', roof='skillion', rise=1.0, eave=1.1, showers=((-7.6, -4.4), (-6.2, -6.2)))),
-        _m('Gyro Beach washrooms, north', 323.4, -3486.1, 4, B([(5.2, -3.7), (3.8, 4.9), (-5.1, 3.6), (-4.0, -4.8)], 5.6, 7, 3, wall='#c7b79c', roof='pyramidal', rise=2.4)),
+        _m('City Park washrooms', -430.6, -248.0, 4, B([(6.7, .1), (.9, 6.6), (-6.7, -.1), (-.9, -6.6)], 4.1, 220, 3, roof='pyramidal', rise=1.3)),
+        _m('Hot Sands Beach washrooms', -547.9, -457.3, 4, B([(4.8, -8.9), (-.1, 10.1), (-4.8, 8.9), (.1, -10.1)], 2.9, 14, 5, eave=.45, showers=((-5.6, 3), (-5.2, 1)))),
+        _m('Special events washrooms', -493.0, -455.7, 5, B([(17.6, -4.8), (-12.8, 12.9), (-15.4, 3.2), (10.5, -11.8)], 3.4, 60, 7, wall='#c9bda6', eave=.5)),
+        _m('Waterfront Park concession', -170.7, 677.7, 5, B([(11.5, 4.1), (2.1, 10.6), (-3.7, 3.8), (-7.1, 1.1), (-10.8, -.7), (-6.1, -10.6), (-.5, -7.8), (4.1, -4.1)], 6.4, 130, 3, wall='#cfc6b4', top='#5f6b70', rise=.6, eave=.9, hatches=2)),
+        _m('Gyro Beach washrooms', 381.4, -3576.4, 4, B(rect(14.7, 9.4, 128), 4.4, 218, 6, wall='#e3ddd0', roof='skillion', rise=1.0, eave=1.1, showers=((-7.6, -4.4), (-6.2, -6.2)))),
+        _m('Gyro Beach north washrooms', 323.4, -3486.1, 4, B([(5.2, -3.7), (3.8, 4.9), (-5.1, 3.6), (-4.0, -4.8)], 5.6, 7, 3, wall='#c7b79c', roof='pyramidal', rise=2.4)),
         _m('The Apple', 449.5, -3628.9, 4, apple(Kit, [(5.0, -1.0), (1.3, 4.9), (-5.0, 1.0), (-1.3, -4.9)], 4.818, 165)),
         _m('Rotary Beach washrooms', 695.6, -4234.8, 4, B([(7.4, -3.6), (5.3, 6.3), (-7.4, 3.6), (-5.3, -6.3)], 2.9, 282, 4, showers=((-7.9, -2.5),))),
         _m('Sarsons Beach washrooms', -139.0, -6794.0, 3, B(rect(7.3, 4.6, 43), 3.2, 133, 2, roof='pyramidal', rise=.9, eave=.45)),

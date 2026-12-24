@@ -26,7 +26,7 @@ def test_a_cut_off_answer_is_asked_for_again():
 def test_there_and_back(): g = box(-119.50, 49.80, -119.49, 49.81); assert W._lonlat(W._local(g)).equals_exact(g, 1e-9)
 
 def test_washrooms_stand_on_the_ground_and_as_high_as_surveyed():
-    import beachside; ours = [m for m in landmarks.MODELS if any(m['name'].startswith(p) and ('washrooms' in m['name'] or 'shelter' in m['name']) for p in ('City', 'Waterfront', 'Gyro', 'Rotary', 'Sarsons', 'Bertram', 'Sutherland'))]; assert len(ours) == 11
+    import beachside; ours = [m for m in beachside.models(landmarks.Kit, landmarks._m) if m['name'] != 'The Apple']; assert len(ours) == 11
     for m in ours:
         P = m['pieces'](1000.0, -500.0, 343.0); V = np.vstack([p[0] for p in P]); assert 343 + 2.8 < V[:, 2].max() < 343 + 6.5 and V[:, 2].min() < 342, m['name']
         assert (np.abs(V[:, :2].mean(0) - (1000, -500)) < 4).all() and np.abs(V[:, :2] - (1000, -500)).max() < 22, m['name']
@@ -34,11 +34,11 @@ def test_washrooms_stand_on_the_ground_and_as_high_as_surveyed():
 def test_the_apple_is_round_and_stands_on_its_outline():
     P = next(m for m in landmarks.MODELS if m['name'] == 'The Apple')['pieces'](0.0, 0.0, 0.0); V = np.vstack([p[0] for p in P]); assert abs(V[:, 2].max() - 4.818) < .2 and np.abs(V[:, :2]).max() < 6
     skin = max(P, key=lambda p: len(p[0]))[0]; w = np.hypot(*skin[:, :2].T); assert 3 < w.max() < 3.7 and w[skin[:, 2] > skin[:, 2].max() - .01].min() > 1      # a hollow at the top
-def test_every_washroom_has_a_card_that_says_what_is_ours():
-    C = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); cards = [(m['at'], m.get('about', '')) for m in C['landmarks'] if m['kind'] in ('Washrooms', 'Washrooms and concession', 'Picnic shelter', 'Snack kiosk')]
-    import beachside
-    for m in beachside.models(landmarks.Kit, landmarks._m):
-        x, n = (m['lon'] - W._lonlat(Point(0, 0)).x) * W.MLON, (m['lat'] - W._lonlat(Point(0, 0)).y) * W.MLAT; near = [a for (cx, cn), a in cards if np.hypot(cx - x, cn - n) < 3]; assert near and 'representative' in near[0], m['name']
+def test_every_building_of_ours_has_a_card_of_its_very_name():
+    import beachside; C = {m['name']: m for m in json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8'))['landmarks']}; o = W._lonlat(Point(0, 0))
+    for m in beachside.models(landmarks.Kit, landmarks._m):      # a click on a building finds its card by the name
+        c = C.get(m['name']); assert c, 'no card for ' + m['name']; assert 'representative' in c['about'], m['name']
+        assert np.hypot((m['lon'] - o.x) * W.MLON - c['at'][0], (m['lat'] - o.y) * W.MLAT - c['at'][1]) < 3 and landmarks.MODELS.count(m) <= 1 and sum(q['name'] == m['name'] for q in landmarks.MODELS) == 1, m['name']
 
 if __name__ == '__main__':
     fails = 0
