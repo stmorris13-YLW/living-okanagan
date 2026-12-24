@@ -22,10 +22,10 @@ export function nearestTrail(list: Trail[], x: number, z: number, near: number):
 export const rankOf = (m: number) => Math.min(1, Math.max(0, Math.log(m / 1000) / Math.log(40)));
 
 const V = COMMON_VERT + /* glsl */ `attribute vec4 dir; attribute vec3 way; uniform float uPx,uSel; varying vec3 vW; varying float vS,vA,vHard,vRank,vMe,vPx;
-void main(){ float d=length((viewMatrix*vec4(position,1.)).xyz), px=d*uPx, me=step(abs(way.z-uSel),.5), h=max(.8,px*mix(2.3,3.6,me)); vec3 p=position+vec3(-dir.y,0.,dir.x)*dir.z*h; vW=p; vS=way.x; vA=dir.z; vHard=way.y; vRank=dir.w; vMe=me; vPx=px; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); gl_Position.z-=.0009*gl_Position.w; }`;
+void main(){ float d=length((viewMatrix*vec4(position,1.)).xyz), px=d*uPx, me=step(abs(way.z-uSel),.5), h=max(.8,px*mix(1.35,2.6,me)); vec3 p=position+vec3(-dir.y,0.,dir.x)*dir.z*h; vW=p; vS=way.x; vA=dir.z; vHard=way.y; vRank=dir.w; vMe=me; vPx=px; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); gl_Position.z-=.0009*gl_Position.w; }`;
 const F = COMMON_FRAG + /* glsl */ `varying vec3 vW; varying float vS,vA,vHard,vRank,vMe,vPx; uniform float uSel,uAll;
 void main(){ float lim=mix(9.,75.,vRank), show=1.-smoothstep(lim*.6,lim,vPx); if(vMe>.5) show=1.; if(show<.01) discard; float period=5.*pow(2.,ceil(log2(max(vPx*9./5.,1.)))), t=fract(vS/period), aa=vPx*1.2/period, on=mix(smoothstep(0.,aa,t)*(1.-smoothstep(.62,.62+aa,t)),1.,step(.5,vHard)); float e=abs(vA), core=1.-smoothstep(.50,.72,e), rim=1.-smoothstep(.80,1.,e);
-  vec3 c=vMe>.5?vec3(.95,.56,.08):vHard>.5?vec3(.02,.30,.36):vec3(.50,.13,.03); vec3 halo=vMe>.5?vec3(.10,.05,.01):vec3(.93,.90,.82); c=mix(halo,c,core)*(uSunCol*.30+uSkyCol*.75+.14+.25*vMe);
+  vec3 c=vMe>.5?vec3(.95,.56,.08):vHard>.5?vec3(.03,.27,.32):vec3(.36,.15,.06); vec3 halo=vMe>.5?vec3(.10,.05,.01):vec3(.93,.90,.82); c=mix(halo,c,core)*(uSunCol*.30+uSkyCol*.75+.14+.25*vMe);
   float al=max(core,rim*.55)*mix(on,1.,vMe)*show*mix(.30,1.,smoothstep(.10,.7,vPx))*(uSel>-.5&&vMe<.5?.45:1.); gl_FragColor=vec4(fog(c,vW,cameraPosition),al*mix(uAll,1.,vMe)); }`;
 
 export class Trails {

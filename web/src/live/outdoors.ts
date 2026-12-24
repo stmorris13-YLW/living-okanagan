@@ -52,16 +52,16 @@ export class Outdoors {
     return [...f.makers.map((m, i) => ({ id: `maker:${i}`, n: m.n, x: m.x, z: -m.y, layer: MAKER[m.k][0] })), ...f.marinas.map((m, i) => ({ id: `marina:${i}`, n: m.n, x: m.x, z: -m.y, layer: 'docks' })), ...f.grounds.flatMap((g, i) => (isPublic(g) ? [{ id: `ground:${i}`, n: this.title(g), x: g.x, z: -g.y, layer: 'courts', size: 7.5 }] : []))];
   }
   names(): Place[] {
-    const f = this.file; if (!f) return []; const on = (id: string) => () => !!layer(id)?.on, L: Place[] = [];
-    f.makers.forEach((m) => L.push({ n: m.n, x: m.x, z: -m.y, rank: 41, cls: 'mark', lo: 0, hi: 1.7, pad: 4, when: on(MAKER[m.k][0]) }));
-    f.marinas.forEach((m) => L.push({ n: m.n, x: m.x, z: -m.y, rank: 33 - Math.min(4, m.b / 200), cls: 'mark', lo: 0, hi: m.b > 100 ? 5 : 2.5, pad: 4, when: on('docks') }));
+    const f = this.file; if (!f) return []; const on = (id: string) => () => !!layer(id)?.on, L: Place[] = [], en = this.en, under = (p: Place): Place => Object.defineProperty(p, 'pad', { enumerable: true, get: () => -16 * en.mpp });   // a name goes a few pixels below its mark, however far off
+    f.makers.forEach((m) => L.push(under({ n: m.n, x: m.x, z: -m.y, rank: 41, cls: 'mark', lo: 0, hi: 1.7, when: on(MAKER[m.k][0]) })));
+    f.marinas.forEach((m) => L.push(under({ n: m.n, x: m.x, z: -m.y, rank: 33 - Math.min(4, m.b / 200), cls: 'mark', lo: 0, hi: m.b > 100 ? 5 : 2.5, when: on('docks') })));
     f.trails.forEach((t) => { const r = rankOf(t.m); for (const [x, n] of namesAt(t)) L.push({ n: t.n, x, z: -n, rank: 47 - 12 * r, cls: 'trail', lo: 0, hi: 1.4 + 26 * r * r, when: on('trails') }); });
     return L;
   }
   poi(): Poi[] {
     const f = this.file; if (!f) return [];
     return [...f.makers.map((m, i): Poi => ({ n: m.n, k: MAKER[m.k][1], x: m.x, z: -m.y, w: 1, card: () => this.maker(i) })), ...f.marinas.map((m, i): Poi => ({ n: m.n, k: 'Marina', x: m.x, z: -m.y, w: 1, card: () => this.marina(i) })), ...f.trails.map((t, i): Poi => { const [x, n] = namesAt(t)[0]; return { n: t.n, k: `Trail, ${far(t.m)}`, x, z: -n, w: 0.5 * rankOf(t.m), card: () => this.trail(i) }; }),
-      ...f.grounds.flatMap((g, i): Poi[] => (isPublic(g) ? Object.entries(g.k).map(([k, n]) => ({ n: `${sportWords(k, n)}, ${this.where(g)}`, k: n > 1 ? `${n} ${SPORT[k][2]}` : 'Courts and fields', x: g.x, z: -g.y, w: 0, card: () => this.ground(i) })) : []))];
+      ...f.grounds.map((g, i) => ({ g, i })).sort((a, b) => Math.hypot(a.g.x, a.g.y) - Math.hypot(b.g.x, b.g.y)).flatMap(({ g, i }): Poi[] => (isPublic(g) ? Object.entries(g.k).map(([k, n]) => ({ n: `${sportWords(k, n)}, ${this.where(g)}`, k: n > 1 ? `${n} ${SPORT[k][2]}` : 'Courts and fields', x: g.x, z: -g.y, w: 0, card: () => this.ground(i) })) : []))];
   }
   private where(g: { n?: string; x: number; y: number }) { return g.n || hoodAt(this.en.city.meta.hoods, g.x, g.y) || CITY.name; }
   private title(g: Ground) { const k = Object.keys(g.k); return g.n || (k.length === 1 ? sportWords(k[0], g.k[k[0]]) : 'Courts and playing fields'); }
