@@ -414,7 +414,7 @@ def ground_tile(tx, ty):
     if not hasland and inl.area < 1 and not crossed: return None
     fine_g = patch_at(tx, ty) is not None; cells = grid_cells(x0, n0, TILE, 32 * (finer.STEP if fine_g else 1)); ct = STRtree(cells)
     # over finer ground a road bends more often, and each of its edges lies on the slope
-    step = 6 if fine_g else 24; on = (lambda c: height) if fine_g else (lambda c: height(c[:, 0], c[:, 1]))
+    step = 6 if fine_g else 24; on = (lambda c: height) if fine_g else (lambda c: height(c[:, 0], c[:, 1])); trod = lambda x, n: height(x, n) + .2      # a trail bends less finely than the slope under it
     base, ov_, st, wa = Mesh(), Mesh(), Mesh(), Mesh()
     cover_ = covered(land, bx)
     if FINE is not None and FINE.intersects(bx):      # in a detailed neighbourhood the ground nothing else covers is paved
@@ -445,7 +445,8 @@ def ground_tile(tx, ty):
     for k in surf:
         _, cl, mat, w, _, _, one, nl, _, link, _ = ROADS[k]
         if cl in (2, 3, 4, 5) and not link:
-            for c, s0 in P[k]: ribbon(ov_, c, 2 * sum(KERB[k]) if k in KERB else w + (3.6 if cl < 5 else 2.6), MAT['sidewalk'], height(c[:, 0], c[:, 1]))
+            for c, s0 in P[k]:
+                if not (fine_g and patch_at(tx, ty).wild(c)): ribbon(ov_, c, 2 * sum(KERB[k]) if k in KERB else w + (3.6 if cl < 5 else 2.6), MAT['sidewalk'], on(c))
     # A tile's streets reach a little over its edge. Those drawn in detail have a mesh of their own, drawn after every tile's pavements.
     town = [k for k in surf if k in KERB]; rd_ = Mesh() if town else ov_; wide_ = lambda M, k, less, kerb: [ribbon(M, c, 2 * (KERB[k][0] - less), MAT['kerbside'], on(c), kerb, along0=s0) for c, s0 in P[k]]
     for k in [k for k in surf if ROADS[k][1] > 5] + [None] * bool(town) + [k for k in surf if ROADS[k][1] <= 5]:
@@ -462,7 +463,7 @@ def ground_tile(tx, ty):
                 for p in clip_lines(shapely.ops.substring(g, lo, hi), bx.buffer(.01)):
                     c = densify(shapely.get_coordinates(p)[:, :2], step); ribbon(rd_, c, w, mat, on(c), info | 64 | no, cap=bool(no), along0=float(shapely.line_locate_point(g, shapely.points(c[0]))))
             continue
-        for c, s0 in P[k]: ribbon(MM, c, w, mat, on(c), info, along0=s0)
+        for c, s0 in P[k]: ribbon(MM, c, w, mat, trod if fine_g and cl >= 8 and patch_at(tx, ty).wild(c) else on(c), info, along0=s0)
     for k in rn_tree.query(bx.buffer(40), predicate='intersects'):
         g, kd, w = RUN[k]
         if kd == 'taxiway':

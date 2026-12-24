@@ -26,6 +26,13 @@ def test_cover_lies_on_the_drawn_points():
     p = F.Patch((0, 0, 1, 0), hill, coarse); assert 'cover' not in p.meta()
     p.lay(lambda x, n, z: np.stack([x / 2000, n / 1000, z * 0 + .5, z * 0 - 3])); assert p.cover.shape == (4, *p.mesh.shape) and p.meta()['cover'] == 4
     assert p.cover[0, 0, -1] == 255 and p.cover[0, 0, 0] == 0 and p.cover[1, -1, 0] == 255 and p.cover[1, 0, 9] == 0 and 120 < p.cover[2, 3, 3] < 136 and not p.cover[3].any()
+def test_drawn_ground_is_two_flat_triangles_a_cell():
+    p = F.Patch((0, 0, 1, 1), hill, coarse); c = p.cell; i, j = 66, 86; x, n = i * c, j * c; z = [float(p.mesh[j + b, i + a]) for a, b in ((0, 0), (1, 0), (0, 1), (1, 1))]
+    for a, b, want in ((0, 0, z[0]), (1, 0, z[1]), (0, 1, z[2]), (.5, .5, (z[1] + z[2]) / 2), (.25, .25, z[0] / 2 + (z[1] + z[2]) / 4), (.75, .75, z[3] / 2 + (z[1] + z[2]) / 4)): assert abs(p.drawn(x + a * c, n + b * c) - want) < 1e-6, (a, b)
+    assert np.isfinite(p.drawn(np.array([0, 2000.]), np.array([0, 2000.]))).all() and abs(p.drawn(700, 900) - p.height(700, 900)) < 1
+def test_open_country_has_no_pavement():
+    p = F.Patch((0, 0, 1, 0), hill, coarse); line = lambda a, b: np.linspace((a, 500), (b, 500), 20); assert not p.wild(line(1200, 1800))      # no cover known: a town like any other
+    p.lay(lambda x, n, z: np.stack([z * 0, z * 0, z * 0, np.where(x > 1000, 1, 0)])); assert p.wild(line(1200, 1800)) and not p.wild(line(100, 900)) and p.wild(line(800, 1800)) and not p.wild(line(200, 1200))
 
 if __name__ == '__main__':
     fails = 0

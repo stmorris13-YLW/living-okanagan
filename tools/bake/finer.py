@@ -29,6 +29,10 @@ class Patch:
         s.H = (np.round((C + (Z - C) * t) * q) / q).astype('f4'); s.shade = fine; s.cover = None; s.mesh = s.H[::SHADE, ::SHADE]
     def holds(s, x, n): return (np.asarray(x) >= s.x0) & (np.asarray(x) <= s.x1) & (np.asarray(n) >= s.n0) & (np.asarray(n) <= s.n1)
     def height(s, x, n): return bilinear(s.mesh, x, n, s.x0, s.n0, s.cell)
+    def drawn(s, x, n):
+        """the ground as its triangles lie, two to a cell, parted from the south-east corner to the north-west one; height() is what things stand on"""
+        x, n = np.asarray(x, float), np.asarray(n, float); h, w = s.mesh.shape; u, v = (x - s.x0) / s.cell, (n - s.n0) / s.cell; i, j = np.clip(u.astype(int), 0, w - 2), np.clip(v.astype(int), 0, h - 2); a, b = u - i, v - j
+        G = s.mesh.astype('f8'); sw, se, nw, ne = G[j, i], G[j, i + 1], G[j + 1, i], G[j + 1, i + 1]; return np.where(a + b < 1, sw + (se - sw) * a + (nw - sw) * b, ne + (nw - ne) * (1 - a) + (se - ne) * (1 - b))
     def tile(s, tx, ty): return s.tiles[0] <= tx <= s.tiles[2] and s.tiles[1] <= ty <= s.tiles[3]
     def coarsen(s, G, gx0, gn0, cell):
         """write the patch into the map's own grid, which holds what the far ground and the shape of the hills are drawn from"""
@@ -36,4 +40,7 @@ class Patch:
     def lay(s, cover):
         """what covers the ground at the drawn points: cover(X, N, heights) gives shares from 0 to 1, kept in 32 steps"""
         h, w = s.mesh.shape; X, N = np.meshgrid(s.x0 + np.arange(w) * s.cell, s.n0 + np.arange(h) * s.cell); s.cover = np.round(np.round(np.clip(cover(X, N, s.mesh.astype('f8')), 0, 1) * 31) * 255 / 31).astype('u1')
+    def wild(s, c):
+        """does this line run through open country (the fourth share of the cover), for the most part? No pavement runs beside a road there"""
+        return s.cover is not None and float(np.mean(bilinear(s.cover[3], c[:, 0], c[:, 1], s.x0, s.n0, s.cell))) > 128
     def meta(s): return dict(x0=s.x0, n0=s.n0, cell=s.shade, w=int(s.H.shape[1]), h=int(s.H.shape[0]), k=SHADE, **(dict(cover=len(s.cover)) if s.cover is not None else {}))
