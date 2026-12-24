@@ -140,6 +140,16 @@
         "Mapzen Terrain Tiles",
         "https://registry.opendata.aws/terrain-tiles/"
       ],
+      " and, in part, the laser survey in Natural Resources Canada's ",
+      [
+        "HRDEM Mosaic",
+        "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b"
+      ],
+      ", which contains information licensed under the ",
+      [
+        "Open Government Licence – Canada",
+        "https://open.canada.ca/en/open-government-licence-canada"
+      ],
       ". Land cover: ",
       [
         "© ESA WorldCover project",
@@ -591,11 +601,11 @@
     {"name": "Downtown Marina", "kind": "Marina", "at": [-251, -26], "km": 1.8, "about": "The boats are representative: which berths are full is not published."},
     {"name": "Kelowna Yacht Club", "kind": "Marina and clubhouse", "at": [-50, 265], "km": 2.2},
     {"name": "Kerry Park", "kind": "Park", "at": [-165, -40], "km": 1.2},
-    {"name": "SOPA Square", "kind": "Homes and shops", "at": [335, -2689], "km": 2.6, "about": "A 14-storey tower and townhomes round a courtyard, on a podium at Pandosy Street and Groves Avenue. Its shape comes from an outline, a height and a survey from the air; the windows, colours, balconies and shopfronts are representative.", "link": ["HDR, its architects", "https://www.hdrinc.com/portfolio/sopa-square"]},
+    {"name": "SOPA Square", "kind": "Homes and shops", "at": [335, -2689], "km": 2.6, "about": "A 14-storey tower and townhomes round a courtyard, on a podium at Pandosy Street and Groves Avenue. Its shape comes from an outline, a height and a survey from the air; the windows, colours, balconies and shopfronts are representative."},
     {"name": "Pandosy Waterfront Park", "kind": "Park and beach", "at": [160, -2803], "km": 2.2, "about": "Opened in 2023 where Cedar Avenue meets the lake: 900 feet of shore, with a sand beach, a public pier and a floating dock where kayaks and paddle boards launch. The pier and dock are drawn only as far as the map has them.", "link": ["City of Kelowna", "https://www.kelowna.ca/our-community/news-events/news/welcome-kelowna%E2%80%99s-newest-waterfront-park"]},
     {"name": "Boyce-Gyro Beach Park", "kind": "Beach and park", "at": [402, -3604], "km": 2.6, "about": "A swimming beach with sand volleyball courts, a playground and trails. Dr. Benjamin Boyce gave its first lots to the Kelowna Gyro Club in 1932.", "link": ["City of Kelowna", "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/boyce-gyro-beach-park"]},
     {"name": "Imhoff Tank", "kind": "Heritage site, 1913", "at": [923, -2565], "km": 1.6, "about": "One of the earliest known sewage works of its kind in western Canada, on the City's Heritage Register. Designed by Canavan & Mitchell of Victoria, on the 6.5 ha where Kelowna has treated its wastewater ever since. The marker is on the site; which of its structures is the tank is not in the map.", "link": ["City of Kelowna", "https://www.kelowna.ca/our-community/arts-culture-heritage/heritage/heritage-register/imhoff-tank"]},
-    {"name": "Okanagan College", "kind": "College", "at": [1134, -2830], "km": 2.6, "about": "The Kelowna campus. The college came to this site on KLO Road in 1969, and its first permanent buildings opened in 1980. Their shapes come from outlines and a survey from the air; the windows and colours are representative.", "link": ["Okanagan College memoirs", "https://webapps-1.okanagan.bc.ca/misc/oucmemoirs/web-content/chapter6.html"]},
+    {"name": "Okanagan College", "kind": "College", "at": [1134, -2830], "km": 2.6, "about": "The Kelowna campus. The college came to this site on KLO Road in 1969, and its first permanent buildings opened in 1980. Their shapes come from outlines and a survey from the air; the windows and colours are representative."},
     {"name": "Kelowna Secondary School", "kind": "School", "at": [1311, -2584], "km": 1.8},
     {"name": "KLO Middle School", "kind": "School", "at": [1420, -3013], "km": 1.6},
     {"name": "Raymer Elementary School", "kind": "School", "at": [540, -2477], "km": 1.4},
