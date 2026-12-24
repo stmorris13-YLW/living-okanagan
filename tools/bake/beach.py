@@ -76,18 +76,29 @@ def heights(x, n, sand, lake, level, contours):
     off = lambda g, r: np.maximum(ndimage.distance_transform_edt(~ras([g], True)) * step - r, 0) if not g.is_empty else np.full(shp, 1e9)
     return z, np.minimum(off(sand, LAND), off(own, RUN))
 
+def untwist(z, where, most=.1):
+    """a grid of heights with its squares made nearly flat where asked: a square bent like a saddle has two ways to be cut in triangles,
+    and the ground may be cut one way and the beach lying on it the other, and show through"""
+    z = z.copy(); near = where[:-1, :-1] | where[1:, 1:] | where[:-1, 1:] | where[1:, :-1]
+    for _ in range(500):
+        t = z[:-1, :-1] + z[1:, 1:] - z[:-1, 1:] - z[1:, :-1]; t = np.where(near & (np.abs(t) > most), t, 0) / 8
+        if not t.any(): break
+        z[:-1, :-1] -= t; z[1:, 1:] -= t; z[:-1, 1:] += t; z[1:, :-1] += t
+    return z
+
 class Fine:
     """The map's height grid with finer squares let into it where there are beaches. `grid` is that grid (rows going north from
     gn0, columns east from gx0, `cell` metres apart), `contours(boxes)` gives the contours in some boxes, and `sands` the beaches."""
     def __init__(s, sands, lake, level, contours, grid, gx0, gn0, cell):
-        s.g, s.x0, s.n0, s.c = grid, gx0, gn0, cell; s.at = np.full((grid.shape[0] - 1, grid.shape[1] - 1), -1, 'i4'); s.z = []; s._own = None; s.own = shapely.union_all([shoreline(p, lake) for p in sands]) if sands else Polygon()
-        s.sand = shapely.union_all(sands) if sands else Polygon(); plain = s.own.simplify(1.0)
+        s.g, s.x0, s.n0, s.c = grid, gx0, gn0, cell; s.at = np.full((grid.shape[0] - 1, grid.shape[1] - 1), -1, 'i4'); s.z = []; s._own = None; s.level = level; s.edge = shapely.union_all([shoreline(p, lake) for p in sands]) if sands else Polygon()
+        s.sand = shapely.union_all(sands) if sands else Polygon(); plain = s.edge.simplify(1.0)
+        s.own = shapely.union(s.edge, s.sand)      # bake.py lays the shallows over the land within 16 m of this: a full lake may come up any of the sand, and a little way onto low ground behind it
         s.zone = shapely.union_all([p.simplify(1.0).buffer(LAND + FADE, quad_segs=4) for p in sands] + [plain.buffer(RUN + FADE, quad_segs=4)]) if sands else Polygon()
-        groups = polygons(s.zone.buffer(cell).buffer(-cell)); lines = contours([g.bounds for g in groups]) if groups else []; lt = STRtree([g for g, _ in lines]) if lines else None; sub = 2; h = cell / K / sub
+        s.water = shapely.intersection(lake, s.zone.envelope) if sands else Polygon(); groups = polygons(s.zone.buffer(cell).buffer(-cell)); lines = contours([g.bounds for g in groups]) if groups else []; lt = STRtree([g for g, _ in lines]) if lines else None; sub = 2; h = cell / K / sub
         for g in groups:
             b = g.buffer(2).bounds; i0, i1 = math.floor((b[0] - gx0) / cell), math.floor((b[2] - gx0) / cell); j0, j1 = math.floor((b[1] - gn0) / cell), math.floor((b[3] - gn0) / cell); w, v = (i1 - i0 + 1) * K * sub, (j1 - j0 + 1) * K * sub
             x, n = np.meshgrid(gx0 + i0 * cell + np.arange(w + 1) * h, gn0 + j0 * cell + np.arange(v, -1, -1) * h); own = shapely.intersection(s.sand, g); near = [lines[k] for k in lt.query(box(*b).buffer(70), predicate='intersects')] if lt is not None else []
-            z, far = heights(x, n, own, lake, level, near); m = 1 - smooth(far / FADE); z = (z * m + s.coarse(x, n) * (1 - m))[::-1][::sub, ::sub]; m = m[::-1][::sub, ::sub]
+            z, far = heights(x, n, own, lake, level, near); m = 1 - smooth(far / FADE); z = (z * m + s.coarse(x, n) * (1 - m))[::-1][::sub, ::sub]; m = m[::-1][::sub, ::sub]; z = untwist(z, shapely.dwithin(shapely.points(x, n), own, 9)[::-1][::sub, ::sub])
             for j in range(j1 - j0 + 1):
                 for i in range(i1 - i0 + 1):
                     p = m[j * K:j * K + K + 1, i * K:i * K + K + 1]
@@ -111,14 +122,17 @@ class Fine:
         if f.any(): a, b = (x0 + i[f, None] * s.c + p * h).ravel(), (n0 + j[f, None] * s.c + q * h).ravel(); out.append(shapely.box(a, b, a + h, b + h))
         return np.concatenate(out)
     def close(s, g): return not s.zone.is_empty and s.zone.intersects(g)
-    def lower(s, by=.45):
-        """the squares where the ground stands well below the map's: what a page plants by the map's own grid would hang in the air there"""
+    def lower(s, by=.45, full=.5):
+        """the squares where nothing wild may be planted: the ground stands well below the map's there, by whose own grid a page plants its
+        trees, or a full lake comes over it"""
         h = s.c / K; out = []
         for j, i in np.argwhere(s.at >= 0):
-            x, n = np.meshgrid(s.x0 + (i + np.arange(K + 1) / K) * s.c, s.n0 + (j + np.arange(K + 1) / K) * s.c); d = s.coarse(x, n) - s.z[s.at[j, i]] > by; q = d[:-1, :-1] | d[1:, 1:] | d[:-1, 1:] | d[1:, :-1]
+            x, n = np.meshgrid(s.x0 + (i + np.arange(K + 1) / K) * s.c, s.n0 + (j + np.arange(K + 1) / K) * s.c); z = s.z[s.at[j, i]]; d = (s.coarse(x, n) - z > by) | (z < s.level + full); q = d[:-1, :-1] | d[1:, 1:] | d[:-1, 1:] | d[1:, :-1]
             if q.any(): v, u = np.nonzero(q); a, b = s.x0 + i * s.c + u * h, s.n0 + j * s.c + v * h; out.append(shapely.union_all(shapely.box(a, b, a + h, b + h)))
         return out
     def out(s, x, n):
-        """how much of the bed shows through the water: 255 at the shore, 0 where it stops being drawn"""
-        if s._own is None: s._own = cKDTree(shapely.get_coordinates(shapely.segmentize(s.own, 1.5)))
-        d = s._own.query(np.column_stack([x, n]))[0]; return np.round(255 * (1 - smooth((d - RUN * .45) / (RUN * .5))))
+        """how much of the bed shows through the water: 255 at the shore and wherever the lake comes up a beach, 0 where it stops being
+        drawn, out in the lake or on the low ground beside the beach"""
+        if s._own is None: s._own = cKDTree(shapely.get_coordinates(shapely.segmentize(s.edge, 1.5))); shapely.prepare(s.water)
+        d = s._own.query(np.column_stack([x, n]))[0]; side = shapely.distance(shapely.points(x, n), s.own)
+        return np.round(255 * (1 - np.where(shapely.contains_xy(s.water, x, n), smooth((d - RUN * .45) / (RUN * .5)), smooth((side - 8) / 7.5))))
