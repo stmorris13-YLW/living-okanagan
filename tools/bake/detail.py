@@ -29,12 +29,12 @@ def tangent(line, s):
 
 # ---------------------------------------------------------------------------------------------------- roads
 HALF = {2: 8.0, 3: 6.6, 4: 6.0, 5: 4.6}   # from the middle to the kerb, for a class of street where nothing says
-def kerb_widths(roads, kerbs, walls):
+def kerb_widths(roads, kerbs, walls, trees=()):
     """How wide each street is between its kerbs, from lines drawn along them: [(half the width, the pavement beyond it)].
     roads are (line, class, drawn width, name, whether two-way); kerbs are lines; walls are the footprints beside them. A street no
     line runs along takes the width of the rest of the street of that name, then the usual one of its class, and none is
-    drawn into a building."""
-    kt = STRtree(kerbs) if kerbs else None; wt = STRtree(walls) if walls else None; own, by = [], collections.defaultdict(list)
+    drawn into a building or out to the trees along it. Trees nearer than the drawn width stand in a median, and do not count."""
+    kt = STRtree(kerbs) if kerbs else None; wt = STRtree(walls) if walls else None; tt = STRtree(trees) if len(trees) else None; own, by = [], collections.defaultdict(list)
     for g, c, w, name, two in roads:
         got = []
         for s in np.arange(4, g.length, 8.0):
@@ -48,12 +48,12 @@ def kerb_widths(roads, kerbs, walls):
     for (g, c, w, name, two), got in zip(roads, own):
         got = got if len(got) >= 3 else by[name, c] if name else []
         half = float(np.median(got)) + .3 if len(got) >= 3 else HALF[c] if two else w / 2
-        near = []
-        if wt is not None:
-            for s in np.arange(3, max(g.length, 3.1), 6.0):
-                p = g.interpolate(float(s)); hit = wt.query(p.buffer(18), predicate='intersects')
-                near.append(min([p.distance(walls[k]) for k in hit], default=18.0))
-        room = float(np.percentile(near, 12)) if near else 18.0; half = max(w / 2, min(half, room - 1.8, 11.0))
+        near, wood = [], []; beside = [(g.project(trees[k]), g.distance(trees[k])) for k in tt.query(g.buffer(14, cap_style='flat'), predicate='intersects')] if tt is not None else []
+        for s in np.arange(3, max(g.length, 3.1), 6.0):
+            p = g.interpolate(float(s)); c18 = p.buffer(18)
+            if wt is not None: near.append(min([p.distance(walls[k]) for k in wt.query(c18, predicate='intersects')], default=18.0))
+            if beside: wood.append(min([d for at, d in beside if abs(at - s) <= 3 and d > w / 2 + .4], default=18.0))
+        room = float(np.percentile(near, 12)) if near else 18.0; half = max(w / 2, min(half, room - 1.8, 11.0, float(np.percentile(wood, 12)) - .7 if wood else 11.0))
         out.append((half, float(np.clip(room - half, 1.5, 3.4))))
     return out
 
@@ -165,6 +165,23 @@ def along_kerb(line, full, road, half, avoid):
         w = unit(w); d = u if np.dot(np.array([u[1], -u[0]]), w) < 0 else -u; c = np.array([q.x, q.y]) - w * (half - 1.2)
         if chance(c[0], c[1], 2) >= full or avoid is not None and avoid.intersects(_box(c, d, w, 2.6, .95)): continue
         out.append((float(c[0]), float(c[1]), math.atan2(d[1], d[0]) + (chance(c[0], c[1], 8) - .5) * .04))
+    return out
+
+def bike_lane(line, road, half, beside, corners=()):
+    """The white lines of a bike lane that runs along a road, as the road is drawn: one along its outer side, a lane's width from the kerb,
+    or two outside the cars where beside(point) says cars park along most of the block. None across a corner: [quad]"""
+    rows, wide, run = [], 1.5, []
+    def close():
+        cars = sum(c for _, _, c in run) * 2 > len(run); a = half - wide - (2.4 if cars else 0); rows.extend([q + w * k for k in ([a, a + wide] if cars else [a])] for q, w, _ in run); rows.append(None); run.clear()
+    for s in np.linspace(0, line.length, max(2, int(line.length // 8) + 1)):
+        p = line.interpolate(float(s)); q = road.interpolate(road.project(p)); w = np.array([p.x - q.x, p.y - q.y]); d = math.hypot(*w)
+        if not 1.2 < d < 14 or any(math.hypot(p.x - x, p.y - n) < 13 for x, n in corners): close(); continue
+        run.append((np.array([q.x, q.y]), w / d, bool(beside(p))))
+    close(); out = []
+    for a, b in zip(rows, rows[1:]):
+        for p, q in zip(a or [], b or []):
+            L = math.hypot(*(q - p))
+            if L > .5: u = (q - p) / L; out.append(quad((p + q) / 2, u, np.array([-u[1], u[0]]), L / 2, .06))
     return out
 
 # ---------------------------------------------------------------------------------------------------- boats

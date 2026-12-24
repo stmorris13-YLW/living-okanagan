@@ -22,18 +22,19 @@ def layer(geo, name, layer, fields):
 
 def shapes(geo, name, layer, fields, within):
     """[(shapely geometry in lon/lat, properties)] of every line or polygon of a layer that meets a box (west, south, east, north).
-    The server gives no more than 2,000 at a time and no order to trust, so they are asked for by their numbers."""
+    The server gives no more than 2,000 at a time and no order to trust, so they are asked for by their numbers, each once: in the
+    licences a number is a lot's, and brings all of the licences there."""
     import shapely.geometry
     path = os.path.join(geo, 'misc', name + '.json'); at = [round(v, 6) for v in within]
     if not os.path.exists(path) or json.load(open(path))['within'] != at:
         box = f"geometry={','.join(map(str, at))}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects"
-        ids = sorted(get(layer, box + '&returnIdsOnly=true&f=json').get('objectIds') or [])
+        ids = get(layer, box + '&returnIdsOnly=true&f=json').get('objectIds') or []; each = sorted(set(ids))
         def ask(i):
-            q = urllib.parse.urlencode(dict(objectIds=','.join(map(str, ids[i:i + 200])), outFields=','.join(fields), outSR=4326, f='geojson')).encode()
+            q = urllib.parse.urlencode(dict(objectIds=','.join(map(str, each[i:i + 200])), outFields=','.join(fields), outSR=4326, f='geojson')).encode()
             d = json.load(urllib.request.urlopen(urllib.request.Request(f'{BASE}/{layer}/query', data=q), timeout=90))
             if 'error' in d: raise RuntimeError(f"{layer}: {d['error']}")
             return d['features']
-        with cf.ThreadPoolExecutor(4) as ex: got = [f for page in ex.map(ask, range(0, len(ids), 200)) for f in page]
+        with cf.ThreadPoolExecutor(4) as ex: got = [f for page in ex.map(ask, range(0, len(each), 200)) for f in page]
         if len(got) != len(ids): raise RuntimeError(f'{layer}: {len(got)} of {len(ids)} records')
         os.makedirs(os.path.dirname(path), exist_ok=True); json.dump(dict(within=at, features=[[f['geometry'], f['properties']] for f in got]), open(path + '.part', 'w')); os.replace(path + '.part', path)
     return [(shapely.geometry.shape(g), p) for g, p in json.load(open(path))['features'] if g]

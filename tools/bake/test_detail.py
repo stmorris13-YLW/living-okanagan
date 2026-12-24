@@ -14,6 +14,17 @@ def test_kerbs_come_from_the_lines_along_a_street():
     assert abs(got[0][0] - 7.8) < .1 and abs(got[1][0] - 7.8) < .1 and got[2][0] == D.HALF[4]      # measured, the rest of the same street, a street of that kind
     near = D.kerb_widths(roads[:1], [], [box(0, 5.5, 100, 20)]); assert near[0][0] < 4               # none is drawn into a building
 
+def test_no_street_is_drawn_out_to_its_trees():
+    st = [(LineString([(0, 0), (100, 0)]), 4, 7.0, 'Main', True)]; row = [Point(x, 5.4) for x in range(2, 100, 8)]
+    assert abs(D.kerb_widths(st, [], [], row)[0][0] - 4.7) < .3 and D.kerb_widths(st, [], [])[0][0] == D.HALF[4]
+    assert D.kerb_widths(st, [], [], [Point(x, .5) for x in range(2, 100, 8)])[0][0] == D.HALF[4]        # these stand in a median
+
+def test_a_bike_lane_runs_along_the_kerb_as_drawn():
+    st = LineString([(0, 0), (120, 0)]); lane = LineString([(0, 9), (120, 9)]); at = lambda qs: sorted({round(float(q[:, 1].mean()), 1) for q in qs})
+    assert at(D.bike_lane(lane, st, 7.0, lambda p: False)) == [5.5] and at(D.bike_lane(lane, st, 7.0, lambda p: True)) == [3.1, 4.6]
+    assert at(D.bike_lane(lane, st, 7.0, lambda p: p.x < 30)) == [5.5]                                    # one parked stretch does not bend it
+    cut = D.bike_lane(lane, st, 7.0, lambda p: False, [(60, 0)]); assert cut and all(math.hypot(x - 60, n) > 8 for q in cut for x, n in q)
+
 def test_junctions_and_roundabouts():
     assert [(round(x), round(n), len(e)) for x, n, e in D.junctions([(LineString([(0, 0), (9, 0)]),), (LineString([(9, 0), (20, 0)]),), (LineString([(9, 0), (9, 9)]),)])] == [(9, 0, 3)]
     a = np.linspace(0, 2 * math.pi, 25); c = np.column_stack([14 * np.cos(a), 14 * np.sin(a)]); c[-1] = c[0]; assert len(D.roundabouts([LineString(c[:13]), LineString(c[12:])])) == 1

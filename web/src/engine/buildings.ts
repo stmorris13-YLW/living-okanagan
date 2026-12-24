@@ -58,7 +58,7 @@ void main(){
     if(pitched<.5&&st!=0&&st!=8&&(uLook<.5||vH>H-.35)){ float g=h21(floor(vP.xz/5.)+r*91.); alb=mix(alb,alb*.72,step(.94,g)*smoothstep(3.,.8,px)); } ao=1.;
   } else {
     ${'' /* the facade tangent comes from a quantized bearing, so windows hold still however noisy the derivative normal is */}
-    float tk=uLook>.5?10.18592:162.97466, th=floor(atan(N.x,-N.z)*tk+.5)/tk; vec2 tq=vec2(cos(th),sin(th)); float way=uLook>.5?floor(tq.x*3.+.4)+floor(tq.y*3.+.4)*7.:floor(th*20.); float u=dot(vP.xz,tq); float v=vH;
+    float tk=uLook>.5?10.18592:162.97466, th=floor(atan(N.x+1e-5,-N.z)*tk+.5)/tk; ${'' /* never atan(0,-1): not every renderer makes that half a turn */} vec2 tq=vec2(cos(th),sin(th)); float way=uLook>.5?floor(tq.x*3.+.4)+floor(tq.y*3.+.4)*7.:floor(th*20.); float u=dot(vP.xz,tq); float v=vH;
     float bay=0., b1=0., b2=0.; if(shops){ bay=u/11.3+r*3.; b1=h21(vec2(floor(bay),r*57.+way)); b2=fract(b1*17.3); ${'' /* a long block is a row of shops, each with a front of its own */}
       if(b1<.62) wall=b1<.14?vec3(.37,.235,.19):b1<.26?vec3(.70,.66,.57):b1<.36?vec3(.25,.255,.26):b1<.46?vec3(.55,.42,.31):b1<.54?vec3(.76,.75,.72):vec3(.34,.40,.41); }
     alb=wall; if(uLook>.5&&tint<128) alb*=.93+.13*noise(vec2(u*.09+r,v*.031));
