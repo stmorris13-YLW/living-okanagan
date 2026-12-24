@@ -52,7 +52,7 @@ beforeAll(() => {
   writeFileSync(env.GIT_CONFIG_GLOBAL!, '[user]\n name = T\n email = t@example.com\n[init]\n defaultBranch = main\n[commit]\n gpgsign = false\n[advice]\n detachedHead = false\n');
   made = join(root, 'made'); mkdirSync(made); build(made);
 });
-afterAll(() => rmSync(root, { recursive: true, force: true }));
+afterAll(() => rmSync(root, { recursive: true, force: true }), 60_000);
 beforeEach(() => {
   const d = join(root, `t${++n}`); cpSync(made, d, { recursive: true }); hub = url(d); me = join(d, 'work');
   git(join(d, 'seed'), 'remote', 'set-url', 'origin', hub);
@@ -91,6 +91,13 @@ describe('the report at the start of a session', () => {
     expect(await start(me)).toContain('Upstream: none yet');
     rmSync(join(me, '.git/FETCH_HEAD')); age(1); writeFileSync(join(me, '.git/logs/HEAD'), ''); rmSync(join(me, '.git/logs/refs/remotes'), { recursive: true }); expect(await start(me)).toContain('Main last fetched: unknown');
     const e = join(dirname(me), 'empty'); mkdirSync(e); git(e, 'init', '-q'); git(e, 'remote', 'add', 'origin', hub); const s = await start(e); expect(s).toContain('origin/main: MISSING'); expect(s).toContain('HEAD: unknown');
+  });
+  it('does not say all is well when only main has been fetched, or a shallow clone cannot compare', async () => {
+    const f = join(dirname(me), 'fresh'); git(dirname(me), 'clone', '-q', '--depth', '1', '--single-branch', `file://${hub}`, f); git(f, 'remote', 'set-url', 'origin', hub); git(f, 'config', 'remote.origin.fetch', '+refs/heads/*:refs/remotes/origin/*'); git(f, 'switch', '-q', '-c', 'feature/mine'); put(f, 'web/src/main.ts', 'mine\n');
+    const s = await start(f); expect(s).toContain('IS UNKNOWN: only main has been fetched'); expect(s).not.toContain('No one else is known'); expect((await guard(f, 'git commit -am x')).note).toContain('Only main has been fetched here');
+    git(f, 'fetch', '-q', 'origin'); expect(await start(f)).toContain('WS-OTHER (feature/other) has also changed web/src/main.ts');
+    advance(1); const g = join(dirname(me), 'thin'); git(dirname(me), 'clone', '-q', '--depth', '1', '--no-single-branch', `file://${hub}`, g); git(g, 'remote', 'set-url', 'origin', hub); git(g, 'switch', '-q', '-c', 'feature/mine', '--no-track', 'origin/main'); put(g, 'web/src/main.ts', 'mine\n');
+    expect(await start(g)).toContain('Could not be compared (shallow clone'); expect((await guard(g, 'git commit -am x')).note).toContain('this clone is shallow: feature/other');
   });
   it('names others who changed the same files, on GitHub and in worktrees here', async () => {
     put(me, 'web/src/main.ts', 'mine\n'); git(me, 'worktree', 'add', '-q', '--no-track', '-b', 'feature/near', '../near', 'origin/main'); put(join(dirname(me), 'near'), 'web/src/main.ts', 'near\n');
@@ -159,6 +166,8 @@ describe('main, and other people\'s work', () => {
       'git push origin main', 'git push origin HEAD:main', 'git push origin feature/mine:refs/heads/main', 'git push -f origin +HEAD:main', 'git push origin --all', 'git push --mirror', 'cd . && git push origin main', 'true; git push origin main', 'ls | xargs git push origin', 'git -C . push origin main', 'git -c a.b=c push origin main',
       'bash -c "git push origin main"', "sh -lc 'git push origin main'", 'eval "git push origin main"', 'env A=1 git push origin main', 'A=1 timeout 60 git push origin main', '(git push origin main)', 'x=$(git push origin main)', 'echo `git push origin main`', 'if true; then git push origin main; fi', 'b=main; git push origin $b', 'git push \\\n  origin main', 'git "push" origin ma"in"', '/usr/bin/git push origin main', 'f() { git push origin main; }; f', 'nohup git push origin main &', `git push ${hub} HEAD:main`, 'git push origin main feature/mine',
       "bash <<'EOF'\ngit push origin main\nEOF", 'cat <<EOF | xargs echo; git push origin main\nx\nEOF', 'git send-pack origin main',
+      'echo "git push origin main" | bash', 'find . -maxdepth 0 -exec git push origin main \\;', 'parallel git push origin ::: main', 'watch git push origin main', 'git push origin HEAD:{main,x}', "node -e \"require('child_process').execSync('git push origin main')\"", `python3 -c "import subprocess; subprocess.run(['git', 'push', 'origin', 'main'])"`,
+      'git config push.default matching && git push', 'git -c push.default=matching push', 'git -c remote.origin.push=HEAD:main push', 'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=remote.origin.push GIT_CONFIG_VALUE_0=HEAD:main git push', 'export GIT_DIR=../o/.git; git push', 'git branch -u origin/main && git push', 'git remote set-url origin x && git push',
     ]);
     git(me, 'config', 'push.default', 'upstream'); git(me, 'config', 'branch.feature/mine.remote', 'origin'); git(me, 'config', 'branch.feature/mine.merge', 'refs/heads/main'); await all(me, 'blocked', ['git push']);
     git(me, 'config', 'alias.ship', 'push origin HEAD:main'); await all(me, 'blocked', ['git ship']);
@@ -166,8 +175,8 @@ describe('main, and other people\'s work', () => {
   it('what cannot be told is stopped, and says how to write it', async () => { await all(me, 'blocked', ['git push origin "$WHERE"', 'git push $REMOTE main', 'git $DO origin main', '$GIT push origin main', 'cd "$SOMEWHERE" && git commit -m x', 'git merge $OTHER', 'git push origin main "unclosed']); expect((await guard(me, 'git push origin "$WHERE"')).err).toContain('in full'); });
   it('nor through GitHub', async () => {
     const r = 'repos/stmorris13-ylw/living-okanagan';
-    await all(me, 'blocked', ['gh pr merge 3', `gh api -X PUT ${r}/pulls/3/merge`, `gh api -X PUT ${r}/pulls/3/ccr/auto_merge -f merge_method=squash`, `gh api ${r}/merges -f base=main -f head=feature/mine`, `gh api -X PATCH ${r}/git/refs/heads/main -f sha=1`, `gh api -X PUT ${r}/contents/a.txt -f message=x`, `gh api -X PATCH ${r}/git/refs/heads/tiles -f sha=1`, `gh api -X DELETE ${r}/git/refs/heads/feature/other`, `curl -X PUT https://api.github.com/${r}/pulls/3/merge`, 'gh repo sync']);
-    await all(me, 'allowed', [`gh api ${r}/pulls/3/merge`, `gh api ${r}/pulls -f title=merge -f head=feature/mine -f base=main`, `gh api -X PUT ${r}/contents/a.txt -f branch=feature/mine`, 'gh api -X PUT repos/someone/else/pulls/3/merge']);
+    await all(me, 'blocked', ['gh pr merge 3', `gh api -X PUT ${r}/pulls/3/merge`, `gh api -X PUT ${r}/pulls/3/ccr/auto_merge -f merge_method=squash`, `gh api ${r}/merges -f base=main -f head=feature/mine`, `gh api -X PATCH ${r}/git/refs/heads/main -f sha=1`, `gh api -X PUT ${r}/contents/a.txt -f message=x`, `gh api -X PATCH ${r}/git/refs/heads/tiles -f sha=1`, `gh api -X DELETE ${r}/git/refs/heads/feature/other`, `curl -X PUT https://api.github.com/${r}/pulls/3/merge`, 'gh repo sync', 'gh repo edit --default-branch x', `gh api -X DELETE ${r}/branches/main/protection`, `gh api graphql -f query='mutation{mergePullRequest(input:{pullRequestId:"x"}){clientMutationId}}'`]);
+    await all(me, 'allowed', [`gh api ${r}/pulls/3/merge`, `gh api graphql -f query='{viewer{login}}'`, `gh api ${r}/branches/main/protection`, `gh api ${r}/pulls -f title=merge -f head=feature/mine -f base=main`, `gh api -X PUT ${r}/contents/a.txt -f branch=feature/mine`, 'gh api -X PUT repos/someone/else/pulls/3/merge']);
   });
   it('another workstream\'s commits are not brought in', async () => {
     await all(me, 'blocked', ['git merge origin/feature/other', 'git merge --no-ff -m "x" origin/feature/other', 'git pull origin feature/other', 'git cherry-pick origin/feature/other', 'git rebase origin/feature/other', 'git fetch origin feature/other && git merge FETCH_HEAD', `git merge ${git(me, 'rev-parse', 'origin/feature/other')}`]);
@@ -184,6 +193,26 @@ describe('main, and other people\'s work', () => {
   it('the wrong repository is stopped', async () => {
     const o = join(dirname(me), 'o'); git(dirname(me), 'clone', '-q', hub, o); git(o, 'remote', 'set-url', 'origin', 'https://github.com/someone/else.git');
     await all(o, 'blocked', ['git commit -m x', 'git push', 'npm install x', 'sh tools/pack-city.sh']); await all(me, 'blocked', [`cd ${o} && git commit -m x`, 'git push https://github.com/someone/else.git feature/mine']); await all(o, 'allowed', ['git status', 'npm test']);
+  });
+});
+
+describe('work that exists nowhere else', () => {
+  it('is not thrown away wholesale', async () => {
+    put(me, 'package.json', '{"a":1}\n'); put(me, 'ws-mine/new.ts');
+    await all(me, 'blocked', ['git reset --hard', 'git reset --hard origin/main', 'git clean -fd', 'git clean -fdx', 'git clean --force', 'git stash', 'git stash -u', 'git stash push -m x', 'git checkout -- .', 'git checkout .', 'git checkout -f main', 'git switch --discard-changes main', 'git restore .', 'git rm -rf .', 'git fetch origin && git reset --hard origin/main', 'git worktree remove --force ../x', 'git update-ref refs/heads/feature/mine HEAD~1', 'git reflog expire --all', 'rm -rf .git', 'rm -rf ../work', `rm -rf ${dirname(me)}`, 'cd .. && rm -r work/']);
+    await all(me, 'asked', ['git checkout -- package.json', 'git checkout package.json', 'git checkout HEAD -- package.json', 'git restore package.json']); // one file, named: the user may well want that
+    await all(me, 'allowed', ['git reset', 'git reset --soft HEAD', 'git reset ws-mine', 'git restore --staged .', 'git clean -n', 'git clean -nd', 'git stash list', 'git checkout -b feature/more', 'git switch feature/mine', 'git checkout -- web/src/main.ts', 'rm -rf dist', 'rm -rf node_modules .geo', 'rm package.json', 'git add -A && git commit -m "checkpoint: all of it" && git push -u origin HEAD']);
+  });
+  it('is not dropped as commits, stashes or branches either, until GitHub has them', async () => {
+    save(me, 'ws-mine/a.ts'); await all(me, 'blocked', ['git reset --hard origin/main', 'git reset --hard HEAD~1']); await all(me, 'allowed', ['git reset --hard', 'git clean -fd', 'git stash']); // nothing to lose
+    git(me, 'switch', '-q', '-c', 'feature/two', 'origin/main'); await all(me, 'blocked', ['git branch -D feature/mine', 'git branch -f feature/mine origin/main', 'git checkout -B feature/mine origin/main']);
+    git(me, 'push', '-q', 'origin', 'feature/mine'); await all(me, 'allowed', ['git branch -D feature/mine']);
+    put(me, 'package.json', '{"b":1}\n'); git(me, 'stash', '-q'); await all(me, 'blocked', ['git stash drop', 'git stash clear']); await all(me, 'allowed', ['git stash show -p', 'git stash pop']);
+  });
+  it('a checkpoint opens nothing but the way to save', async () => {
+    put(me, 'ws-mine/a.ts'); await all(me, 'allowed', ['git add -A && git commit -m "checkpoint: x"']);
+    await all(me, 'blocked', ['git switch main && git commit -m "checkpoint: x"', 'git commit -m "checkpoint: x" && git push origin HEAD:main', 'git commit -m "checkpoint: x" && git merge origin/feature/other']);
+    advance(16); await all(me, 'blocked', ['git add -A && git commit -m "checkpoint without its colon"', 'git add -A && git commit -m "work, checkpoint: x"', 'npm run build']);
   });
 });
 

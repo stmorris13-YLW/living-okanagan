@@ -1,7 +1,7 @@
 // Claude Code runs this when a session starts, resumes, is cleared, compacted or forked (SessionStart).
 // It tells Claude where it is, how that stands against main, and who else is working on the same files.
 // It only reads: it never fetches, merges or changes a file. What it says about GitHub is as of the last fetch.
-import { MAIN, MAX_BEHIND, MAX_FETCH_HOURS, PROTOCOL, REGISTER, checkout, fetchAge, git, label, matches, mineSince, others, ours, register, stdin, worktrees } from './lib/repo.mjs';
+import { MAIN, MAX_BEHIND, MAX_FETCH_HOURS, PROTOCOL, REGISTER, checkout, fetchAge, git, label, matches, mineSince, onlyMain, others, ours, register, stdin, worktrees } from './lib/repo.mjs';
 
 const some = (f, n = 8) => f.slice(0, n).join(', ') + (f.length > n ? ` and ${f.length - n} more` : '');
 const unknown = (v, s = 'unknown') => (v === null || v === undefined || v === '' ? s : v);
@@ -35,7 +35,9 @@ function report(cwd, source) {
   const mine = mineSince(r), theirs = others(r, reg), clash = [];
   for (const [b, files] of theirs) { const f = mine.filter((x) => files.has(x)); if (f.length) clash.push(`  ${label(reg, b)} has also changed ${some(f)}`); }
   for (const e of reg.entries) if (e.branch !== r.branch && !e.done) { const f = mine.filter((x) => e.owns.some((p) => matches(x, p))); if (f.length) clash.push(`  ${e.id} OWNS ${some(f)}`); }
-  if (r.branch !== MAIN) { out.push('', clash.length ? 'Files you have changed that others have too:' : 'No one else is known to have changed your files.', ...clash); if (clash.length) todo.push('Agree with the user who changes the files above before you change them again.'); }
+  if (r.branch !== MAIN) { out.push('', clash.length ? 'Files you have changed that others have too:' : onlyMain(r) ? 'WHO ELSE HAS CHANGED YOUR FILES IS UNKNOWN: only main has been fetched here. Run `git fetch origin`, then compare.' : 'No one else is known to have changed your files, as of the last fetch.', ...clash);
+  if (theirs.unseen.length) out.push(`Could not be compared (shallow clone; \`git fetch --unshallow origin\` would show them): ${some(theirs.unseen)}`);
+  if (clash.length) todo.push('Agree with the user who changes the files above before you change them again.'); }
   const rest = reg.entries.filter((e) => e.branch !== r.branch && !e.done);
   if (rest.length) out.push('', 'Other workstreams:', ...rest.slice(0, 15).map((e) => `  ${e.id}: ${e.branch} (${e.status})`));
   const loose = [...theirs].filter(([b, f]) => f.size && !reg.of(b)).map(([b]) => b); if (loose.length) out.push('', `Unfinished branches that are not in the register: ${some(loose)}`);

@@ -122,10 +122,14 @@ export function register(r) {
 /** branches on GitHub, as last fetched, that hold commits main does not */
 export const openBranches = (r) => (r.main ? lines(git(r.top, 'for-each-ref', '--format=%(refname:lstrip=3)', `--no-merged=refs/remotes/origin/${MAIN}`, 'refs/remotes/origin')) : []).filter((b) => ![MAIN, TILES, 'HEAD'].includes(b));
 
+/** A new cloud container knows main and its own branch, and nothing of the others until `git fetch origin` */
+export const onlyMain = (r) => !lines(git(r.top, 'for-each-ref', '--format=%(refname:lstrip=3)', 'refs/remotes/origin')).some((b) => ![MAIN, 'HEAD', r.branch].includes(b));
+
 /** Files each other unfinished workstream has changed: on GitHub, in a worktree here, or as its register entry says. */
 export function others(r, reg) {
   const out = new Map(), put = (branch, files) => { if (!branch || [r.branch, MAIN, TILES].includes(branch) || reg.of(branch)?.done) return; const s = out.get(branch) ?? new Set(); for (const f of files) s.add(f); out.set(branch, s); };
-  const since = (ref) => zero(git(r.top, 'diff', '--name-only', '-z', `refs/remotes/origin/${MAIN}...${ref}`));
+  out.unseen = []; // branches that cannot be compared: a shallow clone hides where they left main
+  const since = (ref) => { const d = git(r.top, 'diff', '--name-only', '-z', `refs/remotes/origin/${MAIN}...${ref}`); if (d === null) out.unseen.push(ref.replace('refs/remotes/origin/', '')); return zero(d); };
   for (const b of openBranches(r)) put(b, since(`refs/remotes/origin/${b}`));
   for (const w of worktrees(r)) if (!w.here && !w.gone && w.branch) put(w.branch, [...(r.main ? since(w.head) : []), ...status(w.path).map((f) => f.path)]);
   for (const e of reg.entries) put(e.branch, e.modifies);

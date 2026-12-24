@@ -54,6 +54,7 @@ export function read(src, env = {}, depth = 0) {
       else if (first !== 'case') {
         const set = [];
         while (cmd.words.length && /^[A-Za-z_]\w*\+?=/.test(cmd.words[0].text)) set.push(cmd.words.shift());
+        if (set.length) cmd.env = set.map((x) => x.text.split('=')[0]);
         if (!cmd.words.length || ['export', 'declare', 'local', 'readonly'].includes(first)) for (const a of set.length ? set : cmd.words.slice(1)) {
           const m = /^([A-Za-z_]\w*)=([^]*)$/.exec(a.text); if (m) vars.set(m[1], a.dyn ? null : m[2]);
         }
@@ -123,6 +124,7 @@ export function read(src, env = {}, depth = 0) {
       else if (c === '(') { if (w) { endWord(); cmd.words = []; } else endCmd(); i++; if (src[i] === ')') { i++; continue; } out.push({ open: true }, ...list(')'), { close: true }); } // "name()" begins a function: its body is read as if it ran
       else if (c === ';' || c === '&' || c === '|') { endCmd(); while (';&|'.includes(src[i]) && i < src.length) i++; }
       else if (c === '}' && !w && !cmd.words.length) i++;
+      else if (c === '{' && /^\{[^\s{}]*(,|\.\.)[^\s{}]*\}/.test(src.slice(i, i + 200))) { put(HOLE, true); i = src.indexOf('}', i) + 1; } // {a,b} is several words
       else { put(c); i++; }
     }
   }
@@ -137,12 +139,13 @@ function unwrap(cmd, vars, depth) {
   const options = (withValue) => { let k = 1; while (k < ws.length && /^-/.test(ws[k].text)) k += withValue.includes(ws[k].text) ? 2 : 1; return k; };
   for (;;) {
     const n = name(ws[0]); let k = 0;
-    if (/^[A-Za-z_]\w*=/.test(ws[0]?.text ?? '')) k = 1;
+    if (/^[A-Za-z_]\w*=/.test(ws[0]?.text ?? '')) { cmd = { ...cmd, env: [...(cmd.env ?? []), ws[0].text.split('=')[0]] }; k = 1; }
     else if (n === 'env') { k = options(['-u', '-C', '--unset', '--chdir']); }
-    else if (['command', 'builtin', 'exec', 'nohup', 'setsid', 'stdbuf', 'time', 'then'].includes(n)) { k = options(['-a']); if (n === 'command' && /^-[vV]/.test(ws[1]?.text ?? '')) return [cmd]; }
+    else if (['command', 'builtin', 'exec', 'nohup', 'setsid', 'stdbuf', 'time', 'then', 'watch', 'strace', 'ltrace', 'script', 'parallel'].includes(n)) { k = options(['-a', '-n', '-e', '-o', '-j']); if (n === 'command' && /^-[vV]/.test(ws[1]?.text ?? '')) return [cmd]; }
     else if (n === 'nice' || n === 'ionice') k = options(['-n', '-c', '-p']);
     else if (n === 'sudo') k = options(['-u', '-g', '-h', '-p']);
     else if (n === 'timeout') k = options(['-k', '-s', '--kill-after', '--signal']) + 1;
+    else if (n === 'find') { const x = ws.findIndex((w) => /^-(exec|execdir|ok|okdir)$/.test(w.text)); if (x > 0 && ws[x + 1]) { const e = ws.findIndex((w, j) => j > x && (w.text === ';' || w.text === '+')); return [cmd, ...unwrap({ ...cmd, words: ws.slice(x + 1, e < 0 ? undefined : e).map((w) => (w.text === '{}' ? { text: HOLE, dyn: true } : w)) }, vars, depth)]; } }
     else if (n === 'xargs') { k = options(['-I', '-n', '-P', '-L', '-d', '-s', '-a', '-E']); if (k < ws.length) return unwrap({ ...cmd, words: [...ws.slice(k), { text: HOLE, dyn: true }] }, vars, depth); }
     else if (['bash', 'sh', 'zsh', 'dash', 'ksh'].includes(n)) {
       const c = ws.findIndex((w, j) => j && /^-[a-z]*c$/.test(w.text));

@@ -40,8 +40,8 @@ Two tasks never share a folder, and nothing is developed on `main` **[hook]**.
 - **A shared interface** is anything another workstream or city relies on: a setting in `bake.json` or `city.json`, a file format, a hook in
   `bake.py`, a numbered ground type or prop kind, a function in `web/src/engine/` or `shared/`. Before changing one, fetch, look at how it stands on main and
   on the branches that touch it, and write the change in your entry. If it would break what others have built, settle it before they build more.
-- **Numbers that must be unique** (ground types, prop kinds) are claimed in the register before use. Git does not notice when two branches
-  give one number two meanings.
+- **Numbers that must be unique** (ground types, prop kinds) are given out in [SHARED-NUMBERS.md](SHARED-NUMBERS.md) before use. Git does not notice when two
+  branches give one number two meanings; `tests/shared-numbers.test.ts` does.
 - **New files** can clash too. If the register shows another workstream with a file of the same name, it is one file and needs one owner.
 - What concerns one city stays in `cities/<id>/`, unless other cities really can use it.
 
@@ -63,7 +63,8 @@ reason to, and not a branch others have read.
 however old it is and whether or not it is registered, and so does pushing your own branch **[hook]**. It still may not touch `tiles.env`, go on `main`, or hold
 unresolved conflicts. Use it to save, not to carry on past a stop.
 
-Never reset, stash, clean, delete, rename or make again a worktree or branch that has work in it, and never assume that a quiet session is finished.
+Never reset, stash, clean, delete, rename or make again a worktree or branch that has work in it, and never assume that a quiet session is finished. The usual commands
+that throw away uncommitted work, or commits GitHub does not have, are stopped while there is something to lose; for one named file they bring up a question **[hook]**.
 
 ## Integration
 
@@ -157,10 +158,13 @@ They are a seat belt, not a lock.
 
 - They see only shell commands that Claude Code runs. Not a terminal you type in, GitHub's website or app, Render, GitHub tools from an MCP server, or a session on a branch without these
   files.
-- They do not look inside a script, a Makefile, or a program that calls git itself.
-- They do not stop edits, only the commit that would take them in. `git reset --hard`, `git stash` and `git clean` are against the rules above but are not blocked.
+- They do not look inside a script file or follow a command built up out of sight: `bash x.sh`, `ssh`, text decoded into a shell. Whoever wants to get round them can.
+- They can be switched off by changing `.claude/` itself. That shows in the diff, and is for the pull request to catch.
+- They do not stop edits, only the commit that would take them in. Overwriting a file, or deleting a single one, is not stopped either.
+- They do not judge a checkpoint. `checkpoint:` in front of ordinary work passes, on one's own branch; it opens nothing else.
 - What they know of other branches is as old as the last fetch, and what others have not pushed they know only from the register.
 - They cannot check that an agreement written in the register was really made.
 - The owner's question to the user needs someone there to answer it.
 
-The lock would be GitHub's own protection of `main` and `tiles`, which holds for everyone and everything. It is off (24 December 2026).
+The lock would be GitHub's own protection of `main` and `tiles`, which holds for everyone and everything. It is off (24 December 2026). Who should decide what, and in which
+order the present work could come together, is proposed in [INTEGRATION.md](INTEGRATION.md).

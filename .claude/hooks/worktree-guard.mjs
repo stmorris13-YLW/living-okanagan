@@ -7,10 +7,10 @@
 //
 // It only reads: it never fetches, merges, commits or cleans up. The rules it enforces are in docs/WORKTREE-PROTOCOL.md.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { BRANCH, TOP, read } from './lib/shell.mjs';
-import { MAIN, MAX_BEHIND, MAX_FETCH_HOURS, PROTOCOL, REGISTER, TILES, checkout, fetchAge, git, isTilesEnv, label, matches, others, ours, real, register, stdin } from './lib/repo.mjs';
+import { MAIN, MAX_BEHIND, MAX_FETCH_HOURS, PROTOCOL, REGISTER, TILES, checkout, fetchAge, git, isTilesEnv, label, matches, onlyMain, others, ours, real, register, stdin } from './lib/repo.mjs';
 
 const stops = [], asks = [], notes = [];
 const stop = (why, fix) => stops.push(fix ? `${why}\n  Do this: ${fix}` : why);
@@ -73,12 +73,16 @@ function ownership(r, branch, files, soft) {
     if (mustAsk.length && !soft) stop(`This commit changes files that ${e.id} owns: ${some(mustAsk)}.`, `ask the user to settle who changes them. Once they have, list the files under "Agreed shared files" in your register entry.`);
     else notes.push(`${some(hit)} belong to ${e.id}. ${mustAsk.length ? 'No agreement is recorded: settle it before going further.' : 'An agreement is recorded in your register entry.'}`);
   }
+  if (onlyMain(r)) notes.push('Only main has been fetched here, so whether others have changed these files is unknown. Run `git fetch origin`.');
+  else if (r.others.unseen.length) notes.push(`Could not be compared, because this clone is shallow: ${some(r.others.unseen)}.`);
   const both = [...r.others].filter(([b]) => b !== branch).map(([b, s]) => [b, files.filter((f) => s.has(f))]).filter(([, f]) => f.length);
   if (both.length) notes.push(`Coordinate: other unfinished workstreams have changed the same files.\n${both.map(([b, f]) => `  ${label(r.reg, b)}: ${some(f)}`).join('\n')}`);
 }
 const some = (f) => f.slice(0, 6).join(', ') + (f.length > 6 ? ` and ${f.length - 6} more` : '');
 
 // ---- git ----
+/** settings that change where a push goes: given on the line, they make "git push" mean something else */
+const REROUTES = /^(push\.|remote\.|branch\.|url\.|alias\.|include)/i;
 const VALUE = { global: ['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env', '--exec-path'], push: ['-o', '--push-option', '--repo', '--receive-pack', '--exec'], commit: ['-m', '--message', '-F', '--file', '-C', '-c', '-t', '--template', '--author', '--date', '--fixup', '--squash', '--trailer', '--cleanup', '--reuse-message', '--reedit-message', '--pathspec-from-file'], merge: ['-m', '--message', '-F', '--file', '-s', '--strategy', '-X', '--strategy-option', '--into-name', '--cleanup', '--onto', '-x', '--exec', '--mainline'], fetch: ['--depth', '--deepen', '--shallow-since', '--shallow-exclude', '-j', '--jobs', '--refmap', '-o', '--upload-pack', '-s', '-X'] };
 function split(words, withValue) { // options and what is left; "-am x" gives -a and -m
   const opt = new Map(), rest = [];
@@ -100,13 +104,19 @@ function onGit(words, ctx, depth = 0) {
   while (k < words.length && words[k].text.startsWith('-')) {
     const o = words[k].text;
     if (o === '-C') { move(here, words[k + 1]); }
-    if (o === '-c' && /^alias\./i.test(words[k + 1]?.text ?? '')) return stop('git with an alias defined on the spot cannot be checked.', LITERAL);
+    if ((o === '-c' || o.startsWith('--config-env')) && (words[k + 1]?.dyn || REROUTES.test(o.includes('=') ? o.split('=')[1] : words[k + 1]?.text ?? ''))) return stop('git with settings of its own on the line, which change what it would do.', LITERAL);
     if (/^--(git-dir|work-tree)/.test(o)) here.lost = true;
     k += VALUE.global.includes(o) ? 2 : 1;
   }
   const sub = words[k], args = words.slice(k + 1); if (!sub) return;
   if (sub.dyn) return stop('Cannot tell which git command this is.', LITERAL);
   const s = sub.text, what = `git ${s}`;
+  if (ctx.env?.some((e) => /^GIT_(CONFIG|DIR|WORK_TREE|INDEX_FILE|COMMON_DIR|NAMESPACE|OBJECT)/.test(e))) { if (['push', 'commit', 'merge', 'rebase', 'pull', 'cherry-pick', 'reset', 'clean', 'stash', 'checkout', 'switch', 'restore'].includes(s)) return stop(`git ${s} with GIT_ settings in front of it cannot be checked.`, LITERAL); }
+  if (s === 'config' && args.some((w) => REROUTES.test(w.text)) && !args.some((w) => /^(get|list|--get.*|--list|-l)$/.test(w.text))) ctx.rerouted = true;
+  if (s === 'remote' && ['add', 'set-url', 'rename', 'set-branches'].includes(args[0]?.text)) ctx.rerouted = true;
+  if (s === 'branch' && args.some((w) => /^(-u|--set-upstream-to)/.test(w.text))) ctx.rerouted = true;
+  if (s === 'push' && ctx.rerouted) return stop('git push on the same line as a change to where pushes go.', 'run the two separately, so the second can be checked.');
+  if (LOSES.has(s)) loses(s, args, here);
   if (s === 'send-pack') return stop('git send-pack writes to GitHub without the checks that git push has.', 'use git push.');
   if (!KNOWN.has(s) && depth < 3 && !here.lost) {
     const a = git(here.cwd, 'config', '--get', `alias.${s}`);
@@ -141,6 +151,51 @@ function onGit(words, ctx, depth = 0) {
   if (s === 'commit') return commit(at, args, here, ctx);
   if (s === 'am' || s === 'revert') { if (at.branch === MAIN) return onMain(what); return develop(at, what); }
   combine(at, s, args, ctx);
+}
+// ---- losing work: only where there is something to lose ----
+const LOSES = new Set(['reset', 'clean', 'stash', 'checkout', 'switch', 'restore', 'branch', 'worktree', 'update-ref', 'rm', 'reflog', 'gc', 'prune']);
+const SAVE = 'save it first: commit with a message that starts "checkpoint:", and push your branch. If the user wants it gone, they can say so and do it.';
+function loses(s, args, here) {
+  const at = place(here, false, `git ${s}`); if (!at) return; const { r } = at, flag = (...f) => args.some((w) => f.includes(w.text) || (/^-[a-zA-Z]+$/.test(w.text) && f.some((x) => /^-[a-zA-Z]$/.test(x) && w.text.includes(x[1]))));
+  const tracked = r.changed.filter((f) => !f.untracked), loose = r.changed.filter((f) => f.untracked), list = (fs) => some(fs.map((f) => f.path));
+  const unsaved = (ref) => Number(git(r.top, 'rev-list', '--count', ref, '--not', '--remotes=origin') ?? 0); // commits that are on no branch of GitHub's
+  const gone = (fs, how) => { if (fs.length) stop(`git ${s} ${how} uncommitted work: ${list(fs)}.`, SAVE); };
+  const named = (fs, ps) => fs.filter((f) => ps.some((p) => p.dyn || within(f.path, p.text, here.cwd, r)));
+  /** throwing away named files is the user's to decide; everything at once is refused */
+  const discard = (fs, ps) => { const hit = named(fs, ps); if (!hit.length) return; if (ps.some((p) => p.dyn || /^(\.|:\/|\*|\.\/)$/.test(p.text))) gone(hit, 'would throw away'); else asks.push(`git ${s} would throw away uncommitted changes to ${list(hit)}. There is no way to get them back.`); };
+  if (s === 'reset' && flag('--hard', '--merge')) {
+    gone(tracked, 'would throw away'); const to = args.find((w) => !w.text.startsWith('-')), n = to && !to.dyn ? Number(git(r.top, 'rev-list', '--count', 'HEAD', '--not', to.text, '--remotes=origin') ?? 1) : to ? unsaved('HEAD') : 0;
+    if (n) stop(`git reset --hard would drop ${n} commit${n > 1 ? 's' : ''} that GitHub does not have.`, 'push your branch first.');
+  }
+  if (s === 'clean' && flag('-f', '--force') && !flag('-n', '--dry-run')) { if (flag('-x', '-X')) stop('git clean -x would delete everything git ignores here: downloads, the baked map, local settings.', 'delete the folders you mean by name.'); gone(loose, 'would delete'); }
+  if (s === 'stash') {
+    const v = args[0]?.text; if (!v || v === 'push' || v === 'save' || v.startsWith('-')) gone(tracked.concat(flag('-u', '-a', '--include-untracked', '--all') ? loose : []), 'would put out of sight');
+    if ((v === 'drop' || v === 'clear') && git(r.top, 'stash', 'list')) stop(`git stash ${v} deletes stashed work for good.`, 'leave it, or ask the user.');
+  }
+  if (s === 'checkout' || s === 'switch') {
+    if (flag('-f', '--force', '--discard-changes')) gone(tracked, 'by force would throw away');
+    if (flag('-B') || (s === 'switch' && flag('-C'))) { const b = args[args.findIndex((w) => /^-[BC]$/.test(w.text)) + 1]?.text; if (b && git(r.top, 'rev-parse', '-q', '--verify', `refs/heads/${b}`) && unsaved(`refs/heads/${b}`)) stop(`git ${s} would move the branch ${b}, which has commits GitHub does not have.`, 'push it first.'); }
+    if (s === 'checkout' && !flag('-b', '-B', '--orphan', '--detach')) {
+      const dash = args.findIndex((w) => w.text === '--'), rest = args.filter((w, j) => (dash < 0 || j > dash) && !w.text.startsWith('-'));
+      const isRef = dash < 0 && rest[0] && !rest[0].dyn && git(r.top, 'rev-parse', '-q', '--verify', `${rest[0].text}^{commit}`) !== null;
+      const fromRef = dash > 0 && args.slice(0, dash).some((w) => !w.text.startsWith('-')); discard(isRef || fromRef ? tracked : tracked.filter((f) => f.unstaged), isRef ? rest.slice(1) : rest);
+    }
+  }
+  if (s === 'restore' && (!flag('--staged', '-S') || flag('--worktree', '-W'))) discard(tracked, args.filter((w) => !w.text.startsWith('-')));
+  if (s === 'rm' && flag('-f', '--force') && !flag('--cached')) discard(tracked, args.filter((w) => !w.text.startsWith('-')));
+  if (s === 'branch' && (flag('-D', '-M', '-C') || (flag('-f', '--force')))) for (const w of args.filter((x) => !x.text.startsWith('-'))) if (w.dyn || (git(r.top, 'rev-parse', '-q', '--verify', `refs/heads/${w.text}`) && unsaved(`refs/heads/${w.text}`))) stop(`git branch would delete or move ${w.dyn ? 'a branch it does not name' : w.text}, which has commits GitHub does not have.`, 'push that branch first, or leave it.');
+  if (s === 'worktree' && args[0]?.text === 'remove' && flag('-f', '--force')) stop('git worktree remove --force deletes a worktree with whatever is unsaved in it.', 'leave it, or ask the user. Without --force, git itself refuses when there is unsaved work.');
+  if (s === 'update-ref' && args.some((w) => w.dyn || /^(-d|--stdin|refs\/(heads|remotes)\/.*|HEAD)$/.test(w.text))) stop('git update-ref moves or deletes a branch behind git\'s back.', 'use git fetch, commit or merge.');
+  if ((s === 'reflog' && ['expire', 'delete'].includes(args[0]?.text)) || s === 'prune' || (s === 'gc' && args.some((w) => /^--prune=(now|all)/.test(w.text)))) stop(`git ${s} deletes the record that lost work is recovered from.`, 'leave it.');
+}
+/** rm -r of a checkout, or of its .git */
+function remove(args, ctx) {
+  if (!args.some((w) => /^-[a-zA-Z]*[rR]|^--recursive$/.test(w.text))) return;
+  for (const w of args) {
+    if (w.text.startsWith('-') || w.dyn || ctx.lost) continue; const p = real(resolve(ctx.cwd, w.text.replace(/^~(?=\/|$)/, process.env.HOME ?? '~').replace(/\/(\*|\.)?$/, '') || '/')); if (!existsSync(p)) continue;
+    const near = repo(existsSync(p) && statSync(p).isDirectory() && !/(^|\/)\.git(\/|$)/.test(p) ? p : resolve(p, p.endsWith('.git') ? '..' : '../..')), here = repo(ctx.cwd);
+    for (const r of [near, here]) if (r && ours(r.url)) { const top = real(r.top); if (p === top || top.startsWith(p + '/') || p === top + '/.git' || p.startsWith(top + '/.git/')) { stop(`rm would delete ${p === top || top.startsWith(p + '/') ? 'the checkout ' + top : 'git\'s own records in ' + p}.`, 'leave it. The user removes worktrees, once their work is known to be on GitHub.'); break; } }
+  }
 }
 const name = (w, r) => (w.text === BRANCH ? r.branch : w.dyn ? undefined : w.text);
 const onMain = (what) => stop(`${what} on main. Nothing is developed on main: it is what the live site is built from.`, 'work on your own branch, in its own worktree.');
@@ -183,7 +238,7 @@ function within(path, spec, cwd, r) {
 function checkpoint(m, file, ctx, here) {
   if (!m || m === true) return false; let t = m.text;
   if (file) { if (t === '-') t = ctx.heredoc ?? ''; else try { t = readFileSync(resolve(here.cwd, t), 'utf8'); } catch { return false; } }
-  return /^\s*checkpoint\b/i.test(t);
+  return /^\s*checkpoint:/i.test(t);
 }
 
 /** Does `ref` bring in commits that belong to another branch on GitHub or to another registered workstream? Says whose. */
@@ -276,23 +331,32 @@ function api(path, write, body, ctx, tool) { // GitHub's own ways to change main
   else if (ref === MAIN) stop('Moving main through GitHub.', 'use a pull request.');
   else if (ref === TILES) mapRelease(r, branch, 'Moving the tiles branch through GitHub');
   else if (ref && write === 'DELETE') stop(`Deleting the branch ${ref} on GitHub.`, 'leave it to the user.');
+  else if (/^branches\/[^/]+\/protection|^rulesets|^environments/.test(p)) stop('Changing how GitHub protects this repository.', 'leave it to the user.');
   else if (p.startsWith('contents/')) { if (!named || named === MAIN) stop('Writing a file straight to main through GitHub.', 'commit it on your own branch.'); else if (named === TILES || isTilesEnv(p.slice(9))) mapRelease(r, branch, `Writing ${p.slice(9)} on ${named} through GitHub`); }
 }
+/** a guarded git operation spelled out inside another program's code, as 'git push' or ['git', 'push'] */
+const EMBEDDED = /\bgit\b[\s'",]{1,6}(push|merge|rebase|cherry-pick|reset|clean|stash)\b/;
 const flat = (ws) => ws.map((w) => w.text).join(' ');
 const SCRIPT = [[/(^|\/)pack-city\.sh$/, 'pack'], [/(^|\/)(tools\/bake\.sh|bake\/world\.sh|cities\/[^/]+\/bake\.sh|bake\.sh)$/, 'bake'], [/(^|\/)deploy\/push\.sh$/, 'deploy'], [/(^|\/)bake\.py$/, 'bake.py']];
 const script = (w) => SCRIPT.find(([re]) => re.test(w?.text ?? ''))?.[1];
 
 function command(c, ctx) {
-  const ws = c.words, first = ws[0]; ctx.heredoc = c.heredoc;
+  const ws = c.words, first = ws[0]; ctx.heredoc = c.heredoc; ctx.env = [...(ctx.exported ?? []), ...(c.env ?? [])];
+  if (first.text === 'export') { ctx.exported = [...(ctx.exported ?? []), ...ws.slice(1).map((w) => w.text.split('=')[0])]; return; }
   if (c.opaque !== undefined || first.dyn) { // the program itself is unknown: stop only when the rest looks like one of the guarded ones
     if (risky(flat(ws))) stop('Cannot tell what this command would run.', LITERAL); return;
   }
   const n = first.text.replace(/^.*\//, ''), args = ws.slice(1);
   if (n === 'cd' || n === 'pushd') return move(ctx, args.find((w) => !/^-[LPe]$|^--$/.test(w.text)));
   if (n === 'git') return onGit(ws, ctx);
+  if (n === 'rm') return remove(args, ctx);
+  if (/^(node|deno|bun|python[\d.]*|perl|ruby|php)$/.test(n) && args.some((w, j) => EMBEDDED.test(w.text) && /^-\w*[ecrpE]$|^--eval$/.test(args[j - 1]?.text ?? ''))) return stop(`${n} would run git from inside its own code, where it cannot be checked.`, 'run git as a command of its own.');
+  if (/^(ba|z|da|k)?sh$/.test(n) && args.every((w) => w.text.startsWith('-')) && EMBEDDED.test(ctx.line)) return stop('A shell would run text that is piped into it, and the line mentions a guarded git operation.', 'run it as a command of its own.');
   if (n === 'gh') {
     if (args[0]?.text === 'pr' && args[1]?.text === 'merge') { const at = place(ctx, false, 'gh pr merge'); if (at) integration(at.r, at.branch, 'gh pr merge'); }
     else if (args[0]?.text === 'repo' && args[1]?.text === 'sync') { const at = place(ctx, false, 'gh repo sync'); if (at) integration(at.r, at.branch, 'gh repo sync'); }
+    else if (args[0]?.text === 'repo' && ['edit', 'delete', 'rename', 'archive'].includes(args[1]?.text)) stop(`gh repo ${args[1].text} changes the repository itself.`, 'leave it to the user.');
+    else if (args[0]?.text === 'api' && args.some((w) => w.text === 'graphql')) { if (/mergePullRequest|enablePullRequestAutoMerge|mergeBranch|updateRef|deleteRef|createCommitOnBranch/.test(flat(args) + (c.heredoc ?? ''))) { const at = place(ctx, false, 'gh api graphql'); if (at) integration(at.r, at.branch, 'Changing branches through GitHub (graphql)'); } }
     else if (args[0]?.text === 'api') {
       const { rest, has, first: f } = split(args.slice(1), ['-X', '--method', '-f', '-F', '--field', '--raw-field', '--input', '-H', '--header', '-q', '--jq', '-t', '--template', '--hostname', '-p', '--preview', '--cache']);
       const m = f('-X', '--method')?.text?.toUpperCase() ?? (has('-f', '-F', '--field', '--raw-field', '--input') ? 'POST' : 'GET');
@@ -363,7 +427,7 @@ try {
     try { list = read(text, { HOME: process.env.HOME ?? '', PWD: input.cwd ?? process.cwd(), ...(process.env.CLAUDE_PROJECT_DIR ? { CLAUDE_PROJECT_DIR: process.env.CLAUDE_PROJECT_DIR } : {}) }); }
     catch { list = []; if (risky(text)) stop('This command could not be read, and it mentions an operation that is guarded.', LITERAL); }
     const cwd = typeof input.cwd === 'string' && existsSync(input.cwd) ? input.cwd : process.cwd();
-    const ctx = { cwd, lost: false, branch: new Map(), adds: [], fetched: null, made: false }, kept = [];
+    const ctx = { cwd, lost: false, line: text, branch: new Map(), adds: [], fetched: null, made: false }, kept = [];
     for (const c of list) {
       if (c.open) kept.push([ctx.cwd, ctx.lost]); else if (c.close) [ctx.cwd, ctx.lost] = kept.pop();
       else if (c.words.length) command(c, ctx);
