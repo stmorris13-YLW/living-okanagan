@@ -190,7 +190,7 @@ def tunnel_slide(x, n, g, land=None):
     def bank(u, v):                                                     # a round bank, steepest toward the playground
         a = 2 * math.pi * v; r = R * u; px, py = r * math.cos(a), r * math.sin(a); steep = (px * -.77 + py * .64) / R; t = max(0.0, 1 - u ** 2 * (1 + .55 * max(0.0, steep))); return px, py, at(px, py) - .35 + 2.75 * t * t * (3 - 2 * t)
     P = np.array([[bank(i / 8, j / 28) for j in range(28)] for i in range(9)]); ix = lambda i, j: i * 28 + j % 28; T = [t for i in range(8) for j in range(28) for t in ((ix(i, j), ix(i + 1, j), ix(i + 1, j + 1)), (ix(i, j), ix(i + 1, j + 1), ix(i, j + 1)))]
-    k.add((P.reshape(-1, 3), np.array(T).reshape(-1)), '#75894f'); top = at(0, 0) + 2.4; end = (-12.6, 9.6); low = at(*end) + .55
+    k.add((P.reshape(-1, 3), np.array(T).reshape(-1)), '#7c8658'); top = at(0, 0) + 2.4; end = (-12.6, 9.6); low = at(*end) + .55
     way = [(.9, -.7, top + .75), (-.6, .4, top + .72), (-3.0, 2.0, top + .1), (-5.0, 4.6, top - .95), (-7.6, 6.3, top - 1.9), (-10.2, 7.4, low + .35), (-11.8, 8.9, low + .05), (*end, low)]
     k.tube(way, .52, GREEN, 10); [k.tube([way[i], tuple(np.array(way[i]) + (np.array(way[i + 1]) - way[i]) * .12)], .6, '#2f7440', 10) for i in range(1, len(way) - 1)]
     for sx, sy in ((.2, -1.9), (2.0, -1.9), (.2, .5), (2.0, .5)): k.block(sx - .09, sy - .09, sx + .09, sy + .09, top - .6, top + 2.7, POST)
@@ -243,3 +243,4 @@ MODELS = [
     _m('Stuart Park Ice Rink', -28.4, 112.6, 8, skate_hut, clear=11), _m('City Park Water Park', -450, -292, 14, water_park), _m('City Park playground', -509, -387, 14, playground),
     _m('Quilchena Park slide', -1640, -10468, 9, tunnel_slide, land=True, clear=10), _m('Quilchena Park playground', -1656, -10440, 14, hill_playground, land=True, clear=13), _m('Quilchena Park splash park', -1632.3, -10417.4, 9, splash_park, land=True, clear=10),
 ]
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import kettle; MODELS += kettle.models(Kit, _m)

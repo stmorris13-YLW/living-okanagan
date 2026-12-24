@@ -56,7 +56,7 @@ def run_more(**k):
 
 def test_what_the_city_adds():
     m = run_more(); assert set(m) == {'area', 'street', 'cover'}
-    assert [a[1] for a in m['area']] == ['construction'] and 28000 < m['area'][0][0].area < 30500                 # two lots a metre apart are one site
+    assert [a[1] for a in m['area']] == ['construction', 'playground'] and 28000 < m['area'][0][0].area < 30500                 # two lots a metre apart are one site
     assert [(round(x), round(n), k) for x, n, k, _ in m['street']] == [(-1165, -10315, 'crossing')]
     assert {c for _, c in m['cover']} == {'grass'}; lawn = shapely.union_all([g for g, _ in m['cover']])
     assert lawn.area > 8000 and lawn.bounds[0] >= -1751 and lawn.bounds[2] <= -1549                               # the mown park, not the hillside
@@ -75,9 +75,14 @@ def test_models_follow_the_slope():
         assert np.isfinite(V).all() and (V[:, 2] - land(V[:, 0], V[:, 1])).max() < 14, m['name']
         low = V[:, 2] - land(V[:, 0], V[:, 1]); assert low.min() < .05, (m['name'], 'floats')
 
+def test_school_is_as_high_as_the_survey_has_it():
+    m = next(m for m in L.MODELS if m['name'] == 'Chute Lake Elementary'); P = m['pieces'](0.0, 0.0, 493.0); V = np.vstack([np.asarray(p[0]) for p in P])
+    assert 505.0 < V[:, 2].max() < 506.5 and shapely.Polygon(m['outline']).buffer(2.5).contains(shapely.MultiPoint(V[:, :2])) and shapely.Polygon(m['outline']).is_valid
+    panels = [np.asarray(p[0]) for p in P if len(np.asarray(p[0])) and np.ptp(np.asarray(p[0])[:, 0]) < 4 and np.ptp(np.asarray(p[0])[:, 2]) < 1]; assert len(panels) == 16
+
 def test_cards():
     c = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); area = to_local(terrain.surveyed()[0][1]).buffer(60); at = {m['name']: m for m in c['landmarks']}; assert len(at) == len(c['landmarks'])
-    for n in ('Quilchena Park', 'Quilchena Park slide', 'Quilchena Park splash park', 'Kettle Valley Village Centre', 'Chute Lake Elementary', 'Kettle Valley Legacy site'): assert area.contains(shapely.Point(at[n]['at'])), n
+    for n in ('Quilchena Park', 'Quilchena Park slide', 'Quilchena Park splash park', 'Kettle Valley Village Centre', 'Chute Lake Elementary', 'Kettle Valley Legacy site', 'Jewel Park', 'Jewel Park play train', 'Curlew Park playground'): assert area.contains(shapely.Point(at[n]['at'])), n
     for m in L.MODELS:
         if m.get('land') and m['name'] in at: assert 'reading' in at[m['name']]['about'] and 'representative' in at[m['name']]['about'], m['name']
 
