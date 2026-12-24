@@ -128,11 +128,11 @@ def deck(long, deep, z, turn):
         k.block(-a, b - .19, a, b, z + 1.02, z + 1.15, CEDAR); return k.set(x, n, g, turn)
     return made
 SPANS = [   # name, middle, along the deck, steel
-    ('Mission Creek Regional Park bridge', 4750.64, -1155.11, [(9.8, -18.3, 1.36), (7.1, -13.2, 1.45), (4.3, -8.1, 1.72), (1.6, -3.1, 1.64), (-1.1, 2.0, 1.29), (-3.8, 7.1, .99), (-6.5, 12.2, .90)], False),
-    ('Mission Creek Regional Park east bridge', 5632.97, -837.13, [(-3.0, -15.2, .65), (-2.0, -10.1, .76), (-1.0, -5.1, .97), (0, 0, 1.28), (1.0, 5.1, 1.0), (2.0, 10.1, .81), (3.0, 15.2, .70)], False),
-    ('Greenway bridge one', 7688.84, -3055.18, [(1.2, 15.5, .58), (.8, 10.3, .69), (.4, 5.2, .89), (0, 0, 1.19), (-.4, -5.2, .88), (-.8, -10.3, .67), (-1.3, -15.5, .55), (-1.7, -20.4, .72), (-2.2, -25.4, .95)], True, 2),
-    ('Greenway bridge two', 7827.83, -3501.12, [(-10.0, 10.8, .20), (-6.6, 7.2, .36), (-3.3, 3.6, .62), (0, 0, .99), (3.3, -3.6, 1.35), (6.7, -7.2, 1.82), (10.0, -10.8, 2.38), (14.1, -15.2, 3.2), (18.2, -19.6, 4.15)], True, 2),
-    ('Greenway bridge three', 7987.69, -4031.99, [(5.4, 29.8, 1.56), (3.6, 19.9, 1.86), (1.8, 9.9, 2.47), (0, 0, 3.07), (-1.8, -9.9, 3.68), (-3.6, -19.9, 4.29), (-5.4, -29.8, 4.80)], True),
+    ('Mission Creek Regional Park footbridge', 4750.64, -1155.11, [(9.8, -18.3, 1.36), (7.1, -13.2, 1.45), (4.3, -8.1, 1.72), (1.6, -3.1, 1.64), (-1.1, 2.0, 1.29), (-3.8, 7.1, .99), (-6.5, 12.2, .90)], False),
+    ('Mission Creek Regional Park upper footbridge', 5632.97, -837.13, [(-3.0, -15.2, .65), (-2.0, -10.1, .76), (-1.0, -5.1, .97), (0, 0, 1.28), (1.0, 5.1, 1.0), (2.0, 10.1, .81), (3.0, 15.2, .70)], False),
+    ('Mission Creek Greenway first footbridge', 7688.84, -3055.18, [(1.2, 15.5, .58), (.8, 10.3, .69), (.4, 5.2, .89), (0, 0, 1.19), (-.4, -5.2, .88), (-.8, -10.3, .67), (-1.3, -15.5, .55), (-1.7, -20.4, .72), (-2.2, -25.4, .95)], True, 2),
+    ('Mission Creek Greenway second footbridge', 7827.83, -3501.12, [(-10.0, 10.8, .20), (-6.6, 7.2, .36), (-3.3, 3.6, .62), (0, 0, .99), (3.3, -3.6, 1.35), (6.7, -7.2, 1.82), (10.0, -10.8, 2.38), (14.1, -15.2, 3.2), (18.2, -19.6, 4.15)], True, 2),
+    ('Mission Creek Greenway third footbridge', 7987.69, -4031.99, [(5.4, 29.8, 1.56), (3.6, 19.9, 1.86), (1.8, 9.9, 2.47), (0, 0, 3.07), (-1.8, -9.9, 3.68), (-3.6, -19.9, 4.29), (-5.4, -29.8, 4.80)], True),
 ]
 
 def models(Kit, _m):
@@ -141,6 +141,7 @@ def models(Kit, _m):
         _m('H2O Adventure + Fitness Centre', 1107, -5481, 30, made(h2o), outline=ring(H2O, 1107, -5481), clear=31),
         _m('MNP Place', 1191, -5721, 30, made(mnp), outline=ring(MNP, 1191, -5721), clear=36),
         _m('Environmental Education Centre for the Okanagan', 4668, -1094, 9, made(eeco), outline=ring(EECO, 4668, -1094, .6), clear=11),
-        _m('Mission Creek observation deck', 2439, -4394.6, .5, made(deck(12, 3.2, .55, 214)), clear=6), _m('Spawning channel observation deck', 4778.3, -1191.6, .5, made(deck(14, 2.6, .5, 208)), clear=5),
-        *(_m(name, x, n, .5, made(bridge(path, steel, *more)), clear=8) for name, x, n, path, steel, *more in SPANS),
+        _m('Mission Creek observation deck', 2439, -4394.6, 5, made(deck(12, 3.2, .55, 214)), clear=6), _m('Spawning channel observation deck', 4778.3, -1191.6, 5, made(deck(14, 2.6, .5, 208)), clear=5),
+        # the radius is also the box a click finds a bridge by
+        *(_m(name, x, n, .6 * max(abs(c) for q in path for c in q[:2]), made(bridge(path, steel, *more)), clear=8) for name, x, n, path, steel, *more in SPANS),
     ]

@@ -75,7 +75,11 @@ def test_mission_models_keep_to_their_ground():
     # as tall as the City's survey of buildings has them, and no wider than their outlines and a roof's overhang
     for n, h in (('H2O Adventure + Fitness Centre', 17.7), ('MNP Place', 10.6), ('Environmental Education Centre for the Okanagan', 5.5)):
         v = V(n); o = shapely.Polygon(at[n]['outline']); assert abs(v[:, 2].max() - h) < .5, (n, v[:, 2].max()); assert o.buffer(4).contains(shapely.MultiPoint(v[:, :2])), n
-    for n in ('Greenway bridge one', 'Greenway bridge two', 'Greenway bridge three'): assert 25 < np.ptp(V(n)[:, :2], axis=0).max() + 15 < 90, n
+    for n in ('first', 'second', 'third'): assert 25 < np.ptp(V(f'Mission Creek Greenway {n} footbridge')[:, :2], axis=0).max() + 15 < 90, n
+    # each has a card in the city's list that says its shape is ours
+    import mission
+    city = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); cards = {c['name']: c.get('about', '') for c in city['landmarks']}
+    for m in mission.models(L.Kit, L._m): assert 'our own' in cards.get(m['name'], '') or 'representative' in cards.get(m['name'], ''), m['name']
 
 def test_zoning_to_use():
     import buildings as B
