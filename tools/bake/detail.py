@@ -11,7 +11,8 @@ from shapely.geometry import Point, Polygon
 from solids import extrude, paint
 
 # ---------------------------------------------------------------------------------------------------- what stands about
-PROP = {k: i for i, k in enumerate(['car', 'launch', 'yacht', 'davit', 'post', 'bench', 'signal', 'shelter', 'table'])}
+PROP = {k: i for i, k in enumerate(['car', 'launch', 'yacht', 'davit', 'post', 'bench', 'signal', 'shelter', 'table',
+                                         'fence', 'backstop', 'goal', 'mast', 'dugout', 'stand', 'railing', 'board', 'bed'])}
 def prop_code(kind, bearing):
     """what a thing is and the way it faces (radians, anticlockwise from east) in one number: kind × 512 + 512ths of a turn"""
     return PROP[kind] * 512 + int(round(bearing / (2 * math.pi) * 512)) % 512
@@ -96,9 +97,10 @@ def stop_bar(p, u, half, toward, two):
 
 def court(p, sport):
     """the lines of a game, fitted to the ground the map gives it: [quad]"""
-    o, u, v, A, B = frame(p); c = o + u * A / 2 + v * B / 2; full = {'tennis': (23.77, 10.97), 'beachvolleyball': (16, 8), 'basketball': (28, 15), 'soccer': (105, 68)}.get(sport)
+    o, u, v, A, B = frame(p); c = o + u * A / 2 + v * B / 2; full = {'tennis': (23.77, 10.97), 'beachvolleyball': (16, 8), 'basketball': (28, 15), 'soccer': (105, 68), 'multi': (105, 68)}.get(sport)
+    if sport in BALL: return diamond(p)[1] if wedge(p) else []
     if not full or p.area < .7 * A * B: return []
-    k = min(1.0, (A - 1) / full[0], (B - 1) / full[1]); a, b = full[0] * k / 2, full[1] * k / 2; w = .09 if sport == 'soccer' else .06; out = []
+    k = min(1.0, (A - 1) / full[0], (B - 1) / full[1]); a, b = full[0] * k / 2, full[1] * k / 2; sport = 'soccer' if sport == 'multi' else sport; w = .09 if sport == 'soccer' else .06; out = []
     def line(x0, y0, x1, y1): m = c + u * (x0 + x1) / 2 + v * (y0 + y1) / 2; out.append(quad(m, u, v, abs(x1 - x0) / 2 + w, abs(y1 - y0) / 2 + w))
     def rect(x0, y0, x1, y1): line(x0, y0, x1, y0); line(x0, y1, x1, y1); line(x0, y0, x0, y1); line(x1, y0, x1, y1)
     def ring(r, x=0.0, n=20):
@@ -112,6 +114,72 @@ def court(p, sport):
         for e in (-1, 1):
             for d, h in ((16.5, 20.15), (5.5, 9.16)): rect(min(e * a, e * (a - d * k)), -h * k, max(e * a, e * (a - d * k)), h * k)
     return out
+
+# a ball diamond, in metres: from base to base, from home to the pitcher, the reach of the dirt from the pitcher, and from the corner behind home to home
+BALL, BASE, PITCH, DIRT, BEHIND = {'baseball', 'softball'}, 18.29, 13.11, 18.9, 7.5
+PANEL, RAIL = 3.0, 2.0     # how long a piece of fence is, and a piece of a footbridge's railing (web/src/engine/props.ts)
+def way_of(b): return np.array([math.cos(b), math.sin(b)])
+def wedge(p):
+    """A ball field is mapped as a quarter circle, with home at its corner: (the corner, the bearing from it up the middle of the field,
+    how far the outfield reaches), or None for ground of some other shape"""
+    q = shapely.convex_hull(p); R = math.sqrt(4 * q.area / math.pi); c = np.asarray(q.simplify(1.0).exterior.coords)[:-1, :2]; m = np.array([q.centroid.x, q.centroid.y]); best = (.86, None)
+    for v in c:
+        a = math.atan2(*(m - v)[::-1])
+        for b in a + np.radians((-6, -3, 0, 3, 6)):
+            s = Polygon([v] + [v + R * way_of(b + t) for t in np.linspace(-math.pi / 4, math.pi / 4, 13)]); k = s.intersection(q).area / s.union(q).area
+            if k > best[0]: best = (k, (v, float(b), R))
+    return best[1]
+def diamond(p):
+    """a softball diamond on the ground the map gives it: (the dirt of its infield, the paint)"""
+    v, b, R = wedge(p); d = way_of(b); home = v + d * BEHIND; first, third = (way_of(b + s * math.pi / 4) for s in (-1, 1)); mid = home + d * PITCH
+    dirt = Polygon([home, home + first * 60, home + third * 60]).buffer(2.6).intersection(Point(mid).buffer(DIRT)).union(Point(home).buffer(4.0)); out = []
+    for u in (first, third): n = np.array([-u[1], u[0]]); L = R - BEHIND - 2.5; out.append(quad(home + u * (.8 + L / 2), u, n, L / 2, .06))
+    for q in (home, home + first * BASE, home + third * BASE, home + d * BASE * math.sqrt(2), mid): out.append(quad(q, first, third, .22, .22))
+    e = np.array([-d[1], d[0]])
+    for s in (-1, 1):                                       # where the batter stands, either side of home, and the ring round the pitcher
+        c = home + e * s * 1.05; out += [quad(c + d * k, d, e, .05, .46) for k in (-.92, .92)] + [quad(c + e * k, d, e, .92, .05) for k in (-.46, .46)]
+    out += [quad(mid + way_of(t) * 2.44, way_of(t + math.pi / 2), -way_of(t), math.pi * 2.44 / 16, .05) for t in np.arange(16) * math.pi / 8]
+    return dirt, out
+def fenced(ring, step=PANEL):
+    """a fence along a closed line in pieces of one length, bent only at its corners: [(x, n, the way each piece faces)]"""
+    c = np.asarray(ring.coords)[:, :2]; out = []
+    for a, b in zip(c, c[1:]):
+        L = math.hypot(*(b - a)); k = int(round(L / step)); u = unit(b - a)
+        out += [(*(a + u * (i + .5) * L / k), math.atan2(u[0], -u[1])) for i in range(k)]
+    return out
+def kit(p, sport, clear=lambda x, n: True):
+    """What stands about a game or a plot of ground: [(kind, x, n, bearing)]. The map has the field; its fences, dugouts, goals and seats
+    are where such things usually are. `clear` says whether there is room for seats outside it."""
+    if sport == 'dog_park': return [('fence', *f) for f in fenced(p.simplify(1.5).exterior)]
+    if sport == 'allotments':                               # garden beds in rows
+        o, u, v, A, B = frame(p); room = p.buffer(-1.0); at = [o + u * x + v * y for x in np.arange(2.4, A - 1, 4.4) for y in np.arange(1.8, B - 1, 2.6)]
+        return [('bed', *map(float, q), math.atan2(v[1], v[0])) for q in at if room.contains(Point(q))]
+    if sport in ('soccer', 'multi'):
+        o, u, v, A, B = frame(p); c = o + u * A / 2 + v * B / 2; a = 105 * min(1.0, (A - 1) / 105, (B - 1) / 68) / 2
+        return [('goal', *map(float, c + u * e * a), math.atan2(-e * u[1], -e * u[0])) for e in (-1, 1)] if A > 55 and p.area > .7 * A * B else []
+    w = wedge(p) if sport in BALL else None
+    if w is None: return []
+    v, b, R = w; mid = v + way_of(b) * (BEHIND + PITCH); out = []
+    for x, n, f in fenced(p.simplify(1.0).exterior): out.append(('backstop' if math.hypot(x - v[0], n - v[1]) < 10.5 else 'fence', x, n, f))
+    for s in (-1, 1):
+        u = way_of(b + s * math.pi / 4); inn = way_of(b - s * math.pi / 4); q = v + u * 17 + inn * 1.6; out.append(('dugout', *map(float, q), math.atan2(inn[1], inn[0])))
+        q = v + u * 6.5 - inn * 4.2
+        if clear(*q): out.append(('stand', *map(float, q), math.atan2(inn[1], inn[0])))
+    return out
+def railings(line, half, step=RAIL):
+    """the railings of a footbridge, along both its sides: [(x, n, bearing, how far along the bridge)]"""
+    k = max(1, int(round(line.length / step))); out = []
+    for i in range(k):
+        s = (i + .5) * line.length / k; q, u = line.interpolate(s), tangent(line, s); v = np.array([-u[1], u[0]])
+        for e in (1, -1): out.append((float(q.x + v[0] * e * half), float(q.y + v[1] * e * half), math.atan2(-e * v[1], -e * v[0]), s))
+    return out
+def boxes(g, reach=600.0):
+    """the few boxes (west, south, east, north) that hold the pieces of a shape, any two that touch made one, for asking a service for what is near them"""
+    bs = [shapely.box(*q.buffer(reach).bounds) for q in shapely.get_parts(g)]
+    while True:
+        u = [shapely.box(*q.bounds) for q in shapely.get_parts(shapely.union_all(bs))]
+        if len(u) == len(bs): return [q.buffer(-reach, join_style='mitre').bounds for q in u]
+        bs = u
 
 # ---------------------------------------------------------------------------------------------------- parked cars
 DEEP, WIDE = 5.4, 2.65
@@ -279,6 +347,7 @@ def look(use, h, area, cls, r):
     home = cls in ('apartments', 'residential', 'dormitory', 'terrace')
     if cls in ('church', 'cathedral', 'chapel'): return 'stone', False, False
     if cls in ('house', 'detached', 'semidetached_house', 'bungalow', 'garage', 'garages', 'shed', 'hut') or use == 'house' and area < 420 and h < 11: return 'wood', False, False
+    if use == 'farm' and cls != 'church': return ('wood' if area < 420 and h < 11 else 'industrial'), False, False
     if use == 'works' or cls in ('industrial', 'warehouse', 'hangar'): return 'industrial', False, False
     if use == 'hall' or cls in ('civic', 'government', 'library', 'museum', 'courthouse', 'university', 'college', 'school', 'hospital', 'public', 'train_station'): return ('civic' if r < .6 else 'modern'), False, False
     if h >= 26: return ('glass' if r < .45 else 'modern'), False, cls not in ('office', 'commercial', 'hotel')

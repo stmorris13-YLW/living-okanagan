@@ -8,13 +8,13 @@ const PAL: [string, string][] = [
   ['residential', '#c9c4ae'], ['commercial', '#d4cabb'], ['industrial', '#c9c3b8'], ['campus', '#d2cfb4'], ['railyard', '#b8b0a3'], ['construction', '#cdb997'], ['parking', '#b9b4aa'], ['plaza', '#d9cbb3'], ['aerodrome', '#b9bd96'], ['apron', '#bdb9b0'],
   ['pier', '#b39f84'], ['seawall', '#a1988a'], ['track', '#b56a50'], ['playground', '#cdb58b'], ['scrub', '#9ba878'], ['reserve', '#9fb07c'], ['pool', '#6fb7c4'], ['sidewalk', '#c3bbac'], ['footpath', '#d6cbb4'], ['service', '#a19b90'],
   ['street', '#86837f'], ['avenue', '#7a7774'], ['highway', '#6f6d6b'], ['runway', '#6e6f72'], ['taxiway', '#8a8987'], ['rail', '#8d8274'], ['breakwater', '#9c948a'], ['water', '#4f7f8e'], ['deckside', '#b2aca2'], ['busway', '#a0685a'], ['concourse', '#c8c0b0'],
-  ['piste', '#a9b487'], ['orchard', '#a3b27c'], ['vineyard', '#b1b288'], ['kerbside', '#86837f'], ['paint', '#efece4'], ['trail', '#d6cbb4'], ['cycleway', '#d6cbb4'],
+  ['piste', '#a9b487'], ['orchard', '#a3b27c'], ['vineyard', '#b1b288'], ['kerbside', '#86837f'], ['paint', '#efece4'], ['trail', '#d6cbb4'], ['cycleway', '#d6cbb4'], ['infield', '#c39b72'], ['turf', '#6d9a5c'], ['shingle', '#b9b1a2'],
 ];
 /** The same as they look from the air, for a city that asks for it (city.json "look": "natural"): asphalt, concrete, lawn and dry ground. */
 const NATURAL: Record<string, string> = {
   land: '#a8a08a', park: '#798d56', wood: '#66794c', grass: '#75894f', pitch: '#6c964c', cemetery: '#839c5e', golf: '#7ba054', beach: '#dacba4', wetland: '#7f8a5e', rock: '#9c958a', residential: '#9c9b82', commercial: '#a5a29b', industrial: '#a29e95', campus: '#a3a48a',
   railyard: '#8f877b', construction: '#b39c79', parking: '#737270', plaza: '#bcae98', aerodrome: '#979d6e', apron: '#a7a6a2', pier: '#97836a', seawall: '#8d877b', track: '#a5563f', playground: '#bda371', scrub: '#8a9465', reserve: '#889a66', pool: '#4aaecb', sidewalk: '#b9b6ae', footpath: '#bfbbb1', service: '#72716e',
-  street: '#5d5d5e', avenue: '#58585a', highway: '#555557', runway: '#66676a', taxiway: '#7b7b7a', rail: '#7f766a', deckside: '#aaa59c', busway: '#7b5a52', concourse: '#b8b3a8', orchard: '#7d9455', vineyard: '#8d935e', kerbside: '#5f5f60', paint: '#ecebe6', trail: '#b8a27e', cycleway: '#6c6b69',
+  street: '#5d5d5e', avenue: '#58585a', highway: '#555557', runway: '#66676a', taxiway: '#7b7b7a', rail: '#7f766a', deckside: '#aaa59c', busway: '#7b5a52', concourse: '#b8b3a8', orchard: '#7d9455', vineyard: '#8d935e', kerbside: '#5f5f60', paint: '#ecebe6', trail: '#b8a27e', cycleway: '#6c6b69', infield: '#a97e58', turf: '#457a3f', shingle: '#99948a',
 };
 const col = PAL.map(([n, day]) => [n, (CITY.look === 'natural' && NATURAL[n]) || day]).map(([, c]) => { const k = new THREE.Color(c); return new THREE.Vector3(k.r, k.g, k.b); });
 export const MATS = Object.fromEntries(PAL.map(([n], i) => [n, i]));
@@ -47,6 +47,10 @@ void main(){
   } else if(m==0||m==11||m==12||m==15||m==16) alb*=.93+.13*rough;
   if(m==20){ alb*=.9+.14*step(.5,fract(vW.x*.35+vW.z*.2))*smoothstep(1.5,.2,px); }
   if(m==7) alb*=.95+.1*rough;
+  ${'' /* a ball diamond's dirt, artificial turf laid in bands, and a creek's cobbles */}
+  if(m==48) alb*=(.90+.16*noise(vW.xz*.09))*(1.+(h21(floor(vW.xz*7.))-.5)*.10*(1.-smoothstep(.05,.16,px)));
+  if(m==49) alb*=.95+.10*noise(vW.xz*.03);
+  if(m==50){ float near=1.-smoothstep(.10,.5,px); vec2 q=vW.xz*2.4+noise(vW.xz*.4)*2.; float st=h21(floor(q)), gap=smoothstep(.30,.50,length(fract(q)-.5)); alb*=mix(1.,(.72+.56*st)*(1.-.35*gap),near)*(.82+.34*noise(vW.xz*.06)); }
   ${'' /* as from the air: grain and patches in asphalt, joints in concrete, mown and worn grass */}
   if(uLook>.5){
     float fine=1.-smoothstep(.10,.55,px), n1=noise(vW.xz*.31), n2=noise(vW.xz*.057);
