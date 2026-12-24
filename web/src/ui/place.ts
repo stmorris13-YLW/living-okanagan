@@ -1,4 +1,5 @@
 import type { City } from '../../../shared/city.ts';
+import { METRIC } from '../../../shared/units.ts';
 import { h, safeUrl, svg } from './dom.ts';
 
 /** Where a thing was read: the words, and the page if there is one. */
@@ -67,6 +68,16 @@ export function cardFor(l: Poi[], name: string, x: number, z: number, near = 500
 /** The card of a landmark from the city's own list. One that does not say so in "shape" is taken at the word of its text: that its shape is a reading, not a survey, is said beside its kind too. */
 export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null): PlaceCard {
   return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(m.about ?? '') ? 'representative' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, from: m.link ? [m.link] : undefined };
+}
+/** the word as the city spells it */
+export const HOOD = METRIC ? 'Neighbourhood' : 'Neighborhood';
+type Named = { n: string; k: string; x: number; y: number };
+/** what the map calls a settlement, in a word for a card */
+export const settled = (k: string) => (k === 'neighbourhood' ? HOOD : k[0].toUpperCase() + k.slice(1));
+/** The settlements that are not also one of the city's neighbourhoods, which search has already; and what a neighbourhood is when it is a town or a village of its own. */
+export function once<T extends Named>(places: T[], hoods: { n: string; x: number; y: number }[], near = 3000): { rest: T[]; kinds: Map<string, string> } {
+  const of = new Map(hoods.map((q) => [q.n, q])), kinds = new Map<string, string>();
+  const rest = places.filter((p) => { const q = of.get(p.n); if (!q || Math.hypot(p.x - q.x, p.y - q.y) > near) return true; if (['city', 'town', 'village', 'hamlet'].includes(p.k)) kinds.set(p.n, settled(p.k)); return false; }); return { rest, kinds };
 }
 /** Which control of a redrawn card has the keyboard: the one that stands where it was, unless the same words are now elsewhere. */
 export const again = (now: string[], i: number, was: string): number => (now[i] === was || !now.includes(was) ? Math.min(i, now.length - 1) : now.indexOf(was));

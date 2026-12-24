@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { check } from '../shared/city.ts';
 import { Labels, type Place } from '../web/src/ui/labels.ts';
-import { again, ASK, cardFor, foldName, foot, landmarkCard, MAP, placeCard, sites, type Around, type Poi } from '../web/src/ui/place.ts';
+import { again, ASK, cardFor, foldName, foot, HOOD, landmarkCard, MAP, once, placeCard, settled, sites, type Around, type Poi } from '../web/src/ui/place.ts';
 
 // as much of a page as the cards need: there is no browser here
 class El {
@@ -69,5 +69,9 @@ describe('one place, one card', () => {
     const park = name('Park', [100, 100]), hall = name('Hall', [100, 130]); name('Gone', [300, 100], false); name('Behind', undefined);
     expect(l.at(125, 104, 5, any)).toBe(park); expect(l.at(134, 100, 5, any)).toBe(park); expect(l.at(140, 100, 5, any)).toBeNull(); expect(l.at(140, 100, 15, any)).toBe(park); expect(l.at(100, 117, 15, any)).toBe(hall); expect(l.at(100, 100, 15, (p) => p !== park)).toBeNull();
     expect(l.at(300, 100, 15, any)).toBeNull(); bare = true; expect(l.at(100, 100, 5, any)).toBeNull(); bare = false; l.on = false; expect(l.at(100, 100, 5, any)).toBeNull();
+  });
+  it('lists a neighbourhood once, and says when it is a town', () => {
+    const hoods = [{ n: 'Rutland', x: 0, y: 0 }, { n: 'Peachland', x: 9000, y: 0 }, { n: 'Mission', x: 0, y: 9000 }], p = (n: string, k: string, x: number, y: number) => ({ n, k, x, y }), a = [p('Rutland', 'suburb', 40, 0), p('Peachland', 'town', 9001, 0), p('Mission', 'hamlet', 0, 40000), p('Glenrosa', 'neighbourhood', 5, 5)];
+    const { rest, kinds: k } = once(a, hoods); expect(rest).toEqual([a[2], a[3]]); expect([...k]).toEqual([['Peachland', 'Town']]); expect([settled('neighbourhood'), settled('city')]).toEqual([HOOD, 'City']);
   });
 });
