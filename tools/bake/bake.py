@@ -921,7 +921,7 @@ def building_tile(tx, ty):
             if replaces([mdl], x, n):
                 g = residual(g, mdl); kept = True; kept_h = LM_MODELS[mi][0].get('rest_height')
                 break
-        if kept and g is None: continue
+        if kept and g is None: bld_geoms.append(bg[k]); continue      # no wild tree grows up through a model either
         bld_geoms.append(g)
         osm_h, osm_fl, osm_nm, osm_ty = None, None, '', ''
         if OTREE is not None:
