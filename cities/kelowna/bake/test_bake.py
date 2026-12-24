@@ -57,7 +57,7 @@ def test_places_fall_in_their_own_area():
     for i, a in enumerate(names):
         for b in names[i + 1:]: assert H[a].buffer(0).intersection(H[b].buffer(0)).area < 20000, (a, b)
     bake = json.load(open(os.path.join(HERE, '../bake.json'), encoding='utf8'))
-    assert set(bake['dense']) | set(bake['lit']) | set(bake['detail']) <= set(H), 'bake.json names an area that is not drawn'
+    assert set(bake['dense']) | set(bake['lit']) | set(bake['detail']) | set(bake['roofs']) <= set(H), 'bake.json names an area that is not drawn'
 
 def test_landmarks_stand_where_they_say():
     import landmarks as L
@@ -72,6 +72,23 @@ def test_landmarks_stand_where_they_say():
 def test_zoning_to_use():
     import buildings as B
     assert [B.use(z) for z in ('RU1', 'MF1', 'MF3', 'UC1', 'P1', None)] == ['house', 'house', 'flats', 'shop', 'hall', 'mixed']
+
+def test_a_number_shared_by_records_is_asked_for_once():
+    import io, json as j, tempfile, urllib.parse as up
+    rec = [{'geometry': {'type': 'Point', 'coordinates': [-119.49, 49.86]}, 'properties': {'OBJECTID': k // 3, 'TYPE_CODE': str(k)}} for k in range(900)]; asked = []
+    def answer(req, timeout):
+        ids = [int(v) for v in up.parse_qs(req.data.decode())['objectIds'][0].split(',')]; asked.extend(ids); return io.StringIO(j.dumps({'features': [r for r in rec if r['properties']['OBJECTID'] in ids]}))
+    real = opendata.get, opendata.urllib.request.urlopen; opendata.get = lambda l, q: {'objectIds': [r['properties']['OBJECTID'] for r in rec]}; opendata.urllib.request.urlopen = answer
+    try:
+        with tempfile.TemporaryDirectory() as d: got = opendata.shapes(d, 'x', 'L', ['TYPE_CODE'], (-120, 49, -119, 50))
+    finally: opendata.get, opendata.urllib.request.urlopen = real
+    assert len(got) == 900 and len({p['TYPE_CODE'] for _, p in got}) == 900 and len(asked) == len(set(asked)) == 300
+
+def test_trees_in_yards_and_not_wires():
+    import roofs
+    def top(x, n): return np.maximum(np.maximum(7.0 - .35 * np.hypot(x - 30.3, n - 30.4) ** 2, 7.0 - .35 * np.hypot(x - 70, n - 30) ** 2), np.where(np.abs(n - 60) < .6, 9.0, 0.0)).clip(0)
+    got = roofs.yard_trees(shapely.box(0, 0, 100, 100), top, lambda x, n: np.zeros(np.shape(x)), [shapely.box(80, 80, 90, 90)], np.array([[70.5, 30.5]]))
+    assert len(got) == 1 and abs(got[0][0] - 30) < 1.5 and abs(got[0][1] - 30) < 1.5 and 6 < got[0][2] <= 7, got      # one is the City's already, and the wire is none
 
 if __name__ == '__main__':
     fails = 0

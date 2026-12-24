@@ -7,12 +7,13 @@
   ],
   "parts": true,
   "podiums": true,
-  "detail": ["Downtown Kelowna"],
+  "detail": ["Downtown Kelowna", "Pandosy Village"],
+  "roofs": ["Pandosy Village"],
   "lanes": [["^Harvey Avenue$", 3]],
   "landmarks": [["Laurel Pack|VQA Wine|Train Station Pub", "brick", 0], ["Rotary Centre for the Arts", "brick", 0]],
   "dense": [
     "Downtown Kelowna",
-    "Pandosy",
+    "Pandosy Village",
     "Capri Landmark",
     "Midtown",
     "Downtown Vernon"
@@ -93,6 +94,7 @@
   ],
   "called": {
     "Downtown": "Downtown Kelowna",
+    "Pandosy": "Pandosy Village",
     "University South": "UBC Okanagan",
     "Goats Peak / Gellatly": "Gellatly",
     "City Centre": "Downtown Vernon",
