@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { cells, EDGE, furniture, placer, SPORTS, STUFF, surfaces, type Court, type Diamond, type Oval, type Pad } from '../web/src/live/courts.ts';
 import { DockShape, FLOATS, INLAND, lineOf, MARINA } from '../web/src/live/docks.ts';
-import { far, hoodAt, isPublic, Outdoors, paved, sportWords, type OutdoorsFile } from '../web/src/live/outdoors.ts';
+import { bareName, far, hoodAt, isPublic, Outdoors, paved, sportWords, type OutdoorsFile } from '../web/src/live/outdoors.ts';
 import { heights, namesAt, nearestTrail, partWay, pathsOf, rankOf, type Trail } from '../web/src/live/trails.ts';
 
 const flat = () => 100, tennis: Pad = ['tennis', 0, 0, 0, 72, 36, 2, 1, 1, 23.8, 11, 0], ball: Diamond = ['softball', 10, 20, 45, 80, 18.3, 1], track: Oval = ['track', 0, 0, 0, 178, 99, 8, 1];
@@ -69,6 +69,10 @@ describe('what is said of them', () => {
     const m = o.maker(0), b = o.marina(0); expect(m.site).toBe('https://hill.example/'); expect(m.prov).toContain('not known here'); expect(o.maker(1).kind).toBe('Meadery');
     expect(b.rows![0][1]).toMatch(/^about 1.120 boats, reckoned/); expect(b.rows![1][1]).toBe('341.25 m above the sea'); expect(b.prov).toContain('simulated'); expect(o.marina(1).rows!.map((r) => r[0])).toEqual(['The lake now']);
     expect(o.ground(1).rows!.map((r) => r[1])).toEqual(['2 courts', '1 court', 'Some are lit in the evening']); expect(o.ground(1).prov).toContain('drawn as such courts usually are'); expect(o.trail(0).prov).toContain('Closures');
+  });
+  it('takes the place of what the base map has of the same places, under old names too, and of nothing else', () => {
+    o.file = { ...file, former: [['Shut Cellars', 50, 50]] }; const at = (n: string, x = 0, y = 0) => o.replaces({ n, x, z: -y }); expect(bareName('Hill Winery Ltd.')).toBe('hill winery'); expect(bareName('Pentâge & Sons Inc')).toBe('pentage and sons');
+    expect(at('Hill Inc')).toBe(true); expect(at('Bay')).toBe(true); expect(at('Shut Cellars', 60, 40)).toBe(true); expect(at('Hill', 900)).toBe(false); expect(at('Hill Park')).toBe(false); expect(at('Rim')).toBe(false); o.file = file; expect(at('Shut Cellars')).toBe(false);
   });
   it('writes a name below its mark, by the same few pixels from any height', () => { const n = o.names().find((q) => q.n === 'Hill')!; expect(n.pad).toBe(-32); en.mpp = 5; expect(n.pad).toBe(-80); en.mpp = 2; });
 });

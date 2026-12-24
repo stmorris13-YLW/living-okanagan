@@ -118,7 +118,7 @@ fetch('/city/places.json?v=' + en.city.version, { priority: 'low' }).then((r) =>
     labels.set(L);
   });
   void outdoorsFile.then((f) => {
-    if (!f) return; const add = outdoors.poi(), by = new Map(add.map((p) => [p.n, p])); app.poi = app.poi.filter((p) => { const q = by.get(p.n); return !q || Math.hypot(p.x - q.x, p.z - q.z) > 400; }); app.poi.push(...add);   // the same place, with more to say
+    if (!f) return; app.poi = app.poi.filter((p) => !outdoors.replaces(p)); app.poi.push(...outdoors.poi());   // the same place, with more to say
     L.push(...outdoors.names().filter((q) => !L.some((p) => p.n === q.n && p.cls === 'mark' && Math.hypot(p.x - q.x, p.z - q.z) < 400))); world.spots = outdoors.spots(); world.invalidate(); labels.set(L);
   });
   for (const s of d.streets) if (s[0].length < 26) L.push({ n: s[0], x: s[1], z: -s[2], rank: 70, cls: 'st', lo: 0, hi: 0.75 }); labels.set(L);

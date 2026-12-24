@@ -51,6 +51,9 @@ class Makers(unittest.TestCase):
     def test_kinds_doubles_and_what_the_city_says(self):
         rows = [self.row('Hill Winery'), self.row('Hill Winery Ltd', c=.96), self.row('Oak Cider Co', 'brewery', street='2 Hill Rd'), self.row('Bee Meadery', street='3 Hill Rd'), self.row('Valley Wine Tours', street='4 Hill Rd'), self.row('Doubtful Winery', c=.6), self.row('Known Winery', c=.6, street='5 Hill Rd'), self.row('Shut Winery', operating_status='permanently_closed'), self.row('U Brew')]
         got = o.makers(rows, lambda q: True, {'also': ['Known Winery'], 'skip': ['U Brew'], 'call': {'Known Winery': 'Known Estate'}}); self.assertEqual([(q['k'], q['n']) for q in got], [('cidery', 'Oak Cider Co'), ('meadery', 'Bee Meadery'), ('winery', 'Hill Winery'), ('winery', 'Known Estate')]); self.assertEqual(got[0]['a'], '2 Hill Rd, Naramata')
+    def test_what_has_closed_or_changed_its_name(self):
+        rows = [self.row('Old Winery'), self.row('Shut Cider', street='2 Hill Rd'), self.row('Hill Winery', street='3 Hill Rd')]; say = {'call': {'Old Winery': 'New Winery'}, 'closed': ['Shut Cider']}
+        self.assertEqual([q['n'] for q in o.makers(rows, lambda q: True, say)], ['Hill Winery', 'New Winery']); self.assertEqual([q[0] for q in o.former(rows, lambda q: True, [say, {}])], ['Old Winery', 'Shut Cider'])
     def test_only_a_place_s_own_page(self):
         self.assertEqual(o.own_page('Hill Winery', 'http://www.HillWinery.ca/?utm=1'), 'https://www.hillwinery.ca'); self.assertEqual(o.own_page('Hill Winery', 'https://www.news.ca/hill'), ''); self.assertEqual(o.own_page('Hill Winery', 'https://linktr.ee/hillwinery'), 'https://linktr.ee/hillwinery'); self.assertEqual(o.own_page('Kelowna Winery', 'https://kelownanews.com', {'kelowna'}), '')
 

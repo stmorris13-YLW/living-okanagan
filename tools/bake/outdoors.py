@@ -194,8 +194,8 @@ def own_page(n, url, common=()):
 
 def makers(rows, inside, say=None, common=()):
     """[{k winery|brewery|cidery|distillery|meadery, n, x, y, a address, u page}] of the places that make a drink and pour it. rows: Overture places.
-    say: what the city knows better: {"skip": [names], "also": [names below CONFIDENT], "kind": {name: kind}, "call": {name: name}, "page": {name: address}}"""
-    say = say or {}; also, skip, kind, call, page = (say.get(k, {}) for k in ('also', 'skip', 'kind', 'call', 'page')); out = []; seen = collections.defaultdict(list)
+    say: what the city knows better: {"skip": [names], "closed": [names], "also": [names below CONFIDENT], "kind": {name: kind}, "call": {name: name}, "page": {name: address}}"""
+    say = say or {}; also, kind, call, page = (say.get(k, {}) for k in ('also', 'kind', 'call', 'page')); skip = {*say.get('skip', ()), *say.get('closed', ())}; out = []; seen = collections.defaultdict(list)
     for r in sorted(rows, key=lambda r: (-(r.get('confidence') or 0), r['id'])):
         n = re.sub(r'\s+', ' ', name(r)).strip(); k = MAKES.get(r.get('basic_category'))
         if not n or n in skip or r.get('operating_status') not in (None, 'open'): continue
@@ -211,6 +211,11 @@ def makers(rows, inside, say=None, common=()):
         u = page[n] if n in page else next((q for q in (own_page(shown, w, common) for w in r.get('websites') or []) if q), '')
         out.append(dict(k=k, n=shown, x=round(g[0]), y=round(g[1]), **({'a': ', '.join(q for q in (street, '' if re.search('Okanagan', town) else town) if q)} if street else {}), **({'u': u} if u else {})))
     return sorted(out, key=lambda o: (o['k'], o['n'].lower()))
+
+def former(rows, inside, say):
+    """[[name, x, n]] of the listings that the city says have closed or go by another name: the base map may still have them, and the client leaves those out"""
+    names = {n for s in say for k in ('closed', 'call') for n in s.get(k, ())}
+    return sorted({(name(r), round(r['at'][0]), round(r['at'][1])) for r in rows if name(r) in names and inside(r['at'])})
 
 # ------------------------------------------------------------------ the file
 TYPES = [('base', 'land_use'), ('base', 'infrastructure'), ('base', 'water'), ('transportation', 'segment'), ('places', 'place')]
@@ -274,7 +279,7 @@ def main():
     # places
     for r in R['place']: r['at'] = xy(to_local(shapely.from_wkb(r['geometry'])))
     P = makers(R['place'], lambda q: limit.contains(Point(q)), say.get('makers'), {flat(CITY['name']), *map(flat, CITY.get('region', '').split())})
-    out = dict(note=FILE_NOTE, v=rel, courts=[c for _, c in C], grounds=play, trails=T, marinas=sorted(H, key=lambda h: -h['b']), tiles={f'{a}_{b}': {k: v for k, v in t.items() if v} for (a, b), t in sorted(tiles.items())}, makers=P)
+    out = dict(note=FILE_NOTE, v=rel, courts=[c for _, c in C], grounds=play, trails=T, marinas=sorted(H, key=lambda h: -h['b']), former=former(R['place'], lambda q: limit.contains(Point(q)), [say.get('makers', {}), say.get('marinas', {})]), tiles={f'{a}_{b}': {k: v for k, v in t.items() if v} for (a, b), t in sorted(tiles.items())}, makers=P)
     f = os.path.join(CITY_DIR, 'static', 'city', 'outdoors.json'); os.makedirs(os.path.dirname(f), exist_ok=True)
     row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
     with open(f, 'w', encoding='utf8') as o:   # a line to each thing, so that a change to the file can be read

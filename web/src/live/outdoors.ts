@@ -5,6 +5,7 @@ import type { PlaceCard, Poi } from '../ui/app.ts';
 import type { Place } from '../ui/labels.ts';
 import { Courts, type Court } from './courts.ts';
 import { Docks, type DockTile } from './docks.ts';
+import { plainText } from '../ui/dom.ts';
 import { addLayer, layer, type Layer } from './layers.ts';
 import { heights, namesAt, nearestTrail, rankOf, Trails, type Trail } from './trails.ts';
 import type { Spot } from './world.ts';
@@ -16,7 +17,7 @@ import type { Spot } from './world.ts';
 export interface Ground { n: string; x: number; y: number; k: Record<string, number>; l: number }
 export interface Marina { n: string; x: number; y: number; /** boats its docks have room for, as mapped */ b: number }
 export interface Maker { k: string; n: string; x: number; y: number; a?: string; u?: string }
-export interface OutdoorsFile { v: string; courts: Court[]; grounds: Ground[]; trails: Trail[]; marinas: Marina[]; tiles: Record<string, DockTile>; makers: Maker[] }
+export interface OutdoorsFile { v: string; courts: Court[]; grounds: Ground[]; trails: Trail[]; marinas: Marina[]; /** names the base map may still have for places that closed or are called otherwise now: [name, x, n] */ former?: [string, number, number][]; tiles: Record<string, DockTile>; makers: Maker[] }
 export interface Hood { n: string; a: number; r: [number, number][] }
 
 /** a sport's name, and what its ground is called: one, and more than one */
@@ -33,6 +34,9 @@ export function hoodAt(hoods: Hood[], x: number, n: number): string | undefined 
 }
 /** a surface in words, by the share of it that is paved */
 export const paved = (h: number) => (h > 0.9 ? 'Paved' : h > 0.55 ? 'Mostly paved' : h > 0.1 ? 'Partly paved' : 'Not paved');
+
+/** a name without what is only its form of business, or how it is spelt */
+export const bareName = (n: string) => plainText(n).replace(/&/g, 'and').replace(/\b(ltd|inc|co|company|limited|corp)\b\.?/g, '').replace(/\s+/g, ' ').trim();
 
 export class Outdoors {
   file: OutdoorsFile | null = null; trails: Trails | null = null; private courts: Courts | null = null; private docks: Docks | null = null; private source = '';
@@ -62,6 +66,11 @@ export class Outdoors {
     const f = this.file; if (!f) return [];
     return [...f.makers.map((m, i): Poi => ({ n: m.n, k: MAKER[m.k][1], x: m.x, z: -m.y, w: 1, card: () => this.maker(i) })), ...f.marinas.map((m, i): Poi => ({ n: m.n, k: 'Marina', x: m.x, z: -m.y, w: 1, card: () => this.marina(i) })), ...f.trails.map((t, i): Poi => { const [x, n] = namesAt(t)[0]; return { n: t.n, k: `Trail, ${far(t.m)}`, x, z: -n, w: 0.5 * rankOf(t.m), card: () => this.trail(i) }; }),
       ...f.grounds.map((g, i) => ({ g, i })).sort((a, b) => Math.hypot(a.g.x, a.g.y) - Math.hypot(b.g.x, b.g.y)).flatMap(({ g, i }): Poi[] => (isPublic(g) ? Object.entries(g.k).map(([k, n]) => ({ n: `${sportWords(k, n)}, ${this.where(g)}`, k: n > 1 ? `${n} ${SPORT[k][2]}` : 'Courts and fields', x: g.x, z: -g.y, w: 0, card: () => this.ground(i) })) : []))];
+  }
+  /** Whether a place of the base map is one that this file tells more of, or knows to have closed or changed its name. A trail does not stand in for a park of the same name. */
+  replaces(p: { n: string; x: number; z: number }): boolean {
+    const f = this.file; if (!f) return false; const n = bareName(p.n), at = (m: string, x: number, y: number) => Math.hypot(p.x - x, p.z + y) < 400 && bareName(m) === n;
+    return f.makers.some((m) => at(m.n, m.x, m.y)) || f.marinas.some((m) => at(m.n, m.x, m.y)) || !!f.former?.some(([m, x, y]) => at(m, x, y));
   }
   private where(g: { n?: string; x: number; y: number }) { return g.n || hoodAt(this.en.city.meta.hoods, g.x, g.y) || CITY.name; }
   private title(g: Ground) { const k = Object.keys(g.k); return g.n || (k.length === 1 ? sportWords(k[0], g.k[k[0]]) : 'Courts and playing fields'); }

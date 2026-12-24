@@ -23,7 +23,8 @@
   },
   "makers": {
     "also": ["Quail's Gate Winery", "Bella Sparkling Winery", "Monster Vineyards", "Pamplemousse Jus Natural Winery Inc.", "OnZi Wines", "Cutwater Brewing and Lounge", "Freddy's Brewpub", "Double Cross Cidery", "Tony's Craft Cidery", "Legend Distillery", "Wiseacre Distillery"],
-    "skip": ["The Vibrant Vine", "Hainle Vineyards Estate Winery", "Vice and Virtue Brewing Co.", "Fitzpatrick Family Vineyards", "Lock and Worth Winery", "Jason Parkes Customs", "MotherLove Ferments", "Mission Creek Wine Cellars", "Vernon Vintners", "Wine Central", "Winston Estate Vineyard", "Forbidden Spirits", "Kind Brewing", "Flight Club", "Indigenous World"],
+    "closed": ["The Vibrant Vine", "Hainle Vineyards Estate Winery", "Vice and Virtue Brewing Co.", "Forbidden Spirits", "Kind Brewing", "Flight Club", "Indigenous World"],
+    "skip": ["Fitzpatrick Family Vineyards", "Lock and Worth Winery", "Jason Parkes Customs", "MotherLove Ferments", "Mission Creek Wine Cellars", "Vernon Vintners", "Wine Central", "Winston Estate Vineyard"],
     "kind": { "OnZi Wines": "winery", "Freddy's Brewpub": "brewery", "Ve Oh Lay Acres Honey Winery and Farm": "meadery" },
     "call": {
       "Quail's Gate Winery": "Quails' Gate Estate Winery",
