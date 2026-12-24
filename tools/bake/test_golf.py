@@ -1,5 +1,5 @@
 """Tests for golf.py. Run: .geo/venv-world/bin/python tools/bake/test_golf.py"""
-import os, sys
+import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shapely
 from shapely.geometry import Point, LineString, box
@@ -40,6 +40,11 @@ def test_a_fairway_alone_has_a_line_down_its_middle():
 def test_corners_are_rounded_and_the_ground_stays():
     p = shapely.union_all([box(0, 0, 40, 100), box(20, 80, 60, 200), box(40, 180, 80, 300)]); q = G.rounded(p); assert q.is_valid and abs(q.area / p.area - 1) < .08 and shapely.intersection(p, q).area > .9 * p.area
     turn = lambda g: max(G.bend((b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])) for a, b, c in zip(*(list(g.exterior.coords)[i:] for i in range(3)))); assert turn(p) == 90 and turn(q) < 45
+
+def test_markers_stand_on_a_crooked_tee():
+    straight = box(0, 0, 20, 8); assert G.teed(straight) == G.frame(straight)
+    bent = shapely.union_all([box(0, 0, 30, 6), box(0, 0, 6, 30)]); x, n, _, l, w = G.teed(bent); m = min(l, w)
+    assert not bent.contains(shapely.Point(G.frame(bent)[:2])) and bent.contains(shapely.Point(x, n).buffer(math.hypot(min(2.6, .36 * m), .2 * m)))
 
 if __name__ == '__main__':
     for k, f in list(globals().items()):

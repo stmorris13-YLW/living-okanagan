@@ -15,6 +15,15 @@ def frame(p):
     if lb > la: a, la, lb = b, lb, la
     m = c[:4].mean(0); return float(m[0]), float(m[1]), math.atan2(a[1], a[0]) % math.pi, la, lb
 
+def teed(p):
+    """the frame of a tee, for the two markers golf.ts stands on it: where the tee is so crooked that they would be in the rough, they
+    go in the widest round part of it instead"""
+    f = frame(p)
+    if not f: return None
+    m = min(f[3], f[4])
+    if shapely.contains(p, shapely.Point(f[0], f[1]).buffer(math.hypot(min(2.6, .36 * m), .2 * m))): return f
+    c = shapely.get_coordinates(shapely.maximum_inscribed_circle(p, .2)); return float(c[0][0]), float(c[0][1]), f[2], f[3], 2 * math.dist(c[0], c[1])
+
 def groups(points, near=38.0):
     """tee boxes that stand together belong to one hole: [[index, ...]]"""
     left, out = set(range(len(points))), []
@@ -130,7 +139,7 @@ def courses(golf, extra=(), near=45.0):
         if not n and g.area < 1e4 and not o['green']: continue
         flat = lambda w: [R(v) for q in w for v in q]
         out.append(dict(n=n, c=[R(p.x), R(p.y)], a=R(g.area / 1e4), o=outline(g), greens=[[R(v) for v in xy(q.representative_point())] for q in o['green']],
-                        tees=[[R(f[0]), R(f[1]), R(f[2], 2), R(f[3]), R(f[4])] for f in map(frame, o['tee']) if f],
+                        tees=[[R(f[0]), R(f[1]), R(f[2], 2), R(f[3]), R(f[4])] for f in map(teed, o['tee']) if f],
                         holes=[flat(w) for w in around([[a] + v_ + [z] for a, v_, z in H])], lanes=[flat(w) for w in lanes],
                         k={k: len(v) for k, v in sorted(o.items()) if k not in ('sky', 'rough') and v}))
     return out
