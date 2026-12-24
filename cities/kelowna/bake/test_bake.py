@@ -81,6 +81,14 @@ def test_mission_models_keep_to_their_ground():
     city = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); cards = {c['name']: c.get('about', '') for c in city['landmarks']}
     for m in mission.models(L.Kit, L._m): assert 'our own' in cards.get(m['name'], '') or 'representative' in cards.get(m['name'], ''), m['name']
 
+def test_stands_of_trees():
+    from forest import stand_of; f = lambda c, sub, age, made=' ': stand_of(dict(SECL_1=c, SESUBCL_1=sub, STRCT_S1=age, STAND_A1=made))
+    wet, open_, close = f('RI', 'fp', 5, 'B'), f('WD', 'co', 5, 'C'), f('MF', 'co', 5, 'C')
+    assert wet[0] == 'cottonwood, young' and open_[0] == 'open pine and fir, young' and close[0] == 'pine and fir, young'
+    assert open_[1]['d'] < close[1]['d'] < wet[1]['d'] <= 1
+    # the river itself, bare ground, grassland and anything without an age are no woods
+    assert [f(*q) for q in (('RI', 'ri', 0), ('NS', '', 3), ('GR', 'gr', 2), ('WD', 'co', 0), ('WD', 'bd', 5))] == [None] * 5
+
 def test_zoning_to_use():
     import buildings as B
     assert [B.use(z) for z in ('RU1', 'MF1', 'MF3', 'UC1', 'P1', None)] == ['house', 'house', 'flats', 'shop', 'hall', 'mixed']
