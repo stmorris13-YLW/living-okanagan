@@ -8,6 +8,7 @@
   "parts": true,
   "podiums": true,
   "detail": ["Downtown Kelowna", "Capri Landmark", "Midtown", "Benvoulin"],
+  "heights": [["^Capri Mall$", 6.8]],
   "corridors": [["^(Harvey Avenue|Highway 97 North)$", 70, [-300, -800, 6050, 1100]]],
   "hov": [["^(Harvey Avenue|Highway 97 North)$", [0, -800, 6050, 1100]]],
   "lanes": [["^Harvey Avenue$", 3], ["^Highway 97 North$", 3, [4300, -800, 6950, 2640]]],

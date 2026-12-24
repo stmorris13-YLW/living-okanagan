@@ -40,8 +40,8 @@ def orchard_park(x, n, g):
             a, b = np.array(a), np.array(b); u = detail.unit(b - a); v = np.array([-u[1], u[0]]); L = math.hypot(*(b - a)); k.add(detail.slab((a + b) / 2, u, v, L / 2, 3.2, low - .6, low + .5), '#d8d8d4')
             V = np.array([[*(a - v * 2.9), low + .5], [*(a + v * 2.9), low + .5], [*a, low + 2.3], [*(b - v * 2.9), low + .5], [*(b + v * 2.9), low + .5], [*b, low + 2.3]]); k.add((V, np.array([0, 2, 1, 3, 4, 5, 0, 3, 5, 0, 5, 2, 1, 2, 5, 1, 5, 4])), TINT['titanium'])
             for s in np.arange(4, L - 2, 6.0):
-                for e in (-1, 1): q = a + u * s; k.bar((*(q + v * e * 2.95), low + .5), (*q, low + 2.38), .08, '#d8d8d4')
-    for i, (a, b, f, w, h, kind) in enumerate(DOORS): door(k, a - MALL[0], b - MALL[1], f, w, h, kind, ('#5d7480', '#6b5a48', '#8c2a26', '#3b3d40', '#2c5a44')[i % 5])
+                for e in (-1, 1): q = a + u * s; k.bar((*(q + v * e * 2.95), low + .5), (*q, low + 2.38), .09, '#d8d8d4')
+    for i, (a, b, f, w, h, kind) in enumerate(DOORS): door(k, a - MALL[0], b - MALL[1], f, w, h, kind, ('#5d7480', '#6b5a48', '#77413a', '#3b3d40', '#2c5a44')[i % 5])
     return k.set(x, n, g)
 
 # ---------------------------------------------------------------------------------------------------- Benvoulin Church
@@ -52,8 +52,8 @@ def church(x, n, g):
     k, W, R, T, D = Kit(), '#f0eee4', '#4a4642', '#6b5a48', TINT['darkglass']; base = .5
     for x0, y0, x1, y1 in ((-8.4, -11.4, 0, .7), (-11.2, -8.5, -8.4, .6), (2.3, -2.9, 10.3, 10.8), (10.3, 3.2, 12.7, 10.4), (-.2, -3.2, 2.6, 1.0)): k.block(x0, y0, x1, y1, -1.5, base, '#9b968c')
     # the church: a gable to the road and one across it, then the hall behind on the same plan
-    gabled(k, -11.0, -8.3, 0, -2.6, 4.2, 9.6, W, R, 'x', .4, base); gabled(k, -7.6, -11.2, -1.4, .5, 4.2, 10.0, W, R, 'y', .4, base)
-    gabled(k, 2.5, 2.9, 12.5, 9.0, 3.9, 8.0, W, R, 'x', .4, base); gabled(k, 3.6, -2.7, 9.4, 12.6, 3.9, 7.8, W, R, 'y', .4, base); k.block(-.6, -3.1, 3.7, .9, base, 3.4, W); k.block(-.7, -3.3, 3.8, 1.1, 3.4, 3.65, R)
+    gabled(k, -11.0, -8.3, 0, -2.6, 4.2, 9.6, W, R, 'x', .4, base, .28); gabled(k, -7.6, -11.2, -1.4, .5, 4.2, 10.0, W, R, 'y', .4, base, .28)
+    gabled(k, 2.5, 2.9, 12.5, 9.0, 3.9, 8.0, W, R, 'x', .4, base, .28); gabled(k, 3.6, -2.7, 9.4, 12.6, 3.9, 7.8, W, R, 'y', .4, base, .28); k.block(-.6, -3.1, 3.7, .9, base, 3.4, W); k.block(-.7, -3.3, 3.8, 1.1, 3.4, 3.65, R)
     # windows, each a pointed light in a frame
     def light(c, facing, w, z0, z1): k.add(flatwise(pointed(w + .36, z0 - .16, z1 + .26), c, facing, 0, .13), T); k.add(flatwise(pointed(w, z0, z1), c, facing, .02, .17), D, 'glass')
     light((-11.0, -5.45), 180, 1.7, 3.9, 7.4)
@@ -69,7 +69,7 @@ def church(x, n, g):
         for s in np.arange(-1.05, 1.1, .35): k.add(flatwise(box(s - .06, 9.6, s + .06, 10.35), c, f, 0, .13), T)
         light((tx + math.cos(a) * h, ty + math.sin(a) * h), f, .7, 5.6, 7.9) if f != 0 else None
     k.block(tx - h - .2, ty - h - .2, tx + h + .2, ty + h + .2, 12.7, 13.0, T); k.add(part_solid(box(tx - h - .35, ty - h - .35, tx + h + .35, ty + h + .35), 13.0, 15.0, 'pyramidal', 1.95, floor=False, below=0), R)
-    k.add(part_solid(box(tx - .4, ty - .4, tx + .4, ty + .4), 10.6, 11.6, 'pyramidal', .7, floor=True, below=0), '#7a6a35'); k.bar((tx, ty - h + .2, 11.65), (tx, ty + h - .2, 11.65), .08, '#3b3d40'); return k.set(x, n, g, TURN)
+    k.add(part_solid(box(tx - .4, ty - .4, tx + .4, ty + .4), 10.6, 11.6, 'pyramidal', .7, floor=True, below=0), '#7a6a35'); k.bar((tx, ty - h + .2, 11.65), (tx, ty + h - .2, 11.65), .09, '#3b3d40'); return k.set(x, n, g, TURN)
 
 # ---------------------------------------------------------------------------------------------------- the Father Pandosy Mission
 MISSION = (2081.0, -4171.0)

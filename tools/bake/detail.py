@@ -307,7 +307,7 @@ def awnings(p, z0, street):
             out.append((V, np.array([2, 3, 0, 3, 1, 0, 4, 5, 2, 5, 3, 2, 6, 4, 2, 6, 2, 0, 5, 7, 3, 7, 1, 3]), CLOTH[int(r * 997) % len(CLOTH)]))
     return out
 
-BRAND = [paint(c) for c in ('#22395c', '#8c2a26', '#2c5a44', '#3b3d40', '#6b5a48', '#5d7480', '#c9c2b2', '#7a6a55')]        # no shop's own colours, nor its sign
+BRAND = [paint(c) for c in ('#22395c', '#77413a', '#2c5a44', '#3b3d40', '#6b5a48', '#5d7480', '#c9c2b2', '#7a6a55')]        # no shop's own colours, nor its sign
 def is_store(p, h, lots, street):
     """whether a shop stands back from the street behind its own car park, as those of a mall and a big box do"""
     if p.area < 700 or h > 16: return False
