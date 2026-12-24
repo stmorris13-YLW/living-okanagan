@@ -162,6 +162,11 @@
         "https://apps.kelowna.ca/images/opendata/opengovernmentlicence.pdf"
       ],
       ". ",
+      "Tree heights on Knox Mountain and in the North End: ",
+      ["Canopy Height Maps v2, Meta and World Resources Institute", "https://registry.opendata.aws/dataforgood-fb-forestsv2/"],
+      " (",
+      ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"],
+      "), from which we worked out single trees; their kinds are estimates. ",
       "Live buses and schedules: BC Transit is the source of the data (",
       [
         "terms",
