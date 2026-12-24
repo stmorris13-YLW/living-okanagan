@@ -3,7 +3,7 @@
 **A proposal of 24 December 2026. The user has approved none of it.** Until they do, nobody merges, renumbers, or edits a feature file because of what stands here.
 Who is working on what is in [WORKTREE-REGISTER.md](WORKTREE-REGISTER.md); numbers are in [SHARED-NUMBERS.md](SHARED-NUMBERS.md).
 
-Read from the branches on GitHub, 24 December, 13:30 UTC, except **WS-BEACHES, which is not there: what is said of it is what its session answered**, and has to be read again when it is.
+Read from the eight branches on GitHub, 24 December, 13:30 UTC. What is only planned, or was seen on a screen, is as their sessions told it.
 
 ## Trial merges
 
@@ -16,9 +16,10 @@ Each pair of pushed branches, merged without touching either. The number is how 
 | **NORTHEND** | `bake.py` 2, `codec.py` 1, `ground.ts` 1, `tiles.ts` 1 | clean | `bake.py` 2, `opendata.py` 2 | | | |
 | **MISSION** | `bake.py` 2, `ground.ts` 3 | `props.ts` 1 | `bake.py` 3, `bake.json` 1 | `bake.py` 1, `ground.py` 1 | | |
 | **MIDTOWN** | clean | clean | `bake.py` 7, `detail.py` 1, `bake.json` 1 | `bake.py` 1, `ground.py` 1 | `bake.py` 5, `ground.py` 2, `props.ts` 2, `detail.py` 1, `bake.json` 1 | |
+| **BEACHES** | `bake.py` 4, `ground.ts` 1, `tiles.ts` 1 | clean | `bake.py` 3, `opendata.py` 1, `bake.json` 1 | `bake.py` 7, `opendata.py` 2, `tiles.ts` 1, `env.ts` 1 | `bake.py` 2, `ground.ts` 1, `overture_layers.py` 1, `bake.json` 1 | `bake.py` 1, `bake.json` 1 |
 | **KETTLE** | clean | clean | `bake.py` 1, `bake.json` 1 | `bake.py` 1 | `bake.py` 1, `bake.json` 1 | `landmarks.py` 3, `bake.py` 1, `bake.json` 1 |
 
-This branch, `chore/worktree-governance`, merges cleanly with all seven. **Clean is not the same as right**: the clashes below marked semantic are not in this table.
+KETTLE and BEACHES conflict too: `bake.py` 2, `bake.json` 1. This branch, `chore/worktree-governance`, merges cleanly with all eight. **Clean is not the same as right**: the clashes below marked semantic are not in this table.
 
 ## Where they meet
 
@@ -153,7 +154,7 @@ By what depends on what, not by who is furthest. Within a step the order does no
 
 | Step | What | Needs |
 |---|---|---|
-| 0 | Every workstream saved on GitHub and checked | a yes from the user in each session |
+| 0 | Every workstream saved on GitHub and checked | done, 24 December |
 | 1 | These rules on `main` | the user's review |
 | 2 | **Shared ground**, small changes to `main` that alter nothing on screen: agreed numbers, `hook()`, `shapes()`, names of hooks, one function for the height of the ground. The junction fix, by itself, does alter downtown | decisions 1, 2, 3 and 7 |
 | 3 | WS-GOLF and WS-COURTS, either first, with one card between them | 4, and 6 for docks |
@@ -170,7 +171,7 @@ integration branch and reach `main` with the map. The user decides which. The se
 
 ## What can go on meanwhile
 
-Nobody has to stop altogether once saved and once the user says development may resume:
+Nobody has to stop altogether, once the user says development may resume:
 
 | Workstream | Free of the open questions | Waits |
 |---|---|---|

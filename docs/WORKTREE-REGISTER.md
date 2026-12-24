@@ -30,7 +30,7 @@ Audited 24 December 2026, about 05:30 UTC, with main at `090e4fe`. Each entry sa
 - **Verified on GitHub**: read from the branch itself.
 - **Verified session**: Claude's session service names this branch for the session, and says whether it holds unpushed work.
 - **Reported**: from the session's own checkpoint report of 24 December, about 04:00 UTC. Its container cannot be seen from outside, so nobody
-  else has checked what is said of its worktree. Five of those branches were pushed later that day and read again.
+  else has checked what is said of its worktree. All six of those branches were pushed later that day and read again.
 
 Every reported worktree has the same path, `/home/user/living-okanagan`, because each cloud session has a machine of its own. They are
 eight different folders on eight machines.
@@ -45,13 +45,13 @@ eight different folders on eight machines.
 | [WS-NORTHEND](#ws-northend) | `claude/magical-brahmagupta-rc30dv` | yes, `14072cf` | when the user says so; must coordinate shared files |
 | [WS-MISSION](#ws-mission) | `claude/awesome-curie-qynmlx` | yes, `b8a5f69` | when the user says so; must coordinate shared files |
 | [WS-MIDTOWN](#ws-midtown) | `claude/sweet-feynman-xvfl5h` | yes, `095e975` | when the user says so; must coordinate shared files |
-| [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | **no**, 10 files | after saving; must coordinate shared files |
+| [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | yes, `b88eac2` | when the user says so; must coordinate shared files |
 | [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | yes, `146ac49` | when the user says so; must coordinate shared files |
 | [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | yes | in review |
 
 ## Files more than one workstream has changed
 
-Seven are compared as they are on GitHub (24 December, 13:30 UTC). For BEACHES, the files are the ones its report lists.
+All eight are compared as they are on GitHub (24 December, 13:30 UTC).
 
 | File | Workstreams |
 |---|---|
@@ -76,8 +76,13 @@ What each of them changes there, and the clashes that no file comparison shows, 
 
 ## Still to be cleared up
 
-**WS-BEACHES is not preserved.** Its 10 files are only in its container. On 24 December the user's yes went to the golf session, whose title also begins with beaches; it had nothing to save and changed nothing. The
-beaches session is still waiting. The other five were pushed about 13:25 UTC, and each branch holds one commit on `090e4fe` with exactly the files its report listed.
+**All eight workstreams are on GitHub.** The six that were not were pushed about 13:30 UTC on 24 December. Each branch holds one commit on `090e4fe` with exactly the files its report listed.
+
+Still only in a container, and lost with it:
+
+- WS-GOLF: the beach and courts code it dropped, which those two sessions asked for.
+- WS-PANDOSY: its two stashes. The user has a patch of `cdb6e06`.
+- WS-MISSION: the two map files it replaced, in its scratchpad.
 
 What did not agree, or could not be explained:
 
@@ -90,9 +95,8 @@ What did not agree, or could not be explained:
 
 ## Decisions waiting for the user
 
-1. **Save WS-BEACHES**: a yes in its session. It commits and pushes to that session's own branch, and nothing else.
-2. **The numbers** in [SHARED-NUMBERS.md](SHARED-NUMBERS.md).
-3. **Who decides what**, the open questions 1 to 7 and the order, in [INTEGRATION.md](INTEGRATION.md).
+1. **The numbers** in [SHARED-NUMBERS.md](SHARED-NUMBERS.md).
+2. **Who decides what**, the open questions 1 to 7 and the order, in [INTEGRATION.md](INTEGRATION.md).
 
 ## Workstreams
 
@@ -228,20 +232,20 @@ What did not agree, or could not be explained:
 |---|---|
 | Task | Kelowna's beaches: shapes, washrooms, parks, small beaches and boat launches |
 | Kind | transition |
-| Status | checkpointed, not saved on GitHub; about a third done |
-| Session | "Living Okanagan governance transition checkpoint", `session_01VtiR9P4Y66v3XbyYfC1pzF`. Verified session: idle, with unpushed work |
-| Branch | `claude/practical-allen-jpphmr` (not on GitHub) |
-| Worktree | the session's own container (reported: 10 uncommitted files) |
+| Status | checkpointed, paused; about a third done |
+| Session | "Beaches build" (was "Living Okanagan governance transition checkpoint"), `session_01VtiR9P4Y66v3XbyYfC1pzF`. Verified session: idle, nothing unpushed |
+| Branch | `claude/practical-allen-jpphmr` |
+| Worktree | the session's own container (not checked since the push) |
 | Owner | that session |
 | Owns | not agreed |
 | Modifies | `tools/bake/bake.py` `tools/bake/beach.py` `tools/bake/overture_layers.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/tiles.ts` `web/src/engine/shallows.ts` `cities/kelowna/bake.json` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/waterfront.py` |
 | Interfaces | no new ground types, but type 7 (beach) gets a second value; replaces `height()`; how the lake's edge is drawn, at one fixed level; a rewritten ground-drawing step in `bake.py`, for every city |
 | Depends on | WS-COURTS, for docks and launches and for a level for each lake |
-| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
-| Tests | reported: types pass, 310 passed and 2 skipped, 64 bake tests. None for the new code |
-| Risks | the work is lost if its container is deleted. Known faults: a strip of water without shallows, trees in the lake, an olive lawn at Gyro |
-| Can resume | after saving; must coordinate shared files |
-| Next action | with the user's yes, commit the 10 files and push this branch only. Then settle docks and launches with COURTS and fix the three faults |
+| Against main | verified on GitHub: `b88eac2`, one commit, 1 ahead, 0 behind; exactly the 10 files listed above |
+| Tests | run on `b88eac2`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. No bake or build. The session's report: types pass, 310 passed and 2 skipped, 64 bake tests. None for the new code |
+| Risks | Known faults: a strip of water without shallows, trees in the lake, an olive lawn at Gyro |
+| Can resume | when the user says so; must coordinate shared files |
+| Next action | wait for the user. Then settle docks and launches with COURTS and fix the three faults |
 
 ### WS-KETTLE
 

@@ -80,7 +80,7 @@ that each add "the next one" merge without a conflict that says why, and then sa
 WS-MISSION's, because that changes three numbers and not five, not because golf is further along. If WS-GOLF moved instead, it would take 51 to 55. WS-GOLF's `m>=49` is
 harmless today, because it stands inside a test for plants that ends at 51, but it breaks rule 4 and would draw mowing stripes on any later number that counts as a plant.
 
-WS-COURTS, WS-NORTHEND, WS-MIDTOWN, WS-PANDOSY and WS-KETTLE add no ground types (read from their branches). WS-BEACHES says it adds none. WS-BEACHES gives the spare byte of
+WS-COURTS, WS-NORTHEND, WS-MIDTOWN, WS-PANDOSY, WS-BEACHES and WS-KETTLE add no ground types (read from their branches). WS-BEACHES gives the spare byte of
 7 (beach) a meaning: 0 sand, 1 stones.
 
 ## Things that stand about
