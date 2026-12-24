@@ -145,7 +145,7 @@ export class App {
   /** What opened the card, when that was a drawer: it gets the keyboard back when the card closes. */
   private back: HTMLElement | null = null; private offer: HTMLElement | null = null;
   /** The bar at the foot of the screen, a tour's or the time's: on a phone a card stands on it (style.css: --dock). */
-  private dock = new ResizeObserver(() => this.stand()); private stand() { const b = document.getElementById('tourbar') ?? (this.bar.hidden ? null : this.bar); document.body.style.setProperty('--dock', b ? `${Math.ceil(b.getBoundingClientRect().height) + 8}px` : '0px'); }
+  private dock = new ResizeObserver(() => this.stand()); private stand() { const b = document.getElementById('tourbar') ?? (this.bar.hidden ? null : this.bar); const tall = b?.getBoundingClientRect().height ?? 0; document.body.style.setProperty('--dock', tall ? `${Math.ceil(tall) + 8}px` : '0px'); }
   private xbtn() { return h('button', { class: 'x', 'aria-label': 'Close', onclick: () => this.select(null) }, svg(I.x, 14)); }
   private prov(source: string, t: number, basis: string) { const now = this.clock.now(), a = now - t, hs = this.live.health.get(source); return h('p', { class: 'prov' + (basis !== 'observed' ? ' soft' : '') }, h('b', {}, BASIS[basis] ?? basis), a > -60e3 && a < 400 * 86400e3 ? ` · ${ago(a)} ago` : '', ` · ${this.srcName(source)}`, hs?.state === 'stale' || hs?.state === 'error' ? h('em', {}, ' · source not responding') : ''); }
   private names = new Map<string, string>(); private srcName(id: string) { return this.names.get(id) ?? id; } setNames(l: SourceRecord[]) { for (const r of l) this.names.set(r.id, r.name); }
