@@ -21,6 +21,9 @@ class Courts(unittest.TestCase):
         self.assertLess(math.hypot(x, n), 1); self.assertLess(abs(b - 45), 3); self.assertEqual((round(reach), base, lit), (90, 27.4, 0))
     def test_track_counts_lanes(self):
         ring = lambda r: LineString([(0, -42), (0, 42)]).buffer(r, 32); c = o.court(shapely.difference(ring(46.2), ring(36.5)), 'running'); self.assertEqual((c[0], c[6]), ('track', 8))
+    def test_what_the_city_knows_of_a_court(self):
+        g = box(0, 0, 100, 60); q = dict(masts=[[110, 30]], turf=['Field 9'], fenced=['softball'])
+        self.assertEqual(o.known(['soccer', 0, 2], g, 'Field 9', q)[-1], 2 | 5 | 8); self.assertEqual(o.known(['softball', 0, 1], g, '', dict(q, masts=[[200, 30]]))[-1], 17); self.assertEqual(o.known(['soccer', 0, 0], g, '', {})[-1], 0)
     def test_grounds_gather_and_name(self):
         rows = [(box(x, 0, x + 18, 36), o.court(box(x, 0, x + 18, 36), 'tennis')) for x in (0, 40, 400)]; g = o.grounds(rows, [(box(-50, -50, 200, 200), 'City Park'), (box(-5000, -5000, 5000, 5000), 'Everything')])
         self.assertEqual([(q['n'], q['k']) for q in g], [('City Park', {'tennis': 2}), ('Everything', {'tennis': 1})])

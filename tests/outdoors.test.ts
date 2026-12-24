@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cells, EDGE, furniture, placer, SPORTS, STUFF, surfaces, type Court, type Diamond, type Oval, type Pad } from '../web/src/live/courts.ts';
+import { cells, EDGE, furniture, mast, placer, SPORTS, STUFF, surfaces, type Court, type Diamond, type Oval, type Pad } from '../web/src/live/courts.ts';
 import { DockShape, FLOATS, INLAND, lineOf, MARINA } from '../web/src/live/docks.ts';
 import { bareName, far, hoodAt, isPublic, Outdoors, paved, sportWords, type OutdoorsFile } from '../web/src/live/outdoors.ts';
 import { heights, namesAt, nearestTrail, partWay, pathsOf, rankOf, type Trail } from '../web/src/live/trails.ts';
@@ -24,6 +24,15 @@ describe('courts', () => {
   });
   it('gives half a basketball court one hoop, and a whole one two', () => { const c = (f: number): Pad => ['basketball', 0, 0, 0, 28, 15, 1, 1, 0, 26, 14, f]; expect(of(c(2), STUFF.ring).length).toBe(1); expect(of(c(0), STUFF.ring).length).toBe(2); });
   it('has lamps only where the map says it is lit', () => { expect(of(tennis, STUFF.lamp).length).toBe(0); expect(of([...tennis.slice(0, 11), 1] as Pad, STUFF.lamp).length).toBe(4); expect(of(ball, STUFF.lamp).length).toBe(4); expect(of(track, STUFF.lamp).length).toBe(4); });
+  it('puts floodlights where a list has them, and only there', () => {
+    const known: Diamond = ['softball', 0, 0, 45, 80, 18.3, 5]; expect(of(known, STUFF.lamp).length).toBe(0); expect(of([...tennis.slice(0, 11), 5] as Pad, STUFF.lamp).length).toBe(0);
+    const [post, lamp] = mast([40, 100], [known]); expect([post[0], post[1]]).toEqual([40, -100]); expect(post[5]).toBe(18); expect(lamp[2]).toBe(18);
+    const [a, b] = placer(0, 0, 45)(36, 0), way = Math.atan2(b + 100, a - 40); expect(lamp[3]).toBeCloseTo(way);   // towards the field
+  });
+  it('fences a field all round where that is known, from the foul lines round the outfield', () => {
+    const open: Diamond = ['softball', 0, 0, 0, 80, 18.3, 0], round = of([...open.slice(0, 6), 16] as Diamond, STUFF.fence), more = round.slice(5); expect(round.length).toBe(of(open, STUFF.fence).length + 14); expect(more.length).toBe(14);
+    const arc = more.slice(2).map(([x, z]) => Math.hypot(x, z)); for (const r of arc) { expect(r).toBeGreaterThan(77); expect(r).toBeLessThan(79.5); } expect(Math.min(...more.slice(2).map(([, z]) => -z))).toBeGreaterThan(50);
+  });
   it('puts the backstop behind home plate', () => { const [b] = of(ball, STUFF.fence), away = (b[0] - 10) * Math.SQRT1_2 + (-b[1] - 20) * Math.SQRT1_2; expect(away).toBeLessThan(-4); });
   it('covers the ground a little past the outline, on the land, facing up', () => {
     const s = surfaces([tennis], (x) => 100 + x * 0.01), xs = s.P.filter((_, i) => i % 3 === 0), zs = s.P.filter((_, i) => i % 3 === 2);
@@ -81,6 +90,7 @@ describe('what is said of them', () => {
     expect(o.poi().find((p) => p.n === 'Campsites, Blue Lake')?.k).toBe('Campground'); expect(o.replaces({ n: "Lake Market", x: 0, z: 0 })).toBe(true); expect(o.replaces({ n: '', x: 60, z: -60 })).toBe(false);
     const m = o.card('visit:0')!, c = o.card('visit:1')!; expect(m.rows![0]).toEqual(['Good to know', 'Saturdays in summer']); expect(m.prov).toMatch(/may have changed/); expect(c.site).toBe('https://camps.example/1'); expect(c.rows![0][1]).toMatch(/^40 parties/); expect(c.prov).toMatch(/not known here: ask/); o.file = file;
   });
+  it('says how many fields are of artificial turf', () => { o.file = { ...file, grounds: [{ n: 'Green', x: 0, y: 0, k: { soccer: 3 }, l: 1, t: 1, m: 1 }] }; expect(o.card('ground:0')!.rows).toContainEqual(['Surface', '1 of artificial turf']); expect(o.card('ground:0')!.prov).toContain('list of lamps'); o.file = file; });
   it('knows every kind of place the city\'s file has', () => { const p = new URL('../cities/kelowna/static/city/outdoors.json', import.meta.url), f = JSON.parse(readFileSync(p, 'utf8')) as OutdoorsFile; o.file = f; expect(o.spots().length).toBeGreaterThan(300); expect(f.visits!.every((v, i) => o.card(`visit:${i}`)!.name && Number.isFinite(v.x))).toBe(true); expect(new Set(f.visits!.map((v) => v.k)).size).toBe(8); o.file = file; });
   it('writes a name below its mark, by the same few pixels from any height', () => { const n = o.names().find((q) => q.n === 'Hill')!; expect(n.pad).toBe(-32); en.mpp = 5; expect(n.pad).toBe(-80); en.mpp = 2; });
 });

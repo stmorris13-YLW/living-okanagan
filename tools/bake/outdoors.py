@@ -68,6 +68,12 @@ def court(g, sport, lit='', hoops=''):
         if s < .5 or min(L, W) < 3.4: return None
     return [k, round(x, 1), round(n, 1), b, round(l, 1), round(w, 1), i, j, int(turn), round(L, 1), round(W, 1), on | half]
 
+def known(c, g, n, q):
+    """A court with what the city knows of it added to its last number: 1 lit and 4 where its floodlights stand is known (they are drawn there), 8 artificial turf, 16 fenced all round.
+    q: {"masts": [[x, n]], "turf": [names], "fenced": [sports]}, of the park it lies in"""
+    f = (5 if any(g.distance(Point(m)) < 20 for m in q.get('masts', ())) else 0) | (8 if n and n in q.get('turf', ()) else 0) | (16 if c[0] in q.get('fenced', ()) else 0)
+    return [*c[:-1], c[-1] | f]
+
 def home(p):
     """A ball field is a fan with home plate at its sharpest square corner: ((x, n), unit vector to second base, how far the field reaches)"""
     c = shapely.get_coordinates(p.simplify(4).exterior)[:-1]; m = np.array(xy(p.centroid)); best = None
@@ -94,7 +100,7 @@ def grounds(rows, parks, near=70.0):
         for i in got: r = rows[i][1]; k[r[0]] += r[6] * r[7] if len(r) == 12 else 1
         c = shapely.union_all([rows[i][0] for i in got]); p = rows[max(got, key=lambda i: -rows[i][0].centroid.distance(c.centroid))][0].representative_point()
         inside = sorted((parks[j][0].area, parks[j][1]) for j in pt.query(p, predicate='within')) if pt is not None else []
-        out.append(dict(n=inside[0][1] if inside else '', x=round(p.x), y=round(p.y), k=dict(k.most_common()), l=int(any(rows[i][1][-1] & 1 for i in got))))
+        out.append(dict(n=inside[0][1] if inside else '', x=round(p.x), y=round(p.y), k=dict(k.most_common()), l=int(any(rows[i][1][-1] & 1 for i in got)), **({'t': t} if (t := sum(len(rows[i][1]) == 12 and rows[i][1][-1] >> 3 & 1 for i in got)) else {}), **({'m': 1} if any(rows[i][1][-1] & 4 for i in got) else {})))
     return out
 
 # ------------------------------------------------------------------ trails
@@ -289,11 +295,12 @@ def main():
     limit = shapely.box(*(float(v) for v in fwd(W, S)), *(float(v) for v in fwd(E, N)))
     geo = lambda r: (lambda g: g if g.is_valid else g.buffer(0))(to_local(shapely.from_wkb(r['geometry'])))
     # courts
-    use = [(geo(r), r) for r in R['land_use'] if r['class'] in ('pitch', 'track') or name(r)]; C = []
+    use = [(geo(r), r) for r in R['land_use'] if r['class'] in ('pitch', 'track') or name(r)]; C = []; told = [(g, say['courts'][name(r)]) for g, r in use if name(r) in say.get('courts', {}) and r['class'] in PLACES]
     for g, r in use:
         t = tags(r)
         if r['class'] not in ('pitch', 'track') or not limit.contains(g): continue
-        c = court(g, t.get('sport') or ('running' if r['class'] == 'track' else ''), t.get('lit', ''), t.get('hoops', ''))
+        q = next((v for p, v in told if p.contains(g.representative_point())), {}); sport = t.get('sport') or ('running' if r['class'] == 'track' else ''); sport = q.get('sport', {}).get(name(r) or '?') or q.get('sport', {}).get(sport, sport)
+        c = court(g, sport, t.get('lit', ''), t.get('hoops', '')); c = c and known(c, g, name(r), q)
         if c and not any(q.intersection(g).area > .5 * g.area for q, o in C[-60:] if o[0] == c[0]): C.append((g, c))
     parks = [(g, name(r)) for g, r in use if name(r) and polys(g) and r['class'] in PLACES]
     play = grounds(C, parks)
@@ -335,7 +342,7 @@ def main():
     spots = [(KIND[own(r)], g, name(r), tags(r)) for r in R['land_use'] if own(r) in KIND for g in [geo(r)] if g.area and limit.contains(g)]
     camps = [(g, name(r), tags(r)) for r in R['infrastructure'] if r['class'] == 'camp_site' for g in [geo(r).representative_point()] if limit.contains(g)]
     V = visits(spots, camps, R['place'], lambda q: limit.contains(Point(q)), [q for q in parks if q[1] and not VAGUE.match(q[1])], [(geo(r), name(r)) for r in R['water'] if name(r) and r['class'] in ('lake', 'reservoir')], say.get('visits'), {flat(CITY['name']), *map(flat, CITY.get('region', '').split())})
-    out = dict(note=FILE_NOTE, v=rel, courts=[c for _, c in C], grounds=play, trails=T, marinas=sorted(H, key=lambda h: -h['b']), former=former(R['place'], lambda q: limit.contains(Point(q)), [say.get(k, {}) for k in ('makers', 'marinas', 'visits')]), tiles={f'{a}_{b}': {k: v for k, v in t.items() if v} for (a, b), t in sorted(tiles.items())}, makers=P, visits=V)
+    out = dict(note=FILE_NOTE, v=rel, courts=[c for _, c in C], masts=[m for _, v in told for m in v.get('masts', ())], grounds=play, trails=T, marinas=sorted(H, key=lambda h: -h['b']), former=former(R['place'], lambda q: limit.contains(Point(q)), [say.get(k, {}) for k in ('makers', 'marinas', 'visits')]), tiles={f'{a}_{b}': {k: v for k, v in t.items() if v} for (a, b), t in sorted(tiles.items())}, makers=P, visits=V)
     f = os.path.join(CITY_DIR, 'static', 'city', 'outdoors.json'); os.makedirs(os.path.dirname(f), exist_ok=True)
     row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
     with open(f, 'w', encoding='utf8') as o:   # a line to each thing, so that a change to the file can be read

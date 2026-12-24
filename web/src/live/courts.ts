@@ -6,9 +6,9 @@ import { COMMON_FRAG, COMMON_VERT, U } from '../engine/env.ts';
  * distance, and what stands about them. Where a court is, which way it lies and how many share an outline comes from the map
  * (tools/bake/outdoors.py); nets, hoops, goals, fences and the colour of the paint are what such a court usually has.
  */
-/** [sport, x, n, bearing of the long side, length, width, how many along, how many across, 1 where they lie across, length and width of the lines, 1 lit | 2 half a court] */
+/** [sport, x, n, bearing of the long side, length, width, how many along, how many across, 1 where they lie across, length and width of the lines, 1 lit | 2 half a court | 4 its floodlights are on the list of masts | 8 artificial turf] */
 export type Pad = [string, number, number, number, number, number, number, number, number, number, number, number];
-/** a ball field: [sport, x, n of home plate, bearing to second base, how far it reaches, metres between the bases, 1 lit] */
+/** a ball field: [sport, x, n of home plate, bearing to second base, how far it reaches, metres between the bases, 1 lit | 4 as above | 16 fenced all round] */
 export type Diamond = [string, number, number, number, number, number, number];
 /** a running track: [sport, x, n, bearing, length, width, lanes, 1 lit] */
 export type Oval = [string, number, number, number, number, number, number, number];
@@ -26,7 +26,7 @@ export const STUFF = { metal: 0, dark: 1, white: 2, ring: 3, wood: 4, lamp: 5, y
 /** [x, z, metres above the ground, turn (radians, x towards z), length, height, width, what of] */
 export type Box = [number, number, number, number, number, number, number, number];
 export function furniture(c: Court): Box[] {
-  const out: Box[] = [], [k, x, n, bearing] = c, at = placer(x, n, bearing), t = Math.atan2(-Math.cos((bearing * Math.PI) / 180), Math.sin((bearing * Math.PI) / 180)), lit = isPad(c) ? !!(c[11] & 1) : !!c[c.length - 1];
+  const out: Box[] = [], [k, x, n, bearing] = c, at = placer(x, n, bearing), t = Math.atan2(-Math.cos((bearing * Math.PI) / 180), Math.sin((bearing * Math.PI) / 180)), last = c[c.length - 1] as number, lit = (last & 5) === 1;   // poles are put up where the map says only that it is lit
   const put = (a: number, b: number, up: number, l: number, h: number, w: number, of: number, turn = 0) => { const [px, pz] = at(a, b); out.push([px, pz, up, t + turn, l, h, w, of]); };
   const pole = (a: number, b: number, h: number) => { put(a, b, 0, 0.2, h, 0.2, STUFF.metal); put(a, b, h, 0.5, 0.45, 1.7, STUFF.lamp); };
   if (isPad(c)) {
@@ -44,9 +44,20 @@ export function furniture(c: Court): Box[] {
   } else if (isBall(c)) {
     const [, , , , reach, base] = c, s = base / 27.4, r = Math.SQRT1_2, line = (d: number, off: number, side: number): [number, number] => [d * r - off * r, side * (d * r + off * r)];
     put(-7 * s - 1, 0, 0, 0.05, 5, 8, STUFF.fence); for (const e of [-1, 1]) { const [a, b] = line(1, 7.6 * s + 1, e); put(a, b, 0, 8, 5, 0.05, STUFF.fence, (e * Math.PI) / 4); const [a1, b1] = line(base * 0.72, 8 * s + 1, e); put(a1, b1, 0, base * 0.9, 1.8, 0.05, STUFF.fence, (e * Math.PI) / 4); const [a2, b2] = line(base * 0.55, 6.4 * s + 1, e); put(a2, b2, 0, 6, 0.45, 0.4, STUFF.wood, (e * Math.PI) / 4); }
+    if (last & 16) {   // out along the foul lines, and round the outfield from one to the other
+      const off = 3, from = base * 1.25, R = reach - 1, to = Math.sqrt(R * R - off * off), len = to - from, end = Math.PI / 4 + Math.asin(off / R), n = 12, seg = (2 * end) / n;
+      for (const e of [-1, 1]) { const [a, b] = line(from + len / 2, off, e); put(a, b, 0, len, 1.8, 0.05, STUFF.fence, (e * Math.PI) / 4); }
+      for (let i = 0; i < n; i++) { const g = -end + (i + 0.5) * seg, r0 = R * Math.cos(seg / 2); put(r0 * Math.cos(g), r0 * Math.sin(g), 0, 2 * R * Math.sin(seg / 2), 2.4, 0.05, STUFF.fence, g + Math.PI / 2); }
+    }
     if (lit) for (const e of [-1, 1]) for (const d of [base * 0.6, reach * 0.62]) { const [a, b] = line(d, 11, e); pole(a, b, 18); }
   } else if (lit) for (const a of [-0.3, 0.3]) for (const e of [-1, 1]) pole(a * c[4], e * (c[5] / 2 + 3), 16);
   return out;
+}
+
+/** a floodlight mast that stands where the city's own list has it, turned to the nearest court */
+export function mast([x, n]: [number, number], list: Court[]): Box[] {
+  let best = Infinity, t = 0; for (const c of list) { const ball = isBall(c), [a, b] = placer(c[1], c[2], c[3])(ball ? c[4] * 0.45 : 0, 0), d = Math.hypot(a - x, b + n); if (d < best) { best = d; t = Math.atan2(b + n, a - x); } }
+  return [[x, -n, 0, t, 0.28, 18, 0.28, STUFF.metal], [x, -n, 18, t, 0.5, 0.45, 3.4, STUFF.lamp], [x, -n, 17.2, t, 0.5, 0.45, 3.4, STUFF.lamp]];
 }
 
 /** metres that the ground of a court reaches past its outline, to cover the line the map itself draws there */
@@ -91,7 +102,7 @@ void main(){
       if(k==4){ m=step(.5,fract(p.x/11.))*2.-1.; vec2 g=vec2(h.x-r.x,r.y); float pb=box(vec2(g.x,p.y),vec2(16.5,20.16)*s), gb=box(vec2(g.x,p.y),vec2(5.5,9.16)*s);
         l=max(ink(d,w),max(along(p.x,w,r.y,-1.,h.y),max(ink(length(p)-9.15*s,w),max(ink(length(p),.5),ink(length(vec2(g.x-11.*s,p.y)),.4))))); l=max(l,max(ink(pb,w),ink(gb,w))*step(0.,g.x)); l=max(l,along(length(vec2(g.x-11.*s,p.y))-9.15*s,w,g.x,16.5*s,99.)); l=max(l,along(length(vec2(g.x,r.y-h.y))-1.*s,w,d,-9.,0.)); }
       else { s=h.x/68.6; float yd=.9144*s, f=h.x-18.3*s, z=mod(r.x+2.5*yd,5.*yd)-2.5*yd; l=max(ink(d,.2),max(along(r.x-f,.2,r.y,-1.,h.y),along(z,w,r.y,-1.,step(r.x,f)*h.y))); float ht=mod(r.x+.5*yd,yd)-.5*yd; l=max(l,along(ht,w,abs(r.y-h.y+21.9*s),-1.,.35)*step(r.x,f)); m=step(.5,fract(p.x/(10.*yd)))*2.-1.; }
-      a=turf(m*smoothstep(4.,1.,px)*.8); }
+      a=turf(m*smoothstep(4.,1.,px)*.8); if(fl>8.) a=vec3(.060,.150,.052)*(.93+.10*noise(vW.xz*.31))*(1.+m*.05*smoothstep(4.,1.,px)); }                ${'' /* artificial turf: darker, even, and green all year */}
   } else if(k==8){
     hard=.6; vec2 p=abs(vQ); float R=vA.y*.5, s=vA.x*.5-R, d=length(vec2(max(p.x-s,0.),p.y))-R, W=vA.z*1.22; al=inside(d)*inside(-d-W); a=vec3(.40,.085,.045); a*=.9+.2*noise(vW.xz*.4);
     float n=mod(-d+.61,1.22)-.61; w=.06; l=ink(n,w); l=max(l,along(vQ.x-s*.92,.08,vQ.y,R-W,R)); if(al<.01) discard;
@@ -124,10 +135,10 @@ void main(){ REFLCLIP int k=int(vOf+.5); vec3 N=normalize(vN), V=normalize(camer
 /** every court of the city: two draws for the ground and the solid things, one for what is netting */
 export class Courts {
   group = new THREE.Group(); private far = { value: 1 }; private near = { value: 1 }; private solid: THREE.Object3D[] = []; private spots: [number, number][];
-  constructor(list: Court[], private height: Height) {
+  constructor(list: Court[], private height: Height, masts: [number, number][] = []) {
     const s = surfaces(list, height), g = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', s.P, 3], ['q', s.Q, 2], ['A', s.A, 4], ['B', s.B, 4]] as const) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); g.setIndex(s.I);
     const ground = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U, uFar: this.far }, vertexShader: GV, fragmentShader: GF, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -40 })); ground.frustumCulled = false; ground.renderOrder = 3; this.group.add(ground);
-    const all = list.flatMap(furniture); for (const net of [false, true]) { const b = all.filter((q) => q[7] >= 10 === net); if (b.length) { const m = this.boxes(b, net); this.solid.push(m); this.group.add(m); } }
+    const all = [...list.flatMap(furniture), ...masts.flatMap((m) => mast(m, list))]; for (const net of [false, true]) { const b = all.filter((q) => q[7] >= 10 === net); if (b.length) { const m = this.boxes(b, net); this.solid.push(m); this.group.add(m); } }
     this.spots = list.map((c) => [c[1], -c[2]]);
   }
   private boxes(b: Box[], net: boolean) {
