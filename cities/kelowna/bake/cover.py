@@ -43,6 +43,12 @@ def watery(geo):
     if 'watery' not in _kept: _kept['watery'] = shapely.union_all([g.buffer(8) for g, c in places(geo) if sum(s for k, _, s in c if k in DAMP) >= .5] or [shapely.Polygon()]); shapely.prepare(_kept['watery'])
     return _kept['watery']
 
+def mottle(x, n, size):
+    """soft patches about `size` metres across, -1 to 1, the same ones every time"""
+    u, v = np.asarray(x) / size, np.asarray(n) / size; i, j = np.floor(u), np.floor(v); a, b = u - i, v - j; a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b)
+    r = lambda i, j: (np.sin(i * 127.1 + j * 311.7 + size) * 43758.5453) % 1.0
+    return ((r(i, j) * (1 - a) + r(i + 1, j) * a) * (1 - b) + (r(i, j + 1) * (1 - a) + r(i + 1, j + 1) * a) * b) * 2 - 1
+
 def COVER(geo):
     import shapely
     from rasterio.features import rasterize
@@ -59,8 +65,10 @@ def COVER(geo):
         i = np.round((ax[0] - X[0, 0]) / cell).astype(int); j = np.round((an[1] - N[0, 0]) / cell).astype(int); ii = (i >= 0) & (i < X.shape[1]); jj = (j >= 0) & (j < X.shape[0])
         sub = (a[jj][:, ii] >= 2).astype('f4'); jg, ig = np.meshgrid(j[jj], i[ii], indexing='ij'); np.add.at(crown, (jg.ravel(), ig.ravel()), sub.ravel()); np.add.at(n_, (jg.ravel(), ig.ravel()), 1); crown = soft(crown / np.maximum(n_, 1), 4)
         dn, dx = np.gradient(Z, cell); steep = np.hypot(dn, dx); stand = Z - soft(Z, 45); north = np.clip(-dn / .35, -1, 1)
-        # a place that is part rock shows it where it is steepest or stands out; elsewhere only a cliff is bare
-        rocky = soft(share(lambda k, u: BARE.get((k, u), 0)), 6); bare = np.clip((steep - (1.02 - .62 * rocky)) / .22 + rocky * np.clip(stand / 5, -.6, .8), 0, 1) * (.35 + .65 * np.clip(rocky * 2 + (steep > .8), 0, 1)); bare = soft(bare.astype('f4'), 4)
-        damp = soft(share(lambda k, u: DAMP.get(k, .35 if u == 'sh' else 0)), 10); green = np.clip(damp + .34 + .42 * north - .09 * stand / 3 + .25 * (crown - .3), 0, 1) * (1 - bare)
+        # a place that is part rock shows it where it is steep or stands out, in outcrops with grass between them; elsewhere only a cliff is bare
+        rocky = soft(share(lambda k, u: BARE.get((k, u), 0)), 6); patch = mottle(X, N, 46) * .6 + mottle(X, N, 21) * .4
+        bare = np.clip((steep - (1.0 - .45 * rocky)) / .3 + rocky * (.10 + np.clip(stand / 9, -.3, .35) + .95 * patch), 0, 1) * np.clip(.25 + rocky * 1.2 + (steep > .8), 0, 1); bare = soft(bare.astype('f4'), 3)
+        # damper on slopes that face north and in the gullies, and no two places quite alike
+        damp = soft(share(lambda k, u: DAMP.get(k, .35 if u == 'sh' else 0)), 10); green = np.clip(damp + .30 + .40 * north - .045 * stand + .30 * (crown - .25) + .30 * mottle(X, N, 140) + .22 * mottle(X, N, 38), 0, 1) * (1 - bare)
         return np.stack([crown, bare, green, open_])
     return [cover]
