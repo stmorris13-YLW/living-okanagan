@@ -1,0 +1,58 @@
+// The /living-ok-build skill: that only the user can start it, that what it points to is there, and that none of its limits has been dropped.
+// Whether Claude keeps to them is tried by hand: .claude/skills/living-ok-build/VALIDATION.md.
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const DIR = '.claude/skills/living-ok-build';
+const read = (p: string) => readFileSync(p, 'utf8');
+const [, head, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(read(`${DIR}/SKILL.md`))!;
+const field = Object.fromEntries(head!.split('\n').map((l) => /^([\w-]+):\s*(.*)$/.exec(l)!.slice(1))) as Record<string, string>;
+const refs = readdirSync(`${DIR}/references`).map((f) => `references/${f}`);
+const all = [body!, ...refs.map((f) => read(`${DIR}/${f}`))].join('\n');
+
+describe('/living-ok-build', () => {
+  it('is found under its name, and started by the user only', () => {
+    expect(field.name).toBe('living-ok-build');
+    expect(field['disable-model-invocation']).toBe('true');
+    expect(field['user-invocable']).not.toBe('false');
+    expect(field.description!.length).toBeGreaterThan(50); expect(field.description!.length).toBeLessThanOrEqual(1024);
+    expect(body).toContain('$ARGUMENTS');
+  });
+  it('grants itself nothing', () => { for (const k of ['allowed-tools', 'hooks', 'context', 'agent']) expect(field).not.toHaveProperty(k); });
+  it('stays short, and links to all its references', () => {
+    expect(body!.split('\n').length).toBeLessThan(150);
+    expect([...new Set([...body!.matchAll(/\]\((references\/[^)]+)\)/g)].map((m) => m[1]))].sort()).toEqual(refs.sort());
+  });
+
+  // a sentence that goes missing here is a limit that was taken away: the user decides that, not an edit for length
+  it.each([
+    ['fetches first', /Run `git fetch origin` by itself/],
+    ['stops on main, tiles or no branch', /branch is `main`, `tiles`, or none/],
+    ['stops on another workstream\'s branch', /branch belongs to another workstream/],
+    ['does not switch branches', /Do not switch branches/],
+    ['keeps uncommitted work', /List uncommitted work you did not make, leave it/],
+    ['looks for the same work elsewhere', /another workstream has built, or is building, the same thing/],
+    ['hands out no numbers', /Never pick a number/],
+    ['leaves out unsettled shared changes', /Otherwise leave it out/],
+    ['holds Mission Creek\'s numbers', /WS-MISSION's ground numbers/],
+    ['holds Kettle Valley\'s ground', /WS-KETTLE's ground change/],
+    ['reports only what ran', /only if you ran it on the code as it stands/],
+    ['never forces a push', /Never force a push, with lease or without/],
+    ['does not go round the hooks', /Never go round it, change it/],
+    ['does not merge', /merge a pull request or any branch/],
+    ['does not publish maps', /publish or replace a map/],
+    ['does not deploy', /deploy, or change protected production data/],
+    ['needs the user\'s own yes', /explicit yes for that very thing/],
+  ])('%s', (_, words) => expect(all).toMatch(words));
+
+  // the rules come with chore/worktree-governance. Until they are on this branch there is nothing to compare with.
+  const DOCS = ['CLAUDE.md', 'docs/WORKTREE-PROTOCOL.md', 'docs/WORKTREE-REGISTER.md', 'docs/SHARED-NUMBERS.md', 'docs/INTEGRATION.md'];
+  it.skipIf(!existsSync(DOCS[1]!))('names documents and sections that exist', () => {
+    for (const d of DOCS) { expect(all).toContain(d); expect(existsSync(d), d).toBe(true); }
+    const headings = DOCS.flatMap((d) => read(d).split('\n').filter((l) => /^#+ /.test(l)).map((l) => l.replace(/^#+ (\d+\. )?/, '')));
+    for (const h of ['Building and testing', 'Where they meet', 'Ground types', 'Cards for places', 'Files and interfaces', 'What can go on meanwhile']) { expect(all).toContain(`"${h}"`); expect(headings).toContain(h); }
+    for (const f of ['Can resume', 'Risks', 'Agreed shared files', 'Interfaces']) expect(read(DOCS[2]!)).toContain(`| ${f} |`);
+    for (const w of ['WS-MISSION', 'WS-KETTLE']) { expect(all).toContain(w); expect(read(DOCS[2]!)).toContain(`### ${w}`); }
+    expect(existsSync('.claude/hooks/session-start.mjs')).toBe(true);
+  });
+});
