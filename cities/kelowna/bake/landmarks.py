@@ -216,7 +216,8 @@ def hill_playground(x, n, g, land=None):
         for s in (-2.4, 2.4): [k.bar((px + o, py + s, b - .2), (px, py + s, b + 2.5), .075, GREEN) for o in (-1.3, 1.3)]
         k.bar((px, py - 2.4, b + 2.5), (px, py + 2.4, b + 2.5), .08, GREEN)
         for s in (-1.1, 1.1): [k.bar((px, py + s + o, b + 2.5), (px, py + s + o, b + low + .2), .065, '#2b2b2b') for o in (-.2, .2)]; k.block(px - .15, py + s - .3, px + .15, py + s + .3, b + low + .1, b + low + (.45 if low < .5 else .25), '#2b2b2b')
-    sx, sy = 0, -4.5; b = at(sx, sy); k.block(sx - 3.2, sy - 2.6, sx + 3.2, sy + 2.6, b - .3, b + .2, '#dcc795')            # the sandbox and its fence
+    sx, sy = 0, -4.5; b = max(at(sx + e, sy + o) for e in (-3.2, 0, 3.2) for o in (-2.6, 0, 2.6)) + .1       # the sandbox and its fence: level, so it stands clear of the slope
+    k.block(sx - 3.4, sy - 2.8, sx + 3.4, sy + 2.8, b - 1.2, b + .2, POST); k.block(sx - 3.2, sy - 2.6, sx + 3.2, sy + 2.6, b, b + .33, '#dcc795')
     for u in np.linspace(-3.4, 3.4, 6): [k.block(sx + u - .065, sy + e - .065, sx + u + .065, sy + e + .065, b - .3, b + 1.0, POST) for e in (-2.8, 2.8)]
     for e in (-2.8, 2.8): [k.bar((sx - 3.4, sy + e, b + z), (sx + 3.4, sy + e, b + z), .065, POST) for z in (.5, .95)]
     for e in (-3.4, 3.4): [k.bar((sx + e, sy - 2.8, b + z), (sx + e, sy + (2.8 if e < 0 else 1.4), b + z), .065, POST) for z in (.5, .95)]

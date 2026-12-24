@@ -10,6 +10,9 @@ import json, os, numpy as np
 
 SOURCE = 'https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/2_3-mosaic-1m-%s.tif'     # dtm the ground, dsm the top
 FADE, CELL, FLOWN = 250.0, 10.0, 2018
+# The map draws the ground in squares of 31 m, each folded once. Ground smoothed over about 20 m folds less, so fewer streets go under a
+# fold (over 25 cm under, in Kettle Valley: 4.4% with the elevation tiles, 3.8% unsmoothed, 0.8% so), for a mean error of 1.2 m, not 0.8 (3.2 with the tiles).
+SMOOTH = 2.0                                           # squares of CELL
 CITY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
 def fade(d):
@@ -64,11 +67,13 @@ def standing(geo, lon, lat, reach=2):
 def GROUND(geo, x0, n1):
     import shapely
     from geo import inv, to_local
+    from scipy import ndimage
     out = []
     for name, outline in surveyed():
         area = to_local(outline); a, b, c, d = area.buffer(FADE).bounds
         c0, c1, r0, r1 = int((a - x0) // CELL), int((c - x0) // CELL) + 1, int((n1 - d) // CELL), int((n1 - b) // CELL) + 1
         path = os.path.join(geo, 'misc', f'ground_{r0}_{c0}_{r1}_{c1}.npy'); X, N = np.meshgrid(x0 + (np.arange(c0, c1) + .5) * CELL, n1 - (np.arange(r0, r1) + .5) * CELL)
         if not os.path.exists(path): os.makedirs(os.path.dirname(path), exist_ok=True); np.save(path, survey(*(np.asarray(v) for v in inv(X, N))))
-        z = np.load(path); w = np.where(np.isfinite(z), fade(shapely.distance(area, shapely.points(X, N))), 0.0); out.append((r0, c0, np.nan_to_num(z), w))
+        z = np.load(path); known = np.isfinite(z); have = ndimage.gaussian_filter(known.astype(float), SMOOTH); z = ndimage.gaussian_filter(np.where(known, z, 0.0), SMOOTH) / np.maximum(have, 1e-6)
+        out.append((r0, c0, z, np.where(known, fade(shapely.distance(area, shapely.points(X, N))), 0.0)))
     return out
