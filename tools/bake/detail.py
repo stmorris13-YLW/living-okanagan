@@ -11,7 +11,7 @@ from shapely.geometry import Point, Polygon
 from solids import extrude, paint
 
 # ---------------------------------------------------------------------------------------------------- what stands about
-PROP = {k: i for i, k in enumerate(['car', 'launch', 'yacht', 'davit', 'post', 'bench', 'signal', 'shelter', 'table'])}
+PROP = {k: i for i, k in enumerate(['car', 'launch', 'yacht', 'davit', 'post', 'bench', 'signal', 'shelter', 'table', 'mast'])}
 def prop_code(kind, bearing):
     """what a thing is and the way it faces (radians, anticlockwise from east) in one number: kind × 512 + 512ths of a turn"""
     return PROP[kind] * 512 + int(round(bearing / (2 * math.pi) * 512)) % 512
@@ -28,7 +28,7 @@ def tangent(line, s):
     L = line.length; a, b = line.interpolate(max(0, s - 1.5)), line.interpolate(min(L, s + 1.5)); return unit((b.x - a.x, b.y - a.y))
 
 # ---------------------------------------------------------------------------------------------------- roads
-HALF = {2: 8.0, 3: 6.6, 4: 6.0, 5: 4.6}   # from the middle to the kerb, for a class of street where nothing says
+HALF = {1: 8.0, 2: 8.0, 3: 6.6, 4: 6.0, 5: 4.6}   # from the middle to the kerb, for a class of street where nothing says
 def kerb_widths(roads, kerbs, walls):
     """How wide each street is between its kerbs, from lines drawn along them: [(half the width, the pavement beyond it)].
     roads are (line, class, drawn width, name, whether two-way); kerbs are lines; walls are the footprints beside them. A street no
@@ -55,6 +55,30 @@ def kerb_widths(roads, kerbs, walls):
                 near.append(min([p.distance(walls[k]) for k in hit], default=18.0))
         room = float(np.percentile(near, 12)) if near else 18.0; half = max(w / 2, min(half, room - 1.8, 11.0))
         out.append((half, float(np.clip(room - half, 1.5, 3.4))))
+    return out
+
+LANE, GUTTER = 3.4, .6
+def carriageway(lanes):
+    """how wide a highway through a detailed neighbourhood is drawn: its lanes and a gutter, with no hard shoulders"""
+    return lanes * LANE + GUTTER
+def medians(ways, roadway, reach=8.0):
+    """The ground between the two halves of a divided road: [(outline, whether it is wide enough to be planted)]. `ways` are the
+    one-way halves, (line, half its width between kerbs), of one street; `roadway` is every roadway, which a median stops short of."""
+    if len(ways) < 2: return []
+    road = shapely.union_all([g.buffer(h, cap_style='flat') for g, h in ways]); gap = shapely.difference(road.buffer(reach).buffer(-reach), shapely.union_all([road, roadway])).buffer(-.3).buffer(.3); out = []
+    for p in shapely.get_parts(gap):
+        if p.geom_type != 'Polygon' or p.area < 12: continue
+        near = [g for g, _ in ways if g.distance(p) < reach + 6]; q = p.representative_point(); u = [tangent(g, g.project(q)) for g in near]
+        if not any(np.dot(a, b) < -.7 for i, a in enumerate(u) for b in u[i + 1:]): continue             # between two that go the same way, or at a bend
+        bed = p.buffer(-1.0, join_style='mitre').buffer(-.7).buffer(.7); beds = [b for b in shapely.get_parts(bed) if b.geom_type == 'Polygon' and b.area > 25]
+        out.append((p, False)); out += [(b, True) for b in beds]
+    return out
+def diamonds(line, lanes, every=70.0, clear=14.0):
+    """the diamonds painted along the kerb lane of a one-way road, for a lane kept for buses and shared cars: [quad]"""
+    out, L = [], line.length; k = int((L - 2 * clear) // every) + 1 if L > 2 * clear else 0
+    for i in range(k):
+        s = L / 2 + (i - (k - 1) / 2) * every; u = tangent(line, s); r = np.array([u[1], -u[0]]); c = np.array(line.interpolate(s).coords[0][:2]) + r * (lanes - 1) / 2 * LANE; a, b = 1.8, .55
+        for x, y in ((1, 1), (1, -1), (-1, 1), (-1, -1)): e, f = c + u * a * x, c + r * b * y; d = unit(f - e); out.append(quad((e + f) / 2, d, np.array([-d[1], d[0]]), math.hypot(*(f - e)) / 2, .09))
     return out
 
 def junctions(roads):
@@ -156,6 +180,15 @@ def stall_lines(ss):
 def parked(ss, full, salt=1.0):
     """cars in some of the stalls, a few of them backed in, none quite in the middle: [(x, n, bearing)]"""
     return [(x + (chance(x, n, 5) - .5) * .3, n + (chance(x, n, 6) - .5) * .3, b + (math.pi if chance(x, n, 7) < .22 else 0) + (chance(x, n, 8) - .5) * .05) for x, n, b in ss if chance(x, n, salt) < full]
+def lot_lamps(ss, every=34.0):
+    """Lamp masts in a car park, where two rows of stalls meet nose to nose: [(x, n, bearing)], none nearer another than `every`"""
+    if len(ss) < 40: return []
+    nose = np.array([(x + math.cos(b) * DEEP / 2, n + math.sin(b) * DEEP / 2) for x, n, b in ss]); b = np.array([q[2] for q in ss]); t = STRtree(shapely.points(nose)); kept, out = [], []
+    for i in np.lexsort((nose[:, 1].round(1), nose[:, 0].round(1))):
+        if any(math.hypot(nose[i][0] - x, nose[i][1] - n) < every for x, n in kept): continue
+        if not any(math.cos(b[j] - b[i]) < -.9 for j in t.query(shapely.points(nose[i]).buffer(2.4), predicate='intersects') if j != i): continue
+        kept.append(tuple(nose[i])); out.append((float(nose[i][0]), float(nose[i][1]), float(b[i])))
+    return out
 def along_kerb(line, full, road, half, avoid):
     """cars along a kerb, just inside it as the road is drawn, facing the way the traffic beside them goes (on the right): [(x, n, bearing)]"""
     out = []
@@ -272,6 +305,66 @@ def awnings(p, z0, street):
             w = min(6.0, L / k - .8) / 2; d, zt, zb = 1.25, z0 + 3.5, z0 + 2.75; e, f = q - u * w, q + u * w
             V = np.array([[*e, zt], [*f, zt], [*(e + m * d), zb], [*(f + m * d), zb], [*(e + m * d), zb - .28], [*(f + m * d), zb - .28], [*e, zb], [*f, zb]])
             out.append((V, np.array([2, 3, 0, 3, 1, 0, 4, 5, 2, 5, 3, 2, 6, 4, 2, 6, 2, 0, 5, 7, 3, 7, 1, 3]), CLOTH[int(r * 997) % len(CLOTH)]))
+    return out
+
+BRAND = [paint(c) for c in ('#22395c', '#8c2a26', '#2c5a44', '#3b3d40', '#6b5a48', '#5d7480', '#c9c2b2', '#7a6a55')]        # no shop's own colours, nor its sign
+def is_store(p, h, lots, street):
+    """whether a shop stands back from the street behind its own car park, as those of a mall and a big box do"""
+    if p.area < 700 or h > 16: return False
+    c = np.asarray(shapely.geometry.polygon.orient(p.simplify(.8)).exterior.coords)[:, :2]; lot = way = 0.0
+    for a, b in zip(c, c[1:]):
+        L = math.hypot(*(b - a)); u = unit(b - a); m = np.array([u[1], -u[0]]); q = (a + b) / 2
+        if L < 8: continue
+        if street is not None and street.contains(Point(q + m * 3.5)): way += L
+        elif faces(q, m, lots): lot += L
+    return lot > 14 and lot > way
+def faces(q, m, lots):
+    """whether a wall looks out over a car park: one lies within 22 m of it, straight ahead"""
+    return any(lots.contains(Point(q + m * d)) for d in (5.0, 9.0, 14.0, 20.0)) if lots is not None else False
+def store(p, z0, h, lots):
+    """What is on the walls of a shop that stands behind its car park: glazed fronts and a canopy along a row of small shops, a
+    porch at the door of a large one, and loading doors round the back: [(vertices, triangles, what)], where what is
+    'shops' for a glazed front, 'dark' for a door's glass, or a tint"""
+    c = np.asarray(shapely.geometry.polygon.orient(p.simplify(.8)).exterior.coords)[:, :2]; small = p.area < 1500; out, front, back = [], [], []
+    for a, b in zip(c, c[1:]):
+        L = math.hypot(*(b - a)); u = unit(b - a); m = np.array([u[1], -u[0]]); q = (a + b) / 2
+        if L >= 7: (front if faces(q, m, lots) else back).append((L, q, u, m))
+    if not front: return out
+    long = max(L for L, *_ in front)
+    for L, q, u, m in front:
+        if small or not p.contains(Point(q - m * 38)):                                 # no room behind it for a large shop
+            if L < long * .2: continue
+            out.append((*slab(q + m * .12, u, m, L / 2 - .5, .14, z0 - .5, z0 + min(4.3, h - .2)), 'shops'))
+            if h > 4.6: out.append((*slab(q + m * 1.15, u, m, L / 2 - .3, 1.1, z0 + 3.9, z0 + 4.25), DARK if chance(*q, 3) < .5 else GREY))
+            for i in range(max(1, int(L // 26))):                                          # a shop here and there has a taller front
+                k = max(1, int(L // 26)); w = min(5.5, L / k / 2 - 1); t = q + u * L * ((i + .3 + .4 * chance(*q, i)) / k - .5)
+                if h > 4.6 and w > 2: out.append((*slab(t + m * .35, u, m, w, .42, z0 + 4.3, z0 + h + .9), BRAND[int(chance(*t, 5) * 997) % len(BRAND)]))
+        elif L >= 16 and L >= long * .3:
+            k = max(1, int(round(L / 85)))
+            for i in range(k):
+                t = q + u * L * ((i + .5 + .24 * (chance(*q, i) - .5)) / k - .5); w = float(np.clip(L / k * .16, 4.5, 9.0)); top = z0 + max(h + 1.1, 6.4); g = BRAND[int(chance(*t, 5) * 997) % len(BRAND)]
+                out.append((*slab(t + m * 1.1, u, m, w, 1.3, z0 - .5, top), g)); out.append((*slab(t + m * 2.45, u, m, w * .72, .14, z0 - .5, z0 + 3.4), 'dark'))
+                out.append((*slab(t + m * 3.2, u, m, w * .86, .95, z0 + 3.5, z0 + 3.9), PALE)); out.append((*slab(t + m * 2.5, u, m, w * .55, .16, top - 2.4, top - .8), PALE if g != BRAND[6] else DARK))
+                for e in (-1, 1): out.append((*slab(t + u * e * w * .8 + m * 3.9, u, m, .2, .2, z0 - .5, z0 + 3.5), PALE))
+            out.append((*slab(q + m * .06, u, m, L / 2 - .1, .09, z0 - .5, z0 + 1.0), GREY))
+    if not small:
+        for L, q, u, m in sorted(back, key=lambda s: -s[0])[:2]:
+            if L < 22: continue
+            for i in range(min(4, int(L // 16))): t = q + u * (L * (chance(*q, 7) * .3 - .3) + i * 4.6); out.append((*slab(t + m * .1, u, m, 1.4, .12, z0 + .9, z0 + 4.0), PALE)); out.append((*slab(t + m * .2, u, m, 1.7, .25, z0 - .5, z0 + .9), DARK))
+    return out
+def plant(p, z):
+    """the roof of a large shop at height z: air handlers in rows, a gas line's worth of small vents, and on some of them rooflights"""
+    o, u, v, A, B = frame(p); room = p.buffer(-2.6); out = []; lit = p.area > 2600 and chance(*o, 11) < .6; shapely.prepare(room)
+    nx, ny = max(1, int(A // 17)), max(1, int(B // 15))
+    for i in range(nx):
+        for j in range(ny):
+            c = o + u * A * (i + .5) / nx + v * B * (j + .5) / ny; r = chance(*c, 3); a, b = 1.3 + .7 * r, .95 + .3 * r
+            if r < .68 and room.contains(_box(c, u, v, a, b)): out.append((*slab(c, u, v, a, b, z, z + 1.15 + .6 * r), GREY if r < .4 else PALE))
+            elif room.contains(Point(c)): out.append((*slab(c, u, v, .3, .3, z, z + .7), DARK))
+            if lit:
+                for k in (-1, 1):
+                    q = c + u * A / nx * .5 + v * k * B / ny * .25
+                    if room.contains(_box(q, u, v, 1.3, .7)): out.append((*slab(q, u, v, 1.2, .6, z, z + .3), RAIL))
     return out
 
 def look(use, h, area, cls, r):

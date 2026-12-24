@@ -5,9 +5,9 @@ import { COMMON_FRAG, COMMON_VERT, U } from './env.ts';
  * What stands about a street drawn in detail: parked cars, moored boats, lamp posts, benches, signals. The tile gives the
  * place, the way it faces and the kind (tools/bake/detail.py PROP); its size and colour come from the place, so they hold still.
  */
-export const KINDS = ['car', 'launch', 'yacht', 'davit', 'post', 'bench', 'signal', 'shelter', 'table'] as const;
+export const KINDS = ['car', 'launch', 'yacht', 'davit', 'post', 'bench', 'signal', 'shelter', 'table', 'mast'] as const;
 /** how far off each kind stops being drawn, as a share of the farthest */
-export const REACH = [1, 1, 1, 0.55, 0.55, 0.3, 0.6, 0.45, 0.3];
+export const REACH = [1, 1, 1, 0.55, 0.55, 0.3, 0.6, 0.45, 0.3, 0.6];
 // a corner is an anchor, stretched to the size of the car it is on, and an offset in metres from it; and what it is made of
 const enum P { Body, Glass, Top, Dark, White, Metal, Wood, Lamp, Cloth, Red, Amber, Green, Pole }
 type Mesh = { off: number[]; anc: number[] };
@@ -45,6 +45,7 @@ function shape(kind: string, near: boolean): Mesh {
   if (kind === 'signal') { pole(m, 0, 0, 0, 6.3, 0.13, 0.09, P.Metal); boxy(m, -0.05, 0.05, 5.75, 5.87, 0, 5.6, P.Metal); for (const z of [2.7, 5.2]) { boxy(m, -0.1, 0.1, 4.75, 5.8, z, z + 0.36, P.Dark); for (const [i, c] of [P.Red, P.Amber, P.Green].entries()) face(m, [[0.12, 5.5 - i * 0.32, z + 0.07], [0.12, 5.5 - i * 0.32, z + 0.29], [0.12, 5.72 - i * 0.32, z + 0.29], [0.12, 5.72 - i * 0.32, z + 0.07]], c); } }
   if (kind === 'shelter') { boxy(m, -0.8, 0.9, 2.35, 2.47, -1.9, 1.9, P.Metal); face(m, [[-0.7, 0.2, -1.8], [-0.7, 0.2, 1.8], [-0.7, 2.3, 1.8], [-0.7, 2.3, -1.8]], P.Glass); for (const z of [-1.8, 1.8]) { face(m, [[-0.7, 0.2, z], [0.3, 0.2, z], [0.3, 2.3, z], [-0.7, 2.3, z]], P.Glass); pole(m, 0.75, z, 0, 2.35, 0.04, 0.04, P.Dark); pole(m, -0.7, z, 0, 2.35, 0.04, 0.04, P.Dark); } boxy(m, -0.55, -0.15, 0.42, 0.48, -1.3, 1.3, P.Wood); }
   if (kind === 'table') { boxy(m, -0.4, 0.4, 0.7, 0.76, -0.9, 0.9, P.Wood); for (const x of [-0.85, 0.6]) boxy(m, x, x + 0.25, 0.4, 0.45, -0.9, 0.9, P.Wood); boxy(m, -0.7, 0.7, 0, 0.7, -0.5, -0.42, P.Dark, P.Dark, [0.5, 0.5, 0]); boxy(m, -0.7, 0.7, 0, 0.7, 0.42, 0.5, P.Dark, P.Dark, [0.5, 0.5, 0]); }
+  if (kind === 'mast') { boxy(m, -0.3, 0.3, 0, 0.75, -0.3, 0.3, P.Metal); pole(m, 0, 0, 0.75, 9.4, 0.1, 0.07, P.Metal); boxy(m, -0.05, 0.05, 9.3, 9.4, -1.0, 1.0, P.Metal); for (const z of [-1.15, 1.15]) { boxy(m, -0.22, 0.22, 9.28, 9.44, z - 0.35, z + 0.35, P.Pole); face(m, [[-0.2, 9.27, z - 0.32], [0.2, 9.27, z - 0.32], [0.2, 9.27, z + 0.32], [-0.2, 9.27, z + 0.32]], P.Lamp); } }
   return m;
 }
 /** [near, far] geometry of a kind; only a car has a plainer one for far off */

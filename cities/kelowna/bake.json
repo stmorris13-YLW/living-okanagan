@@ -7,8 +7,10 @@
   ],
   "parts": true,
   "podiums": true,
-  "detail": ["Downtown Kelowna"],
-  "lanes": [["^Harvey Avenue$", 3]],
+  "detail": ["Downtown Kelowna", "Capri Landmark", "Midtown", "Benvoulin"],
+  "corridors": [["^(Harvey Avenue|Highway 97 North)$", 70, [-300, -800, 6050, 1100]]],
+  "hov": [["^(Harvey Avenue|Highway 97 North)$", [0, -800, 6050, 1100]]],
+  "lanes": [["^Harvey Avenue$", 3], ["^Highway 97 North$", 3, [4300, -800, 6950, 2640]]],
   "landmarks": [["Laurel Pack|VQA Wine|Train Station Pub", "brick", 0], ["Rotary Centre for the Arts", "brick", 0]],
   "dense": [
     "Downtown Kelowna",
