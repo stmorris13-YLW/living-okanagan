@@ -1,0 +1,79 @@
+diff --git a/cities/kelowna/bake.json b/cities/kelowna/bake.json
+index 506df09..29c04b7 100644
+--- a/cities/kelowna/bake.json
++++ b/cities/kelowna/bake.json
+@@ -6,6 +6,10 @@
+     "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=15"
+   ],
+   "parts": true,
++  "trails": {
++    "least": 2500,
++    "skip": "Snowmobile|Moto|Dirt Bike|A Sanchez|Ski Trail|Quad"
++  },
+   "dense": [
+     "Downtown Kelowna",
+     "Pandosy",
+diff --git a/tools/bake/codec.py b/tools/bake/codec.py
+index 3a3897e..f6bccdc 100644
+--- a/tools/bake/codec.py
++++ b/tools/bake/codec.py
+@@ -33,7 +33,7 @@ if __name__ == '__main__':
+     m = json.load(open(C + '/meta.json')); raw = gzip.open(C + '/height.bin.gz').read()
+     if raw[:4] != b'LBH2': height(C + '/height.bin.gz', np.frombuffer(raw, '<i2').reshape(m['gh'], m['gw']))
+     H = hashlib.sha256()
+-    extra = [f for f in ('tracks.json', 'ski.json') if os.path.exists(f'{C}/{f}')]
++    extra = [f for f in ('tracks.json', 'ski.json', 'play.json') if os.path.exists(f'{C}/{f}')]
+     for f in sorted(fs) + [C + '/height.bin.gz', C + '/shore.bin.gz', C + '/shapes.json', C + '/places.json'] + [f'{C}/{f}' for f in extra]: H.update(open(f, 'rb').read())
+     m['v'] = H.hexdigest()[:10]; json.dump(m, open(C + '/meta.json', 'w'), separators=(',', ':'))
+     for f in ('meta.json', 'places.json', 'shapes.json', *extra): open(f'{C}/{f}.gz', 'wb').write(gzip.compress(open(f'{C}/{f}', 'rb').read(), 9, mtime=0))
+diff --git a/tools/bake/osm_extract.py b/tools/bake/osm_extract.py
+index 0ff4c2a..bd754c5 100644
+--- a/tools/bake/osm_extract.py
++++ b/tools/bake/osm_extract.py
+@@ -6,8 +6,8 @@ from geo import *
+ pbf, out = sys.argv[1], sys.argv[2]
+ fab = osmium.geom.WKBFactory()
+ PAD = 0.015
+-L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part')}
+-from osm_tags import ROAD, AREA, POI
++L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part', 'golf', 'court', 'marina')}
++from osm_tags import ROAD, AREA, GOLF, POI
+ def inb(lon, lat): return W - PAD < lon < E + PAD and S - PAD < lat < N + PAD
+ t0 = time.time(); n = 0
+ fp = osmium.FileProcessor(pbf).with_locations().with_areas()
+@@ -52,12 +52,14 @@ for o in fp:
+         cls = None
+         for (k, v), c in AREA.items():
+             if t.get(k) == v: cls = c; break
++        part = t.get('golf', ''); lei = t.get('leisure', '')
++        if part in GOLF: cls = GOLF[part]
+         if t.get('highway') in ('pedestrian', 'footway') and t.get('area') != 'yes' and o.from_way(): cls = None if cls == 'plaza' else cls
+         poi = None
+         if 'name' in t:
+             for k, vs in POI.items():
+                 if t.get(k) in vs: poi = (k, t[k]); break
+-        if not (want or cls or poi): continue
++        if not (want or cls or poi or lei == 'marina'): continue
+         try: g = wkb.loads(fab.create_multipolygon(o), hex=True)
+         except Exception: continue
+         c = g.bounds
+@@ -69,6 +71,9 @@ for o in fp:
+             if t.get('intermittent') != 'yes': L['water'].append((g, t.get('water', ''), t.get('name', ''), t.get('salt', ''), t.get('tidal', '')))
+         elif mm in ('pier', 'breakwater', 'quay', 'groyne'): L['pier'].append((g, mm, t.get('floating', '')))
+         elif cls: L['area'].append((g, cls, t.get('name', ''), t.get('sport', '')))
++        if part in GOLF or lei == 'golf_course': L['golf'].append((g, part if part in GOLF else 'golf_course', t.get('name', ''), t.get('ref', ''), t.get('par', '')))
++        if lei == 'pitch': L['court'].append((g, t.get('sport', ''), t.get('name', ''), t.get('surface', ''), t.get('lit', '')))
++        if lei == 'marina': L['marina'].append((g, t.get('name', '')))
+         if 'building:part' in t: L['part'].append((g, dict((x.k, x.v) for x in t)))
+         elif b:
+             nm = t.get('name', '')
+diff --git a/tools/bake/osm_tags.py b/tools/bake/osm_tags.py
+index db1ec89..360e6d3 100644
+--- a/tools/bake/osm_tags.py
++++ b/tools/bake/osm_tags.py
+@@ -11,3 +11,5 @@ AREA = {('leisure','park'):'park',('leisure','garden'):'park',('leisure','golf_c
+  ('aeroway','aerodrome'):'aerodrome',('aeroway','apron'):'apron',('place','square'):'plaza',('highway','pedestrian'):'plaza',('highway','footway'):'plaza',('area:highway','*'):None}
+ POI = {'tourism':{'museum','attraction','gallery','viewpoint','hotel','artwork','zoo','aquarium','theme_park'},'amenity':{'theatre','library','university','college','hospital','place_of_worship','townhall','courthouse','concert_hall','arts_centre','cinema','marketplace','ferry_terminal','bus_station','school','fire_station','police','fountain','music_venue','stadium'},
+  'leisure':{'stadium','park','marina','nature_reserve','garden','golf_course','sports_centre'},'historic':{'monument','memorial','castle','fort','ship','building','battlefield','abbey','ruins','tower'},'railway':{'station'},'man_made':{'lighthouse','bridge','tower','obelisk','windmill'},'aeroway':{'terminal','aerodrome'},'office':{'government'},'natural':{'peak','bay','cape','beach'}}
++# the parts of a golf course (golf=*), each drawn as what it is; a driving range is mown like a fairway
++GOLF = {'fairway':'fairway','driving_range':'fairway','green':'green','tee':'tee','bunker':'bunker','rough':'rough'}

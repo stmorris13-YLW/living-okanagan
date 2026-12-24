@@ -1,0 +1,513 @@
+diff --git a/tools/bake/bake.py b/tools/bake/bake.py
+index 2aaf5e6..8ac6444 100644
+--- a/tools/bake/bake.py
++++ b/tools/bake/bake.py
+@@ -11,6 +11,7 @@ areas.geojson beside it (see docs/NEW_CITY.md).
+     b/{x}_{y}.bin  m/  l/         buildings: full, mid, far (4 km)
+     t/{x}_{y}.bin                 surveyed trees, what grows in each 10 m cell (woods.py), street lights
+     ski.json                      ski lifts and runs, where the place has any (ski.py)
++    play.json                     golf courses, beaches, courts, trails, docks and places to go to (play.py)
+ """
+ import sys, os, json, struct, pickle, gzip, math, time, collections, traceback, re
+ import numpy as np, shapely, mapbox_earcut as earcut
+@@ -23,7 +24,7 @@ from multiprocessing import Pool
+ sys.path.insert(0, __file__.rsplit('/', 1)[0])
+ from geo import *
+ from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_solid, part_material, level_profile, joint_height, joins, LEVEL, replaces, residual
+-import woods, ski
++import woods, ski, play
+ 
+ GEO, OUT = sys.argv[1], sys.argv[2]
+ # what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "called": {map name: shown name}, "landmarks": [[regex, style, tint]]}
+@@ -31,7 +32,7 @@ BAKE = json.load(open(os.path.join(CITY_DIR, 'bake.json'), encoding='utf8')) if
+ ONLY = sys.argv[3] if len(sys.argv) > 3 else ''
+ Q = 16.0
+ for d in 'gfbmlt': os.makedirs(f'{OUT}/{d}', exist_ok=True)
+-MAT = {k: i for i, k in enumerate(['land', 'park', 'wood', 'grass', 'pitch', 'cemetery', 'golf', 'beach', 'wetland', 'rock', 'residential', 'commercial', 'industrial', 'campus', 'railyard', 'construction', 'parking', 'plaza', 'aerodrome', 'apron', 'pier', 'seawall', 'track', 'playground', 'scrub', 'reserve', 'pool', 'sidewalk', 'footpath', 'service', 'street', 'avenue', 'highway', 'runway', 'taxiway', 'rail', 'breakwater', 'water', 'deckside', 'busway', 'concourse', 'piste', 'orchard', 'vineyard'])}
++MAT = {k: i for i, k in enumerate(['land', 'park', 'wood', 'grass', 'pitch', 'cemetery', 'golf', 'beach', 'wetland', 'rock', 'residential', 'commercial', 'industrial', 'campus', 'railyard', 'construction', 'parking', 'plaza', 'aerodrome', 'apron', 'pier', 'seawall', 'track', 'playground', 'scrub', 'reserve', 'pool', 'sidewalk', 'footpath', 'service', 'street', 'avenue', 'highway', 'runway', 'taxiway', 'rail', 'breakwater', 'water', 'deckside', 'busway', 'concourse', 'piste', 'orchard', 'vineyard', 'rough', 'fairway', 'green', 'tee', 'bunker'])}
+ t0 = time.time()
+ def log(*a): print(f'[{time.time() - t0:6.1f}]', *a, flush=True)
+ 
+@@ -101,8 +102,12 @@ names = [w[3] for w in W_ITEMS if w[2]]; log('tidal inland polys', len(names), [
+ wt_geo = [w[0] for w in W_ITEMS]
+ ocean_parts = [p for g in ocean for p in shapely.get_parts(g)]
+ wt_tree, oc_tree, pier_tree = STRtree(wt_geo), STRtree(ocean_parts), STRtree(piers)
+-area_order = ['residential', 'commercial', 'industrial', 'campus', 'aerodrome', 'railyard', 'cemetery', 'reserve', 'park', 'golf', 'wetland', 'wood', 'scrub', 'grass', 'orchard', 'vineyard', 'beach', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'playground', 'pool']
+-AREAS = sorted([(p, c) for g, c, n, s in L['area'] for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > 20], key=lambda a: (area_order.index(a[1]), -a[0].area))
++area_order = ['residential', 'commercial', 'industrial', 'campus', 'aerodrome', 'railyard', 'cemetery', 'reserve', 'park', 'golf', 'wetland', 'wood', 'scrub', 'grass', 'orchard', 'vineyard', 'rough', 'fairway', 'tee', 'green', 'bunker', 'beach', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'playground', 'pool']
++# fairways nobody has mapped, seen from space: cities/<id>/fairways.geojson, made by a script of the city's own
++_fw = os.path.join(CITY_DIR, 'fairways.geojson')
++SEEN = play.unmapped(L.get('golf', []), [to_local(shapely.geometry.shape(f['geometry'])) for f in json.load(open(_fw, encoding='utf8'))['features']]) if os.path.exists(_fw) else []
++GOLF = ('rough', 'fairway', 'tee', 'green', 'bunker')
++AREAS = sorted([(p, c) for g, c, n, s in L['area'] + [(g, 'fairway', '', '') for g in SEEN] for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > (8 if c in GOLF else 20)], key=lambda a: (area_order.index(a[1]), -a[0].area))
+ ar_tree = STRtree([a[0] for a in AREAS])
+ log('areas', len(AREAS))
+ # what covers the ground where nobody has mapped it, from satellite land cover (overture_layers.py; none in an OpenStreetMap
+@@ -118,11 +123,11 @@ for g, c in L.get('cover', []):
+             if not q.is_empty: COV.append((q, c))
+ COV = [(p, c) for g, c in COV for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > 300]
+ cv_tree = STRtree([c[0] for c in COV])
+-# rows of vines and fruit trees run along a field's longer side: that bearing, in 256ths of half a turn
++# rows of vines and fruit trees, and the stripes of a mower, run along a field's longer side: that bearing, in 256ths of half a turn
+ def rows_of(p):
+     c = shapely.get_coordinates(shapely.minimum_rotated_rectangle(p)); d = np.diff(c[:3], axis=0) if len(c) > 2 else np.zeros((2, 2)); d = d[int(np.hypot(*d[1]) > np.hypot(*d[0]))]
+     return int(round((math.atan2(d[1], d[0]) % math.pi) / math.pi * 256)) % 256
+-AREA_INFO = {k: rows_of(p) for k, (p, c) in enumerate(AREAS) if c in ('orchard', 'vineyard')}
++AREA_INFO = {k: rows_of(p) for k, (p, c) in enumerate(AREAS) if c in ('orchard', 'vineyard', 'fairway', 'green', 'tee')}
+ # ski runs, hardest drawn first so the easy ones, which are wider, do not hide them; and lifts
+ PISTES = sorted(L.get('piste', []), key=lambda r: ski.info(r[1], r[3], False)); ps_tree = STRtree([r[0] for r in PISTES])
+ LIFTS = [l for l in (ski.lift(shapely.get_coordinates(g)[:, :2], c, n, o, d, k, L.get('pylon', []), height) for g, c, n, o, d, k in L.get('lift', []) if X0 < g.centroid.x < X1 and N0 < g.centroid.y < N1) if l]
+@@ -341,7 +346,7 @@ def painted(byc, bx, land, shape):
+             q = shape(k)
+             if q.is_empty: continue
+             if wood is not None and c == 'wood': q = shapely.intersection(q, shapely.union_all(under)) if under else Polygon()
+-            elif wood is not None and c in ('park', 'reserve'): q = shapely.difference(q, wood)
++            elif wood is not None and c in ('park', 'reserve', 'golf'): q = shapely.difference(q, wood)
+             elif c != 'wood': under.append(q)
+             if not q.is_empty: yield c, k, q
+ def runs(mesh, bx, step, fine):
+@@ -666,7 +671,7 @@ if os.path.exists(_ff):
+     log('forest zones', {n: round(float((ZONE == i + 1).mean()), 3) for i, n in enumerate(ZNAME)})
+ C_ORDER = list(CANOPY)
+ # where land cover and the map disagree, trees stand on these but not on the open kinds of land
+-WOODED = ('park', 'reserve', 'residential', 'campus', 'commercial', 'industrial')
++WOODED = ('park', 'reserve', 'golf', 'residential', 'campus', 'commercial', 'industrial')
+ 
+ def canopy(tx, ty, solid):
+     """the woods of a tile: 100 x 100 bytes, or None where nothing grows"""
+@@ -698,7 +703,7 @@ def canopy(tx, ty, solid):
+     kill += [ROADS[k][0].buffer(ROADS[k][3] / 2 + 2.5) for k in rd_tree.query(bx.buffer(20), predicate='intersects') if ROADS[k][1] != 8]
+     kill += [RUN[k][0].buffer(RUN[k][2] / 2 + 30) for k in rn_tree.query(bx.buffer(60), predicate='intersects')]
+     kill += [RAILS[k][0].buffer(5) for k in rl_tree.query(bx.buffer(5), predicate='intersects')]
+-    kill += [AREAS[k][0] for k in hit if AREAS[k][1] in ('aerodrome', 'pitch', 'apron', 'beach', 'parking')]
++    kill += [AREAS[k][0] for k in hit if AREAS[k][1] in ('aerodrome', 'pitch', 'apron', 'beach', 'parking', *GOLF[1:])]
+     kill += [r[0] if r[0].geom_type.endswith('Polygon') else r[0].buffer(ski.width(r[1], r[3]) / 2 + 2) for r in (PISTES[k] for k in ps_tree.query(bx.buffer(30), predicate='intersects')) if not r[4]]
+     kill += [shapely.LineString([(q[0], q[1]) for q in l['p']]).buffer(8) for l in LIFTS]
+     G_ = woods.grid(M_, ras([g for g in kill if not g.is_empty and g.intersects(bx)], Affine(5, 0, x0, 0, -5, n0 + TILE), 200), C_ORDER)
+@@ -839,6 +844,19 @@ def building_tile(tx, ty):
+     keep = [t for t in tall if t[5] - t[1] > 10 or t[6] > 320]
+     return (tx, ty, B.n, M.n, len(tr), len(la), keep, np.bincount(cg.ravel(), minlength=len(C_ORDER) + 1) if cg is not None else 0)
+ 
++def outdoors():
++    """what play.json holds, or None for a place with none of it. The city's own names for beaches and courses are in its things.json"""
++    path = os.path.join(CITY_DIR, 'static', 'things.json'); T = json.load(open(path, encoding='utf8'))['things'] if os.path.exists(path) else []
++    T = [(t['k'], t['n'], tuple(float(v) for v in fwd(t['at'][1], t['at'][0]))) for t in T]; far = re.compile(r'\b(Road|Rd|Street|St|Avenue|Drive|FSR|F S R|Forest Service)\b' + ''.join('|' + q for q in [BAKE.get('trails', {}).get('skip')] if q))
++    lakes = [(g, LAKE_LEVEL if LAKE_LEVEL is not None else 0.0, True) for g in ocean_parts] + [(w[0], w[1], w[0].area > 60000) for w in W_ITEMS]
++    within = [r for r in L.get('golf', []) if LIMIT.contains(r[0].representative_point())]
++    golf = play.courses(within, SEEN); spots = play.spots(L.get('spot', []), golf, lambda x, y: LIMIT.contains(shapely.Point(x, y)))
++    shore = play.beaches([(g, n) for g, c, n, _ in L['area'] if c == 'beach' and LIMIT.contains(g)], lakes); marinas = [g for g, _ in L.get('marina', []) if g.geom_type.endswith('Polygon')]
++    P = dict(golf=play.named(golf, T, 'golf', 900), beaches=play.named(shore, T, 'beach', 420), courts=play.courts([r for r in L.get('court', []) if LIMIT.contains(r[0])]),
++             trails=play.trails(L['road'], LIMIT, BAKE.get('trails', {}).get('least', 1500), lambda n: far.search(n), {n for k, n, _ in T if k == 'trail'}),
++             berths=play.berths([p for p in piers if LIMIT.contains(p)], shapely.union_all([g for g, _, big in lakes if big]), marinas), spots=spots)
++    log('outdoors', {k: len(v) for k, v in P.items()}); return P if any(P[k] for k in ('golf', 'beaches', 'courts')) else None
++
+ def run(job):
+     k, tx, ty = job
+     try: return k, {'g': ground_tile, 'f': far_tile, 'b': building_tile}[k](tx, ty)
+@@ -847,6 +865,8 @@ def run(job):
+ if __name__ == '__main__':
+     jobs = []
+     rng = [(tx, ty) for tx in range(TX0, TX1 + 1) for ty in range(TY0, TY1 + 1)]
++    if ONLY == 'play':   # only play.json again, after a change to play.py or things.json: half a minute instead of a whole bake
++        json.dump(outdoors(), open(f'{OUT}/play.json', 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False); sys.exit()
+     if ONLY == 'core': rng = [(x, y) for x, y in rng if -14 <= x <= 14 and -12 <= y <= 12]
+     elif ONLY: _w = [int(v) for v in ONLY.split(',')]; rng = [(x, y) for x, y in rng if _w[0] <= x <= _w[2] and _w[1] <= y <= _w[3]]   # west,south,east,north in tiles
+     jobs += [('b', *t) for t in rng] + [('g', *t) for t in rng]
+@@ -879,6 +899,8 @@ if __name__ == '__main__':
+     evergreen = round(float((stems * needles).sum() / max(stems.sum(), 1)), 2)
+     log('woods', {k: round(float(n) / 1e4) for k, n in zip(C_ORDER, grown[1:]) if n}, 'square km;', f'{stems.sum() / 1e6:.1f} million trees, {evergreen:.0%} evergreen')
+     if LIFTS: json.dump(dict(lifts=LIFTS, runs=ski.listed(PISTES, LIMIT)), open(f'{OUT}/ski.json', 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
++    PLAY = outdoors()
++    if PLAY: json.dump(PLAY, open(f'{OUT}/play.json', 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
+     HG16 = np.round((HG - BASE) * Q).astype('<i2')
+     open(f'{OUT}/height.bin.gz', 'wb').write(gzip.compress(HG16.tobytes(), 6))
+     called = BAKE.get('called', {})
+@@ -891,6 +913,6 @@ if __name__ == '__main__':
+         if name and c <= 5:
+             p = g.interpolate(.5, normalized=True); k = (name, round(p.x / 2500), round(p.y / 2500))
+             if k not in st or g.length > st[k][2]: st[k] = (round(p.x), round(p.y), g.length)
+-    json.dump(dict(lat0=LAT0, lon0=LON0, mLat=M_LAT, mLon=M_LON, tile=TILE, cell=CELL, gx0=GX0, gn0=GN0, gw=GW, gh=GH, base=BASE, mats=list(MAT), styles=list(STY), canopy=[CANOPY[k] for k in C_ORDER], evergreen=evergreen, ski=bool(LIFTS), tiles=man, hoods=hd, built=time.strftime('%Y-%m-%d'), city=CITY_ID), open(f'{OUT}/meta.json', 'w'), separators=(',', ':'))
++    json.dump(dict(lat0=LAT0, lon0=LON0, mLat=M_LAT, mLon=M_LON, tile=TILE, cell=CELL, gx0=GX0, gn0=GN0, gw=GW, gh=GH, base=BASE, mats=list(MAT), styles=list(STY), canopy=[CANOPY[k] for k in C_ORDER], evergreen=evergreen, ski=bool(LIFTS), play=bool(PLAY), tiles=man, hoods=hd, built=time.strftime('%Y-%m-%d'), city=CITY_ID), open(f'{OUT}/meta.json', 'w'), separators=(',', ':'))
+     json.dump(dict(places=places, poi=poi, streets=[[k[0], v[0], v[1]] for k, v in st.items()]), open(f'{OUT}/places.json', 'w'), separators=(',', ':'))
+     log('done', dict(tot), {k: len(v) for k, v in man.items()})
+diff --git a/tools/bake/overture_layers.py b/tools/bake/overture_layers.py
+index 8a231c0..ebd8a2c 100644
+--- a/tools/bake/overture_layers.py
++++ b/tools/bake/overture_layers.py
+@@ -11,6 +11,8 @@ sys.path.insert(0, __file__.rsplit('/', 1)[0])
+ PLACES = {'museum': ('tourism', 'museum'), 'art_gallery': ('tourism', 'gallery'), 'winery': ('tourism', 'attraction'), 'hospital': ('amenity', 'hospital'),
+           'library': ('amenity', 'library'), 'college_university': ('amenity', 'university'), 'stadium_arena': ('leisure', 'stadium'), 'movie_theater': ('amenity', 'cinema'),
+           'performing_arts_venue': ('amenity', 'theatre'), 'theatre_venue': ('amenity', 'theatre'), 'farmers_market': ('amenity', 'marketplace'), 'marina': ('leisure', 'marina')}
++# places to go to, by Overture's basic category, for play.json
++SPOTS = {'winery', 'brewery', 'distillery', 'farmers_market', 'campground', 'skating_rink', 'golf_course', 'marina'}
+ CONFIDENT = 0.95   # places come from business listings; below this many are closed or misplaced
+ NOT_WATER = {'swimming_pool', 'wastewater', 'fountain', 'reflecting_pool', 'hot_tub'}
+ HOODS = {'neighborhood': 'neighbourhood', 'macrohood': 'suburb', 'microhood': 'neighbourhood'}
+@@ -63,8 +65,8 @@ def fetch(theme, typ, rel):
+ def layers(R):
+     """the rows of each Overture type -> the layers of osm_extract.py, in local metres"""
+     from geo import to_local
+-    from osm_tags import ROAD, AREA, POI
+-    L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part', 'cover', 'piste', 'lift', 'pylon')}
++    from osm_tags import ROAD, AREA, GOLF, POI
++    L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part', 'cover', 'piste', 'lift', 'pylon', 'golf', 'court', 'marina', 'spot')}
+     geo = lambda r: to_local(shapely.from_wkb(bytes(r['geometry'])))
+     sound = lambda g: g if g.is_valid else g.buffer(0)
+     for r in R['segment']:
+@@ -95,6 +97,10 @@ def layers(R):
+                 continue
+             cls = next((v for (k, w), v in AREA.items() if t.get(k) == w), None)
+             if typ == 'land_use' and c in ('vineyard', 'orchard'): cls = c
++            if r['subtype'] == 'golf' and c in GOLF: cls = GOLF[c]
++            if poly and (c in GOLF or c == 'golf_course'): L['golf'].append((sound(g), c, nm, t.get('ref', ''), t.get('par', '')))
++            if poly and c == 'pitch': L['court'].append((sound(g), t.get('sport', ''), nm, t.get('surface', ''), t.get('lit', '')))
++            if c == 'marina': L['marina'].append((sound(g), nm))
+             if r['subtype'] == 'winter_sports':
+                 if c in PISTES: L['piste'].append((sound(g) if poly else g, c, nm or t.get('piste:name', ''), t.get('piste:difficulty', ''), t.get('gladed') == 'yes', t.get('lit') == 'yes'))
+                 continue
+@@ -115,6 +121,13 @@ def layers(R):
+     for r in R['division']:
+         k = HOODS.get(r['subtype']) or (r['class'] if r['subtype'] == 'locality' else None) or ('locality' if r['subtype'] == 'locality' else None)
+         if k and name(r): g = geo(r); L['place'].append((g.x, g.y, k, name(r), str(r.get('population') or '')))
++    seen = collections.defaultdict(list)
++    for r in sorted(R['place'], key=lambda r: -(r.get('confidence') or 0)):
++        k, n = r.get('basic_category'), name(r)
++        if k not in SPOTS or not n or (r.get('confidence') or 0) < CONFIDENT or r.get('operating_status') not in (None, 'open'): continue
++        g = geo(r)
++        if any(g.distance(q) < 1500 for q in seen[n.lower()]): continue   # listed twice
++        seen[n.lower()].append(g); L['spot'].append((g.x, g.y, k, n, next((u for u in r.get('websites') or [] if u.startswith('http')), '')))
+     have = {n.lower() for *_, n, _, _, _ in L['poi']}
+     for r in sorted(R['place'], key=lambda r: -(r.get('confidence') or 0)):
+         k = PLACES.get(r.get('basic_category')); n = name(r)
+diff --git a/tools/bake/play.py b/tools/bake/play.py
+new file mode 100644
+index 0000000..8b27bed
+--- /dev/null
++++ b/tools/bake/play.py
+@@ -0,0 +1,257 @@
++"""What people do outdoors, for play.json beside the tiles: golf courses hole by hole, beaches with their shore, courts and
++pitches with the way they face, and named trails. The ground itself (fairways, greens, sand) is painted by bake.py.
++
++Everything here is worked out from outlines. Nothing is made up where a map is blank: a course without mapped greens has no flags."""
++import math, re, unicodedata, collections, numpy as np, shapely, shapely.affinity
++R = lambda v, k=1: round(float(v), k)
++xy = lambda g: (float(g.x), float(g.y))
++
++def frame(p):
++    """(centre x, n, bearing of the long side in radians from east to north, length, width) of an outline"""
++    c = shapely.get_coordinates(shapely.minimum_rotated_rectangle(p))
++    if len(c) < 5: return None
++    a, b = c[1] - c[0], c[2] - c[1]; la, lb = math.hypot(*a), math.hypot(*b)
++    if lb > la: a, la, lb = b, lb, la
++    m = c[:4].mean(0); return float(m[0]), float(m[1]), math.atan2(a[1], a[0]) % math.pi, la, lb
++
++# ------------------------------------------------------------------ golf
++def groups(points, near=38.0):
++    """tee boxes that stand together belong to one hole: [[index, ...]]"""
++    left, out = set(range(len(points))), []
++    while left:
++        todo, g = [left.pop()], []
++        while todo:
++            i = todo.pop(); g.append(i); hit = [j for j in left if math.dist(points[i], points[j]) < near]; left.difference_update(hit); todo += hit
++        out.append(sorted(g))
++    return out
++
++def runs(g, fairways, ends):
++    """the ways back from a green: chains of fairways that begin beside it, each going on from where the last one ends, as
++    [(fairways from the green out, points where each begins and ends, metres of gaps)]"""
++    out = []; pg = shapely.points(g)
++    def go(chain, pts, gap, at):
++        for k, f in enumerate(fairways):
++            if k in chain or ends[k] < (60 if not chain else 35): continue
++            q = shapely.points(at); d = f.distance(q)
++            if d > (62 if not chain else 115): continue
++            near = shapely.get_coordinates(shapely.shortest_line(f, q))[0]; c = shapely.get_coordinates(f); far = c[int(np.argmax(np.hypot(*(c - near).T)))]; run = math.dist(near, far)
++            if run < .6 * ends[k] or math.dist(far, g) > 560 or math.dist(far, g) < math.dist(at, g) + 40: continue
++            if chain and bend(np.subtract(pts[-1][1], pts[-1][0]), np.subtract(far, near)) > 65: continue
++            n = (chain + [k], pts + [(tuple(near), tuple(far))], gap + d); out.append(n)
++            if len(n[0]) < 3: go(*n, tuple(far))
++    go([], [], 0.0, g); return out
++def bend(u, v): return math.degrees(math.acos(max(-1, min(1, float(np.dot(u, v)) / max(1e-6, float(np.hypot(*u) * np.hypot(*v)))))))
++
++def holes(tees, fairways, greens):
++    """Which tee plays to which green, by way of which fairways: [(tee point, [points between], green point)]. The map has the pieces
++    but not which belong together, so each green is followed back along its fairway to the tees beyond it, and the course is
++    shared out so that no tee is used twice and the whole is likeliest. A guess, good enough to walk golfers round."""
++    from scipy.optimize import linear_sum_assignment
++    if not tees or not greens: return []
++    tp = [xy(t.centroid) for t in tees]; G = [xy(g.centroid) for g in greens]; T = groups(tp); ends = [frame(f)[3] for f in fairways]; W = [runs(g, fairways, ends) for g in G]
++    cost = np.full((len(G), len(T)), 1e6); via = {}
++    for i, g in enumerate(G):
++        more = {tuple(c[:-1]) for c, _, _ in W[i]}; long = any(ends[c[0]] > 120 for c, _, _ in W[i])
++        for j, t in enumerate(T):
++            a = tp[max(t, key=lambda k: math.dist(tp[k], g))]; d = math.dist(a, g)
++            if 70 < d < 235: cost[i, j] = 60 + abs(d - 150) * .3 + (90 if long else 0)   # one shot, no fairway between
++            for c, pts, gap in W[i]:
++                (_, _), (near, far) = pts[0], pts[-1]; dt = math.dist(a, far)
++                if dt > 260 or math.dist(a, g) < 150: continue
++                v = gap * .6 + max(0, dt - 60) * .3 + max(0, bend(np.subtract(far, near), np.subtract(a, far)) - 50) * 1.2 * min(1, dt / 40) + (30 if tuple(c) in more else 0)
++                if v < cost[i, j]: cost[i, j] = v; via[i, j] = (c, pts)
++    out, used = [], set(); r, c = linear_sum_assignment(cost)
++    for i, j in sorted(zip(r, c), key=lambda q: cost[q]):
++        ks, pts = via.get((i, j), ([], []))
++        if cost[i, j] > 170 or used & set(ks): continue
++        used |= set(ks); a = tp[max(T[j], key=lambda q: math.dist(tp[q], G[i]))]
++        out.append((a, [q for k, (near, far) in reversed(list(zip(ks, pts))) for q in middle(fairways[k], far, near)], G[i]))
++    return out
++
++def middle(f, a, b, step=60.0):
++    """points down the middle of a fairway from one end to the other, round a bend if it has one"""
++    a, b = np.array(a), np.array(b); d = b - a; L = float(np.hypot(*d)); u = d / max(L, 1e-6); side = np.array([-u[1], u[0]]); out, last = [], a
++    for s in np.arange(25, max(26, L - 15), step):
++        q = shapely.intersection(f, shapely.LineString([a + u * s - side * 160, a + u * s + side * 160])); at = shapely.points(last + u * step)
++        ps = [p for p in shapely.get_parts(q) if p.geom_type == 'LineString' and p.length > 1]
++        if ps: last = np.array(xy(min(ps, key=lambda p: p.distance(at)).centroid)); out.append(tuple(last))
++    return out
++
++def courses(golf, extra=(), near=45.0):
++    """[{n name, c centre, a hectares, greens, tees [x, n, bearing, length, width], holes [[x, n, ...] from tee to green], count of each part, sky:
++    fairways seen from space}], one for each course. A course drawn twice counts once, and one without a name keeps ''."""
++    C = []
++    for g, c, n, *_ in sorted((r for r in golf if r[1] == 'golf_course'), key=lambda r: (not r[2], -r[0].area)):
++        if g.area > 4000 and not any(shapely.intersection(g, q[0]).area > .5 * g.area for q in C): C.append((g, n))
++    if not C: return []
++    # one course in two or more pieces, either side of a road
++    M = []
++    for g, n in C:
++        k = next((i for i, (q, m) in enumerate(M) if n and m == n and q.distance(g) < 1500), None)
++        if k is None: M.append((g, n))
++        else: M[k] = (shapely.union(M[k][0], g), n)
++    C = M; tree = shapely.STRtree([g for g, _ in C]); own = collections.defaultdict(lambda: collections.defaultdict(list))
++    for g, c, *_ in golf:
++        if c == 'golf_course': continue
++        hit = tree.query(g, predicate='dwithin', distance=near)
++        if len(hit): own[min(hit, key=lambda i: (C[i][0].distance(g), C[i][0].area))][c].append(g)
++    for g in extra:
++        hit = tree.query(g.representative_point(), predicate='within')
++        if len(hit) and not own[hit[0]]['fairway']: own[hit[0]]['sky'].append(g)
++    out = []
++    for i, (g, n) in enumerate(C):
++        o = own[i]; p = g.representative_point(); H = holes(o['tee'], o['fairway'], o['green'])
++        out.append(dict(n=n, c=[R(p.x), R(p.y)], a=R(g.area / 1e4), greens=[[R(v) for v in xy(q.representative_point())] for q in o['green']],
++                        tees=[[R(f[0]), R(f[1]), R(f[2], 2), R(f[3]), R(f[4])] for f in map(frame, o['tee']) if f],
++                        holes=[[R(v) for q in ([a] + v_ + [z]) for v in q] for a, v_, z in H],
++                        k={k: len(v) for k, v in sorted(o.items()) if k not in ('sky', 'rough') and v}, sky=len(o['sky'])))
++    return out
++
++# ------------------------------------------------------------------ beaches
++def beaches(areas, waters, least=250.0, reach=14.0):
++    """[{n, c, a square metres, y height of the water, p outline, s its shore as lines with the water on the left}] for sand that meets a lake or the
++    sea; a dune or a gravel bar with no such shore is not a beach. waters: [(outline, level or None for a river, large enough to swim in)]"""
++    W_ = [w for w in waters if w[2] and w[1] is not None]
++    if not W_: return []
++    tree = shapely.STRtree([w[0] for w in W_]); out = []
++    for g, n in areas:
++        if g.area < least: continue
++        best = None
++        for k in tree.query(g, predicate='dwithin', distance=reach):
++            w, y, _ = W_[k]; edge = shapely.intersection(shapely.boundary(shapely.intersection(w, g.buffer(200).envelope)), g.buffer(reach))
++            edge = shapely.line_merge(shapely.union_all([p for p in shapely.get_parts(edge) if p.geom_type == 'LineString'])) if not edge.is_empty else edge
++            if best is None or edge.length > best[0].length: best = (edge, w, y)
++        if best is None or best[0].length < 18: continue
++        edge, w, y = best; shapely.prepare(w); lines = []
++        for p in sorted((q for q in shapely.get_parts(edge.simplify(1.5)) if q.geom_type == 'LineString' and q.length > 12), key=lambda q: -q.length)[:4]:
++            c = shapely.get_coordinates(p); m = p.interpolate(.5, normalized=True); q = p.interpolate(min(.5 + 2 / p.length, 1), normalized=True); u = np.array([q.x - m.x, q.y - m.y]); u /= max(np.hypot(*u), 1e-6)
++            if not shapely.contains_xy(w, m.x - u[1] * 3, m.y + u[0] * 3): c = c[::-1]
++            lines.append([R(v) for v in c.ravel()])
++        if not lines: continue
++        r = g.representative_point(); big = max(shapely.get_parts(g), key=lambda q: q.area).simplify(1.2)
++        out.append(dict(n=n, c=[R(r.x), R(r.y)], a=round(g.area), y=R(y, 2), p=[R(v) for v in shapely.get_coordinates(big.exterior)[:-1].ravel()], s=lines))
++    return sorted(out, key=lambda b: -b['a'])
++
++# ------------------------------------------------------------------ courts and pitches
++SPORT = {'tennis': 'tennis', 'pickleball': 'pickleball', 'basketball': 'basketball', 'soccer': 'soccer', 'baseball': 'baseball', 'softball': 'baseball', 'beachvolleyball': 'volleyball', 'volleyball': 'volleyball', 'american_football': 'gridiron', 'canadian_football': 'gridiron', 'football': 'soccer', 'ice_hockey': 'rink', 'hockey': 'rink', 'ice_skating': 'rink'}
++SIZE = {'tennis': (23.77, 10.97), 'pickleball': (13.41, 6.10), 'basketball': (28, 15), 'soccer': (100, 64), 'volleyball': (16, 8), 'gridiron': (137, 59), 'rink': (61, 26)}   # metres, the playing lines
++FULL = {'tennis': (36.6, 18.3), 'pickleball': (18.3, 9.1), 'basketball': (30, 17), 'volleyball': (22, 14)}   # with the room round them
++
++def courts(rows):
++    """[[kind, x, n, bearing, length, width]] of the playing lines. An outline round several courts side by side is shared out among them."""
++    out = []
++    for g, sport, *_ in rows:
++        k = next((SPORT[s] for s in str(sport).split(';') if s in SPORT), None); f = frame(g) if k and g.geom_type in ('Polygon', 'MultiPolygon') else None
++        if not f: continue
++        x, n, b, l, w = f
++        if k == 'baseball':
++            if min(l, w) > 25: out.append([k, *corner(g)])
++            continue
++        L, W = SIZE[k]; many = [(1, 1)]
++        if k in FULL: a, c = FULL[k]; many = [(max(1, round(l / a)), max(1, round(w / c))), (max(1, round(l / c)), max(1, round(w / a)))]
++        # the way round that fills the outline best: courts lengthwise, or across it
++        fit = lambda q, la, wa: min(la / (q[0]), l) and abs(math.log((l / q[0]) / la)) + abs(math.log((w / q[1]) / wa))
++        turn = k in FULL and fit(many[1], FULL[k][1], FULL[k][0]) < fit(many[0], *FULL[k]) - 1e-9; q = many[1] if turn else many[0]
++        cl, cw = l / q[0], w / q[1]; al, aw = (cw, cl) if turn else (cl, cw); s = min(1.0, al * .97 / L, aw * .97 / W)
++        if k in ('soccer', 'gridiron', 'rink'): s = 1.0; L, W = al * .92, aw * .9
++        if s < .45 or min(L, W) * s < 3.5: continue
++        u, v = (math.cos(b), math.sin(b)), (-math.sin(b), math.cos(b))
++        for i in range(min(q[0], 12)):
++            for j in range(min(q[1], 6)):
++                p, r = (i + .5) * cl - l / 2, (j + .5) * cw - w / 2
++                out.append([k, x + u[0] * p + v[0] * r, n + u[1] * p + v[1] * r, (b + (math.pi / 2 if turn else 0)) % math.pi, L * s, W * s])
++    return [[r[0], R(r[1]), R(r[2]), R(r[3], 3), R(r[4]), R(r[5])] for r in out]
++
++def corner(g):
++    """A ball field is a fan: home plate is at its sharpest square corner. -> (x, n, bearing from home to second base, reach, spread)"""
++    p = max(shapely.get_parts(g), key=lambda q: q.area); c = shapely.get_coordinates(p.simplify(4).exterior)[:-1]; m = xy(p.centroid); best = None
++    for i in range(len(c)):
++        a, b = c[i - 1] - c[i], c[(i + 1) % len(c)] - c[i]; la, lb = np.hypot(*a), np.hypot(*b)
++        if min(la, lb) < 12: continue
++        t = math.degrees(math.acos(max(-1, min(1, float(a @ b) / (la * lb))))); s = abs(t - 90) - min(la, lb) * .15
++        if best is None or s < best[0]: h = a / la + b / lb; best = (s, c[i], math.atan2(h[1], h[0]))
++    if best is None: best = (0, np.array(m), 0.0)
++    h = best[1]; return float(h[0]), float(h[1]), best[2] % (2 * math.pi), math.dist(h, m) * 2, 90.0
++
++# ------------------------------------------------------------------ trails
++WAYS = {'path', 'footway', 'cycleway', 'track', 'pedestrian', 'steps', 'bridleway'}
++def trails(roads, limit, least=700.0, skip=lambda n: False, keep=()):
++    """[{n, m metres, p [lines]}] of the paths that have a name, longest first: those of a length worth
++    a line on the map, and any in `keep`. roads: rows of layers.pkl 'road'"""
++    by = collections.defaultdict(list)
++    for r in roads:
++        if r[12] in WAYS and r[6] and not skip(r[6]) and r[0].intersects(limit): by[r[6]].append(shapely.intersection(r[0], limit))
++    out = []
++    for n, gs in by.items():
++        g = shapely.line_merge(shapely.union_all(gs)); m = g.length
++        if m < least and n not in keep: continue
++        out.append(dict(n=n, m=round(m), p=[[round(v) for v in shapely.get_coordinates(p.simplify(5)).ravel()] for p in shapely.get_parts(g) if p.geom_type == 'LineString' and p.length > 25]))
++    return sorted(out, key=lambda t: -t['m'])
++
++COMMON = {'winery', 'estate', 'cellars', 'golf', 'club', 'farm', 'market', 'marina', 'brewing', 'wine', 'wines', 'family', 'resort', 'arena', 'park', 'vineyard', 'vineyards', 'course', 'country', 'courses', 'company', 'okanagan', 'kelowna'}
++flat = lambda t: re.sub('[^a-z0-9]', '', unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode().lower())
++own_words = lambda name: {w for w in map(flat, re.split(r"[^\w']+", name)) if len(w) > 3 and w not in COMMON}
++def own_page(name, url):
++    """the address, if it looks like the place's own: a word of its name stands in it. Listings give strangers' pages for some."""
++    u = url.split('?')[0]; return u if any(w in flat(u) for w in own_words(name)) or len(flat(name)) > 6 and flat(name) in flat(u) else ''
++
++def spots(rows, golf, inside):
++    """[[kind, name, x, n, address]] of the wineries, breweries, markets and so on; a golf course gives its name and address to the course drawn there"""
++    out = []
++    for x, y, k, n, u in rows:
++        if not inside(x, y) or re.search(r'\b(Tours?|Trail|Central)\b', n): continue
++        u = own_page(n, u)
++        if k == 'golf_course':
++            near = min(golf, key=lambda c: math.dist(c['c'], (x, y)), default=None)
++            if near and near['n'] and own_words(near['n']) & own_words(n) and u and not near.get('u'): near['u'] = u
++            if near and not near['n'] and math.dist(near['c'], (x, y)) < 700: near['n'] = n; near['u'] = u
++        else: out.append([k, n, round(x), round(y), u])
++    return out
++
++def named(items, things, kind, reach, whole=lambda i: i['c']):
++    """give each item the name the city uses for the nearest thing of its kind: [{k, n, x, north}] from things.json"""
++    ts = [t for t in things if t[0] == kind]
++    for t in ts:
++        near = sorted((math.dist(whole(i), t[2]), k) for k, i in enumerate(items) if math.dist(whole(i), t[2]) < reach)
++        for d, k in near[:1]:
++            if d < items[k].get('_d', 1e9): items[k]['n'] = t[1]; items[k]['_d'] = d
++    for i in items: i.pop('_d', None)
++    return items
++
++def unmapped(golf, seen):
++    """the fairways seen from space that are still needed: those of courses with hardly any mapped"""
++    C = [g for g, c, *_ in golf if c == 'golf_course']; F = [g for g, c, *_ in golf if c == 'fairway']
++    if not C or not seen: return []
++    tree = shapely.STRtree(C); have = [sum(f.intersects(g) for f in F) for g in C]; out = []
++    for s in seen:
++        hit = tree.query(s.representative_point(), predicate='within')
++        if len(hit) and max(have[i] for i in hit) < 3 and not any(f.intersects(s) for f in F): out.append(s)
++    return out
++
++# ------------------------------------------------------------------ boats at their docks
++def berths(piers, water, marinas, least=25.0):
++    """[[x, n, bearing in hundredths of a radian, 1 in a marina]]: where a boat can lie. In a marina both sides of every finger, elsewhere the
++    lee of a private dock. Whether one is there is the renderer's guess."""
++    if not piers or water.is_empty: return []
++    shapely.prepare(water); solid = shapely.union_all([p.buffer(1.0) for p in piers]); shapely.prepare(solid); M = shapely.union_all([m.buffer(40) for m in marinas]) if marinas else None
++    if M is not None: shapely.prepare(M)
++    out, taken = [], {}
++    def put(x, n, b, m):
++        k = (int(x // 5), int(n // 5))
++        if any(math.dist((x, n), q) < 5.2 for i in (-1, 0, 1) for j in (-1, 0, 1) for q in taken.get((k[0] + i, k[1] + j), [])): return
++        hull = shapely.affinity.translate(shapely.affinity.rotate(shapely.box(-3.4, -1.2, 3.4, 1.2), b, origin=(0, 0), use_radians=True), x, n)
++        if solid.intersects(hull) or not water.contains(hull): return
++        taken.setdefault(k, []).append((x, n)); out.append([R(x), R(n), round(b * 100), int(m)])
++    for p in piers:
++        f = frame(p); m = M is not None and M.intersects(p)
++        if not f or p.area < least and not m: continue
++        for q in shapely.get_parts(p):
++            c = shapely.get_coordinates(shapely.simplify(q, .6).exterior)
++            for a, b in zip(c, c[1:]):
++                d = b - a; l = float(np.hypot(*d))
++                if l < 7: continue
++                u = d / l; o = np.array([u[1], -u[0]]) if shapely.is_ccw(q.exterior) else np.array([-u[1], u[0]]); t = math.atan2(u[1], u[0])
++                # a long open side takes boats nose in, a finger takes them alongside
++                nose = m and l > 40; gap = 4.6 if nose else 8.6
++                for s in (np.arange(gap / 2, l - gap / 2 + .1, gap) if m else [l - 5]): z = a + u * s + o * (5.0 if nose else 2.6); put(float(z[0]), float(z[1]), t + (math.pi / 2 if nose else 0), m)
++    return out
+diff --git a/tools/bake/test_play.py b/tools/bake/test_play.py
+new file mode 100644
+index 0000000..034bbe3
+--- /dev/null
++++ b/tools/bake/test_play.py
+@@ -0,0 +1,63 @@
++"""Tests for play.py. Run: .geo/venv-world/bin/python tools/bake/test_play.py"""
++import math, os, sys
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import shapely
++from shapely.geometry import Point, Polygon, LineString, box
++import play
++
++spot = lambda x, n, r=8: Point(x, n).buffer(r)
++lane = lambda *p: LineString(p).buffer(16)
++
++def test_holes_follow_their_fairways():
++    # two holes side by side, played opposite ways, and a short one with no fairway; each hole's tees stand near the other's green
++    tees = [spot(0, 0, 4), spot(0, -15, 4), spot(60, 400, 4), spot(200, 0, 4)]; greens = [spot(0, 400), spot(60, 0), spot(200, 150)]
++    H = play.holes(tees, [lane((0, 80), (0, 370)), lane((60, 320), (60, 30))], greens)
++    by = {tuple(round(v) for v in g): (tuple(round(v) for v in a), m) for a, m, g in H}
++    assert len(H) == 3 and by[(0, 400)][0] == (0, -15) and by[(60, 0)][0] == (60, 400) and by[(200, 150)] == ((200, 0), [])
++    assert all(abs(x) < 3 for x, _ in by[(0, 400)][1]) and len(by[(0, 400)][1]) >= 3   # down the middle
++
++def test_a_long_hole_is_walked_through_both_its_fairways():
++    H = play.holes([spot(0, 0, 4)], [lane((0, 90), (0, 200)), lane((0, 260), (0, 430))], [spot(0, 460)])
++    assert len(H) == 1 and H[0][1][0][1] < 200 and H[0][1][-1][1] > 300
++
++def test_no_tees_or_greens_no_holes():
++    assert play.holes([], [lane((0, 0), (0, 200))], [spot(0, 230)]) == [] == play.holes([spot(0, 0)], [], [])
++
++def test_a_course_drawn_twice_counts_once_and_only_a_bare_one_takes_what_was_seen_from_space():
++    a, b = box(0, 0, 600, 600), box(2000, 0, 2600, 600); golf = [(a, 'golf_course', 'Home', '', ''), (box(-300, 0, -20, 200), 'golf_course', 'Home', '', ''), (a.buffer(-20), 'golf_course', '', '', ''), (b, 'golf_course', 'Far', '', '')]
++    golf += [(lane((100, y), (400, y)), 'fairway', '', '', '') for y in (100, 200, 300)] + [(spot(420, 100), 'green', '', '', '')]
++    seen = [lane((100, 450), (300, 450)), lane((2100, 100), (2300, 100))]; use = play.unmapped(golf, seen); assert use == [seen[1]]
++    C = play.courses(golf, use); assert [c['n'] for c in C] == ['Home', 'Far'] and C[0]['k'] == {'fairway': 3, 'green': 1} and C[0]['a'] == 41.6 and C[0]['sky'] == 0 and C[1]['sky'] == 1 and C[1]['holes'] == []
++
++def test_beach_keeps_its_shore_with_the_water_on_the_left():
++    lake, river = box(-500, 0, 500, 900), box(3000, 0, 3100, 900); sand = box(-60, -25, 60, 2)
++    B = play.beaches([(sand, 'Sandy'), (box(-60, -500, 60, -470), 'A dune'), (box(2960, 0, 3001, 100), 'A gravel bar')], [(lake, 342.0, True), (river, None, True)])
++    assert [b['n'] for b in B] == ['Sandy'] and B[0]['y'] == 342.0; s = B[0]['s'][0]; x0, n0, x1, n1 = s[0], s[1], s[-2], s[-1]
++    assert abs(n0) < 1 and abs(n1) < 1 and x1 > x0 and x1 - x0 >= 120   # going east, a lake to the north is on the left
++
++def test_courts():
++    t = play.courts([(box(0, 0, 36, 18), 'tennis')]); assert len(t) == 1 and t[0][0] == 'tennis' and abs(t[0][4] - 23.8) < .1 and min(t[0][3], math.pi - t[0][3]) < .01
++    four = play.courts([(box(0, 0, 73, 37), 'tennis;pickleball')]); assert len(four) == 4 and len({(r[1], r[2]) for r in four}) == 4
++    side = play.courts([(box(0, 0, 55, 37), 'tennis')]); assert len(side) == 3 and all(abs(r[3] - math.pi / 2) < .01 for r in side)   # three side by side, lengthwise across the plot
++    assert play.courts([(box(0, 0, 100, 60), 'cricket'), (Point(0, 0), 'tennis'), (box(0, 0, 5, 5), 'tennis')]) == []
++
++def test_home_plate_is_at_the_square_corner():
++    fan = Polygon([(0, 0), (90, 0)] + [(100 * math.cos(a * math.pi / 180), 100 * math.sin(a * math.pi / 180)) for a in range(10, 81, 10)] + [(0, 90)]); k, x, n, b, *_ = play.courts([(fan, 'baseball')])[0]
++    assert k == 'baseball' and math.hypot(x, n) < 1 and abs(b - math.pi / 4) < .1
++
++def test_trails():
++    road = lambda g, n, k: (g, 0, 0, 0, 0, 0, n, 0, 0, 0, 0, 0, k); far = box(-1e5, -1e5, 1e5, 1e5)
++    T = play.trails([road(LineString([(0, 0), (900, 0)]), 'Long Way', 'path'), road(LineString([(900, 0), (1800, 0)]), 'Long Way', 'track'), road(LineString([(0, 0), (300, 0)]), 'Short', 'path'), road(LineString([(0, 9), (300, 9)]), 'Loved', 'footway'), road(LineString([(0, 0), (9000, 0)]), 'Main', 'primary')], far, 1000, keep={'Loved'})
++    assert [(t['n'], t['m']) for t in T] == [('Long Way', 1800), ('Loved', 300)] and len(T[0]['p']) == 1
++
++def test_a_strangers_page_is_not_linked():
++    assert play.own_page('Giant Head Estate Winery', 'http://www.armadillostringquartet.net') == '' and play.own_page('SpearHead Winery', 'http://www.spearheadwinery.com/?a=1') == 'http://www.spearheadwinery.com/'
++    assert play.own_page('Da Silva Vineyards & Winery', 'http://dasilvavineyards.com') and play.own_page('Pentâge Winery', 'http://www.pentage.com') and play.own_page('Peak Cellars', 'https://linktr.ee/peakcellars')
++
++def test_boats_lie_in_open_water_beside_their_dock():
++    dock = box(-1, 0, 1, 30); water = box(-200, 5, 200, 300); B = play.berths([dock], water, []); hulls = [Point(x, n) for x, n, *_ in B]
++    assert 1 <= len(B) <= 2 and all(not dock.intersects(h) and water.contains(h) for h in hulls); assert len(play.berths([dock], water, [box(-50, 0, 50, 60)])) > len(B)
++
++if __name__ == '__main__':
++    for k, f in list(globals().items()):
++        if k.startswith('test_'): f(); print('ok', k)
