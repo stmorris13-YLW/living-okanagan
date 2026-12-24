@@ -66,7 +66,7 @@ void main(){
       vec3 g=mix(straw,mix(gold,green,clamp(max(uSpring*.9,smoothstep(.28,.92,K.b+(n0-.5)*.35+(n2-.5)*.35))-uAutumn*.3,0.,1.)),smoothstep(.15,.75,uGrass));
       ${'' /* soil shows between the tufts, more of it the steeper; sagebrush and rose bushes stand about in it */}
       g=mix(g,vec3(.235,.185,.125),smoothstep(.50,.78,n2)*(.22+.45*smoothstep(.25,.7,steep))*mix(.6,1.,mid));
-      float sage=smoothstep(.585,.66,noise(vW.xz*.052+.7)*.8+n1*.2+(K.b-.45)*.14)*mid; g=mix(g,mix(vec3(.105,.125,.070),vec3(.165,.180,.125),n3),sage*.80); g*=.86+.28*mix(.5,n3,close);
+      float n4=noise(vW.xz*.55), sage=smoothstep(.585,.66,noise(vW.xz*.052+.7)*.8+n1*.2+(K.b-.45)*.14+((n3-.5)*.16+(n4-.5)*.22)*close)*mid; g=mix(g,mix(vec3(.105,.125,.070),vec3(.165,.180,.125),n3),sage*mix(.80,.45+.5*n4,close)); g*=.80+.40*mix(.5,n3*.55+n4*.45,close);
       float bare=smoothstep(.36,.60,K.g+smoothstep(.72,1.10,steep)*.55+((n2-.5)*.75+(n3-.5)*.35*close)*step(.02,K.g+steep*.4)); float bed=noise(vec2(vW.y*.026+n1*.25,vW.x*.0015+vW.z*.0011)); vec3 rock=mix(mix(vec3(.150,.132,.105),vec3(.310,.275,.215),smoothstep(.3,.7,bed)),vec3(.26,.215,.155),n1*.45)*(.70+.60*mix(.5,n3,close));
       g=mix(g,rock,bare*.92); g=mix(g,vec3(.150,.110,.070)*(.75+.5*n2),pines*.60*(1.-bare)); alb=mix(alb,g,wild); ao=mix(1.,clamp(1.+F.z*.55,.62,1.12),wild); } }
   if(m==45){ road=1.; vec3 tar=uPal[30]; vec3 c0=vInfo>.5?vec3(.74,.50,.08):alb; float worn=.82+.18*noise(vW.xz*.4); alb=mix(tar,c0,worn*(1.-.55*smoothstep(.35,2.2,px))); }
