@@ -852,7 +852,9 @@ if FINE is not None:
             for q in detail.stall_lines(ss): stroke(q)
             for x, n, b in detail.parked(ss, .62): stand('car', x, n, b); cars += 1
     games = [c for c in L.get('court', []) if c[0].intersects(FINE)]
+    LIVE = shapely.union_all([a[0] for a in L['area'] if a[2] in BAKE.get('live_games', [])])      # parks whose fields the page draws itself, over the tiles
     for g, sport in games:
+        if sport not in ('allotments', 'dog_park') and LIVE.contains(g.centroid): continue
         if g.intersects(FINE):
             for q in detail.court(g, sport): stroke(q)
             if sport in detail.BALL and detail.wedge(g): PATCHES.append((detail.diamond(g)[0], 'infield'))
@@ -872,6 +874,7 @@ if FINE is not None:
         if (round(x), round(n)) in seen or not near_.contains(shapely.points(x, n)): continue
         seen.add((round(x), round(n))); i = way(shapely.points(x, n))
         if kind == 'mast':                                         # floodlights look at their field
+            if LIVE.contains(shapely.points(x, n)): continue
             g = min((g for g, s in games), key=lambda g: g.distance(shapely.points(x, n)), default=None)
             if g is not None: stand(kind, x, n, math.atan2(g.centroid.y - n, g.centroid.x - x)); continue
         q = ROADS[i][0].interpolate(ROADS[i][0].project(shapely.points(x, n))) if i is not None else None; stand(kind, x, n, math.atan2(q.y - n, q.x - x) if q is not None else 0.0)

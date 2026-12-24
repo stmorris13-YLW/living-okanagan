@@ -89,6 +89,17 @@ def test_stands_of_trees():
     # the river itself, bare ground, grassland and anything without an age are no woods
     assert [f(*q) for q in (('RI', 'ri', 0), ('NS', '', 3), ('GR', 'gr', 2), ('WD', 'co', 0), ('WD', 'bd', 5))] == [None] * 5
 
+def test_live_games_leave_out_only_what_is_named():
+    # bake.py is a script, so its own lines are run here on a park with a field, a garden and a floodlight, and a field outside it
+    src = open(os.path.join(HERE, '../../../tools/bake/bake.py'), encoding='utf8').read().split('\n'); one = lambda s: [l.strip() for l in src if l.strip().startswith(s)]
+    live, skip, dark = one('LIVE = '), one("if sport not in ('allotments', 'dog_park') and LIVE"), one('if LIVE.contains(shapely.points(x, n))'); assert len(live) == len(skip) == len(dark) == 1
+    L = dict(area=[(shapely.box(0, 0, 100, 100), 'park', 'A park', ''), (shapely.box(200, 0, 300, 100), 'park', '', '')]); f = lambda x: shapely.box(x, 10, x + 20, 30)
+    def kept(bake):
+        env = dict(shapely=shapely, L=L, BAKE=bake); exec(live[0], env); rule = lambda l: l[len('if '):l.rindex(': continue')]
+        games = [i for i, (g, s) in enumerate([(f(10), 'soccer'), (f(40), 'dog_park'), (f(70), 'allotments'), (f(210), 'soccer')]) if not eval(rule(skip[0]), dict(env, g=g, sport=s))]
+        return games, [x for x in (50, 250) if not eval(rule(dark[0]), dict(env, x=x, n=50))]
+    assert kept({}) == ([0, 1, 2, 3], [50, 250]) and kept({'live_games': ['A park']}) == ([1, 2, 3], [250])
+
 def test_zoning_to_use():
     import buildings as B
     assert [B.use(z) for z in ('RU1', 'MF1', 'MF3', 'UC1', 'P1', None)] == ['house', 'house', 'flats', 'shop', 'hall', 'mixed']

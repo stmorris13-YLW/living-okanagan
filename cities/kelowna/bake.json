@@ -9,6 +9,7 @@
   "podiums": true,
   "detail": ["Downtown Kelowna"],
   "turf": ["Mission Field 15"],
+  "live_games": ["Mission Recreation Park"],
   "paths": [["^Mission (Creek )?Greenway", 3.6]],
   "lanes": [["^Harvey Avenue$", 3]],
   "landmarks": [["Laurel Pack|VQA Wine|Train Station Pub", "brick", 0], ["Rotary Centre for the Arts", "brick", 0]],
