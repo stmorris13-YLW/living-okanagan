@@ -192,6 +192,14 @@ def own_page(n, url, common=()):
     words = {w for w in map(flat, re.split(r"[^\w']+", n)) if len(w) > 2 and w not in COMMON and w not in common}
     return re.sub('^http:', 'https:', u) if any(w in host for w in words) else ''
 
+def address(r):
+    """street and town of a listing, where the street is one"""
+    a = (r.get('addresses') or [{}])[0]; s = re.sub(r'\s+', ' ', a.get('freeform') or '').strip(); town = a.get('locality') or ''
+    return '' if not re.match(r'^[\d#]', s) or re.search(r'(\d+) \1 ', s) else ', '.join(q for q in (s, '' if re.search('Okanagan', town) else town) if q)
+def web(u):
+    """an address the map itself gives"""
+    return re.sub('^http:', 'https:', u.rstrip('/')) if re.match(r'https?://[^/\s]+\.\w+', u or '') and 'env.gov.bc.ca' not in u else ''
+
 def makers(rows, inside, say=None, common=()):
     """[{k winery|brewery|cidery|distillery|meadery, n, x, y, a address, u page}] of the places that make a drink and pour it. rows: Overture places.
     say: what the city knows better: {"skip": [names], "closed": {name: a page that says it has closed or been replaced}, "also": [names below CONFIDENT], "kind": {name: kind}, "call": {name: name}, "page": {name: address}}"""
@@ -204,13 +212,57 @@ def makers(rows, inside, say=None, common=()):
         g = r['at']
         if not inside(g): continue
         shown = call.get(n, n); key = re.sub('(ltd|inc|co|company)$', '', flat(shown.replace('&', 'and')))
-        a = (r.get('addresses') or [{}])[0]; street = re.sub(r'\s+', ' ', a.get('freeform') or '').strip(); town = a.get('locality') or ''
+        street = re.sub(r'\s+', ' ', (r.get('addresses') or [{}])[0].get('freeform') or '').strip(); a = address(r)
         if any(n in also or math.dist(g, q) < 1500 or street and street == t for q, t in seen[key]): continue   # listed twice
         seen[key].append((g, street))
-        if not re.match(r'^[\d#]', street) or re.search(r'(\d+) \1 ', street): street = ''
         u = page[n] if n in page else next((q for q in (own_page(shown, w, common) for w in r.get('websites') or []) if q), '')
-        out.append(dict(k=k, n=shown, x=round(g[0]), y=round(g[1]), **({'a': ', '.join(q for q in (street, '' if re.search('Okanagan', town) else town) if q)} if street else {}), **({'u': u} if u else {})))
+        out.append(dict(k=k, n=shown, x=round(g[0]), y=round(g[1]), **({'a': a} if a else {}), **({'u': u} if u else {})))
     return sorted(out, key=lambda o: (o['k'], o['n'].lower()))
+
+# ------------------------------------------------------------------ places to go: markets, campgrounds, arenas, skateparks, disc golf, dog parks
+def visit_kind(n, cat):
+    """what a listing is, by its name and its category, or None"""
+    if NOWHERE.search(n): return None
+    if cat in ('campground', 'rv_park'): return 'campground'
+    for k, w in (('curling', r'\bcurling\b'), ('discgolf', r'\bdisc golf\b.*\b(course|park)\b'), ('bmx', r'\bbmx\b'), ('skatepark', r'\bskate ?(board )?park\b'), ('dogpark', r'\bdog (park|beach|run)\b'), ('arena', r'\barena$')):
+        if re.search(w, n, re.I): return k
+    return 'market' if cat == 'farmers_market' and re.search(r"farmers.*market|crafters", n, re.I) else None
+NOWHERE = re.compile(r'\b(Bible|Easter Seal|Anglican|Catholic|Foundation|Scouts?|Guide|Cadet|Mobile Home|Estates|Shop|Rentals?|VR|Roping|Boarding)\b', re.I)   # not open to whoever comes, or not a place of the kind
+VAGUE = re.compile(r'^((temporary|private|off.?leash) )?(dog (park|beach|run)|campground|campsite|skate ?park|tent area)$', re.I)   # a name that says only what it is
+LEAST = dict(campground=1500, dogpark=500, skatepark=400, bmx=1000)   # m2; what is smaller belongs to a yard or to something else
+def visits(outlines, points, rows, inside, parks=(), lakes=(), say=None, common=()):
+    """[{k, n '' where the map gives no name, x, y, p the park or lake it is at, a address, u page, c pitches for camping, t what the city says}].
+    outlines: [(kind, outline, name, tags)]; points: [(point, name, tags)] of campsites without an outline; rows: Overture places; parks, lakes: [(outline, name)]
+    say: {"also": [names below CONFIDENT], "skip": [names], "call": {name: name}, "kind": {name: kind}, "at": {name: [x, n]}, "page": {name: address}, "note": {name: [what to say, the page that says so]}}"""
+    say = say or {}; also, call, kinds, at, page, note = (say.get(k, {}) for k in ('also', 'call', 'kind', 'at', 'page', 'note')); skip = {*say.get('skip', ()), *say.get('closed', ())}; out = []; L = []
+    for r in sorted(rows, key=lambda r: (-(r.get('confidence') or 0), r['id'])):
+        n = re.sub(r'\s+', ' ', name(r)).strip(); k = kinds.get(n) or visit_kind(n, r.get('basic_category'))
+        if k and n not in skip and r.get('operating_status') in (None, 'open') and inside(r['at']): L.append((k, n, Point(at.get(n, r['at'])), r))
+    def put(k, n, q, r=None, u='', **more):
+        a, own = address(r) if r else '', next((w for w in (own_page(n, w, common) for w in (r or {}).get('websites') or []) if w), ''); u = page[n] if n in page else u or own; t = note.get(n, [''])[0]
+        out.append(dict(k=k, n=call.get(n, n), x=round(q.x), y=round(q.y), **{i: v for i, v in dict(p='' if n else more.get('p', ''), a=a, u=u, c=more.get('c'), t=t).items() if v}))
+    def park(q): return next((m for _, m in sorted((g.area, m) for g, m in parks if g.contains(q))), '')
+    used, done = set(), []
+    for k, g, n, t in outlines:
+        if n in skip or g.area < LEAST[k]: continue
+        q = g.representative_point(); near = sorted((g.distance(p), i) for i, (kk, m, p, _) in enumerate(L) if kk == k and i not in used); near = near[0][1] if near and near[0][0] < 200 else None; r = None
+        if not n or VAGUE.match(n): n = ''
+        if near is not None and (not n or flat(n)[:5] == flat(L[near][1])[:5]): used.add(near); r = L[near][3]; n = n or ('' if VAGUE.match(L[near][1]) else L[near][1])
+        if n and any(kk == k and m == n and h.distance(g) < 600 for kk, h, m in done): continue   # one place in several parts
+        done.append((k, g, n))
+        if k == 'campground' and not n: continue   # somebody's land, for all the map says
+        put(k, n, q, r, web(t.get('website')), p=park(q), c=int(t['capacity']) if re.fullmatch(r'\d+', t.get('capacity', '')) else None)
+    seen = {flat(m) for _, _, m in done if m}
+    for i, (k, n, p, r) in enumerate(L):
+        if i in used or flat(n) in seen or n not in also and (r.get('confidence') or 0) < CONFIDENT: continue
+        if any(kk == k and (g.distance(p) < 1 or g.distance(p) < 250 and flat(m)[:5] == flat(n)[:5]) for kk, g, m in done): continue   # the outline says it already
+        seen.add(flat(n)); put(k, '' if VAGUE.match(n) else n, p, r, p=park(p))
+    pages = {o.get('u') for o in out}
+    for p, n, t in points:   # campsites in the forest: the province's page tells one from another
+        u, n = web(t.get('website')), '' if n in skip or VAGUE.match(n) else n; n = n or next((m for d, m in sorted((g.distance(p), m) for g, m in parks if re.search(r'\bRec(reation)? Site$', m)) if u and d < 150), ''); lake = min(((g.distance(p), m) for g, m in lakes), default=(9e9, ''))
+        if n and flat(n) in seen or u and u in pages or not n and not (u and lake[0] < 300): continue
+        seen.add(flat(n)); pages.add(u); put('campground', n, p, None, u, p=lake[1] if lake[0] < 300 else '')
+    return sorted(out, key=lambda o: (o['k'], o['n'].lower() or '~', o['x'], o['y']))
 
 def former(rows, inside, say):
     """[[name, x, n]] of the listings that the city says have closed or go by another name: the base map may still have them, and the client leaves those out"""
@@ -279,11 +331,15 @@ def main():
     # places
     for r in R['place']: r['at'] = xy(to_local(shapely.from_wkb(r['geometry'])))
     P = makers(R['place'], lambda q: limit.contains(Point(q)), say.get('makers'), {flat(CITY['name']), *map(flat, CITY.get('region', '').split())})
-    out = dict(note=FILE_NOTE, v=rel, courts=[c for _, c in C], grounds=play, trails=T, marinas=sorted(H, key=lambda h: -h['b']), former=former(R['place'], lambda q: limit.contains(Point(q)), [say.get('makers', {}), say.get('marinas', {})]), tiles={f'{a}_{b}': {k: v for k, v in t.items() if v} for (a, b), t in sorted(tiles.items())}, makers=P)
+    own = lambda r: r['class'] if r['class'] in ('camp_site', 'dog_park') else tags(r).get('sport'); KIND = {'camp_site': 'campground', 'dog_park': 'dogpark', 'skateboard': 'skatepark', 'bmx': 'bmx'}
+    spots = [(KIND[own(r)], g, name(r), tags(r)) for r in R['land_use'] if own(r) in KIND for g in [geo(r)] if g.area and limit.contains(g)]
+    camps = [(g, name(r), tags(r)) for r in R['infrastructure'] if r['class'] == 'camp_site' for g in [geo(r).representative_point()] if limit.contains(g)]
+    V = visits(spots, camps, R['place'], lambda q: limit.contains(Point(q)), [q for q in parks if q[1] and not VAGUE.match(q[1])], [(geo(r), name(r)) for r in R['water'] if name(r) and r['class'] in ('lake', 'reservoir')], say.get('visits'), {flat(CITY['name']), *map(flat, CITY.get('region', '').split())})
+    out = dict(note=FILE_NOTE, v=rel, courts=[c for _, c in C], grounds=play, trails=T, marinas=sorted(H, key=lambda h: -h['b']), former=former(R['place'], lambda q: limit.contains(Point(q)), [say.get(k, {}) for k in ('makers', 'marinas', 'visits')]), tiles={f'{a}_{b}': {k: v for k, v in t.items() if v} for (a, b), t in sorted(tiles.items())}, makers=P, visits=V)
     f = os.path.join(CITY_DIR, 'static', 'city', 'outdoors.json'); os.makedirs(os.path.dirname(f), exist_ok=True)
     row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
     with open(f, 'w', encoding='utf8') as o:   # a line to each thing, so that a change to the file can be read
         o.write('{' + ',\n'.join(f'{row(k)}:' + ('[\n' + ',\n'.join(map(row, v)) + ']' if isinstance(v, list) else '{\n' + ',\n'.join(f'{row(a)}:{row(b)}' for a, b in v.items()) + '}' if isinstance(v, dict) else row(v)) for k, v in out.items()) + '}\n')
-    print(f'{f}: {os.path.getsize(f) / 1024:.0f} kB from Overture {rel}: courts', dict(collections.Counter(c[0] for _, c in C)), 'in', len(play), 'places; trails', len(T), f"{sum(q['m'] for q in T) / 1000:.0f} km; docks", sum(len(t['d']) for t in tiles.values()), 'berths', len(berths), 'marinas', len(H), '; makers', dict(collections.Counter(q['k'] for q in P)))
+    print(f'{f}: {os.path.getsize(f) / 1024:.0f} kB from Overture {rel}: courts', dict(collections.Counter(c[0] for _, c in C)), 'in', len(play), 'places; trails', len(T), f"{sum(q['m'] for q in T) / 1000:.0f} km; docks", sum(len(t['d']) for t in tiles.values()), 'berths', len(berths), 'marinas', len(H), '; makers', dict(collections.Counter(q['k'] for q in P)), '; visits', dict(collections.Counter(q['k'] for q in V)))
 
 if __name__ == '__main__': main()

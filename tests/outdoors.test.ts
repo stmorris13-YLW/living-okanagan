@@ -74,6 +74,14 @@ describe('what is said of them', () => {
     o.file = { ...file, former: [['Shut Cellars', 50, 50]] }; const at = (n: string, x = 0, y = 0) => o.replaces({ n, x, z: -y }); expect(bareName('Hill Winery Ltd.')).toBe('hill winery'); expect(bareName('Pentâge & Sons Inc')).toBe('pentage and sons');
     expect(at('Hill Inc')).toBe(true); expect(at('Bay')).toBe(true); expect(at('Shut Cellars', 60, 40)).toBe(true); expect(at('Hill', 900)).toBe(false); expect(at('Hill Park')).toBe(false); expect(at('Rim')).toBe(false); o.file = file; expect(at('Shut Cellars')).toBe(false);
   });
+  it('gives places to go a mark, a search entry and a card, and says what is not known of them', () => {
+    o.file = { ...file, visits: [{ k: 'market', n: 'Lake Market', x: 5, y: 5, t: 'Saturdays in summer' }, { k: 'campground', n: '', x: 60, y: 60, p: 'Blue Lake', c: 40, u: 'https://camps.example/1' }, { k: 'dogpark', n: '', x: 9000, y: 9000 }] };
+    expect(o.spots().filter((s) => s.id.startsWith('visit:')).map((s) => [s.n, s.layer])).toEqual([['Lake Market', 'markets'], ['Campsites, Blue Lake', 'camps'], ['Dog park', 'dogparks']]);
+    expect(o.names().some((p) => p.n === 'Lake Market')).toBe(true); expect(o.names().some((p) => p.n.startsWith('Campsites'))).toBe(false);   // a name that is ours is not written on the map as if it were the place's own
+    expect(o.poi().find((p) => p.n === 'Campsites, Blue Lake')?.k).toBe('Campground'); expect(o.replaces({ n: "Lake Market", x: 0, z: 0 })).toBe(true); expect(o.replaces({ n: '', x: 60, z: -60 })).toBe(false);
+    const m = o.card('visit:0')!, c = o.card('visit:1')!; expect(m.rows![0]).toEqual(['Good to know', 'Saturdays in summer']); expect(m.prov).toMatch(/may have changed/); expect(c.site).toBe('https://camps.example/1'); expect(c.rows![0][1]).toMatch(/^40 parties/); expect(c.prov).toMatch(/not known here: ask/); o.file = file;
+  });
+  it('knows every kind of place the city\'s file has', () => { const p = new URL('../cities/kelowna/static/city/outdoors.json', import.meta.url), f = JSON.parse(readFileSync(p, 'utf8')) as OutdoorsFile; o.file = f; expect(o.spots().length).toBeGreaterThan(300); expect(f.visits!.every((v, i) => o.card(`visit:${i}`)!.name && Number.isFinite(v.x))).toBe(true); expect(new Set(f.visits!.map((v) => v.k)).size).toBe(8); o.file = file; });
   it('writes a name below its mark, by the same few pixels from any height', () => { const n = o.names().find((q) => q.n === 'Hill')!; expect(n.pad).toBe(-32); en.mpp = 5; expect(n.pad).toBe(-80); en.mpp = 2; });
 });
 
