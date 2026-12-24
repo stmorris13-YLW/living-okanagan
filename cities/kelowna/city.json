@@ -140,6 +140,16 @@
         "Mapzen Terrain Tiles",
         "https://registry.opendata.aws/terrain-tiles/"
       ],
+      " and, in part, the laser survey in Natural Resources Canada's ",
+      [
+        "HRDEM Mosaic",
+        "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b"
+      ],
+      ", which contains information licensed under the ",
+      [
+        "Open Government Licence – Canada",
+        "https://open.canada.ca/en/open-government-licence-canada"
+      ],
       ". Land cover: ",
       [
         "© ESA WorldCover project",
