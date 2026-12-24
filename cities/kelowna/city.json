@@ -151,10 +151,7 @@
         "https://creativecommons.org/licenses/by/4.0/"
       ],
       "), by way of Overture. Some golf fairways: contains modified ",
-      [
-        "Copernicus Sentinel",
-        "https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2"
-      ],
+      ["Copernicus Sentinel", "https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2"],
       " data (2026). ",
       "Street trees, street lights, pipes, urban centres, and downtown's building outlines, zoning and street parking: ",
       [
@@ -265,46 +262,10 @@
         "tilt": 28
       }
     ],
-    [
-      "The Sails and the marina",
-      {
-        "x": -200,
-        "z": 60,
-        "dist": 420,
-        "az": 115,
-        "tilt": 22
-      }
-    ],
-    [
-      "Stuart Park and the rink",
-      {
-        "x": -40,
-        "z": -120,
-        "dist": 330,
-        "az": 60,
-        "tilt": 32
-      }
-    ],
-    [
-      "City Park",
-      {
-        "x": -440,
-        "z": 390,
-        "dist": 900,
-        "az": 30,
-        "tilt": 34
-      }
-    ],
-    [
-      "Waterfront Park",
-      {
-        "x": -120,
-        "z": -650,
-        "dist": 850,
-        "az": 70,
-        "tilt": 30
-      }
-    ],
+    ["The Sails and the marina", {"x": -200, "z": 60, "dist": 420, "az": 115, "tilt": 22}],
+    ["Stuart Park and the rink", {"x": -40, "z": -120, "dist": 330, "az": 60, "tilt": 32}],
+    ["City Park", {"x": -440, "z": 390, "dist": 900, "az": 30, "tilt": 34}],
+    ["Waterfront Park", {"x": -120, "z": -650, "dist": 850, "az": 70, "tilt": 30}],
     [
       "Bennett Bridge",
       {
@@ -607,271 +568,32 @@
     ]
   ],
   "landmarks": [
-    {
-      "name": "The Sails",
-      "kind": "Public art, 1978",
-      "at": [
-        -206,
-        -98
-      ],
-      "km": 3.2,
-      "about": "Spirit of Sail, by Robert Dow Reid: white fibreglass sails about 12 m tall in a fountain at the foot of Bernard Avenue. The shape here is our own reading of published descriptions and sizes.",
-      "link": [
-        "City of Kelowna",
-        "https://www.kelowna.ca/node/87583"
-      ]
-    },
-    {
-      "name": "Ogopogo",
-      "kind": "Public art, 1960",
-      "at": [
-        -180,
-        -76
-      ],
-      "km": 1.2,
-      "about": "The lake monster of Kerry Park, by Peter Soelin. The City has a project to refurbish it and move it about 20 m north, beside the Sails; it stands here where the map last had it. The shape here is our own reading of published descriptions and sizes.",
-      "link": [
-        "City of Kelowna",
-        "https://www.kelowna.ca/our-community/arts-culture-heritage/public-art/public-art-collection-listing/ogopogo"
-      ]
-    },
-    {
-      "name": "Bear",
-      "kind": "Public art, 2010",
-      "at": [
-        -56,
-        83
-      ],
-      "km": 1.4,
-      "about": "By Brower Hatcher: a grizzly drawn in steel tube on a frame about 6 m high, the gateway from downtown to Stuart Park and the lake. The shape here is our own reading of published descriptions and sizes.",
-      "link": [
-        "City of Kelowna",
-        "https://www.kelowna.ca/node/87582"
-      ]
-    },
-    {
-      "name": "Stuart Park Ice Rink",
-      "kind": "Outdoor rink",
-      "at": [
-        -44.7,
-        137
-      ],
-      "km": 2.6,
-      "about": "Free skating by the lake, daily from 6 am to 11 pm while the ice lasts, weather permitting (Mondays from 8 am).",
-      "link": [
-        "City of Kelowna",
-        "https://kelowna.ca/node/1290"
-      ]
-    },
-    {
-      "name": "W.A.C. Bennett Clock Tower",
-      "kind": "Memorial, 1981",
-      "at": [
-        105,
-        37
-      ],
-      "km": 1.2,
-      "about": "20 spires for W.A.C. Bennett's 20 years as premier, and seven steps on either side of the clock for his terms in office. By Hartley & Turik Architects and Neon Products. The shape here is our own reading of published descriptions and sizes.",
-      "link": [
-        "City of Kelowna",
-        "https://www.kelowna.ca/node/87581"
-      ]
-    },
-    {
-      "name": "Rhapsody",
-      "kind": "Public art, 1993",
-      "at": [
-        -11,
-        704
-      ],
-      "km": 1.6,
-      "about": "Three fibreglass dolphins in a fountain, by Robert Dow Reid. The shape here is our own reading of published descriptions and sizes.",
-      "link": [
-        "City of Kelowna",
-        "https://www.kelowna.ca/node/87575"
-      ]
-    },
-    {
-      "name": "Prospera Place",
-      "kind": "Arena",
-      "at": [
-        109.6,
-        629.9
-      ],
-      "km": 3.4,
-      "about": "Home ice of the Kelowna Rockets. Its outline and height are recorded; the roof and walls are our own model."
-    },
-    {
-      "name": "Island Stage",
-      "kind": "Outdoor stage",
-      "at": [
-        -254.6,
-        575.2
-      ],
-      "km": 1.2,
-      "about": "The Waterfront Park stage, rebuilt in 2025. The shape here is our own reading of published descriptions and sizes."
-    },
-    {
-      "name": "UBCO Downtown",
-      "kind": "Under construction",
-      "at": [
-        369.8,
-        233.7
-      ],
-      "km": 2.6,
-      "about": "UBC Okanagan's downtown tower, still going up. It is drawn at about the 11 floors reported at the start of December 2026, as an estimate; the crane is only a sign of work under way."
-    },
-    {
-      "name": "Laurel Packinghouse",
-      "kind": "Museum, 1917",
-      "at": [
-        181,
-        478
-      ],
-      "km": 1.4
-    },
-    {
-      "name": "Kelowna Art Gallery",
-      "kind": "Gallery",
-      "at": [
-        25,
-        451
-      ],
-      "km": 1.2
-    },
-    {
-      "name": "Rotary Centre for the Arts",
-      "kind": "Theatre and studios",
-      "at": [
-        111,
-        461
-      ],
-      "km": 1.2
-    },
-    {
-      "name": "Kelowna City Hall",
-      "kind": "City hall",
-      "at": [
-        36,
-        83
-      ],
-      "km": 1.2
-    },
-    {
-      "name": "Kasugai Gardens",
-      "kind": "Japanese garden",
-      "at": [
-        103,
-        89
-      ],
-      "km": 1.0
-    },
-    {
-      "name": "City Park",
-      "kind": "Park",
-      "at": [
-        -420,
-        -430
-      ],
-      "km": 4.0
-    },
-    {
-      "name": "Hot Sands Beach",
-      "kind": "Beach",
-      "at": [
-        -549,
-        -482
-      ],
-      "km": 2.0
-    },
-    {
-      "name": "City Park Water Park",
-      "kind": "Splash pad",
-      "at": [
-        -450,
-        -292
-      ],
-      "km": 1.2,
-      "about": "The spray features are representative: nobody publishes where each one stands."
-    },
-    {
-      "name": "City Park playground",
-      "kind": "Playground",
-      "at": [
-        -509,
-        -387
-      ],
-      "km": 1.0,
-      "about": "The play equipment is representative."
-    },
-    {
-      "name": "Tugboat Bay Beach",
-      "kind": "Beach",
-      "at": [
-        -219,
-        795
-      ],
-      "km": 1.6
-    },
-    {
-      "name": "Waterfront Park",
-      "kind": "Park",
-      "at": [
-        -156,
-        643
-      ],
-      "km": 2.6
-    },
-    {
-      "name": "Downtown Marina",
-      "kind": "Marina",
-      "at": [
-        -251,
-        -26
-      ],
-      "km": 1.8,
-      "about": "The boats are representative: which berths are full is not published."
-    },
-    {
-      "name": "Kelowna Yacht Club",
-      "kind": "Marina and clubhouse",
-      "at": [
-        -50,
-        265
-      ],
-      "km": 2.2
-    },
-    {
-      "name": "Kerry Park",
-      "kind": "Park",
-      "at": [
-        -165,
-        -40
-      ],
-      "km": 1.2
-    }
+    {"name": "The Sails", "kind": "Public art, 1978", "at": [-206, -98], "km": 3.2, "about": "Spirit of Sail, by Robert Dow Reid: white fibreglass sails about 12 m tall in a fountain at the foot of Bernard Avenue. The shape here is our own reading of published descriptions and sizes.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/87583"]},
+    {"name": "Ogopogo", "kind": "Public art, 1960", "at": [-180, -76], "km": 1.2, "about": "The lake monster of Kerry Park, by Peter Soelin. The City has a project to refurbish it and move it about 20 m north, beside the Sails; it stands here where the map last had it. The shape here is our own reading of published descriptions and sizes.", "link": ["City of Kelowna", "https://www.kelowna.ca/our-community/arts-culture-heritage/public-art/public-art-collection-listing/ogopogo"]},
+    {"name": "Bear", "kind": "Public art, 2010", "at": [-56, 83], "km": 1.4, "about": "By Brower Hatcher: a grizzly drawn in steel tube on a frame about 6 m high, the gateway from downtown to Stuart Park and the lake. The shape here is our own reading of published descriptions and sizes.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/87582"]},
+    {"name": "Stuart Park Ice Rink", "kind": "Outdoor rink", "at": [-44.7, 137], "km": 2.6, "about": "Free skating by the lake, daily from 6 am to 11 pm while the ice lasts, weather permitting (Mondays from 8 am).", "link": ["City of Kelowna", "https://kelowna.ca/node/1290"]},
+    {"name": "W.A.C. Bennett Clock Tower", "kind": "Memorial, 1981", "at": [105, 37], "km": 1.2, "about": "20 spires for W.A.C. Bennett's 20 years as premier, and seven steps on either side of the clock for his terms in office. By Hartley & Turik Architects and Neon Products. The shape here is our own reading of published descriptions and sizes.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/87581"]},
+    {"name": "Rhapsody", "kind": "Public art, 1993", "at": [-11, 704], "km": 1.6, "about": "Three fibreglass dolphins in a fountain, by Robert Dow Reid. The shape here is our own reading of published descriptions and sizes.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/87575"]},
+    {"name": "Prospera Place", "kind": "Arena", "at": [109.6, 629.9], "km": 3.4, "about": "Home ice of the Kelowna Rockets. Its outline and height are recorded; the roof and walls are our own model."},
+    {"name": "Island Stage", "kind": "Outdoor stage", "at": [-254.6, 575.2], "km": 1.2, "about": "The Waterfront Park stage, rebuilt in 2025. The shape here is our own reading of published descriptions and sizes."},
+    {"name": "UBCO Downtown", "kind": "Under construction", "at": [369.8, 233.7], "km": 2.6, "about": "UBC Okanagan's downtown tower, still going up. It is drawn at about the 11 floors reported at the start of December 2026, as an estimate; the crane is only a sign of work under way."},
+    {"name": "Laurel Packinghouse", "kind": "Museum, 1917", "at": [181, 478], "km": 1.4},
+    {"name": "Kelowna Art Gallery", "kind": "Gallery", "at": [25, 451], "km": 1.2},
+    {"name": "Rotary Centre for the Arts", "kind": "Theatre and studios", "at": [111, 461], "km": 1.2},
+    {"name": "Kelowna City Hall", "kind": "City hall", "at": [36, 83], "km": 1.2},
+    {"name": "Kasugai Gardens", "kind": "Japanese garden", "at": [103, 89], "km": 1.0},
+    {"name": "City Park", "kind": "Park", "at": [-420, -430], "km": 4.0},
+    {"name": "Hot Sands Beach", "kind": "Beach", "at": [-549, -482], "km": 2.0},
+    {"name": "City Park Water Park", "kind": "Splash pad", "at": [-450, -292], "km": 1.2, "about": "The spray features are representative: nobody publishes where each one stands."},
+    {"name": "City Park playground", "kind": "Playground", "at": [-509, -387], "km": 1.0, "about": "The play equipment is representative."},
+    {"name": "Tugboat Bay Beach", "kind": "Beach", "at": [-219, 795], "km": 1.6},
+    {"name": "Waterfront Park", "kind": "Park", "at": [-156, 643], "km": 2.6},
+    {"name": "Downtown Marina", "kind": "Marina", "at": [-251, -26], "km": 1.8, "about": "The boats are representative: which berths are full is not published."},
+    {"name": "Kelowna Yacht Club", "kind": "Marina and clubhouse", "at": [-50, 265], "km": 2.2},
+    {"name": "Kerry Park", "kind": "Park", "at": [-165, -40], "km": 1.2}
   ],
   "rinks": [
-    {
-      "name": "Stuart Park Ice Rink",
-      "at": [
-        -44.7,
-        137
-      ],
-      "size": [
-        58,
-        22.5
-      ],
-      "bearing": 7.7,
-      "season": [
-        "2026-12-21",
-        "2027-02-28"
-      ],
-      "hours": [
-        6,
-        23
-      ]
-    }
+    {"name": "Stuart Park Ice Rink", "at": [-44.7, 137], "size": [58, 22.5], "bearing": 7.7, "season": ["2026-12-21", "2027-02-28"], "hours": [6, 23]}
   ],
   "labels": {
     "water": [
