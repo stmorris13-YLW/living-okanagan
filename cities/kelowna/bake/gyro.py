@@ -1,6 +1,5 @@
-"""Boyce-Gyro Beach Park: the volleyball courts, the playground with its zipline, table tennis and the Big Apple, built by hand like the
+"""Boyce-Gyro Beach Park: the volleyball courts, the playground with its zipline, and table tennis, built by hand like the
 landmarks (landmarks.py), which adds these to its own. No map or open data has any of them. What each place rests on:
-  the Big Apple       the position a visitor took with a GPS (waymarking.com WMGZE0, 2013), good to a few metres. A concession stand shaped like a red apple
   zipline, play       something 19 m long and up to 4 m high stood on the sand in the survey from the air of 2018, two smaller things beside it; that these are the zipline
                       and the climbing frame of the playground "right on the beach" (waymarking.com WMK3A0) is our reading
   sand volleyball     the widest sand there with no tree on it. That there are courts is the City's; where, and how many, is not published
@@ -10,7 +9,7 @@ Sizes: a beach court is 16 m by 8 with a net at 2.43 m; the rest is representati
 import math, numpy as np
 from solids import lathe
 
-RED, DARKRED, LEAF, WOOD, STEEL, BLUE, YELLOW, WHITE = '#c3202b', '#8f1620', '#4f8f3a', '#8a6239', '#c9cdd0', '#2459a6', '#f0b51e', '#f4f4f0'
+RED, WOOD, STEEL, BLUE, YELLOW, WHITE = '#c3202b', '#8a6239', '#c9cdd0', '#2459a6', '#f0b51e', '#f4f4f0'
 def laid(k, x, n, g, bearing, lie=(0.0, 0.0)):
     """turned to a bearing (its own x runs that way, degrees from north), set down, and tipped with the ground"""
     out = []
@@ -68,27 +67,9 @@ def climber(Kit, sheet, bearing, lie):
         return laid(k, x, n, g, bearing, lie)
     return pieces
 
-def apple(Kit, sheet, face):
-    """the Big Apple: `face` is the way its counter looks, degrees from north"""
-    def pieces(x, n, g):
-        k = Kit(); t = np.linspace(-1.12, 1.30, 15); R, H = 2.15, 3.9                        # shoulders wide, foot narrow, a dimple where the stalk is: a Red Delicious
-        ring = [(R * math.cos(a) * (.90 + .13 * math.sin(a)), H / 2 + .1 + H / 2 * math.sin(a) * 1.02) for a in t]; ring = [(0, .12), (ring[0][0], .12)] + ring[1:] + [(.32, H - .25), (0, H - .42)]
-        k.disc(0, 0, 2.5, -.4, .1, '#b9b2a4', 32); k.add(lathe(ring, 32), RED)
-        k.tube([(0, 0, H - .5), (.05, .02, H + .15), (.22, .08, H + .6)], [.11, .09, .12], '#5a3d22', 6)
-        k.add(sheet(lambda u, v: (.15 + 1.7 * u, .1 + (v - .5) * 1.3 * math.sin(math.pi * min(1, .06 + u * .94)), H + .45 + .5 * math.sin(math.pi * u * .8)), 7, 4, .14), LEAF)
-        k.block(1.5, -1.0, 2.06, 1.0, 1.05, 2.15, '#2b2f31'); k.block(1.5, -1.15, 2.62, 1.15, .93, 1.06, STEEL); k.add(sheet(lambda u, v: (1.75 + 1.25 * u, -1.25 + 2.5 * v, 2.62 - .42 * u), 2, 6, .13), WHITE)      # the hatch, its counter and an awning
-        for i in (-.9, -.3, .3, .9): k.add(sheet(lambda u, v: (1.75 + 1.27 * u, i - .15 + .3 * v, 2.66 - .42 * u), 2, 2, .13), DARKRED)
-        for a, b in ((5.2, -2.6), (6.0, .8), (4.8, 3.6)):                                    # tables to eat at
-            k.block(a - .9, b - .38, a + .9, b + .38, .68, .8, WOOD)
-            for s in (-.75, .75): k.block(a - .9, b + s - .14, a + .9, b + s + .14, .38, .5, WOOD)
-            for s in (-.6, .6): k.block(a + s - .07, b - .8, a + s + .07, b + .8, .3, .43, WOOD); k.block(a + s - .07, b - .1, a + s + .07, b + .1, -.2, .68, WOOD)
-        return laid(k, x, n, g, face)
-    return pieces
-
 SHORE = 145.6                    # the bearing of the beach
 def models(Kit, sheet, _m):
     return [
         _m('Gyro Beach volleyball', 332.9, -3554.5, 12.5, sand(Kit, SHORE, (.029, .021))), _m('Gyro Beach lawn volleyball', 426.5, -3592.0, 11.0, lawn(Kit, SHORE, (-.012, .004))),
         _m('Gyro Beach zipline', 335.0, -3588.5, 9.5, zipline(Kit, 199, (.056, .033))), _m('Gyro Beach playground', 346.0, -3605.0, 6.0, climber(Kit, sheet, 90, (.045, .035))),
-        _m('The Big Apple', 400.0, -3605.6, 3.0, apple(Kit, sheet, 235), clear=6.5),
     ]

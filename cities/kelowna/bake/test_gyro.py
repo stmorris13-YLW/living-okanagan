@@ -9,7 +9,7 @@ made = lambda m, x, n: [(np.asarray(v), np.asarray(t)) for v, t, *_ in m['pieces
 
 def test_everything_is_there_and_has_its_card():
     marks = {q['name']: q for q in json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8'))['landmarks']}
-    assert len({m['name'] for m, _, _ in OURS}) == len(OURS) == 5
+    assert len({m['name'] for m, _, _ in OURS}) == len(OURS) == 4
     for m, x, n in OURS: q = marks[m['name']]; assert 'representative' in q['about'] and np.hypot(x - q['at'][0], n - q['at'][1]) < 1, m['name']
 
 def test_shapes_are_sound():
