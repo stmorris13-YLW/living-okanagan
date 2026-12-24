@@ -10,7 +10,7 @@
   "detail": ["Downtown Kelowna", "Pandosy Village"],
   "roofs": ["Pandosy Village"],
   "lanes": [["^Harvey Avenue$", 3]],
-  "landmarks": [["Laurel Pack|VQA Wine|Train Station Pub", "brick", 0], ["Rotary Centre for the Arts", "brick", 0]],
+  "landmarks": [["Laurel Pack|VQA Wine|Train Station Pub", "brick", 0], ["Rotary Centre for the Arts", "brick", 0], ["^(Movala|Caban|Cristalina Parc)$", "modern", 18]],
   "dense": [
     "Downtown Kelowna",
     "Pandosy Village",
