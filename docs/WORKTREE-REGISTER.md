@@ -1,0 +1,321 @@
+# Workstream register
+
+Who is working on what. The rules are in [WORKTREE-PROTOCOL.md](WORKTREE-PROTOCOL.md). The hooks in `.claude/hooks/` read this file, so
+the layout matters: one `### ID` heading for each workstream, with a table of `Field` and `Value` under it, and names, branches and paths
+in `backticks`.
+
+**Who keeps it.** Each workstream edits its own section, on its own branch, and pushes it: at the start, when its files or status
+change, and when it stops. Nobody edits another's section. The hooks read each section from that workstream's own branch on GitHub, so
+others see it after their next `git fetch origin`, without waiting for a merge.
+
+**What it does not say.** Having changed a file does not make a workstream its owner. Where nobody has agreed an owner, it says so.
+
+## Roles
+
+These count only as they stand on `main`. A branch cannot give itself a role.
+
+| Role | Who |
+|---|---|
+| Integration owner | not designated: until it is, only the user merges to main, on GitHub |
+| Map-release owner | not designated: until it is, nobody changes `tiles` or `tiles.env` |
+
+To give a role to a workstream, put its ID here in backticks.
+
+## Where the first entries come from
+
+Audited 24 December 2026, about 05:30 UTC, with main at `090e4fe`. Each entry says how its facts are known:
+
+- **Verified on GitHub**: read from the branch itself.
+- **Verified session**: Claude's session service names this branch for the session, and says whether it holds unpushed work.
+- **Reported**: from the session's own checkpoint report of 24 December, about 04:00 UTC. Its container cannot be seen from outside, so nobody
+  else has checked its files, tests or worktree.
+
+Every reported worktree has the same path, `/home/user/living-okanagan`, because each cloud session has a machine of its own. They are
+eight different folders on eight machines.
+
+## Overview
+
+| Workstream | Branch | Saved on GitHub | Can resume |
+|---|---|---|---|
+| [WS-GOLF](#ws-golf) | `claude/youthful-meitner-pq0brv` | yes | ready for validation |
+| [WS-COURTS](#ws-courts) | `claude/confident-darwin-qfntw6` | yes | with limited coordination |
+| [WS-PANDOSY](#ws-pandosy) | `claude/modest-ptolemy-5amail` | **no**, 11 files | after saving; must coordinate shared files |
+| [WS-NORTHEND](#ws-northend) | `claude/magical-brahmagupta-rc30dv` | **no**, 12 files | after saving; must coordinate shared files |
+| [WS-MISSION](#ws-mission) | `claude/awesome-curie-qynmlx` | **no**, 14 files | after saving; must coordinate shared files |
+| [WS-MIDTOWN](#ws-midtown) | `claude/sweet-feynman-xvfl5h` | **no**, 11 files | after saving; must coordinate shared files |
+| [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | **no**, 10 files | after saving; must coordinate shared files |
+| [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | **no**, 6 files | after saving; must coordinate shared files |
+| [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | yes | in review |
+
+## Files more than one workstream has changed
+
+Two pushed branches are compared as they are on GitHub. For the other six, the files are the ones their reports list.
+
+| File | Workstreams |
+|---|---|
+| `tools/bake/bake.py` | **seven**: GOLF, PANDOSY, NORTHEND, MISSION, MIDTOWN, BEACHES, KETTLE |
+| `web/src/engine/ground.ts` | five: GOLF, NORTHEND, MISSION, MIDTOWN, BEACHES |
+| `cities/kelowna/bake.json` | five: PANDOSY, MISSION, MIDTOWN, BEACHES, KETTLE |
+| `web/src/engine/tiles.ts` | four: GOLF, COURTS, NORTHEND, BEACHES |
+| `cities/kelowna/bake/opendata.py` | four: PANDOSY, NORTHEND, MISSION, BEACHES |
+| `cities/kelowna/bake/ground.py` | three: NORTHEND, MISSION, MIDTOWN. **Not on main: each made its own** |
+| `tools/bake/detail.py` | three: PANDOSY, MISSION, MIDTOWN |
+| `tools/bake/overture_layers.py` | three: GOLF, MISSION, BEACHES |
+| `web/src/engine/props.ts` | three: COURTS, MISSION, MIDTOWN |
+| `web/src/main.ts`, `web/src/style.css`, `web/src/ui/app.ts` | GOLF, COURTS: a trial merge **conflicts** in all three |
+| `web/src/live/world.ts` | GOLF, COURTS: a trial merge is clean |
+| `tools/bake/codec.py` | GOLF, NORTHEND |
+| `tools/bake/osm_extract.py` | GOLF, MISSION |
+| `web/src/engine/buildings.ts` | PANDOSY, MIDTOWN |
+| `web/src/engine/env.ts` | NORTHEND, BEACHES |
+| `cities/kelowna/bake/landmarks.py` | MIDTOWN, KETTLE |
+
+Clashes that no file comparison shows:
+
+- **Ground type numbers.** GOLF uses 48 to 52, and MISSION uses 48 to 50 for other surfaces. A merge without a conflict would still draw the
+  wrong ground. MIDTOWN, NORTHEND and BEACHES also change `ground.ts`; whether they use new numbers is unknown.
+- **The `ground.py` hook.** `bake.py` on main does not call it. NORTHEND, MISSION and MIDTOWN each added a file of that name and a call of their own.
+- **Mission Recreation Park's sports fields.** COURTS already draws 13 there. MISSION builds the same park.
+- **Docks and launches.** COURTS proposed to keep docks, marinas and boats and leave beaches, washrooms and launch ramps to BEACHES. Not answered.
+- **Shared shapes.** PANDOSY has `forms.py`, MIDTOWN has `kit.py`: they may do the same job.
+- **Lake level.** COURTS plans a level for each lake. BEACHES draws one fixed level, for Okanagan Lake.
+- **Height of the ground.** KETTLE changes how `bake.py` works out ground height, and `tiles.ts` and `shapes.py` still use the old way.
+
+## Decisions waiting for the user
+
+1. **Save the six unpushed workstreams.** Each asked to commit and push to its own branch only, and is waiting for a yes.
+2. **Who owns `bake.py`, `ground.ts` and `bake.json`**, and the order the branches reach main in.
+3. **One `ground.py`**: which workstream's becomes the shared one.
+4. **The ground type numbers** for each workstream.
+5. **Mission Recreation Park's fields**: COURTS or MISSION. **Docks and launches**: COURTS or BEACHES.
+6. **Who releases the map.** Every one of these needs new tiles, so there should be one combined bake after the merges, not eight.
+
+## Workstreams
+
+### WS-GOLF
+
+| Field | Value |
+|---|---|
+| Task | Golf courses as detailed parts of the map that can be clicked |
+| Kind | transition |
+| Status | ready for validation |
+| Session | "Kelowna beaches, golf, and activities", `session_01VtiR9QiSufPsPhidrWUsEC`. Verified session: idle, nothing unpushed |
+| Branch | `claude/youthful-meitner-pq0brv` |
+| Worktree | the session's own container (reported clean) |
+| Owner | that session |
+| Owns | not agreed |
+| Modifies | `ARCHITECTURE.md` `CHANGELOG.md` `README.md` `docs/KELOWNA.md` `docs/NEW_CITY.md` `cities/kelowna/DATA_SOURCES.md` `cities/kelowna/city.json` `cities/kelowna/fairways.geojson` `cities/kelowna/bake/fairways.py` `cities/kelowna/registry/_status.json` `cities/kelowna/registry/sources.json` `cities/kelowna/static/courses.json` `cities/kelowna/tests/golf.test.ts` `tests/golf.test.ts` `tools/bake/bake.py` `tools/bake/codec.py` `tools/bake/golf.py` `tools/bake/osm_extract.py` `tools/bake/osm_tags.py` `tools/bake/overture_layers.py` `tools/bake/test_golf.py` `web/src/engine/ground.ts` `web/src/engine/tiles.ts` `web/src/live/golf.ts` `web/src/live/layers.ts` `web/src/live/props.ts` `web/src/live/ski.ts` `web/src/live/world.ts` `web/src/main.ts` `web/src/style.css` `web/src/ui/app.ts` |
+| Interfaces | ground types 48 to 52; season previews now show fair weather, sand has a new texture, and phones hide the status line under a card, in every city |
+| Depends on | a map release, before golf shows on the live site |
+| Against main | verified on GitHub: `95a0e43`, 4 ahead, 0 behind |
+| Tests | reported: 321 passed and 2 skipped (Kelowna), types and 7 bake test files passed, on the merged code. Production build not run since the merge. Boston had 3 failures before the merge and has not been run since |
+| Risks | `city.json` was reformatted (338 changed lines for a change of credits), which invites conflicts. `release/living-kelowna-city-ab5d0a6311.tar` in its container is out of date and must not be published. The beaches and courts sessions asked for code it dropped, which is only in its container |
+| Can resume | ready for validation |
+| Next action | check golf in the browser on the new map, run the production build, and put back the formatting of `city.json` |
+
+### WS-COURTS
+
+| Field | Value |
+|---|---|
+| Task | Courts, trails, docks, wineries, breweries, cideries and lake level |
+| Kind | transition |
+| Status | checkpointed |
+| Session | "Courts, trails, docks and wineries details", `session_01VtiR9Sw7DbVfU769J7td4T`. Verified session: idle, nothing unpushed |
+| Branch | `claude/confident-darwin-qfntw6` |
+| Worktree | the session's own container (reported clean) |
+| Owner | that session |
+| Owns | not agreed |
+| Modifies | `cities/kelowna/outdoors.json` `cities/kelowna/static/city/outdoors.json` `tools/bake/outdoors.py` `tools/bake/test_outdoors.py` `web/src/live/courts.ts` `web/src/live/docks.ts` `web/src/live/trails.ts` `web/src/live/outdoors.ts` `web/src/engine/tiles.ts` `web/src/engine/props.ts` `web/src/live/world.ts` `web/src/main.ts` `web/src/ui/app.ts` `web/src/style.css` |
+| Interfaces | `tiles.ts`: new `water()` and `moored()`; `world.ts`: a new kind of mark; `app.ts`: longer place cards and search entries; `props.ts`: boat height, in every city |
+| Depends on | WS-GOLF, for the three files that conflict; a map release, for Skaha Lake's level |
+| Against main | verified on GitHub: `eba64be`, 2 ahead, 0 behind |
+| Tests | reported: types pass, `test_outdoors.py` 13 of 13, 310 passed and 2 skipped (Kelowna), 2 failed (Boston, on a machine that holds Kelowna's map). None yet for the new drawing code |
+| Risks | lake level is not started. Trails, cards, search, winter, night and phones have not been looked at |
+| Can resume | with limited coordination: its own files freely, but not `main.ts`, `style.css` or `app.ts` before GOLF is settled, nor Mission Recreation Park |
+| Next action | look at trails, marks, cards and search on screen, fix what is wrong, and add client tests |
+
+### WS-PANDOSY
+
+| Field | Value |
+|---|---|
+| Task | Pandosy Village up close: building shapes, shopfronts, trees and streets |
+| Kind | transition |
+| Status | checkpointed, not saved on GitHub |
+| Session | "Pandosy village details", `session_01VtiR9Q4KTqKzXcJDgEjpPY`. Verified session: idle, with unpushed work |
+| Branch | `claude/modest-ptolemy-5amail` (not on GitHub) |
+| Worktree | the session's own container (reported: 11 uncommitted files, two stashes, `3b2e61e` and `cdb6e06`) |
+| Owner | that session |
+| Owns | not agreed |
+| Modifies | `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/test_detail.py` `tools/bake/forms.py` `tools/bake/test_forms.py` `web/src/engine/buildings.ts` `cities/kelowna/areas.geojson` `cities/kelowna/bake.json` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/test_bake.py` `cities/kelowna/bake/roofs.py` |
+| Interfaces | the `roofs` setting and `forms.py`, which KETTLE wants to use; `buildings.ts` runs in every city; downtown's streets and signals change at the next bake |
+| Depends on | nothing |
+| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
+| Tests | reported: 73 bake tests, 310 passed and 2 skipped (Kelowna), types pass. No full bake or production build |
+| Risks | the work is lost if its container is deleted. `web/public/city` there is a mixture of maps and must not be packaged |
+| Can resume | after saving; must coordinate shared files |
+| Next action | with the user's yes, commit the 11 files and push this branch only. Then the saved view, labels and credits |
+
+### WS-NORTHEND
+
+| Field | Value |
+|---|---|
+| Task | The North End and Knox Mountain: landmarks and close detail |
+| Kind | transition |
+| Status | checkpointed, not saved on GitHub |
+| Session | "North end and Knox mountain development", `session_01VtiR9QKajLqiqJSjkiikDn`. Verified session: idle, with unpushed work |
+| Branch | `claude/magical-brahmagupta-rc30dv` (not on GitHub) |
+| Worktree | the session's own container (reported: 12 uncommitted files) |
+| Owner | that session |
+| Owns | not agreed |
+| Modifies | `tools/bake/bake.py` `tools/bake/codec.py` `tools/bake/finer.py` `tools/bake/test_finer.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/tiles.ts` `web/src/engine/finer.ts` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/ground.py` `cities/kelowna/bake/cover.py` `cities/kelowna/bake/crowns.py` |
+| Interfaces | the `ground`, `cover` and `crowns` bake hooks; `fine` in `meta.json`; new `fine_*.bin` and `cover_*.bin` files |
+| Depends on | nothing |
+| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
+| Tests | reported: types pass, 310 passed and 2 skipped (Kelowna), 70 bake tests, 2 failed (Boston, the same two on a clean main). The new shader has never been run |
+| Risks | the work is in its container and in a patch attached to its chat. The canopy data is CC BY 4.0 and needs its credit before release |
+| Can resume | after saving; must coordinate shared files |
+| Next action | with the user's yes, commit the 12 files and push this branch only. Then look at the second test bake |
+
+### WS-MISSION
+
+| Field | Value |
+|---|---|
+| Task | Mission Creek, the H2O Centre's park, the Regional Park and Scenic Canyon |
+| Kind | transition |
+| Status | checkpointed, not saved on GitHub |
+| Session | "Mission Creek and H20 area", `session_01VtiR9RX83C1BAVAEvu38rB`. Verified session: idle, with unpushed work |
+| Branch | `claude/awesome-curie-qynmlx` (not on GitHub) |
+| Worktree | the session's own container (reported: 14 uncommitted files) |
+| Owner | that session |
+| Owns | not agreed |
+| Modifies | `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/osm_extract.py` `tools/bake/overture_layers.py` `web/src/engine/ground.ts` `web/src/engine/props.ts` `web/src/engine/water.ts` `cities/kelowna/bake.json` `cities/kelowna/detail.geojson` `cities/kelowna/bake/buildings.py` `cities/kelowna/bake/forest.py` `cities/kelowna/bake/lamps.py` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/ground.py` |
+| Interfaces | ground types 48 to 50, which GOLF uses for turf; more kinds of prop; another field in stream records; the water and prop shaders, in every city |
+| Depends on | WS-GOLF, for the ground type numbers; WS-COURTS, for the sports fields |
+| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
+| Tests | reported: `test_detail.py` 10 of 10 and types pass, both before the last edits. `npm test` and builds not run |
+| Risks | the work is lost if its container is deleted. Known fault: the ground hides parts of the infields and some paths. The two map files it replaced are kept only in its scratchpad |
+| Can resume | after saving; must coordinate shared files |
+| Next action | with the user's yes, commit the 14 files and push this branch only. Then agree the ground type numbers |
+
+### WS-MIDTOWN
+
+| Field | Value |
+|---|---|
+| Task | Midtown, Harvey Avenue and Highway 97, the malls and Benvoulin |
+| Kind | transition |
+| Status | checkpointed, not saved on GitHub |
+| Session | "Living Okanagan governance checkpoint", `session_01VtiR9T6vKYGZ4igb6RHRaY`. Verified session: idle, with unpushed work |
+| Branch | `claude/sweet-feynman-xvfl5h` (not on GitHub) |
+| Worktree | the session's own container (reported: 11 uncommitted files) |
+| Owner | that session |
+| Owns | not agreed |
+| Modifies | `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/solids.py` `web/src/engine/buildings.ts` `web/src/engine/ground.ts` `web/src/engine/props.ts` `cities/kelowna/bake.json` `cities/kelowna/bake/landmarks.py` `cities/kelowna/bake/ground.py` `cities/kelowna/bake/kit.py` `cities/kelowna/bake/midtown.py` |
+| Interfaces | the `mast` prop and `store` material, which must match between bake and page; `corridors`, `hov` and an area for `lanes` in `bake.json`; the `ground.py` hook; new kerbs and store fronts in every city that uses `detail` |
+| Depends on | nothing |
+| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
+| Tests | reported: types pass, 310 passed and 2 skipped (Kelowna), bake tests pass. None for the new code; no production build |
+| Risks | the work is in its container and in `midtown-checkpoint.patch`, attached to its chat. The three landmark models have never been seen on the map. Its detail area reaches into MISSION's |
+| Can resume | after saving; must coordinate shared files |
+| Next action | with the user's yes, commit the 11 files and push this branch only. Then bake the area again and look at the models |
+
+### WS-BEACHES
+
+| Field | Value |
+|---|---|
+| Task | Kelowna's beaches: shapes, washrooms, parks, small beaches and boat launches |
+| Kind | transition |
+| Status | checkpointed, not saved on GitHub; about a third done |
+| Session | "Living Okanagan governance transition checkpoint", `session_01VtiR9P4Y66v3XbyYfC1pzF`. Verified session: idle, with unpushed work |
+| Branch | `claude/practical-allen-jpphmr` (not on GitHub) |
+| Worktree | the session's own container (reported: 10 uncommitted files) |
+| Owner | that session |
+| Owns | not agreed |
+| Modifies | `tools/bake/bake.py` `tools/bake/beach.py` `tools/bake/overture_layers.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/tiles.ts` `web/src/engine/shallows.ts` `cities/kelowna/bake.json` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/waterfront.py` |
+| Interfaces | how the lake's edge is drawn, at one fixed level; a rewritten ground-drawing step in `bake.py`, for every city |
+| Depends on | WS-COURTS, for docks and launches and for a level for each lake |
+| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
+| Tests | reported: types pass, 310 passed and 2 skipped, 64 bake tests. None for the new code |
+| Risks | the work is lost if its container is deleted. Known faults: a strip of water without shallows, trees in the lake, an olive lawn at Gyro |
+| Can resume | after saving; must coordinate shared files |
+| Next action | with the user's yes, commit the 10 files and push this branch only. Then settle docks and launches with COURTS and fix the three faults |
+
+### WS-KETTLE
+
+| Field | Value |
+|---|---|
+| Task | Kettle Valley up close: landmarks, buildings, streets and paths |
+| Kind | transition |
+| Status | checkpointed, not saved on GitHub |
+| Session | "Kettle Valley build", `session_01VtiR9Pi9Wix85FfgjprS11`. Verified session: idle, with unpushed work |
+| Branch | `claude/dreamy-gates-wgleo5` (not on GitHub) |
+| Worktree | the session's own container (reported: 6 uncommitted files) |
+| Owner | that session |
+| Owns | not agreed |
+| Modifies | `tools/bake/bake.py` `cities/kelowna/bake.json` `cities/kelowna/bake/landmarks.py` `cities/kelowna/bake/trees.py` `cities/kelowna/bake/terrain.py` `cities/kelowna/bake/more.py` |
+| Interfaces | how `bake.py` finds the height of the ground and drapes things on it, for every city; `tiles.ts` and `shapes.py` do not match it yet |
+| Depends on | WS-PANDOSY, for `forms.py` and `roofs.py`: real roof shapes wait for them, the rest does not |
+| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
+| Tests | reported: a bake of its own tiles runs. No test suite, type check or full bake |
+| Risks | the work is lost if its container is deleted. **The last change to `bake.py` is half finished and cuts the ground through some streets: it must not be merged as it is** |
+| Can resume | after saving; must coordinate shared files |
+| Next action | with the user's yes, commit the 6 files and push this branch only. Then finish or remove the ground-drawing change |
+
+### WS-GOVERNANCE
+
+| Field | Value |
+|---|---|
+| Task | This register, the protocol and the hooks |
+| Kind | new |
+| Status | ready for validation |
+| Session | "Living Okanagan workstream checkpoints and branch status", `session_01VtiR9RfxMdGM7FsrU5SxHU` |
+| Branch | `chore/worktree-governance` |
+| Worktree | `/home/user/living-okanagan-governance`, in that session's container |
+| Owner | that session |
+| Owns | `CLAUDE.md` `.claude/` `docs/WORKTREE-PROTOCOL.md` `tests/worktree-hooks.test.ts` |
+| Agreed shared files | none |
+| Modifies | `docs/WORKTREE-REGISTER.md` `CONTRIBUTING.md` `docs/KELOWNA.md` |
+| Interfaces | the layout of this file, which the hooks read |
+| Tests | types, tests for Boston, Kelowna and Seattle, and both builds pass (24 December 2026). The hooks have been run by themselves, not yet inside a live Claude Code session |
+| Depends on | nothing |
+| Next action | the user reviews the pull request |
+
+## Finished before the register
+
+Their commits are all on main, and the session service says they hold nothing unpushed. Nothing here is a reason to delete a branch: that is the user's choice.
+
+| Branch | Session | Behind main |
+|---|---|---|
+| `claude/adoring-newton-c7prjg` | "Kelowna landmarks and downtown details", `session_01VtiR9PEi1bvMM8nNVy1rQR` | 0 |
+| `claude/serene-dirac-9kbtfc` | "IoT capabilities expansion", `session_01VtiR9NYXJVm7Q2pnuQysYP` | 4 |
+| `claude/keen-cray-ei463p` | "Colonial living world expansion to Okanagan", `session_01VtiR9SNknK6Ea4UoRDPzab` | 9 |
+| `claude/affectionate-sagan-6x6yd4` | "Kelowna living world map", `session_01VtiR9QEgoYvNZAyog2dgMg` | 19 |
+| `kelowna` | unknown | 23 |
+
+## Template
+
+Copy this to the end of "Workstreams" on your own branch. The first six rows are required, and the hooks block commits, builds and bakes
+until they are filled in. "Interfaces: none" is an answer. "Unknown" is not, for new work.
+
+```
+### WS-NAME
+
+| Field | Value |
+|---|---|
+| Task | what was asked for |
+| Status | active |
+| Branch | `your/branch` |
+| Owner | the session or person doing it |
+| Owns | `folder/` `one/file.ts` (agreed with the user, and owned by nobody else) |
+| Interfaces | settings, file formats, numbers or functions that others use and this changes |
+| Kind | new |
+| Session | its title and ID |
+| Worktree | its path, or "the session's own container" |
+| Agreed shared files | `file/owned/by/another.ts` (WS-OTHER, agreed by the user on a date) |
+| Modifies | `file.ts` for each shared file changed or about to be |
+| Depends on | other workstreams, or a map release |
+| Tests | what was run, and what came out |
+| Next action | one step |
+```
+
+Status is one of: active, interrupted, checkpointed, blocked, ready for validation, complete, unknown. A workstream that is complete, merged or
+abandoned no longer holds its files.
