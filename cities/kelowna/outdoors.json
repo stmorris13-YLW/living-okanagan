@@ -22,8 +22,12 @@
     "call": { "Pentowna Marina Peachland": "Pentowna Marina", "West Harbour Resort": "West Harbour Marina" }
   },
   "makers": {
-    "also": ["Quail's Gate Winery", "Bella Sparkling Winery", "Monster Vineyards", "Pamplemousse Jus Natural Winery Inc.", "OnZi Wines", "Cutwater Brewing and Lounge", "Freddy's Brewpub", "Double Cross Cidery", "Tony's Craft Cidery", "Legend Distillery", "Wiseacre Distillery"],
-    "closed": ["The Vibrant Vine", "Hainle Vineyards Estate Winery", "Vice and Virtue Brewing Co.", "Forbidden Spirits", "Kind Brewing", "Flight Club", "Indigenous World"],
+    "also": ["Flight Club", "Quail's Gate Winery", "Bella Sparkling Winery", "Monster Vineyards", "Pamplemousse Jus Natural Winery Inc.", "OnZi Wines", "Cutwater Brewing and Lounge", "Freddy's Brewpub", "Double Cross Cidery", "Tony's Craft Cidery", "Legend Distillery", "Wiseacre Distillery"],
+    "closed": {
+      "The Vibrant Vine": "https://www.castanet.net/news/Kelowna/639598/Cut-price-sales-of-two-Okanagan-wineries-raise-concerns-about-falling-farmland-values-in-BC",
+      "Forbidden Spirits": "https://okanaganedge.net/2025/03/20/distillerys-future-in-limbo/",
+      "Kind Brewing": "https://www.brewersjournal.ca/2024/08/09/new-brewery-opens-its-doors-in-west-kelowna/"
+    },
     "skip": ["Fitzpatrick Family Vineyards", "Lock and Worth Winery", "Jason Parkes Customs", "MotherLove Ferments", "Mission Creek Wine Cellars", "Vernon Vintners", "Wine Central", "Winston Estate Vineyard"],
     "kind": { "OnZi Wines": "winery", "Freddy's Brewpub": "brewery", "Ve Oh Lay Acres Honey Winery and Farm": "meadery" },
     "call": {
@@ -35,6 +39,8 @@
       "Railside Brewing Ltd": "Railside Brewing",
       "Maple Leaf Spirits Inc.": "Maple Leaf Spirits",
       "Legend Distillery": "Legend Distilling",
+      "Indigenous World": "Indigenous World Winery",
+      "Greata Ranch Estate Winery": "Fitzpatrick Family Vineyards",
       "Okanagan Crush Pad": "Haywire Winery",
       "Tender Hope Winery 濠久酒莊": "Tender Hope Winery",
       "Sage Hills Estate Winery and Vineyards": "Sage Hills Estate Winery",
@@ -46,6 +52,6 @@
       "Britannia Brewing Co": "Britannia Brewing",
       "Tin Whistle Brewing Co": "Tin Whistle Brewing"
     },
-    "page": { "Okanagan Crush Pad": "https://www.haywirewinery.com", "Quail's Gate Winery": "https://www.quailsgate.com", "Railside Brewing Ltd": "https://railsidebrewing.ca", "Lang Vineyards": "" }
+    "page": { "Greata Ranch Estate Winery": "https://www.fitzwine.com", "Okanagan Crush Pad": "https://www.haywirewinery.com", "Quail's Gate Winery": "https://www.quailsgate.com", "Railside Brewing Ltd": "https://railsidebrewing.ca", "Lang Vineyards": "" }
   }
 }

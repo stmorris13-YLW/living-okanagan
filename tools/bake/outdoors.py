@@ -194,7 +194,7 @@ def own_page(n, url, common=()):
 
 def makers(rows, inside, say=None, common=()):
     """[{k winery|brewery|cidery|distillery|meadery, n, x, y, a address, u page}] of the places that make a drink and pour it. rows: Overture places.
-    say: what the city knows better: {"skip": [names], "closed": [names], "also": [names below CONFIDENT], "kind": {name: kind}, "call": {name: name}, "page": {name: address}}"""
+    say: what the city knows better: {"skip": [names], "closed": {name: a page that says it has closed or been replaced}, "also": [names below CONFIDENT], "kind": {name: kind}, "call": {name: name}, "page": {name: address}}"""
     say = say or {}; also, kind, call, page = (say.get(k, {}) for k in ('also', 'kind', 'call', 'page')); skip = {*say.get('skip', ()), *say.get('closed', ())}; out = []; seen = collections.defaultdict(list)
     for r in sorted(rows, key=lambda r: (-(r.get('confidence') or 0), r['id'])):
         n = re.sub(r'\s+', ' ', name(r)).strip(); k = MAKES.get(r.get('basic_category'))
