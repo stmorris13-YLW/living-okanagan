@@ -58,15 +58,17 @@ void main(){
   float wild=0., pines=0., ao=1.;
   if(F.w>0.&&uLook>.5&&(veg&&m!=4&&m!=5&&m!=6&&m<41||m==0||m==9||m==28||m==46)){
     vec4 K=texture(uCover,(vW.xz-uCoverBox.xy)/uCoverBox.zw); wild=K.a*F.w; pines=K.r;
-    if(m==28||m==46) alb=mix(alb,uPal[46]*(.86+.22*noise(vW.xz*.4)),wild);
+    if(m==28||m==46) alb=mix(alb,vec3(.56,.47,.34)*(.88+.24*noise(vW.xz*.05))*(1.-.22*smoothstep(.55,1.,abs(vAcross))),wild);
     else if(wild>.003){
-      float n0=noise(vW.xz*.013), n1=noise(vW.xz*.052), n2=noise(vW.xz*.19), n3=noise(vW.xz*.73), close=1.-smoothstep(.25,1.4,px), steep=length(F.xy);
-      vec3 gold=mix(vec3(.33,.27,.13),vec3(.44,.37,.20),n1*.6+n0*.4), green=mix(vec3(.115,.150,.055),vec3(.175,.205,.085),n1), straw=mix(vec3(.30,.25,.155),vec3(.38,.33,.22),n1);
-      vec3 g=mix(straw,mix(gold,green,clamp(max(uSpring*.9,smoothstep(.30,.95,K.b+(n1-.5)*.5+(n2-.5)*.3))-uAutumn*.35,0.,1.)),smoothstep(.15,.75,uGrass));
-      ${'' /* sagebrush and rose bushes stand about in it, and the soil shows between the tufts */}
-      g=mix(g,vec3(.30,.245,.165),smoothstep(.56,.80,n2)*(.30+.35*smoothstep(.25,.6,steep))); g*=1.-.42*smoothstep(.60,.74,n3+(K.b-.4)*.18)*close; g*=.90+.20*noise(vW.xz*1.9)*close+.10*(1.-close);
-      float bare=smoothstep(.40,.62,K.g+smoothstep(.72,1.10,steep)*.55+(n2-.5)*.55+(n3-.5)*.30*close); float bed=noise(vec2(vW.y*.21+n1*1.5,vW.x*.012+vW.z*.009)); vec3 rock=mix(mix(vec3(.235,.205,.175),vec3(.40,.355,.30),bed),vec3(.33,.27,.20),n1*.4)*(.78+.40*n3*close+.20*(1.-close));
-      g=mix(g,rock,bare); g=mix(g,vec3(.165,.120,.075)*(.75+.5*n2),pines*.62*(1.-bare)); alb=mix(alb,g,wild); ao=mix(1.,clamp(1.+F.z*.55,.62,1.12),wild); } }
+      ${'' /* a noise's grain is an eighth of its period: patches of about 50 m, 12 m, 3 m and 1 m */}
+      float n0=noise(vW.xz*.0025), n1=noise(vW.xz*.010+.37), n2=noise(vW.xz*.041+.11), n3=noise(vW.xz*.13), mid=1.-smoothstep(1.2,5.,px), close=1.-smoothstep(.25,1.3,px), steep=length(F.xy);
+      vec3 gold=mix(vec3(.225,.205,.115),vec3(.345,.305,.180),clamp(n1*.65+n0*.55-.1,0.,1.)), green=mix(vec3(.105,.135,.055),vec3(.175,.195,.085),n1), straw=mix(vec3(.27,.235,.155),vec3(.37,.325,.225),n1);
+      vec3 g=mix(straw,mix(gold,green,clamp(max(uSpring*.9,smoothstep(.28,.92,K.b+(n0-.5)*.35+(n2-.5)*.35))-uAutumn*.3,0.,1.)),smoothstep(.15,.75,uGrass));
+      ${'' /* soil shows between the tufts, more of it the steeper; sagebrush and rose bushes stand about in it */}
+      g=mix(g,vec3(.235,.185,.125),smoothstep(.50,.78,n2)*(.22+.45*smoothstep(.25,.7,steep))*mix(.6,1.,mid));
+      float sage=smoothstep(.585,.66,noise(vW.xz*.052+.7)*.8+n1*.2+(K.b-.45)*.14)*mid; g=mix(g,mix(vec3(.105,.125,.070),vec3(.165,.180,.125),n3),sage*.80); g*=.86+.28*mix(.5,n3,close);
+      float bare=smoothstep(.36,.60,K.g+smoothstep(.72,1.10,steep)*.55+((n2-.5)*.75+(n3-.5)*.35*close)*step(.02,K.g+steep*.4)); float bed=noise(vec2(vW.y*.026+n1*.25,vW.x*.0015+vW.z*.0011)); vec3 rock=mix(mix(vec3(.150,.132,.105),vec3(.310,.275,.215),smoothstep(.3,.7,bed)),vec3(.26,.215,.155),n1*.45)*(.70+.60*mix(.5,n3,close));
+      g=mix(g,rock,bare*.92); g=mix(g,vec3(.150,.110,.070)*(.75+.5*n2),pines*.60*(1.-bare)); alb=mix(alb,g,wild); ao=mix(1.,clamp(1.+F.z*.55,.62,1.12),wild); } }
   if(m==45){ road=1.; vec3 tar=uPal[30]; vec3 c0=vInfo>.5?vec3(.74,.50,.08):alb; float worn=.82+.18*noise(vW.xz*.4); alb=mix(tar,c0,worn*(1.-.55*smoothstep(.35,2.2,px))); }
   if(m>=28&&m<=34||m==39||m==44||m==47){
     road=1.; float ax=abs(vAcross), hw=vW8*.5, d=vAcross*hw, aa=px*.9; float n=floor(mod(vInfo,16.)+.5), one=step(15.5,mod(vInfo,32.));
