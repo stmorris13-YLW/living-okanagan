@@ -70,6 +70,8 @@ def test_lots_are_drawn_only_where_the_map_or_the_zoning_says():
     assert lots.rows([], aisle, [], [], yard) == [] and lots.rows([], [], [], yard, yard) == []            # a service road among houses, and a shop's yard with none
     b = lots.rows([], aisle, [], [box(0, 0, 50, 60)], yard); assert len(b) == 1 and b[0].bounds[2] <= 50.1
     c = lots.rows(aisle, [], [box(0, 0, 50, 60)], [], yard); assert len(c) == 1 and c[0].bounds[0] >= 50.4                          # what the map has already is left to it
+    walk = Line([(50, 0), (50, 60)]); e = lots.rows(aisle, [], [], [], yard, [walk]); assert len(e) == 2 and all(p.distance(walk) > 1.7 for p in e)
+    assert lots.rows([], [Line([(10, 30), (30, 30)])], [], yard, yard) == []                                     # too little of a service road to be sure of
     d = lots.rows([Line([(10, 3), (90, 3)])], [], [], [], yard); assert d[0].bounds[1] > .5                       # and none reaches into the street
 
 if __name__ == '__main__':

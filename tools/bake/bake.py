@@ -797,7 +797,8 @@ if FINE is not None:
     # parked cars: lots, then kerbs
     sv = [ROADS[i][0] for i in rd_tree.query(near_, predicate='intersects') if ROADS[i][1] == 6]; sv_tree = STRtree(sv) if sv else None; trees_ = [t for k, v in OSM_TREES.items() for t in v if near_.contains(shapely.points(t[0], t[1]))]; tt = STRtree([shapely.points(t[0], t[1]) for t in trees_]) if trees_ else None
     road_ = shapely.union_all([ROADS[i][0].buffer(half_(i), cap_style='flat') for i in drive]); cars = 0; shapely.prepare(road_)
-    for g, kind in L.get('lot', []):
+    hl = hook('lots'); lots_ = L.get('lot', []) + ([(g, 'surface') for g in hl.LOTS(GEO, box_, L['road'], L.get('lot', []))] if hl else [])
+    for g, kind in lots_:
         if not g.intersects(FINE) or kind in ('multi-storey', 'underground', 'rooftop') or g.area < 25: continue
         for p in polys(g):
             ss = detail.stalls(p, [sv[k] for k in sv_tree.query(p, predicate='intersects')] if sv_tree is not None else [], [walls_[k] for k in wl_tree.query(p, predicate='intersects')] + ([shapely.intersection(road_, p.envelope)] if kind == 'surface' else []), [trees_[k][:2] for k in tt.query(p, predicate='contains')] if tt is not None else [])
