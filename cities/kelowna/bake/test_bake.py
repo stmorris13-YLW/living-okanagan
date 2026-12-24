@@ -69,6 +69,15 @@ def test_landmarks_stand_where_they_say():
         V = np.vstack([np.asarray(p[0]) for p in P]); assert V[:, 2].min() > 90 and 101 < V[:, 2].max() < 220, (m['name'], V[:, 2].min(), V[:, 2].max())
     tops = lambda n: max(np.asarray(p[0])[:, 2].max() for p in at[n]['pieces'](0.0, 0.0, 0.0)); assert 11 < tops('The Sails') < 14 and 9 < tops('W.A.C. Bennett Clock Tower') < 13
 
+def test_north_end_models_have_cards_that_say_so():
+    import landmarks as L, northend as N
+    city = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); card = {m['name']: m for m in city['landmarks']}; made = N.models(L.Kit, L._m); assert len(made) == 3 and len(card) == len(city['landmarks'])
+    for m in made:
+        c = card[m['name']]; x, n = (m['lon'] - city['center']['lon']) * 71863.334, (m['lat'] - city['center']['lat']) * 111226.887
+        assert np.hypot(x - c['at'][0], n - c['at'][1]) < 3 and 'representative' in c['about'], m['name']
+    for V, t, _, _ in next(m for m in made if m['name'] == 'Elks Stadium')['pieces'](486.0, 1111.0, 0.0):       # inside the park, all of it in one tile
+        V = np.asarray(V); assert 376 < V[:, 0].min() and V[:, 0].max() < 516 and V[:, 1].min() > 1000 and V[:, 1].max() < 1138.5
+
 def test_zoning_to_use():
     import buildings as B
     assert [B.use(z) for z in ('RU1', 'MF1', 'MF3', 'UC1', 'P1', None)] == ['house', 'house', 'flats', 'shop', 'hall', 'mixed']
