@@ -22,8 +22,8 @@
     "call": { "Pentowna Marina Peachland": "Pentowna Marina", "West Harbour Resort": "West Harbour Marina" }
   },
   "makers": {
-    "also": ["Quail's Gate Winery", "Bella Sparkling Winery", "Monster Vineyards", "Pamplemousse Jus Natural Winery Inc.", "OnZi Wines", "Cutwater Brewing and Lounge", "Freddy's Brewpub", "Double Cross Cidery", "Tony's Craft Cidery", "Forbidden Spirits", "Legend Distillery", "Wiseacre Distillery"],
-    "skip": ["The Vibrant Vine", "Hainle Vineyards Estate Winery", "Vice and Virtue Brewing Co.", "Fitzpatrick Family Vineyards", "Lock and Worth Winery", "Jason Parkes Customs", "MotherLove Ferments", "Mission Creek Wine Cellars", "Vernon Vintners", "Wine Central", "Winston Estate Vineyard"],
+    "also": ["Quail's Gate Winery", "Bella Sparkling Winery", "Monster Vineyards", "Pamplemousse Jus Natural Winery Inc.", "OnZi Wines", "Cutwater Brewing and Lounge", "Freddy's Brewpub", "Double Cross Cidery", "Tony's Craft Cidery", "Legend Distillery", "Wiseacre Distillery"],
+    "skip": ["The Vibrant Vine", "Hainle Vineyards Estate Winery", "Vice and Virtue Brewing Co.", "Fitzpatrick Family Vineyards", "Lock and Worth Winery", "Jason Parkes Customs", "MotherLove Ferments", "Mission Creek Wine Cellars", "Vernon Vintners", "Wine Central", "Winston Estate Vineyard", "Forbidden Spirits", "Kind Brewing", "Flight Club", "Indigenous World"],
     "kind": { "OnZi Wines": "winery", "Freddy's Brewpub": "brewery", "Ve Oh Lay Acres Honey Winery and Farm": "meadery" },
     "call": {
       "Quail's Gate Winery": "Quails' Gate Estate Winery",
@@ -34,7 +34,7 @@
       "Railside Brewing Ltd": "Railside Brewing",
       "Maple Leaf Spirits Inc.": "Maple Leaf Spirits",
       "Legend Distillery": "Legend Distilling",
-      "Indigenous World": "Indigenous World Winery",
+      "Okanagan Crush Pad": "Haywire Winery",
       "Tender Hope Winery 濠久酒莊": "Tender Hope Winery",
       "Sage Hills Estate Winery and Vineyards": "Sage Hills Estate Winery",
       "Cutwater Brewing and Lounge": "Cutwater Brewing",
@@ -45,6 +45,6 @@
       "Britannia Brewing Co": "Britannia Brewing",
       "Tin Whistle Brewing Co": "Tin Whistle Brewing"
     },
-    "page": { "Quail's Gate Winery": "https://www.quailsgate.com", "Railside Brewing Ltd": "https://railsidebrewing.ca", "Lang Vineyards": "" }
+    "page": { "Okanagan Crush Pad": "https://www.haywirewinery.com", "Quail's Gate Winery": "https://www.quailsgate.com", "Railside Brewing Ltd": "https://railsidebrewing.ca", "Lang Vineyards": "" }
   }
 }
