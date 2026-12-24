@@ -264,6 +264,7 @@
     ["Stuart Park and the rink", {"x": -40, "z": -120, "dist": 330, "az": 60, "tilt": 32}],
     ["City Park", {"x": -440, "z": 390, "dist": 900, "az": 30, "tilt": 34}],
     ["Waterfront Park", {"x": -120, "z": -650, "dist": 850, "az": 70, "tilt": 30}],
+    ["Rutland town centre", {"x": 7700, "z": -280, "dist": 620, "az": 20, "tilt": 34}],
     [
       "Bennett Bridge",
       {
@@ -588,7 +589,10 @@
     {"name": "Waterfront Park", "kind": "Park", "at": [-156, 643], "km": 2.6},
     {"name": "Downtown Marina", "kind": "Marina", "at": [-251, -26], "km": 1.8, "about": "The boats are representative: which berths are full is not published."},
     {"name": "Kelowna Yacht Club", "kind": "Marina and clubhouse", "at": [-50, 265], "km": 2.2},
-    {"name": "Kerry Park", "kind": "Park", "at": [-165, -40], "km": 1.2}
+    {"name": "Kerry Park", "kind": "Park", "at": [-165, -40], "km": 1.2},
+    {"name": "St. Aidan's Church", "kind": "Heritage church, 1933", "at": [7907, 579], "km": 1.6, "about": "An Anglican church of 1933 with a square, crenellated entry and a round-arched door, a heritage building by City bylaw since 2018. It was moved on its lot to a new foundation, and is now part of the Okanagan Buddhist Cultural Centre. Its outline and height are the City's survey's; the shape here is representative, our own reading of written descriptions.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/14302"]},
+    {"name": "Old Rutland Elementary School", "kind": "Heritage school, 1913", "at": [7828.9, 1275.1], "km": 1.8, "about": "A two-storey red brick school in the shape of an H, opened in 1913 and a school until 2003. It has since been made into homes. Its outline and height are the City's survey's; the shape here is representative, our own reading of the heritage register's description.", "link": ["City of Kelowna", "https://kelowna.ca/node/14227"]},
+    {"name": "Rutland Centennial Park playground", "kind": "Accessible playground", "at": [7799, 407], "km": 1.2, "about": "An orchard-themed playground for children of all abilities, built in 2016. The play equipment is representative: nobody publishes what stands where."}
   ],
   "rinks": [
     {"name": "Stuart Park Ice Rink", "at": [-44.7, 137], "size": [58, 22.5], "bearing": 7.7, "season": ["2026-12-21", "2027-02-28"], "hours": [6, 23]}

@@ -1,0 +1,112 @@
+"""Rutland's landmarks, built by hand (our own work: no third-party models, and nothing traced from a photograph). Outlines and heights
+are the City of Kelowna's open building outlines; the shapes come from the written descriptions in its heritage register, and what no
+source gives is our own reading: city.json "landmarks" says so on each card. Read by landmarks.py, in its frame: local metres,
+x east, n north, z up."""
+import math, numpy as np
+from shapely.geometry import Polygon, box
+from solids import extrude, lathe
+
+DARK, TRIM, GLASS = '#3a3d40', '#e8e2d4', '#26303a'
+
+def roof(x0, y0, x1, y1, eave, ridge, hip=0.0, over=.45, along=None):
+    """A gabled roof over a rectangle, its ridge along the long side (or along 'x' or 'y'); hip draws the ends of the ridge in by that much.
+    A closed solid, so it can overhang the walls."""
+    x0, y0, x1, y1 = x0 - over, y0 - over, x1 + over, y1 + over; lx = along == 'x' if along else x1 - x0 >= y1 - y0
+    if lx: m = (y0 + y1) / 2; r = [(x0 + hip, m, ridge), (x1 - hip, m, ridge)]; c = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    else: m = (x0 + x1) / 2; r = [(m, y0 + hip, ridge), (m, y1 - hip, ridge)]; c = [(x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+    V = np.array([(*q, eave) for q in c] + [(*q, eave - .18) for q in c] + r, float)          # 0-3 the eave, 4-7 under it, 8 and 9 the ridge
+    T = [(0, 1, 9), (0, 9, 8), (2, 3, 8), (2, 8, 9), (1, 2, 9), (3, 0, 8), (4, 6, 5), (4, 7, 6)]
+    for i in range(4): j = (i + 1) % 4; T += [(4 + i, 4 + j, j), (4 + i, j, i)]
+    return V, np.array(T).reshape(-1)
+def gable_wall(k, x0, y0, x1, y1, eave, ridge, colour, along='x', below=1.0):
+    """walls to the eave and the two pointed ends under a gabled roof whose ridge runs along x or y"""
+    k.add(extrude(box(x0, y0, x1, y1), 0, eave, below), colour); a, b = (x0, x1) if along == 'x' else (y0, y1); lo, hi = (y0, y1) if along == 'x' else (x0, x1)
+    P = [(a, lo, eave), (a, hi, eave), (a, (lo + hi) / 2, ridge), (b, lo, eave), (b, hi, eave), (b, (lo + hi) / 2, ridge)]; T = np.array([(0, 2, 1), (3, 4, 5), (0, 3, 5), (0, 5, 2), (1, 2, 5), (1, 5, 4)])
+    if along != 'x': P = [(q[1], q[0], q[2]) for q in P]; T = T[:, ::-1]
+    k.add((np.array(P, float), T.reshape(-1)), colour)
+def opening(k, x, y, z0, w, h, face, colour=GLASS, arch=0.0, trim=TRIM, deep=.14):
+    """a window or door standing a little proud of a wall that faces 'e', 'w', 'n' or 's', its head an arc `arch` high, over a sill"""
+    a = np.linspace(0, math.pi, 9); head = [(-w / 2 * -math.cos(t), z0 + h - arch + arch * math.sin(t)) for t in a] if arch else [(-w / 2, z0 + h), (w / 2, z0 + h)]
+    ring = [(w / 2, z0), (-w / 2, z0)] + sorted(head); s = 1 if face in 'en' else -1; n = len(ring); ax = face in 'ew'
+    def at(u, z, o): return (x + s * o, y + u, z) if ax else (x + u, y + s * o, z)
+    V = np.array([at(u, z, o) for o in (-.05, deep) for u, z in ring]); C = np.array([at(0, z0 + h / 2, o) for o in (-.05, deep)]); V = np.vstack([V, C]); T = []
+    for i in range(n): j = (i + 1) % n; T += [(i, j, n + j), (i, n + j, n + i), (2 * n, j, i), (2 * n + 1, n + i, n + j)]
+    T = np.array(T); A = V[T]; out = np.einsum('ij,ij->i', np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]), A.mean(1) - V.mean(0)); T[out < 0] = T[out < 0][:, ::-1]
+    k.add((V, T.reshape(-1)), colour)
+    if trim: q = [at(-w / 2 - .12, 0, -.05), at(w / 2 + .12, 0, deep + .1)]; k.block(min(q[0][0], q[1][0]), min(q[0][1], q[1][1]), max(q[0][0], q[1][0]), max(q[0][1], q[1][1]), z0 - .2, z0, trim)
+
+def chute(path, wide, thick=.15):
+    """a slide running east: a band of that width along a path"""
+    P = np.asarray(path, float); n = len(P); V = np.vstack([P + (0, s * wide / 2, z) for s in (-1, 1) for z in (0, thick)]); T = [(0, 2 * n, 3 * n), (0, 3 * n, n), (n - 1, 4 * n - 1, 3 * n - 1), (n - 1, 2 * n - 1, 4 * n - 1)]      # right under, right top, left under, left top
+    for i in range(n - 1): T += [(n + i, n + i + 1, 3 * n + i + 1), (n + i, 3 * n + i + 1, 3 * n + i), (i, 2 * n + i + 1, i + 1), (i, 2 * n + i, 2 * n + i + 1), (i, i + 1, n + i + 1), (i, n + i + 1, n + i), (2 * n + i, 3 * n + i + 1, 2 * n + i + 1), (2 * n + i, 3 * n + i, 3 * n + i + 1)]
+    return V, np.array(T).reshape(-1)
+
+# ---------------------------------------------------------------------------------------------------- St. Aidan's Church
+def st_aidans(Kit):
+    """the church of 1933 lying west to east, its crenellated entry to Rutland Road, and the two annexes added when it was moved"""
+    def pieces(x, n, g):
+        k, W, R = Kit(), '#e6e0d0', '#54565a'; e, top = 3.7, 6.85
+        gable_wall(k, -11.1, -1.6, 8.3, 6.5, e, top - .15, W); k.add(roof(-11.1, -1.6, 8.3, 6.5, e, top, along='x'), R)
+        for y0, y1, end in ((6.5, 12.1, 'n'), (-12.4, -1.6, 's')):                                # an annex each side, lower than the church
+            yc0, yc1 = (y0 - 4, y1) if end == 'n' else (y0, y1 + 4); gable_wall(k, -2.9, yc0, 8.1, yc1, 3.1, 5.7, W, 'y'); k.add(roof(-2.9, yc0, 8.1, yc1, 3.1, 5.85, along='y'), R)
+            for px in (-.2, 5.4): opening(k, px, y1 if end == 'n' else y0, 1.0, 1.3, 1.5, end)
+        for py in (-10.2, -7, -3.8, 9.3): opening(k, 8.1, py, 1.0, 1.2, 1.5, 'e'); opening(k, -2.9, py, 1.0, 1.2, 1.5, 'w')
+        for px in (-9.4, -6.8, -4.6): opening(k, px, 6.5, 1.2, .8, 1.9, 'n', arch=.4); opening(k, px, -1.6, 1.2, .8, 1.9, 's', arch=.4)
+        opening(k, -11.1, 2.45, 1.5, 1.6, 2.2, 'w', arch=.7)
+        c = 2.45; k.add(extrude(box(8.3, c - 2.1, 10.7, c + 2.1), 0, 4.7, 1.0), W)                       # the entry, with its battlements
+        for px in (8.5, 9.5, 10.5):
+            for s in (-1, 1): k.block(px - .22, c + s * 1.95 - .17, px + .22, c + s * 1.95 + .17, 4.7, 5.25, W)
+        for py in (-1, 0, 1): k.block(10.35, c + py - .25, 10.7, c + py + .25, 4.7, 5.25, W)
+        opening(k, 10.7, c, .3, 1.7, 2.7, 'e', '#6b4527', arch=.85, trim=None); k.add(extrude(box(10.7, c - 3.2, 12.1, c + 3.2), 0, .3, 1.0), '#b9b2a4'); return k.set(x, n, g)
+    return pieces
+
+# ---------------------------------------------------------------------------------------------------- the brick school of 1913
+def brick_school(Kit):
+    """two storeys on a high base, H-shaped: a classroom wing either side of a recessed entry that faces Rutland Road"""
+    def pieces(x, n, g):
+        k, B, R = Kit(), '#85503f', '#4c4644'; e, S = 8.2, '#c9c1b0'; WX, WY, C = 9.65, 14.35, 4.6
+        for s in (-1, 1): y0, y1 = sorted((s * C, s * WY)); k.add(extrude(box(-WX, y0, WX, y1), 0, e, 1.0), B); k.add(extrude(box(-WX - .1, y0 - .1, WX + .1, y1 + .1), 0, .9, 1.0), S); k.add(roof(-WX, y0, WX, y1, e, 11.3, hip=5.0, over=.6), R)
+        gable_wall(k, -WX + 2.2, -C - 3, WX - 2.2, C + 3, e, 11.9, B, 'y'); k.add(roof(-WX + 2.2, -C - 3, WX - 2.2, C + 3, e, 12.1, over=.5, along='y'), R)      # the middle, higher than the wings
+        k.add(extrude(box(-WX + 2.1, -C, WX - 2.1, C), 0, .9, 1.0), S); k.block(-.6, -.6, .6, .6, 11, 13.6, B); k.block(-.75, -.75, .75, .75, 13.6, 13.85, S)
+        for z in (1.6, 5.0):                                                                          # tall windows under segmental arches
+            for s in (-1, 1):
+                for u in (-3.3, -1.1, 1.1, 3.3): opening(k, WX, s * 9.5 + u, z, 1.25, 2.3, 'e', arch=.3); opening(k, -WX, s * 9.5 + u, z, 1.25, 2.3, 'w', arch=.3)
+                for px in (-7, -4.2, -1.4, 1.4, 4.2, 7): opening(k, px, s * WY, z, 1.25, 2.3, 'n' if s > 0 else 's', arch=.3)
+            for u in (-2.9, 2.9): opening(k, WX - 2.2, u, z, 1.1, 2.1, 'e', arch=.3); opening(k, 2.2 - WX, u, z, 1.1, 2.1, 'w', arch=.3)
+        opening(k, WX - 2.2, 0, 5.0, 1.9, 2.3, 'e', arch=.3); opening(k, WX - 2.2, 0, 1.0, 2.2, 3.0, 'e', '#5b3a26', arch=.6, trim=None)
+        for i in range(5): k.add(extrude(box(WX - 2.2, -1.9, WX + .9 - i * .45, 1.9), 0, .2 + i * .2, 1.0), S)           # the steps
+        return k.set(x, n, g)
+    return pieces
+
+# ---------------------------------------------------------------------------------------------------- Rutland Centennial Park
+def orchard_play(Kit):
+    """the accessible playground with its orchard theme: a ramp to a deck between trees, a slide, swings, a spinner and apple bins to climb"""
+    def pieces(x, n, g):
+        k, W, L, A = Kit(), '#8a6239', '#4f9a4a', '#c8322b'
+        def tree(px, py, h, r):
+            k.tube([(px, py, 0), (px, py, h)], .2, '#6b4a2e', 7)
+            for dx, dy, dz, s in ((0, 0, 0, 1), (.55 * r, .2 * r, -.25 * r, .7), (-.45 * r, .4 * r, -.2 * r, .7), (-.1 * r, -.55 * r, -.25 * r, .7)): k.add(lathe([(0, h + dz - .5 * r * s), (.8 * r * s, h + dz - .3 * r * s), (r * s, h + dz + .1 * r * s), (.7 * r * s, h + dz + .55 * r * s), (0, h + dz + .75 * r * s)], 10, px + dx, py + dy), L)
+            for i in range(7): a = i * 2.4; k.add(lathe([(0, h - .45), (.17, h - .3), (0, h - .12)], 6, px + r * .95 * math.cos(a), py + r * .95 * math.sin(a)), A)
+        def rail(a, b, z0, z1):
+            for h in (.5, .95): k.bar((*a, z0 + h), (*b, z1 + h), .065, W)
+            for t in np.linspace(0, 1, max(2, int(math.dist(a, b) // 1.6) + 1)): q = [a[i] + (b[i] - a[i]) * t for i in (0, 1)]; z = z0 + (z1 - z0) * t; k.bar((*q, 0), (*q, z + .95), .07, W)
+        k.block(-3, -1.5, 1.5, 1.5, 1.05, 1.2, W); k.add((np.array([(-9.6, 0, 0), (-9.6, 1.5, 0), (-3, 1.5, 1.2), (-3, 0, 1.2), (-3, 0, 0), (-3, 1.5, 0)], float), np.array([0, 2, 1, 0, 3, 2, 0, 4, 3, 1, 2, 5, 4, 5, 2, 4, 2, 3, 0, 1, 5, 0, 5, 4])), '#b08a5a')
+        rail((-9.6, 0), (-3, 0), 0, 1.2); rail((-9.6, 1.5), (-3, 1.5), 0, 1.2); rail((-3, -1.5), (1.5, -1.5), 1.2, 1.2); rail((-3, 1.5), (.2, 1.5), 1.2, 1.2); tree(-3.2, -2.1, 3.9, 1.5); tree(1.9, 1.9, 3.5, 1.3)
+        k.add(chute([(1.5 + 3.4 * u, -.4, 1.05 * (1 - u) ** 1.3 + .15) for u in np.linspace(0, 1, 8)], 1.0), '#f0b51e')
+        for px, py, z in ((-1.5, 5, 0), (0, 5.2, 0), (-.8, 6.4, 0), (-.8, 5.4, .8)):                      # the bins apples are picked into
+            for i in range(3): k.block(px - .6, py - .6, px + .6, py + .6, z + .04 + i * .26, z + .24 + i * .26, W)
+        for sx in (-6.4, -1.2): k.bar((sx, -9.6, 0), (sx, -8.4, 2.6), .08, L); k.bar((sx, -7.2, 0), (sx, -8.4, 2.6), .08, L)
+        k.bar((-6.4, -8.4, 2.6), (-1.2, -8.4, 2.6), .09, L)
+        for sx in (-5.2, -2.4):
+            for d in (-.25, .25): k.bar((sx + d, -8.4, 2.6), (sx + d, -8.4, .6), .065, '#2b2b2b')
+            k.block(sx - .35, -8.6, sx + .35, -8.2, .5, .64, A)
+        k.disc(4.6, -4.8, 1.5, .05, .2, A, 20); k.bar((4.6, -4.8, .2), (4.6, -4.8, 1.2), .08, W); k.tube([(4.6 + .7 * math.cos(t), -4.8 + .7 * math.sin(t), 1.1) for t in np.linspace(0, 2 * math.pi, 13)], .065, W, 5); return k.set(x, n, g)
+    return pieces
+
+def models(Kit, _m):
+    ring = lambda *b: list(box(*b).exterior.coords)[:-1]
+    return [
+        _m("St. Aidan's Church", 7907, 579, 9, st_aidans(Kit), clear=14, outline=ring(-12, -13.5, 11, 22)),
+        _m('Old Rutland Elementary School', 7828.85, 1275.1, 10, brick_school(Kit), clear=17, outline=ring(-10.2, -15, 10.2, 15)),
+        _m('Rutland Centennial Park playground', 7799, 407, 11, orchard_play(Kit)),
+    ]
