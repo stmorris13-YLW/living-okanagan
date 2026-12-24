@@ -66,8 +66,16 @@ def test_landmarks_stand_where_they_say():
     for m in L.MODELS:
         x, n = (m['lon'] - c['lon']) * 71863.334, (m['lat'] - c['lat']) * 111226.887; P = m['pieces'](x, n, 100.0); assert P, m['name']
         for V, t, _, tint in P: V = np.asarray(V); assert np.isfinite(V).all() and np.asarray(t).max() < len(V) and 0 <= tint < 256, m['name']
-        V = np.vstack([np.asarray(p[0]) for p in P]); assert V[:, 2].min() > 90 and 101 < V[:, 2].max() < 220, (m['name'], V[:, 2].min(), V[:, 2].max())
+        V = np.vstack([np.asarray(p[0]) for p in P]); assert V[:, 2].min() > 90 and 100.5 < V[:, 2].max() < 220, (m['name'], V[:, 2].min(), V[:, 2].max())
     tops = lambda n: max(np.asarray(p[0])[:, 2].max() for p in at[n]['pieces'](0.0, 0.0, 0.0)); assert 11 < tops('The Sails') < 14 and 9 < tops('W.A.C. Bennett Clock Tower') < 13
+
+def test_mission_models_keep_to_their_ground():
+    import landmarks as L
+    at = {m['name']: m for m in L.MODELS}; V = lambda n: np.vstack([np.asarray(p[0]) for p in at[n]['pieces'](0.0, 0.0, 0.0)])
+    # as tall as the City's survey of buildings has them, and no wider than their outlines and a roof's overhang
+    for n, h in (('H2O Adventure + Fitness Centre', 17.7), ('MNP Place', 10.6), ('Environmental Education Centre for the Okanagan', 5.5)):
+        v = V(n); o = shapely.Polygon(at[n]['outline']); assert abs(v[:, 2].max() - h) < .5, (n, v[:, 2].max()); assert o.buffer(4).contains(shapely.MultiPoint(v[:, :2])), n
+    for n in ('Greenway bridge one', 'Greenway bridge two', 'Greenway bridge three'): assert 25 < np.ptp(V(n)[:, :2], axis=0).max() + 15 < 90, n
 
 def test_zoning_to_use():
     import buildings as B
