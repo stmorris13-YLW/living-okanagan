@@ -160,7 +160,7 @@ def sikh_temple(Kit):
             for i in range(m):
                 t = l / 2 + (i - (m - 1) / 2) * 3.3; px, py = ax + dx * t, ay + dy * t
                 opening(k, px, py, 2.2, 1.3, 1.7, face, lit='modern'); opening(k, px, py, 4.9, 1.3, 2.1, face, arch=.6, lit='modern')
-                if px > 6 and py > 1: opening(k, px, py, -.4, 1.3, 1.3, face, lit='modern')                                 # the lower floor, where the slope lays it bare
+                if px > 6 and face == 'n': opening(k, px, py, -.4, 1.3, 1.3, face, lit='modern')                                 # the lower floor, where the slope lays it bare
         k.add(extrude(box(-2.5, -8.5, 16.5, 8.9), 7.7, 10.4, 0), W); k.add(extrude(box(-2.8, -8.8, 16.8, 9.2), 10.1, 10.5, 0), T)
         cx, cy = 7, .2; k.disc(cx, cy, 5.0, 10.3, 12.2, W, 32); k.disc(cx, cy, 5.25, 12.0, 12.35, T, 32); dome(cx, cy, 12.3, 4.7, 4.1, G, 28); k.tube([(cx, cy, 16.2), (cx, cy, 17.0)], .09, G, 6)
         for i in range(8): a = (i + .5) * math.pi / 4; k.tube([(cx + 5.02 * math.cos(a), cy + 5.02 * math.sin(a), 10.5), (cx + 5.02 * math.cos(a), cy + 5.02 * math.sin(a), 12.0)], .22, G, 6)
@@ -175,6 +175,57 @@ def sikh_temple(Kit):
         return k.set(x, n, g)
     return pieces
 
+# ---------------------------------------------------------------------------------------------------- Ben Lee Park
+SPLASH = [(-15, 16), (-22, 16), (-25, 10), (-27, -3), (-21, -8), (-13, -8), (-1, -14), (12, -16), (22, -13), (27, -7), (26, 1), (23, 8), (18, 12), (12, 12), (2, 11), (-7, 12)]      # the map's two play areas
+SWINGS = [(-11, 12), (-11, 1), (-10, -8), (-5, -13), (3, -18), (9, -15), (11, -7), (11, 4), (3, 14), (-4, 16)]
+def lean(parts, x, n, e=0.0, u=0.0):
+    """a model laid on sloping ground: it rises e metres in each metre east and u in each metre north"""
+    return [(np.column_stack([v[:, :2], v[:, 2] + (v[:, 0] - x) * e + (v[:, 1] - n) * u]), t, s, c) for v, t, s, c in parts]
+def waterpark(Kit):
+    """a wet floor with what the City names there: a tower to climb, a tall sling soaker, water cannons, a frog, animals that spray, an umbrella, and posts"""
+    def pieces(x, n, g):
+        k, A, M = Kit(), Polygon(SPLASH).buffer(-1.2), '#dfe5e8'; Y, R, B, L, O = '#f0b51e', '#c8322b', '#2b6fb3', '#4f9a4a', '#e07b28'
+        k.add(extrude(A, 0, .16, .8), '#8fb9c6')
+        for cx, cy, r, c in ((-15, 4, 5.6, '#5fa3b8'), (1, -1, 6.2, '#e3d3a0'), (15, -3, 5.8, '#5fa3b8')): k.add(extrude(Point(cx, cy).buffer(r, quad_segs=7) & A, 0, .22, .3), c)
+        for i, (px, py) in enumerate(((-1.6, -2.6), (3.6, -2.6), (3.6, 1.6), (-1.6, 1.6))): k.tube([(px, py, 0), (px, py, 5.2)], .14, (Y, R, B, L)[i], 8)                          # the tower: two decks, a roof and a slide
+        k.block(-1.8, -2.8, 3.8, 1.8, 1.55, 1.72, B); k.block(.6, -2.8, 3.8, 1.8, 2.75, 2.92, R); k.add(lathe([(0, 5.0), (3.7, 5.0), (1.9, 6.0), (0, 6.7)], 8, 1, -.5), Y)
+        for (a, b, z) in (((-1.6, -2.6), (3.6, -2.6), 1.7), ((-1.6, 1.6), (3.6, 1.6), 1.7), ((3.6, -2.6), (3.6, 1.6), 2.9)):
+            for h in (.5, .95): k.bar((*a, z + h), (*b, z + h), .07, M)
+        for i in range(5): k.block(-2.2 - .42 * (4 - i), -1.4, -1.8 - .42 * (4 - i), .4, .16, .42 + i * .28, B)
+        k.add(chute([(3.8 + 4.4 * t, -.5, 2.55 * (1 - t) ** 1.25 + .3) for t in np.linspace(0, 1, 9)], 1.1), Y)
+        k.tube([(-15, 6.5, 0), (-15, 6.5, 3.6)], .16, R, 8); k.tube([(-16.6, 6.5, 3.1), (-15, 6.5, 3.6), (-13.4, 6.5, 3.1)], .1, R, 6)                                         # the sling soaker, twelve feet high
+        for sx in (-16.6, -13.4): k.add(lathe([(0, 2.1), (.35, 2.15), (.5, 2.85), (0, 2.9)], 12, sx, 6.5), Y); k.tube([(sx, 6.5, 2.85), (sx, 6.5, 3.15)], .065, M, 5)
+        k.tube([(14, -8, 0), (14, -8, 3.0)], .13, B, 8); k.add(lathe([(0, 2.8), (2.1, 2.7), (1.5, 3.3), (0, 3.7)], 16, 14, -8), O)                                              # the umbrella
+        k.add(lathe([(0, .16), (1.0, .16), (1.15, .7), (.8, 1.35), (0, 1.55)], 14, 17.5, 2.5), L)                                                              # the frog
+        for d in (-.45, .45): k.add(lathe([(0, 1.3), (.27, 1.45), (.27, 1.75), (0, 1.9)], 10, 17.2, 2.5 + d), L)
+        for px, py, c in ((-19.5, 1, O), (-14.5, -1.5, Y), (9.5, -9.5, L)):                                                                                         # animals: a body, a neck and a head
+            k.add(lathe([(0, .16), (.55, .2), (.62, .6), (.3, 1.0), (0, 1.05)], 12, px, py), c); k.tube([(px, py, .8), (px + .25, py, 1.6), (px + .7, py, 1.75)], [.2, .16, .13], c, 8)
+        for px, py, c in ((-9, 2, B), (8.5, 4.5, R), (20.5, -4, Y)): k.tube([(px, py, 0), (px, py, 1.05)], .12, M, 8); k.tube([(px - .1, py, 1.05), (px + .75, py, 1.45)], [.17, .1], c, 8)            # the cannons
+        for i in range(4): k.tube([(-12 + i * 1.5, -5.4 + 1.5 * math.cos(t) + i * .5, .1 + 2.3 * math.sin(t)) for t in np.linspace(0, math.pi, 9)], .1, (B, Y, R, L)[i], 6)          # hoops to run through
+        return lean(k.set(x, n, g), x, n, 0.0, -.033)
+    return pieces
+def ben_lee_play(Kit):
+    """a play structure with a ramp, swings, one of them a platform for a wheelchair, and a spinner"""
+    def pieces(x, n, g):
+        k, W, B, R, Y = Kit(), '#8a6239', '#2b6fb3', '#c8322b', '#f0b51e'; k.add(extrude(Polygon(SWINGS).buffer(-.8), 0, .1, 1.2), '#b98f5e')
+        for px, py, z, c in ((-3, 6, 1.5, B), (1.5, 6, 2.0, R)):
+            for sx in (-1.1, 1.1):
+                for sy in (-1.1, 1.1): k.block(px + sx - .09, py + sy - .09, px + sx + .09, py + sy + .09, 0, z + 2.1, W)
+            k.block(px - 1.2, py - 1.2, px + 1.2, py + 1.2, z - .15, z, W); k.add(lathe([(0, z + 2), (1.9, z + 2), (0, z + 3.1)], 4, px, py), c)
+        k.block(-1.9, 5.4, .4, 6.6, 1.5, 1.65, W); k.add(chute([(2.7 + 3.0 * t, 6, 1.85 * (1 - t) ** 1.25 + .2) for t in np.linspace(0, 1, 8)], .9), Y)
+        k.add(chute([(-9.2 + 5.0 * t, 6, .1 + 1.25 * t) for t in np.linspace(0, 1, 3)], 1.5), W)
+        for sy in (-9.5, -5.2, -.9): k.bar((-1.4, sy, 0), (0, sy, 2.6), .08, B); k.bar((1.4, sy, 0), (0, sy, 2.6), .08, B)
+        k.bar((0, -9.5, 2.6), (0, -.9, 2.6), .09, B)
+        for sy in (-8.3, -6.5):
+            for d in (-.25, .25): k.bar((0, sy + d, 2.6), (0, sy + d, .6), .065, '#2b2b2b')
+            k.block(-.2, sy - .35, .2, sy + .35, .5, .64, R)
+        for dx in (-.55, .55):
+            for d in (-.6, .6): k.bar((dx * .2, -3 + d, 2.6), (dx, -3 + d, .3), .065, '#5c5e60')
+        k.block(-.75, -3.75, .75, -2.25, .2, .34, Y)
+        k.disc(6.2, -3.5, 1.4, .1, .28, R, 20); k.tube([(6.2 + .8 * math.cos(t), -3.5 + .8 * math.sin(t), 1.0) for t in np.linspace(0, 2 * math.pi, 13)], .065, B, 5); k.bar((6.2, -3.5, .2), (6.2, -3.5, 1.05), .08, B)
+        return lean(k.set(x, n, g), x, n, .081, 0.0)
+    return pieces
+
 def models(Kit, _m):
     ring = lambda *b: list(box(*b).exterior.coords)[:-1]
     return [
@@ -184,4 +235,6 @@ def models(Kit, _m):
         _m('Rutland Centennial Hall', 7725.5, 338.5, 12, centennial_hall(Kit), clear=22, outline=ring(-20.3, -12.4, 21, 12.4)),
         _m('Roxby Square', 7649, 229, 12, roxby_square(Kit)),
         _m('Okanagan Sikh Temple', 7968, 1788, 26, sikh_temple(Kit), clear=30, outline=[tuple(q) for q in Polygon(TEMPLE).buffer(2.2, join_style='mitre').exterior.coords[:-1]]),
+        _m('Ben Lee Waterpark', 6696, 628, 12, waterpark(Kit)),
+        _m('Ben Lee Park playground', 6741, 635, 12, ben_lee_play(Kit)),
     ]
