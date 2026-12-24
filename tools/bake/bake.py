@@ -264,7 +264,10 @@ def grid_cells(x0, n0, size, k):
 def marks(mat, rnd, v):
     """a drape's four bytes a corner: material, and a last one that is a number or is read off at each corner"""
     a = np.tile([mat, 128, 0, 0], (len(v), 1)); a[:, 3] = rnd(v[:, 0], v[:, 1]) if callable(rnd) else rnd; return a
-def drape(mesh, g, cells, ctree, mat, hf, rnd=0):
+def halves(c):
+    """cells parted the way drape() draws them: a piece of one half lies flat on the ground"""
+    v = shapely.get_coordinates(c).reshape(-1, 5, 2); return np.concatenate([shapely.polygons(v[:, [0, 1, 2]]), shapely.polygons(v[:, [0, 2, 3]])]) if len(c) else c
+def drape(mesh, g, cells, ctree, mat, hf, rnd=0, halve=False):
     for p in polys(g):
         hit = ctree.query(p, predicate='intersects')
         if not len(hit): continue
@@ -273,7 +276,7 @@ def drape(mesh, g, cells, ctree, mat, hf, rnd=0):
         for c in hit[full]:
             v = shapely.get_coordinates(cells[c])[:4]; z = hf(v[:, 0], v[:, 1])
             mesh.add(np.column_stack([v, z, np.zeros(4)]), marks(mat, rnd, v), [0, 1, 2, 0, 2, 3])
-        for q in shapely.intersection(p, cells[hit[~full]]):
+        for q in shapely.intersection(p, halves(cells[hit[~full]]) if halve else cells[hit[~full]]):
             for r in polys(q):
                 try: v, t = tri_poly(r)
                 except Exception: continue
@@ -414,12 +417,12 @@ def ground_tile(tx, ty):
     if not hasland and inl.area < 1 and not crossed: return None
     fine_g = patch_at(tx, ty) is not None; cells = grid_cells(x0, n0, TILE, 32 * (finer.STEP if fine_g else 1)); ct = STRtree(cells)
     # over finer ground a road bends more often, and each of its edges lies on the slope
-    step = 6 if fine_g else 24; on = (lambda c: height) if fine_g else (lambda c: height(c[:, 0], c[:, 1])); trod = lambda x, n: height(x, n) + .2      # a trail bends less finely than the slope under it
+    step = 6 if fine_g else 24; on = (lambda c: height) if fine_g else (lambda c: height(c[:, 0], c[:, 1])); lie = patch_at(tx, ty).drawn if fine_g else height; trod = lambda x, n: lie(x, n) + .2      # in open country a road or a trail bends less finely than the slope under it
     base, ov_, st, wa = Mesh(), Mesh(), Mesh(), Mesh()
     cover_ = covered(land, bx)
     if FINE is not None and FINE.intersects(bx):      # in a detailed neighbourhood the ground nothing else covers is paved
         cover_ = [(k, g) for c, q in cover_ for k, g in ([('commercial', shapely.intersection(q, FINE)), ('land', shapely.difference(q, FINE))] if c == 'land' else [(c, q)]) if not g.is_empty]
-    for c, q in cover_: drape(base, q, cells, ct, MAT[c], height, rnd=shut if c == 'wood' else 0)
+    for c, q in cover_: drape(base, q, cells, ct, MAT[c], lie, rnd=shut if c == 'wood' else 0, halve=fine_g)
     skirt_edges(base, land, bx, height, 7, MAT['seawall'])
     po = pr.difference(land).buffer(0)
     pz = lambda x, n: np.maximum(height(x, n), 2.5)
@@ -431,7 +434,7 @@ def ground_tile(tx, ty):
     byc = collections.defaultdict(list)
     for k in ar_tree.query(bx, predicate='intersects'): byc[AREAS[k][1]].append(k)
     def shape(k): q = shapely.intersection(AREAS[k][0], bx); return q if seen_land is None or q.is_empty else shapely.intersection(q, seen_land)
-    for c, k, q in painted(byc, bx, land, shape): drape(ov_, q, cells, ct, MAT[c], height, rnd=shut if c == 'wood' else AREA_INFO.get(k, k % 256))
+    for c, k, q in painted(byc, bx, land, shape): drape(ov_, q, cells, ct, MAT[c], lie, rnd=shut if c == 'wood' else AREA_INFO.get(k, k % 256), halve=fine_g)
     for k in ps_tree.query(bx, predicate='intersects'):
         if PISTES[k][0].geom_type.endswith('Polygon'): drape(ov_, shapely.intersection(shapely.intersection(PISTES[k][0], bx), land), cells, ct, MAT['piste'], height, rnd=ski.info(PISTES[k][1], PISTES[k][3], PISTES[k][5]))
     runs(ov_, bx, 12, True)
@@ -442,6 +445,9 @@ def ground_tile(tx, ty):
         for p in clip_lines(g, bx.buffer(0.01)):
             c = densify(shapely.get_coordinates(p)[:, :2], step); s0 = float(shapely.line_locate_point(g, shapely.points(c[0]))); yield c, s0
     P = {k: list(pieces(k)) for k in surf}
+    if fine_g:      # across a steep slope a road's own two edges let the grass through: tar under it, on the ground itself
+        tar = [shapely.linestrings(c).buffer(ROADS[k][3] / 2 - .15, cap_style='flat') for k in surf if ROADS[k][1] < 8 for c, _ in P[k] if len(c) > 1 and patch_at(tx, ty).wild(c)]
+        if tar: drape(ov_, shapely.intersection(shapely.union_all(tar), bx), cells, ct, MAT['street'], lie, rnd=1, halve=True)
     for k in surf:
         _, cl, mat, w, _, _, one, nl, _, link, _ = ROADS[k]
         if cl in (2, 3, 4, 5) and not link:
@@ -463,7 +469,8 @@ def ground_tile(tx, ty):
                 for p in clip_lines(shapely.ops.substring(g, lo, hi), bx.buffer(.01)):
                     c = densify(shapely.get_coordinates(p)[:, :2], step); ribbon(rd_, c, w, mat, on(c), info | 64 | no, cap=bool(no), along0=float(shapely.line_locate_point(g, shapely.points(c[0]))))
             continue
-        for c, s0 in P[k]: ribbon(MM, c, w, mat, trod if fine_g and cl >= 8 and patch_at(tx, ty).wild(c) else on(c), info, along0=s0)
+        for c, s0 in P[k]:
+            open_ = fine_g and patch_at(tx, ty).wild(c); ribbon(MM, densify(c, 3) if open_ else c, w, mat, trod if open_ else on(c), info, along0=s0)
     for k in rn_tree.query(bx.buffer(40), predicate='intersects'):
         g, kd, w = RUN[k]
         if kd == 'taxiway':

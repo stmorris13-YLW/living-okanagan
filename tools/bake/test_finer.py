@@ -33,6 +33,21 @@ def test_drawn_ground_is_two_flat_triangles_a_cell():
 def test_open_country_has_no_pavement():
     p = F.Patch((0, 0, 1, 0), hill, coarse); line = lambda a, b: np.linspace((a, 500), (b, 500), 20); assert not p.wild(line(1200, 1800))      # no cover known: a town like any other
     p.lay(lambda x, n, z: np.stack([z * 0, z * 0, z * 0, np.where(x > 1000, 1, 0)])); assert p.wild(line(1200, 1800)) and not p.wild(line(100, 900)) and p.wild(line(800, 1800)) and not p.wild(line(200, 1200))
+def baker():
+    """bake.py is a program and cannot be imported: the few of its functions that lay shapes on the ground, by themselves"""
+    import ast, shapely, mapbox_earcut as earcut; src = open(__file__.rsplit('/', 1)[0] + '/bake.py').read(); want = {'Mesh', 'tri_poly', 'polys', 'grid_cells', 'marks', 'halves', 'drape'}
+    d = [n for n in ast.parse(src).body if getattr(n, 'name', '') in want]; assert {n.name for n in d} == want; g = dict(np=np, shapely=shapely, earcut=earcut); exec(compile(ast.Module(d, []), 'bake.py', 'exec'), g); return g
+def test_halves_of_a_cell_are_the_two_drawn():
+    import shapely; B = baker(); c = B['grid_cells'](0, 0, 40, 4); h = B['halves'](c); assert len(h) == 32 and len(B['halves'](c[:0])) == 0
+    for i, q in enumerate(c):
+        a, b = h[i], h[i + 16]; x0, n0, x1, n1 = q.bounds; assert abs(a.area - 50) < 1e-9 and abs(b.area - 50) < 1e-9 and shapely.union(a, b).equals(q)
+        assert shapely.intersection(a, b).equals(shapely.LineString([(x1, n0), (x0, n1)]))      # south-east to north-west, as drawn() has it and a whole cell is cut
+def test_shapes_cut_by_halves_lie_on_the_ground():
+    import shapely; B = baker(); p = F.Patch((0, 0, 0, 0), hill, coarse); c = B['grid_cells'](0, 0, 1000, 96); t = shapely.STRtree(c); g = shapely.union(shapely.Point(480, 520).buffer(47), shapely.box(300, 300, 420, 333))
+    def lay(halve):
+        m = B['Mesh'](); B['drape'](m, g, c, t, 7, p.drawn, halve=halve); V = np.concatenate(m.v)[:, :3]; T = V[np.concatenate(m.i).reshape(-1, 3)]; a, b = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+        M = T.mean(1); return (a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]).sum() / 2, np.abs(M[:, 2] - p.drawn(M[:, 0], M[:, 1])).max()
+    (whole, off), (cut, on) = lay(False), lay(True); assert abs(whole - g.area) < .01 and abs(cut - g.area) < .01 and on < 1e-6 < off, (whole, cut, g.area, on, off)
 
 if __name__ == '__main__':
     fails = 0
