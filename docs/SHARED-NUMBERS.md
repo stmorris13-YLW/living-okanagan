@@ -11,11 +11,16 @@ that each add "the next one" merge without a conflict that says why, and then sa
 4. Shaders name the numbers they mean, or a range with both ends (`m>=49&&m<=51`). Never `m>=49`: it takes in whatever comes next.
 5. An agreed number needs the user's yes. Until then the tables say **proposed**, and work that depends on it waits.
 
-`tests/shared-numbers.test.ts` compares these tables with the code, and fails when the code has a number that is not here, or one with another name.
+**What the test checks, and what it does not.** `tests/shared-numbers.test.ts` compares the first three tables below with the lists of names in the code. It fails when a list has a name that is not here, or has it at another
+place. It does not read the numbers written into shaders (`m==48`), Boston's own list, data files, or street bits. With the lists in the order proposed here and WS-MISSION's shader lines left as they are,
+it passes, while golf's rough is drawn as the dirt of a ball diamond (tried on 24 December 2026). So whoever moves a number searches the shaders and the data for it.
 
 ## Ground types
 
 `MAT` in `tools/bake/bake.py`, `PAL` in `web/src/engine/ground.ts`. A byte: 255 at most.
+
+Boston has a bake of its own, with **its own copy of the list**: `MAT` in `cities/boston/bake/bake.py`. It holds 0 to 40, the same names in the same order (compared on 24 December 2026), and the same shader draws it. The test does not
+look at it. It needs no new names while Boston draws none of them, but what it has must stay as it is here.
 
 | Number | Name | State |
 |---|---|---|
@@ -87,6 +92,9 @@ WS-COURTS, WS-NORTHEND, WS-MIDTOWN, WS-PANDOSY, WS-BEACHES and WS-KETTLE add no 
 
 `PROP` in `tools/bake/detail.py`, `KINDS` in `web/src/engine/props.ts`. The tile code has room for 63.
 
+**They are not only in tiles.** WS-COURTS's `cities/kelowna/static/city/outdoors.json`, which is in git, holds them for its boats at their moorings: 1 (`launch`) and 2 (`yacht`). A new bake does not renew that file:
+`tools/bake/outdoors.py` makes it. Both numbers are on main and stay, so nothing there has to change.
+
 | Number | Name | State |
 |---|---|---|
 | 0 | `car` | on main |
@@ -114,7 +122,9 @@ WS-MISSION nine, so moving `mast` of WS-MIDTOWN to the end, under a name of its 
 
 ## Wall colours
 
-`TINT` in `tools/bake/solids.py`, read in `web/src/engine/buildings.ts`. 0 to 9 are not named there.
+`TINT` in `tools/bake/solids.py`, read in `web/src/engine/buildings.ts`. The code names only 10 and up, and the test looks only at those. **The lower ones are taken all the same**, by the shader and by Boston's
+bake, as bare numbers: 0 none, 1 gilded dome, 2 mirror glass, 3 white steeple, 5 ballpark green, 6 lit sign, 9 white structure. Nothing reads 4, 7 and 8; do not use them without adding them here.
+From 128 the number is a colour from the map itself, not a name. Toronto's `bake.json` holds 16 (`sandstone`) as a bare number.
 
 | Number | Name | State |
 |---|---|---|
@@ -131,5 +141,7 @@ WS-MISSION nine, so moving `mast` of WS-MIDTOWN to the end, under a name of its 
 
 ## Street bits
 
-The last byte of a street's points holds flags. WS-MIDTOWN gives the existing bit 64 a second meaning: on a highway, no shoulders. It has to be checked against every highway that already
-carries it before that is agreed.
+The last byte of a street's points holds flags: 1, 2, 4 and 8 together the number of lanes, 16 one way, 32 a ramp or link, 64 drawn in detail (no edge lines), 128 inside a junction (no lines). **No bit is free.**
+
+WS-MIDTOWN gives bit 64 a second meaning: on a highway, no shoulders. **Not agreed.** Checked against the published map on 24 December 2026: 558 corners of highway carry it already, all in the two downtown
+tiles `-1_-1` and `0_-1`. Harvey Avenue downtown would change as soon as the page did, without a new bake. Whether it should is for the user to say, after seeing it.

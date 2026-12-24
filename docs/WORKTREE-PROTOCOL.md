@@ -34,14 +34,15 @@ Two tasks never share a folder, and nothing is developed on `main` **[hook]**.
 - A file has an owner only when the register says so. Changing a file does not make it yours, and a file nobody has claimed is not free for the
   taking when someone else is changing it.
 - A commit that changes a file another active workstream owns is stopped **[hook]**. Ask the user to settle it. Then list the file
-  under "Agreed shared files" in your entry, with who agreed and when.
+  under "Agreed shared files" in your entry, with who agreed and when. **On 24 December 2026 none of the eight feature workstreams owns a file**: their entries say "not agreed". So this
+  stop protects only the governance files so far, and where the eight overlap there is only the note below.
 - A commit that changes a file another unfinished workstream has also changed goes through, with a note **[hook]**. Take the note seriously:
   agree who goes first, or keep the two changes apart.
 - **A shared interface** is anything another workstream or city relies on: a setting in `bake.json` or `city.json`, a file format, a hook in
   `bake.py`, a numbered ground type or prop kind, a function in `web/src/engine/` or `shared/`. Before changing one, fetch, look at how it stands on main and
   on the branches that touch it, and write the change in your entry. If it would break what others have built, settle it before they build more.
 - **Numbers that must be unique** (ground types, prop kinds) are given out in [SHARED-NUMBERS.md](SHARED-NUMBERS.md) before use. Git does not notice when two
-  branches give one number two meanings; `tests/shared-numbers.test.ts` does.
+  branches give one number two meanings. `tests/shared-numbers.test.ts` notices only in part: it compares the lists of names, not the bare numbers in the shaders. Search those by hand.
 - **New files** can clash too. If the register shows another workstream with a file of the same name, it is one file and needs one owner.
 - What concerns one city stays in `cities/<id>/`, unless other cities really can use it.
 
@@ -156,9 +157,11 @@ If a rule stops something it should not, tell the user, and fix the rule in a pu
 
 They are a seat belt, not a lock.
 
-- They see only shell commands that Claude Code runs. Not a terminal you type in, GitHub's website or app, Render, GitHub tools from an MCP server, or a session on a branch without these
-  files.
+- They see only shell commands that Claude Code runs. Not a terminal you type in, GitHub's website or app, Render, or GitHub tools from an MCP server.
+- They work only on a branch that has them. Until these files are on `main` and a branch has merged it, **nothing is enforced on that branch**: that is so for all eight feature branches (24 December 2026).
+- When a hook's file is missing, its command passes without a word. If a session starts without a "Worktree check", take it that no hook is working there.
 - They do not look inside a script file or follow a command built up out of sight: `bash x.sh`, `ssh`, text decoded into a shell. Whoever wants to get round them can.
+- They follow git's aliases as saved before the command. One saved and used in the same command is not seen: `git config alias.x "push origin HEAD:main" && git x` goes through.
 - They can be switched off by changing `.claude/` itself. That shows in the diff, and is for the pull request to catch.
 - They do not stop edits, only the commit that would take them in. Overwriting a file, or deleting a single one, is not stopped either.
 - They do not judge a checkpoint. `checkpoint:` in front of ordinary work passes, on one's own branch; it opens nothing else.
