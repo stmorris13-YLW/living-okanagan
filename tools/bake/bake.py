@@ -36,7 +36,17 @@ t0 = time.time()
 def log(*a): print(f'[{time.time() - t0:6.1f}]', *a, flush=True)
 
 # ------------------------------------------------------------------ inputs
+# a city's own scripts for the bake (cities/<id>/bake/<name>.py), each optional
+def hook(name):
+    path = os.path.join(CITY_DIR, 'bake', name + '.py')
+    if not os.path.exists(path): return None
+    import importlib.util
+    sp = importlib.util.spec_from_file_location('city_' + name, path); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 L = pickle.load(open(GEO + '/osm/layers.pkl', 'rb'))
+# What the city knows that the map lacks: bake/more.py, MORE(geo) -> {layer: [records like those of layers.pkl]}
+for k, v in (hook('more').MORE(GEO) if hook('more') else {}).items():
+    if k == 'road' and L.get('surface'): L['surface'] = [*L['surface'], *[''] * len(v)]
+    L[k] = [*L.get(k, []), *v]
 import duckdb
 con = duckdb.connect()
 ov = con.execute(f"select subtype, class, name, is_salt, wkb from '{GEO}/overture/water.parquet' where subtype not in ('physical','human_made')").fetchall()
@@ -52,6 +62,10 @@ log('water', len(ocean), len(inland), 'piers', len(piers))
 # height grid: smooth DTM from Terrarium, water filled from nearest shore
 dtm = np.load(GEO + '/ras/dtm10f.npy'); H10, W10 = dtm.shape; N_END = (TY1 + 1) * TILE
 T10 = Affine(10, 0, GX0, 0, -10, N_END)
+# better ground than the elevation tiles', for part of the map: bake/terrain.py, GROUND(geo, x0, n1) -> [(row, column, metres, weight 0 to 1)]
+for r, c, z, w in hook('terrain').GROUND(GEO, GX0, N_END) if hook('terrain') else []:
+    move = (z - dtm[r:r + z.shape[0], c:c + z.shape[1]]) * w; dtm[r:r + z.shape[0], c:c + z.shape[1]] += move
+    log('surveyed ground', z.shape, 'moved by up to', round(float(np.abs(move).max()), 1), 'm, half of it by more than', round(float(np.median(np.abs(move)[w > .99])), 1))
 wet_geoms = [g for g in ocean + [q[0] for q in inland] if not g.is_empty]
 wet = rasterize([(g, 1) for g in wet_geoms], out_shape=dtm.shape, transform=T10, dtype='u1', all_touched=True).astype(bool) if wet_geoms else np.zeros(dtm.shape, bool)
 pier_r = rasterize([(g, 1) for g in piers], out_shape=dtm.shape, transform=T10, dtype='u1').astype(bool) if piers else np.zeros_like(wet)
@@ -81,7 +95,11 @@ def bil(G, x, n):
     fx = np.clip((np.asarray(x) - GX0) / CELL, 0, GW - 1.001); fn = np.clip((np.asarray(n) - GN0) / CELL, 0, GH - 1.001)
     i, j = fx.astype(int), fn.astype(int); a, b = fx - i, fn - j
     return (G[j, i] * (1 - a) + G[j, i + 1] * a) * (1 - b) + (G[j + 1, i] * (1 - a) + G[j + 1, i + 1] * a) * b
-def height(x, n): return bil(HG, x, n)
+def height(x, n):
+    """the ground as it is drawn: two flat triangles a cell, meeting along the line from its south-east corner to its north-west one"""
+    fx = np.clip((np.asarray(x) - GX0) / CELL, 0, GW - 1.001); fn = np.clip((np.asarray(n) - GN0) / CELL, 0, GH - 1.001)
+    i, j = fx.astype(int), fn.astype(int); a, b = fx - i, fn - j; se, nw = HG[j, i + 1], HG[j + 1, i]
+    return np.where(a + b <= 1, HG[j, i] * (1 - a - b) + se * a + nw * b, HG[j + 1, i + 1] * (a + b - 1) + se * (1 - b) + nw * (1 - a))
 
 # water levels: lakes, ponds and anything the city lists as fresh stay level; water open to the sea follows the tide
 def water_level(g):
@@ -249,7 +267,11 @@ def drape(mesh, g, cells, ctree, mat, hf, rnd=0):
         for c in hit[full]:
             v = shapely.get_coordinates(cells[c])[:4]; z = hf(v[:, 0], v[:, 1])
             mesh.add(np.column_stack([v, z, np.zeros(4)]), marks(mat, rnd, v), [0, 1, 2, 0, 2, 3])
-        for q in shapely.intersection(p, cells[hit[~full]]):
+        cut = cells[hit[~full]]
+        if hf is height and len(cut):   # part of a cell that is not flat is cut where the cell folds, or the ground would come through it
+            v = shapely.get_coordinates(cut).reshape(-1, 5, 2)[:, :4]; z = hf(v[..., 0], v[..., 1]); fold = np.abs(z[:, 0] + z[:, 2] - z[:, 1] - z[:, 3]) > .1
+            cut = np.concatenate([cut[~fold], shapely.polygons(v[fold][:, [0, 1, 2]]), shapely.polygons(v[fold][:, [0, 2, 3]])])
+        for q in shapely.intersection(p, cut):
             for r in polys(q):
                 try: v, t = tri_poly(r)
                 except Exception: continue
@@ -730,11 +752,6 @@ def canopy(tx, ty, solid):
 # bake.json "detail" names areas of areas.geojson. A city may know more of them than the map does: bake/buildings.py,
 # BUILDINGS(geo, box) -> [(outline, metres or None, use)], and bake/kerbs.py, KERBS(geo, box) -> [(line, how full of parked
 # cars)], both in lon/lat for a box (west, south, east, north).
-def hook(name):
-    path = os.path.join(CITY_DIR, 'bake', name + '.py')
-    if not os.path.exists(path): return None
-    import importlib.util
-    sp = importlib.util.spec_from_file_location('city_' + name, path); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 if set(BAKE.get('detail', [])) - {n for n, _ in HOODS}: sys.exit(f"bake.json \"detail\" names no area here: {sorted(set(BAKE['detail']) - {n for n, _ in HOODS})}")
 FINE = [g for n, g in HOODS if n in set(BAKE.get('detail', []))]; FINE = shapely.union_all(FINE) if FINE else None
 KERB, BARE, PAINT, PROPS, SURVEY, STREET_G = {}, {}, collections.defaultdict(list), collections.defaultdict(list), [], None
@@ -959,7 +976,7 @@ def building_tile(tx, ty):
     for m, mx, mn in LM_MODELS:
         if (int(mx // TILE), int(mn // TILE)) != (tx, ty): continue
         ground = float(height(np.array([mx]), np.array([mn]))[0]); top_all = ground
-        made = [(np.asarray(v, float), t, sty_n, tint) for v, t, sty_n, tint in m['pieces'](mx, mn, ground)]; seen_far = m['radius'] > 20 or max(float(v[:, 2].max()) for v, _, _, _ in made) - ground > 14     # a statue is not drawn from across the valley
+        made = [(np.asarray(v, float), t, sty_n, tint) for v, t, sty_n, tint in (m['pieces'](mx, mn, ground, height) if m.get('land') else m['pieces'](mx, mn, ground))]; seen_far = m['radius'] > 20 or max(float(v[:, 2].max()) for v, _, _, _ in made) - ground > 14     # a statue is not drawn from across the valley
         for v, t, sty_n, tint in made:
             base, top = float(v[:, 2].min()), float(v[:, 2].max()); top_all = max(top_all, top)
             for MM in (B, M): MM.add(v, base, STY[sty_n], 0.5, t, top, ox, on, tint)
