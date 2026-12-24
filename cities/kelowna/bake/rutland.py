@@ -4,7 +4,7 @@ source gives is our own reading: city.json "landmarks" says so on each card. Rea
 x east, n north, z up."""
 import math, numpy as np
 from shapely.geometry import Polygon, box
-from solids import extrude, lathe
+from solids import extrude, lathe, TINT
 
 DARK, TRIM, GLASS = '#3a3d40', '#e8e2d4', '#26303a'
 
@@ -32,7 +32,7 @@ def opening(k, x, y, z0, w, h, face, colour=GLASS, arch=0.0, trim=TRIM, deep=.14
     V = np.array([at(u, z, o) for o in (-.05, deep) for u, z in ring]); C = np.array([at(0, z0 + h / 2, o) for o in (-.05, deep)]); V = np.vstack([V, C]); T = []
     for i in range(n): j = (i + 1) % n; T += [(i, j, n + j), (i, n + j, n + i), (2 * n, j, i), (2 * n + 1, n + i, n + j)]
     T = np.array(T); A = V[T]; out = np.einsum('ij,ij->i', np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]), A.mean(1) - V.mean(0)); T[out < 0] = T[out < 0][:, ::-1]
-    k.add((V, T.reshape(-1)), colour)
+    k.add((V, T.reshape(-1)), *((TINT['darkglass'], 'glass') if colour == GLASS else (colour,)))          # glass is lit at night
     if trim: q = [at(-w / 2 - .12, 0, -.05), at(w / 2 + .12, 0, deep + .1)]; k.block(min(q[0][0], q[1][0]), min(q[0][1], q[1][1]), max(q[0][0], q[1][0]), max(q[0][1], q[1][1]), z0 - .2, z0, trim)
 
 def chute(path, wide, thick=.15):
