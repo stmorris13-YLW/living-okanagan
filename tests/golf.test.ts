@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { about, along, apart, byDay, inSeason, pair, point, round, within, type Course, type Facts } from '../web/src/live/golf.ts';
+import { about, along, apart, byDay, Golf, inSeason, pair, point, round, within, type Course, type Facts } from '../web/src/live/golf.ts';
 import { toLat, toLon } from '../shared/geo.ts';
 
 const course = (n: string, x: number, north: number): Course => ({ n, c: [x, north], a: 40, o: [], greens: [], tees: [], holes: [], lanes: [], k: {} });
@@ -43,4 +43,17 @@ describe('summer by daylight', () => {
     const drawer = page(null, true); drawer.go('summer'); drawer.c.preview = null; drawer.c.fire(); expect(now(drawer.c)).toEqual([null, null]);
   });
   it('stays light from summer to autumn', () => { const { c, go } = page(null, true); go('summer'); c.preview = 'autumn'; c.fire(); expect(now(c)).toEqual(['autumn', 14]); c.preview = null; c.fire(); expect(now(c)).toEqual([null, null]); });
+});
+
+describe('what the card of a course says', () => {
+  const golf = (now: string, preview: string | null = null) => new Golf({ scene: { add() {} } } as never, { now: () => Date.parse(now + 'T20:00:00Z'), hour: () => 13, preview: () => preview, setPreview: () => {}, on: () => true, changed: () => {} });
+  const mapped: Course = { ...course('Home', 0, 0), greens: [[0, 0]] as never, holes: ways }, link = (f: Partial<Facts> | null, c: Course | null = mapped) => ({ n: 'Home', kind: 'Golf course', x: 0, z: 0, f: f && { ...facts('Home', 0, 0), ...f }, c, r: c ? round(ways) : null, reach: 0 });
+  it('is open in its season, and what is only drawn is in the small print', () => {
+    const c = golf('2026-07-01').card(link({ t: 'By the lake.', u: 'https://home.example/', holes: 18, season: ['03-15', '10-31'], s: ['https://www.facts.example/a'] }));
+    expect(c).toMatchObject({ text: 'By the lake.', open: 'Usually open mid-March to the end of October, as the weather allows.', site: 'https://home.example/' }); expect(c.drawn).toMatch(/simulated.*guess/); expect(c.from!.map(([n]) => n)).toEqual(['OpenStreetMap', 'facts.example']); expect(c.acts!.map(([n]) => n)).toEqual(['Fly the course']);
+  });
+  it('offers the summer when it is shut, and the way back', () => {
+    const c = golf('2026-12-24').card(link({})); expect(c.acts!.map(([n]) => n)).toEqual(['Fly the course', 'See it in summer']); expect(c.drawn).toMatch(/no golfers are drawn/); expect(golf('2026-12-24', 'summer').card(link({})).acts!.map(([n]) => n)).toEqual(['Fly the course', 'Back to today']);
+  });
+  it('does not claim hours nobody has told it', () => { expect(golf('2026-07-01').card(link({ k: 'Driving range' }, null)).open).toBeNull(); expect(golf('2026-07-01').card(link({ closed: true, t: 'It burned.' })).open).toBeUndefined(); expect(golf('2026-07-01').card(link({ k: 'Driving range' }, null)).from).toEqual([]); });
 });

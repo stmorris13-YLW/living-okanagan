@@ -161,14 +161,15 @@ export class Golf {
     const f = l.f, c = l.c, out = !this.now(l), p = this.env.preview(), rows: PlaceCard['rows'] = [], len = (y?: number) => (y ? `${y.toLocaleString('en')} yards` : null);
     if (f?.parts) for (const q of f.parts) rows.push([q.n, [q.holes ? `${q.holes} holes` : null, q.par ? `par ${q.par}` : null, len(q.yards), q.by ? `designed by ${q.by}` : null, q.year ? `opened ${q.year}` : null].filter(Boolean).join(', ')]);
     else if (f) rows.push(['Holes', f.holes], ['Par', f.par], ['Length', len(f.yards)], ['Designer', f.by], ['Opened', f.year]);
-    if (!f?.k && !f?.closed) { const [a, b] = f?.season ?? this.season; rows.push(['Season', `Usually ${about(a)} to ${about(b)}, as the weather allows`]); }
+    // a range or a putting green keeps hours nobody has told us; of one that has shut, its text says so
+    const [a, b] = f?.season ?? this.season, open = f?.closed ? undefined : f?.k ? null : `Usually open ${about(a)} to ${about(b)}, as the weather allows.`;
     const some = (n: number | undefined, w: string) => (n ? `${n} ${w}${n > 1 ? 's' : ''}` : null), seen = c ? [some(c.greens.length, 'green'), some(c.k.tee, 'tee'), some(c.k.bunker, 'bunker')].filter(Boolean) : [];
     if (seen.length) rows.push(['On the map', seen.join(', ')]);
     const walks = !!l.r && !f?.closed, acts: PlaceCard['acts'] = [];
     if (l.r) acts.push(this.flying(l) ? ['Stop flying', () => this.fly(null), true] : ['Fly the course', () => this.fly(l), true]);
     if (walks && p === 'summer') acts.push(['Back to today', () => this.env.setPreview(null)]); else if (walks && out) acts.push(['See it in summer', () => this.env.setPreview('summer')]);
-    const note = [walks ? (out ? 'Shut for the winter, so nobody is out.' : 'The golfers and carts are simulated, and the order of the holes is a guess from the map.') : null, c?.lanes.length ? 'The fairways were traced from satellite pictures. The greens, tees and bunkers are not mapped yet, so none are drawn.' : c && !c.greens.length ? 'Only the outline of this course is mapped.' : null].filter(Boolean).join(' ');
+    const drawn = [walks ? (out ? 'This is outside its usual season, so no golfers are drawn.' : 'The golfers and carts are simulated, and the order of the holes is a guess from the map.') : null, c?.lanes.length ? 'The fairways were traced from satellite pictures. The greens, tees and bunkers are not mapped yet, so none are drawn.' : c && !c.greens.length ? 'Only the outline of this course is mapped.' : null].filter(Boolean).join(' ');
     const src = [...(f?.s ?? []), ...(f && !f.k && !f.closed && !f.season ? this.sources : [])];
-    return { text: f?.t, rows, acts, site: f?.u, drawn: note, from: [...(c ? MAP.slice(0, 1) : []), ...sites(src)] };
+    return { text: f?.t, open, rows, acts, site: f?.u, drawn, from: [...(c ? MAP.slice(0, 1) : []), ...sites(src)] };
   }
 }
