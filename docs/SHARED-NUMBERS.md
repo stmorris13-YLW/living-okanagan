@@ -76,11 +76,11 @@ that each add "the next one" merge without a conflict that says why, and then sa
 | 54 | `turf` | proposed, WS-MISSION (49 in its files): artificial grass |
 | 55 | `shingle` | proposed, WS-MISSION (50 in its files): the stones of a creek |
 
-**The clash.** WS-GOLF has pushed 48 to 52 as above. WS-MISSION uses 48 to 50 for infield, turf and shingle, in files that are not saved on GitHub. The proposal moves
+**The clash.** WS-GOLF has pushed 48 to 52 as above. WS-MISSION has pushed 48 to 50 for infield, turf and shingle. The proposal moves
 WS-MISSION's, because that changes three numbers and not five, not because golf is further along. If WS-GOLF moved instead, it would take 51 to 55. WS-GOLF's `m>=49` is
 harmless today, because it stands inside a test for plants that ends at 51, but it breaks rule 4 and would draw mowing stripes on any later number that counts as a plant.
 
-WS-NORTHEND, WS-MIDTOWN, WS-BEACHES, WS-PANDOSY and WS-KETTLE say they add no ground types. WS-COURTS adds none (read from its branch). WS-BEACHES gives the spare byte of
+WS-COURTS, WS-NORTHEND, WS-MIDTOWN, WS-PANDOSY and WS-KETTLE add no ground types (read from their branches). WS-BEACHES says it adds none. WS-BEACHES gives the spare byte of
 7 (beach) a meaning: 0 sand, 1 stones.
 
 ## Things that stand about

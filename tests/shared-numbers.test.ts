@@ -9,9 +9,9 @@ const names = (f: string, list: RegExp, each = /'(\w+)'/g) => [...list.exec(read
 
 describe('numbers the tiles and the shaders share', () => {
   const ground = table('Ground types'), things = table('Things that stand about'), walls = table('Wall colours');
-  const mat = names('tools/bake/bake.py', /^MAT = .*?enumerate\(\[(.*?)\]\)/m), pal = names('web/src/engine/ground.ts', /^const PAL.*?= \[\n([\s\S]*?)\n\];/m, /\['(\w+)',/g);
-  const prop = names('tools/bake/detail.py', /^PROP = .*?enumerate\(\[(.*?)\]\)/m), kinds = names('web/src/engine/props.ts', /KINDS = \[(.*?)\]/);
-  const tint = [...read('tools/bake/solids.py').match(/^TINT = \{(.*?)\}/m)![1]!.matchAll(/'(\w+)': (\d+)/g)].map((m) => [Number(m[2]), m[1]!] as const);
+  const mat = names('tools/bake/bake.py', /^MAT = .*?enumerate\(\[([^\]]*)\]\)/m), pal = names('web/src/engine/ground.ts', /^const PAL.*?= \[\n([\s\S]*?)\n\];/m, /\['(\w+)',/g);
+  const prop = names('tools/bake/detail.py', /^PROP = .*?enumerate\(\[([^\]]*)\]\)/m), kinds = names('web/src/engine/props.ts', /KINDS = \[([^\]]*)\]/);
+  const tint = [...read('tools/bake/solids.py').match(/^TINT = \{([^}]*)\}/m)![1]!.matchAll(/'(\w+)': (\d+)/g)].map((m) => [Number(m[2]), m[1]!] as const);
 
   it('are the same in the bake and in the page', () => { expect(mat.length).toBeGreaterThan(40); expect(pal).toEqual(mat); expect(kinds).toEqual(prop); });
   it.each([['ground types', mat, ground], ['things that stand about', prop, things]] as const)('were given out first: %s', (_, code, given) => {

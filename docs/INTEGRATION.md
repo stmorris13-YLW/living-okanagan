@@ -3,8 +3,22 @@
 **A proposal of 24 December 2026. The user has approved none of it.** Until they do, nobody merges, renumbers, or edits a feature file because of what stands here.
 Who is working on what is in [WORKTREE-REGISTER.md](WORKTREE-REGISTER.md); numbers are in [SHARED-NUMBERS.md](SHARED-NUMBERS.md).
 
-WS-GOLF and WS-COURTS were read from GitHub. **Everything said of the other six is what their sessions answered**, because their work is not on GitHub: it has to be read
-again, and trial merges run, when it is.
+Read from the branches on GitHub, 24 December, 13:30 UTC, except **WS-BEACHES, which is not there: what is said of it is what its session answered**, and has to be read again when it is.
+
+## Trial merges
+
+Each pair of pushed branches, merged without touching either. The number is how many places conflict.
+
+| | GOLF | COURTS | PANDOSY | NORTHEND | MISSION | MIDTOWN |
+|---|---|---|---|---|---|---|
+| **COURTS** | `app.ts` 2, `main.ts` 2, `style.css` 1 | | | | | |
+| **PANDOSY** | `bake.py` 1 | clean | | | | |
+| **NORTHEND** | `bake.py` 2, `codec.py` 1, `ground.ts` 1, `tiles.ts` 1 | clean | `bake.py` 2, `opendata.py` 2 | | | |
+| **MISSION** | `bake.py` 2, `ground.ts` 3 | `props.ts` 1 | `bake.py` 3, `bake.json` 1 | `bake.py` 1, `ground.py` 1 | | |
+| **MIDTOWN** | clean | clean | `bake.py` 7, `detail.py` 1, `bake.json` 1 | `bake.py` 1, `ground.py` 1 | `bake.py` 5, `ground.py` 2, `props.ts` 2, `detail.py` 1, `bake.json` 1 | |
+| **KETTLE** | clean | clean | `bake.py` 1, `bake.json` 1 | `bake.py` 1 | `bake.py` 1, `bake.json` 1 | `landmarks.py` 3, `bake.py` 1, `bake.json` 1 |
+
+This branch, `chore/worktree-governance`, merges cleanly with all seven. **Clean is not the same as right**: the clashes below marked semantic are not in this table.
 
 ## Where they meet
 

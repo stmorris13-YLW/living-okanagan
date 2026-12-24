@@ -30,7 +30,7 @@ Audited 24 December 2026, about 05:30 UTC, with main at `090e4fe`. Each entry sa
 - **Verified on GitHub**: read from the branch itself.
 - **Verified session**: Claude's session service names this branch for the session, and says whether it holds unpushed work.
 - **Reported**: from the session's own checkpoint report of 24 December, about 04:00 UTC. Its container cannot be seen from outside, so nobody
-  else has checked its files, tests or worktree.
+  else has checked what is said of its worktree. Five of those branches were pushed later that day and read again.
 
 Every reported worktree has the same path, `/home/user/living-okanagan`, because each cloud session has a machine of its own. They are
 eight different folders on eight machines.
@@ -41,17 +41,17 @@ eight different folders on eight machines.
 |---|---|---|---|
 | [WS-GOLF](#ws-golf) | `claude/youthful-meitner-pq0brv` | yes | ready for validation |
 | [WS-COURTS](#ws-courts) | `claude/confident-darwin-qfntw6` | yes | with limited coordination |
-| [WS-PANDOSY](#ws-pandosy) | `claude/modest-ptolemy-5amail` | **no**, 11 files | after saving; must coordinate shared files |
-| [WS-NORTHEND](#ws-northend) | `claude/magical-brahmagupta-rc30dv` | **no**, 12 files | after saving; must coordinate shared files |
-| [WS-MISSION](#ws-mission) | `claude/awesome-curie-qynmlx` | **no**, 14 files | after saving; must coordinate shared files |
-| [WS-MIDTOWN](#ws-midtown) | `claude/sweet-feynman-xvfl5h` | **no**, 11 files | after saving; must coordinate shared files |
+| [WS-PANDOSY](#ws-pandosy) | `claude/modest-ptolemy-5amail` | yes, `ed83381` | when the user says so; must coordinate shared files |
+| [WS-NORTHEND](#ws-northend) | `claude/magical-brahmagupta-rc30dv` | yes, `14072cf` | when the user says so; must coordinate shared files |
+| [WS-MISSION](#ws-mission) | `claude/awesome-curie-qynmlx` | yes, `b8a5f69` | when the user says so; must coordinate shared files |
+| [WS-MIDTOWN](#ws-midtown) | `claude/sweet-feynman-xvfl5h` | yes, `095e975` | when the user says so; must coordinate shared files |
 | [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | **no**, 10 files | after saving; must coordinate shared files |
-| [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | **no**, 6 files | after saving; must coordinate shared files |
+| [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | yes, `146ac49` | when the user says so; must coordinate shared files |
 | [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | yes | in review |
 
 ## Files more than one workstream has changed
 
-Two pushed branches are compared as they are on GitHub. For the other six, the files are the ones their reports list.
+Seven are compared as they are on GitHub (24 December, 13:30 UTC). For BEACHES, the files are the ones its report lists.
 
 | File | Workstreams |
 |---|---|
@@ -76,8 +76,8 @@ What each of them changes there, and the clashes that no file comparison shows, 
 
 ## Still to be cleared up
 
-**Six workstreams are not preserved.** On 24 December, about 05:45 UTC, each was asked to save, and each answered that it needs the user's yes in its own session. Nothing of theirs is on GitHub, so their
-entries below stay *reported*. They are to be checked against the branches, and trial merges run, once those are pushed.
+**WS-BEACHES is not preserved.** Its 10 files are only in its container. On 24 December the user's yes went to the golf session, whose title also begins with beaches; it had nothing to save and changed nothing. The
+beaches session is still waiting. The other five were pushed about 13:25 UTC, and each branch holds one commit on `090e4fe` with exactly the files its report listed.
 
 What did not agree, or could not be explained:
 
@@ -90,7 +90,7 @@ What did not agree, or could not be explained:
 
 ## Decisions waiting for the user
 
-1. **Save the six unpushed workstreams**: a yes in each session. It commits and pushes to that session's own branch, and nothing else.
+1. **Save WS-BEACHES**: a yes in its session. It commits and pushes to that session's own branch, and nothing else.
 2. **The numbers** in [SHARED-NUMBERS.md](SHARED-NUMBERS.md).
 3. **Who decides what**, the open questions 1 to 7 and the order, in [INTEGRATION.md](INTEGRATION.md).
 
@@ -144,20 +144,20 @@ What did not agree, or could not be explained:
 |---|---|
 | Task | Pandosy Village up close: building shapes, shopfronts, trees and streets |
 | Kind | transition |
-| Status | checkpointed, not saved on GitHub |
-| Session | "Pandosy village details", `session_01VtiR9Q4KTqKzXcJDgEjpPY`. Verified session: idle, with unpushed work |
-| Branch | `claude/modest-ptolemy-5amail` (not on GitHub) |
-| Worktree | the session's own container (reported: 11 uncommitted files, two stashes, `3b2e61e` and `cdb6e06`) |
+| Status | checkpointed, paused |
+| Session | "Pandosy village details", `session_01VtiR9Q4KTqKzXcJDgEjpPY`. Verified session: idle |
+| Branch | `claude/modest-ptolemy-5amail` |
+| Worktree | the session's own container (not checked since the push; reported: two stashes, `3b2e61e` and `cdb6e06`) |
 | Owner | that session |
 | Owns | not agreed |
 | Modifies | `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/test_detail.py` `tools/bake/forms.py` `tools/bake/test_forms.py` `web/src/engine/buildings.ts` `cities/kelowna/areas.geojson` `cities/kelowna/bake.json` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/test_bake.py` `cities/kelowna/bake/roofs.py` |
 | Interfaces | the `roofs` setting and `forms.py`, which KETTLE wants to use; `buildings.ts` runs in every city; downtown's streets and signals change at the next bake |
 | Depends on | nothing |
-| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
-| Tests | reported: 73 bake tests, 310 passed and 2 skipped (Kelowna), types pass. No full bake or production build |
-| Risks | the work is lost if its container is deleted, and the two stashes even after the 11 files are saved. `web/public/city` there is a mixture of maps and must not be packaged |
-| Can resume | after saving; must coordinate shared files |
-| Next action | with the user's yes, commit the 11 files and push this branch only. Then the saved view, labels and credits |
+| Against main | verified on GitHub: `ed83381`, one commit, 1 ahead, 0 behind; exactly the 11 files listed above |
+| Tests | run on `ed83381`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. No bake or build. The session's report: 73 bake tests, 310 passed and 2 skipped (Kelowna), types pass. No full bake or production build |
+| Risks | The two stashes are only in its container; the user was sent a patch of `cdb6e06`. `web/public/city` there is a mixture of maps and must not be packaged |
+| Can resume | when the user says so; must coordinate shared files |
+| Next action | wait for the user. Then the saved view, labels and credits |
 
 ### WS-NORTHEND
 
@@ -165,20 +165,20 @@ What did not agree, or could not be explained:
 |---|---|
 | Task | The North End and Knox Mountain: landmarks and close detail |
 | Kind | transition |
-| Status | checkpointed, not saved on GitHub |
-| Session | "North end and Knox mountain development", `session_01VtiR9QKajLqiqJSjkiikDn`. Verified session: idle, with unpushed work |
-| Branch | `claude/magical-brahmagupta-rc30dv` (not on GitHub) |
-| Worktree | the session's own container (reported: 12 uncommitted files) |
+| Status | checkpointed, paused |
+| Session | "North end and Knox mountain development", `session_01VtiR9QKajLqiqJSjkiikDn`. Verified session: idle |
+| Branch | `claude/magical-brahmagupta-rc30dv` |
+| Worktree | the session's own container (not checked since the push) |
 | Owner | that session |
 | Owns | not agreed |
 | Modifies | `tools/bake/bake.py` `tools/bake/codec.py` `tools/bake/finer.py` `tools/bake/test_finer.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/tiles.ts` `web/src/engine/finer.ts` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/ground.py` `cities/kelowna/bake/cover.py` `cities/kelowna/bake/crowns.py` |
 | Interfaces | no new numbers; the `ground` (heights, not cover), `cover` and `crowns` bake hooks; `height()` in the bake and the page; `fine` in `meta.json`; new `fine_*.bin` and `cover_*.bin` files |
 | Depends on | nothing |
-| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
-| Tests | reported: types pass, 310 passed and 2 skipped (Kelowna), 70 bake tests, 2 failed (Boston, the same two on a clean main). The new shader has never been run |
-| Risks | the work is in its container and in a patch attached to its chat. The canopy data is CC BY 4.0 and needs its credit before release |
-| Can resume | after saving; must coordinate shared files |
-| Next action | with the user's yes, commit the 12 files and push this branch only. Then look at the second test bake |
+| Against main | verified on GitHub: `14072cf`, one commit, 1 ahead, 0 behind; exactly the 12 files listed above |
+| Tests | run on `14072cf`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. No bake or build. The session's report: types pass, 310 passed and 2 skipped (Kelowna), 70 bake tests, 2 failed (Boston, the same two on a clean main). The new shader has never been run |
+| Risks | The canopy data is CC BY 4.0 and needs its credit before release |
+| Can resume | when the user says so; must coordinate shared files |
+| Next action | wait for the user. Then look at the second test bake |
 
 ### WS-MISSION
 
@@ -186,20 +186,20 @@ What did not agree, or could not be explained:
 |---|---|
 | Task | Mission Creek, the H2O Centre's park, the Regional Park and Scenic Canyon |
 | Kind | transition |
-| Status | checkpointed, not saved on GitHub |
-| Session | "Mission Creek and H20 area", `session_01VtiR9RX83C1BAVAEvu38rB`. Verified session: idle, with unpushed work |
-| Branch | `claude/awesome-curie-qynmlx` (not on GitHub) |
-| Worktree | the session's own container (reported: 14 uncommitted files) |
+| Status | checkpointed, paused |
+| Session | "Mission Creek and H20 area", `session_01VtiR9RX83C1BAVAEvu38rB`. Verified session: idle |
+| Branch | `claude/awesome-curie-qynmlx` |
+| Worktree | the session's own container (not checked since the push) |
 | Owner | that session |
 | Owns | not agreed |
 | Modifies | `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/osm_extract.py` `tools/bake/overture_layers.py` `web/src/engine/ground.ts` `web/src/engine/props.ts` `web/src/engine/water.ts` `cities/kelowna/bake.json` `cities/kelowna/detail.geojson` `cities/kelowna/bake/buildings.py` `cities/kelowna/bake/forest.py` `cities/kelowna/bake/lamps.py` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/ground.py` |
 | Interfaces | ground types 48 to 50 and props 9 to 17, which clash with GOLF's and MIDTOWN's; the `GROUND` and `STANDS` hooks; another field in stream records; the water and prop shaders, in every city |
 | Depends on | WS-GOLF, for the ground type numbers; WS-COURTS, for the sports fields |
-| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
-| Tests | reported: `test_detail.py` 10 of 10 and types pass, both before the last edits. `npm test` and builds not run |
-| Risks | the work is lost if its container is deleted. Known fault: the ground hides parts of the infields and some paths. The two map files it replaced are kept only in its scratchpad |
-| Can resume | after saving; must coordinate shared files |
-| Next action | with the user's yes, commit the 14 files and push this branch only. Then agree the ground type numbers |
+| Against main | verified on GitHub: `b8a5f69`, one commit, 1 ahead, 0 behind; exactly the 14 files listed above |
+| Tests | run on `b8a5f69`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. The numbers test fails, as it should: 48 to 50 and 9 to 17 are not agreed. No bake or build. The session's report: `test_detail.py` 10 of 10 and types pass, both before the last edits. `npm test` and builds not run |
+| Risks | Known fault: the ground hides parts of the infields and some paths. The two map files it replaced are kept only in its scratchpad |
+| Can resume | when the user says so; must coordinate shared files |
+| Next action | wait for the user. Then agree the ground type numbers |
 
 ### WS-MIDTOWN
 
@@ -207,20 +207,20 @@ What did not agree, or could not be explained:
 |---|---|
 | Task | Midtown, Harvey Avenue and Highway 97, the malls and Benvoulin |
 | Kind | transition |
-| Status | checkpointed, not saved on GitHub |
-| Session | "Living Okanagan governance checkpoint", `session_01VtiR9T6vKYGZ4igb6RHRaY`. Verified session: idle, with unpushed work |
-| Branch | `claude/sweet-feynman-xvfl5h` (not on GitHub) |
-| Worktree | the session's own container (reported: 11 uncommitted files) |
+| Status | checkpointed, paused |
+| Session | "Midtown build" (was "Living Okanagan governance checkpoint"), `session_01VtiR9T6vKYGZ4igb6RHRaY`. Verified session: idle |
+| Branch | `claude/sweet-feynman-xvfl5h` |
+| Worktree | the session's own container (not checked since the push) |
 | Owner | that session |
 | Owns | not agreed |
 | Modifies | `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/solids.py` `web/src/engine/buildings.ts` `web/src/engine/ground.ts` `web/src/engine/props.ts` `cities/kelowna/bake.json` `cities/kelowna/bake/landmarks.py` `cities/kelowna/bake/ground.py` `cities/kelowna/bake/kit.py` `cities/kelowna/bake/midtown.py` |
 | Interfaces | the `mast` prop (9, which MISSION also uses) and `store` material (19), which must match between bake and page; `corridors`, `hov` and an area for `lanes` in `bake.json`; the `ground.py` hook; new kerbs and store fronts in every city that uses `detail` |
 | Depends on | nothing |
-| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
-| Tests | reported: types pass, 310 passed and 2 skipped (Kelowna), bake tests pass. None for the new code; no production build |
-| Risks | the work is in its container and in `midtown-checkpoint.patch`, attached to its chat. The three landmark models have never been seen on the map. Its detail area reaches into MISSION's |
-| Can resume | after saving; must coordinate shared files |
-| Next action | with the user's yes, commit the 11 files and push this branch only. Then bake the area again and look at the models |
+| Against main | verified on GitHub: `095e975`, one commit, 1 ahead, 0 behind; exactly the 11 files listed above |
+| Tests | run on `095e975`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. The numbers test fails, as it should: prop 9 is not agreed. No bake or build. The session's report: types pass, 310 passed and 2 skipped (Kelowna), bake tests pass. None for the new code; no production build |
+| Risks | The three landmark models have never been seen on the map. Its detail area reaches into MISSION's |
+| Can resume | when the user says so; must coordinate shared files |
+| Next action | wait for the user. Then bake the area again and look at the models |
 
 ### WS-BEACHES
 
@@ -249,20 +249,20 @@ What did not agree, or could not be explained:
 |---|---|
 | Task | Kettle Valley up close: landmarks, buildings, streets and paths |
 | Kind | transition |
-| Status | checkpointed, not saved on GitHub |
-| Session | "Kettle Valley build", `session_01VtiR9Pi9Wix85FfgjprS11`. Verified session: idle, with unpushed work |
-| Branch | `claude/dreamy-gates-wgleo5` (not on GitHub) |
-| Worktree | the session's own container (reported: 6 uncommitted files) |
+| Status | checkpointed, paused |
+| Session | "Governance transition checkpoint" (was "Kettle Valley build"), `session_01VtiR9Pi9Wix85FfgjprS11`. Verified session: idle |
+| Branch | `claude/dreamy-gates-wgleo5` |
+| Worktree | the session's own container (not checked since the push) |
 | Owner | that session |
 | Owns | not agreed |
 | Modifies | `tools/bake/bake.py` `cities/kelowna/bake.json` `cities/kelowna/bake/landmarks.py` `cities/kelowna/bake/trees.py` `cities/kelowna/bake/terrain.py` `cities/kelowna/bake/more.py` |
 | Interfaces | how `bake.py` finds the height of the ground and drapes things on it, for every city; `tiles.ts` and `shapes.py` do not match it yet |
 | Depends on | WS-PANDOSY, for `forms.py` and `roofs.py`: real roof shapes wait for them, the rest does not |
-| Against main | reported: at `090e4fe`, 0 ahead, 0 behind |
-| Tests | reported: a bake of its own tiles runs. No test suite, type check or full bake |
-| Risks | the work is lost if its container is deleted. **The last change to `bake.py`, to `height()` and `drape()`, is half finished and cuts the ground through some streets: it must not be merged as it is**. The rest does not need it |
-| Can resume | after saving; must coordinate shared files |
-| Next action | with the user's yes, commit the 6 files and push this branch only. Then finish or remove the ground-drawing change |
+| Against main | verified on GitHub: `146ac49`, one commit, 1 ahead, 0 behind; exactly the 6 files listed above |
+| Tests | run on `146ac49`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. No bake or build. The session's report: a bake of its own tiles runs. No test suite, type check or full bake |
+| Risks | **The last change to `bake.py`, to `height()` and `drape()`, is half finished and cuts the ground through some streets: it must not be merged as it is**. The rest does not need it |
+| Can resume | when the user says so; must coordinate shared files |
+| Next action | wait for the user. Then finish or remove the ground-drawing change |
 
 ### WS-GOVERNANCE
 
