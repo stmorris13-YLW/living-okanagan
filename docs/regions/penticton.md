@@ -17,7 +17,7 @@ Penticton, Naramata, Poplar Grove, West Bench, Skaha Hills and the northern part
 | Accuracy | Ground from tiles of about 10 m; the laser survey covers every area and 95% of the land. The shore of Skaha Lake is wrong until OPP-701 |
 | Look at | Penticton from both lakes; the channel; the Naramata bench from the west shore; the southern edge of the map |
 | Confidence of this profile | Medium |
-| Next action | the map release with the models of the [agreed list](../PENTICTON-LANDMARKS.md) ([Q011](../WORK-QUEUE.md#q011)), for OPP-702 |
+| Next action | the user looks at the models of the [agreed list](../PENTICTON-LANDMARKS.md) on the live site ([Q011](../WORK-QUEUE.md#q011)), for OPP-702 |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
@@ -88,7 +88,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Region | REG-07 |
 | Dimensions | B, D |
 | Backlog | MAP-011, MAP-022 |
-| On the map now | Buildings, streets, live buses, ten landmark cards and five views (Q010). Models of the PENTICTON sign, the S.S. Sicamous and the Peach are built and wait for their map release (Q011) |
+| On the map now | Buildings, streets, live buses, ten landmark cards and five views (Q010). Models of the PENTICTON sign, the S.S. Sicamous and the Peach, with the map `8031b8fa79` (Q011) |
 | Missing or weak | Shapes of its other landmarks: the bandshell's shell, the post office's tower |
 | Sources and terms | The City's and owners' own pages, each cited |
 | Accuracy | Models are our own reading and say so |
@@ -104,7 +104,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Complexity | Medium: choosing and checking, not code |
 | Reuse | Medium: the form exists |
 | Suggested priority | First |
-| Next action | the map release with the three models ([Q011](../WORK-QUEUE.md#q011)), on the user's merge |
+| Next action | the user looks at the three models on the live site ([Q011](../WORK-QUEUE.md#q011)) |
 
 ### OPP-703 — Penticton up close
 
