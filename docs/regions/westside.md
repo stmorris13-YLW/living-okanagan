@@ -125,7 +125,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Missing or weak | Bear Creek and Fintry parks, the delta and the shore road as places; a view for this shore |
 | Sources and terms | BC parks (Province of BC, tested) |
 | Accuracy | Ground is coarse until OPP-001 reaches it |
-| Depends on | SI-08. Whether this shore belongs to REG-04 is part of PD-12 |
+| Depends on | SI-08 |
 | May it begin | Only with the user's yes in the queue. Decisions its items name: PD-09 |
 | Effort and confidence | M, Medium |
 | Geographic importance | High: about 28 km of shore, as the crow flies, that nobody has worked on |

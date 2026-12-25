@@ -424,11 +424,11 @@ Settled: the numbers, by the release of 25 December.
 | Agreed shared files | none owned by another. WS-COVERAGE is doing Q001: its state and authorisation in the queue are left as they are |
 | Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `docs/WORKTREE-REGISTER.md` (this entry) `docs/GEOGRAPHIC-PROGRAMME.md` `docs/GEOGRAPHIC-OPPORTUNITIES.md` `docs/regions/` `cities/kelowna/tests/geographic-programme.test.ts` |
 | Against main | nothing behind at `6168a3d`. A trial merge is clean with main, WS-RELEASE and WS-NORTHEND. With WS-COVERAGE only this register conflicts, as both add an entry at its end: keep both |
-| Risks | the first assessment and the scores come from files, not from the audit. The outcome of Q001 in the queue was refined at the user's request while WS-COVERAGE is at work on it: the wider report is not part of what the user authorised there until they say so in that session |
+| Risks | the first assessment and the scores come from files, not from the audit. The outcome of Q001 in the queue was refined at the user's request while WS-COVERAGE is at work on it: the wider report is not part of what the user authorised there until they say so in that session. Its report is written and in review; its grades have five letters, and joining them to the regions here is still to be done |
 | Depends on | nothing |
 | Tests | passed on 25 December 2026: types; Kelowna 501 (4 skipped); Boston 441 (6 skipped); production build. The new test was seen to fail on six deliberate mistakes. Nothing was looked at in the browser: nothing drawn has changed |
 | Can resume | yes |
-| Next action | the user reads it, and answers PD-12 to PD-15. Put right the grades and scores from the audit's report when it is accepted |
+| Next action | the user says who asks the First Nations, and how (PD-13), and whether Q009 may begin. Put right the grades and scores from the audit's report when it is accepted |
 
 ## Finished before the register
 

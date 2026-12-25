@@ -4,7 +4,7 @@ What could make the map truer, clearer or more useful, region by region: 42 oppo
 
 **Nothing here is authorised, and nothing here is new work by itself.** An opportunity is a place where a [backlog](PRODUCT-BACKLOG.md) item applies. To be built, it needs a row in the [work queue](WORK-QUEUE.md) and the user's yes there.
 
-Written on 25 December 2026 from `main` at `6168a3d` and the branches as they then were. The coverage audit (Q001) is under way: where its report differs from this, the report is right, and the scores here are to be put right from it.
+Written on 25 December 2026 from `main` at `6168a3d` and the branches as they then were. The report of the coverage audit (Q001) was written the same day, on `claude/coverage-audit`, and waits for the user to read it. When it is accepted, the scores here are put right from it: it bears on OPP-001, OPP-005, OPP-006, OPP-012 and OPP-303 most of all.
 
 ## In short
 
@@ -12,7 +12,7 @@ Written on 25 December 2026 from `main` at `6168a3d` and the branches as they th
 - **The cheapest large gain is recognition**: about ten landmarks with cards, and a few views, in each of West Kelowna, Penticton and Vernon. Cards and views need no map release; models do.
 - **The best foundation is already in use**: the federal laser survey covers 107 of the 111 areas, so the ground can be put right almost everywhere, with a licence that is settled.
 - **Skaha Lake stands about 4 m too high.** It is the one known fault in a main lake.
-- **What holds most of the rest back is data, not work**: what municipalities other than Kelowna publish is still being found out by the audit.
+- **What holds most of the rest back is data, not work**: what municipalities other than Kelowna publish is mostly unknown. The audit has tested some of it.
 
 ## Index
 
@@ -20,8 +20,8 @@ IDs `OPP-001` onward go across regions, `OPP-101` onward belong to REG-01, `OPP-
 
 | ID | Opportunity | Region | Backlog | Kind | Effort | Confidence | Suggested |
 |---|---|---|---|---|---|---|---|
-| [OPP-001](#opp-001--surveyed-ground-beyond-kelowna) | Surveyed ground beyond Kelowna | REG-01 to REG-08 | MAP-012 in part | foundation, visual | L | High | First |
-| [OPP-002](#opp-002--place-names-and-official-boundaries) | Place names and official boundaries | REG-01 to REG-08 | none fits | foundation | M | High | Later |
+| [OPP-001](#opp-001--surveyed-ground-beyond-kelowna) | Surveyed ground beyond Kelowna | REG-01 to REG-08 | MAP-058 | foundation, visual | L | High | First |
+| [OPP-002](#opp-002--place-names-and-official-boundaries) | Place names and official boundaries | REG-01 to REG-08 | MAP-059 | foundation | M | High | Later |
 | [OPP-003](#opp-003--parks-and-protected-areas-with-their-real-outlines) | Parks and protected areas with their real outlines | REG-01 to REG-08 | MAP-017 | general | M | Medium | Next |
 | [OPP-004](#opp-004--recreation-sites-and-trails-on-crown-land) | Recreation sites and trails on Crown land | REG-01, REG-02, REG-03, REG-04, REG-07, REG-08 | MAP-019, MAP-023 | general | M | Medium | Later |
 | [OPP-005](#opp-005--building-heights-outside-kelowna-from-the-laser-survey) | Building heights outside Kelowna from the laser survey | REG-01 to REG-07 | MAP-011 | foundation, visual | L | Low | Next |
@@ -104,31 +104,31 @@ These words are not the backlog's priorities. P0 to P3 say how a capability rank
 
 ## Recommended sequence
 
-A recommendation. The user decides, and each step needs its own yes.
+The user agreed to this order on 25 December 2026. **That is not a yes to the work**: each step still needs its own, in the queue.
 
 | Step | What | Why here |
 |---|---|---|
-| 1 | Let what is under way finish: the audit (Q001, WS-COVERAGE), and the second release with the surveyed ground (WS-RELEASE, WS-NORTHEND) | both change what is said here; nothing below touches their files meanwhile |
-| 2 | The user's answers to PD-12, PD-14 and PD-15 | they settle the regions, breadth or depth, and the two proposed items |
-| 3 | A pilot of recognition in one community: **OPP-702, Penticton**, as a workstream under MAP-011 and MAP-022 | the highest value with the least risk. Penticton, Vernon and West Kelowna score alike; Penticton's shape as a region is not in question |
+| 1 | Let what is under way finish: the user reads the audit (Q001, WS-COVERAGE), and the second release with the surveyed ground (WS-RELEASE, WS-NORTHEND) | both change what is said here; nothing below touches their files meanwhile |
+| 2 | **Done on 25 December 2026**: the user's answers to PD-12, PD-14 and PD-15 | the regions stand, breadth comes before depth, and there are two new items |
+| 3 | A pilot of recognition in one community: **OPP-702, Penticton** (Q009), under MAP-011 and MAP-022 | the highest value with the least risk. Penticton, Vernon and West Kelowna score alike; Penticton's shape as a region is not in question |
 | 4 | OPP-401 and OPP-101 in the same form, each with its small neighbours: OPP-501, OPP-201, OPP-104, and OPP-601 as it fits | three more regions have no card; the form is known by then |
 | 5 | OPP-001, the surveyed ground, for the regions that now have landmarks; then a trial of OPP-005 on one town | buildings and close detail are laid on the ground, so it comes before them |
 | 6 | OPP-701, Skaha Lake's level, beginning with its assessment | needs the one function for lake levels, which others need too |
 | 7 | The report of Q008, with OPP-003, OPP-004, OPP-007 and OPP-010 in it | the same sources for all regions, asked once |
 | 8 | OPP-103, OPP-202, OPP-404, OPP-704, OPP-801, then flights over the regions (OPP-009) | places between the towns; a flight needs somewhere to fly to |
 
-Kelowna's own next steps (OPP-301, OPP-302, OPP-303) stand beside this and not in it: whether depth there or breadth elsewhere comes first is PD-14.
+Kelowna's own next steps (OPP-301, OPP-302, OPP-303) come after the first communities outside it: the user's answer to PD-14.
 
-## Proposed additions to the backlog
+## Added to the backlog
 
-The backlog was searched for each opportunity. All but two fit an existing item. Those two needs are not covered, and are **proposed, not added**: a new item needs the user's yes (PD-15). If they are accepted, they take the next free numbers, today `MAP-058` and `MAP-059`.
+The backlog was searched for each opportunity. Two needs were covered by no item. The user accepted both as items on 25 December 2026 (PD-15); neither is authorised.
 
-| Proposal | What | Why no existing item covers it | Epic | Priority and effort | Depends on |
-|---|---|---|---|---|---|
-| **Surveyed ground for the whole region** (OPP-001) | the ground of every community from the laser survey where there is one, with the year and the error stated | MAP-012 is about reading heights as a layer, and MAP-014 about shores. Neither makes the ground itself better, and MAP-011 goes one neighbourhood at a time | E02 | P1, L | soft: MAP-010, MAP-053 |
-| **Places and their official boundaries** (OPP-002) | one list of the valley's places: official name, kind, whose it is, and its official outline where one is published, kept apart from the outlines we drew | MAP-001 finds names, MAP-010 measures areas, MAP-022 writes cards. None says what a place *is*, or corrects the outlines that all three rely on | E02 | P1, M | soft: MAP-049 |
+| Item | From | Why no other item covers it |
+|---|---|---|
+| MAP-058, surveyed ground for the whole region | OPP-001 | MAP-012 is about reading heights as a layer, and MAP-014 about shores. Neither makes the ground itself better, and MAP-011 goes one neighbourhood at a time |
+| MAP-059, places and their official boundaries | OPP-002 | MAP-001 finds names, MAP-010 measures areas, MAP-022 writes cards. None says what a place *is*, or corrects the outlines that all three rely on |
 
-Not proposed, because an existing item covers it: heights outside Kelowna and close detail (MAP-011), Skaha's level (MAP-014), wetlands (MAP-015, MAP-028), the Kettle Valley Rail Trail (MAP-019, MAP-020, MAP-047), and flights (MAP-004, MAP-044).
+Not added, because an item covers it: heights outside Kelowna and close detail (MAP-011), Skaha's level (MAP-014), wetlands (MAP-015, MAP-028), the Kettle Valley Rail Trail (MAP-019, MAP-020, MAP-047), and flights (MAP-004, MAP-044).
 
 ## Across the regions
 
@@ -138,13 +138,13 @@ Not proposed, because an existing item covers it: heights outside Kelowna and cl
 |---|---|
 | Region | REG-01 to REG-08 |
 | Dimensions | A |
-| Backlog | MAP-012 in part; see [Proposed additions](#proposed-additions-to-the-backlog) |
+| Backlog | MAP-058 |
 | On the map now | The whole map stands on elevation tiles of about 10 m. Kettle Valley has surveyed ground on main; Downtown, Pandosy Village, Capri Landmark, Midtown, Rutland, Lower Mission and Mission Creek have it on `claude/next-release` |
 | Missing or weak | Every community outside Kelowna. In Kettle Valley the old ground was up to 10 m out, in Rutland 3 to 6 (`bake/terrain.py`); elsewhere nobody has measured |
 | Sources and terms | HRDEM mosaic (Natural Resources Canada, Open Government Licence - Canada), in use. Not there for Lumby, Beaverdell, Carmi and Big White |
 | Accuracy | Flown in 2018 round Kelowna; the year elsewhere was not looked up. Heights count from another zero than the lake gauge (0.24 m, see `terrain.py`) |
 | Depends on | WS-RELEASE and WS-NORTHEND are at work on exactly this. One agreed function for the height of the ground (SI-04). A map release |
-| May it begin | Only with the user's yes in the queue, and better after the second release is live and PD-15 is answered |
+| May it begin | Only with the user's yes in the queue, and better after the second release is live |
 | Effort and confidence | L, High |
 | Geographic importance | High: everything else stands on the ground |
 | Value to residents | Medium: hillside streets and banks look right |
@@ -163,13 +163,13 @@ Not proposed, because an existing item covers it: heights outside Kelowna and cl
 |---|---|
 | Region | REG-01 to REG-08 |
 | Dimensions | B, D |
-| Backlog | none fits; see [Proposed additions](#proposed-additions-to-the-backlog) |
+| Backlog | MAP-059 |
 | On the map now | 111 named areas: four outlines from the City of Kelowna, two reserves from OpenStreetMap, the rest worked out from where houses stand |
 | Missing or weak | Municipal, reserve and electoral boundaries; the municipalities' own neighbourhood outlines; names for some settlements. Four outlines run past the edge of the map |
 | Sources and terms | Municipalities, regional districts, electoral areas, reserves and geographical names (Province of BC, tested 25 December 2026). Municipal neighbourhood outlines: not tested here |
 | Accuracy | Legal boundaries are exact; the present outlines are approximate and must not be shown as official |
 | Depends on | `areas.geojson` feeds the bake, the lights and the detail settings, so a change needs a map release |
-| May it begin | Only with the user's yes in the queue, and better after PD-15 is answered |
+| May it begin | Only with the user's yes in the queue. Decisions its items name: PD-13 |
 | Effort and confidence | M, High |
 | Geographic importance | High: says what a place is, and whose |
 | Value to residents | Medium: people know which side of a line they live on |
@@ -180,7 +180,7 @@ Not proposed, because an existing item covers it: heights outside Kelowna and cl
 | Complexity | Medium: many places use the outlines |
 | Reuse | High: the audit, search and cards all use it |
 | Suggested priority | Later |
-| Next action | the user's answer to PD-15 |
+| Next action | the terms of the Province's sets; the reserves wait for PD-13 |
 
 ### OPP-003 — Parks and protected areas with their real outlines
 
@@ -493,8 +493,8 @@ Not proposed, because an existing item covers it: heights outside Kelowna and cl
 | Missing or weak | What these communities would like shown, in their own words and names, or that they would rather not |
 | Sources and terms | Only what each Nation publishes, and with permission where a story is theirs to tell |
 | Accuracy | Reserve outlines are federal records, not the extent of a people's land |
-| Depends on | PD-09 and PD-13. No agent starts this by itself |
-| May it begin | Only with the user's yes in the queue, and not before PD-09 and PD-13 are answered |
+| Depends on | PD-09 and PD-13. The communities are to be consulted: the user has decided that. No agent writes to them |
+| May it begin | Only with the user's yes in the queue, and not before the communities have been consulted (PD-09, PD-13) |
 | Effort and confidence | L, Low |
 | Geographic importance | High: the first and longest history of the valley |
 | Value to residents | High: people live there |
@@ -505,7 +505,7 @@ Not proposed, because an existing item covers it: heights outside Kelowna and cl
 | Complexity | High: listening takes time |
 | Reuse | Medium: each community speaks for itself |
 | Suggested priority | Defer |
-| Next action | the user decides whether and how to ask |
+| Next action | the user settles who asks, and how; until then nothing is added |
 
 ## Keeping this file
 

@@ -39,11 +39,11 @@ Built-up land is the size of the areas' outlines. The share counts everything by
 
 **The numbers are permanent.** If the user moves an area, its row changes and the ID stays.
 
-### What did not fit, and what is proposed
+### What did not fit, and what was decided
 
-These are proposals, not decisions. The user settles them together in PD-12, in [the list of decisions](PRODUCT-DEPENDENCIES.md#decisions-for-the-user).
+Decided by the user on 25 December 2026, as proposed (PD-12, in [the list of decisions](PRODUCT-DEPENDENCIES.md#decisions-for-the-user)). The evidence stays here, for whoever asks again.
 
-| Case | Evidence | Proposed | Instead one could |
+| Case | Evidence | Decided | The alternative |
 |---|---|---|---|
 | The west shore north of West Kelowna: Traders Cove, Wilson Landing, La Casa, Fintry, Ewings Landing, Killiney Beach | all in the electoral area Central Okanagan West (Traders Cove 74%), none in West Kelowna but the rest of that. The four northern ones lie nearer to Vernon (19 to 24 km in a straight line) than to Westbank Centre (33 to 41) | REG-04: the regional district they belong to | make them a region of their own, or give the northern four to REG-01 |
 | Parker Cove | 55% North Okanagan B, 45% Central Okanagan West, 46% on the reserve Okanagan 1 | REG-01, with the reserve it stands on | REG-04, with the shore south of it |
@@ -221,7 +221,7 @@ One row for each of the 111 areas in `cities/kelowna/areas.geojson`. This table 
 - **Most outlines are worked out, not official**: the nearest built-up land to a name. They are good for lights, detail and counting, and not for telling people where they live. Correcting them is OPP-002.
 - **Four outlines run past the edge of the map**: Kedleston, Okanagan 1, Beaverdell and Foothills. A share of buildings or trees there has to be taken of the part that is on the map.
 - **Settlements the Province names that have no area**: Blue Springs, McCulloch, Myra, Chute Lake, Nahun, Caesars and Greata. Chute Lake was left out on purpose in `areas.py`; why the others have none was not looked into. Cedar Grove, Pixie Beach, Westside and Westbank lie inside an area of another name.
-- **Reserves with no name on the map**: Penticton 2, Penticton 3A, Mission Creek 8, Duck Lake 7, Medicine Creek 12, Medicine Hill 11, Priest's Valley 6, and Swan Lake 4 at the edge. Whether and how to show them is not an agent's choice (PD-13).
+- **Reserves with no name on the map**: Penticton 2, Penticton 3A, Mission Creek 8, Duck Lake 7, Medicine Creek 12, Medicine Hill 11, Priest's Valley 6, and Swan Lake 4 at the edge. The communities are consulted first (PD-13). No agent adds them, or writes to anyone about it.
 - **Off the map, and not to be planned for**: Armstrong and Spallumcheen, SilverStar's village, Okanagan Falls and everything south. The [vision](PRODUCT-VISION.md#in-scope-and-not) keeps the map at its present size.
 
 ## How a place is assessed
@@ -351,6 +351,15 @@ Beside the criteria of its backlog item:
 - The places under "Look at" in the region's file have been looked at
 - Other regions and other cities are as they were
 - The region's file, the opportunity and the queue row say what is now true
+
+### First Nations
+
+The user decided on 25 December 2026: **First Nations are consulted** before the map shows more of their communities, places, names or stories (PD-13). For every package that touches a reserve, a place name in nsyilxcən or a syilx story:
+
+- What is on the map stays as it is, and nothing is added, until the community concerned has been asked and its answer is written down with its date.
+- Public data is no substitute. That a reserve's outline or a name can be downloaded does not settle whether to show it.
+- "No", "not yet" and "not like that" are answers, and are kept to.
+- An agent prepares what the user asks for, and writes to nobody. Who asks, and how, is the user's.
 
 ### Checks on data
 

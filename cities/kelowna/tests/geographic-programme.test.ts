@@ -67,7 +67,7 @@ describe('the programme and its files', () => {
   it('name only what exists', () => {
     const items = new Set([...backlog.matchAll(/^### (MAP-\d{3}) — /gm)].map((m) => m[1])), known: [RegExp, string][] = [[/\bPD-\d\d\b/g, section(deps, 'Decisions for the user')], [/\bSI-\d\d\b/g, section(deps, 'Shared interfaces')], [/\bQ\d{3}\b/g, section(queue, 'Items')], [/\bWS-[A-Z]+\b/g, streams + queue], [/\bREG-\d\d\b/g, section(programme, 'The eight regions')], [/\bOPP-\d{3}\b/g, opps.map((o) => o.id).join()]];
     for (const [f, s] of Object.entries(all)) {
-      for (const m of ids(s.replace(/today `MAP-\d{3}` and `MAP-\d{3}`/, ''))) expect(items.has(m), `${m} in ${f}`).toBe(true);   // the two numbers a proposal would get are not items
+      for (const m of ids(s)) expect(items.has(m), `${m} in ${f}`).toBe(true);
       for (const [re, where] of known) for (const x of new Set(s.match(re))) expect(where.includes(x), `${x} in ${f}`).toBe(true);
     }
     for (const s of [backlog, deps, queue]) for (const x of new Set(s.match(/\b(OPP-\d{3}|REG-\d\d)\b/g))) expect(opps.some((o) => o.id === x) || regions.some((r) => r.id === x), x).toBe(true);

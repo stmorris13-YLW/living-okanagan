@@ -6,7 +6,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 
 ## The queue
 
-On 25 December 2026 **nothing is authorised.** All eight are proposals.
+**Only what the column "Authorisation" says is authorised.** Everything else is a proposal, or waits its turn.
 
 | Queue ID | Work | Backlog | Mode | State | Authorisation | Waits for |
 |---|---|---|---|---|---|---|
@@ -18,8 +18,9 @@ On 25 December 2026 **nothing is authorised.** All eight are proposals.
 | Q006 | Universal map search | MAP-001 | implementation | proposed | not authorised | nothing but the yes; better after Q003 |
 | Q007 | Environmental dashboard and comparison | MAP-026, MAP-027 | implementation | proposed | not authorised | Q002, Q005 |
 | Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | proposed | not authorised | better after Q001 |
+| Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | queued | not authorised | nothing but the yes |
 
-Q001, Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
+Q001, Q002, Q003, Q008 and Q009 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
 ### Who holds the shared files
 
@@ -245,6 +246,24 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Accepted when | every item has: existing work, sources tested with their terms and the date, coverage by community, gaps, and an answer to "build, wait or drop". No application file has changed |
 | Handover | the report, sources tested and not reachable, and what each item needs before it can be `ready` |
 
+### Q009
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | Choose what would make Penticton recognisable to the people who live there: the pilot for the communities without a card (OPP-702, in REG-07) |
+| Outcome | a list of about ten landmarks for the user to agree: for each its place, why it is chosen, the facts a card would state with their sources and terms, whether a card is enough or a model is needed, and two or three views. Building them is a second yes, as a row of its own |
+| Priority | P1 |
+| Depends on | nothing hard. Soft: Q001, whose report grades Penticton |
+| Workstreams | none in the region. WS-COURTS has marks for courts, marinas and makers of drink there: they are not chosen again |
+| Before starting | fetch; follow [the steps for a task with a place](#when-the-task-has-a-place); read the [region's file](regions/penticton.md) and the audit's report |
+| Mode | assessment |
+| State | queued |
+| Readiness | the user accepted its place in the order on 25 December 2026 (PD-14). No open condition for the list. Places on reserve land, and stories of the syilx people, are left out until the communities have been consulted (PD-13) |
+| Authorisation | not authorised |
+| Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
+| Handover | the list, what was left out and why, and which entries need a map release |
+
 ## Conflicts found, for the user to settle
 
 First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 06:15 UTC. Other sessions are pushing meanwhile, so look again before relying on it.
@@ -285,7 +304,7 @@ The register stays the authority on who is doing what. If this table and the reg
 **The model**: a GitHub issue is the source of truth for one task that can be carried out. The backlog keeps the meaning, the queue the order and readiness, the register who is doing it.
 
 **Now**: Issues are on since 25 December 2026, and six are made: [#9](https://github.com/stmorris13-YLW/living-okanagan/issues/9) for Q001, [#10](https://github.com/stmorris13-YLW/living-okanagan/issues/10), [#11](https://github.com/stmorris13-YLW/living-okanagan/issues/11) and [#12](https://github.com/stmorris13-YLW/living-okanagan/issues/12) for Q002, [#13](https://github.com/stmorris13-YLW/living-okanagan/issues/13) for Q003, and [#14](https://github.com/stmorris13-YLW/living-okanagan/issues/14) for Q008, whose report covers nine items. Q004 to Q007 have none yet. An issue is
-made when its item is about to be authorised, not 57 at once.
+made when its item is about to be authorised, not all at once.
 
 - Title: `MAP-010: Regional geographic coverage audit`. One issue for each MAP item; a queue item with several gets one for each that is worked on. Q008 is the exception.
 - Body: a link to the backlog item, the scope agreed, its hard dependencies as links, the acceptance criteria as a list to tick, the workstreams to coordinate with. Where an assessment comes first, its criteria and those of the building stand apart, and the second needs its own yes. Every issue says that it authorises nothing. Labels: `enhancement` and the epic, such as `E02`.

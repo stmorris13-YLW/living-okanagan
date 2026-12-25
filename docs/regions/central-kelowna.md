@@ -17,7 +17,7 @@ The City of Kelowna, from Kettle Valley to McKinley Beach, with Ellison and the 
 | Accuracy | Up close: kerbs and heights from the City. Elsewhere as the rest of the valley. Buildings since 2021 are not in the survey |
 | Look at | the edge between a detailed and an undetailed neighbourhood; the city from the bridge; night |
 | Confidence of this profile | High |
-| Next action | let WS-RELEASE and WS-NORTHEND finish; then the user's answer to PD-14 |
+| Next action | let WS-RELEASE and WS-NORTHEND finish; the communities outside Kelowna come first (PD-14) |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
@@ -51,7 +51,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Sources and terms | City of Kelowna open data (in use); the airport's and university's own pages |
 | Accuracy | Both are being built on: date what is shown |
 | Depends on | SI-05, SI-06, SI-08. No workstream has it |
-| May it begin | Only with the user's yes in the queue, and better after PD-14 is answered. Decisions its items name: PD-09 |
+| May it begin | Only with the user's yes in the queue, and better after the first communities outside Kelowna (PD-14). Decisions its items name: PD-09 |
 | Effort and confidence | M, Medium |
 | Geographic importance | High: the region's gate and its largest campus |
 | Value to residents | High: work, study and travel |
@@ -62,7 +62,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Complexity | Medium: the pattern of Midtown |
 | Reuse | Low: particular to these two |
 | Suggested priority | First |
-| Next action | wait for the user's answer to PD-14 |
+| Next action | after the first communities outside Kelowna (PD-14) |
 
 ### OPP-302 — The next neighbourhoods up close
 
@@ -76,7 +76,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Sources and terms | City of Kelowna open data |
 | Accuracy | Buildings since the 2021 survey have no surveyed height |
 | Depends on | Each a workstream of its own (MAP-011). WS-NORTHEND has the North End |
-| May it begin | Only with the user's yes in the queue, and better after PD-14 is answered |
+| May it begin | Only with the user's yes in the queue, and better after the first communities outside Kelowna (PD-14) |
 | Effort and confidence | XL, Medium |
 | Geographic importance | Medium: homes more than landmarks |
 | Value to residents | High: their own street |
@@ -101,7 +101,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Sources and terms | Building Outlines 2021 (Open Government Licence - Kelowna), in use |
 | Accuracy | As of 2021 |
 | Depends on | SI-06. A map release. It also gives OPP-005 something to be tested against |
-| May it begin | Only with the user's yes in the queue, and better after PD-14 is answered |
+| May it begin | Only with the user's yes in the queue, and better after the first communities outside Kelowna (PD-14) |
 | Effort and confidence | M, Medium |
 | Geographic importance | Medium: the shape of the city |
 | Value to residents | High: every home at its height |
