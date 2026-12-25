@@ -19,18 +19,18 @@ def ground(survey):
 
 def test_ground_is_laid_where_it_belongs():
     plane = lambda lon, lat: 500 + (lon + 119.5) * 900 + (lat - 49.79) * 1200          # a slope: smoothing leaves it as it was
-    blocks, kept = ground(plane); assert len(blocks) == kept == 1
+    blocks, kept = ground(plane); assert len(blocks) == kept == len(terrain.surveyed()) + len(terrain.surveyed('lidar_ground'))      # Kettle Valley first, then the towns
     r, c, z, w = blocks[0]; assert z.shape == w.shape and np.isfinite(z).all() and w.min() == 0 and w.max() == 1
     area = to_local(terrain.surveyed()[0][1])
     for x, n in ((-1450, -10400), area.buffer(-60).representative_point().coords[0]):
         i, j = int((N1 - n) // 10) - r, int((x - X0) // 10) - c; lon, lat = inv(X0 + (j + c + .5) * 10, N1 - (i + r + .5) * 10)
-        assert w[i, j] == 1 and abs(z[i, j] - plane(lon, lat)) < .05, (x, n, z[i, j])
+        assert w[i, j] == 1 and abs(z[i, j] - plane(lon, lat) + terrain.LOWER) < .05, (x, n, z[i, j])
     edge = np.concatenate([w[0], w[-1], w[:, 0], w[:, -1]]); assert edge.max() < .01, 'a step at the edge of the block'
     assert area.contains(shapely.Point(-1450, -10400))
 
 def test_holes_in_the_survey_are_left_alone():
     def holed(lon, lat): z = np.full(lon.shape, 500.0); z[(lon > -119.52) & (lon < -119.515)] = np.nan; return z
-    r, c, z, w = ground(holed)[0][0]; assert np.isfinite(z).all() and np.isfinite(w).all() and abs(z[w > 0] - 500).max() < 1e-6 and (w == 0).any()
+    r, c, z, w = ground(holed)[0][0]; assert np.isfinite(z).all() and np.isfinite(w).all() and abs(z[w > 0] - 500 + terrain.LOWER).max() < 1e-6 and (w == 0).any()
 
 def test_canal_at_oyama():
     g = more.canal_banks(); assert g.is_valid; rows = more.CANAL; assert all(a[2] > b[2] and 8 < a[1] - a[0] < 22 for a, b in zip(rows, rows[1:]))      # north to south, no wider than the survey shows
@@ -96,8 +96,9 @@ def test_school_is_as_high_as_the_survey_has_it():
 def test_cards():
     c = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); area = to_local(terrain.surveyed()[0][1]).buffer(60); at = {m['name']: m for m in c['landmarks']}; assert len(at) == len(c['landmarks'])
     for n in ('Quilchena Park', 'Quilchena Park slide', 'Quilchena Park splash park', 'Kettle Valley Village Centre', 'Chute Lake Elementary', 'Kettle Valley Legacy site', 'Jewel Park', 'Jewel Park play train', 'Curlew Park playground'): assert area.contains(shapely.Point(at[n]['at'])), n
+    assert sum(bool(m.get('land') and m['name'] in at and area.contains(shapely.Point(at[m['name']]['at']))) for m in L.MODELS) >= 2
     for m in L.MODELS:
-        if m.get('land') and m['name'] in at: assert 'reading' in at[m['name']]['about'] and 'representative' in at[m['name']]['about'], m['name']
+        if m.get('land') and m['name'] in at and area.contains(shapely.Point(at[m['name']]['at'])): assert 'reading' in at[m['name']]['about'] and 'representative' in at[m['name']]['about'], m['name']
 
 if __name__ == '__main__':
     fails = 0

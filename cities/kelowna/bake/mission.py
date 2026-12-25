@@ -4,7 +4,7 @@ windows are our reading of written descriptions, and city.json "landmarks" says 
 of solids it is given: local metres, x east, n north, z up."""
 import math, numpy as np
 from shapely.geometry import Point, Polygon, box
-from solids import extrude, lathe, part_solid, TINT
+from solids import extrude, lathe, level_profile, part_solid, TINT
 
 WHITE, STEEL, STONE, PALE, DARK = '#f0f0ec', '#c9cdd0', '#b9b2a4', '#d8d6cf', '#3c4044'
 RED, TIMBER, CEDAR, RUST = '#a3271f', '#7a5a3c', '#9a6b41', '#6b4632'
@@ -96,7 +96,11 @@ def eeco(k_, x, n, g):
 def bridge(path, steel, beyond=0):
     """`beyond`: how many of the last stretches are past the end of the map's own bridge, which stops short of the far bank: those get a deck and railings here"""
     P = np.array(path, float); d = np.gradient(P[:, :2], axis=0); d /= np.hypot(*d.T)[:, None]; w = np.column_stack([-d[:, 1], d[:, 0]]); L = float(np.hypot(*(P[-1] - P[0])[:2]))
-    def made(k_, x, n, g):
+    def made(k_, x, n, g, land=None):
+        if land is not None:                                                                                                 # as high as the bake lays its deck on the ground there is
+            q = P[:len(P) - beyond]; s = np.r_[0, np.cumsum(np.hypot(*np.diff(q[:, :2], axis=0).T))]; z = land(P[:, 0] + x, P[:, 1] + n) - g; e = len(q) - 1
+            P[:e + 1, 2] = level_profile(s, z[:e + 1], 1, z[0], z[e])
+            for j in range(e + 1, len(P)): P[j, 2] = min(z[j] + .22, P[j - 1, 2] + .95)                                      # and up the far bank, no steeper than a flight of steps
         k = k_(); S = np.linspace(0, len(P) - 1, max(3, int(round(L / 3.2))) + 1); i = np.arange(len(P)); at = lambda s, side, z: tuple(float(np.interp(s, i, P[:, c] + (w[:, c] * side if c < 2 else z))) for c in range(3))
         for e, o in ((0, -1), (-1, 1)):                                                                                      # footings on the banks, and stone about them
             a, u, v = P[e, :2] - d[e] * -o * .2, d[e], w[e]; q = lambda l, h: Polygon([a + u * o * 1.0 + v * h, a + u * o * 1.0 - v * h, a - u * o * l - v * h, a - u * o * l + v * h]).buffer(0)
@@ -136,12 +140,12 @@ SPANS = [   # name, middle, along the deck, steel
 ]
 
 def models(Kit, _m):
-    made = lambda f: lambda x, n, g: f(Kit, x, n, g)
+    made = lambda f: lambda x, n, g, *land: f(Kit, x, n, g, *land)
     return [
         _m('H2O Adventure + Fitness Centre', 1107, -5481, 30, made(h2o), outline=ring(H2O, 1107, -5481), clear=31),
         _m('MNP Place', 1191, -5721, 30, made(mnp), outline=ring(MNP, 1191, -5721), clear=36),
         _m('Environmental Education Centre for the Okanagan', 4668, -1094, 9, made(eeco), outline=ring(EECO, 4668, -1094, .6), clear=11),
         _m('Mission Creek observation deck', 2439, -4394.6, 5, made(deck(12, 3.2, .55, 214)), clear=6), _m('Spawning channel observation deck', 4778.3, -1191.6, 5, made(deck(14, 2.6, .5, 208)), clear=5),
         # the radius is also the box a click finds a bridge by
-        *(_m(name, x, n, .6 * max(abs(c) for q in path for c in q[:2]), made(bridge(path, steel, *more)), clear=8) for name, x, n, path, steel, *more in SPANS),
+        *(_m(name, x, n, .6 * max(abs(c) for q in path for c in q[:2]), made(bridge(path, steel, *more)), land=True, clear=8) for name, x, n, path, steel, *more in SPANS),
     ]

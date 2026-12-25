@@ -147,7 +147,7 @@ def roxby_square(Kit):
 TEMPLE = [(24.7, 15.4), (-10.8, 15.4), (-10.8, 11), (-14.8, 11), (-14.8, 9.5), (-18.9, 9.5), (-18.9, 5.9), (-28, 5.9), (-28, -5.2), (-18.7, -5.2), (-18.7, -9), (-14.5, -9),      # the City's outline
           (-14.5, -10.4), (-7.2, -10.4), (-7.2, -11.4), (-3.2, -11.4), (-3.2, -15.1), (15.3, -15.1), (15.3, -13.2), (21.1, -13.2), (21.1, -11.2), (27.2, -11.2), (27.2, 7.9), (24.7, 7.9)]
 def sikh_temple(Kit):
-    """a pale hall on a slope that falls east, its way in at the narrow end toward Rutland Road; over the middle a gold dome on a drum, and small domes at the corners"""
+    """a pale hall on nearly level ground, says the survey by laser (terrain.py): the elevation tiles had it on a slope that fell away. Its way in is at the narrow end toward Rutland Road; over the middle a gold dome on a drum, and small domes at the corners"""
     def pieces(x, n, g):
         k, W, B, G, R, T = Kit(), '#ece7da', '#b9ad98', '#d9a21f', '#a8322c', '#d8d2c4'; ground = Polygon(TEMPLE)
         k.add(extrude(ground, 0, 8.0, 3.2), W); k.add(extrude(ground.buffer(.12, join_style='mitre'), 0, 1.6, 3.2), B)
@@ -160,13 +160,13 @@ def sikh_temple(Kit):
             for i in range(m):
                 t = l / 2 + (i - (m - 1) / 2) * 3.3; px, py = ax + dx * t, ay + dy * t
                 opening(k, px, py, 2.2, 1.3, 1.7, face, lit='modern'); opening(k, px, py, 4.9, 1.3, 2.1, face, arch=.6, lit='modern')
-                if px > 6 and face == 'n': opening(k, px, py, -.4, 1.3, 1.3, face, lit='modern')                                 # the lower floor, where the slope lays it bare
+                if px > 6 and face == 'n': opening(k, px, py, .25, 1.3, 1.1, face, lit='modern')                                 # the lower floor, half in the ground
         k.add(extrude(box(-2.5, -8.5, 16.5, 8.9), 7.7, 10.4, 0), W); k.add(extrude(box(-2.8, -8.8, 16.8, 9.2), 10.1, 10.5, 0), T)
         cx, cy = 7, .2; k.disc(cx, cy, 5.0, 10.3, 12.2, W, 32); k.disc(cx, cy, 5.25, 12.0, 12.35, T, 32); dome(cx, cy, 12.3, 4.7, 4.1, G, 28); k.tube([(cx, cy, 16.2), (cx, cy, 17.0)], .09, G, 6)
         for i in range(8): a = (i + .5) * math.pi / 4; k.tube([(cx + 5.02 * math.cos(a), cy + 5.02 * math.sin(a), 10.5), (cx + 5.02 * math.cos(a), cy + 5.02 * math.sin(a), 12.0)], .22, G, 6)
         for px in (-1.2, 15.2):
             for py in (-7.2, 7.6): k.disc(px, py, 1.15, 10.4, 11.3, W, 16); dome(px, py, 11.3, 1.25, 1.9, R, 14); k.tube([(px, py, 13.1), (px, py, 13.6)], .07, G, 6)
-        f = 1.45; k.add(extrude(box(-31.6, -5.4, -28, 6.1), 0, f, 2.5), T)                                  # the porch, at the level of the ground on that side
+        f = -.2; k.add(extrude(box(-31.6, -5.4, -28, 6.1), 0, f, 2.5), T)                                  # the porch, at the level of the ground on that side
         for py in (-4.8, -1.9, 2.6, 5.5): k.tube([(-31, py, f), (-31, py, 5.6)], .24, W, 10)
         k.block(-31.8, -5.6, -28, 6.3, 5.6, 6.3, W); k.block(-31.95, -5.75, -28, 6.45, 6.3, 6.5, G)
         opening(k, -28, .35, f, 3.2, 3.3, 'w', arch=.9, trim=None, lit='modern', deep=.2)
@@ -178,12 +178,12 @@ def sikh_temple(Kit):
 # ---------------------------------------------------------------------------------------------------- Ben Lee Park
 SPLASH = [(-15, 16), (-22, 16), (-25, 10), (-27, -3), (-21, -8), (-13, -8), (-1, -14), (12, -16), (22, -13), (27, -7), (26, 1), (23, 8), (18, 12), (12, 12), (2, 11), (-7, 12)]      # the map's two play areas
 SWINGS = [(-11, 12), (-11, 1), (-10, -8), (-5, -13), (3, -18), (9, -15), (11, -7), (11, 4), (3, 14), (-4, 16)]
-def lean(parts, x, n, e=0.0, u=0.0):
-    """a model laid on sloping ground: it rises e metres in each metre east and u in each metre north"""
-    return [(np.column_stack([v[:, :2], v[:, 2] + (v[:, 0] - x) * e + (v[:, 1] - n) * u]), t, s, c) for v, t, s, c in parts]
+def lean(parts, g, land):
+    """a low model laid on the ground there is: every corner as far over it as it would be over level ground"""
+    return parts if land is None else [(np.column_stack([v[:, :2], v[:, 2] + land(v[:, 0], v[:, 1]) - g]), t, s, c) for v, t, s, c in parts]
 def waterpark(Kit):
     """a wet floor with what the City names there: a tower to climb, a tall sling soaker, water cannons, a frog, animals that spray, an umbrella, and posts"""
-    def pieces(x, n, g):
+    def pieces(x, n, g, land=None):
         k, A, M = Kit(), Polygon(SPLASH).buffer(-1.2), '#dfe5e8'; Y, R, B, L, O = '#f0b51e', '#c8322b', '#2b6fb3', '#4f9a4a', '#e07b28'
         k.add(extrude(A, 0, .16, .8), '#8fb9c6')
         for cx, cy, r, c in ((-15, 4, 5.6, '#5fa3b8'), (1, -1, 6.2, '#e3d3a0'), (15, -3, 5.8, '#5fa3b8')): k.add(extrude(Point(cx, cy).buffer(r, quad_segs=7) & A, 0, .22, .3), c)
@@ -202,11 +202,11 @@ def waterpark(Kit):
             k.add(lathe([(0, .16), (.55, .2), (.62, .6), (.3, 1.0), (0, 1.05)], 12, px, py), c); k.tube([(px, py, .8), (px + .25, py, 1.6), (px + .7, py, 1.75)], [.2, .16, .13], c, 8)
         for px, py, c in ((-9, 2, B), (8.5, 4.5, R), (20.5, -4, Y)): k.tube([(px, py, 0), (px, py, 1.05)], .12, M, 8); k.tube([(px - .1, py, 1.05), (px + .75, py, 1.45)], [.17, .1], c, 8)            # the cannons
         for i in range(4): k.tube([(-12 + i * 1.5, -5.4 + 1.5 * math.cos(t) + i * .5, .1 + 2.3 * math.sin(t)) for t in np.linspace(0, math.pi, 9)], .1, (B, Y, R, L)[i], 6)          # hoops to run through
-        return lean(k.set(x, n, g), x, n, 0.0, -.033)
+        return lean(k.set(x, n, g), g, land)
     return pieces
 def ben_lee_play(Kit):
     """a play structure with a ramp, swings, one of them a platform for a wheelchair, and a spinner"""
-    def pieces(x, n, g):
+    def pieces(x, n, g, land=None):
         k, W, B, R, Y = Kit(), '#8a6239', '#2b6fb3', '#c8322b', '#f0b51e'; k.add(extrude(Polygon(SWINGS).buffer(-.8), 0, .1, 1.2), '#b98f5e')
         for px, py, z, c in ((-3, 6, 1.5, B), (1.5, 6, 2.0, R)):
             for sx in (-1.1, 1.1):
@@ -223,34 +223,29 @@ def ben_lee_play(Kit):
             for d in (-.6, .6): k.bar((dx * .2, -3 + d, 2.6), (dx, -3 + d, .3), .065, '#5c5e60')
         k.block(-.75, -3.75, .75, -2.25, .2, .34, Y)
         k.disc(6.2, -3.5, 1.4, .1, .28, R, 20); k.tube([(6.2 + .8 * math.cos(t), -3.5 + .8 * math.sin(t), 1.0) for t in np.linspace(0, 2 * math.pi, 13)], .065, B, 5); k.bar((6.2, -3.5, .2), (6.2, -3.5, 1.05), .08, B)
-        return lean(k.set(x, n, g), x, n, .081, 0.0)
+        return lean(k.set(x, n, g), g, land)
     return pieces
 
 # ---------------------------------------------------------------------------------------------------- the bike track in Rutland Recreation Park
 TRACK = [(1, 69), (-3, 65), (-5, 52), (-13, 41), (-21, 42), (-29, 11), (-31, -61), (28, -62), (29, 59), (18, 70)]              # the map's outline of it
-LAY = np.array([[0, -.1, -.3, -.9, -1, -1, -1, -1], [0, 0, 0, 0, -.7, -.9, -1, -1], [.2, 0, 0, 0, -.4, -.7, -.9, -1], [.2, 0, 0, 0, 0, -.4, -.8, -1], [.2, 0, 0, 0, 0, -.4, -.8, -1],
-                [.2, 0, 0, 0, 0, -.4, -.8, -1], [.2, 0, -.1, -.3, -.7, -.9, -1, -1], [.2, -.1, -.4, -1, -1, -1, -1.1, -1.2], [0, -.4, -.7, -1, -1, -1.2, -1.5, -1.8]])       # how the ground lies under it: every 8 m east from -31, every 15 m south from 60
-def lie(x, y):
-    a, b = np.clip((x + 31) / 8, 0, 6.999), np.clip((60 - y) / 15, 0, 7.999); i, j = int(a), int(b); a, b = a - i, b - j
-    return float((LAY[j, i] * (1 - a) + LAY[j, i + 1] * a) * (1 - b) + (LAY[j + 1, i] * (1 - a) + LAY[j + 1, i + 1] * a) * b)
-def bank(path, left, right, wide, foot=1.9):
-    """packed earth along a path: a riding surface `wide` across, at heights left and right over the ground, and sloping sides"""
-    P = np.asarray(path, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; v = np.column_stack([-d[:, 1], d[:, 0]]); n = len(P); z = np.max([[lie(*q) for q in P + v * o] for o in (-wide / 2 - .7, 0, wide / 2 + .7)], axis=0) + .1          # on the higher side of ground that falls across it
+def bank(path, left, right, wide, lie, foot=1.9):
+    """packed earth along a path: a riding surface `wide` across, at heights left and right over the ground, and sloping sides; lie(places) is how the ground lies"""
+    P = np.asarray(path, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; v = np.column_stack([-d[:, 1], d[:, 0]]); n = len(P); z = np.max([lie(P + v * o) for o in (-wide / 2 - .7, 0, wide / 2 + .7)], axis=0) + .1          # on the higher side of ground that falls across it
     row = lambda o, h: np.column_stack([P + v * o, z + h]); V = np.vstack([row(-wide / 2 - .7, -foot), row(-wide / 2, np.asarray(right)), row(wide / 2, np.asarray(left)), row(wide / 2 + .7, -foot)]); T = []
     for i in range(n - 1):
         for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)): T += [(a * n + i, a * n + i + 1, b * n + i + 1), (a * n + i, b * n + i + 1, b * n + i)]
     T += [(0, n, 2 * n), (0, 2 * n, 3 * n), (n - 1, 3 * n - 1, 2 * n - 1), (n - 1, 4 * n - 1, 3 * n - 1)]; return V, np.array(T).reshape(-1)
 def bike_track(Kit):
     """a start hill, four straights with rollers and three banked turns"""
-    def pieces(x, n, g):
-        k, D, H = Kit(), '#c2a27c', '#a98a64'; lanes, top, low, w = (22, 11, 0, -11), 30, -44, 6.0          # clear of the club's own building on the west
+    def pieces(x, n, g, land=None):
+        k, D, H = Kit(), '#c2a27c', '#a98a64'; lie = lambda q: np.zeros(len(q)) if land is None else land(q[:, 0] + x, q[:, 1] + n) - g; lanes, top, low, w = (22, 11, 0, -11), 30, -44, 6.0          # clear of the club's own building on the west
         def straight(px, a, b, start=0.0):
-            t = np.linspace(a, b, int(abs(b - a) // 1.3) + 1); s = np.abs(t - a); h = .35 + .85 * np.sin(np.clip(s - 5, 0, None) * math.pi / 9) ** 4 * (np.abs(t - b) > 5) + start * np.clip(1 - s / 15, 0, 1) ** 1.6; k.add(bank([(px, q) for q in t], h, h, w), D)
+            t = np.linspace(a, b, int(abs(b - a) // 1.3) + 1); s = np.abs(t - a); h = .35 + .85 * np.sin(np.clip(s - 5, 0, None) * math.pi / 9) ** 4 * (np.abs(t - b) > 5) + start * np.clip(1 - s / 15, 0, 1) ** 1.6; k.add(bank([(px, q) for q in t], h, h, w, lie), D)
         def turn(x0, x1, y, way):                                                                      # half a circle, its outer edge thrown up
             c, r = (x0 + x1) / 2, (x0 - x1) / 2; t = np.linspace(0, math.pi, 15); up = .35 + 1.7 * np.sin(t) ** .7; q = [(c + r * math.cos(a), y + way * r * math.sin(a)) for a in t]; flat = np.full(15, .35)
-            k.add(bank(q, up if way < 0 else flat, flat if way < 0 else up, w), H)
+            k.add(bank(q, up if way < 0 else flat, flat if way < 0 else up, w, lie), H)
         straight(lanes[0], 58, low, 2.6); turn(lanes[0], lanes[1], low, -1); straight(lanes[1], low, top); turn(lanes[1], lanes[2], top, 1); straight(lanes[2], top, low); turn(lanes[2], lanes[3], low, -1); straight(lanes[3], low, 4)
-        z = lie(lanes[0], 58) + 2.95; k.block(lanes[0] - 3, 57.6, lanes[0] + 3, 60.6, z - 4.5, z, H); k.block(lanes[0] - 3, 57.3, lanes[0] + 3, 57.5, z, z + .5, '#c8322b')                          # the start, and its gate
+        z = float(lie(np.array([[lanes[0], 58.0]]))[0]) + 2.95; k.block(lanes[0] - 3, 57.6, lanes[0] + 3, 60.6, z - 4.5, z, H); k.block(lanes[0] - 3, 57.3, lanes[0] + 3, 57.5, z, z + .5, '#c8322b')                          # the start, and its gate
         for sx in (-2.9, 2.9): k.bar((lanes[0] + sx, 58, z), (lanes[0] + sx, 58, z + 1.1), .07, '#dfe5e8'); k.bar((lanes[0] + sx, 60.4, z), (lanes[0] + sx, 60.4, z + 1.1), .07, '#dfe5e8'); k.bar((lanes[0] + sx, 58, z + 1.05), (lanes[0] + sx, 60.4, z + 1.05), .07, '#dfe5e8')
         return k.set(x, n, g)
     return pieces
@@ -264,7 +259,7 @@ def models(Kit, _m):
         _m('Rutland Centennial Hall', 7725.5, 338.5, 12, centennial_hall(Kit), clear=22, outline=ring(-20.3, -12.4, 21, 12.4)),
         _m('Roxby Square', 7649, 229, 12, roxby_square(Kit)),
         _m('Okanagan Sikh Temple', 7968, 1788, 26, sikh_temple(Kit), clear=30, outline=[tuple(q) for q in Polygon(TEMPLE).buffer(2.2, join_style='mitre').exterior.coords[:-1]]),
-        _m('Ben Lee Waterpark', 6696, 628, 12, waterpark(Kit)),
-        _m('Ben Lee Park playground', 6741, 635, 12, ben_lee_play(Kit)),
-        _m('Kelowna BMX Club', 8372, 1070, 21, bike_track(Kit)),                                       # its card is outdoors.json's
+        _m('Ben Lee Waterpark', 6696, 628, 12, waterpark(Kit), land=True),
+        _m('Ben Lee Park playground', 6741, 635, 12, ben_lee_play(Kit), land=True),
+        _m('Kelowna BMX Club', 8372, 1070, 21, bike_track(Kit), land=True),                                       # its card is outdoors.json's
     ]

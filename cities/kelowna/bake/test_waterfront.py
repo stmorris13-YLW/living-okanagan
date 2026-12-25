@@ -11,6 +11,11 @@ def test_a_shore_follows_the_city_s_contour_out_to_the_water():
     q = W.along(PARK, [line(0, 342), line(12, 343), line(40, 344)], 8).buffer(5); assert q.contains(Point(-30, 0)) and q.contains(Point(6, 0)) and not q.contains(Point(10, 0)) and q.bounds[3] < 25
 def test_a_shore_stops_at_the_foot_of_the_bank():
     q = W.along(PARK, [line(0, 342), line(2, 343), line(4, 344), line(5, 345)], 8).buffer(5); assert q.contains(Point(2, 0)) and not q.contains(Point(5.5, 0))
+def test_lines_through_a_surveyed_shore():
+    """a beach that rises one in ten to the north, with a hole in the survey: each level is one line where it belongs"""
+    n = np.arange(0, 80, 2.0); z = np.repeat((341.5 + n / 10)[:, None], 60, 1); z[30:33, 10:14] = np.nan; got = W.level_lines(z, 100., 500., 2.0, (342, 342.5, 344, 360))
+    assert [e for _, e in got] == [342, 342.5, 344]
+    for l, e in got: c = shapely.get_coordinates(l); assert abs(c[:, 1] - 500 - (e - 341.5) * 10).max() < .5 and l.length > 115, e
 def test_no_shore_without_the_contour(): assert W.along(PARK, [line(12, 343)], 8).is_empty and W.along(PARK, [line(-40, 342), line(12, 343)], 8).is_empty
 def test_a_narrow_access_gets_no_wide_beach():
     q = W.along(box(12, -6, 60, 6), [line(0, 342), line(12, 343)], 7, 15).buffer(5); assert 0 < q.bounds[3] - q.bounds[1] < 32
