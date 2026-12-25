@@ -54,7 +54,7 @@ def court(g, sport, lit='', hoops=''):
     x, n, u, l, w = f; b = bearing(*u)
     if k in ('baseball', 'softball'):
         if w < 25: return None
-        h, to, reach = home(big); return [k, round(h[0], 1), round(h[1], 1), bearing(*to), round(reach), 27.4 if k == 'baseball' and reach > 85 else 18.3, on]
+        return diamond(k, *home(big), on)
     if k == 'track':
         if not big.interiors or l < 60: return None
         wide = min(LineString(big.interiors[0].coords).distance(Point(c)) for c in big.exterior.coords); return [k, round(x, 1), round(n, 1), b, round(l, 1), round(w, 1), max(1, min(10, round(wide / 1.22))), on]
@@ -68,14 +68,43 @@ def court(g, sport, lit='', hoops=''):
         if s < .5 or min(L, W) < 3.4: return None
     return [k, round(x, 1), round(n, 1), b, round(l, 1), round(w, 1), i, j, int(turn), round(L, 1), round(W, 1), on | half]
 
+def diamond(k, h, to, far, on): return [k, round(float(h[0]), 1), round(float(h[1]), 1), bearing(*to), round(far), 27.4 if k == 'baseball' and far > 85 else 18.3, on]
+def told_home(c, g, homes):
+    """A ball field whose home plate the city gives, for an outline no rule can read: homes is {name: {"home": [x, n], "to": bearing to second base}}"""
+    q = next((q for q in homes.values() if g.contains(Point(q['home']))), None)
+    if q is None or c[0] not in ('baseball', 'softball'): return c
+    a = math.radians(q['to']); to = np.array([math.sin(a), math.cos(a)]); return diamond(c[0], q['home'], to, reach(max(polys(g), key=lambda p: p.area), np.array(q['home'], float), to), c[-1])
+
 def known(c, g, n, q):
     """A court with what the city knows of it added to its last number: 1 lit and 4 where its floodlights stand is known (they are drawn there), 8 artificial turf, 16 fenced all round.
     q: {"masts": [[x, n]], "turf": [names], "fenced": [sports]}, of the park it lies in"""
     f = (5 if any(g.distance(Point(m)) < 20 for m in q.get('masts', ())) else 0) | (8 if n and n in q.get('turf', ()) else 0) | (16 if c[0] in q.get('fenced', ()) else 0)
     return [*c[:-1], c[-1] | f]
 
+def fan(p, h, to):
+    """how well an outline is a quarter circle about home, 0 to 1"""
+    r = math.sqrt(4 * p.area / math.pi); b = math.atan2(to[1], to[0]); q = Polygon([tuple(h), *((h[0] + r * math.cos(b + t), h[1] + r * math.sin(b + t)) for t in np.linspace(-math.pi / 4, math.pi / 4, 17))])
+    return q.intersection(p).area / q.union(p).area
+
+PLATE = 10.0     # from the backstop to home plate, in metres: 7.6 at least on a softball field, 18 on a great baseball field, 11 at Elks Stadium in Kelowna
+def in_front(p, h, to):
+    """how far home plate lies into the field from a corner h outside it: the cut is the backstop, and the plate is in front of that"""
+    cut = LineString([h, h + to * 60]).intersection(p).distance(Point(h)); return cut + PLATE if cut > 1 else 0.0
+
+def cut_corners(p, least=12.0, out=14.0):
+    """The corners an outline would have had, where the backstop cuts one off: where two straight sides near square to each other would meet, with the way into the field"""
+    c = shapely.get_coordinates(p.simplify(1.5).exterior)[:-1]; e = np.roll(c, -1, 0) - c; l = np.hypot(*e.T); m = np.array(xy(p.centroid)); long = np.flatnonzero(l >= least)
+    for i in long:
+        for j in long[long > i]:
+            u, v = e[i] / l[i], e[j] / l[j]; det = u[0] * v[1] - u[1] * v[0]
+            if abs(det) < .9: continue
+            d = c[j] - c[i]; h = c[i] + u * (d[0] * v[1] - d[1] * v[0]) / det
+            if p.distance(Point(h)) > out: continue
+            to = sum(w / max(np.hypot(*w), 1e-9) for w in (c[k] + e[k] / 2 - h for k in (i, j))); to = to / max(np.hypot(*to), 1e-9)
+            if to @ (m - h) > 0: yield h, to
+
 def home(p):
-    """A ball field is a fan with home plate at its sharpest square corner: ((x, n), unit vector to second base, how far the field reaches)"""
+    """A ball field is a fan with home plate at its sharpest square corner, or at one that is cut off where that makes a clearly better fan: ((x, n), unit vector to second base, how far the field reaches)"""
     c = shapely.get_coordinates(p.simplify(4).exterior)[:-1]; m = np.array(xy(p.centroid)); best = None
     for i in range(len(c)):
         a, b = c[i - 1] - c[i], c[(i + 1) % len(c)] - c[i]; la, lb = np.hypot(*a), np.hypot(*b)
@@ -85,7 +114,14 @@ def home(p):
         s = abs(t - 90) - min(la, lb) * .15
         if best is None or s < best[0]: best = (s, c[i], h)
     if best is None: q = c[np.argmax(np.hypot(*(c - m).T))]; best = (0, q, (m - q) / max(np.hypot(*(m - q)), 1e-9))
-    return best[1], best[2], max(0.0, *((shapely.get_coordinates(p.exterior) - best[1]) @ best[2]))
+    _, at, to = best; fit = fan(p, at, to) + .04
+    for h, d in cut_corners(p):
+        if np.hypot(*(h - best[1])) < 8: continue      # the same corner, a step further out
+        f = fan(p, h, d)
+        if f > fit: fit, at, to = f, h + d * in_front(p, h, d), d
+    return at, to, reach(p, at, to)
+
+def reach(p, at, to): return max(0.0, *((shapely.get_coordinates(p.exterior) - at) @ to))
 
 PLACES = {'park', 'school', 'college', 'university', 'recreation_ground', 'camp_site', 'military', 'barracks', 'resort', 'stadium', 'playground', 'sports_centre'}   # what courts may be named after
 def grounds(rows, parks, near=70.0):
@@ -300,7 +336,7 @@ def main():
         t = tags(r)
         if r['class'] not in ('pitch', 'track') or not limit.contains(g): continue
         q = next((v for p, v in told if p.contains(g.representative_point())), {}); sport = t.get('sport') or ('running' if r['class'] == 'track' else ''); sport = q.get('sport', {}).get(name(r) or '?') or q.get('sport', {}).get(sport, sport)
-        c = court(g, sport, t.get('lit', ''), t.get('hoops', '')); c = c and known(c, g, name(r), q)
+        c = court(g, sport, t.get('lit', ''), t.get('hoops', '')); c = c and known(told_home(c, g, say.get('diamonds', {})), g, name(r), q)
         if c and not any(q.intersection(g).area > .5 * g.area for q, o in C[-60:] if o[0] == c[0]): C.append((g, c))
     parks = [(g, name(r)) for g, r in use if name(r) and polys(g) and r['class'] in PLACES]
     play = grounds(C, parks)

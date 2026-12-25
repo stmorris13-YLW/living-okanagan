@@ -26,6 +26,9 @@
       "masts": [[1302, -5191], [1301, -5105], [1237, -5105], [1237, -5192], [1499, -5165], [1500, -5123], [1520, -5105], [1561, -5105], [1600, -5042], [1587, -5152], [1548, -5192], [1475, -5304], [1476, -5389], [1408, -5459], [1405, -5152], [1446, -5192], [1474, -5097], [1431, -5096], [1407, -5048], [1446, -5008], [1555, -4999], [1493, -5034], [1493, -5078]]
     }
   },
+  "diamonds": {
+    "Elks Stadium": { "home": [486, 1111], "to": 225, "from": ["https://open.canada.ca/data/en/dataset/957782bf-847c-4644-a757-e383c0057995"], "note": "The laser survey of 2018 shows the grandstand and the backstop, 9 to 14 m high, about this corner of the field and no other" }
+  },
   "marinas": {
     "also": ["West Harbour Resort", "Turtle Bay Marina", "Oyama Yacht Club", "West Kelowna Yacht Club", "Newport Beach Marina"],
     "call": { "Pentowna Marina Peachland": "Pentowna Marina", "West Harbour Resort": "West Harbour Marina" }

@@ -19,6 +19,16 @@ class Courts(unittest.TestCase):
     def test_ball_field_has_home_at_its_square_corner(self):
         arc = [(90 * math.cos(t), 90 * math.sin(t)) for t in np.linspace(0, math.pi / 2, 24)]; k, x, n, b, reach, base, lit = o.court(Polygon([(0, 0), *arc]), 'baseball')
         self.assertLess(math.hypot(x, n), 1); self.assertLess(abs(b - 45), 3); self.assertEqual((round(reach), base, lit), (90, 27.4, 0))
+    def test_home_behind_a_corner_that_is_cut_off(self):
+        # the backstop cuts 9 m off the corner at home, and the arc ends in a square corner of its own beside the foul line
+        arc = [(60 * math.cos(t), 60 * math.sin(t)) for t in np.linspace(math.radians(12), math.pi / 2, 24)]; g = Polygon([(9, 0), (60, 0), *arc, (0, 9)])
+        for deg in (0, 90, 200):
+            q = turned(g, deg); k, x, n, b, reach, base, lit = o.court(q, 'softball'); self.assertLess(abs((b - 45 - deg + 180) % 360 - 180), 5)
+            self.assertAlmostEqual(math.hypot(x, n), 9 * math.sqrt(.5) + 10, delta=.5); self.assertTrue(q.contains(Point(x, n))); self.assertAlmostEqual(reach, 60 - math.hypot(x, n), delta=1.5)      # the plate is 10 m in front of the backstop
+        self.assertEqual(len(list(o.cut_corners(Polygon([(30, 0), (60, 0), (60, 60), (0, 60), (0, 30)])))), 3)      # one cut 21 m deep is no corner any more
+    def test_a_home_plate_the_city_gives(self):
+        g = box(0, 0, 100, 100); c = o.court(g, 'baseball'); q = {'Old Stadium': {'home': [90, 90], 'to': 225}}; d = o.told_home(c, g, q); self.assertEqual((d[0], d[1], d[2], d[3], d[4], d[5]), ('baseball', 90, 90, 225, round(90 * math.sqrt(2)), 27.4))
+        self.assertEqual(o.told_home(c, box(200, 0, 300, 100), q), c); t = o.court(box(0, 0, 18, 36), 'tennis'); self.assertEqual(o.told_home(t, g, q), t)
     def test_track_counts_lanes(self):
         ring = lambda r: LineString([(0, -42), (0, 42)]).buffer(r, 32); c = o.court(shapely.difference(ring(46.2), ring(36.5)), 'running'); self.assertEqual((c[0], c[6]), ('track', 8))
     def test_what_the_city_knows_of_a_court(self):
