@@ -323,8 +323,8 @@ Settled: the numbers, by the release of 25 December.
 | Agreed shared files | `cities/kelowna/city.json` (nobody owns it; WS-PANDOSY, WS-BEACHES and `claude/rutland` change it too. The user's yes to labels, cards and a saved view there, 25 December 2026) |
 | Modifies | `web/src/live/tours.ts` `cities/kelowna/city.json` `cities/kelowna/static/city/tours/tours.json` `cities/kelowna/static/city/tours/okanagan-rail-trail.json` `cities/kelowna/bake/railtrail.py` `cities/kelowna/registry/trails.json` `cities/kelowna/tests/eyes.test.ts` `cities/kelowna/tests/railtrail.test.ts` |
 | Depends on | nothing; no map release |
-| Tests | 25 December 2026, on main as merged at `6f2ab74`: types; Kelowna 478 passed, 2 skipped; Boston 427 passed, 6 skipped; both builds. Looked at: the cards, labels, search, saved view, the gap and the end of the tour, in summer light, and the main card at a phone's size; with a software renderer at its lowest quality |
-| Next action | the user decides whether it goes to main |
+| Tests | 25 December 2026, on main as merged at `01a6323`, with its map: types; Kelowna 478 passed, 2 skipped; Boston 427 passed, 6 skipped; Seattle 416 passed, 5 skipped; all three builds. Looked at: the cards, labels, search, saved view, the gap and the end of the tour, in summer light, and the main card at a phone's size; with a software renderer at its lowest quality |
+| Next action | the user reviews and merges its pull request |
 
 ### WS-PRODUCT
 
