@@ -771,7 +771,7 @@ if os.path.exists(_tf):
 
 # Where a city knows every tree there is: bake/crowns.py, CROWNS(geo) -> [(polygon in lon/lat, [(lon, lat, height, group)])]. They
 # stand beside the ones already listed, and no other wood is grown there.
-KNOWN = Polygon(); _cr = hook('crowns')
+KNOWN = Polygon(); CROWNED = set(); _cr = hook('crowns')
 if _cr:
     from scipy.spatial import cKDTree
     _all = np.array([t[:2] for v in OSM_TREES.values() for t in v], 'f8').reshape(-1, 2); _kd = cKDTree(_all) if len(_all) else None; _walls = STRtree(bg) if len(bg) else None; _way = [i for i, r in enumerate(ROADS) if r[1] <= 7 and not r[4]]; _wt = STRtree([ROADS[i][0].buffer(ROADS[i][3] / 2 - .3) for i in _way]); kept_ = 0
@@ -781,7 +781,7 @@ if _cr:
         P_ = shapely.points(_x, _n)       # not in a building, on a roadway or in the water: there the map took something else for a tree
         for tree in (_walls, _wt, oc_tree, wt_tree):
             if tree is not None: ok[np.unique(tree.query(P_, predicate='intersects')[0])] = False
-        for x, n_, (_, _, h, k) in zip(_x[ok], _n[ok], _t[ok]): OSM_TREES[(int(x // TILE), int(n_ // TILE))].append((float(x), float(n_), float(h), int(k)))
+        for x, n_, (_, _, h, k) in zip(_x[ok], _n[ok], _t[ok]): OSM_TREES[(int(x // TILE), int(n_ // TILE))].append((float(x), float(n_), float(h), int(k))); CROWNED.add((float(x), float(n_)))
         kept_ += int(ok.sum())
     shapely.prepare(KNOWN); log('crowns', kept_)
 
@@ -956,6 +956,19 @@ if FINE is not None:
     way_ = shapely.union_all([ROADS[i][0].buffer(half_(i), cap_style='flat') for i in drive])
     for ks in pairs_.values(): MEDIAN += detail.medians([(ROADS[i][0], KERB[i][0]) for i in ks], way_)
     MD_TREE = STRtree([g for g, _ in MEDIAN]) if MEDIAN else None
+    # a crown seen from above may hang over a street whose kerbs are known only now: its trunk stands behind the kerb
+    shapely.prepare(way_); moved_ = 0; off_ = lambda p: not way_.contains(p) and not (len(bg) and len(_walls.query(p, predicate='intersects')))
+    for key in {(int(x // TILE), int(n // TILE)) for x, n in CROWNED}:
+        lst = []
+        for t in OSM_TREES[key]:
+            p = shapely.points(t[0], t[1])
+            if (t[0], t[1]) in CROWNED and way_.contains(p) and not any(g.contains(p) for g, _ in MEDIAN):
+                i = way(p); q = detail.behind_kerb((t[0], t[1]), ROADS[i][0], half_(i), off_); moved_ += 1
+                if q is None: continue
+                t = (*q, *t[2:])
+            lst.append(t)
+        OSM_TREES[key] = lst
+    if moved_: log('trees moved off the roadway', moved_)
     for rx, *b in BAKE.get('hov', []):
         for i in kerbed:
             if ROADS[i][6] and re.search(rx, ROADS[i][8] or '') and within_(ROADS[i][0], b[0] if b else None):

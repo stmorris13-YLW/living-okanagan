@@ -261,6 +261,11 @@ def lot_lamps(ss, every=34.0):
         if not any(math.cos(b[j] - b[i]) < -.9 for j in t.query(shapely.points(nose[i]).buffer(2.4), predicate='intersects') if j != i): continue
         kept.append(tuple(nose[i])); out.append((float(nose[i][0]), float(nose[i][1]), float(b[i])))
     return out
+def behind_kerb(p, line, half, free, back=.9):
+    """where a trunk stands whose crown was seen at p, over the roadway: a little behind the nearer kerb, else the other; None where neither is free"""
+    s = line.project(Point(p)); c = np.array(line.interpolate(s).coords[0][:2]); u = tangent(line, s); v = np.array([-u[1], u[0]]); k = 1 if np.dot(np.asarray(p[:2]) - c, v) >= 0 else -1
+    return next((tuple(float(a) for a in q) for q in (c + v * k * (half + back), c - v * k * (half + back)) if free(Point(q))), None)
+
 def along_kerb(line, full, road, half, avoid):
     """cars along a kerb, just inside it as the road is drawn, facing the way the traffic beside them goes (on the right): [(x, n, bearing)]"""
     out = []

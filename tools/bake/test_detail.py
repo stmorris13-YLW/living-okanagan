@@ -61,6 +61,12 @@ def test_courts():
     t = D.court(box(0, 0, 36, 18), 'tennis'); assert len(t) == 10 and np.allclose(np.ptp(np.vstack(t), axis=0), (23.77 + .12, 10.97 + .12)); assert D.court(box(0, 0, 36, 18), 'cricket') == []
     f = np.vstack(D.court(box(0, 0, 90, 55), 'soccer')); assert np.ptp(f[:, 0]) < 90 and np.ptp(f[:, 1]) < 55
 
+def test_a_tree_seen_over_a_street_stands_behind_its_kerb():
+    from shapely.geometry import LineString, Point
+    way = LineString([(0, 0), (100, 0)]); road = way.buffer(5, cap_style='flat'); free = lambda p: not road.contains(p)
+    assert np.allclose(D.behind_kerb((40, 3), way, 5, free), (40, 5.9)) and np.allclose(D.behind_kerb((40, -1), way, 5, free), (40, -5.9))
+    assert np.allclose(D.behind_kerb((40, 3), way, 5, lambda p: free(p) and p.y < 0), (40, -5.9)) and D.behind_kerb((40, 3), way, 5, lambda p: False) is None
+
 def test_paint_is_what_the_page_makes_of_it():
     assert len(S._PALETTE) == 124 and 128 <= S.paint('#ffffff') < 252 and S.paint('#000000') in (128, 136)      # the darkest grey, or the darkest stone
     lin = lambda c: S._PALETTE[S.paint(c) - 128]; r, g, b = lin('#c62828'); assert r > 3 * g and r > 3 * b; r, g, b = lin('#2f7d45'); assert g > r and g > b; r, g, b = lin('#c9cdd0'); assert r == g == b

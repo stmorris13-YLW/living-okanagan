@@ -198,17 +198,17 @@ def own_page(n, url, common=()):
     words = {w for w in map(flat, re.split(r"[^\w']+", n)) if len(w) > 2 and w not in COMMON and w not in common}
     return re.sub('^http:', 'https:', u) if any(w in host for w in words) else ''
 
-def address(r):
-    """street and town of a listing, where the street is one"""
+def address(r, vague=()):
+    """street and town of a listing, where the street is one. vague: words of a \"town\" that is none, but a district"""
     a = (r.get('addresses') or [{}])[0]; s = re.sub(r'\s+', ' ', a.get('freeform') or '').strip(); town = a.get('locality') or ''
-    return '' if not re.match(r'^[\d#]', s) or re.search(r'(\d+) \1 ', s) else ', '.join(q for q in (s, '' if re.search('Okanagan', town) else town) if q)
+    return '' if not re.match(r'^[\d#]', s) or re.search(r'(\d+) \1 ', s) else ', '.join(q for q in (s, '' if any(w in town for w in vague) else town) if q)
 def web(u):
     """an address the map itself gives"""
     return re.sub('^http:', 'https:', u.rstrip('/')) if re.match(r'https?://[^/\s]+\.\w+', u or '') and 'env.gov.bc.ca' not in u else ''
 
 def makers(rows, inside, say=None, common=()):
     """[{k winery|brewery|cidery|distillery|meadery, n, x, y, a address, u page}] of the places that make a drink and pour it. rows: Overture places.
-    say: what the city knows better: {"skip": [names], "closed": {name: a page that says it has closed or been replaced}, "also": [names below CONFIDENT], "kind": {name: kind}, "call": {name: name}, "page": {name: address}}"""
+    say: what the city knows better: {"vague": [words of towns that are none], "skip": [names], "closed": {name: a page that says it has closed or been replaced}, "also": [names below CONFIDENT], "kind": {name: kind}, "call": {name: name}, "page": {name: address}}"""
     say = say or {}; also, kind, call, page = (say.get(k, {}) for k in ('also', 'kind', 'call', 'page')); skip = {*say.get('skip', ()), *say.get('closed', ())}; out = []; seen = collections.defaultdict(list)
     for r in sorted(rows, key=lambda r: (-(r.get('confidence') or 0), r['id'])):
         n = re.sub(r'\s+', ' ', name(r)).strip(); k = MAKES.get(r.get('basic_category'))
@@ -218,7 +218,7 @@ def makers(rows, inside, say=None, common=()):
         g = r['at']
         if not inside(g): continue
         shown = call.get(n, n); key = re.sub('(ltd|inc|co|company)$', '', flat(shown.replace('&', 'and')))
-        street = re.sub(r'\s+', ' ', (r.get('addresses') or [{}])[0].get('freeform') or '').strip(); a = address(r)
+        street = re.sub(r'\s+', ' ', (r.get('addresses') or [{}])[0].get('freeform') or '').strip(); a = address(r, say.get('vague', ()))
         if any(n in also or math.dist(g, q) < 1500 or street and street == t for q, t in seen[key]): continue   # listed twice
         seen[key].append((g, street))
         u = page[n] if n in page else next((q for q in (own_page(shown, w, common) for w in r.get('websites') or []) if q), '')
@@ -239,13 +239,13 @@ LEAST = dict(campground=1500, dogpark=500, skatepark=400, bmx=1000)   # m2; what
 def visits(outlines, points, rows, inside, parks=(), lakes=(), say=None, common=()):
     """[{k, n '' where the map gives no name, x, y, p the park or lake it is at, a address, u page, c pitches for camping, t what the city says, d what the map draws there without knowing it}].
     outlines: [(kind, outline, name, tags)]; points: [(point, name, tags)] of campsites without an outline; rows: Overture places; parks, lakes: [(outline, name)]
-    say: {"also": [names below CONFIDENT], "skip": [names], "call": {name: name}, "kind": {name: kind}, "at": {name: [x, n]}, "page": {name: address}, "note": {name: [what to say, the page that says so]}, "drawn": {name: which part of the city's own model there is a reading}}"""
+    say: {"vague": as makers, "also": [names below CONFIDENT], "skip": [names], "call": {name: name}, "kind": {name: kind}, "at": {name: [x, n]}, "page": {name: address}, "note": {name: [what to say, the page that says so]}, "drawn": {name: which part of the city's own model there is a reading}}"""
     say = say or {}; also, call, kinds, at, page, note, drawn = (say.get(k, {}) for k in ('also', 'call', 'kind', 'at', 'page', 'note', 'drawn')); skip = {*say.get('skip', ()), *say.get('closed', ())}; out = []; L = []
     for r in sorted(rows, key=lambda r: (-(r.get('confidence') or 0), r['id'])):
         n = re.sub(r'\s+', ' ', name(r)).strip(); k = kinds.get(n) or visit_kind(n, r.get('basic_category'))
         if k and n not in skip and r.get('operating_status') in (None, 'open') and inside(r['at']): L.append((k, n, Point(at.get(n, r['at'])), r))
     def put(k, n, q, r=None, u='', **more):
-        a, own = address(r) if r else '', next((w for w in (own_page(n, w, common) for w in (r or {}).get('websites') or []) if w), ''); u = page[n] if n in page else u or own; t = note.get(n, [''])[0]
+        a, own = address(r, say.get('vague', ())) if r else '', next((w for w in (own_page(n, w, common) for w in (r or {}).get('websites') or []) if w), ''); u = page[n] if n in page else u or own; t = note.get(n, [''])[0]
         out.append(dict(k=k, n=call.get(n, n), x=round(q.x), y=round(q.y), **{i: v for i, v in dict(p='' if n else more.get('p', ''), a=a, u=u, c=more.get('c'), t=t, d=drawn.get(n)).items() if v}))
     def park(q): return next((m for _, m in sorted((g.area, m) for g, m in parks if g.contains(q))), '')
     used, done = set(), []
