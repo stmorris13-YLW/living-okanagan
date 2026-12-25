@@ -8,7 +8,7 @@ const section = (s: string, title: string) => { const p = s.split(new RegExp(`\\
 const table = (s: string, first: RegExp) => s.split('\n').filter((l) => l.startsWith('|')).map(cells).filter((c) => first.test(c[0]!));
 const ids = (s: string) => { const out: string[] = []; for (const [, a, b] of s.matchAll(/MAP-(\d{3})(?: to MAP-(\d{3}))?/g)) for (let i = +a!; i <= +(b ?? a!); i++) out.push(`MAP-${String(i).padStart(3, '0')}`); return out; };
 
-const programme = read('GEOGRAPHIC-PROGRAMME.md'), register = read('GEOGRAPHIC-OPPORTUNITIES.md'), backlog = read('PRODUCT-BACKLOG.md'), deps = read('PRODUCT-DEPENDENCIES.md'), queue = read('WORK-QUEUE.md'), streams = read('WORKTREE-REGISTER.md');
+const programme = read('GEOGRAPHIC-PROGRAMME.md'), register = read('GEOGRAPHIC-OPPORTUNITIES.md'), backlog = read('PRODUCT-BACKLOG.md'), deps = read('PRODUCT-DEPENDENCIES.md'), queue = read('WORK-QUEUE.md'), streams = read('WORKTREE-REGISTER.md') + readdirSync(new URL('workstreams/', docs)).join(' ');
 const onMap: string[] = JSON.parse(readFileSync(new URL('../areas.geojson', import.meta.url), 'utf8')).features.map((f: { properties: { name: string } }) => f.properties.name);
 const regions = table(section(programme, 'The eight regions'), /^REG-0\d$/).map((r) => ({ id: r[0]!, name: /\[(.+)\]/.exec(r[1]!)![1]!, file: /\((.+)\)/.exec(r[1]!)![1]!, n: +r[2]! }));
 const areas = section(programme, 'The areas').split('| Area | Region |')[1]!.split('\n').slice(2).filter((l) => l.startsWith('| ')).map(cells).map((r) => ({ name: r[0]!, region: r[1]!, kind: r[2]! }));
