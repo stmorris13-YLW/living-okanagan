@@ -410,6 +410,18 @@ def runs(mesh, bx, step, fine):
             if r is None: continue
             v, f, s, t = r; at = np.empty((len(v), 4)); at[:] = [MAT['piste'], 0, min(255, round(w * 4)), a]; at[:, 1] = np.round(f * 255)
             mesh.add(np.column_stack([v, np.mod(s, 8000) * 4]), at, t)
+def bent(a, b):
+    """the edges a to b of a shore: those by a surveyed creek cut where they cross the lines of the ground's grid, for there the ground bends"""
+    m = (a + b) / 2; by = np.zeros(len(a), bool)
+    for r, c, _, w, _ in RUNS: by |= ndimage.map_coordinates(w, [(N_END - m[:, 1]) / 10 - .5 - r, (m[:, 0] - GX0) / 10 - .5 - c], order=1, cval=0.0) > 0
+    A, B = [], []
+    for p, q, cut in zip(a, b, by):
+        t = [0.0, 1.0]
+        if cut:
+            for i, o in ((0, GX0), (1, GN0)):
+                u, v = (p[i] - o) / CELL, (q[i] - o) / CELL; t += [(k - u) / (v - u) for k in range(math.ceil(min(u, v)), math.floor(max(u, v)) + 1) if abs(v - u) > 1e-9]
+        t = np.unique(np.clip(t, 0, 1)); t = t[np.r_[True, np.diff(t) > 1e-6]]; t[-1] = 1.0; w = p + (q - p) * t[:, None]; A.append(w[:-1]); B.append(w[1:])
+    return np.concatenate(A), np.concatenate(B)
 def skirt_edges(mesh, g, bx, hf, depth, mat):
     x0, n0, x1, n1 = bx.bounds
     for p in polys(g):
@@ -420,7 +432,9 @@ def skirt_edges(mesh, g, bx, hf, depth, mat):
             on = (abs(m[:, 0] - x0) < e) | (abs(m[:, 0] - x1) < e) | (abs(m[:, 1] - n0) < e) | (abs(m[:, 1] - n1) < e)
             k = np.where(~on)[0]
             if not len(k): continue
-            a, b = c[k], c[k + 1]; za, zb = hf(a[:, 0], a[:, 1]), hf(b[:, 0], b[:, 1]); n = len(k); V = np.empty((4 * n, 4)); V[:, 3] = 0
+            a, b = c[k], c[k + 1]
+            if RUNS: a, b = bent(a, b)
+            za, zb = hf(a[:, 0], a[:, 1]), hf(b[:, 0], b[:, 1]); n = len(a); V = np.empty((4 * n, 4)); V[:, 3] = 0
             V[0::4] = np.column_stack([a, za, 0 * za]); V[1::4] = np.column_stack([b, zb, 0 * zb]); V[2::4] = np.column_stack([a, za - depth, 0 * za]); V[3::4] = np.column_stack([b, zb - depth, 0 * zb])
             o = np.arange(n) * 4; mesh.add(V, np.tile([mat, 128, 0, 0], (4 * n, 1)), np.column_stack([o, o + 2, o + 1, o + 1, o + 2, o + 3]))
 

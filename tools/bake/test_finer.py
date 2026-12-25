@@ -42,6 +42,13 @@ def test_halves_of_a_cell_are_the_two_drawn():
     for i, q in enumerate(c):
         a, b = h[i], h[i + 16]; x0, n0, x1, n1 = q.bounds; assert abs(a.area - 50) < 1e-9 and abs(b.area - 50) < 1e-9 and shapely.union(a, b).equals(q)
         assert shapely.intersection(a, b).equals(shapely.LineString([(x1, n0), (x0, n1)]))      # south-east to north-west, as drawn() has it and a whole cell is cut
+def test_a_shore_bends_with_the_ground():
+    import ast, math; from scipy import ndimage; src = open(__file__.rsplit('/', 1)[0] + '/bake.py').read(); f = [n for n in ast.parse(src).body if getattr(n, 'name', '') == 'bent']; assert f
+    w = np.zeros((40, 40)); w[:, :20] = 1.0; g = dict(np=np, math=math, ndimage=ndimage, RUNS=[(0, 0, None, w, None)], N_END=400, GX0=0, GN0=0, CELL=31.25); exec(compile(ast.Module(f, []), 'bake.py', 'exec'), g)
+    a, b = np.array([[5., 10.], [150., 300.], [300., 5.]]), np.array([[110., 80.], [20., 300.], [390., 90.]]); A, B = g['bent'](a, b)      # two by the creek, one far from it
+    assert (A[0] == a[0]).all() and (A[-1] == a[2]).all() and (B[-1] == b[2]).all() and len(A) == 6 + 5 + 1, len(A)
+    at = np.vstack([A[1:6], A[7:11]]) / 31.25; assert (abs(at - np.round(at)).min(1) < 1e-9).all()                       # cut on the lines of the grid, and nowhere else
+    n = np.hypot(*(B - A).T); assert np.allclose([n[:6].sum(), n[6:11].sum()], np.hypot(*(b - a)[:2].T)) and np.allclose(A[1:6], B[:5]) and np.allclose(A[7:11], B[6:10])      # end to end
 def test_nothing_takes_the_name_of_a_function():
     # bake.py is one long script: a list that is called what a function is called breaks the tiles that need the function, and only those
     import ast; body = ast.parse(open(__file__.rsplit('/', 1)[0] + '/bake.py').read()).body; defs = {f.name for f in body if isinstance(f, ast.FunctionDef)}
