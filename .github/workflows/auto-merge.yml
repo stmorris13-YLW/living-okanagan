@@ -1,0 +1,40 @@
+# Merges pull requests to main once `check` has passed on them. What it merges, and what it leaves to the user, is in
+# .github/auto-merge.mjs. To keep one back: make it a draft, or give it the label "hold". To stop it altogether: Actions >
+# auto-merge > ... > Disable workflow.
+#
+# Every one of these events runs this file and the script as they are on main, never as a pull request has them.
+name: auto-merge
+on:
+  workflow_run:
+    workflows: [check]
+    types: [completed]
+  pull_request_target:
+    types: [ready_for_review, unlabeled]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only say what would be merged
+        type: boolean
+        default: true
+permissions:
+  contents: write       # merge
+  pull-requests: write  # merge
+  statuses: write       # say on the pull request why it is not merged
+  actions: write        # start the checks on main afterwards
+concurrency:
+  group: auto-merge     # one at a time: each merge moves main under the next
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - run: node .github/auto-merge.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}

@@ -72,6 +72,7 @@ eight different folders on eight machines.
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
+| [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 
 ## Files more than one workstream has changed
 
@@ -369,7 +370,7 @@ Settled: the numbers, by the release of 25 December.
 | Field | Value |
 |---|---|
 | Task | An agent on GitHub that merges pull requests to `main` once their checks pass |
-| Status | active |
+| Status | ready for validation |
 | Branch | `claude/magical-pasteur-4k20yh` |
 | Owner | the session `session_01VtiR9SpSNbtm77HA5rQQNE` |
 | Owns | none |
@@ -380,8 +381,8 @@ Settled: the numbers, by the release of 25 December.
 | Agreed shared files | none |
 | Modifies | `.github/auto-merge.mjs` `.github/workflows/auto-merge.yml` `.github/workflows/check.yml` `tests/auto-merge.test.ts` `CONTRIBUTING.md` |
 | Depends on | WS-GOVERNANCE: its protocol says that only the user merges, and has to be brought into line by the user's word |
-| Tests | not yet |
-| Next action | write it and test it |
+| Tests | types; its own 14 tests; all tests for Kelowna and Boston; page builds of both. Run dry against the open pull requests on GitHub, and against 1 to 8. The workflow itself has not run: GitHub runs it only from `main` |
+| Next action | the user merges it by hand, then watches the first merge it makes reach Render |
 
 ## Finished before the register
 
