@@ -78,7 +78,7 @@ eight different folders on eight machines.
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; its map is on `tiles`, the user merges |
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 | [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | all of it (pull request 21) | complete |
-| [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | the heights (pull request 23) | under way: the map release |
+| [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | the heights (pull request 23) | ready for validation: the map release, which the user merges |
 | [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | the audit's grades are in the regions; Q009's list is agreed. Documents only |
 | [WS-PENTICTON](#ws-penticton) | `claude/penticton-cards` | none | ready for validation: Penticton's ten cards and three views. No map release |
 | [WS-NAMES](#ws-names) | `claude/session-names` | none | ready for validation: the build skill only, no app files |
@@ -437,7 +437,7 @@ Settled: the numbers, by the release of 25 December.
 | Field | Value |
 |---|---|
 | Task | Kelowna's buildings at their surveyed heights, from the City's 2021 building survey, outside the neighbourhoods that have them already |
-| Status | active: the map release |
+| Status | ready for validation: the map is on `tiles`, and the user merges the pull request by hand |
 | Branch | `claude/kelowna-heights` |
 | Owner | the session that made the coverage audit |
 | Owns | `cities/kelowna/bake/measured.py` `cities/kelowna/bake/test_measured.py` |
@@ -446,10 +446,10 @@ Settled: the numbers, by the release of 25 December.
 | Session | `session_01VtiR9QUXkPvzHY9bPth6QQ` |
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another. `tools/bake/bake.py` is left alone: WS-NORTHEND has unmerged work in it |
-| Modifies | `cities/kelowna/bake/more.py` (two lines) `cities/kelowna/bake/test_kettle.py` (what `more.py` adds) `docs/KELOWNA.md` `docs/WORKTREE-REGISTER.md` (this entry) |
-| Depends on | the map-release role, which this workstream has once it stands on main |
-| Tests | types; all tests and the page build for Kelowna, Boston and Seattle; the bake's own tests. A full bake of `63a8892` gave the map `5ebcb33b98`, 93.6 MB packed (93.5 before), not published: 25,537 buildings change height, 10 towers come, the canal at Oyama is drawn, and some 30 ground tiles differ by a few points, as they do in a bake of main without the heights on the same machine. With it installed: Kelowna's tests (496 passed, 2 skipped) and the page build. Looked at by day, at night, in summer, in snow and at a phone's size, at a dozen places. Not on a real phone |
-| Next action | with the role on main: pack the map, add it to `tiles`, check the download, commit `tiles.env`, and open the pull request that puts it live, which the user merges by hand |
+| Modifies | `cities/kelowna/bake/more.py` (two lines) `cities/kelowna/bake/test_kettle.py` (what `more.py` adds) `cities/kelowna/tiles.env` (the release) `docs/KELOWNA.md` `docs/WORKTREE-REGISTER.md` (this entry) |
+| Depends on | nothing |
+| Tests | types; all tests and the page build for Kelowna, Boston and Seattle; the bake's own tests. A full bake of `63a8892` gave the map `5ebcb33b98`, 93.6 MB packed (93.5 before), on `tiles` since `cb579e8`, downloaded again and its checksum checked: 25,537 buildings change height, 10 towers come, the canal at Oyama is drawn, and some 30 ground tiles differ by a few points, as they do in a bake of main without the heights on the same machine. With it installed: Kelowna's tests (496 passed, 2 skipped) and the page build. Looked at by day, at night, in summer, in snow and at a phone's size, at a dozen places. Not on a real phone |
+| Next action | the user merges the pull request by hand; then see that the live site has the map. GitHub counts the packed map as 89.3 MB, and takes 100 |
 
 ### WS-GEOGRAPHY
 
