@@ -44,6 +44,10 @@ def hook(name):
 
 # ------------------------------------------------------------------ inputs
 L = pickle.load(open(GEO + '/osm/layers.pkl', 'rb'))
+# What the city knows that the map lacks: bake/more.py, MORE(geo) -> {layer: [records like those of layers.pkl]}
+for k, v in (hook('more').MORE(GEO) if hook('more') else {}).items():
+    if k == 'road' and L.get('surface'): L['surface'] = [*L['surface'], *[''] * len(v)]
+    L[k] = [*L.get(k, []), *v]
 import duckdb
 con = duckdb.connect()
 ov = con.execute(f"select subtype, class, name, is_salt, wkb from '{GEO}/overture/water.parquet' where subtype not in ('physical','human_made')").fetchall()
@@ -59,6 +63,10 @@ log('water', len(ocean), len(inland), 'piers', len(piers))
 # height grid: smooth DTM from Terrarium, water filled from nearest shore
 dtm = np.load(GEO + '/ras/dtm10f.npy'); H10, W10 = dtm.shape; N_END = (TY1 + 1) * TILE
 T10 = Affine(10, 0, GX0, 0, -10, N_END)
+# better ground than the elevation tiles', for part of the map: bake/terrain.py, GROUND(geo, x0, n1) -> [(row, column, metres, weight 0 to 1)]
+for r, c, z, w in hook('terrain').GROUND(GEO, GX0, N_END) if hook('terrain') else []:
+    move = (z - dtm[r:r + z.shape[0], c:c + z.shape[1]]) * w; dtm[r:r + z.shape[0], c:c + z.shape[1]] += move
+    log('surveyed ground', z.shape, 'moved by up to', round(float(np.abs(move).max()), 1), 'm, half of it by more than', round(float(np.median(np.abs(move)[w > .99])), 1))
 wet_geoms = [g for g in ocean + [q[0] for q in inland] if not g.is_empty]
 wet = rasterize([(g, 1) for g in wet_geoms], out_shape=dtm.shape, transform=T10, dtype='u1', all_touched=True).astype(bool) if wet_geoms else np.zeros(dtm.shape, bool)
 pier_r = rasterize([(g, 1) for g in piers], out_shape=dtm.shape, transform=T10, dtype='u1').astype(bool) if piers else np.zeros_like(wet)
@@ -1155,7 +1163,7 @@ def building_tile(tx, ty):
     for m, mx, mn in LM_MODELS:
         if (int(mx // TILE), int(mn // TILE)) != (tx, ty): continue
         ground = float(height(np.array([mx]), np.array([mn]))[0]); top_all = ground
-        made = [(np.asarray(v, float), t, sty_n, tint) for v, t, sty_n, tint in m['pieces'](mx, mn, ground)]; seen_far = m['radius'] > 20 or max(float(v[:, 2].max()) for v, _, _, _ in made) - ground > 14     # a statue is not drawn from across the valley
+        made = [(np.asarray(v, float), t, sty_n, tint) for v, t, sty_n, tint in (m['pieces'](mx, mn, ground, height) if m.get('land') else m['pieces'](mx, mn, ground))]; seen_far = m['radius'] > 20 or max(float(v[:, 2].max()) for v, _, _, _ in made) - ground > 14     # a statue is not drawn from across the valley
         for v, t, sty_n, tint in made:
             base, top = float(v[:, 2].min()), float(v[:, 2].max()); top_all = max(top_all, top)
             for MM in (B, M): MM.add(v, base, STY[sty_n], 0.5, t, top, ox, on, tint)
