@@ -88,10 +88,10 @@ What the cards say, in our own words. Each statement is in the source named. All
 ### 8. Ellis and Shatford Schools
 
 - **On the map**: "Ellis and Shatford Schools", Heritage schools, 1912 and 1921
-- **Text**: "Two brick schools side by side, as the City's heritage register describes them: Ellis of 1912, and Shatford of 1921 to its north. The fieldstone wall and the row of maples that frame them date from about 1915."
+- **Text**: "Two brick schools side by side. Penticton's high school is still in the Ellis building of 1912; Shatford, of 1921, is to its north. The fieldstone wall and the row of maples that frame them date from about 1915."
 - **Sources**: [Canada's Historic Places 6776](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=6776); [City of Penticton, register](https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/penticton-high-school-ellis). **Link on the card**: the City's page.
 - **They differ** by a year on Ellis: 1912 in both descriptions, 1913 in the City's date field.
-- The position is that of Shatford, whose outline has a name. The City's register, which is not dated, describes both as standing, and nothing newer than 2020 was found by a search. So the card gives it as the register's word.
+- The position is that of Shatford, whose outline has a name. That the high school is in the Ellis building is the user's word, of 25 December 2026. The new school was built round it.
 
 ### 9. Kettle Valley Railway Station
 

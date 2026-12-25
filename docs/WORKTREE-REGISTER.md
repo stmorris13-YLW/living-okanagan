@@ -80,7 +80,7 @@ eight different folders on eight machines.
 | [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | all of it (pull request 21) | complete |
 | [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | the heights (pull request 23) | ready for validation: the map release, which the user merges |
 | [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | the audit's grades are in the regions; Q009's list is agreed. Documents only |
-| [WS-PENTICTON](#ws-penticton) | `claude/penticton-cards` | none | ready for validation: Penticton's ten cards and three views. No map release |
+| [WS-PENTICTON](#ws-penticton) | `claude/penticton-models` | the cards (pull request 27) | under way: models of the sign, the ship and the Peach, and their map release |
 | [WS-NAMES](#ws-names) | `claude/session-names` | none | ready for validation: the build skill only, no app files |
 
 ## Files more than one workstream has changed
@@ -477,20 +477,20 @@ Settled: the numbers, by the release of 25 December.
 
 | Field | Value |
 |---|---|
-| Task | Q010 (MAP-011, MAP-022): the ten landmarks of Penticton that the user agreed to, each with its card, and three views. No models |
-| Status | ready for validation |
-| Branch | `claude/penticton-cards`, made from `claude/geographic-programme`, whose documents it needs |
+| Task | Q011 (MAP-011): models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them. Before it Q010, the ten cards and three views, which is complete and on main |
+| Status | active |
+| Branch | `claude/penticton-models` |
 | Owner | the session "Geographic programme framework for Living Okanagan" |
-| Owns | none |
-| Interfaces | none: more entries in lists that exist |
+| Owns | `cities/kelowna/bake/penticton.py` `cities/kelowna/bake/test_penticton.py` |
+| Interfaces | none new: more entries in `MODELS` of `landmarks.py` |
 | Kind | new |
 | Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
 | Worktree | the session's own container |
-| Agreed shared files | none owned by another. No open branch has changed `city.json` on 25 December 2026 |
-| Modifies | `cities/kelowna/city.json` `cities/kelowna/tests/penticton.test.ts` `docs/PENTICTON-LANDMARKS.md` `docs/WORK-QUEUE.md` (Q010) `docs/regions/penticton.md` `docs/WORKTREE-REGISTER.md` (this entry) |
-| Depends on | WS-GEOGRAPHY, pull request 24. No map release |
-| Tests | types; Kelowna and Boston; page build of Kelowna; its own 4 tests. Looked at on a simulated browser at the lowest quality: the three views by day, at night and at a phone's size, the ten marks close up by day, all ten cards opened. Not on a real phone, and not in summer |
-| Next action | the user said on 25 December 2026 that they go to main, after pull request 24. Then: see the ten cards on the live site. The models of the sign, the ship and the Peach have no yes |
+| Agreed shared files | none owned by another |
+| Modifies | `cities/kelowna/bake/landmarks.py` (one line) `cities/kelowna/city.json` (cards of the four) `cities/kelowna/DATA_SOURCES.md` `cities/kelowna/tests/penticton.test.ts` `cities/kelowna/tiles.env` (the release) `docs/PENTICTON-LANDMARKS.md` `docs/WORK-QUEUE.md` (Q010, Q011) `docs/WORKTREE-REGISTER.md` (this entry) |
+| Depends on | the map-release role, which the user's yes of 25 December 2026 to this release asks for, once it stands on main |
+| Tests | none yet |
+| Next action | build the three models and look at them on a window of tiles |
 
 ### WS-NAMES
 
