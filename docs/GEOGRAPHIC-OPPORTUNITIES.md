@@ -4,7 +4,7 @@ What could make the map truer, clearer or more useful, region by region: 43 oppo
 
 **Nothing here is authorised, and nothing here is new work by itself.** An opportunity is a place where a [backlog](PRODUCT-BACKLOG.md) item applies. To be built, it needs a row in the [work queue](WORK-QUEUE.md) and the user's yes there.
 
-Written on 25 December 2026 from `main` at `6168a3d` and the branches as they then were, and put right the same day at `8c27d73`. The user accepted the report of the [coverage audit](COVERAGE-AUDIT.md) (Q001) the same day, and the scores were put right from it: OPP-001, OPP-005, OPP-006, OPP-012, OPP-303 and OPP-702 changed, and OPP-016 is new.
+Written on 25 December 2026 from `main` at `6168a3d` and the branches as they then were, and put right the same day at `63a8892`. The user accepted the report of the [coverage audit](COVERAGE-AUDIT.md) (Q001) the same day, and the scores were put right from it: OPP-001, OPP-005, OPP-006, OPP-012, OPP-303 and OPP-702 changed, and OPP-016 is new.
 
 ## In short
 
@@ -119,7 +119,7 @@ The user agreed to this order on 25 December 2026. **That is not a yes to the wo
 | 7 | The report of Q008, with OPP-003, OPP-004, OPP-007, OPP-010 and OPP-016 in it | the same sources for all regions, asked once |
 | 8 | OPP-103, OPP-202, OPP-404, OPP-704, OPP-801, then flights over the regions (OPP-009) | places between the towns; a flight needs somewhere to fly to |
 
-Kelowna's own next steps (OPP-301, OPP-302, OPP-303) come after the first communities outside it: the user's answer to PD-14.
+Kelowna's own next steps (OPP-301, OPP-302) come after the first communities outside it: the user's answer to PD-14.
 
 ## Added to the backlog
 
