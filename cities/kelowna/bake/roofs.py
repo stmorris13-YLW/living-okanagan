@@ -100,6 +100,9 @@ def ROOFS(geo, name, area):
     cleared = [lots[j][0] for q in rebuilt for j in lt.query(q.representative_point(), predicate='within') if lots[j][0].area < 40000]
     import trees
     lon, lat = np.array([t[:2] for t in trees.TREES(geo)]).T; grown = yard_trees(area, top, bare, [g.buffer(1.3) for g in foots] + cleared, np.column_stack(fwd(lon, lat)))
+    # where every tree is known already (crowns.py) the yards' are among them
+    from crowns import area as known
+    k_ = known(); shapely.prepare(k_); grown = [t for t in grown if not shapely.contains_xy(k_, t[0], t[1])]
     # on the lots only: the trees of the street are the City's, which has its own list of them, and how wide a street is nobody here knows
     lots_ = shapely.union_all([g for g, _ in lots]); shapely.prepare(lots_); every = len(grown); grown = [t for t in grown if lots_.contains(Point(t[0], t[1]))]
     # a lot where somebody trades, or with a large low building on land zoned for trade, is paved, and so is the street's own land beside it; the rest are gardens,
