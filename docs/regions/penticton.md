@@ -17,7 +17,7 @@ Penticton, Naramata, Poplar Grove, West Bench, Skaha Hills and the northern part
 | Accuracy | Ground from tiles of about 10 m; the laser survey covers every area and 95% of the land. The shore of Skaha Lake is wrong until OPP-701 |
 | Look at | Penticton from both lakes; the channel; the Naramata bench from the west shore; the southern edge of the map |
 | Confidence of this profile | Medium |
-| Next action | Q009: the list of landmarks for OPP-702 |
+| Next action | the user agrees the [list of landmarks](../PENTICTON-LANDMARKS.md) of Q009, for OPP-702 |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
