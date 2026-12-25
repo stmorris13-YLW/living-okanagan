@@ -1512,7 +1512,7 @@
 {"k":"arena","n":"South Okanagan Events Centre","x":-7908,"y":-43631,"a":"853 Eckhardt Ave W, Penticton","u":"https://www.soec.ca"},
 {"k":"arena","n":"Summerland Arena","x":-12826,"y":-31474,"a":"8820 Jubilee Rd E, Summerland","u":"https://www.summerland.ca"},
 {"k":"arena","n":"Winfield Arena","x":6880,"y":15322,"a":"9830 Bottom Wood Lake Rd, Lake Country"},
-{"k":"bmx","n":"Kelowna BMX Club","x":8371,"y":1045,"a":"645 Dodd Rd, Kelowna","u":"https://www.kelownabmx.com"},
+{"k":"bmx","n":"Kelowna BMX Club","x":8371,"y":1045,"a":"645 Dodd Rd, Kelowna","u":"https://www.kelownabmx.com","d":"The track's shape is representative."},
 {"k":"bmx","n":"Penticton BMX Club","x":-5399,"y":-41223,"a":"630 Munson Mountain Rd, Penticton","u":"https://www.pentictonbmx.com"},
 {"k":"bmx","n":"Vernon BMX Track","x":17190,"y":43627,"a":"1900 47 Ave, Vernon","u":"https://www.vernonbmx.com"},
 {"k":"bmx","n":"","x":-8901,"y":-4301},

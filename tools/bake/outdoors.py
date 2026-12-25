@@ -237,16 +237,16 @@ NOWHERE = re.compile(r'\b(Bible|Easter Seal|Anglican|Catholic|Foundation|Scouts?
 VAGUE = re.compile(r'^((temporary|private|off.?leash) )?(dog (park|beach|run)|campground|campsite|skate ?park|tent area)$', re.I)   # a name that says only what it is
 LEAST = dict(campground=1500, dogpark=500, skatepark=400, bmx=1000)   # m2; what is smaller belongs to a yard or to something else
 def visits(outlines, points, rows, inside, parks=(), lakes=(), say=None, common=()):
-    """[{k, n '' where the map gives no name, x, y, p the park or lake it is at, a address, u page, c pitches for camping, t what the city says}].
+    """[{k, n '' where the map gives no name, x, y, p the park or lake it is at, a address, u page, c pitches for camping, t what the city says, d what the map draws there without knowing it}].
     outlines: [(kind, outline, name, tags)]; points: [(point, name, tags)] of campsites without an outline; rows: Overture places; parks, lakes: [(outline, name)]
-    say: {"also": [names below CONFIDENT], "skip": [names], "call": {name: name}, "kind": {name: kind}, "at": {name: [x, n]}, "page": {name: address}, "note": {name: [what to say, the page that says so]}}"""
-    say = say or {}; also, call, kinds, at, page, note = (say.get(k, {}) for k in ('also', 'call', 'kind', 'at', 'page', 'note')); skip = {*say.get('skip', ()), *say.get('closed', ())}; out = []; L = []
+    say: {"also": [names below CONFIDENT], "skip": [names], "call": {name: name}, "kind": {name: kind}, "at": {name: [x, n]}, "page": {name: address}, "note": {name: [what to say, the page that says so]}, "drawn": {name: which part of the city's own model there is a reading}}"""
+    say = say or {}; also, call, kinds, at, page, note, drawn = (say.get(k, {}) for k in ('also', 'call', 'kind', 'at', 'page', 'note', 'drawn')); skip = {*say.get('skip', ()), *say.get('closed', ())}; out = []; L = []
     for r in sorted(rows, key=lambda r: (-(r.get('confidence') or 0), r['id'])):
         n = re.sub(r'\s+', ' ', name(r)).strip(); k = kinds.get(n) or visit_kind(n, r.get('basic_category'))
         if k and n not in skip and r.get('operating_status') in (None, 'open') and inside(r['at']): L.append((k, n, Point(at.get(n, r['at'])), r))
     def put(k, n, q, r=None, u='', **more):
         a, own = address(r) if r else '', next((w for w in (own_page(n, w, common) for w in (r or {}).get('websites') or []) if w), ''); u = page[n] if n in page else u or own; t = note.get(n, [''])[0]
-        out.append(dict(k=k, n=call.get(n, n), x=round(q.x), y=round(q.y), **{i: v for i, v in dict(p='' if n else more.get('p', ''), a=a, u=u, c=more.get('c'), t=t).items() if v}))
+        out.append(dict(k=k, n=call.get(n, n), x=round(q.x), y=round(q.y), **{i: v for i, v in dict(p='' if n else more.get('p', ''), a=a, u=u, c=more.get('c'), t=t, d=drawn.get(n)).items() if v}))
     def park(q): return next((m for _, m in sorted((g.area, m) for g, m in parks if g.contains(q))), '')
     used, done = set(), []
     for k, g, n, t in outlines:

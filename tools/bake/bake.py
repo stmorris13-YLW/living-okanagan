@@ -887,7 +887,7 @@ def canopy(tx, ty, solid):
 
 # ------------------------------------------------------------------ the neighbourhoods drawn in detail (detail.py)
 # A city may know more of them than the map does: bake/buildings.py, BUILDINGS(geo, box) -> [(outline, metres or None, use)];
-# bake/kerbs.py, KERBS(geo, box) -> [(line, how full of parked cars)]; bake/ground.py, GROUND(geo, box) -> [(polygon, class of
+# bake/kerbs.py, KERBS(geo, box) -> [(line, how full of parked cars)]; bake/lots.py, LOTS(geo, roads, known) -> [outlines of car parks, local metres]; bake/ground.py, GROUND(geo, box) -> [(polygon, class of
 # ground)], and UNDER(geo, box) -> the same, for what lies where the map says nothing and which is paved otherwise: all in lon/lat
 # for a box (west, south, east, north).
 KERB, BARE, PAINT, PROPS, SURVEY, STREET_G, PATCHES = {}, {}, collections.defaultdict(list), collections.defaultdict(list), [], None, []
@@ -1006,8 +1006,8 @@ if FINE is not None:
             if FINE.contains(shapely.points(*q)): stand('signal', *q, math.atan2(-d[1], -d[0]))
     # parked cars: lots, then kerbs
     sv = [ROADS[i][0] for i in rd_tree.query(near_, predicate='intersects') if ROADS[i][1] == 6]; sv_tree = STRtree(sv) if sv else None; trees_ = [t for k, v in OSM_TREES.items() for t in v if near_.contains(shapely.points(t[0], t[1]))]; tt = STRtree([shapely.points(t[0], t[1]) for t in trees_]) if trees_ else None
-    cars = 0
-    for g, kind in L.get('lot', []):
+    cars = 0; hl = hook('lots'); lots_ = L.get('lot', []) + ([(g, 'surface') for g in hl.LOTS(GEO, L['road'], L.get('lot', []))] if hl else [])      # and the car parks nobody has mapped
+    for g, kind in lots_:
         if not g.intersects(FINE) or kind in ('multi-storey', 'underground', 'rooftop') or g.area < 25: continue
         for p in polys(g):
             ss = detail.stalls(p, [sv[k] for k in sv_tree.query(p, predicate='intersects')] if sv_tree is not None else [], [walls_[k] for k in wl_tree.query(p, predicate='intersects')] + ([shapely.intersection(road_, p.envelope)] if kind == 'surface' else []), [trees_[k][:2] for k in tt.query(p, predicate='contains')] if tt is not None else [])
