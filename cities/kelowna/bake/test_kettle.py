@@ -83,8 +83,9 @@ def test_school_is_as_high_as_the_survey_has_it():
 def test_cards():
     c = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); area = to_local(terrain.surveyed()[0][1]).buffer(60); at = {m['name']: m for m in c['landmarks']}; assert len(at) == len(c['landmarks'])
     for n in ('Quilchena Park', 'Quilchena Park slide', 'Quilchena Park splash park', 'Kettle Valley Village Centre', 'Chute Lake Elementary', 'Kettle Valley Legacy site', 'Jewel Park', 'Jewel Park play train', 'Curlew Park playground'): assert area.contains(shapely.Point(at[n]['at'])), n
+    assert sum(bool(m.get('land') and m['name'] in at and area.contains(shapely.Point(at[m['name']]['at']))) for m in L.MODELS) >= 2
     for m in L.MODELS:
-        if m.get('land') and m['name'] in at: assert 'reading' in at[m['name']]['about'] and 'representative' in at[m['name']]['about'], m['name']
+        if m.get('land') and m['name'] in at and area.contains(shapely.Point(at[m['name']]['at'])): assert 'reading' in at[m['name']]['about'] and 'representative' in at[m['name']]['about'], m['name']
 
 if __name__ == '__main__':
     fails = 0

@@ -81,8 +81,13 @@ if wet.any() and (~wet).any():
     land10 = dtm[idx[0], idx[1]]
 else:
     land10 = dtm.copy()
+# a creek whose water was surveyed: bake/terrain.py, CREEKS(geo, x0, n1) -> [(row, column, its level, weight 0 to 1, where its bed is)]. The bed lies
+# at the water's level and the ground runs down to it, in place of a bed as high as its banks and a guess at the water (surface(), below)
+RUNS = hook('terrain').CREEKS(GEO, GX0, N_END) if hasattr(hook('terrain'), 'CREEKS') else []; low_ = np.zeros(land10.shape, bool)
+for r, c, z, w, bed in RUNS:
+    s_ = np.s_[r:r + z.shape[0], c:c + z.shape[1]]; land10[s_] += np.where(bed, (z - land10[s_]) * w, 0); low_[s_] |= ndimage.binary_dilation(bed & (w > .5), iterations=2)
 land10 = ndimage.gaussian_filter(land10, 0.9)
-land10 = np.maximum(land10, 1.15 + (LAKE_LEVEL or 0))   # dry land stands clear of the water, whatever the elevation tiles say
+land10 = np.maximum(land10, np.where(low_, .5, 1.15) + (LAKE_LEVEL or 0))   # dry land stands clear of the water, whatever the elevation tiles say
 if LAKE_LEVEL is not None: land10[wet & lake] = LAKE_LEVEL   # boats float at the lake's level, not at the height of the nearest cliff
 gx = GX0 + np.arange(GW) * CELL; gn = GN0 + np.arange(GH) * CELL
 HG = ndimage.map_coordinates(land10, np.meshgrid((N_END - gn) / 10 - .5, (gx - GX0) / 10 - .5, indexing='ij'), order=1, mode='nearest').astype('f4')
@@ -419,10 +424,17 @@ def skirt_edges(mesh, g, bx, hf, depth, mat):
             V[0::4] = np.column_stack([a, za, 0 * za]); V[1::4] = np.column_stack([b, zb, 0 * zb]); V[2::4] = np.column_stack([a, za - depth, 0 * za]); V[3::4] = np.column_stack([b, zb - depth, 0 * zb])
             o = np.arange(n) * 4; mesh.add(V, np.tile([mat, 128, 0, 0], (4 * n, 1)), np.column_stack([o, o + 2, o + 1, o + 1, o + 2, o + 3]))
 
+def running(x, n, z):
+    """the water of a creek at its surveyed level, and never over its banks; z where it was not surveyed"""
+    x, n, z = (np.asarray(v, float) for v in (x, n, z))
+    for r, c, lv, w, _ in RUNS:
+        at = [((N_END - n) / 10 - .5 - r).ravel(), ((x - GX0) / 10 - .5 - c).ravel()]; f = lambda a, **k: ndimage.map_coordinates(a, at, order=1, **k).reshape(x.shape)
+        z = z + (np.minimum(f(lv, mode='nearest'), height(x, n) - .15) - z) * f(w, cval=0.0)
+    return z
 def surface(lvl):
     """the height of a water: level, or falling with its valley, or just below its own banks, where a creek is drawn in detail"""
     if lvl is None: return lambda x, n: np.maximum(bil(LOWG, x, n) - 0.4, 0.75)
-    if lvl == 'creek': return lambda x, n: np.maximum(bil(BANKG, x, n) - 0.5, (LAKE_LEVEL or 0.7) + .05)
+    if lvl == 'creek': return lambda x, n: np.maximum(running(x, n, bil(BANKG, x, n) - 0.5), (LAKE_LEVEL or 0.7) + .05)
     if lvl == 'brook': return lambda x, n: height(x, n) - 0.45
     return lambda x, n: np.full(np.shape(x), lvl)
 def wide(k):

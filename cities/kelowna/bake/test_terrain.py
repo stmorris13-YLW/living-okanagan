@@ -12,13 +12,13 @@ back = lambda g: shapely.transform(g, lambda c: np.column_stack(inv(c[:, 0], c[:
 # a lake along the west of Pandosy and Lower Mission, and a creek into it
 LAKE, CREEK = shapely.box(-1500, -7000, 0, 1000), shapely.box(0, -4720, 4000, -4700)
 
-def ground(survey, names=('Okanagan Lake', 'Mission Creek')):
+def ground(survey, names=('Okanagan Lake', 'Mission Creek'), make=None):
     real, terrain.survey = terrain.survey, survey
     try:
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(d + '/overture'); con = duckdb.connect(); con.execute('create table w (name varchar, wkb blob)')
             for n, g in zip(names, (LAKE, CREEK)): con.execute('insert into w values (?, ?)', [n, shapely.to_wkb(back(g))])
-            con.execute(f"copy w to '{d}/overture/water.parquet' (format parquet)"); return terrain.GROUND(d, X0, N1)
+            con.execute(f"copy w to '{d}/overture/water.parquet' (format parquet)"); return (make or terrain.GROUND)(d, X0, N1)
     finally: terrain.survey = real
 def at(blocks, x, n):
     """how much each block counts there, and its height"""
@@ -44,6 +44,21 @@ def test_the_spared_keep_their_ground():
     for n in BAKE['lidar_not']:
         for r, c, z, w in ground(flat)[:2]:
             X, N = np.meshgrid(X0 + (np.arange(c, c + w.shape[1]) + .5) * 10, N1 - (np.arange(r, r + w.shape[0]) + .5) * 10); m = shapely.contains_xy(AREAS[n], X, N); assert not m.any() or w[m].max() == 0, n
+
+def falling(lon, lat, cell=5):
+    """a creek that falls 2 m in a kilometre to a lake at 342, with a log across it at 1,500 m, a hole in the survey at 2,500 and a bridge at 3,000; banks 3 m higher"""
+    q = shapely.get_coordinates(to_local(shapely.MultiPoint(np.column_stack([lon.ravel(), lat.ravel()])))); x = q[:, 0]; z = 342 + np.maximum(x, 0) * .002
+    z = z + 3.0 * ~shapely.contains_xy(CREEK, x, q[:, 1]) + 1.5 * (abs(x - 1500) < 25) + 2.5 * (abs(x - 3000) < 15); z[abs(x - 2500) < 60] = np.nan; return z.reshape(lon.shape)
+
+def test_the_creek_runs_downhill():
+    (r, c, z, w, bed), = ground(falling, make=terrain.CREEKS); i = int((N1 + 4710) // 10) - r; x = np.arange(20, 3960, 10); v = z[i, ((x - X0) // 10).astype(int) - c]
+    assert (np.diff(v) >= -1e-6).all(), 'uphill on the way to the lake'
+    off = v - (342 + x * .002 - terrain.LOWER); assert abs(off).max() < .8 and np.median(abs(off)) < .1, (abs(off).max(), np.median(abs(off)))
+    assert bed[i, ((x - X0) // 10).astype(int) - c].all() and w[bed].min() >= 0 and (w > 0).sum() < bed.sum() * 12
+
+def test_the_way_of_the_water():
+    wet = np.zeros((9, 9), bool); wet[4, :] = True; wet[0, 0] = True; start = np.zeros_like(wet); start[:, 0] = True; start[0, 0] = False; far = terrain.downstream(wet, start)
+    assert far[4, 0] == 0 and far[4, 8] == 8 and np.isinf(far[0, 0]) and np.isinf(far[2, 2])
 
 def test_no_survey_without_the_water_layer():
     with tempfile.TemporaryDirectory() as d: assert terrain.along(d) == ([], None, None)
