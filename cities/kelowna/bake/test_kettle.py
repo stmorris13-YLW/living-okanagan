@@ -47,7 +47,7 @@ def fake(site=True):
                 'kettle_humps': [(shapely.Point(*inv(-1165, -10315)), dict(TYPE='Raised Crosswalk')), (shapely.Point(*inv(-927, -9705)), dict(TYPE='Speed Cushion'))],
                 'kettle_parks': [(sq(-1650, -10420, 100), dict(LOCATIONDESC='Quilchena Park')), (sq(-1095, -10825, 200), dict(LOCATIONDESC='Mountainside Park'))]}[name]
     return shapes
-SURVEYED = [(shapely.box(0, 0, 10, 10), '', '', '7.50', '', '')]      # in place of the City's survey of heights: test_measured.py
+SURVEYED = {'osm_building': [(shapely.box(0, 0, 10, 10), '', '', '7.50', '', '')], 'part': []}      # in place of the City's survey of heights: test_measured.py
 def run_more(**k):
     real, more.shapes = more.shapes, fake(**k); asked, measured.MEASURED = measured.MEASURED, lambda geo: SURVEYED
     try:
@@ -56,7 +56,7 @@ def run_more(**k):
     finally: more.shapes, measured.MEASURED = real, asked
 
 def test_what_the_city_adds():
-    m = run_more(); assert set(m) == {'area', 'street', 'cover', 'road', 'osm_building'} and m['osm_building'] is SURVEYED and all(g.distance(shapely.Point(-1650, -10400)) > 5000 for g, *_ in m['road'])      # the one road is a walkway at Gyro Beach
+    m = run_more(); assert set(m) == {'area', 'street', 'cover', 'road', *SURVEYED} and all(m[k] is v for k, v in SURVEYED.items()) and all(g.distance(shapely.Point(-1650, -10400)) > 5000 for g, *_ in m['road'])      # the one road is a walkway at Gyro Beach
     assert [a[1] for a in m['area']] == ['construction', 'playground'] and 28000 < m['area'][0][0].area < 30500                 # two lots a metre apart are one site
     assert [(round(x), round(n), k) for x, n, k, _ in m['street']] == [(-1165, -10315, 'crossing')]
     assert {c for _, c in m['cover']} == {'grass'}; lawn = shapely.union_all([g for g, _ in m['cover']])

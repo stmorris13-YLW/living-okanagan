@@ -75,6 +75,9 @@ is over the 4,096 pixels that older phones can draw.
   map and the heights of about 770 buildings from its survey of outlines. The parked cars, boats, rooftop units, awnings and balconies are
   representative. To do another neighbourhood, add its name from `areas.geojson` to `detail`, look at what comes out, and put its
   landmarks in `bake/landmarks.py` and in `landmarks` in `city.json`.
+- **Heights of buildings elsewhere in Kelowna** come from the same City survey of 2021 (`bake/measured.py`), wherever Overture has none: about 28,500 buildings that had a default
+  height before. The survey has one height for an outline, that of its highest part, so for large buildings over 12 m the 2018 laser survey says which part is a tower. Records that give
+  a roof's height above the sea are left out. The rest of the valley still has defaults and estimates: see [COVERAGE-AUDIT.md](COVERAGE-AUDIT.md).
 - **The landmarks** in `bake/landmarks.py` are our own models, made from written descriptions and published sizes, not from
   photographs or anyone's drawings. The sculptures are their artists' work: keep the shapes simple and the credits on the cards.
 - **UBCO Downtown is still going up.** The map data has it finished at 149 m. It is drawn with 11 floors, as reported at the start of December

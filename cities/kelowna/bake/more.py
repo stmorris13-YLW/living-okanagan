@@ -32,6 +32,6 @@ def MORE(geo):
     # crossings raised to the height of the pavement, painted across
     raised = [to_local(g) for g, p in shapes(geo, 'kettle_humps', 'OpenData_Transportation/MapServer/9', ['TYPE'], KETTLE_VALLEY) if p.get('TYPE') == 'Raised Crosswalk']
     import gyro      # a walkway in the park at Gyro Beach
-    from measured import MEASURED      # the City's word on how high its buildings are
-    return {'osm_building': MEASURED(geo), 'road': [(shapely.LineString(gyro.WALKWAY), 8, False, False, False, '0', '', '', '', '', '', '', 'footway', '', '')], 'area': [*((g, 'construction', '', '') for g in shapely.get_parts(site) if g.area > 400), (shapely.Polygon(CURLEW).buffer(2), 'playground', '', '')],
+    from measured import MEASURED      # the City's word on how high its buildings are, and which have a tower
+    return {**MEASURED(geo), 'road': [(shapely.LineString(gyro.WALKWAY), 8, False, False, False, '0', '', '', '', '', '', '', 'footway', '', '')], 'area': [*((g, 'construction', '', '') for g in shapely.get_parts(site) if g.area > 400), (shapely.Polygon(CURLEW).buffer(2), 'playground', '', '')],
             'cover': [(q, 'grass') for g in lawn for q in shapely.get_parts(g) if q.area > 300], 'street': [(float(p.x), float(p.y), 'crossing', 'marked/zebra') for p in raised]}

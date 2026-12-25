@@ -78,7 +78,7 @@ eight different folders on eight machines.
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; its map is on `tiles`, the user merges |
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 | [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | none | ready for validation: research only, no shared files |
-| [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | all of it | under way |
+| [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | all of it | ready for validation; needs a map release |
 
 ## Files more than one workstream has changed
 
@@ -434,19 +434,19 @@ Settled: the numbers, by the release of 25 December.
 | Field | Value |
 |---|---|
 | Task | Kelowna's buildings at their surveyed heights, from the City's 2021 building survey, outside the neighbourhoods that have them already |
-| Status | active |
+| Status | ready for validation |
 | Branch | `claude/kelowna-heights` |
 | Owner | the session that made the coverage audit |
 | Owns | `cities/kelowna/bake/measured.py` `cities/kelowna/bake/test_measured.py` |
-| Interfaces | none new. Fills the layer `osm_building`, which `bake.py` reads and which is empty for Kelowna, through the hook `more.py` |
+| Interfaces | none new. Fills the layer `osm_building`, which `bake.py` reads and which is empty for Kelowna, and adds 11 towers to `part`, through the hook `more.py` |
 | Kind | new |
 | Session | `session_01VtiR9QUXkPvzHY9bPth6QQ` |
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another. `tools/bake/bake.py` is left alone: WS-NORTHEND has unmerged work in it |
-| Modifies | `cities/kelowna/bake/more.py` (two lines) `docs/WORKTREE-REGISTER.md` (this entry) |
+| Modifies | `cities/kelowna/bake/more.py` (two lines) `cities/kelowna/bake/test_kettle.py` (what `more.py` adds) `docs/KELOWNA.md` `docs/WORKTREE-REGISTER.md` (this entry) |
 | Depends on | a map release, which needs its own yes and is WS-RELEASE's to make |
-| Tests | under way |
-| Next action | bake a window, before and after, and look at both |
+| Tests | types; all tests for Kelowna; the page build; the bake's own tests; a window of 30 tiles baked from main and from this branch: only buildings differ. Looked at by day, before and after. Not at night, in winter or on a phone. No full bake |
+| Next action | the user's yes to a map release with this in it |
 
 ## Finished before the register
 
