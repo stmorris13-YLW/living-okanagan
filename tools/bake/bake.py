@@ -24,7 +24,7 @@ from multiprocessing import Pool
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
 from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_solid, part_material, level_profile, joint_height, joins, LEVEL, clears, replaces, residual, TINT
-import woods, ski, detail, beach, forms, finer, golf
+import woods, ski, detail, beach, forms, finer, golf, lay
 
 GEO, OUT = sys.argv[1], sys.argv[2]
 # what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "called": {map name: shown name}, "landmarks": [[regex, style, tint]]}
@@ -81,8 +81,13 @@ if wet.any() and (~wet).any():
     land10 = dtm[idx[0], idx[1]]
 else:
     land10 = dtm.copy()
+# a creek whose water was surveyed: bake/terrain.py, CREEKS(geo, x0, n1) -> [(row, column, its level, weight 0 to 1, where its bed is)]. The bed lies
+# at the water's level and the ground runs down to it, in place of a bed as high as its banks and a guess at the water (surface(), below)
+RUNS = hook('terrain').CREEKS(GEO, GX0, N_END) if hasattr(hook('terrain'), 'CREEKS') else []; low_ = np.zeros(land10.shape, bool)
+for r, c, z, w, bed in RUNS:
+    s_ = np.s_[r:r + z.shape[0], c:c + z.shape[1]]; land10[s_] += np.where(bed, (z - land10[s_]) * w, 0); low_[s_] |= ndimage.binary_dilation(bed & (w > .5), iterations=2)
 land10 = ndimage.gaussian_filter(land10, 0.9)
-land10 = np.maximum(land10, 1.15 + (LAKE_LEVEL or 0))   # dry land stands clear of the water, whatever the elevation tiles say
+land10 = np.maximum(land10, np.where(low_, .5, 1.15) + (LAKE_LEVEL or 0))   # dry land stands clear of the water, whatever the elevation tiles say
 if LAKE_LEVEL is not None: land10[wet & lake] = LAKE_LEVEL   # boats float at the lake's level, not at the height of the nearest cliff
 gx = GX0 + np.arange(GW) * CELL; gn = GN0 + np.arange(GH) * CELL
 HG = ndimage.map_coordinates(land10, np.meshgrid((N_END - gn) / 10 - .5, (gx - GX0) / 10 - .5, indexing='ij'), order=1, mode='nearest').astype('f4')
@@ -436,6 +441,18 @@ def runs(mesh, bx, step, fine):
             if r is None: continue
             v, f, s, t = r; at = np.empty((len(v), 4)); at[:] = [MAT['piste'], 0, min(255, round(w * 4)), a]; at[:, 1] = np.round(f * 255)
             mesh.add(np.column_stack([v, np.mod(s, 8000) * 4]), at, t)
+def bent(a, b):
+    """the edges a to b of a shore: those by a surveyed creek cut where they cross the lines of the ground's grid, for there the ground bends"""
+    m = (a + b) / 2; by = np.zeros(len(a), bool)
+    for r, c, _, w, _ in RUNS: by |= ndimage.map_coordinates(w, [(N_END - m[:, 1]) / 10 - .5 - r, (m[:, 0] - GX0) / 10 - .5 - c], order=1, cval=0.0) > 0
+    A, B = [], []
+    for p, q, cut in zip(a, b, by):
+        t = [0.0, 1.0]
+        if cut:
+            for i, o in ((0, GX0), (1, GN0)):
+                u, v = (p[i] - o) / CELL, (q[i] - o) / CELL; t += [(k - u) / (v - u) for k in range(math.ceil(min(u, v)), math.floor(max(u, v)) + 1) if abs(v - u) > 1e-9]
+        t = np.unique(np.clip(t, 0, 1)); t = t[np.r_[True, np.diff(t) > 1e-6]]; t[-1] = 1.0; w = p + (q - p) * t[:, None]; A.append(w[:-1]); B.append(w[1:])
+    return np.concatenate(A), np.concatenate(B)
 def skirt_edges(mesh, g, bx, hf, depth, mat):
     x0, n0, x1, n1 = bx.bounds
     for p in polys(g):
@@ -446,14 +463,23 @@ def skirt_edges(mesh, g, bx, hf, depth, mat):
             on = (abs(m[:, 0] - x0) < e) | (abs(m[:, 0] - x1) < e) | (abs(m[:, 1] - n0) < e) | (abs(m[:, 1] - n1) < e)
             k = np.where(~on)[0]
             if not len(k): continue
-            a, b = c[k], c[k + 1]; za, zb = hf(a[:, 0], a[:, 1]), hf(b[:, 0], b[:, 1]); n = len(k); V = np.empty((4 * n, 4)); V[:, 3] = 0
+            a, b = c[k], c[k + 1]
+            if RUNS: a, b = bent(a, b)
+            za, zb = hf(a[:, 0], a[:, 1]), hf(b[:, 0], b[:, 1]); n = len(a); V = np.empty((4 * n, 4)); V[:, 3] = 0
             V[0::4] = np.column_stack([a, za, 0 * za]); V[1::4] = np.column_stack([b, zb, 0 * zb]); V[2::4] = np.column_stack([a, za - depth, 0 * za]); V[3::4] = np.column_stack([b, zb - depth, 0 * zb])
             o = np.arange(n) * 4; mesh.add(V, np.tile([mat, 128, 0, 0], (4 * n, 1)), np.column_stack([o, o + 2, o + 1, o + 1, o + 2, o + 3]))
 
+def running(x, n, z):
+    """the water of a creek at its surveyed level, and never over its banks; z where it was not surveyed"""
+    x, n, z = (np.asarray(v, float) for v in (x, n, z))
+    for r, c, lv, w, _ in RUNS:
+        at = [((N_END - n) / 10 - .5 - r).ravel(), ((x - GX0) / 10 - .5 - c).ravel()]; f = lambda a, **k: ndimage.map_coordinates(a, at, order=1, **k).reshape(x.shape)
+        z = z + (np.minimum(f(lv, mode='nearest'), height(x, n) - .15) - z) * f(w, cval=0.0)
+    return z
 def surface(lvl):
     """the height of a water: level, or falling with its valley, or just below its own banks, where a creek is drawn in detail"""
     if lvl is None: return lambda x, n: np.maximum(bil(LOWG, x, n) - 0.4, 0.75)
-    if lvl == 'creek': return lambda x, n: np.maximum(bil(BANKG, x, n) - 0.5, (LAKE_LEVEL or 0.7) + .05)
+    if lvl == 'creek': return lambda x, n: np.maximum(running(x, n, bil(BANKG, x, n) - 0.5), (LAKE_LEVEL or 0.7) + .05)
     if lvl == 'brook': return lambda x, n: height(x, n) - 0.45
     return lambda x, n: np.full(np.shape(x), lvl)
 def wide(k):
@@ -461,6 +487,23 @@ def wide(k):
     stays open, and 1 for a creek drawn in detail"""
     if W_ITEMS[k][1] in ('creek', 'brook'): return 1
     return 0 if W_ITEMS[k][4] else int(np.clip(round(math.log10(max(W_ITEMS[k][0].area, 1)) * 30), 0, 255))
+# Streets laid on the ground as it is drawn (lay.py): bake.json "lay" [how far off it they may lie, in metres, [west, south, east, north] or
+# nothing], the box in metres from the middle of the map, and only in a tile with a hectare of pavement or more: in hilly country it doubles
+# the size of a tile's ground. Finer ground has a way of its own (halves(), and tar under its roads), and so have the finer squares of a beach,
+# whose streets bend every four metres: what lies on those stays as it is.
+LAY = BAKE.get('lay')
+def built_up(*ms):
+    a = 0.0
+    for m in {id(m): m for m in ms}.values():
+        if not m.n: continue
+        v, k, i = np.concatenate(m.v), np.concatenate(m.a), np.concatenate(m.i).reshape(-1, 3); a += np.abs(lay.plan(v[i[np.isin(k[i[:, 0], 0], (MAT['sidewalk'], MAT['kerbside']))]])).sum()
+    return a > 1e4
+def settle(base, ov_, rd_, x0, n0, allow):
+    i0, j0, k, m = round((x0 - GX0) / CELL), round((n0 - GN0) / CELL), round(TILE / CELL), 3; a, b = max(i0 - m, 0), max(j0 - m, 0); at = np.s_[b:j0 + k + m, a:i0 + k + m]; g = lay.Ground(HG[b:j0 + k + m + 1, a:i0 + k + m + 1], GX0 + a * CELL, GN0 + b * CELL, CELL, None if SHORE is None else SHORE.at[at] >= 0)
+    def one(M, f):
+        if not M.n: return M
+        v, at, ix = f(np.concatenate(M.v).astype('f8'), np.concatenate(M.a).astype('u1'), np.concatenate(M.i).reshape(-1, 3)); out = Mesh(); out.add(v, at, ix); return out
+    laid = lambda v, at, ix: lay.laid(v, at, ix, g, allow); top = one(ov_, laid); return one(base, lambda v, at, ix: lay.parted(v, at, ix, g)), top, top if rd_ is ov_ else one(rd_, laid)
 def ground_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; bx = box(x0, n0, x0 + TILE, n0 + TILE)
     if not bx.intersects(LIMIT): return None
@@ -563,6 +606,7 @@ def ground_tile(tx, ty):
             sw_ = cl in (2, 3, 4, 5) and tag == 'r'
             ribbon(st, p, w + (2.4 if sw_ else 0.8), MAT['sidewalk'] if sw_ else MAT['deckside'], z - 0.06, cap=False, skirt=1.2 if cl < 6 else 0.5, skmat=MAT['deckside'] if cl < 6 else None)
             ribbon(st, p, w, mat, z + 0.05, info, cap=False)
+    if LAY and not fine_g and (len(LAY) < 2 or box(*LAY[1]).contains(bx)) and built_up(ov_, rd_): base, ov_, rd_ = settle(base, ov_, rd_, x0, n0, LAY[0])
     S_ = {**secs('b', base, x0 + 500, n0 + 500, True), **secs('o', ov_, x0 + 500, n0 + 500), **(secs('r', rd_, x0 + 500, n0 + 500) if town else {}), **secs('s', st, x0 + 500, n0 + 500), **secs('w', wa, x0 + 500, n0 + 500, True), **(secs('h', sh_, x0 + 500, n0 + 500, True) if sandy else {})}
     if not S_: return None
     write(f'{OUT}/g/{tx}_{ty}.bin', {}, S_)
