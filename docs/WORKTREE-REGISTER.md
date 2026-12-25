@@ -78,6 +78,7 @@ eight different folders on eight machines.
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; its map is on `tiles`, the user merges |
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 | [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | none | ready for validation: research only, no shared files |
+| [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | all of it | ready for validation; needs a map release |
 | [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | the audit's grades are in the regions; Q009's list is agreed. Documents only |
 
 ## Files more than one workstream has changed
@@ -429,6 +430,25 @@ Settled: the numbers, by the release of 25 December.
 | Tests | types; all tests for Kelowna; the page build for Kelowna; its own 11 tests; measured twice with the same result. Ten areas looked at on screen, by night and by day |
 | Next action | the user reads `docs/COVERAGE-AUDIT.md`. Its pull request to main was opened with the user's yes on 25 December 2026 |
 
+### WS-HEIGHTS
+
+| Field | Value |
+|---|---|
+| Task | Kelowna's buildings at their surveyed heights, from the City's 2021 building survey, outside the neighbourhoods that have them already |
+| Status | ready for validation |
+| Branch | `claude/kelowna-heights` |
+| Owner | the session that made the coverage audit |
+| Owns | `cities/kelowna/bake/measured.py` `cities/kelowna/bake/test_measured.py` |
+| Interfaces | none new. Fills the layer `osm_building`, which `bake.py` reads and which is empty for Kelowna, and adds 11 towers to `part`, through the hook `more.py` |
+| Kind | new |
+| Session | `session_01VtiR9QUXkPvzHY9bPth6QQ` |
+| Worktree | the session's own container |
+| Agreed shared files | none owned by another. `tools/bake/bake.py` is left alone: WS-NORTHEND has unmerged work in it |
+| Modifies | `cities/kelowna/bake/more.py` (two lines) `cities/kelowna/bake/test_kettle.py` (what `more.py` adds) `docs/KELOWNA.md` `docs/WORKTREE-REGISTER.md` (this entry) |
+| Depends on | a map release, which needs its own yes and is WS-RELEASE's to make |
+| Tests | types; all tests and the page build for Kelowna, Boston and Seattle; the bake's own tests; a window of 30 tiles baked from main and from this branch: only buildings differ. Looked at by day and at night, before and after. Not in winter or on a phone. No full bake |
+| Next action | a map release, which needs the user's yes |
+
 ### WS-GEOGRAPHY
 
 | Field | Value |
@@ -444,7 +464,7 @@ Settled: the numbers, by the release of 25 December.
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another. WS-COVERAGE is doing Q001: its state and authorisation in the queue are left as they are |
 | Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `docs/WORKTREE-REGISTER.md` (this entry) `docs/GEOGRAPHIC-PROGRAMME.md` `docs/GEOGRAPHIC-OPPORTUNITIES.md` `docs/regions/` `docs/PENTICTON-LANDMARKS.md` `cities/kelowna/tests/geographic-programme.test.ts` |
-| Against main | `2855900` is merged in, with the audit, the map on surveyed ground and the Rail Trail; 0 behind |
+| Against main | `63a8892` is merged in, with the audit, the map on surveyed ground, the Rail Trail and Kelowna's surveyed heights; 0 behind |
 | Risks | the summed grades are the audit's, of `living-kelowna-city-35b1cece0c.tar`. The map has changed since: `0f9517d669` has surveyed ground in part of Kelowna, so REG-03 is graded too low for its ground. The outcome of Q001 in the queue was refined at the user's request while WS-COVERAGE was at work on it: the wider report is not part of what the user authorised there until they say so in that session. The user accepted its report on 25 December 2026. Its row still says `review`: that is for its own session to change |
 | Depends on | nothing |
 | Tests | passed on 25 December 2026: types; Kelowna 501 (4 skipped); Boston 441 (6 skipped); production build. The new test was seen to fail on six deliberate mistakes. All of it was run again after `2855900` was merged in: Kelowna 505, Boston 444. Nothing was looked at in the browser: nothing drawn has changed |

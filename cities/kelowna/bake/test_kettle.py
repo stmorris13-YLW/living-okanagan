@@ -3,7 +3,7 @@ Run: CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/test_kettle.py"
 import json, os, pickle, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '../../../tools/bake'))
 import numpy as np, shapely
-import landmarks as L, more, terrain
+import landmarks as L, measured, more, terrain
 from geo import inv, to_local
 X0, N1 = -22000, 50000
 
@@ -60,15 +60,16 @@ def fake(site=True):
                 'kettle_humps': [(shapely.Point(*inv(-1165, -10315)), dict(TYPE='Raised Crosswalk')), (shapely.Point(*inv(-927, -9705)), dict(TYPE='Speed Cushion'))],
                 'kettle_parks': [(sq(-1650, -10420, 100), dict(LOCATIONDESC='Quilchena Park')), (sq(-1095, -10825, 200), dict(LOCATIONDESC='Mountainside Park'))]}[name]
     return shapes
+SURVEYED = {'osm_building': [(shapely.box(0, 0, 10, 10), '', '', '7.50', '', '')], 'part': []}      # in place of the City's survey of heights: test_measured.py
 def run_more(**k):
-    real, more.shapes = more.shapes, fake(**k)
+    real, more.shapes = more.shapes, fake(**k); asked, measured.MEASURED = measured.MEASURED, lambda geo: SURVEYED
     try:
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(d + '/osm'); pickle.dump({'road': [(shapely.LineString([(-1800, -10500), (-1500, -10500)]), 5), (shapely.LineString([(-1800, -10400), (-1500, -10400)]), 8)]}, open(d + '/osm/layers.pkl', 'wb')); return more.MORE(d)
-    finally: more.shapes = real
+    finally: more.shapes, measured.MEASURED = real, asked
 
 def test_what_the_city_adds():
-    m = run_more(); assert set(m) == {'area', 'street', 'cover', 'road', 'water'} and all(g.distance(shapely.Point(-1650, -10400)) > 5000 for g, *_ in m['road'])      # the one road is a walkway at Gyro Beach
+    m = run_more(); assert set(m) == {'area', 'street', 'cover', 'road', 'water', *SURVEYED} and all(m[k] is v for k, v in SURVEYED.items()) and all(g.distance(shapely.Point(-1650, -10400)) > 5000 for g, *_ in m['road'])      # the one road is a walkway at Gyro Beach
     assert [a[1] for a in m['area']] == ['construction', 'playground'] and 28000 < m['area'][0][0].area < 30500                 # two lots a metre apart are one site
     assert [(round(x), round(n), k) for x, n, k, _ in m['street']] == [(-1165, -10315, 'crossing')]
     assert {c for _, c in m['cover']} == {'grass'}; lawn = shapely.union_all([g for g, _ in m['cover']])
