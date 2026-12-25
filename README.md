@@ -18,6 +18,8 @@ ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouv
   Peachland in the middle; Summerland, Naramata and Penticton, down to Skaha Lake, in the south.
 - **Big White**, up Highway 33 through Joe Rich: the village, the runs, and the lifts with their chairs going round. The runs that
   are lit for night skiing light up.
+- **Golf**, more than 30 courses and places to play: fairways, greens, tees and bunkers, flags and golfers in season, and a card for each with a flight
+  over its holes.
 - **Snow and ice by height.** The valley can be bare while the plateau is white. The ground, roofs, trees and side roads whiten, small
   lakes freeze from the top of the hills down, and snow ghosts stand at the summit when it is deep enough.
 - **Live:** BC Transit buses in Kelowna, Vernon and the South Okanagan, aircraft, highway conditions from DriveBC, wildfires from the BC Wildfire Service, weather

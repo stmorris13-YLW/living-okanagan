@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { COMMON_FRAG, COMMON_VERT, U } from '../engine/env.ts';
 import type { Engine } from '../engine/engine.ts';
+import { boxes, instanced, type Instances } from './props.ts';
 import { CITY, type City } from '../../../shared/city.ts';
 
 /**
@@ -43,35 +44,17 @@ export function rope(l: Lift): { s: number[]; x: number[]; y: number[]; z: numbe
 /** Where on its loop a chair is after going `u` metres round: metres along the rope, and whether it is on the way up. */
 export function onLoop(u: number, L: number): { s: number; up: boolean } { const v = ((u % (2 * L)) + 2 * L) % (2 * L); return v < L ? { s: v, up: true } : { s: 2 * L - v, up: false }; }
 
-/** boxes [x, y, z, width, height, depth, shade], as triangles with their shade */
-function boxes(list: number[][]): THREE.BufferGeometry {
-  const P: number[] = [], N: number[] = [], S: number[] = [];
-  for (const [x, y, z, w, h, d, s] of list) { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(), p = g.getAttribute('position'), n = g.getAttribute('normal'); for (let i = 0; i < p.count; i++) { P.push(p.getX(i) + x, p.getY(i) + y, p.getZ(i) + z); N.push(n.getX(i), n.getY(i), n.getZ(i)); S.push(s); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('shade', new THREE.Float32BufferAttribute(S, 1)); return g;
-}
-// each hangs from the rope at y 0 and faces along x; shade: 0 dark steel, 1 the lift's colour, 2 glass, 3 light panel lit at night
+// each hangs from the rope at y 0 and faces along x; what a box is made of is in props.ts
 const seat = (n: number) => boxes([[0, -1.6, 0, 0.12, 3.2, 0.12, 0], [0, -3.3, 0, 0.5, 0.14, 0.55 * n + 0.2, 1], [-0.32, -2.9, 0, 0.1, 0.8, 0.55 * n + 0.2, 1], [0.25, -2.75, 0, 0.06, 0.06, 0.55 * n + 0.2, 0]]);
 const SHAPES: Record<string, () => THREE.BufferGeometry> = {
   cabin: () => boxes([[0, -0.9, 0, 0.14, 1.8, 0.14, 0], [0, -2.9, 0, 2.1, 1.1, 2.2, 1], [0, -2.0, 0, 2.0, 0.9, 2.1, 2], [0, -1.5, 0, 2.1, 0.16, 2.2, 1]]), seat2: () => seat(2), seat4: () => seat(4), seat6: () => seat(6), bar: () => boxes([[0, -1.7, 0, 0.07, 3.4, 0.07, 0], [0, -3.4, 0, 0.1, 0.1, 1.1, 1]]),
 };
 const shapeOf = (l: Lift) => (GROUND.has(l.k) ? null : l.k === 'gondola' || l.k === 'cable_car' ? 'cabin' : /bar|drag|platter/.test(l.k) ? 'bar' : l.s >= 6 ? 'seat6' : l.s >= 3 ? 'seat4' : 'seat2');
 
-const VERT = COMMON_VERT + /* glsl */ `
-attribute float shade; attribute vec4 iPos; attribute vec4 iSize; varying vec3 vW,vN; varying float vS; uniform float uMin,uPx;
-// iPos: place and bearing; iSize: scale along x, y, z, and a colour number. Something a few metres wide is kept at least uMin pixels wide from afar
-void main(){ float c=cos(iPos.w), s=sin(iPos.w); vec3 p=position*iSize.xyz; float d=length((viewMatrix*vec4(iPos.xyz,1.)).xyz); p*=max(1.,min(4.,uMin*uPx*d/2.2)); p=vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z); vec4 w=vec4(iPos.xyz+p,1.); vW=w.xyz; vN=vec3(c*normal.x-s*normal.z,normal.y,s*normal.x+c*normal.z); vS=shade+iSize.w*10.; gl_Position=projectionMatrix*viewMatrix*w; }`;
-const FRAG = COMMON_FRAG + /* glsl */ `
-varying vec3 vW,vN; varying float vS;
-void main(){ REFLCLIP float k=floor(vS/10.+.01), s=vS-k*10.; vec3 own=k<.5?vec3(.16,.18,.20):k<1.5?vec3(.62,.09,.07):k<2.5?vec3(.07,.20,.42):vec3(.60,.61,.62); vec3 N=normalize(vN);
-  vec3 a=s<.5?vec3(.20,.215,.23):s<1.5?own:s<2.5?vec3(.09,.12,.15):vec3(.40,.38,.35); a=mix(a,vec3(.86,.89,.93),hides(snowDepth(vW.y),.02)*smoothstep(.6,.9,N.y)*.85);
-  vec3 c=lit(a,N,vW,.9); if(s>1.5) c+=vec3(1.,.74,.42)*uLamps*(s>2.5?.55:.35); if(uXray>.01) c=mix(c,c*.3,uXray); gl_FragColor=vec4(fog(c,vW,cameraPosition),1.); }`;
-const material = (min: number) => new THREE.ShaderMaterial({ uniforms: { ...U, uMin: { value: min } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide });
-function instanced(geo: THREE.BufferGeometry, n: number, min: number): { mesh: THREE.Mesh; pos: Float32Array; size: Float32Array; touch: () => void } {
-  const g = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'shade']) g.setAttribute(k, geo.getAttribute(k)); const pos = new Float32Array(n * 4), size = new Float32Array(n * 4), a = new THREE.InstancedBufferAttribute(pos, 4), b = new THREE.InstancedBufferAttribute(size, 4); a.setUsage(THREE.DynamicDrawUsage);
-  g.setAttribute('iPos', a); g.setAttribute('iSize', b); g.instanceCount = n; const mesh = new THREE.Mesh(g, material(min)); mesh.frustumCulled = false; mesh.renderOrder = 7; return { mesh, pos, size, touch: () => { a.needsUpdate = true; } };
-}
+/** the colours a lift may wear */
+const COLORS = [[0.16, 0.18, 0.2], [0.62, 0.09, 0.07], [0.07, 0.2, 0.42], [0.6, 0.61, 0.62]];
 
-interface Rig { l: Lift; r: ReturnType<typeof rope>; n: number; first: number; set: ReturnType<typeof instanced>; go: number; round: number }
+interface Rig { l: Lift; r: ReturnType<typeof rope>; n: number; first: number; set: Instances; go: number; round: number }
 export class Ski {
   group = new THREE.Group(); private lines = new THREE.Group(); private rigs: Rig[] = []; private mid = new THREE.Vector3(); private reach = 0; file!: SkiFile;
   constructor(private en: Engine, private now: () => number, private on: () => { lifts: boolean; runs: boolean }) { this.group.visible = this.lines.visible = false; en.scene.add(this.group, this.lines); }
@@ -92,9 +75,9 @@ export class Ski {
     }
     for (const [k, list] of groups) {
       const set = instanced(SHAPES[k](), list.reduce((s, q) => s + q.n, 0), k === 'cabin' ? 2.2 : 1.6); let first = 0;
-      list.forEach((q, i) => { for (let j = 0; j < q.n; j++) set.size.set([1, 1, 1, k === 'cabin' ? 1 : i % 2 ? 2 : 0], (first + j) * 4); this.rigs.push({ ...q, first, set, go: 0, round: 0 }); first += q.n; }); this.group.add(set.mesh);
+      list.forEach((q, i) => { for (let j = 0; j < q.n; j++) set.col.set(COLORS[k === 'cabin' ? 1 : i % 2 ? 2 : 0], (first + j) * 3); this.rigs.push({ ...q, first, set, go: 0, round: 0 }); first += q.n; }); this.group.add(set.mesh);
     }
-    const put = (geo: THREE.BufferGeometry, rows: number[][], min: number) => { if (!rows.length) return; const s = instanced(geo, rows.length, min); rows.forEach((r, i) => { s.pos.set(r.slice(0, 4), i * 4); s.size.set(r.slice(4), i * 4); }); this.group.add(s.mesh); };
+    const put = (geo: THREE.BufferGeometry, rows: number[][], min: number) => { if (!rows.length) return; const s = instanced(geo, rows.length, min); rows.forEach((r, i) => { s.pos.set(r.slice(0, 4), i * 4); s.size.set(r.slice(4, 7), i * 3); s.col.set(COLORS[r[7]], i * 3); }); this.group.add(s.mesh); };
     put(boxes([[0, 0.5, 0, 0.7, 1, 0.7, 1], [0, 1, 0, 0.5, 0.06, 7.2, 1], [0, 0.97, 3, 2.6, 0.05, 0.4, 0], [0, 0.97, -3, 2.6, 0.05, 0.4, 0]]), towers, 0);   // unit height, stretched to each tower's
     put(boxes([[0, 1.6, 0, 1.6, 3.2, 1.6, 0], [0, 4.6, 0, 12, 2.6, 7.6, 1], [0, 3.2, 0, 11.4, 0.3, 7, 3]]), ends, 0);
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));

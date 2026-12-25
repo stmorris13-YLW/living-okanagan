@@ -15,7 +15,7 @@ What someone needs to know to keep it running or change it. How a city is put to
 | The city | [`cities/kelowna/`](../cities/kelowna): words, places and credits in `city.json`, feeds in `adapters/`, map scripts in `bake/` |
 | The loading screen | `cities/kelowna/boot.svg` |
 | Tours, past wildfires and city pipes | `cities/kelowna/static/city/`, small files that are served beside the map and change with a commit |
-| The baked map | one 77 MB file on the `tiles` branch, named with its checksum in `cities/kelowna/tiles.env`. GitHub takes no file over 100 MB |
+| The baked map | one 80 MB file on the `tiles` branch, named with its checksum in `cities/kelowna/tiles.env`. GitHub takes no file over 100 MB |
 
 `npm run build`, `npm test` and `npm run registry` work on Boston unless `CITY=kelowna` is in front of them.
 
@@ -84,6 +84,17 @@ is over the 4,096 pixels that older phones can draw.
 - **The City's aerial photographs** would show exactly what is on every roof and lawn, but no licence is stated for them, so they
   are not used here, not even to trace. The City would have to agree first. It does offer them for download, the newest from 2023 at 10 cm
   (its "Ortho download App", looked up 23 December 2026), so it is worth asking. Its 3D mesh of the city, from Nearmap, is marked for internal use.
+- **Golf courses** are drawn from OpenStreetMap where somebody has mapped their holes. Ten had only an outline or little more (Gallagher's Canyon and the
+  Pinnacle, Black Mountain, Kelowna Springs, Mission Creek, Michaelbrook, Vernon, Hillview, The Rise, Wow). Their fairways come from
+  Sentinel-2 pictures of summer 2026 (`bake/fairways.py`, saved in `fairways.geojson`): about two thirds right when tried on
+  courses that are mapped. Their greens, tees and bunkers are not drawn, and their cards say so. Once somebody maps three or more
+  fairways of a course in OpenStreetMap, the next bake uses those instead.
+- **Golfers** are simulated, and so is the order of the holes: the map does not say which tee belongs to which green, so
+  `tools/bake/golf.py` works it out.
+- **Facts about the courses** are in `static/courses.json`, each with the page it was read on. They came from listings and news
+  pages in December 2026, not from the clubs. Where listings disagreed the number was left out or both are given. A change there needs no bake.
+  The season (mid-March to the end of October, Predator Ridge early April to mid-October) is a usual one: the weather decides each year.
+  Look again at Kelowna Springs, which is changing hands, and Lake Okanagan Resort, marked closed since the fire of 2023.
 - **Forests** follow the Province's ecosystem map. How many trees stand in each zone, how tall and of what kind is an estimate,
   in `bake/forest.py`.
 - **Weather** in the valley is Environment Canada's hourly observation at Kelowna Airport, with snow depth from its UBC Okanagan station.
@@ -147,6 +158,7 @@ is over the 4,096 pixels that older phones can draw.
 - **West Kelowna's own neighbourhood outlines.** Its open data server (gis.westkelownacity.ca) refused every connection in December
   2026. When it answers, use its outlines in `bake/areas.py` and bake again. Its terms, which include an indemnity, have to be
   accepted, and the city credited.
+- **Greens, tees and bunkers for the ten courses without them.** The way to get them is to map them in OpenStreetMap, then bake again.
 - **Vernon's and Penticton's own data**: street trees, street lights and neighbourhood outlines, if the cities publish them. Until
   then their lights and outlines are estimates and they have only the trees OpenStreetMap has.
 - **A name for the whole valley**, now that the map is more than Kelowna.

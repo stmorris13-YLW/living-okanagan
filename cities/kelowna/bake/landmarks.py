@@ -1,43 +1,14 @@
-"""Downtown Kelowna's landmarks, built by hand (our own work: no third-party models, and nothing traced from a photograph).
+"""The landmarks of downtown Kelowna and of Quilchena Park (midtown.py, mission.py, northend.py and kettle.py have the others), built by hand (our own work: no third-party models, and nothing traced from a photograph).
 Sizes are the published ones where the City or the press gives them; the rest of each shape is our reading of written descriptions,
 and city.json "landmarks" says so on the card. Read by tools/bake/bake.py: local metres, x east, n north, z up; pieces(x, n, ground)
 gives [(vertices, triangles, style, tint)]. The bake keeps sixteenths of a metre, so nothing here is thinner than 0.12 m."""
-import math, numpy as np
+import math, os, sys, numpy as np
 from shapely.geometry import Point, Polygon, box
-from solids import extrude, lathe, paint, part_solid, TINT
+from solids import extrude, lathe, part_solid, TINT
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit import Kit, LAT, LON, M_LAT, M_LON, _m, sheet, tube
+import midtown
 
-LAT, LON, M_LAT, M_LON = 49.8872, -119.4965, 111226.887, 71863.334     # the middle of the map, and metres in a degree there
-def _ll(x, n): return dict(lat=LAT + n / M_LAT, lon=LON + x / M_LON)
-def _turn(v, deg):
-    a = math.radians(deg); v = np.asarray(v, float).copy(); c, s = math.cos(a), math.sin(a); v[:, 0], v[:, 1] = v[:, 0] * c - v[:, 1] * s, v[:, 0] * s + v[:, 1] * c; return v
-class Kit:
-    """solids gathered about a point, then turned and set down"""
-    def __init__(k): k.parts = []
-    def add(k, vt, colour, style='structure'): k.parts.append((np.asarray(vt[0], float), np.asarray(vt[1]).reshape(-1), style, paint(colour) if isinstance(colour, str) else colour)); return k
-    def block(k, x0, y0, x1, y1, z0, z1, colour, style='structure'): return k.add(part_solid(box(x0, y0, x1, y1), z0, z1, floor=z0 > .3, below=0), colour, style)
-    def disc(k, x, y, r, z0, z1, colour, n=24): return k.add(extrude(Point(x, y).buffer(r, quad_segs=n // 4), z0, z1, 0), colour)
-    def tube(k, path, radii, colour, sides=8): return k.add(tube(path, radii, sides), colour)
-    def bar(k, a, b, r, colour): return k.add(tube([a, b], [r, r], 4), colour)
-    def set(k, x, n, g, deg=0.0): return [(_turn(v, deg) + (x, n, g), t, s, c) for v, t, s, c in k.parts]
-def tube(path, radii, sides=8):
-    """a round solid along a path, closed at both ends"""
-    P = np.asarray(path, float); R = np.broadcast_to(np.asarray(radii, float), len(P)); T = np.gradient(P, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1), 1e-9)[:, None]
-    up = np.array([0, 0, 1.0]) if abs(T[0][2]) < .9 else np.array([1.0, 0, 0]); V, I, a = [], [], np.arange(sides)
-    for p, t, r in zip(P, T, R):
-        u = np.cross(up, t); u = u / max(np.linalg.norm(u), 1e-9); w = np.cross(t, u); up = w; q = 2 * math.pi * (a + .5) / sides; V.append(p + r * (np.cos(q)[:, None] * u + np.sin(q)[:, None] * w))
-    j = (a + 1) % sides
-    for i in range(len(P) - 1): n = i * sides; I.append(np.column_stack([n + a, n + j, n + sides + a, n + j, n + sides + j, n + sides + a]))
-    e = (len(P) - 1) * sides; I += [np.array([[0, m + 1, m] for m in range(1, sides - 1)]), np.array([[e, e + m, e + m + 1] for m in range(1, sides - 1)])]
-    return np.vstack(V), np.concatenate([i.reshape(-1) for i in I])
-def sheet(f, nu, nv, thick=.2):
-    """a curved sheet: f(u, v) -> a point, u and v from 0 to 1, with a back, and an edge between"""
-    U, W = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing='ij'); P = np.array([[f(u, v) for u, v in zip(a, b)] for a, b in zip(U, W)], float)
-    du, dv = np.gradient(P, axis=0), np.gradient(P, axis=1); N = np.cross(du, dv); N /= np.maximum(np.linalg.norm(N, axis=2), 1e-6)[..., None]; A, B = P + N * thick / 2, P - N * thick / 2; k = (nu + 1) * (nv + 1); ix = lambda i, j: i * (nv + 1) + j; T = []
-    for i in range(nu):
-        for j in range(nv): a, b, c, d = ix(i, j), ix(i + 1, j), ix(i + 1, j + 1), ix(i, j + 1); T += [(a, b, c), (a, c, d), (k + a, k + c, k + b), (k + a, k + d, k + c)]
-    rim = [ix(i, 0) for i in range(nu + 1)] + [ix(nu, j) for j in range(1, nv + 1)] + [ix(i, nv) for i in range(nu - 1, -1, -1)] + [ix(0, j) for j in range(nv - 1, 0, -1)]
-    for a, b in zip(rim, rim[1:] + rim[:1]): T += [(a, k + a, b), (b, k + a, k + b)]
-    return np.vstack([A.reshape(-1, 3), B.reshape(-1, 3)]), np.array(T).reshape(-1)
 WHITE, STONE, WATER, STEEL = '#f4f4f0', '#b9b2a4', '#4d9fbd', '#c9cdd0'
 def basin(k, r, rim=.45, wall=.4):
     k.add(lathe([(0, 0), (r, 0), (r, rim), (r - wall, rim), (r - wall, .05), (0, .05)], 40), STONE); return k.disc(0, 0, r - wall, 0, rim - .15, WATER, 40)
@@ -179,9 +150,67 @@ def skate_hut(x, n, g):
     for q in np.asarray(p.buffer(.9, join_style='mitre').exterior.coords)[:-1]: k.block(q[0] - .13, q[1] - .13, q[0] + .13, q[1] + .13, 0, 4.7, STEEL)
     return k.set(x, n, g)
 
-def _m(name, x, n, radius, pieces, **more): return dict(name=name, **_ll(x, n), radius=radius, pieces=pieces, **more)
+# ---------------------------------------------------------------------------------------------------- Kettle Valley: Quilchena Park
+# Where the hill, the playground and the splash park are, and how far the slide falls, is from the laser survey of 2018 and the map; what
+# stands there (a green tunnel slide down the hill, bridges, ladders, swings, a sandbox, two water cannons) from written descriptions.
+# The arrangement is ours. land(x, n) is the height of the ground, for things too wide to stand on one level.
+GREEN, POST = '#3c8c4a', '#7a5a38'
+def tunnel_slide(x, n, g, land=None):
+    """down the hill at the back of the playground: the bank is drawn on, since the map's ground is too coarse to have it"""
+    land = land or (lambda a, b: g); k = Kit(); at = lambda dx, dy: float(land(x + dx, n + dy)) - g; R = 9.0
+    def bank(u, v):                                                     # a round bank, steepest toward the playground
+        a = 2 * math.pi * v; r = R * u; px, py = r * math.cos(a), r * math.sin(a); steep = (px * -.77 + py * .64) / R; t = max(0.0, 1 - u ** 2 * (1 + .55 * max(0.0, steep))); return px, py, at(px, py) - .35 + 2.75 * t * t * (3 - 2 * t)
+    P = np.array([[bank(i / 8, j / 28) for j in range(28)] for i in range(9)]); ix = lambda i, j: i * 28 + j % 28; T = [t for i in range(8) for j in range(28) for t in ((ix(i, j), ix(i + 1, j), ix(i + 1, j + 1)), (ix(i, j), ix(i + 1, j + 1), ix(i, j + 1)))]
+    k.add((P.reshape(-1, 3), np.array(T).reshape(-1)), '#7c8658'); top = at(0, 0) + 2.4; end = (-12.6, 9.6); low = at(*end) + .55
+    way = [(.9, -.7, top + .75), (-.6, .4, top + .72), (-3.0, 2.0, top + .1), (-5.0, 4.6, top - .95), (-7.6, 6.3, top - 1.9), (-10.2, 7.4, low + .35), (-11.8, 8.9, low + .05), (*end, low)]
+    k.tube(way, .52, GREEN, 10); [k.tube([way[i], tuple(np.array(way[i]) + (np.array(way[i + 1]) - way[i]) * .12)], .6, '#2f7440', 10) for i in range(1, len(way) - 1)]
+    for sx, sy in ((.2, -1.9), (2.0, -1.9), (.2, .5), (2.0, .5)): k.block(sx - .09, sy - .09, sx + .09, sy + .09, top - .6, top + 2.7, POST)
+    return k.add(part_solid(box(-.2, -2.3, 2.4, .9), top + 2.6, top + 3.6, 'pyramidal', 1.0, below=0), GREEN).set(x, n, g)
+def hill_playground(x, n, g, land=None):
+    land = land or (lambda a, b: g); k = Kit(); at = lambda dx, dy: float(land(x + dx, n + dy)) - g
+    decks = ((-4.5, 6.5, 1.5), (-.6, 8.4, 2.1), (.8, 4.0, 1.2))
+    for i, (px, py, z) in enumerate(decks):                             # three towers, a bridge and a ladder
+        b = at(px, py); z += b
+        for sx in (-1, 1):
+            for sy in (-1, 1): k.block(px + sx - .09, py + sy - .09, px + sx + .09, py + sy + .09, b - .3, z + 2.1, POST)
+        k.block(px - 1.1, py - 1.1, px + 1.1, py + 1.1, z - .15, z, '#a98a5c'); k.add(part_solid(box(px - 1.3, py - 1.3, px + 1.3, py + 1.3), z + 2.0, z + 3.1, 'pyramidal', 1.1, below=0), (GREEN, '#c9a227', GREEN)[i])
+    a, b = decks[0], decks[1]; za, zb = a[2] + at(a[0], a[1]), b[2] + at(b[0], b[1])
+    for o in (-.45, 0, .45): k.bar((a[0] + 1, a[1] + .5 + o, za - .05), (b[0] - 1, b[1] - .1 + o, zb - .05), .13, '#a98a5c')
+    for o in (-.75, .75): k.bar((a[0] + 1, a[1] + .5 + o, za + .85), (b[0] - 1, b[1] - .1 + o, zb + .85), .065, STEEL)
+    q = decks[2]; zq = q[2] + at(q[0], q[1]); k.add(sheet(lambda u, v: (q[0] + 1.0 + 3.0 * u, q[1] + (v - .5) * .9, zq - (zq - at(q[0] + 4, q[1]) - .25) * u ** 1.15 + .3 * (2 * v - 1) ** 2), 6, 3, .13), '#c9a227')
+    bx, by = -8.5, 7.5; b = at(bx, by)                                  # monkey bars
+    for s in (0, 3.6): [k.bar((bx + o, by + s, b - .2), (bx + o, by + s, b + 2.2), .07, STEEL) for o in (-.6, .6)]
+    for o in (-.6, .6): k.bar((bx + o, by, b + 2.2), (bx + o, by + 3.6, b + 2.2), .065, STEEL)
+    for s in np.arange(.4, 3.6, .46): k.bar((bx - .6, by + s, b + 2.2), (bx + .6, by + s, b + 2.2), .065, STEEL)
+    for px, py, low in ((-9.5, -5.5, .3), (-9.5, -12.0, .55)):          # the little ones' swings, and the big ones'
+        b = at(px, py)
+        for s in (-2.4, 2.4): [k.bar((px + o, py + s, b - .2), (px, py + s, b + 2.5), .075, GREEN) for o in (-1.3, 1.3)]
+        k.bar((px, py - 2.4, b + 2.5), (px, py + 2.4, b + 2.5), .08, GREEN)
+        for s in (-1.1, 1.1): [k.bar((px, py + s + o, b + 2.5), (px, py + s + o, b + low + .2), .065, '#2b2b2b') for o in (-.2, .2)]; k.block(px - .15, py + s - .3, px + .15, py + s + .3, b + low + .1, b + low + (.45 if low < .5 else .25), '#2b2b2b')
+    sx, sy = 0, -4.5; b = max(at(sx + e, sy + o) for e in (-3.2, 0, 3.2) for o in (-2.6, 0, 2.6)) + .1       # the sandbox and its fence: level, so it stands clear of the slope
+    k.block(sx - 3.4, sy - 2.8, sx + 3.4, sy + 2.8, b - 1.2, b + .2, POST); k.block(sx - 3.2, sy - 2.6, sx + 3.2, sy + 2.6, b, b + .33, '#dcc795')
+    for u in np.linspace(-3.4, 3.4, 6): [k.block(sx + u - .065, sy + e - .065, sx + u + .065, sy + e + .065, b - .3, b + 1.0, POST) for e in (-2.8, 2.8)]
+    for e in (-2.8, 2.8): [k.bar((sx - 3.4, sy + e, b + z), (sx + 3.4, sy + e, b + z), .065, POST) for z in (.5, .95)]
+    for e in (-3.4, 3.4): [k.bar((sx + e, sy - 2.8, b + z), (sx + e, sy + (2.8 if e < 0 else 1.4), b + z), .065, POST) for z in (.5, .95)]
+    b = at(-4.8, 1.0); k.tube([(-6.1, 1.0, b + .62), (-3.5, 1.0, b + .82)], .11, '#c9a227', 6); k.tube([(-4.8, 1.0, b - .1), (-4.8, 1.0, b + .68)], .16, '#2b2b2b', 8)      # the see-saw on its spring
+    return k.set(x, n, g)
+def splash_park(x, n, g, land=None):
+    """dry: it runs from the May long weekend to September"""
+    land = land or (lambda a, b: g); k = Kit(); R = 8.6; ring = [(R * math.cos(a), R * .93 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 37)[:-1]]; e = [float(land(x + a, n + b)) - g for a, b in ring]; z = max(e) * .5 + .1
+    k.add(extrude(Polygon(ring), z - .2, z + .12, .2 - min(*e, 0)), '#c3c0b8'); k.disc(0, 0, 5.6, z, z + .19, '#7fb2c2', 36); k.disc(0, 0, 2.2, z, z + .25, '#e2c25a', 24); z += .12
+    for i, (px, py) in enumerate(ring):                                 # a fence all round but for the gate
+        if i == 9: continue
+        q = ring[(i + 1) % 36]; k.bar((px, py, z - .3), (px, py, z + 1.15), .065, '#3b3f42')
+        if i != 8: [k.bar((px, py, z + h), (*q, z + h), .065, '#3b3f42') for h in (.45, 1.1)]
+    for a in (35, 215):                                                 # the water cannons
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); px, py = 5.0 * c, 5.0 * s; k.tube([(px, py, z), (px, py, z + 1.05)], .16, '#2f7fc4', 8); k.tube([(px + .5 * c, py + .5 * s, z + .95), (px - .75 * c, py - .75 * s, z + 1.5)], [.12, .16], '#e2572b', 8)
+    for i in range(3): a = 1.0 + i * 2.1; k.tube([(3.1 * math.cos(a) + 1.1 * math.cos(t) * math.sin(a), 3.1 * math.sin(a) - 1.1 * math.cos(t) * math.cos(a), z + 2.2 * math.sin(t)) for t in np.linspace(0, math.pi, 9)], .1, HUES[1 + i], 6)
+    return k.set(x, n, g)
+
 MODELS = [
     _m('The Sails', -206, -98, 7.5, the_sails), _m('Ogopogo', -180, -76, 4, ogopogo), _m('Bear', -56.1, 82.9, 8, bear, clear=9.5), _m('W.A.C. Bennett Clock Tower', 105, 37, 4.8, clock_tower),
     _m('Rhapsody', -11, 704, 8, rhapsody), _m('Island Stage', -254.6, 575.2, 9, island_stage), _m('Prospera Place', 109.6, 629.9, 30, prospera, outline=[tuple(q) for q in Polygon(ARENA - (109.6, 629.9)).buffer(1.5, join_style='mitre').exterior.coords[:-1]]), _m('UBCO Downtown', 369.8, 233.7, 12, ubco, outline=[(-34, -17), (21, -17), (21, 24), (4, 32), (-28, 2)]),
     _m('Stuart Park Ice Rink', -28.4, 112.6, 8, skate_hut, clear=11), _m('City Park Water Park', -450, -292, 14, water_park), _m('City Park playground', -509, -387, 14, playground),
+    _m('Quilchena Park slide', -1640, -10468, 9, tunnel_slide, land=True, clear=10), _m('Quilchena Park playground', -1656, -10440, 14, hill_playground, land=True, clear=13), _m('Quilchena Park splash park', -1632.3, -10417.4, 9, splash_park, land=True, clear=10),
 ]
+import mission, northend, kettle; MODELS += midtown.MODELS + mission.models(Kit, _m) + northend.models(Kit, _m) + kettle.models(Kit, _m)

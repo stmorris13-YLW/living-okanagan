@@ -119,6 +119,8 @@ Boston's are made by `cities/boston/bake/fetch_records.py` and `records.py`, the
   smooth and lags by about that much. Aircraft and vessels dead-reckon from reported velocity for at most 25 s.
   Nothing is extrapolated along a route beyond the last report. Underground trains are drawn translucent.
 - **world**: glyphs with zoom thresholds and screen-space de-collision; venue light when an event is on.
+- **ski, golf**: what the tiles have of them (`ski.json`, `golf.json`), and what goes round on them by the season and the hour. Nobody publishes
+  who rides or plays, so chairs, golfers and carts are simulated and marked so. Both draw through `props.ts`: a few boxes, instanced, kept a few pixels wide.
 - **Exaggeration:** models grow as you zoom out so they stay legible. Aircraft altitude is compressed above 250 m.
 
 ## Server (`server/src`)

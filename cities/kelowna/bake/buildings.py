@@ -7,9 +7,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shapely
 from opendata import shapes
 
-USE = {'RU': 'house', 'MF1': 'house', 'MF': 'flats', 'UC': 'shop', 'C': 'shop', 'TS': 'mixed', 'I': 'works', 'P': 'hall'}
+USE = {'A': 'farm', 'RU': 'house', 'MF1': 'house', 'MF': 'flats', 'UC': 'shop', 'C': 'shop', 'TS': 'mixed', 'I': 'works', 'P': 'hall'}
 def use(zone):
-    """what a zoning code mostly holds: houses, flats, shops, workshops, public buildings, or a mixture"""
+    """what a zoning code mostly holds: houses, flats, shops, workshops, public buildings, a farm, or a mixture"""
     return next((v for k, v in USE.items() if (zone or '').startswith(k)), 'mixed')
 
 def BUILDINGS(geo, box):
