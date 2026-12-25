@@ -57,7 +57,8 @@ def test_places_fall_in_their_own_area():
     for i, a in enumerate(names):
         for b in names[i + 1:]: assert H[a].buffer(0).intersection(H[b].buffer(0)).area < 20000, (a, b)
     bake = json.load(open(os.path.join(HERE, '../bake.json'), encoding='utf8'))
-    assert set(bake['dense']) | set(bake['lit']) | set(bake['detail']) | set(bake['roofs']) <= set(H), 'bake.json names an area that is not drawn'
+    assert set(bake['dense']) | set(bake['lit']) | set(bake['detail']) | set(bake['roofs']) | set(bake['plain']) <= set(H), 'bake.json names an area that is not drawn'
+    assert bake['plain'] == ['Pandosy Village']      # approved as the map alone draws it: the 2009 inventory has woods there on what are yards and shops now
 
 def test_landmarks_stand_where_they_say():
     import landmarks as L

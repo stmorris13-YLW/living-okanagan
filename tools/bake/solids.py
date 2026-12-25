@@ -159,6 +159,13 @@ def residual(footprint, model):
     rest = footprint.difference(cover)
     return rest if rest.area > max(250.0, 0.1 * footprint.area) else None
 
+def clears(m, x, n):
+    """would a tree x east and n north of a hand-built model's middle grow up through it? "clear" says how far from the middle, or
+    is the outline that must be free of trunks; a small model without one keeps most of its radius free."""
+    from shapely.geometry import Point, Polygon
+    c = m.get('clear') or (m['radius'] * .8 if m['radius'] < 12 else 0)
+    return Polygon(c).contains(Point(x, n)) if isinstance(c, (list, tuple)) else math.hypot(x, n) < c
+
 def replaces(models, x, n):
     """does a hand-built model stand where a building centred at (x, n) is? Models are (x, n, radius) or
     (x, n, radius, outline) with the outline relative to the model's centre; either one counts."""

@@ -15,7 +15,7 @@ What someone needs to know to keep it running or change it. How a city is put to
 | The city | [`cities/kelowna/`](../cities/kelowna): words, places and credits in `city.json`, feeds in `adapters/`, map scripts in `bake/` |
 | The loading screen | `cities/kelowna/boot.svg` |
 | Tours, past wildfires and city pipes | `cities/kelowna/static/city/`, small files that are served beside the map and change with a commit |
-| The baked map | one 77 MB file on the `tiles` branch, named with its checksum in `cities/kelowna/tiles.env`. GitHub takes no file over 100 MB |
+| The baked map | one 80 MB file on the `tiles` branch, named with its checksum in `cities/kelowna/tiles.env`. GitHub takes no file over 100 MB |
 
 `npm run build`, `npm test` and `npm run registry` work on Boston unless `CITY=kelowna` is in front of them.
 

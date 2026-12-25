@@ -17,7 +17,7 @@ export interface PlaceCard {
   /** how far off to look at it from, in metres */ dist?: number;
 }
 /** A place that can be searched for and opened. */
-export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From }
+export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi }
 /** What a tour says at one of its stops. */
 export interface Telling { text: string; next?: string | null; /** address, description, credit */ img?: [string, string, string] | null; /** a page to read */ more?: string | null; credit?: string; /** the last stop */ end?: boolean; /** a live thing told with it, by id */ live?: string; /** the tour has recordings */ said?: boolean }
 
@@ -68,6 +68,10 @@ export function cardFor(l: Poi[], name: string, x: number, z: number, near = 500
 /** The card of a landmark from the city's own list. One that does not say so in "shape" is taken at the word of its text: that its shape is a reading, not a survey, or that something else there is representative, is said beside its kind too. */
 export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null): PlaceCard {
   const told = `${m.about ?? ''} ${m.drawn ?? ''}`; return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(told) ? 'representative' : /\brepresentative\b/i.test(told) ? 'partly' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, from: m.link ? [m.link] : undefined };
+}
+/** The card of a place that two lists tell of: what the first says goes first, and nothing the second knows is left out. */
+export function both(a: PlaceCard, b: PlaceCard): PlaceCard {
+  return { ...b, ...Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined)), rows: [...(a.rows ?? []), ...(b.rows ?? [])], drawn: [a.drawn, b.drawn].filter(Boolean).join(' '), from: [...new Map([...(a.from ?? []), ...(b.from ?? [])].map((q) => [q[0], q])).values()] };
 }
 /** the word as the city spells it */
 export const HOOD = METRIC ? 'Neighbourhood' : 'Neighborhood';

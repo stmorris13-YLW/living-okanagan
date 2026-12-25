@@ -23,7 +23,7 @@ from rasterio.transform import Affine
 from multiprocessing import Pool
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
-from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_solid, part_material, level_profile, joint_height, joins, LEVEL, replaces, residual, TINT
+from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_solid, part_material, level_profile, joint_height, joins, LEVEL, clears, replaces, residual, TINT
 import woods, ski, detail, forms, finer, golf
 
 GEO, OUT = sys.argv[1], sys.argv[2]
@@ -616,9 +616,10 @@ HTREE = STRtree([g for _, g in HOODS])
 # the open ground is what the city's zoning makes likely (bake/ground.py UNDER) before it is paved, and lamp masts stand in the car parks.
 # "corridors" [[street name, metres either side, [west, south, east, north] or nothing]] draws a main road in the same way beyond the
 # areas, inside a box in metres from the middle of the map; "hov" [[street name, box or nothing]] is where the kerb lane is kept
-# for buses and shared cars.
-no_ = set(BAKE.get('detail', []) + BAKE.get('roofs', []) + BAKE.get('spread', [])) - {n for n, _ in HOODS}
-if no_: sys.exit(f"bake.json \"detail\", \"roofs\" or \"spread\" names no area here: {sorted(no_)}")
+# for buses and shared cars. "plain" names those of the areas whose ground, woods and streams stay as the map has them, whatever
+# bake/ground.py GROUND and bake/forest.py STANDS say: for where what they read is too old to trust.
+no_ = set(BAKE.get('detail', []) + BAKE.get('roofs', []) + BAKE.get('spread', []) + BAKE.get('plain', [])) - {n for n, _ in HOODS}
+if no_: sys.exit(f"bake.json \"detail\", \"roofs\", \"spread\" or \"plain\" names no area here: {sorted(no_)}")
 _df = os.path.join(CITY_DIR, 'detail.geojson'); SPOTS = [(to_local(shapely.geometry.shape(f['geometry'])).buffer(0), f['properties']) for f in json.load(open(_df, encoding='utf8'))['features']] if os.path.exists(_df) else []
 join_ = lambda gs: shapely.union_all(gs) if gs else None
 within_ = lambda g, b: not b or box(*b).contains(g.centroid); strips_ = []
@@ -627,6 +628,7 @@ for rx, reach, *b in BAKE.get('corridors', []):
     if not lines: sys.exit(f'bake.json "corridors": no street here is called {rx}')
     strips_.append(shapely.union_all([g.buffer(reach) for g in lines]).buffer(20).buffer(-20))
 QUARTERS = join_([g for n, g in HOODS if n in set(BAKE.get('detail', []))] + strips_); TOWN = join_([g for g in [QUARTERS] if g is not None] + [g for g, p in SPOTS if p.get('streets')]); FINE = join_([g for g in [TOWN] if g is not None] + [g for g, _ in SPOTS])
+SURVEYED = detail.without(FINE, [g for n, g in HOODS if n in set(BAKE.get('plain', []))])      # where the city's closer word on the ground counts
 if QUARTERS is not None and SPOTS: QUARTERS = shapely.difference(QUARTERS, join_([g for g, _ in SPOTS]))
 SPREAD = join_([g for n, g in HOODS if n in set(BAKE.get('spread', []))] + strips_)
 if SPREAD is not None: SPREAD = shapely.difference(SPREAD, join_([g for n, g in HOODS if n in set(BAKE.get('detail', [])) - set(BAKE.get('spread', []))] + [g for g, _ in SPOTS]) or Polygon()); shapely.prepare(SPREAD)
@@ -826,7 +828,7 @@ if os.path.exists(_ff) and hasattr(_fm, 'STANDS') and FINE is not None:
     got_ = {}
     for b_ in detail.boxes(FINE):
         for n, k, gs in _fm.STANDS(GEO, lonlat(b_)): CANOPY[n] = k; got_.setdefault(n, []).extend(to_local(g) for g in gs)
-    STANDS = [(n, shapely.intersection(shapely.union_all(gs), FINE)) for n, gs in got_.items()]; STANDS = [(n, g) for n, g in STANDS if not g.is_empty]; log('stands', {n: round(g.area / 1e4) for n, g in STANDS}, 'hectares')
+    STANDS = [(n, shapely.intersection(shapely.union_all(gs), SURVEYED)) for n, gs in got_.items()]; STANDS = [(n, g) for n, g in STANDS if not g.is_empty]; log('stands', {n: round(g.area / 1e4) for n, g in STANDS}, 'hectares')
 C_ORDER = list(CANOPY)
 # where land cover and the map disagree, trees stand on these but not on the open kinds of land
 WOODED = ('park', 'reserve', 'golf', 'residential', 'campus', 'commercial', 'industrial')
@@ -905,13 +907,13 @@ if FINE is not None:
     SURVEY = ask('buildings', 'BUILDINGS', near_); kerbs_ = ask('kerbs', 'KERBS', town_)
     if SPREAD is not None: COVERED = [(p, c) for g, c in ask('ground', 'UNDER', SPREAD) if c in MAT for p in polys(shapely.intersection(g if g.is_valid else g.buffer(0), SPREAD))]; CV_TREE = STRtree([g for g, _ in COVERED]) if COVERED else None
     # the ground the city has mapped more closely than anyone else
-    more_ = [(q, c) for g, c in ask('ground', 'GROUND', near_) for q in polys(shapely.intersection(g if g.is_valid else g.buffer(0), FINE))] + [(q, 'wood') for _, g in STANDS for q in polys(g)]
+    more_ = [(q, c) for g, c in ask('ground', 'GROUND', near_) for q in polys(shapely.intersection(g if g.is_valid else g.buffer(0), SURVEYED))] + [(q, 'wood') for _, g in STANDS for q in polys(g)]
     if more_: AREAS = sorted(AREAS + [(p, c) for p, c in more_ if p.area > 20], key=lambda a: (area_order.index(a[1]), -a[0].area)); ar_tree = STRtree([a[0] for a in AREAS]); AREA_INFO = {k: rows_of(p) for k, (p, c) in enumerate(AREAS) if c in ('orchard', 'vineyard')}
     # creeks: the ones mapped as water run just below their banks, and the ones mapped as a line are given their width
-    W_ITEMS = [(p, 'creek', t, n, r) if r and p.intersects(FINE) else (p, l, t, n, r) for p, l, t, n, r in W_ITEMS]; wide_as = lambda g: next((float(p['stream']) for s, p in SPOTS if p.get('stream') and s.intersects(g)), None); brooks = 0
+    W_ITEMS = [(p, 'creek', t, n, r) if r and p.intersects(SURVEYED) else (p, l, t, n, r) for p, l, t, n, r in W_ITEMS]; wide_as = lambda g: next((float(p['stream']) for s, p in SPOTS if p.get('stream') and s.intersects(g)), None); brooks = 0
     for g, c, n, tn, *w in L.get('waterway', []):
-        if tn or c == 'river' or not g.intersects(FINE): continue
-        w = parse_num(w[0] if w else '') or wide_as(g) or (3.0 if c == 'stream' else 2.0); q = shapely.intersection(g, FINE).buffer(w / 2, cap_style='flat'); near_w = [wt_geo[k] for k in wt_tree.query(q, predicate='intersects')]
+        if tn or c == 'river' or not g.intersects(SURVEYED): continue
+        w = parse_num(w[0] if w else '') or wide_as(g) or (3.0 if c == 'stream' else 2.0); q = shapely.intersection(g, SURVEYED).buffer(w / 2, cap_style='flat'); near_w = [wt_geo[k] for k in wt_tree.query(q, predicate='intersects')]
         for p in polys(q.difference(shapely.union_all(near_w)) if near_w else q): W_ITEMS.append((p, 'brook', False, n, True)); brooks += 1
     wt_geo = [w[0] for w in W_ITEMS]; wt_tree = STRtree(wt_geo)
     walls_ = [bg[k] for k in STRtree(bg).query(near_, predicate='intersects') if BAREA[k] > 30 and int(k) not in GONE_] + [b['foot'] for v in ROOFED.values() for b in v if b['foot'].area > 30]; wl_tree = STRtree(walls_)
@@ -1210,9 +1212,8 @@ def building_tile(tx, ty):
 
     # ---- trees: the ones somebody has mapped, and what grows where nobody has
     pts_list = []
-    bare_ = [(mx, mn, m.get('clear', m['radius'] * .8)) for m, mx, mn in LM_MODELS if m.get('clear') or m['radius'] < 12]      # no tree grows through a hand-built model
     for px, py, ph, pg in OSM_TREES.get((tx, ty), []):
-        if any(math.hypot(px - mx, py - mn) < r for mx, mn, r in bare_): continue
+        if any(clears(m, px - mx, py - mn) for m, mx, mn in LM_MODELS): continue      # no tree grows through a hand-built model
         pts_list.append((px - x0, py - n0, ph, pg))
     cg = canopy(tx, ty, bld_geoms)
     pts = np.array(pts_list, 'f4') if pts_list else np.zeros((0, 4), 'f4')
