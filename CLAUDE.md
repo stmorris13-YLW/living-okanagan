@@ -7,7 +7,7 @@ Several Claude Code sessions work on this repository at once. `main` is the live
 ## Every session
 
 1. Read the "Worktree check" at the start of the session, and run `git fetch origin`.
-2. Find your branch in [docs/WORKTREE-REGISTER.md](docs/WORKTREE-REGISTER.md). New work: add an entry before you begin, and push it.
+2. Find your workstream's file in [docs/workstreams/](docs/workstreams); `npm run workstreams` lists them all. New work: copy `TEMPLATE.md` there to `WS-NAME.md` before you begin, and push it. The roles are in [docs/WORKTREE-REGISTER.md](docs/WORKTREE-REGISTER.md).
 3. Work in files that are yours. A file has an owner only if the register says so; having changed it does not make it yours.
 4. Before you change a file or interface that another workstream uses, look at their branch, and settle it with the user.
 5. When you stop, bring your entry up to date and hand over: what is done, what is not, what you tested, what you did not, and the next step.

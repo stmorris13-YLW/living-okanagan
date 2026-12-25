@@ -1,12 +1,12 @@
 // The hooks in .claude/hooks, run as Claude Code runs them: a JSON message on stdin, and the exit code and output read back.
 // Each test has real git repositories in a temporary folder: a stand-in for GitHub, and checkouts of it.
 import { execFileSync, spawn } from 'node:child_process';
-import { appendFileSync, chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-const HOOKS = resolve('.claude/hooks'), REGISTER = 'docs/WORKTREE-REGISTER.md';
+const HOOKS = resolve('.claude/hooks'), REGISTER = 'docs/WORKTREE-REGISTER.md', STREAMS = 'docs/workstreams';
 const root = realpathSync(mkdtempSync(join(tmpdir(), 'worktree-hooks-')));
 const env: NodeJS.ProcessEnv = { PATH: join(root, 'bin') + ':' + process.env.PATH, HOME: root, GIT_CONFIG_GLOBAL: join(root, 'gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
 const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -32,8 +32,13 @@ async function all(cwd: string, want: 'allowed' | 'blocked' | 'asked', commands:
 }
 
 const entry = (id: string, branch: string, more: Record<string, string> = {}) => `### ${id}\n\n| Field | Value |\n|---|---|\n` + Object.entries({ Task: 'a task', Status: 'active', Kind: 'new', Branch: `\`${branch}\``, Owner: 'a session', Owns: `\`${id.toLowerCase()}/\``, Interfaces: 'none', ...more }).filter(([, v]) => v).map(([k, v]) => `| ${k} | ${v} |`).join('\n') + '\n\n';
+const own = (id: string) => `${STREAMS}/${id}.md`;
+/** the same entry as a workstream's own file has it */
+const file = (id: string, branch: string, more: Record<string, string> = {}) => entry(id, branch, more).replace('### ', '# ');
 const roles = (integration = 'not designated', tiles = 'not designated') => `# Register\n\n| Role | Who |\n|---|---|\n| Integration owner | ${integration} |\n| Map-release owner | ${tiles} |\n\n## Workstreams\n\n`;
-const REG = roles() + entry('WS-MINE', 'feature/mine') + entry('WS-OTHER', 'feature/other') + entry('WS-OLD', 'feature/old', { Kind: 'transition', Owner: 'unknown', Owns: 'not agreed', Interfaces: '' });
+const OLD = { Kind: 'transition', Owner: 'unknown', Owns: 'not agreed', Interfaces: '' };
+/** the register as it was before each workstream had a file, which branches from before then still have */
+const BEFORE = roles() + entry('WS-MINE', 'feature/mine') + entry('WS-OTHER', 'feature/other') + entry('WS-OLD', 'feature/old', OLD);
 
 let n = 0, hub: string, me: string; // hub: what GitHub holds. me: a checkout on feature/mine
 let made: string;
@@ -41,7 +46,7 @@ const url = (d: string) => join(d, 'stmorris13-YLW/living-okanagan.git');
 function build(d: string) {
   hub = url(d); me = join(d, 'work'); mkdirSync(hub, { recursive: true }); git(hub, 'init', '-q', '--bare');
   const seed = join(d, 'seed'); git(d, 'clone', '-q', hub, seed);
-  put(seed, REGISTER, REG); put(seed, 'package.json', '{}\n'); put(seed, 'cities/kelowna/tiles.env', 'A=1\n'); save(seed, 'web/src/main.ts'); git(seed, 'push', '-q', 'origin', 'main');
+  put(seed, REGISTER, roles()); put(seed, own('WS-MINE'), file('WS-MINE', 'feature/mine')); put(seed, own('WS-OTHER'), file('WS-OTHER', 'feature/other')); put(seed, own('WS-OLD'), file('WS-OLD', 'feature/old', OLD)); put(seed, `${STREAMS}/TEMPLATE.md`, file('WS-NAME', 'your/branch')); put(seed, 'package.json', '{}\n'); put(seed, 'cities/kelowna/tiles.env', 'A=1\n'); save(seed, 'web/src/main.ts'); git(seed, 'push', '-q', 'origin', 'main');
   git(seed, 'switch', '-q', '--orphan', 'tiles'); save(seed, 'map.tar'); git(seed, 'push', '-q', 'origin', 'tiles');
   git(seed, 'switch', '-q', '-c', 'feature/other', 'main'); save(seed, 'web/src/main.ts', 'theirs\n'); save(seed, 'ws-other/a.ts'); git(seed, 'push', '-q', 'origin', 'feature/other'); git(seed, 'switch', '-q', 'main');
 }
@@ -110,7 +115,7 @@ describe('the report at the start of a session', () => {
     git(me, 'switch', '-q', '-c', 'feature/nobody'); expect(await start(me)).toContain('not in the register');
   });
   it('says unknown, and makes nothing up, when a report is missing', async () => {
-    git(me, 'switch', '-q', '-c', 'feature/bare'); appendFileSync(join(me, REGISTER), entry('WS-BARE', 'feature/bare', { Task: '', Status: '', Owner: '', Owns: '', Interfaces: '' }));
+    git(me, 'switch', '-q', '-c', 'feature/bare'); put(me, own('WS-BARE'), file('WS-BARE', 'feature/bare', { Task: '', Status: '', Owner: '', Owns: '', Interfaces: '' }));
     const s = await start(me); expect(s).toContain('Workstream WS-BARE: unknown'); expect(s).toContain('Status: unknown. Owner: unknown. Owns: unknown'); expect(s).toContain('still lacks: Task, Status, Owner, Owns, Interfaces');
   });
   it('answers every way a session starts, and bad input, in the form Claude Code reads', async () => {
@@ -217,37 +222,59 @@ describe('work that exists nowhere else', () => {
 });
 
 describe('the register', () => {
-  const branch = (name: string, text?: string) => { git(me, 'switch', '-q', '-c', name); if (text) appendFileSync(join(me, REGISTER), text); };
+  const branch = (name: string, id?: string, more = {}) => { git(me, 'switch', '-q', '-c', name); if (id) put(me, own(id), file(id, name, more)); };
   it('new work must be in it, in full', async () => {
     branch('feature/new'); await all(me, 'blocked', WORK); await all(me, 'allowed', [...LOOK, 'git commit --allow-empty -m "checkpoint: x"', 'git push -u origin HEAD']);
-    appendFileSync(join(me, REGISTER), entry('WS-NEW', 'feature/new', { Owns: 'unknown', Interfaces: '' })); await all(me, 'blocked', WORK); expect((await guard(me, 'npm run build')).err).toContain('WS-NEW does not give its Owns, Interfaces');
-    writeFileSync(join(me, REGISTER), REG + entry('WS-NEW', 'feature/new')); await all(me, 'allowed', WORK);
+    expect((await guard(me, 'npm run build')).err).toContain(`copy ${STREAMS}/TEMPLATE.md to ${STREAMS}/WS-NAME.md`);
+    put(me, own('WS-NEW'), file('WS-NEW', 'feature/new', { Owns: 'unknown', Interfaces: '' })); await all(me, 'blocked', WORK); const { err } = await guard(me, 'npm run build'); expect(err).toContain('WS-NEW does not give its Owns, Interfaces'); expect(err).toContain(`fill that in, in ${own('WS-NEW')}`);
+    put(me, own('WS-NEW'), file('WS-NEW', 'feature/new')); await all(me, 'allowed', WORK);
   });
-  it('work from before it may go on with gaps, and nobody else can claim to be', async () => { branch('feature/old'); put(me, 'mine-alone.ts'); await all(me, 'allowed', ['git add -A && git commit -m x', ...WORK]); branch('feature/late', entry('WS-LATE', 'feature/late', { Kind: 'transition', Owner: 'unknown' })); await all(me, 'blocked', WORK); });
+  it('work from before it may go on with gaps, and nobody else can claim to be', async () => { branch('feature/old'); put(me, 'mine-alone.ts'); await all(me, 'allowed', ['git add -A && git commit -m x', ...WORK]); branch('feature/late', 'WS-LATE', { Kind: 'transition', Owner: 'unknown' }); await all(me, 'blocked', WORK); });
   it('a file someone else owns is not committed, unless that is agreed', async () => {
     put(me, 'ws-other/a.ts', 'mine\n'); put(me, 'ws-mine/a.ts');
     await all(me, 'blocked', ['git add -A && git commit -m x', 'git add ws-other && git commit -m x', 'cd ws-other && git add . && git commit -m x', 'git add . ; git commit -m x']); await all(me, 'allowed', ['git add ws-mine && git commit -m x', 'git add ws-mine/a.ts; git commit -m x', 'cd ws-mine && git add . && git commit -m x']);
     expect((await guard(me, 'git add -A && git commit -m x')).err).toContain('files that WS-OTHER owns: ws-other/a.ts');
     expect((await guard(me, 'git add -A && git commit -m "checkpoint: x"')).note).toContain('No agreement is recorded');
-    writeFileSync(join(me, REGISTER), REG.replace('`ws-mine/` |', '`ws-mine/` |\n| Agreed shared files | `ws-other/a.ts` (WS-OTHER) |')); const r = await guard(me, 'git add -A && git commit -m x'); expect(r.code).toBe(0); expect(r.note).toContain('An agreement is recorded');
+    put(me, own('WS-MINE'), file('WS-MINE', 'feature/mine', { 'Agreed shared files': '`ws-other/a.ts` (WS-OTHER)' })); const r = await guard(me, 'git add -A && git commit -m x'); expect(r.code).toBe(0); expect(r.note).toContain('An agreement is recorded');
   });
   it('a file others have changed too is committed with a note, whether they have pushed it or only said so', async () => {
     put(me, 'web/src/main.ts', 'mine\n'); const r = await guard(me, 'git commit -am x'); expect(r.code).toBe(0); expect(r.json.hookSpecificOutput.hookEventName).toBe('PreToolUse'); expect(r.json.hookSpecificOutput.permissionDecision).toBeUndefined(); expect(r.note).toContain('WS-OTHER (feature/other): web/src/main.ts');
-    save(seed(), REGISTER, REG.replace('| Branch | `feature/old` |', '| Branch | `feature/old` |\n| Modifies | `bake.py` |')); git(seed(), 'push', '-q', 'origin', 'main'); git(me, 'fetch', '-q');
+    save(seed(), own('WS-OLD'), file('WS-OLD', 'feature/old', { ...OLD, Modifies: '`bake.py`' })); git(seed(), 'push', '-q', 'origin', 'main'); git(me, 'fetch', '-q');
     put(me, 'bake.py'); expect((await guard(me, 'git add bake.py && git commit -m x')).note).toContain('WS-OLD (feature/old): bake.py');
   });
   it('is read from each branch\'s own copy, so a claim counts before it reaches main, and finished work holds nothing', async () => {
-    const claim = (more: Record<string, string>) => { git(seed(), 'switch', '-q', 'feature/other'); save(seed(), REGISTER, roles() + entry('WS-OTHER', 'feature/other', { Owns: '`shared.ts`', ...more })); git(seed(), 'push', '-q', 'origin', 'feature/other'); git(me, 'fetch', '-q', 'origin'); };
+    const claim = (more: Record<string, string>) => { git(seed(), 'switch', '-q', 'feature/other'); save(seed(), own('WS-OTHER'), file('WS-OTHER', 'feature/other', { Owns: '`shared.ts`', ...more })); git(seed(), 'push', '-q', 'origin', 'feature/other'); git(me, 'fetch', '-q', 'origin'); };
     put(me, 'shared.ts'); await all(me, 'allowed', ['git add -A && git commit -m x']); claim({}); await all(me, 'blocked', ['git add -A && git commit -m x']); claim({ Status: 'complete' }); await all(me, 'allowed', ['git add -A && git commit -m x']);
+  });
+});
+
+describe('each workstream has a file of its own', () => {
+  const claim = (cwd: string, text: string) => { git(seed(), 'switch', '-q', 'feature/other'); rmSync(join(seed(), STREAMS), { recursive: true, force: true }); save(seed(), REGISTER, text); git(seed(), 'push', '-q', 'origin', 'feature/other'); git(cwd, 'fetch', '-q', 'origin'); };
+  it('two that start or change at the same time do not meet in git', () => {
+    git(me, 'switch', '-q', '-c', 'feature/a'); save(me, own('WS-A'), file('WS-A', 'feature/a')); save(me, own('WS-MINE'), file('WS-MINE', 'feature/mine', { Status: 'complete' }));
+    git(me, 'switch', '-q', '-c', 'feature/b', '--no-track', 'origin/main'); save(me, own('WS-B'), file('WS-B', 'feature/b')); save(me, own('WS-OTHER'), file('WS-OTHER', 'feature/other', { Status: 'blocked' }));
+    git(me, 'merge', '-q', '-m', 'both', 'feature/a'); expect(readdirSync(join(me, STREAMS)).sort()).toEqual(['TEMPLATE.md', 'WS-A.md', 'WS-B.md', 'WS-MINE.md', 'WS-OLD.md', 'WS-OTHER.md']);
+  });
+  it('a branch from before the split is still read from its register', async () => {
+    put(me, 'shared.ts'); claim(me, BEFORE.replace('`ws-other/`', '`shared.ts`')); expect((await guard(me, 'git add -A && git commit -m x')).err).toContain('files that WS-OTHER owns: shared.ts'); expect(await start(me)).toContain('WS-OTHER: feature/other (active)');
+    rmSync(join(me, STREAMS), { recursive: true }); rmSync(join(me, 'shared.ts')); writeFileSync(join(me, REGISTER), BEFORE.replace('| Interfaces | none |', '')); expect((await guard(me, 'npm run build')).err).toContain(`WS-MINE does not give its Interfaces.\n  Do this: fill that in, in ${REGISTER}`);
+    writeFileSync(join(me, REGISTER), BEFORE); await all(me, 'allowed', WORK);
+  });
+  it('the file counts where a branch has both', async () => { writeFileSync(join(me, REGISTER), BEFORE.replace('| Task | a task |', '| Task | an older word |')); const s = await start(me); expect(s).toContain('Workstream WS-MINE: a task'); expect(s).not.toContain('an older word'); });
+  it('the template, and a file by another name, are no workstreams', async () => { put(me, `${STREAMS}/notes.md`, file('WS-NOTES', 'feature/notes')); expect(await start(me)).not.toMatch(/WS-NAME: |WS-NOTES/); git(me, 'switch', '-q', '-c', 'feature/notes'); await all(me, 'blocked', WORK); });
+  it('the overview has the newest word of each, and leaves out what is finished', async () => {
+    git(seed(), 'switch', '-q', 'feature/other'); save(seed(), own('WS-OTHER'), file('WS-OTHER', 'feature/other', { 'In short': 'half way', 'On main': 'the first part' })); git(seed(), 'push', '-q', 'origin', 'feature/other'); git(me, 'fetch', '-q', 'origin'); put(me, own('WS-MINE'), file('WS-MINE', 'feature/mine', { Status: 'complete' }));
+    const list = (...a: string[]) => execFileSync(process.execPath, [resolve('tools/workstreams.mjs'), ...a], { cwd: me, env, encoding: 'utf8' });
+    expect(list()).toContain('| WS-OTHER | `feature/other` | the first part | half way |'); expect(list()).toContain('| WS-OLD | `feature/old` | - | active |'); expect(list()).not.toContain('| WS-MINE |'); expect(list()).toContain('1 finished'); expect(list('--all')).toContain('| WS-MINE | `feature/mine` | - | complete |');
   });
 });
 
 describe('releasing', () => {
   const TILES = ['CITY=kelowna sh tools/pack-city.sh', './tools/pack-city.sh', 'git push origin tiles', 'git push origin HEAD:tiles', 'git add -A && git commit -m map', 'git commit -am "checkpoint: map"'];
-  const appoint = (integration?: string, tiles?: string) => { save(seed(), REGISTER, REG.replace(roles(), roles(integration, tiles))); git(seed(), 'push', '-q', 'origin', 'main'); git(me, 'fetch', '-q'); git(me, 'merge', '-q', 'origin/main'); };
+  const appoint = (integration?: string, tiles?: string) => { save(seed(), REGISTER, roles(integration, tiles)); git(seed(), 'push', '-q', 'origin', 'main'); git(me, 'fetch', '-q'); git(me, 'merge', '-q', 'origin/main'); };
   it('tiles and tiles.env are the map-release owner\'s, and even then the user is asked', async () => {
     put(me, 'cities/kelowna/tiles.env', 'A=3\n'); await all(me, 'blocked', TILES);
-    writeFileSync(join(me, REGISTER), REG.replace(roles(), roles('`WS-MINE`', '`WS-MINE`'))); await all(me, 'blocked', [...TILES, 'gh pr merge 3']); // a branch cannot appoint itself
+    writeFileSync(join(me, REGISTER), roles('`WS-MINE`', '`WS-MINE`')); put(me, own('WS-MINE'), file('WS-MINE', 'feature/mine') + '\n## Roles\n\n| Role | Who |\n|---|---|\n| Map-release owner | `WS-MINE` |\n'); await all(me, 'blocked', [...TILES, 'gh pr merge 3']); // a branch cannot appoint itself
     git(me, 'checkout', '-q', '.'); appoint(undefined, '`WS-OTHER`'); put(me, 'cities/kelowna/tiles.env', 'A=3\n'); await all(me, 'blocked', TILES); expect((await guard(me, TILES[0]!)).err).toContain('which is WS-OTHER');
     git(me, 'checkout', '-q', '.'); appoint(undefined, '`WS-MINE`'); put(me, 'cities/kelowna/tiles.env', 'A=3\n'); await all(me, 'asked', TILES); await all(me, 'blocked', ['git push -f origin tiles', 'git push origin :tiles', 'gh pr merge 3']);
   });
@@ -280,9 +307,11 @@ describe('the wiring', () => {
     await start(me); for (const c of ['git add -A && git commit -m x', 'git push origin main', 'git merge origin/feature/other', 'npm run build', 'git fetch origin && git rebase origin/main', 'sh tools/pack-city.sh']) await guard(me, c);
     expect(files()).toBe(before);
   });
-  it('the real register can be read: each workstream has a section, a branch and a line in the overview', () => {
-    const text = readFileSync(REGISTER, 'utf8'), body = text.split('\n## Template')[0]!, ids = [...body.matchAll(/^### (\S+)/gm)].map((m) => m[1]!), listed = [...body.matchAll(/^\| \[(WS-\w+)\]\(#(\S+)\) \| `([^`]+)`/gm)];
-    expect(new Set(ids).size).toBe(ids.length); expect(listed.map((m) => m[1]).sort()).toEqual([...ids].sort());
-    for (const [, id, anchor, branch] of listed) { expect(anchor).toBe(id!.toLowerCase()); expect(body.split(`### ${id}\n`)[1]!.split('\n### ')[0]).toContain(`| Branch | \`${branch}\``); }
+  it('the real workstreams can be read: each has a file of its own name and a branch, and none is in the register', () => {
+    const names = readdirSync(STREAMS).filter((f) => f !== 'TEMPLATE.md'), text = names.map((f) => readFileSync(`${STREAMS}/${f}`, 'utf8')), branches = text.map((t) => /^\| Branch \| `([^`]+)`/m.exec(t)?.[1]);
+    expect(names.length).toBeGreaterThan(17); names.forEach((f, i) => { expect(f).toMatch(/^WS-[A-Z]+\.md$/); expect(text[i]!.split('\n')[0]).toBe(`# ${f.slice(0, -3)}`); expect(text[i]!.match(/^# /gm)).toHaveLength(1); expect(text[i], f).not.toMatch(/^(<<<<<<<|=======|>>>>>>>)/m); expect(branches[i], f).toBeTruthy(); });
+    expect(new Set(branches).size).toBe(branches.length);
+    // an entry or a row put there again would bring back the place where every two branches clash
+    const register = readFileSync(REGISTER, 'utf8'); expect(register).not.toMatch(/^### WS-/m); expect(register).not.toMatch(/^\| \[?WS-/m); expect(register).toMatch(/^## Roles$/m);
   });
 });

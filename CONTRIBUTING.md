@@ -10,7 +10,7 @@ and their reasons are in [docs/WORKTREE-PROTOCOL.md](docs/WORKTREE-PROTOCOL.md).
 
 - **Start.** Run `git fetch origin`. In a Claude cloud session you already have a worktree and a branch. On your own computer:
   `git worktree add --no-track -b feature/name ../living-okanagan-name origin/main`, then `npm ci` in the new folder.
-- **Register.** Copy the template at the end of [docs/WORKTREE-REGISTER.md](docs/WORKTREE-REGISTER.md) into a section of your own, say which files and interfaces are yours, commit
+- **Register.** Copy [docs/workstreams/TEMPLATE.md](docs/workstreams/TEMPLATE.md) to a file of your own beside it, `WS-NAME.md`, say which files and interfaces are yours, commit
   it on your branch and push. Others see it from there.
 - **Stay in step.** Fetch before anything risky, and look at `git log HEAD..origin/main`. Merge `origin/main` when it matters to your work, not each time it moves.
 - **Shared files.** See who else has changed a file before you do: the session-start report lists them. To see another branch's version, `git diff origin/main...origin/their-branch -- path`. If a

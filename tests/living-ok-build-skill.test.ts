@@ -55,8 +55,10 @@ describe('/living-ok-build', () => {
     for (const d of DOCS) { expect(all).toContain(d); expect(existsSync(d), d).toBe(true); }
     const headings = DOCS.flatMap((d) => read(d).split('\n').filter((l) => /^#+ /.test(l)).map((l) => l.replace(/^#+ (\d+\. )?/, '')));
     for (const h of ['Building and testing', 'Where they meet', 'Ground types', 'Cards for places', 'Files and interfaces', 'What can go on meanwhile']) { expect(all).toContain(`"${h}"`); expect(headings).toContain(h); }
-    for (const f of ['Can resume', 'Risks', 'Agreed shared files', 'Interfaces']) expect(read(DOCS[2]!)).toContain(`| ${f} |`);
-    for (const w of ['WS-MISSION', 'WS-KETTLE']) { expect(all).toContain(w); expect(read(DOCS[2]!)).toContain(`### ${w}`); }
+    const streams = readdirSync('docs/workstreams').map((f) => read(`docs/workstreams/${f}`)).join('\n');
+    for (const f of ['Can resume', 'Risks', 'Agreed shared files', 'Interfaces']) expect(streams).toContain(`| ${f} |`);
+    for (const w of ['WS-MISSION', 'WS-KETTLE']) { expect(all).toContain(w); expect(read(`docs/workstreams/${w}.md`)).toContain(`# ${w}\n`); }
+    for (const d of ['docs/workstreams/', 'TEMPLATE.md']) expect(all).toContain(d); expect(existsSync('docs/workstreams/TEMPLATE.md')).toBe(true);
     expect(existsSync('.claude/hooks/session-start.mjs')).toBe(true);
   });
 });
