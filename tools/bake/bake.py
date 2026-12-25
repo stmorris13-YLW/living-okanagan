@@ -489,8 +489,7 @@ def wide(k):
     return 0 if W_ITEMS[k][4] else int(np.clip(round(math.log10(max(W_ITEMS[k][0].area, 1)) * 30), 0, 255))
 # Streets laid on the ground as it is drawn (lay.py): bake.json "lay" [how far off it they may lie, in metres, [west, south, east, north] or
 # nothing], the box in metres from the middle of the map, and only in a tile with a hectare of pavement or more: in hilly country it doubles
-# the size of a tile's ground. Finer ground has a way of its own (halves(), and tar under its roads), and so have the finer squares of a beach,
-# whose streets bend every four metres: what lies on those stays as it is.
+# the size of a tile's ground. Finer ground has a way of its own (halves(), and tar under its roads).
 LAY = BAKE.get('lay')
 def built_up(*ms):
     a = 0.0
@@ -499,11 +498,16 @@ def built_up(*ms):
         v, k, i = np.concatenate(m.v), np.concatenate(m.a), np.concatenate(m.i).reshape(-1, 3); a += np.abs(lay.plan(v[i[np.isin(k[i[:, 0], 0], (MAT['sidewalk'], MAT['kerbside']))]])).sum()
     return a > 1e4
 def settle(base, ov_, rd_, x0, n0, allow):
-    i0, j0, k, m = round((x0 - GX0) / CELL), round((n0 - GN0) / CELL), round(TILE / CELL), 3; a, b = max(i0 - m, 0), max(j0 - m, 0); at = np.s_[b:j0 + k + m, a:i0 + k + m]; g = lay.Ground(HG[b:j0 + k + m + 1, a:i0 + k + m + 1], GX0 + a * CELL, GN0 + b * CELL, CELL, None if SHORE is None else SHORE.at[at] >= 0)
-    def one(M, f):
+    i0, j0, k, m = round((x0 - GX0) / CELL), round((n0 - GN0) / CELL), round(TILE / CELL), 3; a, b = max(i0 - m, 0), max(j0 - m, 0); xa, nb = GX0 + a * CELL, GN0 + b * CELL
+    fine_ = None if SHORE is None else SHORE.at[b:j0 + k + m, a:i0 + k + m] >= 0; g = lay.Ground(HG[b:j0 + k + m + 1, a:i0 + k + m + 1], xa, nb, CELL, fine_); on = [g]
+    if g.but is not None:      # the finer squares of a beach are folded the same way, only smaller: a ground of their own
+        h, w = fine_.shape; c = CELL / beach.K; X, N = np.meshgrid(xa + np.arange(w * beach.K + 1) * c, nb + np.arange(h * beach.K + 1) * c); on.append(lay.Ground(SHORE(X, N), xa, nb, c, ~np.repeat(np.repeat(fine_, beach.K, 0), beach.K, 1)))
+    def one(M, f, on):
         if not M.n: return M
-        v, at, ix = f(np.concatenate(M.v).astype('f8'), np.concatenate(M.a).astype('u1'), np.concatenate(M.i).reshape(-1, 3)); out = Mesh(); out.add(v, at, ix); return out
-    laid = lambda v, at, ix: lay.laid(v, at, ix, g, allow); top = one(ov_, laid); return one(base, lambda v, at, ix: lay.parted(v, at, ix, g)), top, top if rd_ is ov_ else one(rd_, laid)
+        v, at, ix = np.concatenate(M.v).astype('f8'), np.concatenate(M.a).astype('u1'), np.concatenate(M.i).reshape(-1, 3)
+        for g in on: v, at, ix = f(v, at, ix, g)
+        out = Mesh(); out.add(v, at, ix); return out
+    laid = lambda v, at, ix, g: lay.laid(v, at, ix, g, allow); top = one(ov_, laid, on); return one(base, lay.parted, on[:1]), top, top if rd_ is ov_ else one(rd_, laid, on)
 def ground_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; bx = box(x0, n0, x0 + TILE, n0 + TILE)
     if not bx.intersects(LIMIT): return None
