@@ -45,7 +45,7 @@ def test_each_keeps_to_its_own_ground():
     school = [(9.7, 14.4), (-9.7, 14.4), (-9.7, -14.4), (9.7, -14.4)]; play = [(6.1, 14.5), (-6.6, 13.8), (-11, 4.4), (-8.7, -8.3), (0, -14.4), (13, -4.2), (8.6, 5.1)]
     hall = [(-10.6, 11.3), (-18.9, 11.3), (-18.6, 3.1), (-19.3, 3.1), (-19.1, -8.5), (-19.7, -8.5), (-19.7, -11.2), (19.4, -11.1), (19.3, 11.7), (11.3, 11.7), (11.3, 8.4), (-10.6, 8.4)]
     porch = Polygon(hall).union(shapely.box(-10.6, 8, 11.3, 12))
-    for name, o, slack in (('Rutland Centennial Hall', porch, 1.0), ('Roxby Square', R.SQUARE, .1), ('Ben Lee Waterpark', R.SPLASH, .1), ('Ben Lee Park playground', R.SWINGS, .1), ('Okanagan Sikh Temple', shapely.box(-32, -5.8, -28, 6.5).union(Polygon(R.TEMPLE)), .5), ("St. Aidan's Church", church, 1.7), ('Old Rutland Elementary School', school, 1.0), ('Rutland Centennial Park playground', play, .6)):
+    for name, o, slack in (('Rutland Centennial Hall', porch, 1.0), ('Roxby Square', R.SQUARE, .1), ('Kelowna BMX Club', R.TRACK, .1), ('Ben Lee Waterpark', R.SPLASH, .1), ('Ben Lee Park playground', R.SWINGS, .1), ('Okanagan Sikh Temple', shapely.box(-32, -5.8, -28, 6.5).union(Polygon(R.TEMPLE)), .5), ("St. Aidan's Church", church, 1.7), ('Old Rutland Elementary School', school, 1.0), ('Rutland Centennial Park playground', play, .6)):
         ground = (Polygon(o) if isinstance(o, list) else o).buffer(slack, join_style='mitre'); m = next(m for m in MINE if m['name'] == name)
         for v, _, _ in shape(m):
             out = [tuple(p) for p in v[:, :2] if not ground.contains(shapely.Point(p))]; assert not out, (name, out[:3])
@@ -60,6 +60,7 @@ def test_the_maps_own_blocks_make_way():
 def test_every_model_has_a_card_that_owns_up():
     cards = {c['name']: c for c in CITY['landmarks']}
     for m in MINE:
+        if m['name'] == 'Kelowna BMX Club': assert m['name'] not in cards; continue                       # it has a pin of its own among the bike tracks: not a second one
         c = cards[m['name']]; assert np.hypot(*(np.array(c['at']) - at(m))) < 3 and 'representative' in c['about'], m['name']
 
 def test_lots_are_drawn_only_where_the_map_or_the_zoning_says():

@@ -226,6 +226,35 @@ def ben_lee_play(Kit):
         return lean(k.set(x, n, g), x, n, .081, 0.0)
     return pieces
 
+# ---------------------------------------------------------------------------------------------------- the bike track in Rutland Recreation Park
+TRACK = [(1, 69), (-3, 65), (-5, 52), (-13, 41), (-21, 42), (-29, 11), (-31, -61), (28, -62), (29, 59), (18, 70)]              # the map's outline of it
+LAY = np.array([[0, -.1, -.3, -.9, -1, -1, -1, -1], [0, 0, 0, 0, -.7, -.9, -1, -1], [.2, 0, 0, 0, -.4, -.7, -.9, -1], [.2, 0, 0, 0, 0, -.4, -.8, -1], [.2, 0, 0, 0, 0, -.4, -.8, -1],
+                [.2, 0, 0, 0, 0, -.4, -.8, -1], [.2, 0, -.1, -.3, -.7, -.9, -1, -1], [.2, -.1, -.4, -1, -1, -1, -1.1, -1.2], [0, -.4, -.7, -1, -1, -1.2, -1.5, -1.8]])       # how the ground lies under it: every 8 m east from -31, every 15 m south from 60
+def lie(x, y):
+    a, b = np.clip((x + 31) / 8, 0, 6.999), np.clip((60 - y) / 15, 0, 7.999); i, j = int(a), int(b); a, b = a - i, b - j
+    return float((LAY[j, i] * (1 - a) + LAY[j, i + 1] * a) * (1 - b) + (LAY[j + 1, i] * (1 - a) + LAY[j + 1, i + 1] * a) * b)
+def bank(path, left, right, wide, foot=1.9):
+    """packed earth along a path: a riding surface `wide` across, at heights left and right over the ground, and sloping sides"""
+    P = np.asarray(path, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; v = np.column_stack([-d[:, 1], d[:, 0]]); n = len(P); z = np.max([[lie(*q) for q in P + v * o] for o in (-wide / 2 - .7, 0, wide / 2 + .7)], axis=0) + .1          # on the higher side of ground that falls across it
+    row = lambda o, h: np.column_stack([P + v * o, z + h]); V = np.vstack([row(-wide / 2 - .7, -foot), row(-wide / 2, np.asarray(right)), row(wide / 2, np.asarray(left)), row(wide / 2 + .7, -foot)]); T = []
+    for i in range(n - 1):
+        for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)): T += [(a * n + i, a * n + i + 1, b * n + i + 1), (a * n + i, b * n + i + 1, b * n + i)]
+    T += [(0, n, 2 * n), (0, 2 * n, 3 * n), (n - 1, 3 * n - 1, 2 * n - 1), (n - 1, 4 * n - 1, 3 * n - 1)]; return V, np.array(T).reshape(-1)
+def bike_track(Kit):
+    """a start hill, four straights with rollers and three banked turns"""
+    def pieces(x, n, g):
+        k, D, H = Kit(), '#c2a27c', '#a98a64'; lanes, top, low, w = (22, 11, 0, -11), 30, -44, 6.0          # clear of the club's own building on the west
+        def straight(px, a, b, start=0.0):
+            t = np.linspace(a, b, int(abs(b - a) // 1.3) + 1); s = np.abs(t - a); h = .35 + .85 * np.sin(np.clip(s - 5, 0, None) * math.pi / 9) ** 4 * (np.abs(t - b) > 5) + start * np.clip(1 - s / 15, 0, 1) ** 1.6; k.add(bank([(px, q) for q in t], h, h, w), D)
+        def turn(x0, x1, y, way):                                                                      # half a circle, its outer edge thrown up
+            c, r = (x0 + x1) / 2, (x0 - x1) / 2; t = np.linspace(0, math.pi, 15); up = .35 + 1.7 * np.sin(t) ** .7; q = [(c + r * math.cos(a), y + way * r * math.sin(a)) for a in t]; flat = np.full(15, .35)
+            k.add(bank(q, up if way < 0 else flat, flat if way < 0 else up, w), H)
+        straight(lanes[0], 58, low, 2.6); turn(lanes[0], lanes[1], low, -1); straight(lanes[1], low, top); turn(lanes[1], lanes[2], top, 1); straight(lanes[2], top, low); turn(lanes[2], lanes[3], low, -1); straight(lanes[3], low, 4)
+        z = lie(lanes[0], 58) + 2.95; k.block(lanes[0] - 3, 57.6, lanes[0] + 3, 60.6, z - 4.5, z, H); k.block(lanes[0] - 3, 57.3, lanes[0] + 3, 57.5, z, z + .5, '#c8322b')                          # the start, and its gate
+        for sx in (-2.9, 2.9): k.bar((lanes[0] + sx, 58, z), (lanes[0] + sx, 58, z + 1.1), .07, '#dfe5e8'); k.bar((lanes[0] + sx, 60.4, z), (lanes[0] + sx, 60.4, z + 1.1), .07, '#dfe5e8'); k.bar((lanes[0] + sx, 58, z + 1.05), (lanes[0] + sx, 60.4, z + 1.05), .07, '#dfe5e8')
+        return k.set(x, n, g)
+    return pieces
+
 def models(Kit, _m):
     ring = lambda *b: list(box(*b).exterior.coords)[:-1]
     return [
@@ -237,4 +266,5 @@ def models(Kit, _m):
         _m('Okanagan Sikh Temple', 7968, 1788, 26, sikh_temple(Kit), clear=30, outline=[tuple(q) for q in Polygon(TEMPLE).buffer(2.2, join_style='mitre').exterior.coords[:-1]]),
         _m('Ben Lee Waterpark', 6696, 628, 12, waterpark(Kit)),
         _m('Ben Lee Park playground', 6741, 635, 12, ben_lee_play(Kit)),
+        _m('Kelowna BMX Club', 8372, 1070, 21, bike_track(Kit)),                                       # its card is outdoors.json's
     ]
