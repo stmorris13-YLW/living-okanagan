@@ -79,7 +79,7 @@ void main(){
     alb*=.94+.1*noise(vW.xz*.021);
     if(m>=30&&m<=32){
       float vis=smoothstep(1.3,.25,px), dash=step(.6,fract(vAlong/12.)); vec3 wl=vec3(.93,.91,.86), yl=vec3(.86,.66,.2);
-      float lw=(hw*2.-(m==32?2.4:m==31?1.6:2.))/max(n,1.);
+      float lw=(hw*2.-(m==32?(mod(vInfo,128.)>63.5?.6:2.4):m==31?1.6:2.))/max(n,1.);
       if(n>1.5&&vInfo<127.5){ for(float k=1.;k<n;k++){ float c=-lw*n*.5+lw*k; bool ctr=one<.5&&abs(k-floor(n*.5))<.1; if(ctr) alb=mix(alb,yl,(band(d,c-.16,.05,aa)+band(d,c+.16,.05,aa))*.8*vis*step(30.5,float(m)+.6)); else alb=mix(alb,wl,band(d,c,.07,aa)*dash*.75*vis); } }
       if(m>=31&&mod(vInfo,128.)<63.5) alb=mix(alb,wl,band(abs(d),hw-.55,.07,aa)*.5*vis);
     } else if(m==33){ float c=band(d,0.,.45,aa)*step(.45,fract(vAlong/60.)); alb=mix(alb,vec3(.95),max(c,band(abs(d),hw-1.2,.4,aa))*.8*smoothstep(6.,1.,px)); float el=step(.93,fract(vAlong/60.))*step(.96,ax); emit+=vec3(1.,.95,.7)*el*uLamps*6.; }
@@ -122,7 +122,7 @@ void main(){
   } else if(uLamps>.01&&(m==27||m==16||m==17||m==19||m==20||m==11)) emit+=vec3(1.,.75,.5)*alb*uLamps*(m==19?.22:m==27?.09:.045);
   ${'' /* representative traffic: simulated, density follows observed/typical conditions */}
   if(uTrafficOn>.5&&m>=30&&m<=32&&vInfo<250.){
-    float n=max(1.,floor(mod(vInfo,16.)+.5)), one=step(15.5,mod(vInfo,32.)), hw=vW8*.5, lw=(hw*2.-(m==32?2.4:m==31?1.6:2.))/n, d=vAcross*hw+lw*n*.5, ln=floor(d/lw);
+    float n=max(1.,floor(mod(vInfo,16.)+.5)), one=step(15.5,mod(vInfo,32.)), hw=vW8*.5, lw=(hw*2.-(m==32?(mod(vInfo,128.)>63.5?.6:2.4):m==31?1.6:2.))/n, d=vAcross*hw+lw*n*.5, ln=floor(d/lw);
     if(ln>=0.&&ln<n){
       float dir=one>.5?1.:(ln>=n*.5?1.:-1.); float spd=(m==32?24.:m==31?10.:7.5)*(.9+.2*h11(ln+3.)); float gap=m==32?42.:m==31?38.:74.;
       float s=dir*vAlong-uTime*spd; float cell=floor(s/gap); float r=h21(vec2(cell+ln*17.,floor(mod(vInfo,64.)+.5)+7.)); float den=uTraffic*(m==32?.95:m==31?.7:.42);

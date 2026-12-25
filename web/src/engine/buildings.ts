@@ -34,7 +34,8 @@ void main(){
     else if(st==0){ wall=pick(vec3(.72,.71,.67),vec3(.50,.52,.50),vec3(.66,.58,.45),vec3(.30,.36,.40),r); wall=mix(wall,pick(vec3(.46,.33,.24),vec3(.58,.52,.40),vec3(.33,.38,.30),vec3(.80,.79,.76),r2),step(.55,r3)); roof=pick(vec3(.20,.19,.185),vec3(.27,.24,.22),vec3(.24,.25,.265),vec3(.31,.25,.21),r2); }
     if(st!=0&&st!=8) roof=pick(vec3(.62,.62,.60),vec3(.37,.36,.345),vec3(.17,.17,.175),vec3(.46,.43,.385),r2);
   }
-  bool shops=tint==18; ${'' /* shops along the street (tools/bake/detail.py look) */}
+  bool shops=tint==18, store=tint==19; ${'' /* shops along the street, and one behind its own car park: plain walls, its front built on (tools/bake/detail.py look, store) */}
+  if(store){ wall=r<.22?vec3(.70,.65,.55):r<.42?vec3(.60,.58,.54):r<.62?vec3(.76,.75,.71):r<.78?vec3(.53,.47,.39):r<.9?vec3(.42,.42,.42):vec3(.62,.50,.40); wf=0.; }
   if(tint==2){ wall=vec3(.13,.21,.30); fh=3.8; ww=1.5; wf=.97; wfh=.9; glass=1.; }
   if(tint==9){ wall=vec3(.84,.84,.82); roof=vec3(.80,.80,.78); }
   ${'' /* materials from OSM parts and hand-built landmarks (tools/bake/solids.py TINT): 10 gold glass, 11 titanium,
@@ -89,6 +90,7 @@ void main(){
         vec3 sc=b2<.2?vec3(.05,.13,.20):b2<.4?vec3(.42,.06,.05):b2<.55?vec3(.05):b2<.7?vec3(.70,.68,.62):b2<.85?vec3(.09,.24,.14):vec3(.62,.40,.08); alb=mix(alb,sc,sg*step(.3,fract(b1*7.7))); spec=g*.7;
         float late=smoothstep(8.,9.5,uHour)*(1.-smoothstep(19.5,22.5,uHour)); emit+=vec3(1.,.80,.56)*g*uLamps*(.10+.62*late*step(.12,b2))+sc*sg*uLamps*.5*step(.3,fract(b1*7.7)); }
     }
+    if(store){ alb*=1.-.20*(1.-smoothstep(1.05,1.05+px,v)); alb=mix(alb,mix(wall*.62,vec3(.80,.79,.76),step(.5,r3)),smoothstep(H-1.15-px,H-1.15,v)*.75); alb*=1.-.13*(1.-smoothstep(.03,.03+px,abs(fract(u/7.4)-.5)*7.4))*smoothstep(.6,.08,px); }
     if(st==0&&px<.25) alb*=.95+.07*step(.5,fract(v*4.));
     if(st==2&&v<1.4) alb*=.85; if(v>H-.7&&st!=0&&st!=8&&H>6.) alb*=1.1;
     ao=mix(.52,1.,smoothstep(-1.,9.,v)); if(glass>.5) ao=mix(ao,1.,.3);

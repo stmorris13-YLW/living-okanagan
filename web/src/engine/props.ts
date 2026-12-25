@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { COMMON_FRAG, COMMON_VERT, U } from './env.ts';
 
 /**
- * What stands about a place drawn in detail: parked cars, moored boats, lamp posts, benches, signals; and in its parks the
+ * What stands about a place drawn in detail: parked cars, moored boats, lamp posts, benches, signals, the lamps of a car park; and in its parks the
  * fences, goals, dugouts and floodlights of the fields and the railings of the footbridges. The tile gives the
  * place, the way it faces and the kind (tools/bake/detail.py PROP); its size and colour come from the place, so they hold still.
  */
-export const KINDS = ['car', 'launch', 'yacht', 'davit', 'post', 'bench', 'signal', 'shelter', 'table', 'fence', 'backstop', 'goal', 'mast', 'dugout', 'stand', 'railing', 'board', 'bed'] as const;
+export const KINDS = ['car', 'launch', 'yacht', 'davit', 'post', 'bench', 'signal', 'shelter', 'table', 'fence', 'backstop', 'goal', 'mast', 'dugout', 'stand', 'railing', 'board', 'bed', 'lotlamp'] as const;
 /** how far off each kind stops being drawn, as a share of the farthest */
-export const REACH = [1, 1, 1, 0.55, 0.55, 0.3, 0.6, 0.45, 0.3, 0.4, 0.7, 0.5, 1, 0.6, 0.6, 0.4, 0.35, 0.35];
+export const REACH = [1, 1, 1, 0.55, 0.55, 0.3, 0.6, 0.45, 0.3, 0.4, 0.7, 0.5, 1, 0.6, 0.6, 0.4, 0.35, 0.35, 0.6];
 // a corner is an anchor, stretched to the size of the car it is on, and an offset in metres from it; and what it is made of
 const enum P { Body, Glass, Top, Dark, White, Metal, Wood, Lamp, Cloth, Red, Amber, Green, Pole, Net, Leaf }
 type Mesh = { off: number[]; anc: number[] };
@@ -57,6 +57,7 @@ function shape(kind: string, near: boolean): Mesh {
   if (kind === 'railing') { pole(m, 0, 1, -0.2, 1.2, 0.05, 0.05, P.Wood); boxy(m, -0.06, 0.06, 1.14, 1.2, -1, 1, P.Wood); for (const y of [0.15, 0.45, 0.8]) boxy(m, -0.025, 0.025, y, y + 0.09, -1, 1, P.Wood); }
   if (kind === 'board') { for (const z of [-0.62, 0.56]) boxy(m, -0.04, 0.04, 0, 2.0, z, z + 0.08, P.Wood); boxy(m, -0.03, 0.05, 0.85, 1.75, -0.54, 0.56, P.White); boxy(m, -0.3, 0.35, 2.0, 2.08, -0.85, 0.85, P.Wood, P.Wood, [0, 0, 0.05]); }
   if (kind === 'bed') { boxy(m, -0.6, 0.6, 0, 0.36, -1.5, 1.5, P.Wood, P.Leaf); for (let i = 0; i < 6; i++) boxy(m, -0.45 + (i % 2) * 0.5, 0.0 + (i % 2) * 0.5, 0.3, 0.55 + (i % 3) * 0.12, -1.35 + i * 0.46, -0.98 + i * 0.46, P.Leaf, P.Leaf, [0.1, 0.1, 0.1]); }
+  if (kind === 'lotlamp') { boxy(m, -0.3, 0.3, 0, 0.75, -0.3, 0.3, P.Metal); pole(m, 0, 0, 0.75, 9.4, 0.1, 0.07, P.Metal); boxy(m, -0.05, 0.05, 9.3, 9.4, -1.0, 1.0, P.Metal); for (const z of [-1.15, 1.15]) { boxy(m, -0.22, 0.22, 9.28, 9.44, z - 0.35, z + 0.35, P.Pole); face(m, [[-0.2, 9.27, z - 0.32], [0.2, 9.27, z - 0.32], [0.2, 9.27, z + 0.32], [-0.2, 9.27, z + 0.32]], P.Lamp); } }
   return m;
 }
 /** [near, far] geometry of a kind; only a car has a plainer one for far off */

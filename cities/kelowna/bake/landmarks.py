@@ -1,43 +1,14 @@
-"""Downtown Kelowna's landmarks, built by hand (our own work: no third-party models, and nothing traced from a photograph).
+"""Downtown Kelowna's landmarks (midtown.py, mission.py and northend.py have the others), built by hand (our own work: no third-party models, and nothing traced from a photograph).
 Sizes are the published ones where the City or the press gives them; the rest of each shape is our reading of written descriptions,
 and city.json "landmarks" says so on the card. Read by tools/bake/bake.py: local metres, x east, n north, z up; pieces(x, n, ground)
 gives [(vertices, triangles, style, tint)]. The bake keeps sixteenths of a metre, so nothing here is thinner than 0.12 m."""
-import math, numpy as np
+import math, os, sys, numpy as np
 from shapely.geometry import Point, Polygon, box
-from solids import extrude, lathe, paint, part_solid, TINT
+from solids import extrude, lathe, part_solid, TINT
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit import Kit, _m, sheet, tube
+import midtown
 
-LAT, LON, M_LAT, M_LON = 49.8872, -119.4965, 111226.887, 71863.334     # the middle of the map, and metres in a degree there
-def _ll(x, n): return dict(lat=LAT + n / M_LAT, lon=LON + x / M_LON)
-def _turn(v, deg):
-    a = math.radians(deg); v = np.asarray(v, float).copy(); c, s = math.cos(a), math.sin(a); v[:, 0], v[:, 1] = v[:, 0] * c - v[:, 1] * s, v[:, 0] * s + v[:, 1] * c; return v
-class Kit:
-    """solids gathered about a point, then turned and set down"""
-    def __init__(k): k.parts = []
-    def add(k, vt, colour, style='structure'): k.parts.append((np.asarray(vt[0], float), np.asarray(vt[1]).reshape(-1), style, paint(colour) if isinstance(colour, str) else colour)); return k
-    def block(k, x0, y0, x1, y1, z0, z1, colour, style='structure'): return k.add(part_solid(box(x0, y0, x1, y1), z0, z1, floor=z0 > .3, below=0), colour, style)
-    def disc(k, x, y, r, z0, z1, colour, n=24): return k.add(extrude(Point(x, y).buffer(r, quad_segs=n // 4), z0, z1, 0), colour)
-    def tube(k, path, radii, colour, sides=8): return k.add(tube(path, radii, sides), colour)
-    def bar(k, a, b, r, colour): return k.add(tube([a, b], [r, r], 4), colour)
-    def set(k, x, n, g, deg=0.0): return [(_turn(v, deg) + (x, n, g), t, s, c) for v, t, s, c in k.parts]
-def tube(path, radii, sides=8):
-    """a round solid along a path, closed at both ends"""
-    P = np.asarray(path, float); R = np.broadcast_to(np.asarray(radii, float), len(P)); T = np.gradient(P, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1), 1e-9)[:, None]
-    up = np.array([0, 0, 1.0]) if abs(T[0][2]) < .9 else np.array([1.0, 0, 0]); V, I, a = [], [], np.arange(sides)
-    for p, t, r in zip(P, T, R):
-        u = np.cross(up, t); u = u / max(np.linalg.norm(u), 1e-9); w = np.cross(t, u); up = w; q = 2 * math.pi * (a + .5) / sides; V.append(p + r * (np.cos(q)[:, None] * u + np.sin(q)[:, None] * w))
-    j = (a + 1) % sides
-    for i in range(len(P) - 1): n = i * sides; I.append(np.column_stack([n + a, n + j, n + sides + a, n + j, n + sides + j, n + sides + a]))
-    e = (len(P) - 1) * sides; I += [np.array([[0, m + 1, m] for m in range(1, sides - 1)]), np.array([[e, e + m, e + m + 1] for m in range(1, sides - 1)])]
-    return np.vstack(V), np.concatenate([i.reshape(-1) for i in I])
-def sheet(f, nu, nv, thick=.2):
-    """a curved sheet: f(u, v) -> a point, u and v from 0 to 1, with a back, and an edge between"""
-    U, W = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing='ij'); P = np.array([[f(u, v) for u, v in zip(a, b)] for a, b in zip(U, W)], float)
-    du, dv = np.gradient(P, axis=0), np.gradient(P, axis=1); N = np.cross(du, dv); N /= np.maximum(np.linalg.norm(N, axis=2), 1e-6)[..., None]; A, B = P + N * thick / 2, P - N * thick / 2; k = (nu + 1) * (nv + 1); ix = lambda i, j: i * (nv + 1) + j; T = []
-    for i in range(nu):
-        for j in range(nv): a, b, c, d = ix(i, j), ix(i + 1, j), ix(i + 1, j + 1), ix(i, j + 1); T += [(a, b, c), (a, c, d), (k + a, k + c, k + b), (k + a, k + d, k + c)]
-    rim = [ix(i, 0) for i in range(nu + 1)] + [ix(nu, j) for j in range(1, nv + 1)] + [ix(i, nv) for i in range(nu - 1, -1, -1)] + [ix(0, j) for j in range(nv - 1, 0, -1)]
-    for a, b in zip(rim, rim[1:] + rim[:1]): T += [(a, k + a, b), (b, k + a, k + b)]
-    return np.vstack([A.reshape(-1, 3), B.reshape(-1, 3)]), np.array(T).reshape(-1)
 WHITE, STONE, WATER, STEEL = '#f4f4f0', '#b9b2a4', '#4d9fbd', '#c9cdd0'
 def basin(k, r, rim=.45, wall=.4):
     k.add(lathe([(0, 0), (r, 0), (r, rim), (r - wall, rim), (r - wall, .05), (0, .05)], 40), STONE); return k.disc(0, 0, r - wall, 0, rim - .15, WATER, 40)
@@ -179,10 +150,9 @@ def skate_hut(x, n, g):
     for q in np.asarray(p.buffer(.9, join_style='mitre').exterior.coords)[:-1]: k.block(q[0] - .13, q[1] - .13, q[0] + .13, q[1] + .13, 0, 4.7, STEEL)
     return k.set(x, n, g)
 
-def _m(name, x, n, radius, pieces, **more): return dict(name=name, **_ll(x, n), radius=radius, pieces=pieces, **more)
 MODELS = [
     _m('The Sails', -206, -98, 7.5, the_sails), _m('Ogopogo', -180, -76, 4, ogopogo), _m('Bear', -56.1, 82.9, 8, bear, clear=9.5), _m('W.A.C. Bennett Clock Tower', 105, 37, 4.8, clock_tower),
     _m('Rhapsody', -11, 704, 8, rhapsody), _m('Island Stage', -254.6, 575.2, 9, island_stage), _m('Prospera Place', 109.6, 629.9, 30, prospera, outline=[tuple(q) for q in Polygon(ARENA - (109.6, 629.9)).buffer(1.5, join_style='mitre').exterior.coords[:-1]]), _m('UBCO Downtown', 369.8, 233.7, 12, ubco, outline=[(-34, -17), (21, -17), (21, 24), (4, 32), (-28, 2)]),
     _m('Stuart Park Ice Rink', -28.4, 112.6, 8, skate_hut, clear=11), _m('City Park Water Park', -450, -292, 14, water_park), _m('City Park playground', -509, -387, 14, playground),
 ]
-import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import mission, northend; MODELS += mission.models(Kit, _m) + northend.models(Kit, _m)
+import mission, northend; MODELS += midtown.MODELS + mission.models(Kit, _m) + northend.models(Kit, _m)

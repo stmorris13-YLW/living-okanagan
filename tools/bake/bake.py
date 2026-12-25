@@ -161,13 +161,13 @@ def lanes(s, d):
     try: return max(1, min(6, int(float(s.split(';')[0]))))
     except Exception: return d
 ROADS = []; UNDER = ski.lit_ground(PISTES)
-LANES = [(re.compile(p, re.I), int(k)) for p, k in BAKE.get('lanes', [])]   # lanes each way on a one-way road, or in all, where the source has none
+LANES = [(re.compile(p, re.I), int(k), box(*b[0]) if b else None) for p, k, *b in BAKE.get('lanes', [])]   # lanes each way on a one-way road, or in all, where the source has none
 SURFACE = {'unpaved': 'trail', 'gravel': 'trail', 'dirt': 'trail', 'paving_stones': 'plaza'}
 for (g, c, link, br, tn, ly, name, ln, ow, svc, ref, sw, hw, ms, lit), made in zip(L['road'], L.get('surface') or [''] * len(L['road'])):
     if tn or svc == 'crosswalk': continue   # a crossing is paint on the road, not a path over it
     one = ow in ('yes', '1', '-1')
     d = 1 if link else (DEFL[c] if (not one or c in (0,)) else max(1, DEFL[c] - (1 if c > 3 else 0)))
-    if not link and not ln: d = next((k for rx, k in LANES if rx.search(name or '')), d)
+    if not link and not ln: d = next((k for rx, k, b in LANES if rx.search(name or '') and (b is None or b.contains(g.centroid))), d)
     n = lanes(ln, d); w = n * WIDTH[c]
     if c == 5: w = max(w, 4.8 if one else 6.4); w += 1.4 if not one else 1.8
     if c in (2, 3, 4) and not link: w += 1.4
@@ -431,7 +431,9 @@ def ground_tile(tx, ty):
     base, ov_, st, wa = Mesh(), Mesh(), Mesh(), Mesh()
     cover_ = covered(land, bx)
     if QUARTERS is not None and QUARTERS.intersects(bx):      # in a detailed neighbourhood the ground nothing else covers is paved
-        cover_ = [(k, g) for c, q in cover_ for k, g in ([('commercial', shapely.intersection(q, QUARTERS)), ('land', shapely.difference(q, QUARTERS))] if c == 'land' else [(c, q)]) if not g.is_empty]
+        ks = CV_TREE.query(bx, predicate='intersects') if CV_TREE is not None else []; known = [(COVERED[k][1], shapely.intersection(COVERED[k][0], bx)) for k in ks]; paved = shapely.difference(QUARTERS, shapely.union_all([g for _, g in known])) if known else QUARTERS
+        kinds = {c: shapely.union_all([g for k, g in known if k == c]) for c in dict.fromkeys(c for c, _ in known)}
+        cover_ = [(k, g) for c, q in cover_ for k, g in ([*((k, shapely.intersection(q, g)) for k, g in kinds.items()), ('commercial', shapely.intersection(q, paved)), ('land', shapely.difference(q, QUARTERS))] if c == 'land' else [(c, q)]) if not g.is_empty]
         if YARDS is not None: cover_ = [(k, g) for c, q in cover_ for k, g in ([('residential', shapely.intersection(q, YARDS)), (c, shapely.difference(q, YARDS))] if c == 'commercial' else [(c, q)]) if not g.is_empty]
     for c, q in cover_: drape(base, q, cells, ct, MAT[c], lie, rnd=shut if c == 'wood' else 0, halve=fine_g)
     skirt_edges(base, land, bx, height, 7, MAT['seawall'])
@@ -467,6 +469,8 @@ def ground_tile(tx, ty):
         if cl in (2, 3, 4, 5) and not link:
             for c, s0 in P[k]:
                 if not (fine_g and patch_at(tx, ty).wild(c)): ribbon(ov_, c, 2 * sum(KERB[k]) if k in KERB else w + (3.6 if cl < 5 else 2.6), MAT['sidewalk'], on(c))
+    for k in MD_TREE.query(bx, predicate='intersects') if MEDIAN else []:      # a median: concrete, and planted down the middle where it is wide
+        drape(ov_, shapely.intersection(MEDIAN[k][0], bx), cells, ct, MAT['scrub' if MEDIAN[k][1] else 'sidewalk'], lie, halve=fine_g)
     # A tile's streets reach a little over its edge. Those drawn in detail have a mesh of their own, drawn after every tile's pavements.
     town = [k for k in surf if k in KERB]; rd_ = Mesh() if town else ov_; wide_ = lambda M, k, less, kerb: [ribbon(M, c, 2 * (KERB[k][0] - less), MAT['kerbside'], on(c), kerb, along0=s0) for c, s0 in P[k]]
     for k in [k for k in surf if ROADS[k][1] > 5] + [None] * bool(town) + [k for k in surf if ROADS[k][1] <= 5]:
@@ -569,11 +573,24 @@ HTREE = STRtree([g for _, g in HOODS])
 # cities/<id>/detail.geojson, for what is no neighbourhood: a park, a creek. Those keep the ground they have. Their properties:
 # "streets": true draws their streets kerb to kerb; "paths" is what their paths are made of where the map says nothing;
 # "stream" is how wide, in metres, a stream is that the map gives only as a line without a width.
-no_ = set(BAKE.get('detail', []) + BAKE.get('roofs', [])) - {n for n, _ in HOODS}
-if no_: sys.exit(f"bake.json \"detail\" or \"roofs\" names no area here: {sorted(no_)}")
+# "spread" names those of the areas that are laid out loosely, big shops behind their own car parks and yards between houses: there
+# the open ground is what the city's zoning makes likely (bake/ground.py UNDER) before it is paved, and lamp masts stand in the car parks.
+# "corridors" [[street name, metres either side, [west, south, east, north] or nothing]] draws a main road in the same way beyond the
+# areas, inside a box in metres from the middle of the map; "hov" [[street name, box or nothing]] is where the kerb lane is kept
+# for buses and shared cars.
+no_ = set(BAKE.get('detail', []) + BAKE.get('roofs', []) + BAKE.get('spread', [])) - {n for n, _ in HOODS}
+if no_: sys.exit(f"bake.json \"detail\", \"roofs\" or \"spread\" names no area here: {sorted(no_)}")
 _df = os.path.join(CITY_DIR, 'detail.geojson'); SPOTS = [(to_local(shapely.geometry.shape(f['geometry'])).buffer(0), f['properties']) for f in json.load(open(_df, encoding='utf8'))['features']] if os.path.exists(_df) else []
 join_ = lambda gs: shapely.union_all(gs) if gs else None
-QUARTERS = join_([g for n, g in HOODS if n in set(BAKE.get('detail', []))]); TOWN = join_([g for g in [QUARTERS] if g is not None] + [g for g, p in SPOTS if p.get('streets')]); FINE = join_([g for g in [TOWN] if g is not None] + [g for g, _ in SPOTS])
+within_ = lambda g, b: not b or box(*b).contains(g.centroid); strips_ = []
+for rx, reach, *b in BAKE.get('corridors', []):
+    lines = [r[0] for r in ROADS if re.search(rx, r[8] or '') and within_(r[0], b[0] if b else None)]
+    if not lines: sys.exit(f'bake.json "corridors": no street here is called {rx}')
+    strips_.append(shapely.union_all([g.buffer(reach) for g in lines]).buffer(20).buffer(-20))
+QUARTERS = join_([g for n, g in HOODS if n in set(BAKE.get('detail', []))] + strips_); TOWN = join_([g for g in [QUARTERS] if g is not None] + [g for g, p in SPOTS if p.get('streets')]); FINE = join_([g for g in [TOWN] if g is not None] + [g for g, _ in SPOTS])
+if QUARTERS is not None and SPOTS: QUARTERS = shapely.difference(QUARTERS, join_([g for g, _ in SPOTS]))
+SPREAD = join_([g for n, g in HOODS if n in set(BAKE.get('spread', []))] + strips_)
+if SPREAD is not None: SPREAD = shapely.difference(SPREAD, join_([g for n, g in HOODS if n in set(BAKE.get('detail', [])) - set(BAKE.get('spread', []))] + [g for g, _ in SPOTS]) or Polygon()); shapely.prepare(SPREAD)
 # areas built up enough for town streets and lamps: the city's list, or every named area
 TOWNS = set(BAKE.get('dense') or [n for n, _ in HOODS])
 # areas whose streets get lamps spaced along them where no map has any: bake.json "lit", or the same areas
@@ -816,8 +833,10 @@ def canopy(tx, ty, solid):
 # ------------------------------------------------------------------ the neighbourhoods drawn in detail (detail.py)
 # A city may know more of them than the map does: bake/buildings.py, BUILDINGS(geo, box) -> [(outline, metres or None, use)];
 # bake/kerbs.py, KERBS(geo, box) -> [(line, how full of parked cars)]; bake/ground.py, GROUND(geo, box) -> [(polygon, class of
-# ground)]: all in lon/lat for a box (west, south, east, north).
+# ground)], and UNDER(geo, box) -> the same, for what lies where the map says nothing and which is paved otherwise: all in lon/lat
+# for a box (west, south, east, north).
 KERB, BARE, PAINT, PROPS, SURVEY, STREET_G, PATCHES = {}, {}, collections.defaultdict(list), collections.defaultdict(list), [], None, []
+MEDIAN, LOTS, COVERED, CV_TREE = [], None, [], None
 def stand(kind, x, n, b, z=None): PROPS[int(x // TILE), int(n // TILE)].append((x, n, float(height(x, n)) if z is None else z, detail.prop_code(kind, b)))
 def stroke(q, col=0): PAINT[int(q[:, 0].mean() // TILE), int(q[:, 1].mean() // TILE)].append((q, col))
 def fine(x, n): return FINE is not None and FINE.contains(shapely.points(x, n))
@@ -841,10 +860,11 @@ if FINE is not None:
     def ask(name, call, where):
         """what the city knows of a place, box by box, each thing once, in local metres"""
         h = hook(name); got = {}
-        for b in detail.boxes(where) if h and not where.is_empty else []:
+        for b in detail.boxes(where) if h and hasattr(h, call) and not where.is_empty else []:
             for g, *more in getattr(h, call)(GEO, lonlat(b)): got.setdefault(g.wkb, (to_local(g), *more))
         return list(got.values())
     SURVEY = ask('buildings', 'BUILDINGS', near_); kerbs_ = ask('kerbs', 'KERBS', town_)
+    if SPREAD is not None: COVERED = [(p, c) for g, c in ask('ground', 'UNDER', SPREAD) if c in MAT for p in polys(shapely.intersection(g if g.is_valid else g.buffer(0), SPREAD))]; CV_TREE = STRtree([g for g, _ in COVERED]) if COVERED else None
     # the ground the city has mapped more closely than anyone else
     more_ = [(q, c) for g, c in ask('ground', 'GROUND', near_) for q in polys(shapely.intersection(g if g.is_valid else g.buffer(0), FINE))] + [(q, 'wood') for _, g in STANDS for q in polys(g)]
     if more_: AREAS = sorted(AREAS + [(p, c) for p, c in more_ if p.area > 20], key=lambda a: (area_order.index(a[1]), -a[0].area)); ar_tree = STRtree([a[0] for a in AREAS]); AREA_INFO = {k: rows_of(p) for k, (p, c) in enumerate(AREAS) if c in ('orchard', 'vineyard')}
@@ -866,11 +886,25 @@ if FINE is not None:
             s_, _, z_ = PROF['r', i]; footbridges += 1
             for x, n, b, s in detail.railings(r[0], w / 2 + .25): stand('railing', x, n, b, float(np.interp(s, s_, z_)))
     drive = [int(i) for i in rd_tree.query(town_, predicate='intersects') if ROADS[i][1] <= 5 and not ROADS[i][4] and ROADS[i][0].length > 1]
-    kerbed = [i for i in drive if ROADS[i][1] >= 2 and not ROADS[i][9]]
+    kerbed = [i for i in drive if ROADS[i][1] >= 1 and not ROADS[i][9]]
+    for i in kerbed:
+        r = ROADS[i]
+        if r[1] == 1: ROADS[i] = (*r[:3], detail.carriageway(r[7]), *r[4:])
     KERB = dict(zip(kerbed, detail.kerb_widths([(ROADS[i][0], ROADS[i][1], ROADS[i][3], ROADS[i][8], not ROADS[i][6]) for i in kerbed], [g for g, _ in kerbs_], walls_, [shapely.points(t[0], t[1]) for v in OSM_TREES.values() for t in v if len(t) > 3 and near_.contains(shapely.points(t[0], t[1]))])))
     half_ = lambda i: KERB[i][0] if i in KERB else ROADS[i][3] / 2
     dr_tree = STRtree([ROADS[i][0] for i in drive]); way = lambda p, r=30.0: next(iter(drive[k] for k in dr_tree.query_nearest(p, max_distance=r)), None)
     STREET_G = shapely.union_all([ROADS[i][0].buffer(sum(KERB[i]) + 1.2, cap_style='flat') for i in kerbed]); shapely.prepare(STREET_G)
+    # the ground between the halves of a divided road, and the diamonds in a lane kept for buses and shared cars
+    halves = collections.defaultdict(list)
+    for i in kerbed:
+        if ROADS[i][6] and ROADS[i][1] <= 3: halves[ROADS[i][8]].append(i)
+    way_ = shapely.union_all([ROADS[i][0].buffer(half_(i), cap_style='flat') for i in drive])
+    for ks in halves.values(): MEDIAN += detail.medians([(ROADS[i][0], KERB[i][0]) for i in ks], way_)
+    MD_TREE = STRtree([g for g, _ in MEDIAN]) if MEDIAN else None
+    for rx, *b in BAKE.get('hov', []):
+        for i in kerbed:
+            if ROADS[i][6] and re.search(rx, ROADS[i][8] or '') and within_(ROADS[i][0], b[0] if b else None):
+                for q in detail.diamonds(ROADS[i][0], ROADS[i][7]): stroke(q)
     things = collections.defaultdict(list)
     for x, y, kind, tag in L.get('street', []):
         if (near_ if kind in detail.PROP and kind != 'signal' else town_).contains(shapely.points(x, y)): things[kind].append((x, y, tag))
@@ -901,7 +935,7 @@ if FINE is not None:
         p = shapely.points(x, y); i, j = way(p, 2.5), jn(p, 32.0)
         if i is None or j is None or walk_.intersects(p.buffer(6)): continue
         g = ROADS[i][0]; u = detail.tangent(g, g.project(p)); d = u if np.dot(u, np.array(JN[j][:2]) - (x, y)) > 0 else -u; stroke(detail.stop_bar(np.array([x, y]) + d * 2.9, u, half_(i), JN[j][:2], not ROADS[i][6]))
-    road_ = shapely.union_all([ROADS[i][0].buffer(half_(i), cap_style='flat') for i in drive]); shapely.prepare(road_)
+    road_ = way_; shapely.prepare(road_)
     posts = []
     for j in sorted(signalled):          # the signals face each street that leads in, from the far corner on its right
         x, n, ends = JN[j]; c = np.array([x, n]); inn = []
@@ -923,6 +957,8 @@ if FINE is not None:
         for p in polys(g):
             ss = detail.stalls(p, [sv[k] for k in sv_tree.query(p, predicate='intersects')] if sv_tree is not None else [], [walls_[k] for k in wl_tree.query(p, predicate='intersects')] + ([shapely.intersection(road_, p.envelope)] if kind == 'surface' else []), [trees_[k][:2] for k in tt.query(p, predicate='contains')] if tt is not None else [])
             for q in detail.stall_lines(ss): stroke(q)
+            for x, n, b in detail.lot_lamps(ss) if kind == 'surface' and SPREAD is not None and p.intersects(SPREAD) else []:
+                stand('lotlamp', x, n, b); t_ = int(x // TILE), int(n // TILE); LIGHTS[t_] = np.vstack([LIGHTS.get(t_, np.zeros((0, 2))), [[x, n]]])
             for x, n, b in detail.parked(ss, .62): stand('car', x, n, b); cars += 1
     games = [c for c in L.get('court', []) if c[0].intersects(FINE)]
     LIVE = shapely.union_all([a[0] for a in L['area'] if a[2] in BAKE.get('live_games', [])])      # parks whose fields the page draws itself, over the tiles
@@ -945,6 +981,8 @@ if FINE is not None:
         i = way(g.interpolate(.5, normalized=True), 14.0)
         if i is not None:
             for q in detail.bike_lane(g, ROADS[i][0], half_(i), lambda p: fk_ is not None and len(fk_.query(p.buffer(5), predicate='intersects')) > 0, [(x, n) for x, n, _ in JN]): stroke(q)
+    LOTS = [g for g, kind in L.get('lot', []) if kind == 'surface' and g.area > 400 and SPREAD is not None and g.intersects(SPREAD)]; LOTS = shapely.union_all(LOTS).buffer(4).buffer(-3) if LOTS else None
+    if LOTS is not None: shapely.prepare(LOTS)
     # boats, lamps, benches
     docks = [p for g, _, _ in L['pier'] if g.distance(FINE) < 420 for p in polys(g)]; boats = detail.berths(docks, shapely.intersection(big_ocean, FINE.buffer(700))) if docks and not big_ocean.is_empty else []
     for x, n, b in boats: stand('yacht' if detail.chance(x, n, 4) < .27 else 'launch', x, n, b, LAKE_LEVEL if LAKE_LEVEL is not None else 0.4)
@@ -994,10 +1032,12 @@ def building_tile(tx, ty):
         if name: k = names.setdefault(name, len(names) + 1)
         info.append([round((x_0 - ox) * 4), round((n_0 - on) * 4), round((x_1 - ox) * 4), round((n_1 - on) * 4), round(z0 * 4), round(top * 4), k])
 
-    def flat(pp, z0, zb, zt, sty, tint, shops=False, homes=False):
+    def flat(pp, z0, zb, zt, sty, tint, shops=False, homes=False, store=False):
         """a flat-roofed building or tower in a detailed neighbourhood: its parapet, what is on its roof, balconies and awnings"""
         rim = .9 if zt - z0 > 7 else .5; v, t = detail.crown(pp, zb, zt, rim); B.add(v, z0, sty, r, t, zt, ox, on, tint)
-        for v, t, c in detail.rooftop(pp, zt - rim, zt - z0): B.add(v, z0, sty if c is None else STY['structure'], r, t, zt, ox, on, tint if c is None else c)
+        for v, t, c in detail.plant(pp, zt - rim) if store and pp.area > 1200 else detail.rooftop(pp, zt - rim, zt - z0): B.add(v, z0, sty if c is None else STY['structure'], r, t, zt, ox, on, tint if c is None else c)
+        for v, t, c in detail.store(pp, z0, zt - z0, LOTS) if store else []:
+            sty_, tint_ = {'shops': (STY['modern'], TINT['shops']), 'dark': (STY['glass'], TINT['darkglass'])}.get(c) or (STY['structure'], c); B.add(v, z0, sty_, r, t, float(v[:, 2].max()) + (.6 if c == 'shops' else 0), ox, on, tint_)
         more = (detail.balconies(pp, z0, zt - z0, first=1 if zb - z0 < 1 else int((zb - z0) // 3.1) + 1) if homes else []) + (detail.awnings(pp, z0, STREET_G) if shops else [])
         for v, t, c in more: B.add(v, z0, STY['structure'], r, t, zt, ox, on, c)
 
@@ -1073,10 +1113,12 @@ def building_tile(tx, ty):
                         emit_mid(pp, z0, z0 + t0, STY[sty_n], r, tint); rec(*pp.bounds, z0, z0 + t0, nm)
         for p in polys(g):
             c = shapely.get_coordinates(p); z0 = float(height(c[:, 0], c[:, 1]).min()); area = p.area
-            sty_name, tint = lm if lm else (style(hood, h, area, bcls, sub or '', r), 0); shops = homes = False
+            sty_name, tint = lm if lm else (style(hood, h, area, bcls, sub or '', r), 0); shops = homes = big = False
             if near:
                 s_, shops, homes = detail.look(use, h, area, bcls, r)
-                if not lm: sty_name, tint = s_, TINT['shops'] if shops else 0
+                big = (shops or sty_name in ('industrial', 'modern') and use == 'shop') and detail.is_store(p, h, LOTS, STREET_G)
+                if big: s_, shops = 'concrete', False
+                if not lm: sty_name, tint = s_, TINT['store'] if big else TINT['shops'] if shops else 0
             sty = STY[sty_name]; o = obb(p)
             if o is None: continue
             rec(*p.bounds, z0, z0 + h, nm)
@@ -1091,7 +1133,7 @@ def building_tile(tx, ty):
             else:
                 ps = p.simplify(0.35)
                 if ps.geom_type != 'Polygon' or not ps.is_valid: ps = p
-                if near and area > 45: flat(ps, z0, z0, z0 + h, sty, tint, shops, homes); emit_mid(p, z0, z0 + h, sty, r, tint); continue
+                if near and area > 45: flat(ps, z0, z0, z0 + h, sty, tint, shops, homes, big); emit_mid(p, z0, z0 + h, sty, r, tint); continue
                 v, t = extrude(ps, z0, z0 + h); B.add(v, z0, sty, r, t, z0 + h, ox, on, tint)
             emit_mid(p, z0, z0 + (h if sty else h * .9), sty, r, tint)
 
