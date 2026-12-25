@@ -93,7 +93,7 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Workstreams | Measures areas that every feature workstream is changing, and changes none of their files. Their unmerged work is reported as "under way" |
 | Before starting | fetch; decide with the user which map is measured (the released one is suggested, `living-kelowna-city-825a949df0.tar` on 25 December, with a note on what open branches will change); read the register |
 | Mode | research |
-| State | complete: the user has read the report, 25 December 2026 |
+| State | complete |
 | Readiness | every condition for `ready` appears to be met: no hard dependency, no shared file, no open decision |
 | Authorisation | authorised by the user, 25 December 2026: grade all 111 areas and the land between them on the released map `living-kelowna-city-35b1cece0c.tar`, as a report and a script that can be run again; branch `claude/coverage-audit`; no application file changes |
 | Accepted when | the criteria of MAP-010 are met, no application file has changed, and the user has read the report |
