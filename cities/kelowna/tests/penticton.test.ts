@@ -17,6 +17,6 @@ describe("Penticton's landmarks", () => {
     for (const c of cards) { expect(c.about!.length, c.name).toBeGreaterThan(80); expect(c.link![1], c.name).toMatch(/^https:\/\/www\.(penticton|sssicamous)\.ca\/./); expect(list.includes(`(${c.link![1]})`), c.name).toBe(true); }
     expect(new Set(cards.map((c) => c.link![1])).size).toBe(10);
   });
-  it('say so where the shape on the map is not that of the place', () => { for (const n of ['PENTICTON sign', 'SS Sicamous', 'The Peach']) expect(cards[TEN.indexOf(n)]!.about, n).toMatch(/on this map/); });
+  it('say so where the shape on the map is in part our own reading', () => { for (const n of ['PENTICTON sign', 'SS Sicamous', 'The Peach']) expect(cards[TEN.indexOf(n)]!.about, n).toMatch(/our own reading/); });
   it('are led to by three views', () => { for (const n of ['PENTICTON sign', "Penticton's lakefront", 'Skaha Beach']) expect(city.places!.filter(([p]) => p === n), n).toHaveLength(1); });
 });

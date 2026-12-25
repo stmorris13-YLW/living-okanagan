@@ -99,7 +99,7 @@ export interface City {
    * out), found by search and by a press near the name, and told of on one card, which is also that of a building or a hand-built
    * model of the same name.
    */
-  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative'; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
+  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative'; /** it lies on the ground, as letters on a hillside do: its card gives no height */ lies?: true; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
   labels?: {
     /** names drawn on water and other open ground: [name, x, z, most kilometres of camera distance it shows at] */
     water?: [string, number, number, number][];

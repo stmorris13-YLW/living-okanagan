@@ -12,7 +12,7 @@ The City of Kelowna, from Kettle Valley to McKinley Beach, with Ellison and the 
 | On the map now | 28 of the map's 52 views, 137 of its 143 landmark cards, 158 courts, 15 golf courses, 41 makers of drink, about 24,600 trees and 16,800 lamps from the City, its water and drain pipes |
 | Finished work on main | Seven areas up close: Downtown Kelowna, Pandosy Village, Capri Landmark, Midtown, Benvoulin, Kettle Valley, Rutland. Knox Mountain's cover and trees, Mission Creek with its parks, Gyro and the beaches. The work of WS-PANDOSY, WS-MIDTOWN, WS-KETTLE, WS-MISSION, WS-BEACHES, WS-GOLF, WS-COURTS, `claude/rutland` and part of WS-NORTHEND |
 | On other branches | `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND, 4 commits): the North End up close |
-| Workstreams | WS-NORTHEND is at work. WS-HEIGHTS has the surveyed heights of the rest of the city ready for a map release. Every other neighbourhood workstream is on main; its register entry says whether it has more to do |
+| Workstreams | WS-NORTHEND is at work. WS-HEIGHTS has put the surveyed heights of the rest of the city on the live map. Every other neighbourhood workstream is on main; its register entry says whether it has more to do |
 | Weak or missing | About three quarters of the built-up land here is not drawn up close. The City's surveyed heights are used only where it is. The university and the airport have no cards. Water mains of Rutland and Black Mountain belong to others and are not here |
 | Accuracy | Up close: kerbs and heights from the City. Elsewhere as the rest of the valley. Buildings since 2021 are not in the survey |
 | Look at | the edge between a detailed and an undetailed neighbourhood; the city from the bridge; night |
@@ -113,7 +113,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Region | REG-03 |
 | Dimensions | B |
 | Backlog | MAP-011 |
-| On the map now | The City's survey of 2021 has a height for nine buildings in ten, and is read for the neighbourhoods drawn up close. **The rest is written and on main (WS-HEIGHTS), and shows with the next map release** |
+| On the map now | The City's survey of 2021 has a height for nine buildings in ten, and is read for the neighbourhoods drawn up close. Since the map of 25 December 2026 (WS-HEIGHTS) the rest of the city is at its surveyed height too, where the survey has one |
 | Missing or weak | The same heights everywhere else in the city: the audit found one for 32,727 of the 34,527 buildings that lack it, usually right to 0.5 m |
 | Sources and terms | Building Outlines 2021 (Open Government Licence - Kelowna), in use |
 | Accuracy | As of 2021 |
@@ -129,7 +129,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Complexity | Medium: the reader exists; the size of the download and tiles is unknown |
 | Reuse | Medium: a pattern where cities publish a survey |
 | Suggested priority | Next |
-| Next action | a map release with WS-HEIGHTS in it, on the user's yes |
+| Next action | the user looks at the heights on the live site (WS-HEIGHTS) |
 
 ## Also in other parts of the register
 

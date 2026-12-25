@@ -1,12 +1,12 @@
 # Landmarks for Penticton
 
-The result of [Q009](WORK-QUEUE.md#q009), an assessment that the user authorised on 25 December 2026. **The user agreed to the list on 25 December 2026**, as it stands here. Building it is a second yes: the cards and views are [Q010](WORK-QUEUE.md#q010), which the user authorised the same day, and are built. **The models are not**, and have no yes. It serves [OPP-702](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-07](regions/penticton.md).
+The result of [Q009](WORK-QUEUE.md#q009), an assessment that the user authorised on 25 December 2026. **The user agreed to the list on 25 December 2026**, as it stands here. Building it is a second yes: the cards and views are [Q010](WORK-QUEUE.md#q010), which the user authorised the same day, and are built. The models of three of them are [Q011](WORK-QUEUE.md#q011). It serves [OPP-702](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-07](regions/penticton.md).
 
 ## In short
 
 - **Ten landmarks**, each with a source that was opened on 25 December 2026. None stands on reserve land, and none of the texts tells a story of the syilx people.
 - **All ten can have a card without a map release**: a card is an entry in `cities/kelowna/places/penticton.json`.
-- **Three deserve a model as well**: the PENTICTON sign, the S.S. Sicamous and the Peach. Models are baked into the tiles, so they need a map release. The sign has published sizes; the ship has them in part; the Peach has none.
+- **Three deserve a model as well**: the PENTICTON sign, the S.S. Sicamous and the Peach. Models are baked into the tiles, so they need a map release.
 - **Nothing of the ten is at the Skaha Lake end of the city.** Its beach park already has its marks from WS-COURTS. A view of the beach is proposed instead.
 
 ## The ten
@@ -15,7 +15,7 @@ Positions are the map's own local metres, east and south of its centre, as `x` a
 
 | | Landmark | Position | Reserve | Card or model | Why this one |
 |---|---|---|---|---|---|
-| 1 | The PENTICTON sign, Munson Mountain | -5540, 41340, to about 40 m | 2.9 km | model | the city's name on its own hill, and a lookout over the city |
+| 1 | The PENTICTON sign, Munson Mountain | -5570, 41305 | 2.9 km | model | the city's name on its own hill, and a lookout over the city |
 | 2 | S.S. Sicamous | -8230, 42861 | 77 m | model | the ship on the beach, at the entry from Highway 97 |
 | 3 | The Peach, Rotary Park | -7238, 42803 | 1.1 km | model | the City calls Rotary Park famous for it |
 | 4 | Gyro Park Bandshell | -7070, 42871 | 1.2 km | card | the stage of the summer concerts, at the foot of Main Street |
@@ -35,28 +35,28 @@ What the cards say, in our own words. Each statement is in the source named. All
 ### 1. The PENTICTON sign
 
 - **On the map**: "PENTICTON sign", Sign, 1937
-- **Text**: "Letters 16.5 m tall and 94 m across, spelling the city's name on Munson Mountain. The Board of Trade made them in 1937 to put the town on the map, and volunteers have kept them since. The stone was set in concrete in 1998. A path of about 1 km there and back goes to the top. The letters are not drawn on this map yet: the mark stands on their hill."
+- **Text**: "Letters 16.5 m tall and 94 m across, spelling the city's name on Munson Mountain. The Board of Trade made them in 1937 to put the town on the map, and volunteers have kept them since. The stone was set in concrete in 1998. A path of about 1 km there and back goes to the top. Here they lie where satellite pictures show them; the form of each letter is our own reading."
 - **Sources**: [Canada's Historic Places 6800](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=6800) for the sizes and history; [City of Penticton, Munson Mountain](https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/munson-mountain) for the path. **Link on the card**: the City's page.
-- **Model**: nine flat letters on the slope. The size is published. Their exact place and direction are not: they have to be found from a source with a clear licence, before the bake.
+- **Model**: nine flat letters on the slope, of the published size. Their place and direction are from [Copernicus Sentinel-2](https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2), free, full and open: in the median of 46 clear days in the summers of 2025 and 2026 they are one white bar, 93 m long, that runs 84 degrees north of east on the west slope. A point of the picture is 10 m, so the forms of the letters are ours.
 - The hill has a label on the map already, "Mount Munson". The City writes Munson Mountain.
 
 ### 2. S.S. Sicamous
 
 - **On the map**: "SS Sicamous", Sternwheeler, 1914
-- **Text**: "A paddle steamer of the Canadian Pacific Railway, 70 m long. From 1914 to 1936 it carried passengers and freight between Penticton and Okanagan Landing, every day but Sunday. The City bought it in 1949, and it was towed home to Penticton in 1951. Now it is a museum, with the steam tug Naramata beside it. Only its outline is right on this map: its height and decks are not."
+- **Text**: "A paddle steamer of the Canadian Pacific Railway, 70 m long. From 1914 to 1936 it carried passengers and freight between Penticton and Okanagan Landing, every day but Sunday. The City bought it in 1949, and it was towed home to Penticton in 1951. Now it is a museum, with the steam tug Naramata beside it. The model here has her published size and the roofs a laser survey found; windows, wheel and colours are our own reading."
 - **Sources**: the S.S. Sicamous society: [history](https://www.sssicamous.ca/the-ss-sicamous), [questions and answers](https://www.sssicamous.ca/ss-sicamous-faq), [the tug](https://www.sssicamous.ca/ss-naramata), and [a newspaper of May 1914](https://www.sssicamous.ca/ss-sicamous) for the sizes: 228 feet over all, 40 feet wide. [City of Penticton, register](https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/ss-sicamous). **Link on the card**: the society.
 - **They differ** on the first voyage: the City says 1 July 1914, the society 19 May. The text gives the year only.
-- **Model**: hull, decks, pilot house, wheel. Length and width are published. The number and height of the decks have to be settled from published descriptions first. The outline of the ship is in the data the map uses.
+- **Model**: hull, decks, pilot house, wheel. Length and width are published, and so are the 53 feet (16.15 m) from the main deck to the top of the pilot house (the newspaper of May 1914). How she lies, and the height and reach of each roof, are from the federal laser survey of 2018, which has the pilot house at 15.9 m. No open source gave her colours: white with a dark hull and a red wheel is our reading, as are windows, posts and rails.
 - It is not on reserve land, but its neighbour across the channel is. It is worth naming when the user speaks with the Penticton Indian Band.
 
 ### 3. The Peach
 
 - **On the map**: "The Peach", Kiosk
-- **Text**: "A kiosk in the shape of a giant peach, on the lakefront at Rotary Park, open in the warm months. Its round shape is not drawn on this map yet."
+- **Text**: "A kiosk in the shape of a giant peach, on the lakefront at Rotary Park, open in the warm months. It is about 4 m high, by a laser survey. The window, leaf and colours here are our own reading."
 - **Sources**: [City of Penticton, Rotary Park](https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/rotary-park); [the City's news of 4 April 2022](https://www.penticton.ca/city-hall/news-alerts/new-tenant-peach-concession-awarded-local-operator) on what it sells. **Link on the card**: Rotary Park.
 - What it sells is left out: the City was [looking for someone to run it](https://www.penticton.ca/city-hall/news-alerts/rfp-two-city-concession-buildings) in March 2025, and no page says who won.
 - **No year and no history**: no source for them could be opened. A search spoke of the 1960s and of a night in 1991. Neither is used.
-- **Model**: a sphere with a leaf. Its outline is about 5.4 m across; its height is not published and would be a guess, said as one.
+- **Model**: a peach with a crease, a stem and two leaves, 4 m high and 5.3 m across by the laser survey of 2018. The window, its side, the leaves and the colours are ours.
 
 ### 4. Gyro Park Bandshell
 
@@ -88,10 +88,10 @@ What the cards say, in our own words. Each statement is in the source named. All
 ### 8. Ellis and Shatford Schools
 
 - **On the map**: "Ellis and Shatford Schools", Heritage schools, 1912 and 1921
-- **Text**: "Two brick schools side by side, as the City's heritage register describes them: Ellis of 1912, and Shatford of 1921 to its north. The fieldstone wall and the row of maples that frame them date from about 1915."
+- **Text**: "Two brick schools side by side. Penticton's high school is still in the Ellis building of 1912; Shatford, of 1921, is to its north. The fieldstone wall and the row of maples that frame them date from about 1915."
 - **Sources**: [Canada's Historic Places 6776](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=6776); [City of Penticton, register](https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/penticton-high-school-ellis). **Link on the card**: the City's page.
 - **They differ** by a year on Ellis: 1912 in both descriptions, 1913 in the City's date field.
-- The position is that of Shatford, whose outline has a name. The City's register, which is not dated, describes both as standing, and nothing newer than 2020 was found by a search. So the card gives it as the register's word.
+- The position is that of Shatford, whose outline has a name. That the high school is in the Ellis building is the user's word, of 25 December 2026. The new school was built round it.
 
 ### 9. Kettle Valley Railway Station
 
@@ -111,7 +111,7 @@ What the cards say, in our own words. Each statement is in the source named. All
 
 | Name | Centre | What it shows |
 |---|---|---|
-| PENTICTON sign | -5540, 41340 | the hill from the west, the side the letters face, by Lower Bench Road |
+| PENTICTON sign | -5570, 41305 | the hill from the west, the side the letters face, by Lower Bench Road |
 | Penticton's lakefront | -7700, 42840 | the beach from the Sicamous to the Peach and the bandshell |
 | Skaha Beach | -6400, 48300 | the south end, which has none of the ten |
 
@@ -142,5 +142,5 @@ The list had the city behind the sign, and the garden in the second view. From t
 
 ## What comes next
 
-1. **Done, for the user to look at**: ten cards in `landmarks` and three views in `places` of `cities/kelowna/places/penticton.json`. No map release. The hill's own label, "Mount Munson", now shows only from close by, because it covered the sign's.
-2. **Not authorised**: models of the sign, the ship and the Peach in a module of their own in `cities/kelowna/bake/`, with a map release, whose publication is the user's own yes. The cards of the three say that their shape is not drawn, or not right, and have to be changed then.
+1. **Done, and approved by the user on 25 December 2026**: ten cards in `landmarks` and three views in `places` of `cities/kelowna/places/penticton.json`. No map release. The hill's own label, "Mount Munson", now shows only from close by, because it covered the sign's.
+2. **[Q011](WORK-QUEUE.md#q011), authorised by the user on 25 December 2026**: models of the sign, the ship and the Peach in `cities/kelowna/bake/penticton.py`, with a map release, which the user merges.
