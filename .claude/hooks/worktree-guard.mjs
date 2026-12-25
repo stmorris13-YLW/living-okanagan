@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { BRANCH, TOP, read } from './lib/shell.mjs';
-import { MAIN, MAX_BEHIND, MAX_FETCH_HOURS, PROTOCOL, REGISTER, TILES, checkout, fetchAge, git, isTilesEnv, label, matches, onlyMain, others, ours, real, register, stdin } from './lib/repo.mjs';
+import { MAIN, MAX_BEHIND, MAX_FETCH_HOURS, PROTOCOL, TILES, WORKSTREAMS, checkout, fetchAge, git, isTilesEnv, label, matches, onlyMain, others, ours, real, register, stdin } from './lib/repo.mjs';
 
 const stops = [], asks = [], notes = [];
 const stop = (why, fix) => stops.push(fix ? `${why}\n  Do this: ${fix}` : why);
@@ -56,10 +56,10 @@ function current(r, what) {
 }
 function registered(r, branch, what) {
   if (!branch) return stop(`${what}: no branch is checked out, so the work belongs to no workstream.`, 'switch to your own branch first.');
-  const e = r.reg.of(branch), how = `add a section for it to ${REGISTER} (the template is at its end), then carry on.`;
+  const e = r.reg.of(branch), how = `copy ${WORKSTREAMS}/TEMPLATE.md to ${WORKSTREAMS}/WS-NAME.md, fill it in for this branch, then carry on.`;
   if (!e) return stop(`${what}: the branch ${branch} is not in the workstream register.`, how);
   if (e.transition && (r.reg.onMain.has(branch) || !r.reg.published)) return; // work from before the register: what is unknown may stay unknown
-  if (e.missing.length) stop(`${what}: the register entry ${e.id} does not give its ${e.missing.join(', ')}.`, `fill that in, in ${REGISTER}.`);
+  if (e.missing.length) stop(`${what}: the register entry ${e.id} does not give its ${e.missing.join(', ')}.`, `fill that in, in ${e.file}.`);
 }
 /** the gates in front of ordinary development */
 function develop(at, what) { const { r, branch } = at; conflicted(r, what); fresh(r, what); current(r, what); registered(r, branch, what); }
@@ -220,7 +220,7 @@ function commit({ r, branch }, args, here, ctx) {
   else if (mine.some(isTilesEnv)) mapRelease(r, branch, `A commit that changes ${mine.filter(isTilesEnv).join(', ')}`);
   conflicted(r, what);
   if (checkpoint(first('-m', '--message') || first('-F', '--file'), first('-F', '--file') && !has('-m', '--message'), ctx, here)) {
-    if (!r.reg.of(branch)) notes.push(`Checkpoint allowed. ${branch ?? 'This work'} is not in ${REGISTER}: add it before going on with the work.`);
+    if (!r.reg.of(branch)) notes.push(`Checkpoint allowed. ${branch ?? 'This work'} has no file in ${WORKSTREAMS}/: add it before going on with the work.`);
     if (r.behind > MAX_BEHIND) notes.push(`Checkpoint allowed. The branch is ${r.behind} commits behind main: review that before going on.`);
     return ownership(r, branch, mine, true);
   }
@@ -316,7 +316,7 @@ function push({ r, branch }, args, here) {
     if (gone || !src) { stop(`Deleting the branch ${b} on GitHub.`, 'leave it. The user deletes branches, once their work is known to be on main.'); continue; }
     if (b !== branch && git(r.top, 'rev-parse', '-q', '--verify', `refs/remotes/origin/${b}`)) { stop(`git push from ${branch ?? 'no branch'} would overwrite or add to ${label(r.reg, b)}.`, 'push only the branch you are on, to the same name.'); continue; }
     if (plus || has('-f', '--force')) { stop(`A forced push of ${b} could throw away commits that are only on GitHub.`, 'fetch and merge them. If your own history really was rewritten, use --force-with-lease.'); continue; }
-    if (!r.reg.of(b)) notes.push(`${b} is not in ${REGISTER} yet: others cannot see what it is for.`);
+    if (!r.reg.of(b)) notes.push(`${b} has no file in ${WORKSTREAMS}/ yet: others cannot see what it is for.`);
     if (r.behind > MAX_BEHIND || r.age > MAX_FETCH_HOURS) notes.push('Pushed work is safe, but this branch has not kept up with main: fetch and review before going on.');
   }
 }

@@ -17,6 +17,7 @@
     "test": "vitest run",
     "probe": "tsx server/src/probe.ts",
     "registry": "tsx tools/registry-report.ts",
+    "workstreams": "node tools/workstreams.mjs",
     "bake": "sh tools/bake.sh",
     "new-city": "node tools/new-city.mjs"
   },

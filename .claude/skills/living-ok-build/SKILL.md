@@ -17,7 +17,7 @@ The rules live in the repository's own documents, not here. Where this skill and
 
 ## 1. Before changing a file
 
-**Fetch and read.** Run `git fetch origin` by itself. Then read `CLAUDE.md`, `docs/WORKTREE-PROTOCOL.md`, and in `docs/WORKTREE-REGISTER.md` the roles, the table of files more than one workstream has changed, and the entry for this branch. If a file is not in this checkout, read it with `git show origin/main:<path>`, and failing that `git show origin/chore/worktree-governance:<path>`. In that case the hooks are not running here either: keep the rules by hand, and say so in the report. If the rules are nowhere to be found, stop.
+**Fetch and read.** Run `git fetch origin` by itself. Then read `CLAUDE.md`, `docs/WORKTREE-PROTOCOL.md`, in `docs/WORKTREE-REGISTER.md` the roles and the table of files more than one workstream has changed, and in `docs/workstreams/` the file for this branch. If a file is not in this checkout, read it with `git show origin/main:<path>`, and failing that `git show origin/chore/worktree-governance:<path>`. In that case the hooks are not running here either: keep the rules by hand, and say so in the report. If the rules are nowhere to be found, stop.
 
 **See where you are.** This prints the worktree, branch, uncommitted work, distance from main, and who else has changed your files:
 
@@ -58,7 +58,7 @@ done
 
 An error for a branch means unknown, not nobody.
 
-**Register.** New work gets its entry, from the template, and its row in the overview, under a one-word ID (`WS-GOLF`, not `WS-GOLF-CARTS`), committed and pushed before the build begins. Write `none` under Owns until the user has agreed to an owner. Edit only your own section. If the register is not on this branch, do not make a copy of it: put the entry in your report.
+**Register.** New work gets its file, `docs/workstreams/WS-NAME.md`, from `TEMPLATE.md` beside it, under a one-word ID (`WS-GOLF`, not `WS-GOLF-CARTS`), committed and pushed before the build begins. Write `none` under Owns until the user has agreed to an owner. Edit only your own file, and add no row or entry to `docs/WORKTREE-REGISTER.md`. If `docs/workstreams/` is not on this branch, do not make it: put the entry in your report.
 
 **Name this session.** Once the entry exists, the session is called `LO · NAME · task`:
 
