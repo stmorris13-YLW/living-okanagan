@@ -72,7 +72,7 @@ eight different folders on eight machines.
 | [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | none | main first; must coordinate shared files |
 | [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | all but its unfinished ground change | new work: main first |
 | [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | all of it (pull request 1) | new work: main first |
-| [WS-RAILTRAIL](#ws-railtrail) | `claude/nice-newton-yh9198` | its tour and cards (pull request 16) | under way |
+| [WS-RAILTRAIL](#ws-railtrail) | `claude/nice-newton-yh9198` | its tour and cards (pull request 16) | ready for validation; the canal needs a map release |
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
@@ -317,7 +317,7 @@ Settled: the numbers, by the release of 25 December.
 | Field | Value |
 |---|---|
 | Task | The Okanagan Rail Trail. Its tour, labels, cards and saved view are on main (pull request 16). Now: the piece that is not open shown as such on the trail's own line, the canal at Oyama in the baked map, the documents, and a picture |
-| Status | active |
+| Status | ready for validation |
 | Branch | `claude/nice-newton-yh9198` |
 | Owner | the session "Rail trail living Okanagan build" |
 | Owns | none |
@@ -328,8 +328,8 @@ Settled: the numbers, by the release of 25 December.
 | Agreed shared files | the files under "Modifies", for this work only (the user's request of 25 December 2026). WS-NORTHEND changes `tools/bake/outdoors.py`, its test, `cities/kelowna/outdoors.json` and `cities/kelowna/static/city/outdoors.json` too, for the ball diamonds: other lines of them. WS-RELEASE changes other lines of `test_kettle.py` |
 | Modifies | `web/src/live/trails.ts` `web/src/live/outdoors.ts` `tools/bake/outdoors.py` `tools/bake/test_outdoors.py` `tests/outdoors.test.ts` `cities/kelowna/outdoors.json` `cities/kelowna/static/city/outdoors.json` `cities/kelowna/city.json` `cities/kelowna/bake/more.py` `cities/kelowna/bake/test_kettle.py` `cities/kelowna/static/city/tours/tours.json` `cities/kelowna/tests/railtrail.test.ts` `README.md` `docs/KELOWNA.md` `docs/NEW_CITY.md` `docs/media/` |
 | Depends on | a map release, for the canal only |
-| Tests | 25 December 2026, on main as merged at `01a6323`, with its map: types; Kelowna 478 passed, 2 skipped; Boston 427 passed, 6 skipped; Seattle 416 passed, 5 skipped; all three builds. Looked at: the cards, labels, search, saved view, the gap and the end of the tour, in summer light, and the main card at a phone's size; with a software renderer at its lowest quality |
-| Next action | build it, then a draft pull request |
+| Tests | 25 December 2026, with main merged at `838fc81`: types; Kelowna 494 passed, 2 skipped; Boston 442 passed, 6 skipped; Seattle 431 passed, 5 skipped; all three builds; `test_outdoors.py` and `test_kettle.py`. The canal in a bake of nine tiles round Oyama, on this branch's ground: not with the surveyed ground of WS-RELEASE, and not in a full bake. Looked at with a software renderer: the closed piece by day, by night, in snow and at a phone's size, and the canal from four sides |
+| Next action | the user decides on the draft pull request. The page needs no new map. The canal's water comes with the first map baked after this is on main: tell WS-RELEASE |
 
 ### WS-PRODUCT
 
