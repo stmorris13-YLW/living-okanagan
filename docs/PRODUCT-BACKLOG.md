@@ -14,7 +14,7 @@ are never reused, renumbered or given another meaning. A new item takes the next
 | What it waits for, and why | [PRODUCT-DEPENDENCIES.md](PRODUCT-DEPENDENCIES.md). The "Depends on" row here repeats it in short |
 | **Where** it is needed: regions, areas, how a place is assessed | [GEOGRAPHIC-PROGRAMME.md](GEOGRAPHIC-PROGRAMME.md), and compared with each other in [GEOGRAPHIC-OPPORTUNITIES.md](GEOGRAPHIC-OPPORTUNITIES.md) |
 | What comes next, whether it is ready, and whether it is allowed | [WORK-QUEUE.md](WORK-QUEUE.md) |
-| Who is working on what, and which files are theirs | `docs/WORKTREE-REGISTER.md`, which comes with [pull request 1](https://github.com/stmorris13-YLW/living-okanagan/pull/1) |
+| Who is working on what, and which files are theirs | `docs/workstreams/`, a file for each workstream, and `docs/WORKTREE-REGISTER.md` for the roles |
 | The task itself, once there is one | a GitHub issue, made when it is about to be needed: see the [work queue](WORK-QUEUE.md#github-issues) |
 
 `tests/product-backlog.test.ts` fails when an ID is missing or doubled, when a dependency or queue row names something that does not exist, or when these documents disagree.

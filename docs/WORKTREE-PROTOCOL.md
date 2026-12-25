@@ -1,7 +1,8 @@
 # Working side by side
 
 Several Claude Code sessions build Living Okanagan at the same time. This is how they do it without losing or overwriting each other's
-work, and without waiting for each other when they need not. Who is doing what is in [WORKTREE-REGISTER.md](WORKTREE-REGISTER.md).
+work, and without waiting for each other when they need not. Who is doing what is in [workstreams/](workstreams), a file for each; the roles are in
+[WORKTREE-REGISTER.md](WORKTREE-REGISTER.md).
 
 **One task, one session, one worktree, one branch.**
 
@@ -24,9 +25,9 @@ Two tasks never share a folder, and nothing is developed on `main` **[hook]**.
 ## Starting
 
 1. `git fetch origin`. A new cloud container may know only `main`.
-2. Read the register and the session-start report: who else is working, and on which files.
-3. New work: add an entry to the register, on your own branch, and push it. The first six rows are required **[hook]**. That is all the
-   paperwork there is.
+2. Read the session-start report, and `npm run workstreams`: who else is working, and on which files.
+3. New work: copy `docs/workstreams/TEMPLATE.md` to `docs/workstreams/WS-NAME.md`, on your own branch, fill it in and push it. The first six rows are required
+   **[hook]**. That is all the paperwork there is. "The register" in these rules means these files and the page with the roles.
 4. Begin.
 
 ## Files and interfaces

@@ -1,10 +1,12 @@
-// What the hooks know about the repository: git's state, and who works on what (docs/WORKTREE-REGISTER.md).
+// What the hooks know about the repository: git's state, and who works on what (docs/workstreams/ and docs/WORKTREE-REGISTER.md).
 // Everything here only reads. GIT_OPTIONAL_LOCKS=0 stops even `git status` from refreshing the index.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 export const REGISTER = 'docs/WORKTREE-REGISTER.md';
+/** one file for each workstream, named after it, so that no two of them write in the same place */
+export const WORKSTREAMS = 'docs/workstreams';
 export const PROTOCOL = 'docs/WORKTREE-PROTOCOL.md';
 export const MAIN = 'main', TILES = 'tiles';
 export const MAX_BEHIND = 15, MAX_FETCH_HOURS = 24;
@@ -102,16 +104,30 @@ export function parseRegister(text) {
   });
   return { entries, roles };
 }
+const FILE = /^WS-[\w-]+\.md$/;
+/** What one workstream's file says: the same table, under "# ID" */
+const parseFile = (path, text) => parseRegister(text.replace(/^\uFEFF?#\s+(?=\S)/, '### ')).entries.slice(0, 1).map((e) => ({ ...e, file: path }));
+/** Every workstream's entry in a checkout or, with `ref`, in a commit. A branch that has not merged main since the register was
+ *  split (December 2026) still has them all in the register itself: those are read too, after the files. */
+function entriesIn(top, ref) {
+  let files;
+  if (ref) { // one call for all of them: each line comes as ref:path NUL text
+    const by = new Map(), out = git(top, '-c', 'grep.lineNumber=false', '-c', 'grep.column=false', 'grep', '--no-color', '--full-name', '-z', '-e', '', ref, '--', `:(top)${WORKSTREAMS}/`);
+    for (const l of lines(out)) { const i = l.indexOf('\0'), p = l.slice(ref.length + 1, i); by.set(p, (by.get(p) ?? '') + l.slice(i + 1) + '\n'); }
+    files = [...by];
+  } else { let names = []; try { names = readdirSync(join(top, WORKSTREAMS)).sort(); } catch { /* none yet */ } files = names.map((n) => [`${WORKSTREAMS}/${n}`, read(join(top, WORKSTREAMS, n)) ?? '']); }
+  const old = parseRegister(ref ? git(top, 'show', `${ref}:${REGISTER}`) : read(join(top, REGISTER)));
+  return { roles: old.roles, entries: [...files.filter(([p]) => FILE.test(p.slice(WORKSTREAMS.length + 1))).flatMap(([p, t]) => parseFile(p, t)), ...old.entries.map((e) => ({ ...e, file: REGISTER }))] };
+}
 
 /** Who works on what. The newest word on a workstream is on its own branch, so each branch's entry is read from there:
  *  from its worktree if it has one here, then from GitHub's copy of it, then from main, then from this checkout. */
 export function register(r) {
-  const show = (ref) => git(r.top, 'show', `${ref}:${REGISTER}`);
-  const mine = parseRegister(read(join(r.top, REGISTER))), main = parseRegister(show(`refs/remotes/origin/${MAIN}`));
+  const mine = entriesIn(r.top), main = entriesIn(r.top, `refs/remotes/origin/${MAIN}`);
   const by = new Map(), add = (es, from, only) => { for (const e of es) if ((!only || e.branch === only) && e.branch && !by.has(e.branch)) by.set(e.branch, { ...e, from }); };
   if (r.branch) add(mine.entries, 'this checkout', r.branch);
-  for (const w of worktrees(r)) if (!w.here && !w.gone && w.branch) add(parseRegister(read(join(w.path, REGISTER))).entries, 'its worktree', w.branch);
-  for (const b of openBranches(r)) add(parseRegister(show(`refs/remotes/origin/${b}`)).entries, 'its branch', b);
+  for (const w of worktrees(r)) if (!w.here && !w.gone && w.branch) add(entriesIn(w.path).entries, 'its worktree', w.branch);
+  for (const b of openBranches(r)) add(entriesIn(r.top, `refs/remotes/origin/${b}`).entries, 'its branch', b);
   add(main.entries, 'main'); add(mine.entries, 'this checkout');
   return {
     entries: [...by.values()], onMain: new Set(main.entries.map((e) => e.branch)), published: main.entries.length > 0,
