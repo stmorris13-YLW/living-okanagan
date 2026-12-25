@@ -1,0 +1,84 @@
+{
+  "trails": {
+    "least": 1000,
+    "skip": "Snowmobile|Moto|Dirt Bike|A Sanchez|^Quad|RV Access|^Private|[Cc]losed|^Trail$|^Lower trail$|^Connector$|^Nature Trail$|Tree Skiing|^Racing Trail|^Bellevue Access$|^Abandoned|Protected Bike lane|dog park|^Playground$|^Park Loop$|^STD$|She Goes Down|Cat's Ass|Moose Knuckle|2 Joints|Pol-E-Am|38DD|Hot Lips|Stinky Pinky|Yo Momma|Dope On A Rope|Big Drop",
+    "call": {
+      "Mission Creek Greenway Phase I": "Mission Creek Greenway",
+      "Mission Creek Greenway Phase II": "Mission Creek Greenway",
+      "Kettle Valley Railway": "Kettle Valley Rail Trail",
+      "Adra Tunnel": "Kettle Valley Rail Trail",
+      "Highlands Trail - High Rim Trail": "High Rim Trail",
+      "High Rim Trail - Upper Kal Park": "High Rim Trail",
+      "McCullough Snowmobile Trails / High Rim Trail": "High Rim Trail",
+      "Gray Canal Trail": "Grey Canal Trail",
+      "Silver Star Rd Multi Use path": "Silver Star Road Multi-Use Path",
+      "Mcdougall Rim": "McDougall Rim Trail",
+      "Wildhorse Canyon": "Wildhorse Canyon Trail",
+      "Casorso ATC": "Casorso Active Transportation Corridor"
+    }
+  },
+  "courts": {
+    "Mission Recreation Park": {
+      "from": ["https://www.tourismkelowna.com/listing/kinsmen-softball-complex/6069/", "https://www.tourismkelowna.com/listing/mission-recreation-park/1350/", "https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Transportation/MapServer/12"],
+      "sport": { "baseball": "softball", "Mission Field 15": "soccer" },
+      "turf": ["Mission Field 15"],
+      "fenced": ["softball"],
+      "masts": [[1302, -5191], [1301, -5105], [1237, -5105], [1237, -5192], [1499, -5165], [1500, -5123], [1520, -5105], [1561, -5105], [1600, -5042], [1587, -5152], [1548, -5192], [1475, -5304], [1476, -5389], [1408, -5459], [1405, -5152], [1446, -5192], [1474, -5097], [1431, -5096], [1407, -5048], [1446, -5008], [1555, -4999], [1493, -5034], [1493, -5078]]
+    }
+  },
+  "marinas": {
+    "also": ["West Harbour Resort", "Turtle Bay Marina", "Oyama Yacht Club", "West Kelowna Yacht Club", "Newport Beach Marina"],
+    "call": { "Pentowna Marina Peachland": "Pentowna Marina", "West Harbour Resort": "West Harbour Marina" }
+  },
+  "visits": {
+    "also": ["Peachland Farmers and Crafters Market", "Kelowna Farmers' and Crafters' Market", "Lake Country Farmers Market", "Summerland District Market", "Naramata Market", "Priest Valley Arena", "Penticton Memorial Arena", "Kal Tire Place", "Knox Mountain Disc Golf Course", "Naked Acres Disc Golf Course", "3 Blind Mice Disc Golf Course", "Marina View Disc Golf Park, Penticton, Bc", "Cedar Creek Dog Park"],
+    "skip": ["Don O Ray Farmers Market", "Darley Springs", "Private Campground", "The Monolith", "Temporary Dog Park", "Capital News Centre", "Okanagan Lake Provincial Park", "Okanagan Lake South Provincial Campground", "Okanagan Lake North Provincial Campground"],
+    "kind": {
+      "MNP Place": "arena", "Kal Tire Place": "arena", "South Okanagan Events Centre (SOEC)": "arena",
+      "Lake Country Farmers Market": "market", "Summerland District Market": "market", "Naramata Market": "market", "City Park Water And Skate Park": "skatepark"
+    },
+    "call": {
+      "Royal LePage Place Arena": "Royal LePage Place", "South Okanagan Events Centre (SOEC)": "South Okanagan Events Centre", "City Park Water And Skate Park": "City Park Skatepark", "Naramata Market": "Naramata Community Market",
+      "Marina View Disc Golf Park, Penticton, Bc": "Marina View Disc Golf Course", "3 Blind Mice Disc Golf Course": "Three Blind Mice Disc Golf Course", "Peachland RV Park - OPEN YEAR ROUND": "Peachland RV Park", "Turtle Lodges Resort Ltd": "Turtle Lodges Resort", "Mcculloch Reservoir Campground": "McCulloch Reservoir Campground", "Kekuli Bay": "Kekuli Bay Campground"
+    },
+    "at": { "Kelowna Farmers' and Crafters' Market": [2470, -757] },
+    "page": { "Bear Creek Campground": "https://bcparks.ca/bear-creek-park", "Jim Lind Arena": "", "McLaren Arena": "", "Penticton Memorial Arena": "", "Summerland Skatepark": "" },
+    "note": {
+      "Kelowna Farmers' and Crafters' Market": ["In 2026: on Dickson Avenue, Wednesday and Saturday mornings, April to October; on Saturdays in winter, indoors at Parkinson Recreation Centre", "https://www.valleyvibe.ca/events/kelowna-farmers-and-crafters-market-2026-kelowna-2026"],
+      "Knox Mountain Disc Golf Course": ["Closed in October 2025 for work on a water main; no word found that it has opened again", "https://www.castanet.net/news/Kelowna/573843/Disc-golf-to-close-during-utility-work-near-Knox-Mountain-Park-trails-remain-open"]
+    }
+  },
+  "makers": {
+    "also": ["Flight Club", "Quail's Gate Winery", "Bella Sparkling Winery", "Monster Vineyards", "Pamplemousse Jus Natural Winery Inc.", "OnZi Wines", "Cutwater Brewing and Lounge", "Freddy's Brewpub", "Double Cross Cidery", "Tony's Craft Cidery", "Legend Distillery", "Wiseacre Distillery"],
+    "closed": {
+      "The Vibrant Vine": "https://www.castanet.net/news/Kelowna/639598/Cut-price-sales-of-two-Okanagan-wineries-raise-concerns-about-falling-farmland-values-in-BC",
+      "Forbidden Spirits": "https://okanaganedge.net/2025/03/20/distillerys-future-in-limbo/",
+      "Kind Brewing": "https://www.brewersjournal.ca/2024/08/09/new-brewery-opens-its-doors-in-west-kelowna/"
+    },
+    "skip": ["Fitzpatrick Family Vineyards", "Lock and Worth Winery", "Jason Parkes Customs", "MotherLove Ferments", "Mission Creek Wine Cellars", "Vernon Vintners", "Wine Central", "Winston Estate Vineyard"],
+    "kind": { "OnZi Wines": "winery", "Freddy's Brewpub": "brewery", "Ve Oh Lay Acres Honey Winery and Farm": "meadery" },
+    "call": {
+      "Quail's Gate Winery": "Quails' Gate Estate Winery",
+      "St Hubertus & Oak Bay Estate Winery": "St. Hubertus & Oak Bay Estate Winery",
+      "Pamplemousse Jus Natural Winery Inc.": "Pamplemousse Jus",
+      "Kettle Valley Winery LTD": "Kettle Valley Winery",
+      "Rollingdale Winery Inc": "Rollingdale Winery",
+      "Railside Brewing Ltd": "Railside Brewing",
+      "Maple Leaf Spirits Inc.": "Maple Leaf Spirits",
+      "Legend Distillery": "Legend Distilling",
+      "Indigenous World": "Indigenous World Winery",
+      "Greata Ranch Estate Winery": "Fitzpatrick Family Vineyards",
+      "Okanagan Crush Pad": "Haywire Winery",
+      "Tender Hope Winery 濠久酒莊": "Tender Hope Winery",
+      "Sage Hills Estate Winery and Vineyards": "Sage Hills Estate Winery",
+      "Cutwater Brewing and Lounge": "Cutwater Brewing",
+      "Highway 97 Brewing Company": "Highway 97 Brewing",
+      "Detonate Brewing Company": "Detonate Brewing",
+      "Copper Brewing Company": "Copper Brewing",
+      "Unleashed Brewing Company": "Unleashed Brewing",
+      "Britannia Brewing Co": "Britannia Brewing",
+      "Tin Whistle Brewing Co": "Tin Whistle Brewing"
+    },
+    "page": { "Greata Ranch Estate Winery": "https://www.fitzwine.com", "Okanagan Crush Pad": "https://www.haywirewinery.com", "Quail's Gate Winery": "https://www.quailsgate.com", "Railside Brewing Ltd": "https://railsidebrewing.ca", "Lang Vineyards": "" }
+  }
+}

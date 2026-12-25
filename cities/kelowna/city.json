@@ -140,6 +140,16 @@
         "Mapzen Terrain Tiles",
         "https://registry.opendata.aws/terrain-tiles/"
       ],
+      " and, in part, the laser survey in Natural Resources Canada's ",
+      [
+        "HRDEM Mosaic",
+        "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b"
+      ],
+      ", which contains information licensed under the ",
+      [
+        "Open Government Licence – Canada",
+        "https://open.canada.ca/en/open-government-licence-canada"
+      ],
       ". Land cover: ",
       [
         "© ESA WorldCover project",
@@ -150,7 +160,9 @@
         "CC BY 4.0",
         "https://creativecommons.org/licenses/by/4.0/"
       ],
-      "), by way of Overture. ",
+      "), by way of Overture. Some golf fairways: contains modified ",
+      ["Copernicus Sentinel", "https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2"],
+      " data (2026). ",
       "Street trees, street lights, pipes, urban centres, and downtown's building outlines, zoning and street parking: ",
       [
         "City of Kelowna Open Data",
@@ -162,6 +174,11 @@
         "https://apps.kelowna.ca/images/opendata/opengovernmentlicence.pdf"
       ],
       ". ",
+      "Tree heights on Knox Mountain and in the North End: ",
+      ["Canopy Height Maps v2, Meta and World Resources Institute", "https://registry.opendata.aws/dataforgood-fb-forestsv2/"],
+      " (",
+      ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"],
+      "), from which we worked out single trees; their kinds are estimates. ",
       "Live buses and schedules: BC Transit is the source of the data (",
       [
         "terms",
@@ -264,6 +281,9 @@
     ["Stuart Park and the rink", {"x": -40, "z": -120, "dist": 330, "az": 60, "tilt": 32}],
     ["City Park", {"x": -440, "z": 390, "dist": 900, "az": 30, "tilt": 34}],
     ["Waterfront Park", {"x": -120, "z": -650, "dist": 850, "az": 70, "tilt": 30}],
+    ["Pandosy Village", {"x": 400, "z": 2740, "dist": 1050, "az": 330, "tilt": 34}],
+    ["Pandosy Street shops", {"x": 375, "z": 2760, "dist": 330, "az": 40, "tilt": 28}],
+    ["Midtown and Orchard Park", {"x": 4020, "z": 800, "dist": 900, "az": 25, "tilt": 32}],
     [
       "Bennett Bridge",
       {
@@ -274,6 +294,10 @@
         "tilt": 22
       }
     ],
+    ["H2O Centre and Mission Recreation Park", {"x": 1080, "z": 5560, "dist": 760, "az": 25, "tilt": 34}],
+    ["Mission Creek Greenway", {"x": 2480, "z": 4340, "dist": 620, "az": 55, "tilt": 26}],
+    ["Mission Creek Regional Park", {"x": 4700, "z": 1150, "dist": 520, "az": 30, "tilt": 30}],
+    ["Scenic Canyon footbridge", {"x": 7988, "z": 4030, "dist": 230, "az": 100, "tilt": 26}],
     [
       "West Kelowna",
       {
@@ -324,6 +348,9 @@
         "tilt": 22
       }
     ],
+    ["Crown Lookout", {"x": 434, "z": -2248, "dist": 520, "az": 20, "tilt": 18}],
+    ["Apex Lookout and pavilion", {"x": 1010, "z": -3030, "dist": 420, "az": 330, "tilt": 24}],
+    ["North End ballparks", {"x": 440, "z": -1060, "dist": 520, "az": 30, "tilt": 26}],
     [
       "Kettle Valley",
       {
@@ -334,6 +361,8 @@
         "tilt": 28
       }
     ],
+    ["Quilchena Park, Kettle Valley", {"x": -1645, "z": 10440, "dist": 260, "az": 35, "tilt": 40}],
+    ["Main Street, Kettle Valley", {"x": -1150, "z": 10320, "dist": 420, "az": 150, "tilt": 34}],
     [
       "Rutland",
       {
@@ -588,13 +617,80 @@
     {"name": "Waterfront Park", "kind": "Park", "at": [-156, 643], "km": 2.6},
     {"name": "Downtown Marina", "kind": "Marina", "at": [-251, -26], "km": 1.8, "about": "The boats are representative: which berths are full is not published."},
     {"name": "Kelowna Yacht Club", "kind": "Marina and clubhouse", "at": [-50, 265], "km": 2.2},
-    {"name": "Kerry Park", "kind": "Park", "at": [-165, -40], "km": 1.2}
+    {"name": "Kerry Park", "kind": "Park", "at": [-165, -40], "km": 1.2},
+    {"name": "SOPA Square", "kind": "Homes and shops", "at": [335, -2689], "km": 2.6, "about": "A 14-storey tower and townhomes round a courtyard, on a podium at Pandosy Street and Groves Avenue. Its shape comes from an outline, a height and a survey from the air; the windows, colours, balconies and shopfronts are representative."},
+    {"name": "Pandosy Waterfront Park", "kind": "Park and beach", "at": [160, -2803], "km": 2.2, "about": "Opened in 2023 where Cedar Avenue meets the lake: 900 feet of shore, with a sand beach, a public pier and a floating dock where kayaks and paddle boards launch. The pier and dock are drawn only as far as the map has them.", "link": ["City of Kelowna", "https://www.kelowna.ca/our-community/news-events/news/welcome-kelowna%E2%80%99s-newest-waterfront-park"]},
+    {"name": "Boyce-Gyro Beach Park", "kind": "Beach and park", "at": [402, -3604], "km": 2.6, "about": "A swimming beach with sand volleyball courts, a playground and trails. Dr. Benjamin Boyce gave its first lots to the Kelowna Gyro Club in 1932.", "link": ["City of Kelowna", "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/boyce-gyro-beach-park"]},
+    {"name": "Imhoff Tank", "kind": "Heritage site, 1913", "at": [923, -2565], "km": 1.6, "about": "One of the earliest known sewage works of its kind in western Canada, on the City's Heritage Register. Designed by Canavan & Mitchell of Victoria, on the 6.5 ha where Kelowna has treated its wastewater ever since. The marker is on the site; which of its structures is the tank is not in the map.", "link": ["City of Kelowna", "https://www.kelowna.ca/our-community/arts-culture-heritage/heritage/heritage-register/imhoff-tank"]},
+    {"name": "Okanagan College", "kind": "College", "at": [1134, -2830], "km": 2.6, "about": "The Kelowna campus. The college came to this site on KLO Road in 1969, and its first permanent buildings opened in 1980. Their shapes come from outlines and a survey from the air; the windows and colours are representative."},
+    {"name": "Kelowna Secondary School", "kind": "School", "at": [1311, -2584], "km": 1.8},
+    {"name": "KLO Middle School", "kind": "School", "at": [1420, -3013], "km": 1.6},
+    {"name": "Raymer Elementary School", "kind": "School", "at": [540, -2477], "km": 1.4},
+    {"name": "Kinsmen Park", "kind": "Park", "at": [93, -2153], "km": 1.6},
+    {"name": "Osprey Park", "kind": "Park and ball field", "at": [529, -2304], "km": 1.4},
+    {"name": "Fascieux Creek Wetland", "kind": "Park and trail", "at": [725, -3085], "km": 1.4},
+    {"name": "Abbott Park", "kind": "Park", "at": [216, -2562], "km": 1.0},
+    {"name": "Watt Park", "kind": "Park", "at": [135, -3089], "km": 1.0},
+    {"name": "Mappin Court Park", "kind": "Park", "at": [1308, -2397], "km": 0.8},
+    {"name": "West Avenue Beach Access", "kind": "Beach access", "at": [7, -2443], "km": 0.8},
+    {"name": "Watt Road Beach Access", "kind": "Beach access", "at": [173, -3291], "km": 0.8},
+    {"name": "H2O Adventure + Fitness Centre", "kind": "Pools and fitness, 2009", "at": [1107, -5481], "km": 3.4, "about": "A 50 m pool of eight lanes, a wave pool, a lazy river, waterslides and a surf simulator, run by the YMCA. Its outline and height are recorded; the roof, the red hall and the glass are our own model.", "link": ["City of Kelowna", "https://www.kelowna.ca/parks-recreation/recreation-facilities/h2o-adventure-fitness-centre"]},
+    {"name": "MNP Place", "kind": "Rinks, library and fitness", "at": [1191, -5721], "km": 3.0, "about": "Called the Capital News Centre until 2024: ice rinks, a branch library, a fitness centre and a restaurant under one roof. Its outline and height are recorded; the roofs and walls are our own model."},
+    {"name": "Mission Recreation Park", "kind": "Sports park", "at": [1335, -5330], "km": 3.6, "about": "Ball diamonds, soccer fields, lit artificial turf, a dog park and a community garden, joined to the Mission Creek Greenway. The fields are where the map has them and the floodlights where the City's records put their poles; fences, dugouts and goals are representative. The Activity Centre being built between the H2O Centre and MNP Place is not drawn yet.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/1221"]},
+    {"name": "Mission Creek Greenway", "kind": "Trail, 1997 and 2005", "at": [2925, -3860], "km": 4.0, "about": "A walking and cycling trail up Mission Creek, from Lakeshore Road to the Regional Park and on to Scenic Canyon. The creek's cobble bars and the woods along it are from the City's ecosystem survey of 2009; each tree is representative."},
+    {"name": "Mission Creek Regional Park", "kind": "Regional park", "at": [4870, -1420], "km": 4.0, "about": "Woods, ponds and trails on the old flood plain, with kokanee spawning in its side channel in the fall. Paths and ponds are where the map has them; each tree is representative.", "link": ["Regional District of Central Okanagan", "https://www.rdco.com/eeco"]},
+    {"name": "Environmental Education Centre for the Okanagan", "kind": "Nature centre", "at": [4668, -1094], "km": 1.4, "about": "The Regional Park's visitor centre, with exhibits and programs about the valley's wildlife. Its outline and height are recorded; the roof and walls are our own model.", "link": ["Regional District of Central Okanagan", "https://www.rdco.com/eeco"]},
+    {"name": "Kokanee spawning channel", "kind": "Fish habitat, 1988", "at": [4900, -1147], "km": 1.4, "about": "A side channel built for the creek's kokanee, land-locked sockeye that turn red and come up from the lake to spawn in the fall. The bridge and the viewing deck are where the City's creek survey found them; their shapes are our own."},
+    {"name": "Mission Creek Greenway first footbridge", "kind": "Footbridge, 2005", "at": [7688.8, -3055.2], "km": 0.9, "about": "The first, going up the creek, of three steel bridges that carry the Greenway's second stretch over the creek. It stands where the map and the City's creek survey have it; the steel frame, and how it meets the banks, are our own model."},
+    {"name": "Mission Creek Greenway second footbridge", "kind": "Footbridge, 2005", "at": [7827.8, -3501.1], "km": 0.9, "about": "The second, going up the creek, of three steel bridges that carry the Greenway's second stretch over the creek. It stands where the map and the City's creek survey have it; the steel frame, and how it meets the banks, are our own model."},
+    {"name": "Mission Creek Greenway third footbridge", "kind": "Footbridge, 2005", "at": [7987.7, -4032], "km": 0.9, "about": "The third, going up the creek, of three steel bridges that carry the Greenway's second stretch over the creek. It stands where the map and the City's creek survey have it; the steel frame, and how it meets the banks, are our own model."},
+    {"name": "Mission Creek Regional Park footbridge", "kind": "Footbridge", "at": [4750.6, -1155.1], "km": 0.7, "about": "One of the Greenway's bridges in the Regional Park. Where it stands comes from the map; its beams and railings are our own model."},
+    {"name": "Mission Creek Regional Park upper footbridge", "kind": "Footbridge", "at": [5633, -837.1], "km": 0.7, "about": "One of the Greenway's bridges in the Regional Park. Where it stands comes from the map; its beams and railings are our own model."},
+    {"name": "Mission Creek observation deck", "kind": "Viewing deck", "at": [2439, -4394.6], "km": 0.7, "about": "A wooden deck over the creek's bank, about 12 m long by the City's creek survey. Its railings and sign are representative."},
+    {"name": "Spawning channel observation deck", "kind": "Viewing deck", "at": [4778.3, -1191.6], "km": 0.5, "about": "A wooden deck for watching the kokanee spawn, about 14 m long by the City's creek survey. Its railings and sign are representative."},
+    {"name": "Children's Fishing Pond", "kind": "Pond", "at": [4807, -1827], "km": 1.2},
+    {"name": "Scenic Canyon Regional Park", "kind": "Regional park", "at": [8290, -4400], "km": 3.4, "about": "Where Mission Creek comes out of its canyon, crossed by the Greenway's steel footbridges. The bridges are where the map and the City's creek survey have them; their frames are our own model."},
+    {"name": "Crown Lookout", "kind": "Viewpoint", "at": [434, 2248], "km": 2.6, "about": "The first lookout on Knox Mountain Drive, over downtown and the lake, with an open shelter. Artwork by three syilx artists stands here; it is not drawn. The shelter's place is the map's. The shape here is representative, our own reading of written descriptions.", "link": ["City of Kelowna: the artwork", "https://www.kelowna.ca/node/558476"]},
+    {"name": "Apex Lookout", "kind": "Viewpoint", "at": [1009, 2981], "km": 2.6, "about": "The upper lookout, where Knox Mountain Drive ends in a loop. People reach it on foot or by bicycle: cars may go only as far as the first lookout, and not in winter.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/1184"]},
+    {"name": "Pioneer Pavilion", "kind": "Picnic shelter", "at": [1017, 3067], "km": 1.6, "about": "Near the top of Knox Mountain, in place of the Stanley Simpson Nature Pavilion. Its outline is the map's. The shape here is representative, our own reading of written descriptions.", "link": ["Park brochure, City of Kelowna", "https://kelowna.ca/sites/files/1/docs/parks-rec/knox_mountain_park_brochure_online_final.pdf"]},
+    {"name": "Paul's Tomb", "kind": "Family vault, 1910", "at": [868, 3507], "km": 2.2, "about": "Rembler Paul built a family vault above this shore in 1910; the City bought the land in 1989. A trail runs here from the first lookout. The marker is on the trail: the vault's own spot is not on our map.", "link": ["Park brochure, City of Kelowna", "https://kelowna.ca/sites/files/1/docs/parks-rec/knox_mountain_park_brochure_online_final.pdf"]},
+    {"name": "Knox Mountain Hill Climb", "kind": "Motor race, each May", "at": [270, 1917], "km": 2, "about": "Racing cars run against the clock up Knox Mountain Drive from about here. The park closes to the public for the weekend.", "link": ["Knox Mountain Hill Climb", "https://www.knoxmtnhillclimb.ca/"]},
+    {"name": "Elks Stadium", "kind": "Ballpark", "at": [486, 1111], "km": 2.2, "about": "Home of the Kelowna Falcons of the West Coast League, with 1,250 seats. The field is the map's; the stands, lights and dugouts are representative.", "link": ["Tourism Kelowna", "https://www.tourismkelowna.com/listing/elks-stadium/1370/"]},
+    {"name": "Kelowna Curling Club", "kind": "Curling rink", "at": [314, 1103], "km": 1.4, "about": "In Recreation Avenue Park, beside the ballparks."},
+    {"name": "Rotary Marsh Park", "kind": "Wetland, 1995", "at": [-267, 989], "km": 1.6, "about": "A marsh made by the Rotary Club at the mouth of Brandt's Creek, to clean the creek's water before the lake. The City has kept it since 1998.", "link": ["City of Kelowna", "https://kelowna.ca/node/551995"]},
+    {"name": "North End breweries", "kind": "Brewery district", "at": [600, 1010], "km": 1.8, "about": "Several craft breweries and taprooms share the old industrial blocks between Clement Avenue and Knox Mountain. The marker is in their midst, not on any one of them.", "link": ["Tourism Kelowna", "https://www.tourismkelowna.com/blog/stories/post/explore-the-neighbourhood-guide-to-kelownas-north-end/"]},
+    {"name": "Orchard Park", "kind": "Shopping centre, 1971", "at": [4046, -871], "km": 4, "about": "By its own account the largest mall between Vancouver and Calgary, opened in 1971. Its outline is the map's and its greatest height the City's survey's. The roofline, the glass over the halls, the doors and their colours are representative: none of them is published.", "link": ["Wikipedia", "https://en.wikipedia.org/wiki/Orchard_Park_Shopping_Centre"]},
+    {"name": "Benvoulin Church", "kind": "Heritage church, 1892", "at": [3857, -1580], "km": 2, "about": "A small wooden church in the Gothic taste, with steep crossed gables and a bell tower open at the top. Its outline is the map's and its height the City's survey's; the rest of the shape, and the colours, are our own reading of the heritage register's description.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/14118"]},
+    {"name": "Father Pandosy Mission", "kind": "Heritage site, founded 1859", "at": [2081, -4171], "km": 2.4, "about": "The valley's first permanent European settlement, with log buildings from the 1860s and others moved here since. The map has their outlines but not which is which: the chapel, the barn and the rest are placed by our own reading, and their heights and looks are representative.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/14121"]},
+    {"name": "Landmark 1", "kind": "Offices, 7 storeys", "at": [2710, -841.5], "km": 1.1, "about": "One of the Stober Group's Landmark towers. Its outline is the map's and its height the City's survey's; the look of its walls and roof is representative.", "link": ["Kelowna Daily Courier", "https://www.kelownadailycourier.ca/business_news/article_b80bb630-f9e4-11e8-a57e-6bc362307039.html"]},
+    {"name": "Landmark 2", "kind": "Offices, 11 storeys", "at": [2589.3, -847.3], "km": 1.1, "about": "One of the Stober Group's Landmark towers. Its outline is the map's and its height the City's survey's; the look of its walls and roof is representative.", "link": ["Wikipedia", "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Kelowna"]},
+    {"name": "Landmark 3", "kind": "Offices, 8 storeys", "at": [2542.1, -676.3], "km": 1.1, "about": "One of the Stober Group's Landmark towers. Its outline is the map's and its height the City's survey's; the look of its walls and roof is representative.", "link": ["Kelowna Daily Courier", "https://www.kelownadailycourier.ca/business_news/article_b80bb630-f9e4-11e8-a57e-6bc362307039.html"]},
+    {"name": "Landmark 4", "kind": "Offices, 8 storeys", "at": [2495.4, -629.5], "km": 1.1, "about": "One of the Stober Group's Landmark towers. Its outline is the map's and its height the City's survey's; the look of its walls and roof is representative.", "link": ["Kelowna Daily Courier", "https://www.kelownadailycourier.ca/business_news/article_b80bb630-f9e4-11e8-a57e-6bc362307039.html"]},
+    {"name": "Landmark 5", "kind": "Offices, 8 storeys", "at": [2450.3, -694.6], "km": 1.1, "about": "One of the Stober Group's Landmark towers. Its outline is the map's and its height the City's survey's; the look of its walls and roof is representative.", "link": ["Kelowna Daily Courier", "https://www.kelownadailycourier.ca/business_news/article_b80bb630-f9e4-11e8-a57e-6bc362307039.html"]},
+    {"name": "Landmark 6", "kind": "Offices, 18 storeys", "at": [2533.9, -775.7], "km": 2.4, "about": "81 m, finished in 2012. Its outline is the map's and its height the published one; the pattern of its glass and the shape of its roof are representative.", "link": ["Develop Kelowna", "https://developkelowna.ca/projects/landmark-6"]},
+    {"name": "Landmark 7", "kind": "Offices, 23 storeys", "at": [2633.1, -689.5], "km": 3.4, "about": "91 m: seven levels of parking with 16 floors of offices above, behind dark glass. Its outline is the map's; where the tower stands on the parking, and the look of both, are representative.", "link": ["Develop Kelowna", "https://developkelowna.ca/projects/landmark-7"]},
+    {"name": "Parkinson Recreation Centre", "kind": "Recreation centre, 1972", "at": [2744.4, -421.7], "km": 2, "about": "A pool, a gymnasium and rooms for hire, open until the new centre beside it takes over. Its outline is the map's and its greatest height the City's survey's; which part is the pool hall and which the gymnasium, and the look of the walls, are representative.", "link": ["City of Kelowna", "https://www.kelowna.ca/prc"]},
+    {"name": "New Parkinson Recreation Centre", "kind": "Under construction, to open late 2027", "at": [2712, -232], "km": 2, "about": "Two storeys in an L, with the pools at one end and three gymnasiums at the other, framed in steel and timber under curved roof beams. The site is the map's. The frame is representative: just where it stands, its exact outline and how much of it is up today are our own guess.", "link": ["City of Kelowna", "https://kelowna.ca/node/539065"]},
+    {"name": "Brent's Grist Mill", "kind": "Heritage mill, 1871", "at": [4054, -35.6], "km": 1.6, "about": "The oldest grist mill left in British Columbia, moved here in 2002. The Fleming House that came with it burned in 2018 and 2020 and is not drawn. The map has two outlines here but not which is which: the mill and the dairy barn are placed by our own reading, and their looks are representative.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/14307"]},
+    {"name": "Quilchena Park", "kind": "Park", "at": [-1665, -10405], "km": 3.0, "about": "The big park of Kettle Valley, 2.8 hectares: a playground, a splash park, and courts for tennis and pickleball.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/1245"]},
+    {"name": "Quilchena Park slide", "kind": "Playground", "at": [-1640, -10468], "km": 0.8, "about": "A long green tunnel slide down the hill behind the playground. The fall of the hill is from a laser survey. The shape here is our own reading of written descriptions, and the arrangement is representative.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/1245"]},
+    {"name": "Quilchena Park playground", "kind": "Playground", "at": [-1656, -10440], "km": 0.8, "about": "Climbing towers with bridges and ladders, monkey bars, swings for toddlers and older children, a spring see-saw and a fenced sandbox. The shape here is our own reading of written descriptions, and the arrangement is representative.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/1245"]},
+    {"name": "Quilchena Park splash park", "kind": "Splash pad", "at": [-1632, -10417], "km": 0.8, "about": "A small fenced splash park with two water cannons, open from the May long weekend to September. The shape here is our own reading of written descriptions, and the arrangement is representative.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/1245"]},
+    {"name": "Kettle Valley Village Centre", "kind": "Shops", "at": [-1111, -10329], "km": 2.0, "about": "The shops of Main Street, in the middle of a neighbourhood laid out in the 1990s on New Urbanist lines: narrow streets, porches, and garages on the lanes behind. Several of its streets are named for stops on the Kettle Valley Railway, Brookmere and Tulameen among them."},
+    {"name": "Chute Lake Elementary", "kind": "School, 2009", "at": [-972, -10158], "km": 2.0, "about": "By KMBR Architects and Bevanda Architecture. Most of its heating and cooling comes from the ground beneath it, and when it opened, 16 solar panels on the south side of the roof were to give it about 7% of its electricity. The roofs here have the heights of a laser survey; the place of the panels on them, the windows and the colours are representative.", "link": ["Province of British Columbia", "https://news.gov.bc.ca/34273"]},
+    {"name": "Kettle Valley Legacy site", "kind": "Building site", "at": [-1390, -10240], "km": 1.6, "about": "The last large piece of Kettle Valley, rezoned in July 2024 for about 99 homes, a park and a soccer field. It was graded that summer and was still bare earth when last reported, in September 2026. What is planned is not drawn here."},
+    {"name": "Jewel Park", "kind": "Park", "at": [-1601, -10727], "km": 1.4, "about": "A small green on Providence Avenue with benches and a play train."},
+    {"name": "Jewel Park play train", "kind": "Playground", "at": [-1609.5, -10713], "km": 0.6, "about": "A train to climb on, in a neighbourhood that takes its name from a railway. The shape here is our own reading of a short written description, and the arrangement is representative. Its colours and its exact place are guesses."},
+    {"name": "Curlew Park playground", "kind": "Playground", "at": [-893, -10047], "km": 0.8, "about": "A playground beside the soccer field and the tobogganing hill of Curlew Park. The laser survey of 2018 shows one large piece of equipment and a small one; they stand where it has them, as high as it has them. What they are here is our own reading, and representative."}
   ],
   "rinks": [
     {"name": "Stuart Park Ice Rink", "at": [-44.7, 137], "size": [58, 22.5], "bearing": 7.7, "season": ["2026-12-21", "2027-02-28"], "hours": [6, 23]}
   ],
   "labels": {
     "water": [
+      ["Mission Creek", 2170, 4560, 8],
+      ["Mission Creek", 4300, 1530, 8],
+      ["Mission Creek", 7700, 2900, 8],
       [
         "Okanagan Lake",
         -3125,
@@ -625,6 +721,8 @@
         -1500,
         12
       ],
+      ["Kathleen Lake", 1717, -2032, 5],
+      ["Blair Pond", 2260, -3401, 5],
       [
         "Shannon Lake",
         -8297,

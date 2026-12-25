@@ -6,8 +6,8 @@ from geo import *
 pbf, out = sys.argv[1], sys.argv[2]
 fab = osmium.geom.WKBFactory()
 PAD = 0.015
-L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part')}
-from osm_tags import ROAD, AREA, POI
+L = {k: [] for k in ('road', 'rail', 'area', 'water', 'waterway', 'pier', 'tree', 'lamp', 'place', 'poi', 'runway', 'barrier', 'named_building', 'osm_building', 'part', 'golf')}
+from osm_tags import ROAD, AREA, GOLF, POI
 def inb(lon, lat): return W - PAD < lon < E + PAD and S - PAD < lat < N + PAD
 t0 = time.time(); n = 0
 fp = osmium.FileProcessor(pbf).with_locations().with_areas()
@@ -42,7 +42,7 @@ for o in fp:
             L['road'].append((g, ROAD[hw], hw.endswith('_link'), br, tn, ly, t.get('name', ''), t.get('lanes', ''), t.get('oneway', ''), t.get('service', ''), t.get('ref', ''), t.get('sidewalk', ''), hw, t.get('maxspeed', ''), t.get('lit', '')))
         elif rw in ('rail', 'subway', 'light_rail', 'tram', 'narrow_gauge'):
             L['rail'].append((g, rw, br, tn, ly, t.get('name', ''), t.get('service', ''), t.get('usage', '')))
-        elif ww in ('river', 'stream', 'canal'): L['waterway'].append((g, ww, t.get('name', ''), tn))
+        elif ww in ('river', 'stream', 'canal'): L['waterway'].append((g, ww, t.get('name', ''), tn, t.get('width', '')))
         elif ae in ('runway', 'taxiway'): L['runway'].append((g, ae, t.get('ref', ''), t.get('width', '')))
         elif t.get('barrier') or mm: L['barrier'].append((g, t.get('barrier') or mm))
         continue
@@ -52,6 +52,8 @@ for o in fp:
         cls = None
         for (k, v), c in AREA.items():
             if t.get(k) == v: cls = c; break
+        part = t.get('golf', '')
+        if part in GOLF: cls = GOLF[part]
         if t.get('highway') in ('pedestrian', 'footway') and t.get('area') != 'yes' and o.from_way(): cls = None if cls == 'plaza' else cls
         poi = None
         if 'name' in t:
@@ -69,6 +71,7 @@ for o in fp:
             if t.get('intermittent') != 'yes': L['water'].append((g, t.get('water', ''), t.get('name', ''), t.get('salt', ''), t.get('tidal', '')))
         elif mm in ('pier', 'breakwater', 'quay', 'groyne'): L['pier'].append((g, mm, t.get('floating', '')))
         elif cls: L['area'].append((g, cls, t.get('name', ''), t.get('sport', '')))
+        if part in GOLF or t.get('leisure') == 'golf_course': L['golf'].append((g, part if part in GOLF else 'golf_course', t.get('name', ''), t.get('ref', ''), t.get('par', '')))
         if 'building:part' in t: L['part'].append((g, dict((x.k, x.v) for x in t)))
         elif b:
             nm = t.get('name', '')
