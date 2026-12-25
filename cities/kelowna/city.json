@@ -286,6 +286,10 @@
         "tilt": 22
       }
     ],
+    ["H2O Centre and Mission Recreation Park", {"x": 1080, "z": 5560, "dist": 760, "az": 25, "tilt": 34}],
+    ["Mission Creek Greenway", {"x": 2480, "z": 4340, "dist": 620, "az": 55, "tilt": 26}],
+    ["Mission Creek Regional Park", {"x": 4700, "z": 1150, "dist": 520, "az": 30, "tilt": 30}],
+    ["Scenic Canyon footbridge", {"x": 7988, "z": 4030, "dist": 230, "az": 100, "tilt": 26}],
     [
       "West Kelowna",
       {
@@ -616,13 +620,32 @@
     {"name": "Watt Park", "kind": "Park", "at": [135, -3089], "km": 1.0},
     {"name": "Mappin Court Park", "kind": "Park", "at": [1308, -2397], "km": 0.8},
     {"name": "West Avenue Beach Access", "kind": "Beach access", "at": [7, -2443], "km": 0.8},
-    {"name": "Watt Road Beach Access", "kind": "Beach access", "at": [173, -3291], "km": 0.8}
+    {"name": "Watt Road Beach Access", "kind": "Beach access", "at": [173, -3291], "km": 0.8},
+    {"name": "H2O Adventure + Fitness Centre", "kind": "Pools and fitness, 2009", "at": [1107, -5481], "km": 3.4, "about": "A 50 m pool of eight lanes, a wave pool, a lazy river, waterslides and a surf simulator, run by the YMCA. Its outline and height are recorded; the roof, the red hall and the glass are our own model.", "link": ["City of Kelowna", "https://www.kelowna.ca/parks-recreation/recreation-facilities/h2o-adventure-fitness-centre"]},
+    {"name": "MNP Place", "kind": "Rinks, library and fitness", "at": [1191, -5721], "km": 3.0, "about": "Called the Capital News Centre until 2024: ice rinks, a branch library, a fitness centre and a restaurant under one roof. Its outline and height are recorded; the roofs and walls are our own model."},
+    {"name": "Mission Recreation Park", "kind": "Sports park", "at": [1335, -5330], "km": 3.6, "about": "Ball diamonds, soccer fields, lit artificial turf, a dog park and a community garden, joined to the Mission Creek Greenway. The fields are where the map has them and the floodlights where the City's records put their poles; fences, dugouts and goals are representative. The Activity Centre being built between the H2O Centre and MNP Place is not drawn yet.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/1221"]},
+    {"name": "Mission Creek Greenway", "kind": "Trail, 1997 and 2005", "at": [2925, -3860], "km": 4.0, "about": "A walking and cycling trail up Mission Creek, from Lakeshore Road to the Regional Park and on to Scenic Canyon. The creek's cobble bars and the woods along it are from the City's ecosystem survey of 2009; each tree is representative."},
+    {"name": "Mission Creek Regional Park", "kind": "Regional park", "at": [4870, -1420], "km": 4.0, "about": "Woods, ponds and trails on the old flood plain, with kokanee spawning in its side channel in the fall. Paths and ponds are where the map has them; each tree is representative.", "link": ["Regional District of Central Okanagan", "https://www.rdco.com/eeco"]},
+    {"name": "Environmental Education Centre for the Okanagan", "kind": "Nature centre", "at": [4668, -1094], "km": 1.4, "about": "The Regional Park's visitor centre, with exhibits and programs about the valley's wildlife. Its outline and height are recorded; the roof and walls are our own model.", "link": ["Regional District of Central Okanagan", "https://www.rdco.com/eeco"]},
+    {"name": "Kokanee spawning channel", "kind": "Fish habitat, 1988", "at": [4900, -1147], "km": 1.4, "about": "A side channel built for the creek's kokanee, land-locked sockeye that turn red and come up from the lake to spawn in the fall. The bridge and the viewing deck are where the City's creek survey found them; their shapes are our own."},
+    {"name": "Mission Creek Greenway first footbridge", "kind": "Footbridge, 2005", "at": [7688.8, -3055.2], "km": 0.9, "about": "The first, going up the creek, of three steel bridges that carry the Greenway's second stretch over the creek. It stands where the map and the City's creek survey have it; the steel frame, and how it meets the banks, are our own model."},
+    {"name": "Mission Creek Greenway second footbridge", "kind": "Footbridge, 2005", "at": [7827.8, -3501.1], "km": 0.9, "about": "The second, going up the creek, of three steel bridges that carry the Greenway's second stretch over the creek. It stands where the map and the City's creek survey have it; the steel frame, and how it meets the banks, are our own model."},
+    {"name": "Mission Creek Greenway third footbridge", "kind": "Footbridge, 2005", "at": [7987.7, -4032], "km": 0.9, "about": "The third, going up the creek, of three steel bridges that carry the Greenway's second stretch over the creek. It stands where the map and the City's creek survey have it; the steel frame, and how it meets the banks, are our own model."},
+    {"name": "Mission Creek Regional Park footbridge", "kind": "Footbridge", "at": [4750.6, -1155.1], "km": 0.7, "about": "One of the Greenway's bridges in the Regional Park. Where it stands comes from the map; its beams and railings are our own model."},
+    {"name": "Mission Creek Regional Park upper footbridge", "kind": "Footbridge", "at": [5633, -837.1], "km": 0.7, "about": "One of the Greenway's bridges in the Regional Park. Where it stands comes from the map; its beams and railings are our own model."},
+    {"name": "Mission Creek observation deck", "kind": "Viewing deck", "at": [2439, -4394.6], "km": 0.7, "about": "A wooden deck over the creek's bank, about 12 m long by the City's creek survey. Its railings and sign are representative."},
+    {"name": "Spawning channel observation deck", "kind": "Viewing deck", "at": [4778.3, -1191.6], "km": 0.5, "about": "A wooden deck for watching the kokanee spawn, about 14 m long by the City's creek survey. Its railings and sign are representative."},
+    {"name": "Children's Fishing Pond", "kind": "Pond", "at": [4807, -1827], "km": 1.2},
+    {"name": "Scenic Canyon Regional Park", "kind": "Regional park", "at": [8290, -4400], "km": 3.4, "about": "Where Mission Creek comes out of its canyon, crossed by the Greenway's steel footbridges. The bridges are where the map and the City's creek survey have them; their frames are our own model."}
   ],
   "rinks": [
     {"name": "Stuart Park Ice Rink", "at": [-44.7, 137], "size": [58, 22.5], "bearing": 7.7, "season": ["2026-12-21", "2027-02-28"], "hours": [6, 23]}
   ],
   "labels": {
     "water": [
+      ["Mission Creek", 2170, 4560, 8],
+      ["Mission Creek", 4300, 1530, 8],
+      ["Mission Creek", 7700, 2900, 8],
       [
         "Okanagan Lake",
         -3125,

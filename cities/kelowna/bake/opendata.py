@@ -1,5 +1,5 @@
 """The City of Kelowna's open data, a map layer at a time, kept in .geo/kelowna/misc so it is fetched once."""
-import concurrent.futures as cf, json, os, urllib.parse, urllib.request
+import concurrent.futures as cf, json, os, urllib.parse, urllib.request, zlib
 BASE = 'https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline'
 PAGE = 2000
 
@@ -25,8 +25,8 @@ def shapes(geo, name, layer, fields, within):
     The server gives no more than 2,000 at a time and no order to trust, so they are asked for by their numbers, each once: in the
     licences a number is a lot's, and brings all of the licences there."""
     import shapely.geometry
-    path = os.path.join(geo, 'misc', name + '.json'); at = [round(v, 6) for v in within]
-    if not os.path.exists(path) or json.load(open(path))['within'] != at:
+    at = [round(v, 6) for v in within]; path = os.path.join(geo, 'misc', f'{name}_{zlib.crc32(repr(at).encode()):08x}.json')
+    if not os.path.exists(path):
         box = f"geometry={','.join(map(str, at))}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects"
         ids = get(layer, box + '&returnIdsOnly=true&f=json').get('objectIds') or []; each = sorted(set(ids))
         def ask(i):
@@ -36,5 +36,5 @@ def shapes(geo, name, layer, fields, within):
             return d['features']
         with cf.ThreadPoolExecutor(4) as ex: got = [f for page in ex.map(ask, range(0, len(each), 200)) for f in page]
         if len(got) != len(ids): raise RuntimeError(f'{layer}: {len(got)} of {len(ids)} records')
-        os.makedirs(os.path.dirname(path), exist_ok=True); json.dump(dict(within=at, features=[[f['geometry'], f['properties']] for f in got]), open(path + '.part', 'w')); os.replace(path + '.part', path)
+        os.makedirs(os.path.dirname(path), exist_ok=True); json.dump(dict(layer=layer, within=at, features=[[f['geometry'], f['properties']] for f in got]), open(path + '.part', 'w')); os.replace(path + '.part', path)
     return [(shapely.geometry.shape(g), p) for g, p in json.load(open(path))['features'] if g]
