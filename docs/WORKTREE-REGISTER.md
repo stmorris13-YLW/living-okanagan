@@ -18,10 +18,13 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 
 | Role | Who |
 |---|---|
-| Integration owner | not designated: no session merges to main. Pull requests that are ready are merged by the auto-merge workflow once their checks pass, and the rest by the user, on GitHub |
+| Integration owner | not designated: until it is, only the user merges to main, on GitHub |
 | Map-release owner | `WS-RELEASE`, named by the user on 25 December 2026. Each release still needs the user's yes, and only the user merges it to main |
 
 To give a role to a workstream, put its ID here in backticks.
+
+Where a role says that the user merges to main, the workflow `auto-merge` does it for them once a ready pull request passes its checks, except what it leaves to be merged by hand (the
+user's decision, 25 December 2026). See "Integration" in the protocol.
 
 ## Where things stand
 
@@ -378,7 +381,7 @@ Settled: the numbers, by the release of 25 December.
 | Kind | new |
 | Session | `session_01VtiR9SpSNbtm77HA5rQQNE` |
 | Worktree | the session's own container |
-| Agreed shared files | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` (WS-GOVERNANCE, the user's yes on 25 December 2026 to bringing the merge rule into line, there and in the roles above) |
+| Agreed shared files | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` (WS-GOVERNANCE, the user's yes on 25 December 2026 to bringing the merge rule into line, there and under the roles above) |
 | Modifies | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` `.github/auto-merge.mjs` `.github/workflows/auto-merge.yml` `.github/workflows/check.yml` `tests/auto-merge.test.ts` `CONTRIBUTING.md` |
 | Depends on | nothing |
 | Tests | types; its own 14 tests; all tests for Kelowna and Boston; page builds of both. Run dry against the open pull requests on GitHub, and against 1 to 8. The workflow itself has not run: GitHub runs it only from `main` |
