@@ -2,7 +2,7 @@
 import json, math, os, sys, numpy as np
 from shapely.geometry import Point, Polygon, box
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '../../../tools/bake')]
-import kit as K, midtown as M
+import kit as K, midtown as M, solids as S
 
 def loose(V, T):
     """how many edges of a solid are not shared by two triangles that run opposite ways along them"""
@@ -54,6 +54,7 @@ def test_the_landmark_towers_have_their_published_heights():
     P = [m for m in M.MODELS if m['name'].startswith('Landmark')]; at = [Polygon([(a + m['lon'] * K.M_LON, b + m['lat'] * K.M_LAT) for a, b in m['outline']]) for m in P]; assert len(P) == 7 and all(not a.intersects(b) for i, a in enumerate(at) for b in at[i + 1:])
 
 def test_parkinson_old_and_new():
+    m = next(m for m in M.MODELS if m['name'] == 'Parkinson Recreation Centre'); assert S.clears(m, 23.3, -4.8) and not S.clears(m, 28.1, -45.1)      # the one mapped tree that stood in its wall, and one beside it
     p = Polygon(M.REC_AT); assert p.is_valid and abs(p.area - 5099) < 60; assert abs(extent(pieces('Parkinson Recreation Centre'))[1][2] - 7.3) < .01
     L = box(*M.LONG).union(box(*M.SHORT)); assert L.geom_type == 'Polygon' and abs(2 * L.area - 15169) < 200 and len(L.exterior.coords) in (7, 8)      # an L; two storeys of it are the 15,169 m² published
     a, b = M.REC, M.NEWREC; assert not Polygon([(x + a[0], y + a[1]) for x, y in M.REC_AT]).intersects(Polygon([(x + b[0], y + b[1]) for x, y in L.exterior.coords]))

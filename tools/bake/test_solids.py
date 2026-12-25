@@ -92,6 +92,11 @@ def test_model_with_an_outline_replaces_what_lies_inside_it():
     L = [(500.0, 0.0, 10.0, [[-200, -20], [200, -20], [200, 20], [-200, 20]])]
     assert S.replaces(L, 650, 5) and not S.replaces(L, 500, 60)
 
+def test_no_tree_grows_through_a_model():
+    c = S.clears; assert c(dict(radius=10), 7.9, 0) and not c(dict(radius=10), 8.1, 0) and not c(dict(radius=40), 1, 0)
+    assert c(dict(radius=40, clear=30), 0, 29) and not c(dict(radius=40, clear=30), 0, 31)
+    L = dict(radius=40, clear=[(0, 0), (50, 0), (50, 10), (10, 10), (10, 50), (0, 50)]); assert c(L, 45, 5) and c(L, 5, 45) and not c(L, 30, 30) and not c(L, -1, 5)
+
 def test_parts_must_cover_the_footprint():
     big = Polygon([(0, 0), (200, 0), (200, 200), (0, 200)]); small = Polygon([(0, 0), (40, 0), (40, 40), (0, 40)])
     assert not S.parts_cover(big, [small]) and S.parts_cover(big, [big.buffer(-2), small])

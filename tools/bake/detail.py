@@ -197,6 +197,10 @@ def railings(line, half, step=RAIL):
         s = (i + .5) * line.length / k; q, u = line.interpolate(s), tangent(line, s); v = np.array([-u[1], u[0]])
         for e in (1, -1): out.append((float(q.x + v[0] * e * half), float(q.y + v[1] * e * half), math.atan2(-e * v[1], -e * v[0]), s))
     return out
+def without(g, less):
+    """a shape less some others; nothing where there was nothing"""
+    return shapely.difference(g, shapely.union_all(less)) if g is not None and less else g
+
 def boxes(g, reach=600.0):
     """the few boxes (west, south, east, north) that hold the pieces of a shape, any two that touch made one, for asking a service for what is near them"""
     bs = [shapely.box(*q.buffer(reach).bounds) for q in shapely.get_parts(g)]

@@ -198,6 +198,6 @@ MODELS = [
     _m('Benvoulin Church', *CHURCH, 17, church, clear=19), _m('Father Pandosy Mission', *MISSION, 30, mission, outline=[(-52, -8), (-52, -32), (-28, -60), (40, -62), (54, 22), (34, 38), (12, 46), (-28, 50)]),
     *[_m(name, *at, 21, office(name), outline=around(P)) for name, (at, P, *_) in OFFICES.items()],
     _m('Landmark 6', 2533.9, -775.7, 22, landmark_six, outline=around(SIX)), _m('Landmark 7', 2633.1, -689.5, 34, landmark_seven, outline=around(SEVEN)),
-    _m('Parkinson Recreation Centre', *REC, 40, recreation_centre, outline=around(REC_AT)), _m('New Parkinson Recreation Centre', *NEWREC, 40, new_centre, clear=72),
+    _m('Parkinson Recreation Centre', *REC, 40, recreation_centre, outline=around(REC_AT), clear=REC_AT), _m('New Parkinson Recreation Centre', *NEWREC, 40, new_centre, clear=72),
     _m("Brent's Grist Mill", *MILL, 9, grist_mill, clear=11, outline=[(-9, -9), (48, -5), (68, 5), (65, 26), (48, 24), (-9, 11)]),
 ]
