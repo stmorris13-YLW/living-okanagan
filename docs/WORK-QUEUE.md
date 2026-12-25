@@ -1,12 +1,12 @@
 # Work queue
 
-What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is ready, and whether it is allowed. It is a view of the backlog, not a second one: what an item *is* stands there, and is not repeated here.
+What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is ready, and whether it is allowed. It is a view of the backlog, not a second one: what an item *is* stands there, and is not repeated here. *Where* an item is needed stands in the [geographic programme](GEOGRAPHIC-PROGRAMME.md).
 
 **Being in this queue does not authorise anyone to do the work.** Neither does being first, being `ready`, or being `queued`. Only `authorised` does, and only the user gives it.
 
 ## The queue
 
-On 25 December 2026 **only Q001 has been authorised**, and it is complete. The other seven are proposals.
+**Only what the column "Authorisation" says is authorised.** Everything else is a proposal, or waits its turn.
 
 | Queue ID | Work | Backlog | Mode | State | Authorisation | Waits for |
 |---|---|---|---|---|---|---|
@@ -18,6 +18,8 @@ On 25 December 2026 **only Q001 has been authorised**, and it is complete. The o
 | Q006 | Universal map search | MAP-001 | implementation | proposed | not authorised | nothing but the yes; better after Q003 |
 | Q007 | Environmental dashboard and comparison | MAP-026, MAP-027 | implementation | proposed | not authorised | Q002, Q005 |
 | Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | proposed | not authorised | better after Q001 |
+| Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
+| Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | authorised | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -68,7 +70,7 @@ row either: the user's request is enough.
 
 What `/living-ok-build` does with a task from here. The rules it follows are those of `docs/WORKTREE-PROTOCOL.md`; this adds only the first and last steps.
 
-1. Find the item: queue ID, MAP ID, and the GitHub issue if there is one.
+1. Find the item: queue ID, MAP ID, and the GitHub issue if there is one. If the task names a place, or could be done in one place only, do [the steps for that](#when-the-task-has-a-place) first.
 2. Check that it is authorised. If not, put the item, its scope, what it waits for and its conflicts before the user, and ask once. Without a yes, stop.
 3. Check its hard dependencies and decisions. If one is open, stop and say which.
 4. Read the register, and look at the branches for the same work and the same files.
@@ -77,6 +79,23 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 7. Work, validate and look, as the protocol says. For research and assessment, the result is a document and no application code changes.
 8. Set the state here (`in_progress`, then `review`), in the item's own row only, and in the issue if there is one. In the backlog, change only the item's Status, and only when building begins or all of its criteria are met.
 9. Hand over.
+
+### When the task has a place
+
+"Improve Peachland", "beaches in Penticton", "Q001 for the Westside". Find these nine things out, and put them in the plan or the question to the user. It is reading only.
+
+1. **Areas**: the rows of [the table](GEOGRAPHIC-PROGRAMME.md#the-areas) it means. A lake, park or mountain has its home under [the land between](GEOGRAPHIC-PROGRAMME.md#the-land-between). If a name is in neither, say so and ask; do not invent a border.
+2. **Region**: its `REG-` number, and that region's file in `docs/regions/`.
+3. **Baseline**: "Assessment" in the region's file, and for single areas the audit it links to. "Unknown" is an answer.
+4. **Opportunity and item**: the `OPP-` record and the `MAP-` items it names. If no record fits, say which item covers it, or that none does. An `OPP-` number authorises nothing.
+5. **Others in that region**: the register's entries and the open branches, not only the region's file, which may be older. If a workstream holds it, stop as usual.
+6. **Files and interfaces**: the `SI-` numbers of the record and the item, and what more the task needs.
+7. **Criteria**: the item's own, and [those for every regional package](GEOGRAPHIC-PROGRAMME.md#acceptance-for-every-regional-package).
+8. **Data**: [the checks](GEOGRAPHIC-PROGRAMME.md#checks-on-data) for each source, before it is used.
+9. **Size**: one capability in one region. If it is more, propose the first package and name the others.
+
+Then go on with step 2 above. The yes is for the package as it was put to the user: its region, areas and scope. An **assessment** of a region ends in a document and changes no application code. **Building** follows the protocol like any other work: a registered branch, shared files settled first, a handover.
+At the handover, bring the region's file and the opportunity up to date as well.
 
 ## Items
 
@@ -87,7 +106,7 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Backlog | MAP-010 |
 | Issue | [#9](https://github.com/stmorris13-YLW/living-okanagan/issues/9) |
 | Objective | Establish a factual baseline of what the map shows and how well, area by area |
-| Outcome | a report and a script that can be run again; a ranked list of gaps |
+| Outcome | a report and a script that can be run again; a ranked list of gaps. What the report is expected to hold, by area, dimension and region, is under "Expected output" of [MAP-010](PRODUCT-BACKLOG.md#map-010--regional-geographic-coverage-audit) |
 | Priority | P0 |
 | Depends on | nothing |
 | Workstreams | Measures areas that every feature workstream is changing, and changes none of their files. Their unmerged work is reported as "under way" |
@@ -228,6 +247,43 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Accepted when | every item has: existing work, sources tested with their terms and the date, coverage by community, gaps, and an answer to "build, wait or drop". No application file has changed |
 | Handover | the report, sources tested and not reachable, and what each item needs before it can be `ready` |
 
+### Q009
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | Choose what would make Penticton recognisable to the people who live there: the pilot for the communities without a card (OPP-702, in REG-07) |
+| Outcome | a list of about ten landmarks for the user to agree: for each its place, why it is chosen, the facts a card would state with their sources and terms, whether a card is enough or a model is needed, and two or three views. Building them is a second yes, as a row of its own |
+| Priority | P1 |
+| Depends on | nothing hard. Soft: Q001, whose report grades Penticton |
+| Workstreams | none in the region. WS-COURTS has marks for courts, marinas and makers of drink there: they are not chosen again |
+| Before starting | fetch; follow [the steps for a task with a place](#when-the-task-has-a-place); read the [region's file](regions/penticton.md) and the audit's report |
+| Mode | assessment |
+| State | complete |
+| Readiness | the user accepted its place in the order on 25 December 2026 (PD-14). No open condition for the list. Places on reserve land, and stories of the syilx people, are left out until the communities have been consulted (PD-13) |
+| Authorisation | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` |
+| Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
+| Handover | the list, what was left out and why, and which entries need a map release |
+| Result | [the list](PENTICTON-LANDMARKS.md): ten landmarks, all ten able to have a card without a map release, three of them worth a model. **The user agreed to it on 25 December 2026**, as it stood. The cards and views are Q010 |
+
+### Q010
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | Put the [ten landmarks the user agreed to](PENTICTON-LANDMARKS.md) on the map, each with its card, and three views that lead to them |
+| Outcome | ten entries in `landmarks` and three in `places` of `cities/kelowna/city.json`. **No map release.** Not included: the models of the sign, the S.S. Sicamous and the Peach, which need a map release and a row of their own |
+| Priority | P1 |
+| Depends on | nothing hard. Q009, whose list is agreed |
+| Workstreams | none in the region. `city.json` is shared (SI-08): look at the open branches before starting |
+| Before starting | fetch; register the workstream on a branch of its own; follow [the steps for a task with a place](#when-the-task-has-a-place); look up what the Peach sells now, whether Leir House is still for the arts and whether Ellis School stands |
+| Mode | implementation |
+| State | authorised |
+| Readiness | every condition is met |
+| Authorisation | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` |
+| Accepted when | each card says only what its sources say, and links to one that opens; each stands at its place, by day and at night, on a computer and a phone; the three views show what they name; none is on reserve land; the tests and the build pass |
+| Handover | pictures of the views, what was looked up again and what it changed, and what the models still need |
+
 ## Conflicts found, for the user to settle
 
 First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 06:15 UTC. Other sessions are pushing meanwhile, so look again before relying on it.
@@ -257,6 +313,8 @@ On main since 25 December 2026: golf, courts, the North End, Mission, Midtown an
 | WS-KETTLE: Kettle Valley, surveyed ground | `claude/dreamy-gates-wgleo5` | MAP-011, MAP-012, MAP-040 | later neighbourhoods only |
 | Rutland, joined by WS-RELEASE | `claude/rutland`, `claude/next-release` | MAP-011, MAP-020 | later neighbourhoods only |
 | WS-RAILTRAIL: the trail's line, a tour of nine stops, labels and cards | `claude/nice-newton-yh9198` | MAP-009, MAP-019, MAP-020, MAP-044, MAP-047 | the network around it and other stories, never the trail itself |
+| WS-COVERAGE: the coverage audit, Q001 | `claude/coverage-audit`, on main. Complete: the user accepted its report on 25 December 2026 | MAP-010 | nothing: it *is* the item. Its grades are summed up by [region](GEOGRAPHIC-PROGRAMME.md#the-eight-regions) |
+| WS-GEOGRAPHY: the regions, the register of opportunities | `claude/geographic-programme` | all, by place | planning only. It builds nothing |
 | WS-GOVERNANCE: register, protocol, hooks | `chore/worktree-governance` | none | this queue relies on it and changes none of it |
 
 The register stays the authority on who is doing what. If this table and the register differ, the register is right.
@@ -266,7 +324,7 @@ The register stays the authority on who is doing what. If this table and the reg
 **The model**: a GitHub issue is the source of truth for one task that can be carried out. The backlog keeps the meaning, the queue the order and readiness, the register who is doing it.
 
 **Now**: Issues are on since 25 December 2026, and six are made: [#9](https://github.com/stmorris13-YLW/living-okanagan/issues/9) for Q001, [#10](https://github.com/stmorris13-YLW/living-okanagan/issues/10), [#11](https://github.com/stmorris13-YLW/living-okanagan/issues/11) and [#12](https://github.com/stmorris13-YLW/living-okanagan/issues/12) for Q002, [#13](https://github.com/stmorris13-YLW/living-okanagan/issues/13) for Q003, and [#14](https://github.com/stmorris13-YLW/living-okanagan/issues/14) for Q008, whose report covers nine items. Q004 to Q007 have none yet. An issue is
-made when its item is about to be authorised, not 57 at once.
+made when its item is about to be authorised, not all at once.
 
 - Title: `MAP-010: Regional geographic coverage audit`. One issue for each MAP item; a queue item with several gets one for each that is worked on. Q008 is the exception.
 - Body: a link to the backlog item, the scope agreed, its hard dependencies as links, the acceptance criteria as a list to tick, the workstreams to coordinate with. Where an assessment comes first, its criteria and those of the building stand apart, and the second needs its own yes. Every issue says that it authorises nothing. Labels: `enhancement` and the epic, such as `E02`.

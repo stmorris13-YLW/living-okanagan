@@ -1,9 +1,9 @@
 # Product backlog
 
-The 57 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
+The 59 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
 
 **An entry here is not permission to build it.** Work starts only when its row in the [work queue](WORK-QUEUE.md) says `authorised`. The numbers `MAP-001` to `MAP-057` and the epics are permanent: they
-are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes.
+are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes. MAP-058 and MAP-059 came that way on 25 December 2026.
 
 ## What is written where
 
@@ -12,6 +12,7 @@ are never reused, renumbered or given another meaning. A new item takes the next
 | Why, and for whom | [PRODUCT-VISION.md](PRODUCT-VISION.md) |
 | What an item is, its priority, and when it is done | this file |
 | What it waits for, and why | [PRODUCT-DEPENDENCIES.md](PRODUCT-DEPENDENCIES.md). The "Depends on" row here repeats it in short |
+| **Where** it is needed: regions, areas, how a place is assessed | [GEOGRAPHIC-PROGRAMME.md](GEOGRAPHIC-PROGRAMME.md), and compared with each other in [GEOGRAPHIC-OPPORTUNITIES.md](GEOGRAPHIC-OPPORTUNITIES.md) |
 | What comes next, whether it is ready, and whether it is allowed | [WORK-QUEUE.md](WORK-QUEUE.md) |
 | Who is working on what, and which files are theirs | `docs/WORKTREE-REGISTER.md`, which comes with [pull request 1](https://github.com/stmorris13-YLW/living-okanagan/pull/1) |
 | The task itself, once there is one | a GitHub issue, made when it is about to be needed: see the [work queue](WORK-QUEUE.md#github-issues) |
@@ -38,7 +39,7 @@ Two older lists stay as they are. `ROADMAP.md` came with the engine and is about
 - **human decision**: a question only the user can answer comes first. It is named under "Depends on".
 
 **Status**: how far the **item** is: `proposed`, `in_progress`, `complete`, `deferred`, `rejected` or `superseded`, with the meanings of the [work queue](WORK-QUEUE.md#states). The stages in between, readiness and permission are
-kept in the queue only. An item stays `proposed` while it is only being assessed, and is `complete` when all of its criteria are met. All 57 are `proposed`.
+kept in the queue only. An item stays `proposed` while it is only being assessed, and is `complete` when all of its criteria are met. All are `proposed`.
 
 **What exists today** describes `main` at `ea37126`, which is the live site, unless it names a branch. It was read from the code and from what the workstreams wrote, on 25 December 2026, not looked at on screen. Look again before relying on it.
 
@@ -46,6 +47,37 @@ kept in the queue only. An item stays `proposed` while it is only being assessed
 
 **For every item**, beside its own criteria: the checks in the protocol pass; other cities look and behave as before; new data has its source and licence recorded first; what is estimated or simulated says so; a failed
 source leaves the rest working; and pictures by day and night, in summer and winter, and on a phone have been looked at, where anything drawn has changed.
+
+## Regional delivery
+
+How the items are divided over the eight [regions](GEOGRAPHIC-PROGRAMME.md#the-eight-regions). An item stays one item with one number. Where it is delivered in parts, each part is a **work package**: one capability in one region, with its own queue
+row and its own yes, as the [programme](GEOGRAPHIC-PROGRAMME.md#how-regional-work-runs) says. This table says how an item is divided, not that anything is to be done.
+
+| Items | Applies to | Delivered as |
+|---|---|---|
+| MAP-001 to MAP-003, MAP-005 to MAP-009, MAP-049 to MAP-051, MAP-053 to MAP-057 | the whole map | once. Tried out in a region outside Kelowna too, before it counts as done |
+| MAP-004, MAP-044 | all regions | the capability once; then views and one flight for each region, when there is something to see (OPP-009) |
+| MAP-010 | all 111 areas and the land between | one audit, reported by region. It is not divided |
+| MAP-011 | REG-01 to REG-07; Big White in REG-08 | one community or neighbourhood at a time |
+| MAP-012, MAP-045 | all regions | the capability once. The ground beneath it is better in some places than in others (OPP-001, OPP-805) |
+| MAP-013 | Kelowna first, the others as records are found | one publisher at a time |
+| MAP-014 | the lakes: REG-01 to REG-07 | one lake at a time, after one function for all levels. Skaha Lake first (OPP-701) |
+| MAP-015 | all; REG-08 most | the method once, on a trial area |
+| MAP-016 | all; REG-04, REG-06, REG-07 and REG-08 have the best-known features | one region's features at a time |
+| MAP-017, MAP-019, MAP-020, MAP-021, MAP-023 | all regions | one source for all regions first, then what only one municipality has |
+| MAP-018 | REG-01 to REG-07 | one region's shore at a time, in the form of WS-BEACHES (OPP-007) |
+| MAP-022, MAP-047 | all regions; those without a card first | one community at a time |
+| MAP-024, MAP-025 | REG-01 to REG-07 | one source for all; then a bench or a road at a time |
+| MAP-026, MAP-027, MAP-030, MAP-032, MAP-033, MAP-042, MAP-052 | all regions | once. Where a region has few or no instruments, it says so |
+| MAP-028, MAP-029 | by watershed and by lake, not by region | one watershed or lake at a time |
+| MAP-031 | where fires were: REG-03, REG-04, REG-07 and REG-08 above all | one fire at a time (OPP-403) |
+| MAP-034, MAP-035, MAP-036 | all regions; three bus systems | once |
+| MAP-037, MAP-038, MAP-039 | where an owner publishes; Kelowna's water and drains are there | one publisher at a time, after the user's decision |
+| MAP-040 | Kelowna today; the others as data is found | one municipality at a time (OPP-012) |
+| MAP-041, MAP-043 | all, as archives allow | one map or one place at a time |
+| MAP-046, MAP-048 | to be decided with the item | one trial area |
+| MAP-058 | every community the laser survey covers: 107 of the 111 areas | one region's communities at a time (OPP-001) |
+| MAP-059 | all regions | one list for the whole map; then one publisher's outlines at a time (OPP-002) |
 
 ## Index
 
@@ -154,6 +186,15 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 | [MAP-055](#map-055--graceful-external-data-failure-handling) | Graceful external data failure handling | P1 | M | autonomous | proposed |
 | [MAP-056](#map-056--accessibility-and-keyboard-navigation) | Accessibility and keyboard navigation | P2 | L | assessment first | proposed |
 | [MAP-057](#map-057--reusable-regional-layer-architecture) | Reusable regional layer architecture | P0 | L | assessment first | proposed |
+
+### Added on 25 December 2026
+
+Both belong to E02 — Geographic completeness. They stand here so that the numbers stay in order.
+
+| ID | Enhancement | Priority | Effort | Suitability | Status |
+|---|---|---|---|---|---|
+| [MAP-058](#map-058--surveyed-ground-for-the-whole-region) | Surveyed ground for the whole region | P1 | L | assessment first | proposed |
+| [MAP-059](#map-059--places-and-their-official-boundaries) | Places and their official boundaries | P1 | M | assessment first | proposed |
 
 ## Items
 
@@ -395,6 +436,7 @@ Accepted when:
 | Suitability | autonomous |
 | Value and outcome | A factual baseline of what the map shows, where, and how well, so that later work goes where it is needed most. |
 | Scope | For each of the 111 areas and the land between them: buildings and their heights, streets, trees, ground, water, places, instruments and close-up detail, each graded by source and method. A ranked list of gaps. |
+| Expected output | A grade for each area and each of the seven [dimensions](GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed), with what could not be measured as "unknown"; the areas by [region](GEOGRAPHIC-PROGRAMME.md#the-areas); the gaps ranked by region, each with its opportunity if there is one; which workstream's work each area has; a recommended order; missing and uncertain data; sources tested apart from leads. Made by a script that only reads, for one named map release and its checksum. |
 | Not included | Closing the gaps; judging a neighbourhood workstream's finished work; new data. |
 | What exists today | No such audit exists. `docs/KELOWNA.md` lists some known gaps: Vernon's and Penticton's trees and lights, West Kelowna's outlines, Skaha Lake's level. |
 | Depends on | Hard: none. Soft: MAP-049 |
@@ -420,6 +462,7 @@ Accepted when:
 | Status | proposed |
 | Suitability | assessment first |
 | Value and outcome | Each community becomes recognisable to the people who live there: its landmarks, streets, buildings and paths. |
+| By region | Three communities in three regions are suggested first: OPP-702, OPP-401 and OPP-101. Kelowna's next neighbourhoods are OPP-302. The communities outside Kelowna come first, Penticton before the others: the user's answer to PD-14 |
 | Scope | Neighbourhoods **not yet taken by a workstream**, one at a time, in two streams: landmarks, and closer detail of buildings, streets and paths. Order set by MAP-010 and the user. |
 | Not included | Areas that already have a workstream; photographic textures; private yards and interiors. |
 | What exists today | Downtown and Pandosy Village are released. Seven further areas are built on branches: North End and Knox, Mission Creek, Midtown and Benvoulin, Kettle Valley, the beaches, Rutland, and golf courses across the valley. |
@@ -449,8 +492,8 @@ Accepted when:
 | Scope | Elevation, slope and aspect as optional layers with a legend; contours; height at the pointer. |
 | Not included | Avalanche or landslide ratings; cross-sections (MAP-045). |
 | What exists today | Real terrain for the whole map, cards with ground height, temperature and snow by height. No slope, aspect or contour layer. |
-| Depends on | Hard: none. Soft: MAP-002, MAP-006. Shared: SI-03, SI-04, SI-10. Data: coverage of the laser survey beyond Kettle Valley: not established |
-| Data | Terrain already in use. The federal laser survey (HRDEM, Open Government Licence - Canada) is read by WS-KETTLE for its area; its coverage of the rest of the valley is not established here. |
+| Depends on | Hard: none. Soft: MAP-002, MAP-006. Shared: SI-03, SI-04, SI-10. Data: the laser survey covers 107 of the 111 areas; a source for the other four: not tested |
+| Data | Terrain already in use. The federal laser survey (HRDEM, Open Government Licence - Canada) is read by WS-KETTLE for its area; tested on 25 December 2026, it covers 68% of the map and all areas but Lumby, Beaverdell, Carmi and Big White. |
 | Technical | A shading mode in the ground shader or a draped picture. Both touch parts that several workstreams are changing. |
 | Existing work | Ground height and its drawing are being changed by WS-NORTHEND, WS-BEACHES, WS-KETTLE and WS-MISSION. |
 | To look at | Summits, benches, canyon walls and the lake shore; legible with snow on the ground. |
@@ -573,8 +616,8 @@ Accepted when:
 | Scope | City, regional and provincial parks, protected and conservation areas across the valley, with manager, rules in brief and an official link. |
 | Not included | Trail detail (MAP-019), camping (MAP-023), live closures unless a feed is verified. |
 | What exists today | Parks are drawn and named from OpenStreetMap. Neighbourhood workstreams give cards to parks in their areas. No layer of protected areas, and no manager. |
-| Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-03, SI-08. Data: official park boundaries: not tested |
-| Data | Park boundaries in OpenStreetMap and Overture, in use. Official boundaries of each authority: leads, not tested. |
+| Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-03, SI-08. Data: official park boundaries: the Province's answered, terms not read; others not tested |
+| Data | Park boundaries in OpenStreetMap and Overture, in use. The Province's boundaries were fetched on 25 December 2026 (25 parks and reserves on the map); their terms were not read. Those of regional districts and municipalities: leads, not tested. |
 | Technical | A layer on the MAP-002 foundation and cards in the shared form. One park has one card, whichever workstream wrote it. |
 | Existing work | WS-MISSION (regional park), WS-NORTHEND (Knox Mountain), WS-BEACHES (beach parks), WS-PANDOSY (Gyro). Cards made there are kept. |
 | To look at | Valley view with all parks; a card for each kind. |
@@ -723,8 +766,8 @@ Accepted when:
 | Scope | Campgrounds, recreation sites, launches and ski areas with operator, season and booking link. |
 | Not included | Booking, availability, fishing regulations beyond a link. |
 | What exists today | Big White is drawn with lifts and runs. Campgrounds from the map data have marks, with private member camps left out. |
-| Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-017. Shared: SI-02, SI-07. Data: provincial campground and recreation site data: not tested |
-| Data | OpenStreetMap and Overture, in use. Provincial campground and recreation site data: leads, not tested. |
+| Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-017. Shared: SI-02, SI-07. Data: provincial recreation sites: answered, terms not read; campgrounds: not tested |
+| Data | OpenStreetMap and Overture, in use. The Province's recreation sites were fetched on 25 December 2026 (137 outlines on the map); their terms were not read. Provincial campgrounds: a lead, not tested. |
 | Technical | Another kind in the outdoors data. |
 | Existing work | WS-COURTS marks campgrounds. WS-BEACHES has boat launches on hold. |
 | To look at | Valley view and a campground card. |
@@ -1577,3 +1620,55 @@ Accepted when:
 - It gives a migration in steps, each safe by itself
 - It names the owner needed for each shared file
 - No application code changes in the assessment
+
+### MAP-058 — Surveyed ground for the whole region
+
+| Field | Value |
+|---|---|
+| Epic | E02 — Geographic completeness |
+| Priority and effort | P1, L |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | Shores, banks and hillside streets have their true shape in every community, and not only in Kelowna. Everything else stands on the ground, so everything else looks right. |
+| Scope | The ground of the communities the laser survey covers, one region at a time: heights from the survey, streets, buildings, trees and shores laid on it again, and the year and error written down. |
+| Not included | The mountains between, except where a community needs them; lake levels (MAP-014); building heights (MAP-011); slope and height as layers to read (MAP-012); another source for Lumby, Beaverdell, Carmi and Big White until one is found (OPP-805). |
+| What exists today | Elevation tiles of about 10 m for the whole map. Surveyed ground in Kettle Valley and six more neighbourhoods of Kelowna, on main. The reader and the settings for it exist. |
+| Depends on | Hard: none. Soft: MAP-010, MAP-053. Shared: SI-04, SI-06. Data: none missing for 107 of the 111 areas |
+| Data | HRDEM, the federal laser survey (Open Government Licence - Canada), in use. Tested on 25 December 2026: it covers 68% of the map and 107 of the 111 areas. |
+| Technical | One agreed function for the height of the ground. Finer ground makes larger tiles, and the packed map has 93.5 of the 100 MB that GitHub takes for one file: how it is packed is settled first. The size and the drawing cost have to be measured on a trial region. It needs a map release. |
+| Existing work | WS-NORTHEND wrote it for Kelowna, and WS-RELEASE brought it to the released map. This item is only for what comes after them, and extends their method. |
+| To look at | Shores, creek banks, bridges, streets on a slope and the edge where surveyed ground ends, by day and in snow. |
+
+Accepted when:
+
+- In each region done, the error against the survey is given before and after, at places named beforehand
+- Streets, buildings, trees, docks and water stand on the ground, without gaps or steps at the edges
+- The year of the survey is recorded, and what has been built since is named as a limit
+- Tile sizes and frame times are within what the user accepts
+- Other regions and other cities bake as before
+
+### MAP-059 — Places and their official boundaries
+
+| Field | Value |
+|---|---|
+| Epic | E02 — Geographic completeness |
+| Priority and effort | P1, M |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | A place is called what it is called, lies where it lies, and nobody mistakes an outline we drew for an official one. |
+| Scope | One list of the valley's places: official name and its source, kind of place, whose it is, and its official outline where one is published. The outlines worked out by the map are kept apart and marked. Municipal neighbourhood outlines where their terms allow. |
+| Not included | Drawing a border nobody publishes; property lines; the borders of First Nations' territories; anything about reserves before their communities have been consulted (PD-13). |
+| What exists today | 111 areas in `areas.geojson`: four outlines from the City of Kelowna, two from OpenStreetMap, the rest worked out from where houses stand. Their municipality, kind and official name were looked up for [the table of areas](GEOGRAPHIC-PROGRAMME.md#the-areas). |
+| Depends on | Hard: none. Soft: MAP-010, MAP-049. Shared: SI-06, SI-08. Data: terms of the Province's boundary sets: not read; municipal neighbourhood outlines: not tested. Decisions: PD-13 |
+| Data | Municipalities, regional districts, electoral areas and geographical names of the Province of BC: fetched on 25 December 2026, terms not read. Outlines of West Kelowna, Vernon and Penticton: leads. |
+| Technical | `areas.geojson` feeds the bake, the lights, the close-up settings and the audit. Changing an outline needs a map release and changes the audit's grades. A new area needs its region in the same commit. |
+| Existing work | None. The audit (WS-COVERAGE) measures by the present outlines. |
+| To look at | Names at three heights; an outline beside its official one; a place on a border. |
+
+Accepted when:
+
+- Every area has its official name or "none found", its kind, and whose it is, with source and date
+- Official outlines and worked-out ones cannot be confused, in the data or on the map
+- The terms of every set used are recorded before release
+- No reserve, name or outline of a First Nation was added or changed without that community's answer
+- Search, cards, lights and the audit work with the changed outlines
