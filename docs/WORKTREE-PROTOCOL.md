@@ -72,7 +72,12 @@ that throw away uncommitted work, or commits GitHub does not have, are stopped w
 `main` is what the live site is built from: Render deploys whatever reaches it.
 
 - Nothing is pushed to `main` directly **[hook]**. Work reaches it by a pull request.
-- Only the integration owner merges, and only when the user says so for that pull request. Everyone else is stopped **[hook]**; the integration owner's
+- **A pull request that is ready is merged by itself** once `check` passes, by the workflow `auto-merge` on GitHub (the user's decision, 25 December 2026). So opening
+  one, taking it out of draft or taking off its `hold` label is asking for it to go live, and needs the user's say-so for that pull request.
+- Keep it a draft, or label it `hold`, while anything is open: a look on screen, a map release it needs, an agreement with another workstream. The workflow cannot see these.
+- The workflow leaves some to the user, who merges them by hand on GitHub: a `tiles.env`, `render.yaml`, the workflows, these rules and the hooks, the roles in the register, and
+  anything from someone else. If main has moved since the checks ran, it waits for "Update branch". The status `auto-merge` on the pull request says why it was left.
+- No session merges to main itself, unless it is the integration owner and the user says so for that pull request. Everyone else is stopped **[hook]**; the integration owner's
   merge brings up a question to the user **[hook]**.
 - One branch's unfinished work is not merged, pulled or picked into another's **[hook]**.
 - Before asking: fetch, merge main if it has moved, run the full checks, and write the handoff.
@@ -96,7 +101,7 @@ downloads that file and **fails if it is not there**, so the order matters:
 
 4. **Commit `tiles.env`**, naming the file you checked.
 5. **Validate the build**: `CITY=kelowna npm run build`, with the new map installed by `CITY=kelowna sh tools/get-city.sh`.
-6. **Ask for the merge to main.**
+6. **Ask for the merge to main.** The user does it by hand: `auto-merge` leaves every change to a `tiles.env` alone.
 
 Only the map-release owner does steps 1 (packaging) to 4: `pack-city.sh`, anything pushed to `tiles`, and any commit that changes a `tiles.env` are stopped for everyone
 else, and bring up a question to the user for the owner **[hook]**. Everyone else says in their handoff that a map release is needed.
