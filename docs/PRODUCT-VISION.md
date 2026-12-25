@@ -3,7 +3,8 @@
 **Living Okanagan becomes a living digital twin of the Okanagan Valley: one place where the people who live here and the people who visit can see the region as it is, understand how it works, and explore it with pleasure.**
 
 Decided by the user on 25 December 2026 (UTC): the vision is a digital twin, for residents and visitors alike, with a balanced ambition. What follows from it is in the [backlog](PRODUCT-BACKLOG.md), what depends on what in the
-[dependencies](PRODUCT-DEPENDENCIES.md), and what comes next in the [work queue](WORK-QUEUE.md).
+[dependencies](PRODUCT-DEPENDENCIES.md), what comes next in the [work queue](WORK-QUEUE.md), and where in the valley it is
+needed in the [geographic programme](GEOGRAPHIC-PROGRAMME.md).
 
 ## What we mean by a digital twin
 
@@ -50,7 +51,7 @@ Both are primary. Neither is served by making the other's map worse.
 1. **Never invent.** A gap is shown as a gap, or filled with something marked as representative.
 2. **Say how it is known.** Observed, estimated, scheduled, historical, simulated and representative stay apart, always.
 3. **Useful first, then beautiful, and both before it ships.** See [the balance](#the-balance).
-4. **The whole valley.** New capabilities are designed for the region, even when data exists only for one city. Uneven coverage is stated.
+4. **The whole valley.** New capabilities are designed for the region, even when data exists only for one city. Uneven coverage is stated. Where to go next is decided place by place, in eight [regions](GEOGRAPHIC-PROGRAMME.md#the-eight-regions), and not by population alone.
 5. **Extend what is there.** One search, one layer panel, one card, one registry. No second version of anything.
 6. **Official sources speak for themselves.** We link to warnings, orders and closures, and do not restate them as our own.
 7. **People are not data.** No names of private persons, no tracking of individuals, nothing that points at a private home.
@@ -112,7 +113,7 @@ Before an item is proposed or built, it should be able to answer:
 
 Not verified. Each is to be confirmed or dropped by the item that relies on it.
 
-- Enough open data exists outside the City of Kelowna to make the rest of the valley worthwhile. MAP-010 begins to test this.
+- Enough open data exists outside the City of Kelowna to make the rest of the valley worthwhile. MAP-010 begins to test this; until then the [register of opportunities](GEOGRAPHIC-OPPORTUNITIES.md) marks such sources as leads.
 - The present renderer can carry the planned detail on a mid-range phone. MAP-053 and MAP-054 test it.
 - The project stays personal and non-commercial, as the README says.
 - One person decides on product, publication and maps, and agents do most of the building. The process is sized for that.
@@ -128,7 +129,7 @@ Measures, not targets. No baseline exists for most of them, and none is claimed.
 | Accuracy | grade of each of the 111 areas in the coverage audit; faults reported and fixed | MAP-010, issues |
 | Intelligence | share of layers with source, basis and age shown; share of feeds that are well | registry, `/api/sources`, MAP-049 to MAP-051 |
 | Experience | frame time and first load on fixed views; what new visitors say | MAP-054, the same short test |
-| Balance | finished work by dimension, and by community inside and outside Kelowna | the work queue |
+| Balance | finished work by dimension, and by [region](GEOGRAPHIC-PROGRAMME.md#the-eight-regions) | the work queue |
 | Trust | how many of ten examples a new visitor correctly calls measured or estimated | MAP-051 |
 
 Counting visits would need the user's decision first (PD-11).

@@ -79,6 +79,8 @@ eight different folders on eight machines.
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 | [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | all of it (pull request 21) | complete |
 | [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | the heights (pull request 23) | under way: the map release |
+| [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | the audit's grades are in the regions; Q009's list is agreed. Documents only |
+| [WS-PENTICTON](#ws-penticton) | `claude/penticton-cards` | none | ready for validation: Penticton's ten cards and three views. No map release |
 | [WS-NAMES](#ws-names) | `claude/session-names` | none | ready for validation: the build skill only, no app files |
 
 ## Files more than one workstream has changed
@@ -449,6 +451,47 @@ Settled: the numbers, by the release of 25 December.
 | Tests | types; all tests and the page build for Kelowna, Boston and Seattle; the bake's own tests. A full bake of `63a8892` gave the map `5ebcb33b98`, 93.6 MB packed (93.5 before), not published: 25,537 buildings change height, 10 towers come, the canal at Oyama is drawn, and some 30 ground tiles differ by a few points, as they do in a bake of main without the heights on the same machine. With it installed: Kelowna's tests (496 passed, 2 skipped) and the page build. Looked at by day, at night, in summer, in snow and at a phone's size, at a dozen places. Not on a real phone |
 | Next action | with the role on main: pack the map, add it to `tiles`, check the download, commit `tiles.env`, and open the pull request that puts it live, which the user merges by hand |
 
+### WS-GEOGRAPHY
+
+| Field | Value |
+|---|---|
+| Task | The geographic programme: the map's 111 areas in regional programmes, one way to assess them, a register of opportunities for each region, and their place in the backlog and the queue. Planning only. Also Q009, the list of Penticton's landmarks: a document, on this branch because its queue row is here |
+| Status | active |
+| Branch | `claude/geographic-programme` |
+| Owner | the session "Geographic programme framework for Living Okanagan" |
+| Owns | none |
+| Interfaces | the table of areas in `docs/GEOGRAPHIC-PROGRAMME.md` and the register in `docs/GEOGRAPHIC-OPPORTUNITIES.md`, which their test reads. What the audit (Q001) is expected to deliver |
+| Kind | new |
+| Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
+| Worktree | the session's own container |
+| Agreed shared files | none owned by another. WS-COVERAGE is doing Q001: its state and authorisation in the queue are left as they are |
+| Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `docs/WORKTREE-REGISTER.md` (this entry) `docs/GEOGRAPHIC-PROGRAMME.md` `docs/GEOGRAPHIC-OPPORTUNITIES.md` `docs/regions/` `docs/PENTICTON-LANDMARKS.md` `cities/kelowna/tests/geographic-programme.test.ts` |
+| Against main | `62fd9d7` is merged in, with the audit, the map on surveyed ground, the Rail Trail and Kelowna's surveyed heights; 0 behind |
+| Risks | the summed grades are the audit's, of `living-kelowna-city-35b1cece0c.tar`. The map has changed since: `0f9517d669` has surveyed ground in part of Kelowna, so REG-03 is graded too low for its ground. The outcome of Q001 in the queue was refined at the user's request while WS-COVERAGE was at work on it: the wider report is not part of what the user authorised there until they say so in that session. The user accepted its report on 25 December 2026. Q001 is complete |
+| Depends on | nothing |
+| Tests | passed on 25 December 2026: types; Kelowna 501 (4 skipped); Boston 441 (6 skipped); production build. The new test was seen to fail on six deliberate mistakes. All of it was run again after `2855900` was merged in: Kelowna 505, Boston 444. Nothing was looked at in the browser: nothing drawn has changed |
+| Can resume | yes |
+| Next action | pull request 24, which the user said on 25 December 2026 may go to main. The cards of Penticton (Q010) are WS-PENTICTON's. The user asks the First Nations themselves (PD-13) |
+
+### WS-PENTICTON
+
+| Field | Value |
+|---|---|
+| Task | Q010 (MAP-011, MAP-022): the ten landmarks of Penticton that the user agreed to, each with its card, and three views. No models |
+| Status | ready for validation |
+| Branch | `claude/penticton-cards`, made from `claude/geographic-programme`, whose documents it needs |
+| Owner | the session "Geographic programme framework for Living Okanagan" |
+| Owns | none |
+| Interfaces | none: more entries in lists that exist |
+| Kind | new |
+| Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
+| Worktree | the session's own container |
+| Agreed shared files | none owned by another. No open branch has changed `city.json` on 25 December 2026 |
+| Modifies | `cities/kelowna/city.json` `cities/kelowna/tests/penticton.test.ts` `docs/PENTICTON-LANDMARKS.md` `docs/WORK-QUEUE.md` (Q010) `docs/regions/penticton.md` `docs/WORKTREE-REGISTER.md` (this entry) |
+| Depends on | WS-GEOGRAPHY, pull request 24. No map release |
+| Tests | types; Kelowna and Boston; page build of Kelowna; its own 4 tests. Looked at on a simulated browser at the lowest quality: the three views by day, at night and at a phone's size, the ten marks close up by day, all ten cards opened. Not on a real phone, and not in summer |
+| Next action | the user said on 25 December 2026 that they go to main, after pull request 24. Then: see the ten cards on the live site. The models of the sign, the ship and the Peach have no yes |
+
 ### WS-NAMES
 
 | Field | Value |
@@ -465,7 +508,7 @@ Settled: the numbers, by the release of 25 December.
 | Agreed shared files | `.claude/skills/living-ok-build/` (WS-GOVERNANCE, asked for by the user on 25 December 2026) |
 | Modifies | `.claude/skills/living-ok-build/SKILL.md` `tests/living-ok-build-skill.test.ts` `docs/WORKTREE-REGISTER.md` (this entry) |
 | Depends on | nothing |
-| Tests | types; all tests and the page build for Kelowna; this session named itself in the new form. No live trial of the skill with these rules, and Boston's tests not run: no shared code changed |
+| Tests | types; all tests and the page build for Kelowna, Boston and Seattle, with main merged in; this session named itself in the new form. No live trial of the skill with these rules |
 | Next action | the user decides on a pull request to main |
 
 ## Finished before the register

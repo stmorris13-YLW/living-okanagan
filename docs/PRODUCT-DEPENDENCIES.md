@@ -83,6 +83,8 @@ An empty cell means none is known.
 | MAP-055 |  | MAP-050, MAP-054 |  |  |
 | MAP-056 |  | MAP-001, MAP-002, MAP-003 | SI-01, SI-02 |  |
 | MAP-057 |  | MAP-049 | SI-01, SI-03 |  |
+| MAP-058 |  | MAP-010, MAP-053 | SI-04, SI-06 |  |
+| MAP-059 |  | MAP-010, MAP-049 | SI-06, SI-08 | PD-13 |
 
 ## Hard dependencies, drawn
 
@@ -305,6 +307,10 @@ flowchart LR
 | MAP-055 | soft | MAP-054 | failures should be noticed |
 | MAP-056 | soft | MAP-001, MAP-002, MAP-003 | the audit is best done on the final form; fixes to what exists need not wait |
 | MAP-057 | soft | MAP-049 | a layer declares its source |
+| MAP-058 | soft | MAP-010 | the audit says where the ground is furthest out |
+| MAP-058 | soft | MAP-053 | finer ground makes larger tiles |
+| MAP-059 | soft | MAP-010 | the audit shows which outlines mislead |
+| MAP-059 | soft | MAP-049 | a boundary needs its source beside it |
 
 ## Shared interfaces
 
@@ -315,11 +321,11 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | SI-01 | App shell and search | `web/src/main.ts`, `web/src/ui/app.ts`, `web/src/style.css` | none open. WS-GOLF and WS-COURTS are on main | MAP-001, MAP-002, MAP-003, MAP-004, MAP-005, MAP-006, MAP-007, MAP-008, MAP-009, MAP-026, MAP-027, MAP-042, MAP-044, MAP-056, MAP-057 |
 | SI-02 | Place card | `web/src/ui/place.ts` | none open. WS-GOLF wrote it, WS-COURTS's places use it, both on main | MAP-001, MAP-003, MAP-013, MAP-016, MAP-017, MAP-018, MAP-021, MAP-022, MAP-023, MAP-024, MAP-025, MAP-040, MAP-051, MAP-056 |
 | SI-03 | Layer list and overlays | `web/src/live/layers.ts`, `web/src/live/overlays.ts`, `web/src/live/world.ts` | none open. WS-GOLF and WS-COURTS are on main | MAP-002, MAP-012, MAP-016, MAP-017, MAP-020, MAP-028, MAP-034, MAP-035, MAP-036, MAP-037, MAP-038, MAP-052, MAP-057 |
-| SI-04 | Height of the ground | `height()` and `drape()` in `tools/bake/bake.py`, `web/src/engine/tiles.ts`, `web/src/engine/finer.ts`, `cities/kelowna/bake/terrain.py` | WS-NORTHEND, WS-BEACHES. WS-KETTLE's unfinished change was left out of main | MAP-006, MAP-012, MAP-014, MAP-019, MAP-028, MAP-038, MAP-045 |
+| SI-04 | Height of the ground | `height()` and `drape()` in `tools/bake/bake.py`, `web/src/engine/tiles.ts`, `web/src/engine/finer.ts`, `cities/kelowna/bake/terrain.py` | WS-NORTHEND, WS-BEACHES. WS-KETTLE's unfinished change was left out of main | MAP-006, MAP-012, MAP-014, MAP-019, MAP-028, MAP-038, MAP-045, MAP-058 |
 | SI-05 | Shared numbers | Ground types, prop kinds, wall colours, street bits | none open. Settled by the release of 25 December; a new number goes into `SHARED-NUMBERS.md` first | MAP-011, MAP-014, MAP-015, MAP-016, MAP-024, MAP-033 |
-| SI-06 | Bake settings and hooks | `tools/bake/bake.py`, `tools/bake/detail.py`, `cities/kelowna/bake.json`, `cities/kelowna/bake/opendata.py` | WS-NORTHEND, WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-011, MAP-013, MAP-015, MAP-031, MAP-033, MAP-040 |
+| SI-06 | Bake settings and hooks | `tools/bake/bake.py`, `tools/bake/detail.py`, `cities/kelowna/bake.json`, `cities/kelowna/bake/opendata.py` | WS-NORTHEND, WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-011, MAP-013, MAP-015, MAP-031, MAP-033, MAP-040, MAP-058, MAP-059 |
 | SI-07 | Outdoors data | `cities/kelowna/static/city/outdoors.json`, `tools/bake/outdoors.py`, `web/src/live/outdoors.ts` | none open. WS-COURTS made it, on main | MAP-018, MAP-019, MAP-020, MAP-021, MAP-023, MAP-024 |
-| SI-08 | The city's own lists | `cities/kelowna/city.json`: views, landmarks, credits | WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-004, MAP-011, MAP-017, MAP-018, MAP-022, MAP-047, MAP-049 |
+| SI-08 | The city's own lists | `cities/kelowna/city.json`: views, landmarks, credits | WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-004, MAP-011, MAP-017, MAP-018, MAP-022, MAP-047, MAP-049, MAP-059 |
 | SI-09 | Water and lake level | `web/src/engine/water.ts`, `web/src/live/docks.ts`, `tools/bake/beach.py` | WS-BEACHES. WS-COURTS and WS-MISSION are on main | MAP-014, MAP-018, MAP-028, MAP-029, MAP-038 |
 | SI-10 | Drawing of ground, trees and buildings | `web/src/engine/ground.ts`, `props.ts`, `buildings.ts`, `trees.ts` | WS-BEACHES (`ground.ts`). The others are on main | MAP-012, MAP-015, MAP-024, MAP-031, MAP-033, MAP-040, MAP-046, MAP-053 |
 | SI-11 | Source records | `shared/model.ts`, `cities/kelowna/registry/sources.json` | the Rail Trail branch adds a file beside it. WS-GOLF is on main | MAP-049, MAP-050, MAP-051, MAP-052 |
@@ -327,23 +333,23 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 
 ## Data that has to be found or cleared
 
-"Not tested" means that nobody has read the terms or fetched anything for this purpose. These are questions, not sources.
+"Not tested" means that nobody has read the terms or fetched anything for this purpose. These are questions, not sources. What is missing in one place, and what was found there, is in the [register of opportunities](GEOGRAPHIC-OPPORTUNITIES.md).
 
 | Item | What is missing |
 |---|---|
 | MAP-011 | Open data of municipalities other than Kelowna: not established |
-| MAP-012 | Coverage of the laser survey beyond Kettle Valley: not established |
+| MAP-012 | The laser survey was tested on 25 December 2026: it covers 68% of the map and 107 of the 111 areas (OPP-001). A source for Lumby, Beaverdell, Carmi and Big White: not tested (OPP-805) |
 | MAP-013 | Building records: no source verified; reuse terms unknown |
 | MAP-014 | Lake depths: no source verified |
 | MAP-015 | Forest inventory beyond what is in use: not tested |
 | MAP-016 | Geology: not tested |
-| MAP-017 | Official park boundaries: not tested |
+| MAP-017 | The Province's park boundaries answered on 25 December 2026; terms not read. Those of regional districts and municipalities: not tested (OPP-003) |
 | MAP-018 | Beach facts outside Kelowna: not collected |
 | MAP-019 | Official trail data: not tested |
 | MAP-020 | Municipal cycling networks: not tested |
 | MAP-021 | Municipal facility lists: not tested |
 | MAP-022 | Rights to descriptions |
-| MAP-023 | Provincial campground and recreation site data: not tested |
+| MAP-023 | The Province's recreation sites answered on 25 December 2026; terms not read. Provincial campgrounds: not tested (OPP-004) |
 | MAP-024 | Crops by field: not tested |
 | MAP-025 | Event listings: no feed verified |
 | MAP-028 | Watershed boundaries: not tested |
@@ -361,6 +367,7 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | MAP-043 | As MAP-041 |
 | MAP-047 | Rights to texts and pictures |
 | MAP-048 | Published regional studies: none reviewed |
+| MAP-059 | The Province's boundaries and names answered on 25 December 2026; terms not read. Municipal neighbourhood outlines: not tested (OPP-002, OPP-402) |
 
 ## Decisions for the user
 
@@ -377,6 +384,10 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | PD-09 | Which stories are told, by whom, and with whose permission? | Includes syilx Okanagan history and names, and the people who lost homes to fire | MAP-047, and texts in MAP-016, MAP-022, MAP-031 and MAP-041 |
 | PD-10 | What limits are set for speed, first load and hosting cost? | The host includes 5 GB of traffic a month, and a visit starts at about 8 MB | MAP-041, MAP-053 and every item that adds much data |
 | PD-11 | May visits be measured, and how, to judge success? | The page can report to a tag manager; whether this site does so was not checked | The measures in the product vision |
+| PD-12 | Do the eight regions stand as proposed? | **Answered by the user on 25 December 2026**: yes, with their names. The doubtful places and the evidence are in the [programme](GEOGRAPHIC-PROGRAMME.md#what-did-not-fit-and-what-was-decided) | nothing now |
+| PD-13 | Are First Nations consulted before the map shows more of their communities, places and names? Who asks, and how? | **Answered in part by the user on 25 December 2026**: they are consulted, for certain. Until a community has answered, what is there stays and nothing is added: see [the rule](GEOGRAPHIC-PROGRAMME.md#first-nations). **The user approaches them**, and is finding out whom to ask about what. No agent writes to anyone | OPP-015, the reserves in MAP-059, and cards for places on reserve land |
+| PD-14 | After what is under way: depth in Kelowna's next neighbourhoods, or first landmarks in the communities that have none? | **Answered by the user on 25 December 2026**: the other communities first, with Penticton as the pilot, in the [agreed order](GEOGRAPHIC-OPPORTUNITIES.md#recommended-sequence). Each step still needs its own yes | nothing now. OPP-301, OPP-302 and OPP-303 come after the first of them |
+| PD-15 | Do surveyed ground for the whole region, and places with their official boundaries, become items? | **Answered by the user on 25 December 2026**: yes. They are MAP-058 and MAP-059, both proposed | nothing now |
 
 ## Changing this file
 
