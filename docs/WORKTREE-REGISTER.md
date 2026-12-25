@@ -80,6 +80,7 @@ eight different folders on eight machines.
 | [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | all of it (pull request 21) | complete |
 | [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | the heights (pull request 23) | under way: the map release |
 | [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | the audit's grades are in the regions; Q009's list is agreed. Documents only |
+| [WS-PENTICTON](#ws-penticton) | `claude/penticton-cards` | none | ready for validation: Penticton's ten cards and three views. No map release |
 
 ## Files more than one workstream has changed
 
@@ -470,6 +471,25 @@ Settled: the numbers, by the release of 25 December.
 | Tests | passed on 25 December 2026: types; Kelowna 501 (4 skipped); Boston 441 (6 skipped); production build. The new test was seen to fail on six deliberate mistakes. All of it was run again after `2855900` was merged in: Kelowna 505, Boston 444. Nothing was looked at in the browser: nothing drawn has changed |
 | Can resume | yes |
 | Next action | pull request 24, which the user said on 25 December 2026 may go to main. The cards of Penticton (Q010) are WS-PENTICTON's. The user asks the First Nations themselves (PD-13) |
+
+### WS-PENTICTON
+
+| Field | Value |
+|---|---|
+| Task | Q010 (MAP-011, MAP-022): the ten landmarks of Penticton that the user agreed to, each with its card, and three views. No models |
+| Status | ready for validation |
+| Branch | `claude/penticton-cards`, made from `claude/geographic-programme`, whose documents it needs |
+| Owner | the session "Geographic programme framework for Living Okanagan" |
+| Owns | none |
+| Interfaces | none: more entries in lists that exist |
+| Kind | new |
+| Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
+| Worktree | the session's own container |
+| Agreed shared files | none owned by another. No open branch has changed `city.json` on 25 December 2026 |
+| Modifies | `cities/kelowna/city.json` `cities/kelowna/tests/penticton.test.ts` `docs/PENTICTON-LANDMARKS.md` `docs/WORK-QUEUE.md` (Q010) `docs/regions/penticton.md` `docs/WORKTREE-REGISTER.md` (this entry) |
+| Depends on | WS-GEOGRAPHY, pull request 24. No map release |
+| Tests | types; Kelowna and Boston; page build of Kelowna; its own 4 tests. Looked at on a simulated browser at the lowest quality: the three views by day, at night and at a phone's size, the ten marks close up by day, all ten cards opened. Not on a real phone, and not in summer |
+| Next action | the user said on 25 December 2026 that they go to main, after pull request 24. Then: see the ten cards on the live site. The models of the sign, the ship and the Peach have no yes |
 
 ## Finished before the register
 
