@@ -76,7 +76,7 @@ eight different folders on eight machines.
 | [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | all of it (pull request 1) | new work: main first |
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | none | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
-| [WS-RAILTRAIL](#ws-railtrail) | `claude/nice-newton-yh9198` | none | under way |
+| [WS-RAILTRAIL](#ws-railtrail) | `claude/nice-newton-yh9198` | none | ready for validation |
 
 ## Files more than one workstream has changed
 
@@ -354,19 +354,19 @@ Settled: the numbers, by the release of 25 December.
 | Field | Value |
 |---|---|
 | Task | The Okanagan Rail Trail: a tour along its real line, then its labels, cards, search entries and saved view |
-| Status | active |
+| Status | ready for validation |
 | Branch | `claude/nice-newton-yh9198` |
 | Owner | the session "Rail trail living Okanagan build" |
 | Owns | none |
-| Interfaces | an optional `path` in a tour (`tours.json`), which names a file of lines to follow; tours without one are drawn as before. No numbers |
+| Interfaces | an optional `path` in a tour (`tours.json`), which names a file of lines to follow; while such a tour runs, the layer `trails` is switched off, and back on after it. Tours without one are as before. No numbers |
 | Kind | new |
 | Session | "Rail trail living Okanagan build", `session_01VtiR9QwxFUXYxbPcGDUsQT` |
 | Worktree | the session's own container |
 | Agreed shared files | `cities/kelowna/city.json` (nobody owns it; WS-PANDOSY, WS-BEACHES and `claude/rutland` change it too. The user's yes to labels, cards and a saved view there, 25 December 2026) |
 | Modifies | `web/src/live/tours.ts` `cities/kelowna/city.json` `cities/kelowna/static/city/tours/tours.json` `cities/kelowna/static/city/tours/okanagan-rail-trail.json` `cities/kelowna/bake/railtrail.py` `cities/kelowna/registry/trails.json` `cities/kelowna/tests/eyes.test.ts` `cities/kelowna/tests/railtrail.test.ts` |
 | Depends on | nothing; no map release |
-| Tests | the tour, at `589cea6`, before main was merged: types, tests and builds of Kelowna and Boston passed; looked at by day, night, summer, winter and at a phone's size |
-| Next action | labels, cards and saved view, then the full checks on the merged code |
+| Tests | 25 December 2026, on main as merged at `6f2ab74`: types; Kelowna 478 passed, 2 skipped; Boston 427 passed, 6 skipped; both builds. Looked at: the cards, labels, search, saved view, the gap and the end of the tour, in summer light, and the main card at a phone's size; with a software renderer at its lowest quality |
+| Next action | the user decides whether it goes to main |
 
 ## Finished before the register
 

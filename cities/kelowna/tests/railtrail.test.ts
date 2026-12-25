@@ -2,10 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { toX, toZ } from '../../../shared/geo.ts';
-import { pieces, type Tour, type TourPath } from '../../../web/src/live/tours.ts';
+import type { City } from '../../../shared/city.ts';
+import * as THREE from 'three';
+import { addLayer, layer } from '../../../web/src/live/layers.ts';
+import { pieces, Tours, type Tour, type TourPath } from '../../../web/src/live/tours.ts';
 
 const read = (f: string) => JSON.parse(readFileSync(new URL('../static/city/tours/' + f, import.meta.url), 'utf8'));
 const tour = (read('tours.json').tours as Tour[]).find((t) => t.id === 'okanagan-rail-trail')!, path = read(tour.path + '.json') as TourPath;
+const city = JSON.parse(readFileSync(new URL('../city.json', import.meta.url), 'utf8')) as City;
 const [north, south] = path.open as [number[], number[]], gap = path.gap![0]!;
 const pts = (l: number[]) => Array.from({ length: l.length / 2 }, (_, i) => [l[2 * i]!, l[2 * i + 1]!] as const);
 const long = (l: number[]) => pts(l).reduce((s, [x, z], i, a) => (i ? s + Math.hypot(x - a[i - 1]![0], z - a[i - 1]![1]) : 0), 0);
@@ -30,11 +34,27 @@ describe('the Okanagan Rail Trail', () => {
     expect(at.map((p) => p.at)).toEqual(at.map((p) => p.at).sort((a, b) => a - b)); const from = long(north), to = from + long(gap);
     expect(tour.stops.filter((_, i) => at[i]!.at > from && at[i]!.at < to).map((s) => s.n)).toEqual(['The missing piece']);
   });
+  it('has its cards on the line: one for the whole, one in the piece that is not open, and the City\'s markers at their kilometres', () => {
+    const card = (n: string) => { const l = city.landmarks!.filter((m) => m.name === n); expect(l, n).toHaveLength(1); return along(whole, l[0]!.at[0], -l[0]!.at[1]); }, from = long(north);
+    expect(card('Okanagan Rail Trail').off).toBeLessThan(15); expect(card('Okanagan Rail Trail, kilometre 0').at).toBeLessThan(50);
+    const gone = card('Okanagan Rail Trail, the missing piece'); expect(gone.off).toBeLessThan(15); expect(gone.at).toBeGreaterThan(from); expect(gone.at).toBeLessThan(from + long(gap));
+    for (let k = 38; k <= 50; k++) { const p = card(`Kilometre ${k}`); expect(p.off, `${k}`).toBeLessThan(12); expect(Math.abs(p.at / 1000 - k), `${k}`).toBeLessThan(0.25); }
+    expect(city.places!.filter(([n]) => n === 'Okanagan Rail Trail')).toHaveLength(1);
+  });
 });
 
 describe('a line laid on the ground', () => {
   it('is cut in even pieces that meet, and loses every second one where it is dashed', () => {
     const all = pieces([0, 0, 90, 0, 90, 60], 30); expect(all).toEqual([[0, 0, 30, 0], [30, 0, 60, 0], [60, 0, 90, 0], [90, 0, 90, 30], [90, 30, 90, 60]]);
     expect(pieces([0, 0, 90, 0, 90, 60], 30, true)).toEqual([all[0], all[2], all[4]]); expect(pieces([5, 5], 30)).toEqual([]);
+  });
+});
+
+describe('a tour that follows a path', () => {
+  it('puts the trails of the map away while it runs, and brings back only what it put away', () => {
+    addLayer({ id: 'trails', name: 'Trails', group: 'Nature', on: true, icon: 'walk', color: '#000', far: 99, drawn: true });
+    const t = new Tours(new THREE.Scene(), () => 0), stop = { n: 'A', x: 0, z: 0, t: '' }; t.tours = [{ id: 'way', title: '', about: '', credit: '', path: 'none', stops: [stop] }, { id: 'plain', title: '', about: '', credit: '', stops: [stop] }];
+    t.start('plain'); expect(layer('trails').on).toBe(true); t.start('way'); expect(layer('trails').on).toBe(false); t.start('plain'); expect(layer('trails').on).toBe(true);
+    t.start('way'); t.start(null); expect(layer('trails').on).toBe(true); layer('trails').on = false; t.start('way'); t.start(null); expect(layer('trails').on).toBe(false);
   });
 });
