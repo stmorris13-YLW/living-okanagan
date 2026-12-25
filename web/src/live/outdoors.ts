@@ -17,7 +17,7 @@ import type { Spot } from './world.ts';
 export interface Ground { n: string; x: number; y: number; k: Record<string, number>; l: number; /** how many are of artificial turf */ t?: number; /** its floodlights stand where they really are */ m?: number }
 export interface Marina { n: string; x: number; y: number; /** boats its docks have room for, as mapped */ b: number }
 export interface Maker { k: string; n: string; x: number; y: number; a?: string; u?: string }
-export interface Visit { k: string; /** none where the map gives none */ n: string; x: number; y: number; /** the park or the lake it is at */ p?: string; a?: string; u?: string; /** pitches of a campground */ c?: number; /** what is known of its days or its closing */ t?: string }
+export interface Visit { k: string; /** none where the map gives none */ n: string; x: number; y: number; /** the park or the lake it is at */ p?: string; a?: string; u?: string; /** pitches of a campground */ c?: number; /** what is known of its days or its closing */ t?: string; /** what of the model that stands there is a reading */ d?: string }
 export interface OutdoorsFile { v: string; courts: Court[]; /** floodlights whose place is known: [x, n] */ masts?: [number, number][]; grounds: Ground[]; trails: Trail[]; marinas: Marina[]; /** names the base map may still have for places that closed or are called otherwise now: [name, x, n] */ former?: [string, number, number][]; tiles: Record<string, DockTile>; makers: Maker[]; visits?: Visit[] }
 export interface Hood { n: string; a: number; r: [number, number][] }
 
@@ -101,7 +101,7 @@ export class Outdoors {
   private called(v: Visit) { const at = v.p || hoodAt(this.en.city.meta.hoods, v.x, v.y); return v.n || (at ? `${VISIT[v.k][2]}, ${at}` : VISIT[v.k][2]); }
   visit(i: number): Poi {
     const v = this.file!.visits![i], [, kind, , , ask] = VISIT[v.k];
-    return { id: `visit:${i}`, n: this.called(v), k: kind, x: v.x, z: -v.y, w: v.n ? 1 : 0.5, card: () => ({ dist: v.k === 'campground' ? 1100 : 700, site: v.u, open: `${v.t ? `${v.t}. This may have changed since` : ask}: ask before you go.`, rows: [['Address', v.a], ['Room for', v.c && `${v.c.toLocaleString(LOCALE)} parties, as mapped`], this.stands(v.x, v.y)], from: this.source }) };
+    return { id: `visit:${i}`, n: this.called(v), k: kind, x: v.x, z: -v.y, w: v.n ? 1 : 0.5, card: () => ({ dist: v.k === 'campground' ? 1100 : 700, site: v.u, open: `${v.t ? `${v.t}. This may have changed since` : ask}: ask before you go.`, rows: [['Address', v.a], ['Room for', v.c && `${v.c.toLocaleString(LOCALE)} parties, as mapped`], this.stands(v.x, v.y)], ...(v.d ? { shape: 'representative' as const, drawn: v.d } : {}), from: this.source }) };
   }
   marina(i: number): Poi {
     const m = this.file!.marinas[i]; return { id: `marina:${i}`, n: m.n, k: 'Marina', x: m.x, z: -m.y, w: 1, card: () => { const l = this.lake(); return { dist: 900, rows: [['Room for', m.b > 9 ? `about ${(m.b > 100 ? Math.round(m.b / 10) * 10 : m.b).toLocaleString(LOCALE)} boats, reckoned from the docks on the map` : null], ['The lake now', l === undefined ? null : `${l.toFixed(2)} m above the sea`]], drawn: 'The docks are as mapped. The boats are simulated: nobody publishes which are in.', from: this.source }; } };

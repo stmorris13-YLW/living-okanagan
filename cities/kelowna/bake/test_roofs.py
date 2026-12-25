@@ -19,9 +19,9 @@ def top(x, n):
     a, b, c, d = HOUSE.bounds; z = np.where((x >= a) & (x <= c) & (n >= b) & (n <= d), 5.0 - 2.0 * np.abs(n - (b + d) / 2) / (d - b) * 2, z)
     for a, b, h in TREES: z = np.maximum(z, h - .5 * ((x - a) ** 2 + (n - b) ** 2))
     return 350.0 + np.maximum(z, 0)
-def block(trade=(), known=()):
+def block(trade=(), known=(), new=7.0):
     """what ROOFS makes of the block, with the City's layers and the survey standing in"""
-    made = {'outlines': [(g, dict(OutlineTyp='Building', BLDG_HT=h, Bldg_Statu=s)) for g, h, s in ((SHOP, 6.1, 'Active'), (HOUSE, None, 'Active'), (FLATS, 13.2, 'Active'), (NEW, 7.0, 'Active'), (box(X + 60, N + 32, X + 66, N + 36), 3.0, 'Demolished'))],
+    made = {'outlines': [(g, dict(OutlineTyp='Building', BLDG_HT=h, Bldg_Statu=s)) for g, h, s in ((SHOP, 6.1, 'Active'), (HOUSE, None, 'Active'), (FLATS, 13.2, 'Active'), (NEW, new, 'Active'), (box(X + 60, N + 32, X + 66, N + 36), 3.0, 'Demolished'))],
             'zones': [(LOTS[0], dict(ZONINGCODE='UC5')), (LOTS[1], dict(ZONINGCODE='RU1')), (LOTS[2], dict(ZONINGCODE='UC5')), (LOTS[3], dict(ZONINGCODE='RU1'))], 'lots': [(g, dict(KID=k)) for k, g in enumerate(LOTS)],
             'licences': [(LOTS[k], dict(TYPE_CODE=c)) for k, c in trade], 'ways': [(LineString([(X, N - 8), (X + 200, N - 8)]), dict(FacilityType='Bike Lane')), (LineString([(X, N - 20), (X + 200, N - 20)]), dict(FacilityType='Shared Street'))]}
     real = R.shapes, R.surface, trees.TREES
@@ -39,6 +39,27 @@ def test_what_the_bake_is_given():
 def test_shapes_come_from_the_survey():
     d = block(); assert [p[0] for p in at(d, SHOP)['parts']] == ['flat'] and abs(at(d, SHOP)['parts'][0][4] - 6) < .3 and at(d, HOUSE)['parts'][0][0] == 'gable'
     assert at(d, NEW)['parts'] is None and at(d, NEW)['high'] == 7.0                       # newer than the survey: the City's outline and height
+
+def test_storeys_stand_in_where_nobody_has_measured():
+    real = R.BUILT; made = lambda **b: dict(at=tuple(float(v) for v in inv(X + 176, N + 15)), shops=False, **b)
+    try:
+        R.BUILT = {'New': made(levels=[(2, None), (4, 2.0)], stacks=[[(6, ([(X + 170, N + 10), (X + 182, N + 10), (X + 182, N + 20), (X + 170, N + 20)], 90, .5))]])}
+        assert at(block(), NEW)['parts'] is None                                       # the City has: its height is kept
+        p = at(block(new=None), NEW)['parts']; assert [round(q[4], 1) for q in p] == [6.2, 12.4, 18.6] and p[0][1].symmetric_difference(NEW).area < .1 and abs(p[1][1].area - 48) < .1
+        assert abs(p[2][1].area - 60) < .5 and p[2][1].bounds[0] > X + 175.9 and all(b[2] < a[4] for a, b in zip(p, p[1:]))      # the eastern half, and no gap between the levels
+    finally: R.BUILT = real
+
+def test_the_storeys_given_agree_with_themselves():
+    assert abs(R.rise(10, True) - 113 * .3048) < 1                                      # Movala's lower roof, by its drawings (skyscraperpage.com)
+    foot = box(-2000, -5000, 2000, 5000)
+    for k, b in R.BUILT.items():
+        for levels in [b['levels'], *b.get('stacks', [])]: assert [t for t, _ in levels] == sorted({t for t, _ in levels}), k
+        for levels in b.get('stacks', []):
+            assert levels[0][0] > b['levels'][-1][0], k; areas = [q[1].area for q in R.raised(foot, dict(b, levels=[], stacks=[levels]))]; assert areas == sorted(areas, reverse=True) and areas[-1] > 100, (k, areas)      # each level stands on the one below
+
+def test_a_tree_over_a_roof_is_not_a_tower():
+    rough = lambda x, n: 360 + 3 * np.sin(np.asarray(x) * 2) * np.cos(np.asarray(n) * 2); smooth = lambda x, n: np.full(np.shape(x), 366.0); p = ('flat', box(0, 0, 10, 10), 0.0, 14.0, 14.0)
+    assert R.lowered(p, 8.0, rough)[4] == 8 and R.lowered(p, 8.0, smooth) == p and R.lowered(p, 13.0, rough) == p and R.lowered(('unit', box(0, 0, 10, 10), 7.0, 14.0, 14.0), 8.0, rough) is None
 
 def test_shops_are_where_a_licence_and_the_zoning_agree():
     assert not any(b['shops'] for b in block()['buildings'])

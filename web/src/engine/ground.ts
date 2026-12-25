@@ -50,7 +50,14 @@ void main(){
     if(m>=52&&m<=54){ float a=vInfo*3.14159/256., gap=m==52?7.:1.8; vec2 q=vec2(dot(vW.xz,vec2(sin(a),cos(a))),dot(vW.xz,vec2(cos(a),-sin(a))))/gap, w=smoothstep(-.12-px/gap,.12+px/gap,abs(fract(q*.5)-.5)-.25)-.5; alb*=1.+(m==53?w.x+w.y*.8:w.x)*(m==52?.10:.06)*(1.-smoothstep(gap*.25,gap*.9,px)); }
   } else if(m==0||m==11||m==12||m==15||m==16) alb*=.93+.13*rough;
   if(m==20){ alb*=.9+.14*step(.5,fract(vW.x*.35+vW.z*.2))*smoothstep(1.5,.2,px); }
-  if(m==7) alb*=(.95+.1*rough)*(1.+(noise(vW.xz*.31)*.6+noise(vW.xz*.93)*.4-.5)*.22*smoothstep(1.2,.15,px)); ${'' /* trodden sand */}
+  if(m==7&&uBeach<.5) alb*=(.95+.1*rough)*(1.+(noise(vW.xz*.31)*.6+noise(vW.xz*.93)*.4-.5)*.22*smoothstep(1.2,.15,px)); ${'' /* trodden sand */}
+  else if(m==7){ ${'' /* a beach: sand (info 0) or stones (1), raked and trodden where it is dry, dark and firm where the water has just been */}
+    float fine=1.-smoothstep(.08,.7,px), near=1.-smoothstep(.02,.12,px), n1=noise(vW.xz*.23), n2=noise(vW.xz*.049), stone=step(.5,vInfo)*step(vInfo,1.5);
+    alb*=.90+.10*rough+.12*n2; alb=mix(alb,vec3(dot(alb,vec3(.33)))*vec3(.80,.78,.74),stone*.85);
+    float gr=h21(floor(vW.xz*mix(26.,7.,stone)))-.5; alb*=1.+gr*mix(.10,.42,stone)*mix(near,fine,stone); alb*=1.-(1.-stone)*fine*(.09*smoothstep(.45,.75,n1)+.05*step(.5,fract((vW.x*.6+vW.z*.8)*1.6+n2*3.)));
+    float up=vW.y-uTide; float wet=1.-smoothstep(.05,.24,up+(n2-.5)*.16), line=smoothstep(.05,.0,abs(up-.30-(noise(vW.xz*.031)-.5)*.22))*smoothstep(.45,.7,noise(vW.xz*.17))*fine;
+    alb=mix(alb,alb*vec3(.60,.57,.55),wet); alb=mix(alb,vec3(.23,.19,.13),line*.45);
+  }
   ${'' /* a ball diamond's dirt, artificial turf laid in bands, and a creek's cobbles */}
   if(m==48) alb*=(.90+.16*noise(vW.xz*.09))*(1.+(h21(floor(vW.xz*7.))-.5)*.10*(1.-smoothstep(.05,.16,px)));
   if(m==49) alb*=.95+.10*noise(vW.xz*.03);
