@@ -1,13 +1,19 @@
 import * as THREE from 'three';
 import { MOVING, type CityEvent, type Entity } from '../../../shared/model.ts';
-import { toX, toZ } from '../../../shared/geo.ts';
+import { toLat, toLon, toX, toZ } from '../../../shared/geo.ts';
 import { COMMON_FRAG, COMMON_VERT, U } from '../engine/env.ts';
 import type { Engine } from '../engine/engine.ts';
-import { LAYERS, layerOfEntity, layerOfEvent, type Layer } from './layers.ts';
+import { LAYERS, layer, layerOfEntity, layerOfEvent, type Layer } from './layers.ts';
 import type { Live } from './store.ts';
 import type { Fleet } from './fleet.ts';
 
 const ICONS: Record<string, string> = {
+  wine: 'M8 4h8c.5 4-.8 7-4 7s-4.500-3-4-7zM12 11v7M9 19h6M8.200 7h7.600', beer: 'M7 8h8v10H7zM15 10h1.500a1.500 1.500 0 0 1 1.500 1.500v2.500a1.500 1.500 0 0 1-1.500 1.500H15M7 8c-1-2 .5-3.500 2-3 1-1.500 3.500-1.200 4 .2 1.800-.4 2.800 1.300 2 2.800M9.700 10.500v5M12.300 10.500v5',
+  apple: 'M12 8c-2-1.600-6-1-6 3.500 0 4 3 7.500 4.500 7.500.700 0 1-.4 1.500-.4s.8.4 1.500.4c1.500 0 4.500-3.500 4.500-7.500 0-4.500-4-5.100-6-3.500zM12 8c0-2 .8-3.200 2.500-4', still: 'M8 19h8M9 19c-2.500-1-3.500-3-3.500-5 0-2.800 2-4.500 4.500-4.500s4.500 1.700 4.500 4.500c0 2-1 4-3.500 5M10 9.500V6c0-1 .6-1.500 1.500-1.500h4c1.500 0 2.500 1 2.500 2.500v9',
+  basket: 'M4 10h16l-2 9H6zM8 10l3-6M16 10l-3-6M10 13v3M14 13v3', skate: 'M8 4v9l8 1.500v2H6V4zM5 20h12M8 16.500V20M14 16.500V20', tent: 'M12 5L3 19h18zM12 5l-1.500-2M12 5l1.500-2M12 11l-3.500 8M12 11l3.500 8',
+  board: 'M3 9c1 2 2 3 4 3h10c2 0 3-1 4-3M8 12v2M16 12v2M8 14a1.700 1.700 0 1 0 0 3.400a1.700 1.700 0 1 0 0-3.400M16 14a1.700 1.700 0 1 0 0 3.400a1.700 1.700 0 1 0 0-3.400', disc: 'M12 3v18M8 21h8M7 5h10M7 5l2 7M17 5l-2 7M6 12h12l-1.500 4h-9z',
+  paw: 'M12 12c-3 0-5 3-5 5 0 1.500 1.200 2 2.300 2 1 0 1.700-.5 2.700-.5s1.700.5 2.700.5c1.100 0 2.300-.5 2.300-2 0-2-2-5-5-5zM6 9.500v1.500M9.700 5.500v2M14.300 5.500v2M18 9.500v1.500',
+  walk: 'M12.500 5.600a1.300 1.300 0 1 0 0-2.600 1.300 1.300 0 0 0 0 2.600zM12 8l-1.200 5 2.700 2.500 1 4.500M10.800 13l-1 3.500L7.500 20M12 8l-3 1.500-.8 2.800M12 8l2 2.500 2.500.8', court: 'M4 6h16v12H4zM12 6v12M4 9h16M4 15h16M7.500 9v6M16.500 9v6',
   wind: 'M4 9h10a2.500 2.500 0 1 0-2.500-2.500M4 13h14a2.500 2.500 0 1 1-2.500 2.500M4 17h7a2 2 0 1 1-2 2', thermo: 'M12 4a2 2 0 0 0-2 2v8.200a3.800 3.800 0 1 0 4 0V6a2 2 0 0 0-2-2zM12 9v7.500',
   flame: 'M12.500 3.500c.5 4 5 5.500 5 10.500a5.500 5.500 0 0 1-11 0c0-2.200 1.200-3.700 2.300-4.800.2 1.600.8 2.400 1.700 2.800-.3-3.500.5-6.300 2-8.500z',
   flake: 'M12 4v16M5 8l14 8M19 8L5 16M9.500 5.500L12 8l2.500-2.500M9.500 18.500L12 16l2.500 2.500',
@@ -19,11 +25,13 @@ const NAMES = Object.keys(ICONS), AT = 8, CELL = 64;
 function atlas() { const c = document.createElement('canvas'); c.width = AT * CELL; c.height = Math.ceil(NAMES.length / AT) * CELL; const g = c.getContext('2d')!; g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; NAMES.forEach((n, i) => { g.save(); g.translate((i % AT) * CELL, Math.floor(i / AT) * CELL); g.scale(CELL / 24, CELL / 24); g.stroke(new Path2D(ICONS[n])); g.restore(); }); const t = new THREE.CanvasTexture(c); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.colorSpace = THREE.NoColorSpace; return { t, w: AT, h: Math.ceil(NAMES.length / AT) }; }
 export const iconPath = (n: string) => ICONS[n] ?? ICONS.dot;
 
-export interface Mark { /** overrides the layer's zoom threshold */ far?: number; id: string; x: number; y: number; z: number; lift: number; size: number; color: THREE.Color; icon: number; layer: Layer; e?: Entity; ev?: CityEvent; state: number; fill: number; n: number; a: number }
+export interface Mark { /** overrides the layer's zoom threshold */ far?: number; id: string; x: number; y: number; z: number; lift: number; size: number; color: THREE.Color; icon: number; layer: Layer; e?: Entity; ev?: CityEvent; /** a place that is always there */ spot?: Spot; state: number; fill: number; n: number; a: number }
+/** Something that does not come from a feed but stands on the map: a winery, a marina. Its layer is looked up by id. */
+export interface Spot { id: string; n: string; x: number; z: number; layer: string; size?: number }
 const MAX = 6000;
 /** Small glyph medallions on hairline stems, shown progressively with zoom. */
 export class World {
-  marks = new Map<string, Mark>(); private geo = new THREE.InstancedBufferGeometry(); private mat: THREE.ShaderMaterial; private stem: THREE.LineSegments; private order: Mark[] = []; private dirty = true; selected: string | null = null; hover: string | null = null; group = new THREE.Group(); beams: THREE.InstancedMesh; private beamList: { x: number; y: number; z: number; c: THREE.Color; r: number; h: number }[] = []; activeVenues = new Map<string, CityEvent[]>(); venues = new Map<string, Entity>(); paths: THREE.LineSegments; shown: Mark[] = []; playback = false; time = () => this.live.now();
+  marks = new Map<string, Mark>(); private geo = new THREE.InstancedBufferGeometry(); private mat: THREE.ShaderMaterial; private stem: THREE.LineSegments; private order: Mark[] = []; spots: Spot[] = []; private dirty = true; selected: string | null = null; hover: string | null = null; group = new THREE.Group(); beams: THREE.InstancedMesh; private beamList: { x: number; y: number; z: number; c: THREE.Color; r: number; h: number }[] = []; activeVenues = new Map<string, CityEvent[]>(); venues = new Map<string, Entity>(); paths: THREE.LineSegments; shown: Mark[] = []; playback = false; time = () => this.live.now();
   constructor(private en: Engine, private live: Live, private fleet: Fleet) {
     en.scene.add(this.group); const a = atlas(), q = new THREE.PlaneGeometry(2, 2); this.geo.index = q.index; this.geo.setAttribute('position', q.getAttribute('position')); for (const [k, n] of [['iPos', 4], ['iCol', 4], ['iInf', 4]] as const) { const b = new THREE.InstancedBufferAttribute(new Float32Array(MAX * n), n); b.setUsage(THREE.DynamicDrawUsage); this.geo.setAttribute(k, b); }
     this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, uniforms: { ...U, uAtlas: { value: a.t }, uGrid: { value: new THREE.Vector2(a.w, a.h) }, uRes: { value: new THREE.Vector2(1, 1) } }, vertexShader: `attribute vec4 iPos,iCol,iInf; uniform vec2 uRes; varying vec2 vU; varying vec4 vC,vI; void main(){ vU=position.xy; vC=iCol; vI=iInf; vec4 p=projectionMatrix*viewMatrix*vec4(iPos.xyz,1.); p.xy+=position.xy*iPos.w*2./uRes*p.w; p.z-=.0012*p.w; gl_Position=p; }`,
@@ -44,6 +52,7 @@ export class World {
     const spots = new Map<string, number>();
     const put = (id: string, lat: number, lon: number, l: Layer, o: Partial<Mark>) => { const x = toX(lon), z = toZ(lat), k = `${Math.round(x / 6)},${Math.round(z / 6)}`, lk = k + l.id; let n = spots.get(k) ?? 0; if (n && id !== this.selected && spots.has(lk)) return; spots.set(lk, 1); spots.set(k, n + 1); const y = Math.max(this.en.city.height(x, z), 0); this.marks.set(id, { id, x, y, z, lift: 1 + n * 0.9, size: 9.5, color: this.col(l.color), icon: NAMES.indexOf(l.icon), layer: l, state: 0, fill: -1, n: 1, a: old.get(id)?.a ?? 0, ...o }); };
     for (const e of this.live.entities.values()) { if (MOVING.has(e.kind)) continue; const l = layerOfEntity(e); if (!l) continue; if (!l.on && e.id !== this.selected) continue; const p = e.props as any; if (e.kind === 'roadsegment') { line(p.path, this.col(p.ratio > 0.85 ? '#5f9a5d' : p.ratio > 0.6 ? '#d9b02b' : p.ratio > 0.35 ? '#d9772b' : '#b8322b'), 0.8); continue; } const o: Partial<Mark> = { e }; if (e.kind === 'bikeshare') { o.fill = p.capacity ? Math.min(1, (p.bikes ?? 0) / p.capacity) : 0; o.size = 7.5; } if (e.kind === 'station') { const c = this.col(/^#[0-9a-f]{6}$/i.test(p.color ?? '') ? p.color : '#3a3f45'); o.color = Math.min(c.r, c.g, c.b) > 0.6 ? this.col('#3a3f45') : c; o.size = p.lines?.length > 1 ? 9.5 : 8.5; } if (e.kind === 'venue') o.size = 8.5; if (e.kind === 'ev' || e.kind === 'art') o.size = 8; put(e.id, e.lat, e.lon, l, o); }
+    for (const q of this.spots) { const l = layer(q.layer); if (l && (l.on || q.id === this.selected)) put(q.id, toLat(q.z), toLon(q.x), l, { spot: q, size: q.size ?? 8.5 }); }
     this.beamList = [];
     for (const ev of this.live.events.values()) {
       if (!this.playback && ev.end && ev.end < t - 3600e3 && ev.basis === 'scheduled') continue; const l = layerOfEvent(ev); if (!l) continue; const live = this.isLive(ev, t), v = ev.props.venue ? this.venues.get(String(ev.props.venue)) : undefined, lat = ev.lat ?? v?.lat, lon = ev.lon ?? v?.lon;

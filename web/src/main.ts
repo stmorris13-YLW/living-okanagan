@@ -22,6 +22,7 @@ import { h, hourIn } from './ui/dom.ts';
 import { CITY } from '../../shared/city.ts';
 import { Wire } from './live/wire.ts';
 import { GRADE, Ski, liftKind } from './live/ski.ts';
+import { Outdoors } from './live/outdoors.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
 import { attributionEl } from './ui/attribution.ts';
@@ -86,6 +87,7 @@ const drawHood = (r: [number, number][] | null) => { hoodLine.visible = !!r; if 
 if (!en.city.meta.ski) without('ski');
 const ski = new Ski(en, () => clock.now(), () => ({ lifts: !!layer('lifts')?.on, runs: !!layer('runs')?.on })), skiFile = ski.load(); en.onFrame.push((dt) => ski.update(dt));
 const rinks = new Rinks(en, () => clock.now(), () => ['spring', 'summer', 'autumn'].includes(clock.preview ?? '')); if (CITY.rinks?.length) en.onFrame.push((dt) => rinks.update(dt));
+const outdoors = new Outdoors(en, () => (clock.env('tide') as any)?.levelMsl), outdoorsFile = outdoors.load(); en.onFrame.push((dt) => outdoors.update(dt, world.selected));
 const future = new Future(en.scene); void future.load().then((any) => { if (any && app.wantsFuture()) void future.show(true); });
 const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); void tours.load();
 const past = new PastMaps(en.scene, (x, z) => en.city.height(x, z), () => ({ x: en.rig.pose.x, z: en.rig.pose.z, mpp: en.mpp })); void past.load(); setInterval(() => { if (past.current) past.update(); }, 400);
@@ -114,6 +116,10 @@ fetch('/city/places.json?v=' + en.city.version, { priority: 'low' }).then((r) =>
     for (const l of f.lifts) if (l.n) { const m = l.p[l.p.length >> 1]; L.push({ n: l.n, x: m[0], z: -m[1], rank: 30, cls: 'lift', lo: 0, hi: 7, when: () => !!layer('lifts')?.on }); app.poi.push({ n: l.n, k: liftKind(l), x: m[0], z: -m[1], w: 1 }); }
     for (const r of f.runs) { if (!r.n || once.has(r.n)) continue; once.add(r.n); const i = Math.floor(r.p.length / 4) * 2, x = r.p[i], z = -r.p[i + 1]; if (!r.g) L.push({ n: r.n, x, z, rank: 44 + r.d * 0.1, cls: 'run r' + r.d, lo: 0, hi: 3.4, when: () => !!layer('runs')?.on }); app.poi.push({ n: r.n, k: `Ski run, ${GRADE[r.d] ?? ''}${r.g ? ', gladed' : ''}${r.l ? ', lit at night' : ''}`, x, z, w: 0 }); }
     labels.set(L);
+  });
+  void outdoorsFile.then((f) => {
+    if (!f) return; app.poi = app.poi.filter((p) => !outdoors.replaces(p)); app.poi.push(...outdoors.poi());   // the same place, with more to say
+    L.push(...outdoors.names().filter((q) => !L.some((p) => p.n === q.n && p.cls === 'mark' && Math.hypot(p.x - q.x, p.z - q.z) < 400))); world.spots = outdoors.spots(); world.invalidate(); labels.set(L);
   });
   for (const s of d.streets) if (s[0].length < 26) L.push({ n: s[0], x: s[1], z: -s[2], rank: 70, cls: 'st', lo: 0, hi: 0.75 }); labels.set(L);
 }).catch(() => {});
@@ -159,8 +165,8 @@ setTimeout(() => { if (!boot.classList.contains('out')) openUp(2.5); }, 15000);
 
 // -------------------------------------------------------------- pointing at things
 const at = (e: PointerEvent | MouseEvent) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as const; }; let hov = 0;
-canvas.addEventListener('pointermove', (e) => { if (e.buttons || performance.now() - hov < 40) return; hov = performance.now(); const [x, y] = at(e), m = world.pick(x, y), t = m ? null : fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); world.hover = m?.id ?? null; fleet.hover = t?.e.id ?? null; canvas.classList.toggle('hit', !!(m || t)); canvas.title = m ? (m.ev?.title ?? m.e?.label ?? '') : t ? t.e.label : ''; });
-canvas.addEventListener('click', (e) => { if (en.rig.wasDrag) return; const [x, y] = at(e), m = world.pick(x, y); if (m) { app.select({ t: m.ev ? 'event' : 'entity', id: m.id }); return; } const t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); return; } const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, b = ray ? en.city.pick(ray) : null, f = ray ? future.pick(ray) : null; if (f && (!b || f.dist <= ray!.origin.distanceTo(b.point))) app.select({ t: 'building', name: f.m.n, x: (f.m.b[0] + f.m.b[2]) / 2, z: (f.m.b[1] + f.m.b[3]) / 2, top: f.m.b[5], base: f.m.b[4], kick: f.m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: f.m.p } }); else if (b) app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); else app.select(null); });
+canvas.addEventListener('pointermove', (e) => { if (e.buttons || performance.now() - hov < 40) return; hov = performance.now(); const [x, y] = at(e), m = world.pick(x, y), t = m ? null : fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); world.hover = m?.id ?? null; fleet.hover = t?.e.id ?? null; canvas.classList.toggle('hit', !!(m || t)); canvas.title = m ? (m.ev?.title ?? m.e?.label ?? m.spot?.n ?? '') : t ? t.e.label : ''; });
+canvas.addEventListener('click', (e) => { if (en.rig.wasDrag) return; const [x, y] = at(e), m = world.pick(x, y); if (m?.spot) { app.select(outdoors.card(m.id)); return; } if (m) { app.select({ t: m.ev ? 'event' : 'entity', id: m.id }); return; } const t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); return; } const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, b = ray ? en.city.pick(ray) : null, f = ray ? future.pick(ray) : null; if (f && (!b || f.dist <= ray!.origin.distanceTo(b.point))) app.select({ t: 'building', name: f.m.n, x: (f.m.b[0] + f.m.b[2]) / 2, z: (f.m.b[1] + f.m.b[3]) / 2, top: f.m.b[5], base: f.m.b[4], kick: f.m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: f.m.p } }); else if (b) app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); else { const g = en.mpp < 60 ? en.city.ground(en.rig.ray(e.clientX, e.clientY)) : null; app.select(g ? outdoors.trailAt(g.x, g.z, Math.max(4, en.mpp * 9)) : null); } });
 canvas.addEventListener('dblclick', (e) => { const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }); });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
-en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned };
+en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, outdoors };

@@ -110,6 +110,7 @@ export class City {
     const masked = (o: THREE.Mesh, which: 'gmask' | 'bmask') => { o.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (!mat.uniforms?.uMaskLo) return; mat.uniforms.uMaskLo.value = (t as any)[which] ?? 0; mat.uniformsNeedUpdate = true; }; };
     const g_ = this.relief(t.cx, t.cz, t.kind === 'f' || t.kind === 'l' ? 4000 : 1000), Y = (g_.lo + g_.hi) / 2 + 40 - this.base, R = (t.kind === 'f' || t.kind === 'l' ? 2900 : 740) + (g_.hi - g_.lo) / 2;
     if (t.kind === 'g') {
+      { const w = s.wp ? new Int16Array((s.wp.length / 4) * 3) : null; if (w) for (let i = 0, j = 0; i < s.wp.length; i += 4) { w[j++] = s.wp[i]; w[j++] = s.wp[i + 1]; w[j++] = s.wp[i + 2]; } this.lakes.set(`${t.tx}_${t.ty}`, w); }
       if (s.bp) add(new THREE.Mesh(geom(s.bp, s.ba, s.bi, R, Y), this.mats.base), 0);
       if (s.wp) { add(new THREE.Mesh(geom(s.wp, s.wa, s.wi, R, Y), this.mats.water), 4); (t as any).wet = Math.abs(this.height(t.cx, t.cz) - 2 - U.uTide.value) < 6; }
       if (s.op) add(new THREE.Mesh(geom(s.op, s.oa, s.oi, R, Y), this.mats.overlay), 1);
@@ -131,6 +132,7 @@ export class City {
         const o = new THREE.Mesh(g, treeMaterial); o.position.set(t.cx, this.base, t.cz); o.renderOrder = 8; o.visible = false; o.matrixAutoUpdate = false; o.updateMatrix(); o.userData.cast = true; o.userData.depth = treeDepth; o.userData.n = inst.length / 4; o.userData.wild = wild; o.userData.fat = 1; o.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (mat.uniforms?.uFat) { mat.uniforms.uFat.value = o.userData.fat; mat.uniformsNeedUpdate = true; } }; this.group.add(o); t.objs.push(o); o.updateMatrixWorld(true);
       }
       for (const [kind, from, n] of s.p ? runsOf(s.p) : []) {   // what stands about the streets drawn in detail
+        if (kind === 1 || kind === 2) { const k = `${t.tx}_${t.ty}`, b = this.boats.get(k) ?? []; for (let i = from; i < from + n; i++) b.push(s.p[i * 4] / 16 + t.cx, s.p[i * 4 + 2] / 16 + t.cz); this.boats.set(k, b); }
         if (!this.propGeo.has(kind)) this.propGeo.set(kind, propGeometry(kind)); const src = this.propGeo.get(kind)![0], g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', src.getAttribute('position')); g.setAttribute('anc', src.getAttribute('anc')); g.setAttribute('inst', once(new THREE.InstancedBufferAttribute(s.p.slice(from * 4, (from + n) * 4), 4, true))); g.instanceCount = n; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, Y - 20, 0), R);
         const o = new THREE.Mesh(g, propMaterial); o.position.set(t.cx, this.base, t.cz); o.renderOrder = 7; o.visible = false; o.matrixAutoUpdate = false; o.updateMatrix(); o.userData.cast = true; o.userData.depth = propDepth; o.userData.prop = kind; o.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (mat.uniforms?.uKind) { mat.uniforms.uKind.value = kind; mat.uniformsNeedUpdate = true; } }; this.group.add(o); t.objs.push(o); o.updateMatrixWorld(true);
       }
@@ -140,6 +142,15 @@ export class City {
       }
     }
   }
+  // What is moored on the water is drawn by others (live/docks.ts): they ask how high a tile draws its inland water, and which boats it has already
+  private lakes = new Map<string, Int16Array | null>(); private boats = new Map<string, number[]>();
+  /** The height of the inland water drawn nearest to a point: null where that is none within `near` metres, undefined until the ground there has come. */
+  water(x: number, z: number, near = 80): number | null | undefined {
+    const tx = Math.floor(x / 1000), ty = Math.floor(-z / 1000), w = this.lakes.get(`${tx}_${ty}`); if (!w) return w; const u = (x - tx * 1000 - 500) * 16, v = (z + ty * 1000 + 500) * 16; let d = (near * 16) ** 2, y: number | null = null;
+    for (let i = 0; i < w.length; i += 3) { const q = (w[i] - u) ** 2 + (w[i + 2] - v) ** 2; if (q < d) { d = q; y = w[i + 1]; } } return y === null ? null : y / 16 + this.base;
+  }
+  /** The boats a tile brings with it, as x, z, x, z. */
+  moored(tx: number, ty: number): number[] { return this.boats.get(`${tx}_${ty}`) ?? []; }
   private get(kind: string, tx: number, ty: number): Tile | null {
     const k = `${tx}_${ty}`; if (!this.have[kind]?.has(k)) return null;
     const key = kind + k; let t = this.tiles.get(key);
@@ -206,7 +217,7 @@ export class City {
   }
   private evict() {
     const list = [...this.tiles.values()].filter((t) => t.state === 2 && t.kind !== 'f' && t.kind !== 'l').sort((a, b) => a.used - b.used); let bytes = list.reduce((s, t) => s + t.bytes, 0); const cap = this.budget * Math.min(1, this.quality);
-    for (const t of list) { if (bytes < cap || this.frame - t.used < 240) break; bytes -= t.bytes; for (const o of t.objs) { this.group.remove(o); (o as THREE.Mesh).geometry.dispose(); } t.objs = []; t.state = 0; t.info = undefined; }
+    for (const t of list) { if (bytes < cap || this.frame - t.used < 240) break; bytes -= t.bytes; for (const o of t.objs) { this.group.remove(o); (o as THREE.Mesh).geometry.dispose(); } t.objs = []; t.state = 0; t.info = undefined; if (t.kind === 'g') this.lakes.delete(`${t.tx}_${t.ty}`); if (t.kind === 't') this.boats.delete(`${t.tx}_${t.ty}`); }
   }
   /** March a ray through building boxes of loaded tiles. Returns the first building hit; its id is the tile and the record's place in it. */
   // ---- the city in a chosen year. A city may bake, beside its tiles, the year of the building each vertex belongs to
