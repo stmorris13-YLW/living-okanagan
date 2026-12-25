@@ -67,17 +67,17 @@ export class Outdoors {
   }
   names(): Place[] {
     const f = this.file; if (!f) return []; const on = (id: string) => () => !!layer(id)?.on, L: Place[] = [], en = this.en, under = (p: Place): Place => Object.defineProperty(p, 'pad', { enumerable: true, get: () => -16 * en.mpp });   // a name goes a few pixels below its mark, however far off
-    f.makers.forEach((m) => L.push(under({ n: m.n, x: m.x, z: -m.y, rank: 41, cls: 'mark', lo: 0, hi: 1.7, when: on(MAKER[m.k][0]) })));
-    f.marinas.forEach((m) => L.push(under({ n: m.n, x: m.x, z: -m.y, rank: 33 - Math.min(4, m.b / 200), cls: 'mark', lo: 0, hi: m.b > 100 ? 5 : 2.5, when: on('docks') })));
-    f.visits?.forEach((v) => { if (v.n) L.push(under({ n: v.n, x: v.x, z: -v.y, rank: 42, cls: 'mark', lo: 0, hi: VISIT[v.k][3], when: on(VISIT[v.k][0]) })); });
+    f.makers.forEach((m, i) => this.own.has(`maker:${i}`) || L.push(under({ n: m.n, x: m.x, z: -m.y, rank: 41, cls: 'mark', lo: 0, hi: 1.7, when: on(MAKER[m.k][0]) })));
+    f.marinas.forEach((m, i) => this.own.has(`marina:${i}`) || L.push(under({ n: m.n, x: m.x, z: -m.y, rank: 33 - Math.min(4, m.b / 200), cls: 'mark', lo: 0, hi: m.b > 100 ? 5 : 2.5, when: on('docks') })));
+    f.visits?.forEach((v, i) => { if (v.n && !this.own.has(`visit:${i}`)) L.push(under({ n: v.n, x: v.x, z: -v.y, rank: 42, cls: 'mark', lo: 0, hi: VISIT[v.k][3], when: on(VISIT[v.k][0]) })); });
     f.trails.forEach((t) => { const r = rankOf(t.m); for (const [x, n] of namesAt(t)) L.push({ n: t.n, x, z: -n, rank: 47 - 12 * r, cls: 'trail', lo: 0, hi: 1.4 + 26 * r * r, when: on('trails') }); });
     return L;
   }
-  /** the landmarks of the city's own list that are one of the places here: one card tells what both know, whichever way it is opened */
+  /** the landmarks of the city's own list that are one of the places here: one card tells what both know, whichever way it is opened. The same name, or the same spot under a longer one ("Bay Marina", "Town Bay Marina") */
   private own = new Map<string, Poi>();
   join(marks: Poi[]) {
     const f = this.file; if (!f) return; const l = [...f.makers.map((_, i) => this.maker(i)), ...f.marinas.map((_, i) => this.marina(i)), ...(f.visits ?? []).map((_, i) => this.visit(i)), ...f.trails.map((_, i) => this.trail(i))];
-    for (const m of marks) { const near = (x: number, n: number) => Math.hypot(x - m.x, n + m.z) < 400, q = l.find((p) => p.n === m.n && (p.id!.startsWith('trail:') ? pathsOf(f.trails[+p.id!.slice(6)]).flat().some(([x, n]) => near(x, n)) : near(p.x, -p.z))), was = m.card; if (!q || !was) continue; m.id = q.id; m.card = () => both(was(), q.card!()); this.own.set(q.id!, m); }
+    for (const m of marks) { const off = (x: number, n: number) => Math.hypot(x - m.x, n + m.z), q = l.find((p) => (p.id!.startsWith('trail:') ? p.n === m.n && pathsOf(f.trails[+p.id!.slice(6)]).flat().some(([x, n]) => off(x, n) < 400) : off(p.x, -p.z) < (p.n === m.n ? 400 : p.n.endsWith(` ${m.n}`) || m.n.endsWith(` ${p.n}`) ? 60 : 0))), was = m.card; if (!q || !was) continue; m.id = q.id; m.card = () => both(was(), q.card!()); this.own.set(q.id!, m); }
   }
   /** what the search finds: a trail under its length, courts under each of their sports; either opens the one card of the place */
   poi(): Poi[] {
