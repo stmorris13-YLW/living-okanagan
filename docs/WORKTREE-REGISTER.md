@@ -79,6 +79,7 @@ eight different folders on eight machines.
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 | [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | all of it (pull request 21) | complete |
 | [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | the heights (pull request 23) | under way: the map release |
+| [WS-NAMES](#ws-names) | `claude/session-names` | none | under way: the build skill only, no app files |
 
 ## Files more than one workstream has changed
 
@@ -447,6 +448,25 @@ Settled: the numbers, by the release of 25 December.
 | Depends on | the map-release role, which this workstream has once it stands on main |
 | Tests | types; all tests and the page build for Kelowna, Boston and Seattle; the bake's own tests. A full bake of `63a8892` gave the map `5ebcb33b98`, 93.6 MB packed (93.5 before), not published: 25,537 buildings change height, 10 towers come, the canal at Oyama is drawn, and some 30 ground tiles differ by a few points, as they do in a bake of main without the heights on the same machine. With it installed: Kelowna's tests (496 passed, 2 skipped) and the page build. Looked at by day, at night, in summer, in snow and at a phone's size, at a dozen places. Not on a real phone |
 | Next action | with the role on main: pack the map, add it to `tiles`, check the download, commit `tiles.env`, and open the pull request that puts it live, which the user merges by hand |
+
+### WS-NAMES
+
+| Field | Value |
+|---|---|
+| Task | One form for session names, and no session renames another: rules in the skill `/living-ok-build` |
+| Status | active |
+| Branch | `claude/session-names` |
+| Owner | the session `session_01VtiR9NZNeL2NSgUn7snbKK` |
+| Owns | none |
+| Interfaces | the Session row of this register now also gives the session's name in the form the skill sets |
+| Kind | new |
+| Session | `session_01VtiR9NZNeL2NSgUn7snbKK` |
+| Worktree | the session's own container |
+| Agreed shared files | `.claude/skills/living-ok-build/` (WS-GOVERNANCE, asked for by the user on 25 December 2026) |
+| Modifies | `.claude/skills/living-ok-build/SKILL.md` `tests/living-ok-build-skill.test.ts` `docs/WORKTREE-REGISTER.md` (this entry) |
+| Depends on | nothing |
+| Tests | not run yet |
+| Next action | write the rules and test them |
 
 ## Finished before the register
 
