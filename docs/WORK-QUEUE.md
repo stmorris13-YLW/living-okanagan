@@ -21,6 +21,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
 | Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
 | Q011 | Penticton's three models: the sign, the ship and the Peach | MAP-011 | implementation | in_progress | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` | nothing |
+| Q012 | West Kelowna recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | review | authorised by the user, 25 December 2026: a list of fifteen landmarks of West Kelowna with their sources, for the user to agree; a document only, no application file changes; branch `claude/westside-landmarks` | nothing |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -303,6 +304,25 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` |
 | Accepted when | each model stands at its place and at its published or surveyed size, and its card says what is our own reading; each is looked at by day, at night, in winter and at a phone's size; nothing else on the map has changed; the packed map is under 100 MB; the tests and the build pass; the user merges the release by hand |
 | Handover | pictures of the three, what each size rests on, and the size of the packed map |
+
+### Q012
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | Choose what would make West Kelowna recognisable to the people who live there: the step after the pilot in Penticton (OPP-401, in REG-04) |
+| Outcome | a list of fifteen landmarks for the user to agree: for each its place, why it is chosen, and what a card would say with its sources and terms; and three views. Building them is a second yes, as a row of its own |
+| Priority | P1 |
+| Depends on | nothing hard. Q009, whose form it follows |
+| Workstreams | none in the region. WS-COURTS has marks there for courts, wineries and marinas: they are not chosen again |
+| Before starting | fetch; follow [the steps for a task with a place](#when-the-task-has-a-place); read the [region's file](regions/westside.md) |
+| Mode | assessment |
+| State | review |
+| Readiness | no open condition for the list. Places on reserve land, and stories of the syilx people, are left out until the communities have been consulted (PD-13) |
+| Authorisation | authorised by the user, 25 December 2026: a list of fifteen landmarks of West Kelowna with their sources, for the user to agree; a document only, no application file changes; branch `claude/westside-landmarks` |
+| Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
+| Handover | the list, what was left out and why, and the terms the user has to decide on |
+| Result | [the list](WESTSIDE-LANDMARKS.md): fifteen landmarks, all able to have a card without a map release. **The user has not agreed to it yet** |
 
 ## Conflicts found, for the user to settle
 
