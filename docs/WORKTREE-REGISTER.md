@@ -72,7 +72,7 @@ eight different folders on eight machines.
 | [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | none | main first; must coordinate shared files |
 | [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | all but its unfinished ground change | new work: main first |
 | [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | all of it (pull request 1) | new work: main first |
-| [WS-RAILTRAIL](#ws-railtrail) | `claude/nice-newton-yh9198` | none | ready for validation |
+| [WS-RAILTRAIL](#ws-railtrail) | `claude/nice-newton-yh9198` | its tour and cards (pull request 16) | under way |
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
@@ -315,20 +315,20 @@ Settled: the numbers, by the release of 25 December.
 
 | Field | Value |
 |---|---|
-| Task | The Okanagan Rail Trail: a tour along its real line, then its labels, cards, search entries and saved view |
-| Status | ready for validation |
+| Task | The Okanagan Rail Trail. Its tour, labels, cards and saved view are on main (pull request 16). Now: the piece that is not open shown as such on the trail's own line, the canal at Oyama in the baked map, the documents, and a picture |
+| Status | active |
 | Branch | `claude/nice-newton-yh9198` |
 | Owner | the session "Rail trail living Okanagan build" |
 | Owns | none |
-| Interfaces | an optional `path` in a tour (`tours.json`), which names a file of lines to follow; while such a tour runs, the layer `trails` is switched off, and back on after it. Tours without one are as before. No numbers |
+| Interfaces | new, optional: `shut` under `trails` in a city's `outdoors.json` (the two ends of a piece that is not open), which `tools/bake/outdoors.py` writes as `x` on a trail and `web/src/live/trails.ts` draws. No numbers |
 | Kind | new |
 | Session | "Rail trail living Okanagan build", `session_01VtiR9QwxFUXYxbPcGDUsQT` |
 | Worktree | the session's own container |
-| Agreed shared files | `cities/kelowna/city.json` (nobody owns it; WS-PANDOSY, WS-BEACHES and `claude/rutland` change it too. The user's yes to labels, cards and a saved view there, 25 December 2026) |
-| Modifies | `web/src/live/tours.ts` `cities/kelowna/city.json` `cities/kelowna/static/city/tours/tours.json` `cities/kelowna/static/city/tours/okanagan-rail-trail.json` `cities/kelowna/bake/railtrail.py` `cities/kelowna/registry/trails.json` `cities/kelowna/tests/eyes.test.ts` `cities/kelowna/tests/railtrail.test.ts` |
-| Depends on | nothing; no map release |
+| Agreed shared files | the files under "Modifies", for this work only (the user's request of 25 December 2026). WS-NORTHEND changes `tools/bake/outdoors.py`, its test, `cities/kelowna/outdoors.json` and `cities/kelowna/static/city/outdoors.json` too, for the ball diamonds: other lines of them |
+| Modifies | `web/src/live/trails.ts` `web/src/live/outdoors.ts` `tools/bake/outdoors.py` `tools/bake/test_outdoors.py` `tests/outdoors.test.ts` `cities/kelowna/outdoors.json` `cities/kelowna/static/city/outdoors.json` `cities/kelowna/city.json` `cities/kelowna/detail.geojson` `cities/kelowna/static/city/tours/tours.json` `cities/kelowna/tests/railtrail.test.ts` `README.md` `docs/KELOWNA.md` `docs/NEW_CITY.md` `docs/media/` |
+| Depends on | a map release, for the canal only |
 | Tests | 25 December 2026, on main as merged at `01a6323`, with its map: types; Kelowna 478 passed, 2 skipped; Boston 427 passed, 6 skipped; Seattle 416 passed, 5 skipped; all three builds. Looked at: the cards, labels, search, saved view, the gap and the end of the tour, in summer light, and the main card at a phone's size; with a software renderer at its lowest quality |
-| Next action | the user reviews and merges its pull request |
+| Next action | build it, then a draft pull request |
 
 ### WS-PRODUCT
 
