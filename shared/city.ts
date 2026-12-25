@@ -99,7 +99,7 @@ export interface City {
    * out), found by search and by a press near the name, and told of on one card, which is also that of a building or a hand-built
    * model of the same name.
    */
-  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative'; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
+  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative'; /** it lies on the ground, as letters on a hillside do: its card gives no height */ lies?: true; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
   labels?: {
     /** names drawn on water and other open ground: [name, x, z, most kilometres of camera distance it shows at] */
     water?: [string, number, number, number][];
@@ -196,11 +196,39 @@ const HERE = import.meta.url;
 
 function read(): City {
   if (typeof __CITY__ !== 'undefined') return __CITY__;
+  const id = cityId(); return check(cityFiles(id), id);
+}
+
+/**
+ * A city's settings as its files have them, not yet checked: city.json and, joined to it, the views and landmarks of its parts,
+ * each in cities/<id>/places/<part>.json so that two parts can be worked on at once: { order, places, landmarks }. What is in
+ * city.json comes first, then the parts by their "order", and by name where that is the same. tools/bake/geo.py does the same.
+ */
+export function cityFiles(id: string): any {
   const p = (globalThis as any).process, fs = p?.getBuiltinModule?.('node:fs'), url = p?.getBuiltinModule?.('node:url');
   if (!fs || !url) throw new Error('The city file could not be read: this needs Node 20.19 or newer, or a Vite build.');
-  const id = cityId(), f = url.fileURLToPath(new URL(`../cities/${id}/city.json`, HERE));
+  const at = (f: string): string => url.fileURLToPath(new URL(`../cities/${id}/${f}`, HERE)), f = at('city.json');
   if (!fs.existsSync(f)) throw new Error(`No city "${id}": ${f} is missing. Set CITY to a folder under cities/.`);
-  return check(JSON.parse(fs.readFileSync(f, 'utf8')), id);
+  const load = (name: string) => { try { return JSON.parse(fs.readFileSync(at(name), 'utf8')); } catch (e) { throw new Error(`cities/${id}/${name}: ${(e as Error).message}`); } };
+  const names = fs.existsSync(at('places')) ? (fs.readdirSync(at('places')) as string[]).filter((n) => n.endsWith('.json')).sort() : [];
+  return withParts(load('city.json'), names.map((n) => [`cities/${id}/places/${n}`, load(`places/${n}`)]));
+}
+
+/** Join the parts, [file, what it holds] by name, to a city. */
+export function withParts(city: any, parts: [string, any][]): any {
+  const lists = ['places', 'landmarks'], from = new Map<string, string>(), out = { ...city };
+  for (const [f, q] of parts) {
+    const bad = (m: string): never => { throw new Error(`${f}: ${m}`); };
+    if (!q || typeof q !== 'object' || Array.isArray(q)) bad('must hold one JSON object');
+    for (const k of Object.keys(q)) if (k !== 'order' && !lists.includes(k)) bad(`"${k}" does not belong here: only "order", "places" and "landmarks" do`);
+    if (q.order !== undefined && typeof q.order !== 'number') bad('"order" is a number');
+    for (const k of lists) if (q[k] !== undefined && !Array.isArray(q[k])) bad(`"${k}" is a list`);
+  }
+  const all: [string, any][] = [['city.json', city], ...[...parts].sort(([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0))];
+  // a card is found by its name, so two of one name in two files would hide one
+  for (const [f, q] of all) for (const m of Array.isArray(q?.landmarks) ? q.landmarks : []) { const g = from.get(m?.name); if (g && g !== f) throw new Error(`${f}: the landmark "${m.name}" is in ${g} too`); from.set(m?.name, f); }
+  if (parts.length) for (const k of lists) { const l = all.flatMap(([, q]) => q[k] ?? []); if (l.length) out[k] = l; }
+  return out;
 }
 
 /** The folder under cities/ in use. */

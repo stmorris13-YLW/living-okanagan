@@ -7,6 +7,7 @@ export type From = [name: string, url?: string][];
 /** What is known of a place beside its name and kind. One shape for every kind of place; what is left out is not shown. */
 export interface PlaceCard {
   /** the shape on the map is our own reading of what is known of the place, not a survey; or only some of what is drawn there is: said beside its kind, where a short card shows it too */ shape?: 'representative' | 'partly';
+  /** it lies on the ground, so how high its model comes says nothing of it */ lies?: boolean;
   /** what to say of it, a blank line between paragraphs */ text?: string;
   /** when it is open, in words; null where that is not known and a visitor has to ask; left out where the question does not arise */ open?: string | null;
   /** what can be done here, before "Go there" and "Website"; true for the first thing to press */ acts?: [string, () => void, true?][];
@@ -67,7 +68,7 @@ export function cardFor(l: Poi[], name: string, x: number, z: number, near = 500
 }
 /** The card of a landmark from the city's own list. One that does not say so in "shape" is taken at the word of its text: that its shape is a reading, not a survey, or that something else there is representative, is said beside its kind too. */
 export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null): PlaceCard {
-  const told = `${m.about ?? ''} ${m.drawn ?? ''}`; return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(told) ? 'representative' : /\brepresentative\b/i.test(told) ? 'partly' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, from: m.link ? [m.link] : undefined };
+  const told = `${m.about ?? ''} ${m.drawn ?? ''}`; return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(told) ? 'representative' : /\brepresentative\b/i.test(told) ? 'partly' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, lies: m.lies, from: m.link ? [m.link] : undefined };
 }
 /** The card of a place that two lists tell of: what the first says goes first, and nothing the second knows is left out. */
 export function both(a: PlaceCard, b: PlaceCard): PlaceCard {

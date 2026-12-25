@@ -1,10 +1,10 @@
 """Tests for Kettle Valley: the surveyed ground, the trees' heights, what the City adds, and the models. Nothing is fetched.
 Run: CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/test_kettle.py"""
-import json, os, pickle, sys, tempfile
+import os, pickle, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '../../../tools/bake'))
 import numpy as np, shapely
 import landmarks as L, measured, more, terrain
-from geo import inv, to_local
+from geo import city_files, inv, to_local
 X0, N1 = -22000, 50000
 
 def test_fade():
@@ -95,7 +95,7 @@ def test_school_is_as_high_as_the_survey_has_it():
     panels = [np.asarray(p[0]) for p in P if len(np.asarray(p[0])) and np.ptp(np.asarray(p[0])[:, 0]) < 4 and np.ptp(np.asarray(p[0])[:, 2]) < 1]; assert len(panels) == 16
 
 def test_cards():
-    c = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); area = to_local(terrain.surveyed()[0][1]).buffer(60); at = {m['name']: m for m in c['landmarks']}; assert len(at) == len(c['landmarks'])
+    c = city_files(os.path.join(HERE, '..')); area = to_local(terrain.surveyed()[0][1]).buffer(60); at = {m['name']: m for m in c['landmarks']}; assert len(at) == len(c['landmarks'])
     for n in ('Quilchena Park', 'Quilchena Park slide', 'Quilchena Park splash park', 'Kettle Valley Village Centre', 'Chute Lake Elementary', 'Kettle Valley Legacy site', 'Jewel Park', 'Jewel Park play train', 'Curlew Park playground'): assert area.contains(shapely.Point(at[n]['at'])), n
     assert sum(bool(m.get('land') and m['name'] in at and area.contains(shapely.Point(at[m['name']]['at']))) for m in L.MODELS) >= 2
     for m in L.MODELS:

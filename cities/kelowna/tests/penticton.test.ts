@@ -1,10 +1,10 @@
 // Penticton's landmarks: the ten the user agreed to, each at its place with a card that says where it is from, and the views that lead to them.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { City } from '../../../shared/city.ts';
+import { cityFiles, type City } from '../../../shared/city.ts';
 
 const read = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
-const city = JSON.parse(read('../city.json')) as City, list = read('../../../docs/PENTICTON-LANDMARKS.md');
+const city = cityFiles('kelowna') as City, list = read('../../../docs/PENTICTON-LANDMARKS.md');
 /** the names on the map, in the order of the list */
 const TEN = ['PENTICTON sign', 'SS Sicamous', 'The Peach', 'Gyro Bandshell', 'Ikeda Japanese Garden', 'Penticton Post Office', "St. Saviour's Anglican Church", 'Ellis and Shatford Schools', 'Kettle Valley Railway Station', 'Leir House'];
 const cards = TEN.map((n) => { const l = city.landmarks!.filter((m) => m.name === n); expect(l, n).toHaveLength(1); return l[0]!; });

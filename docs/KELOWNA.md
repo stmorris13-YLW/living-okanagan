@@ -12,7 +12,7 @@ What someone needs to know to keep it running or change it. How a city is put to
 | The old address | living-kelowna.onrender.com, a second service that only runs [`tools/forward.mjs`](../tools/forward.mjs): it sends visitors on to the same page at the new one |
 | Their settings | [`render.yaml`](../render.yaml): Render reads it again whenever `main` changes |
 | The code | the `main` branch: Render rebuilds the site whenever it changes |
-| The city | [`cities/kelowna/`](../cities/kelowna): words, places and credits in `city.json`, feeds in `adapters/`, map scripts in `bake/` |
+| The city | [`cities/kelowna/`](../cities/kelowna): words and credits in `city.json`, each neighbourhood's views and landmark cards in `places/`, feeds in `adapters/`, map scripts in `bake/` |
 | The loading screen | `cities/kelowna/boot.svg` |
 | Tours, past wildfires and city pipes | `cities/kelowna/static/city/`, small files that are served beside the map and change with a commit |
 | The baked map | one 94 MB file on the `tiles` branch, named with its checksum in `cities/kelowna/tiles.env`. GitHub takes no file over 100 MB |
@@ -74,11 +74,12 @@ is over the 4,096 pixels that older phones can draw.
 - **Downtown is drawn up close** (`detail` in `bake.json`), the first neighbourhood to be. The kerbs come from the City's street parking
   map and the heights of about 770 buildings from its survey of outlines. The parked cars, boats, rooftop units, awnings and balconies are
   representative. To do another neighbourhood, add its name from `areas.geojson` to `detail`, look at what comes out, and put its
-  landmarks in `bake/landmarks.py` and in `landmarks` in `city.json`.
+  views and landmark cards in a file of its own in `places/`, and its models in a module of its own in `bake/` with `def models(Kit, _m)`: `bake/landmarks.py` finds it.
+  Nothing goes in `landmarks.py`, `city.json` or another neighbourhood's file, so two that are worked on at once do not clash. `detail` is still one list for all.
 - **Heights of buildings elsewhere in Kelowna** come from the same City survey of 2021 (`bake/measured.py`), wherever Overture has none: about 28,500 buildings that had a default
   height before. The survey has one height for an outline, that of its highest part, so for large buildings over 12 m the 2018 laser survey says which part is a tower. Records that give
   a roof's height above the sea are left out. The rest of the valley still has defaults and estimates: see [COVERAGE-AUDIT.md](COVERAGE-AUDIT.md).
-- **The landmarks** in `bake/landmarks.py` are our own models, made from written descriptions and published sizes, not from
+- **The landmarks** that `bake/landmarks.py` gathers are our own models, made from written descriptions and published sizes, not from
   photographs or anyone's drawings. The sculptures are their artists' work: keep the shapes simple and the credits on the cards.
 - **UBCO Downtown is still going up.** The map data has it finished at 149 m. It is drawn with 11 floors, as reported at the start of December
   2026: change `floors` in `ubco()` as it rises, and take the model out when it is done.
@@ -130,7 +131,7 @@ is over the 4,096 pixels that older phones can draw.
   text leaves out the homes that were lost, by choice. The Rail Trail's flies along a line of its own, which `bake/railtrail.py` makes.
 - **The piece of the Rail Trail that is not open**, 2.6 km south from Beaver Lake Road, was still so in August 2026. When it opens, take it out in
   three places and run both scripts again: `"shut"` in `outdoors.json` (`tools/bake/outdoors.py`), the gap in `bake/railtrail.py`, and what the
-  tour and the cards in `city.json` say of it.
+  tour and the cards in `places/railtrail.json` say of it.
 - **The canal at Oyama** is only a line in Overture Maps. Its banks are in `bake/more.py`, read by eye from the laser survey of 2018, within about 2 m.
 - **The time zone** is `America/Fort_Nelson`: UTC-7 all year.
 - **Neighbourhood outlines** are approximate, except those of four urban centres (City of Kelowna) and the Westbank First Nation
@@ -157,7 +158,7 @@ is over the 4,096 pixels that older phones can draw.
 
 - **The other neighbourhoods up close**, one at a time, as downtown is: see `detail` above.
 - **Ogopogo's new place.** The City planned to refurbish the statue and move it about 20 m north, beside the Sails. When that is done, move it in
-  `bake/landmarks.py` and `city.json`.
+  `bake/downtown.py` and `places/downtown.json`.
 - **Weather balloons.** Living Boston shows them from SondeHub, and Kelowna is one of the places that sends them up twice a day. Its feed
   (`cities/boston/adapters/science/earth.ts`) would have to move into the engine. Its host could not be reached when the rest was built.
 - **Smoke sensors.** PurpleAir needs a key, and its sensors stand at private homes, so their places would have to be blurred.

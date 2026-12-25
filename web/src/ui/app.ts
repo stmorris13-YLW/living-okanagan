@@ -178,15 +178,15 @@ export class App {
   private place(s: Extract<Sel, { t: 'building' | 'place' }>): (Node | null)[] {
     if (s.t === 'building') { const b = this.building(s); return [h('p', { class: 'kick' }, s.kick ?? b.hood ?? 'Building'), h('h2', {}, b.title), h('dl', {}, ...b.rows), ...b.parts, h('div', { class: 'async' }), foot(...b.foot)]; }
     const p = s.poi, card = p.card?.(), q = card && !s.b ? this.hooks.built?.(p.x, p.z) : null; if (q && q.name === p.n) { s.b = { t: 'building', id: q.id, name: q.name, x: q.x, z: q.z, top: q.top, base: q.base }; if (this.shown === s) this.learn(s, s.b); }   // its tile may come after the card
-    const b = s.b ? this.building(s.b) : null;
+    const b = s.b ? this.building(s.b, card?.lies) : null;
     return placeCard(p, { go: () => this.select(s, true), done: () => this.refreshPanel(true), fold: () => { this.whole = !this.whole; this.fit(); if (!this.whole) this.panel.scrollTop = 0; }, tell: s.tell, live: s.tell?.live ? this.alive(s.tell.live) : [], end: s.tell?.end ? this.tourEnd() : [], rows: b?.rows, parts: b?.parts, foot: card?.shape === 'representative' ? b?.foot.slice(0, -1) : b?.foot });
   }
   /** What is known of a building: for its own card, or for the card of the place it is. The last line of its small print is where its shape comes from. */
-  private building(s: Built): { title: string; hood: string | null; rows: Node[]; parts: Node[]; foot: (Node | string | null)[][] } {
+  private building(s: Built, lies = false): { title: string; hood: string | null; rows: Node[]; parts: Node[]; foot: (Node | string | null)[][] } {
     // some models are named by their address in capitals: the record's spelling of it reads better
     const r = s.rec, hood = this.hoodAt(s.x, s.z), plain = /^\d/.test(s.name) && s.name === s.name.toUpperCase() ? '' : s.name, title = plain || r?.l?.[0] || r?.h?.[0] || r?.a || s.name || 'Building', n = (v: number) => Math.round(v).toLocaleString(LOCALE);
     const link = (text: string, url?: string | null) => (url && safeUrl(url) ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, text) : text);
-    const rows: (Node | null)[] = [this.row('Height', height(s.top - s.base)), s.base > -2 ? this.row('Ground', `${height(s.base)} above sea level`) : null];
+    const rows: (Node | null)[] = [lies ? null : this.row('Height', height(s.top - s.base)), s.base > -2 ? this.row('Ground', `${height(s.base)} above sea level`) : null];
     // a full record is long, so it is told in parts: the building, who holds it, its past, its energy and what is planned
     const parts: [string, (Node | null)[]][] = [];
     if (r) {

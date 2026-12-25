@@ -1,0 +1,7 @@
+{
+  "order": 110,
+  "places": [
+    ["UBC Okanagan", {"x": 7000, "z": -6000, "dist": 2800, "az": 30, "tilt": 30}],
+    ["Kelowna Airport", {"x": 8500, "z": -7600, "dist": 5000, "az": 60, "tilt": 28}]
+  ]
+}

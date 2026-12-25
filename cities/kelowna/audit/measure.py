@@ -226,7 +226,7 @@ def main():
         q = a.representative_point(); M[n].update(shore=bool(a.distance(big) < 100), skaha=bool(a.distance(skaha) < 100), town=max([(g_.intersection(a).area, re.sub(r'.* Of ', '', p['ADMIN_AREA_NAME'].title())) for g_, p in towns if g_.intersects(a)] + [(a.area / 2, 'Outside the towns')])[1])
 
     # places: what a visitor looks for, and whether the map names it
-    V = visitor(R['places']); known = [(p['n'], p['x'], p['y']) for p in json.load(open(MAP + '/places.json', encoding='utf8'))['poi']]; city = json.load(open(os.path.join(CITY_DIR, 'city.json'), encoding='utf8')); out = json.load(open(os.path.join(CITY_DIR, 'static/city/outdoors.json'), encoding='utf8'))
+    V = visitor(R['places']); known = [(p['n'], p['x'], p['y']) for p in json.load(open(MAP + '/places.json', encoding='utf8'))['poi']]; city = CITY; out = json.load(open(os.path.join(CITY_DIR, 'static/city/outdoors.json'), encoding='utf8'))
     known += [(l['name'], *l['at']) for l in city['landmarks']] + [(o['n'], o['x'], o['y']) for k in ('makers', 'visits', 'marinas', 'grounds') for o in out[k] if o['n']]
     kt = cKDTree([q[1:] for q in known]); has = np.array([any(alike(n, known[i][0]) for i in kt.query_ball_point((x, y), 250)) for x, y, n, _ in V]); uu = unit_of(np.array([q[0] for q in V]), np.array([q[1] for q in V])); put('sights', count(uu)); put('sights_named', count(uu, has))
     for key, pts in (('landmarks', [l['at'] for l in city['landmarks']]), ('named_places', [q[1:] for q in known]), ('views', [(p['x'], -p['z']) for _, p in city['places']])): q = np.array(pts, float); put(key, count(unit_of(q[:, 0], q[:, 1])))

@@ -19,7 +19,7 @@ import forms
 from buildings import use
 from opendata import shapes
 
-# buildings the maps have no name for, or only a wing's: a point inside each. The name is what finds a building's card in city.json
+# buildings the maps have no name for, or only a wing's: a point inside each. The name is what finds a building's card in places/
 NAMES = {'SOPA Square': (-119.49186, 49.86341), 'Okanagan College': (-119.48163, 49.86174), 'Kelowna Secondary School': (-119.47822, 49.86409),
          'KLO Middle School': (-119.47676, 49.86017), 'Raymer Elementary School': (-119.48869, 49.86491),
          'Movala': (-119.49216, 49.85743), 'Caban': (-119.49034, 49.85614), 'Cristalina Parc': (-119.49067, 49.86161)}

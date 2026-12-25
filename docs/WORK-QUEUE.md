@@ -295,7 +295,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Outcome | three hand-built models in `cities/kelowna/bake/penticton.py`; the three cards put right; a map release |
 | Priority | P1 |
 | Depends on | Q010, which is complete |
-| Workstreams | WS-HEIGHTS, whose map release is on main: this one starts from it. `landmarks.py` is shared: one line of it is changed |
+| Workstreams | WS-HEIGHTS, whose map release is on main: this one starts from it. |
 | Before starting | find the place and direction of the letters, and the heights of the ship and the Peach, in sources with an open licence. No photograph of the City of Kelowna's, and no 3D mesh |
 | Mode | implementation |
 | State | in_progress |

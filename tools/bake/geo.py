@@ -1,10 +1,18 @@
 """Local metric frame shared with shared/geo.ts. x = east, n = north, metres from the city's centre.
-The place comes from cities/<CITY>/city.json, the same file the app reads."""
+The place comes from cities/<CITY>/city.json and places/, the same files the app reads."""
 import json, math, os, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CITY_ID = os.environ.get('CITY') or 'boston'
 CITY_DIR = os.path.join(ROOT, 'cities', CITY_ID)
-CITY = json.load(open(os.path.join(CITY_DIR, 'city.json'), encoding='utf8'))
+def city_files(folder):
+    """city.json and, joined to it, the views and landmarks of the city's parts, places/<part>.json: as cityFiles() in shared/city.ts has them"""
+    load = lambda f: json.load(open(f, encoding='utf8')); c = load(os.path.join(folder, 'city.json')); d = os.path.join(folder, 'places')
+    parts = sorted((load(os.path.join(d, f)) for f in sorted(os.listdir(d)) if f.endswith('.json')), key=lambda q: q.get('order', 0)) if os.path.isdir(d) else []
+    for k in ('places', 'landmarks'):
+        l = [v for q in (c, *parts) for v in q.get(k, [])]
+        if parts and l: c[k] = l
+    return c
+CITY = city_files(CITY_DIR)
 LAT0, LON0 = CITY['center']['lat'], CITY['center']['lon']
 _p = math.radians(LAT0)
 M_LAT = 111132.954 - 559.822 * math.cos(2 * _p) + 1.175 * math.cos(4 * _p)

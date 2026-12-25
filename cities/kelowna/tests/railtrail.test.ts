@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { toX, toZ } from '../../../shared/geo.ts';
-import type { City } from '../../../shared/city.ts';
+import { cityFiles, type City } from '../../../shared/city.ts';
 import * as THREE from 'three';
 import { addLayer, layer } from '../../../web/src/live/layers.ts';
 import { long as length, pathsOf, type Trail } from '../../../web/src/live/trails.ts';
@@ -10,7 +10,7 @@ import { pieces, Tours, type Tour, type TourPath } from '../../../web/src/live/t
 
 const read = (f: string) => JSON.parse(readFileSync(new URL('../static/city/tours/' + f, import.meta.url), 'utf8'));
 const tour = (read('tours.json').tours as Tour[]).find((t) => t.id === 'okanagan-rail-trail')!, path = read(tour.path + '.json') as TourPath;
-const city = JSON.parse(readFileSync(new URL('../city.json', import.meta.url), 'utf8')) as City;
+const city = cityFiles('kelowna') as City;
 const [north, south] = path.open as [number[], number[]], gap = path.gap![0]!;
 const pts = (l: number[]) => Array.from({ length: l.length / 2 }, (_, i) => [l[2 * i]!, l[2 * i + 1]!] as const);
 const long = (l: number[]) => pts(l).reduce((s, [x, z], i, a) => (i ? s + Math.hypot(x - a[i - 1]![0], z - a[i - 1]![1]) : 0), 0);

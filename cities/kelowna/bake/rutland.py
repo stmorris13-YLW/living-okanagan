@@ -1,6 +1,6 @@
 """Rutland's landmarks, built by hand (our own work: no third-party models, and nothing traced from a photograph). Outlines and heights
 are the City of Kelowna's open building outlines; the shapes come from the written descriptions in its heritage register, and what no
-source gives is our own reading: city.json "landmarks" says so on each card. Read by landmarks.py, in its frame: local metres,
+source gives is our own reading: the cards in places/ say so on each card. Read by landmarks.py, in its frame: local metres,
 x east, n north, z up."""
 import math, numpy as np
 from shapely.geometry import LineString, Point, Polygon, box

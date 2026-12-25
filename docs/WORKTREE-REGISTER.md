@@ -84,6 +84,8 @@ Only work that is not on main, as it is on GitHub (25 December 2026, 05:10 UTC).
 | `cities/kelowna/bake/landmarks.py` | three: PANDOSY, BEACHES, `claude/rutland` |
 | `cities/kelowna/city.json` | three: PANDOSY, BEACHES, `claude/rutland` |
 
+The last two have since been split, on 25 December 2026: a neighbourhood's views and cards are in `cities/kelowna/places/`, its models in a module in `cities/kelowna/bake/`, a file for each.
+
 In a trial merge with main, WS-BEACHES conflicts in 8 files, `claude/rutland` in 4 and WS-PANDOSY in 2; WS-NORTHEND and the Rail Trail in none.
 
 What each of them changes there, and the clashes that no file comparison shows, are in [INTEGRATION.md](INTEGRATION.md).

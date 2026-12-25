@@ -9,6 +9,7 @@ third-party model, nothing traced from a photograph of theirs. Read by landmarks
              survey of 2018 (terrain.py SOURCE), which has the pilot house at 15.9 m. Windows, posts, rails, wheel and colours are ours.
   The Peach  4 m high and 5.3 m across, by the same survey. Its window, leaf and colours are ours."""
 import math, numpy as np, shapely
+import kit
 from shapely.geometry import LineString, Point, Polygon, box
 from solids import extrude, lathe, part_solid, TINT
 
@@ -38,7 +39,7 @@ def folds(land):
         i, j = np.floor(x / CELL), np.floor(n / CELL); a, b = x / CELL - i, n / CELL - j; sw, se, nw, ne = (land((i + p) * CELL, (j + q) * CELL) for p, q in ((0, 0), (1, 0), (0, 1), (1, 1)))
         return np.where(a + b < 1, sw + (se - sw) * a + (nw - sw) * b, ne + (nw - ne) * (1 - a) + (se - ne) * (1 - b))
     return f
-def sign(kit):
+def sign():
     def pieces(x, n, g, land=None):
         a = math.radians(ALONG); down = np.array([math.cos(a), math.sin(a)]); up = np.array([down[1], -down[0]]); out = []      # read from the west: the P is at the north end, and the letters stand up the hill, to the east
         top = folds(land) if land else lambda p, q: np.full(np.shape(p), g)
@@ -64,7 +65,7 @@ def plank(a, b, more=0.0):
     """the hull's outline between two places along it, wider by `more` on each side"""
     u = np.array(sorted({a, b, *(p for p, _ in HALF if a < p < b), *np.arange(math.ceil(a / 3) * 3, b, 3)})); w = np.interp(u, *zip(*HALF)) + more; return Polygon([*zip(u, -w), *zip(u[::-1], w[::-1])])
 def sheer(u): return 1.7 * np.clip((u - 12) / 22, 0, 1) ** 2 + .4 * np.clip((-12 - u) / 18, 0, 1) ** 2      # how the lower decks rise toward the ends
-def ship(kit):
+def ship():
     def pieces(x, n, g, land=None):
         k = kit.Kit(); a = math.radians(HEAD); u = np.linspace(-30, 35, 14); base = max(float(land(x + math.cos(a) * q, n + math.sin(a) * q)) for q in u) - g + .45 if land else .6
         DARK, ROOF, DECK, RED, POST = '#33383a', '#b9b6ad', '#a08a68', '#6e2a20', '#e9e8e2'
@@ -104,18 +105,18 @@ def ship_outline(more=1.2):
 
 # ---------------------------------------------------------------------------------------------------- the Peach
 PEACH = (-7237.8, -42803.4)
-def peach(kit):
+def peach():
     def pieces(x, n, g):
         k, SKIN, LEAF = kit.Kit(), '#f2a451', '#4f8f3f'; R, z = 2.65, 1.45
         ball = lambda r, lo, hi, m=14: [(r * math.cos(q), z + r * .95 * math.sin(q)) for q in np.linspace(lo, hi, m)]; low = -math.asin(min(1, (z + .3) / (R * .95)))
         def dent(vt): v = np.asarray(vt[0], float).copy(); r = np.hypot(v[:, 0], v[:, 1]); q = np.arctan2(v[:, 1], v[:, 0]); s = 1 - .07 * np.exp(-((q - math.radians(20)) / .16) ** 2) * (r > .3); v[:, 0] *= s; v[:, 1] *= s; v[:, 2] -= .38 * np.exp(-(r / .75) ** 2) * (v[:, 2] > z); return v, vt[1]      # the crease down one side, and the hollow the stem stands in
         body = [(0, -.3), *ball(R, low, math.pi / 2)[:-1], (0, z + R * .95)]; k.add(dent(lathe(body, 44)), SKIN)
         k.block(-1.15, -R - .12, 1.15, -1.6, 1.0, 2.15, TINT['darkglass']); k.block(-1.35, -R - .55, 1.35, -1.9, .86, 1.0, WHITE)      # the window she serves from
-        top = z + R * .95 - .35; k.tube([(0, 0, top - .1), (.05, .02, top + .35), (.18, .05, top + .7)], [.14, .11, .09], '#6b4a2b', 6)
+        top = z + R * .95 - .35; k.tube([(0, 0, top - .1), (.05, .02, top + .2), (.16, .05, top + .4)], [.14, .11, .09], '#6b4a2b', 6)
         for d, m in ((200, 1.5), (330, 1.15)):
-            e = math.radians(d); c, s = math.cos(e), math.sin(e); k.add(kit.sheet(lambda u, v: (c * m * u - s * (v - .5) * .95 * math.sin(math.pi * min(.97, u + .06)), s * m * u + c * (v - .5) * .95 * math.sin(math.pi * min(.97, u + .06)), top + .3 + .35 * math.sin(2.2 * u) - .1 * abs(2 * v - 1)), 6, 2, .13), LEAF)
+            e = math.radians(d); c, s = math.cos(e), math.sin(e); k.add(kit.sheet(lambda u, v: (c * m * u - s * (v - .5) * .95 * math.sin(math.pi * min(.97, u + .06)), s * m * u + c * (v - .5) * .95 * math.sin(math.pi * min(.97, u + .06)), top + .28 + .14 * math.sin(2.2 * u) - .1 * abs(2 * v - 1)), 6, 2, .13), LEAF)
         return k.set(x, n, g)
     return pieces
 
-def models(kit, _m):
-    return [_m('PENTICTON sign', *SIGN, 48, sign(kit), land=True, clear=sign_outline(6)), _m('SS Sicamous', *SHIP, 30, ship(kit), land=True, outline=ship_outline(), clear=ship_outline(2.5)), _m('The Peach', *PEACH, 5, peach(kit), clear=4.5)]
+def models(Kit, _m):
+    return [_m('PENTICTON sign', *SIGN, 48, sign(), land=True, clear=sign_outline(6)), _m('SS Sicamous', *SHIP, 30, ship(), land=True, outline=ship_outline(), clear=ship_outline(2.5)), _m('The Peach', *PEACH, 5, peach(), clear=4.5)]

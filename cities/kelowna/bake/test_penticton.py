@@ -3,15 +3,15 @@ import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '../../../tools/bake'))
 import numpy as np, shapely
 import kit, landmarks, lay, penticton as P
-from geo import fwd
-OURS = {m['name']: (m, *(float(v) for v in fwd(m['lon'], m['lat']))) for m in landmarks.MODELS if m['name'] in {q['name'] for q in P.models(kit, kit._m)}}
+from geo import city_files, fwd
+OURS = {m['name']: (m, *(float(v) for v in fwd(m['lon'], m['lat']))) for m in landmarks.MODELS if m['name'] in {q['name'] for q in P.models(kit.Kit, kit._m)}}
 G = 343.0
 def hill(x, n): return G + 130 + .45 * (np.asarray(x, float) - P.SIGN[0]) + 3 * np.sin(np.asarray(n, float) / 21)
 def made(name, land=lambda x, n: np.full(np.shape(x), G)):
     m, x, n = OURS[name]; g = float(land(np.array(x), np.array(n))); r = m['pieces'](x, n, g, land) if m.get('land') else m['pieces'](x, n, g); return [(np.asarray(v), np.asarray(t), c) for v, t, _, c in r]
 
 def test_each_stands_where_its_card_is():
-    marks = {q['name']: q for q in json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8'))['landmarks']}; assert len(OURS) == 3
+    marks = {q['name']: q for q in city_files(os.path.join(HERE, '..'))['landmarks']}; assert len(OURS) == 3
     for k, (m, x, n) in OURS.items(): q = marks[k]; assert np.hypot(x - q['at'][0], n - q['at'][1]) < 2, k; assert 'our own reading' in q['about'], k
 
 def test_shapes_are_sound():
@@ -35,7 +35,7 @@ def test_the_ship_has_her_published_and_surveyed_sizes():
     deck = .45; assert abs(v[:, 2].max() - deck - 16.15) < .4 and u[v[:, 2].argmax()] > 15    # 53 feet from the main deck to the top of the pilot house, which is forward
 
 def test_the_peach_is_as_high_and_wide_as_surveyed():
-    v = max((v for v, _, _ in made('The Peach')), key=lambda v: np.ptp(v[:, 0])) - (*P.PEACH, G); assert abs(np.ptp(v[:, 0]) - 5.3) < .3 and 3.5 < v[:, 2].max() < 4.2
+    v = max((v for v, _, _ in made('The Peach')), key=lambda v: np.ptp(v[:, 0])) - (*P.PEACH, G); assert abs(np.ptp(v[:, 0]) - 5.3) < .3 and 3.5 < v[:, 2].max() < 4.2; assert max(v[:, 2].max() for v, _, _ in made('The Peach')) - G < 4.25      # her card gives the whole height, in metres
 
 if __name__ == '__main__':
     for k, f in list(globals().items()):
