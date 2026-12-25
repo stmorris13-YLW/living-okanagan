@@ -18,7 +18,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q006 | Universal map search | MAP-001 | implementation | proposed | not authorised | nothing but the yes; better after Q003 |
 | Q007 | Environmental dashboard and comparison | MAP-026, MAP-027 | implementation | proposed | not authorised | Q002, Q005 |
 | Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | proposed | not authorised | better after Q001 |
-| Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | queued | not authorised | nothing but the yes |
+| Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | in_progress | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
 
 Q001, Q002, Q003, Q008 and Q009 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -258,9 +258,9 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | none in the region. WS-COURTS has marks for courts, marinas and makers of drink there: they are not chosen again |
 | Before starting | fetch; follow [the steps for a task with a place](#when-the-task-has-a-place); read the [region's file](regions/penticton.md) and the audit's report |
 | Mode | assessment |
-| State | queued |
+| State | in_progress |
 | Readiness | the user accepted its place in the order on 25 December 2026 (PD-14). No open condition for the list. Places on reserve land, and stories of the syilx people, are left out until the communities have been consulted (PD-13) |
-| Authorisation | not authorised |
+| Authorisation | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` |
 | Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
 | Handover | the list, what was left out and why, and which entries need a map release |
 

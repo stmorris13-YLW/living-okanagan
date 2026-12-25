@@ -77,7 +77,7 @@ eight different folders on eight machines.
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
-| [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | ready for validation: planning documents only |
+| [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | under way: Q009, and the audit's grades by region. Documents only |
 
 ## Files more than one workstream has changed
 
@@ -412,8 +412,8 @@ Settled: the numbers, by the release of 25 December.
 
 | Field | Value |
 |---|---|
-| Task | The geographic programme: the map's 111 areas in regional programmes, one way to assess them, a register of opportunities for each region, and their place in the backlog and the queue. Planning only |
-| Status | ready for validation |
+| Task | The geographic programme: the map's 111 areas in regional programmes, one way to assess them, a register of opportunities for each region, and their place in the backlog and the queue. Planning only. Also Q009, the list of Penticton's landmarks: a document, on this branch because its queue row is here |
+| Status | active |
 | Branch | `claude/geographic-programme` |
 | Owner | the session "Geographic programme framework for Living Okanagan" |
 | Owns | none |
