@@ -445,8 +445,8 @@ Settled: the numbers, by the release of 25 December.
 | Agreed shared files | none owned by another. `tools/bake/bake.py` is left alone: WS-NORTHEND has unmerged work in it |
 | Modifies | `cities/kelowna/bake/more.py` (two lines) `cities/kelowna/bake/test_kettle.py` (what `more.py` adds) `docs/KELOWNA.md` `docs/WORKTREE-REGISTER.md` (this entry) |
 | Depends on | a map release, which needs its own yes and is WS-RELEASE's to make |
-| Tests | types; all tests for Kelowna; the page build; the bake's own tests; a window of 30 tiles baked from main and from this branch: only buildings differ. Looked at by day, before and after. Not at night, in winter or on a phone. No full bake |
-| Next action | the user's yes to a map release with this in it |
+| Tests | types; all tests and the page build for Kelowna, Boston and Seattle; the bake's own tests; a window of 30 tiles baked from main and from this branch: only buildings differ. Looked at by day and at night, before and after. Not in winter or on a phone. No full bake |
+| Next action | bring in `main` (`more.py` and `test_kettle.py` conflict with the Rail Trail's canal at Oyama: keep both), then a map release. Each needs the user's yes |
 
 ## Finished before the register
 
