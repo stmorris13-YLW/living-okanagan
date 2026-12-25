@@ -1,39 +1,57 @@
-"""Boyce-Gyro Beach Park: the volleyball courts, the playground with its zipline, and table tennis, built by hand like the
+"""Boyce-Gyro Beach Park: the sand soccer pitch, the volleyball courts, and the playground with its zipline, built by hand like the
 landmarks (landmarks.py), which adds these to its own. No map or open data has any of them. What each place rests on:
-  zipline, play       something 19 m long and up to 4 m high stood on the sand in the survey from the air of 2018, two smaller things beside it; that these are the zipline
+  soccer, volleyball  someone who knows the park: sand soccer on the north-west side of the walkway from the washrooms to Lakeshore Road,
+                      volleyball on its south-east side. The survey from the air of 2018 shows a shallow hollow on each side; the sand lies in them, clear of
+                      the crowns of the trees. How many courts there are nobody has told us: two are what fits
+  zipline, play       something 19 m long and up to 4 m high stood on the sand in that survey, two smaller things beside it; that these are the zipline
                       and the climbing frame of the playground "right on the beach" (waymarking.com WMK3A0) is our reading
-  sand volleyball     the widest sand there with no tree on it. That there are courts is the City's; where, and how many, is not published
-  grass court, table  the small car park that the City turned into lawn, volleyball and table tennis in 2018; the survey shows its hollow
-Sizes: a beach court is 16 m by 8 with a net at 2.43 m; the rest is representative, and city.json says so on the cards.
-`lie` is how the ground slopes there by the survey: metres up for each metre east, and north."""
-import math, numpy as np
-from solids import lathe
+Sizes: a beach court is 16 m by 8 with a net at 2.43 m, a beach soccer goal 5.5 by 2.2; the rest is representative, and city.json says so on the cards.
+`lie` is how the ground slopes there: metres up for each metre east, and north, by the survey for the playground and as the map draws it for the sand."""
+import math, numpy as np, shapely
+from shapely.geometry import box
+from geo import inv
+from solids import extrude, lathe
 
-RED, WOOD, STEEL, BLUE, YELLOW, WHITE = '#c3202b', '#8a6239', '#c9cdd0', '#2459a6', '#f0b51e', '#f4f4f0'
+RED, WOOD, STEEL, BLUE, YELLOW, WHITE, CORD, SAND = '#c3202b', '#8a6239', '#c9cdd0', '#2459a6', '#f0b51e', '#f4f4f0', '#5b6066', '#cead80'
 def laid(k, x, n, g, bearing, lie=(0.0, 0.0)):
     """turned to a bearing (its own x runs that way, degrees from north), set down, and tipped with the ground"""
     out = []
     for v, t, s, c in k.set(x, n, g, 90 - bearing): v[:, 2] += (v[:, 0] - x) * lie[0] + (v[:, 1] - n) * lie[1]; out.append((v, t, s, c))
     return out
 
-def court(k, y0, tape):
+SHORE = 145.6                    # the bearing of the beach
+SANDS = {'Gyro Beach sand soccer': (382.0, -3530.0, 38, 27, SHORE), 'Gyro Beach volleyball': (428.0, -3594.0, 23, 26, SHORE - 90)}      # x, n, how long, how wide, and the bearing of the length
+GROUND = False                   # true once the bake lays sands() as ground, which takes snow as a model's top does not: the models then bring no sand
+TOP = .02 if GROUND else .2      # the sand's surface over the ground at its middle: the map's ground is up to 15 cm off a plane there
+def patch(L, W): return box(-L / 2 + 2, -W / 2 + 2, L / 2 - 2, W / 2 - 2).buffer(2, quad_segs=5)
+def bed(k, name): GROUND or k.add(extrude(patch(*SANDS[name][2:4]), -.6, TOP, 3.5), SAND)
+def sands():
+    """[(outline in lon/lat, name)] of the sand, for a bake that can lay it as ground"""
+    out = []
+    for name, (x, n, L, W, b) in SANDS.items(): s, c = math.sin(math.radians(b)), math.cos(math.radians(b)); out.append((shapely.transform(patch(L, W), lambda q: np.column_stack(inv(x + q[:, 0] * s + q[:, 1] * c, n + q[:, 0] * c - q[:, 1] * s))), name))
+    return out
+def tape(k, L, W, y0=0):
+    for a, b in (((-L, -W), (L, -W)), ((L, -W), (L, W)), ((L, W), (-L, W)), ((-L, W), (-L, -W))): k.bar((a[0] / 2, y0 + a[1] / 2, TOP + .04), (b[0] / 2, y0 + b[1] / 2, TOP + .04), .075, BLUE)
+def court(k, y0):
     """a volleyball court, its long side along x and its middle at (0, y0)"""
-    L, W, H = 8.0, 4.0, 2.43
-    for a, b in (((-L, -W), (L, -W)), ((L, -W), (L, W)), ((L, W), (-L, W)), ((-L, W), (-L, -W))): k.bar((a[0], y0 + a[1], .1), (b[0], y0 + b[1], .1), .075, tape)
+    W, H = 4.0, TOP + 2.43; tape(k, 16, 8, y0)
     for s in (-1, 1):
         k.tube([(0, y0 + s * (W + .8), -.4), (0, y0 + s * (W + .8), H + .15)], .09, STEEL, 6)
         for z in (H - .04, H - 1): k.bar((0, y0 + s * W, z), (0, y0 + s * (W + .8), z), .065, WHITE)
-    k.bar((0, y0 - W, H - .04), (0, y0 + W, H - .04), .085, YELLOW); k.bar((0, y0 - W, H - 1), (0, y0 + W, H - 1), .07, YELLOW); k.bar((0, y0 - W, H - .5), (0, y0 + W, H - .5), .062, '#5b6066')
-    for y in np.linspace(-W, W, 9): k.bar((0, y0 + y, H - 1), (0, y0 + y, H), .062, '#5b6066')      # cords of the net, as few as still read as one
-def sand(Kit, bearing, lie):
-    def pieces(x, n, g): k = Kit(); court(k, -6.25, BLUE); court(k, 6.25, BLUE); return laid(k, x, n, g, bearing, lie)
+    k.bar((0, y0 - W, H - .04), (0, y0 + W, H - .04), .085, YELLOW); k.bar((0, y0 - W, H - 1), (0, y0 + W, H - 1), .07, YELLOW); k.bar((0, y0 - W, H - .5), (0, y0 + W, H - .5), .062, CORD)
+    for y in np.linspace(-W, W, 9): k.bar((0, y0 + y, H - 1), (0, y0 + y, H), .062, CORD)      # cords of the net, as few as still read as one
+def volleyball(Kit, bearing, lie):
+    def pieces(x, n, g): k = Kit(); bed(k, 'Gyro Beach volleyball'); court(k, -6.1); court(k, 6.1); return laid(k, x, n, g, bearing, lie)
     return pieces
-def lawn(Kit, bearing, lie):
+def soccer(Kit, bearing, lie):
     def pieces(x, n, g):
-        k = Kit(); court(k, 0, WHITE)
-        for a, b in ((10.9, -1.8), (10.9, 1.8)):                            # table tennis, of concrete, for outdoors
-            k.block(a - 1.37, b - .76, a + 1.37, b + .76, .64, .76, '#3f6f86'); k.block(a - .06, b - .8, a + .06, b + .8, .76, .91, STEEL)
-            for s in (-.8, .8): k.block(a + s - .15, b - .5, a + s + .15, b + .5, -.2, .64, '#a9a49a')
+        k = Kit(); bed(k, 'Gyro Beach sand soccer'); tape(k, 34, 23); Y, Z, D = 2.75, TOP + 2.2, 1.4
+        for s in (-1, 1):
+            a, b = s * 17, s * (17 + D)
+            for y in (-Y, Y): k.tube([(a, y, -.3), (a, y, Z)], .08, YELLOW, 6); k.bar((a, y, Z), (b, y, TOP + .05), .062, CORD); k.bar((a, y, TOP + .05), (b, y, TOP + .05), .062, CORD)
+            k.tube([(a, -Y, Z), (a, Y, Z)], .08, YELLOW, 6); k.bar((b, -Y, TOP + .05), (b, Y, TOP + .05), .062, CORD)
+            for y in np.linspace(-Y, Y, 8)[1:-1]: k.bar((a, y, Z), (b, y, TOP + .05), .062, CORD)
+            for q in (.33, .66): k.bar((a + (b - a) * q, -Y, Z - (Z - TOP) * q), (a + (b - a) * q, Y, Z - (Z - TOP) * q), .062, CORD)
         return laid(k, x, n, g, bearing, lie)
     return pieces
 
@@ -67,9 +85,8 @@ def climber(Kit, sheet, bearing, lie):
         return laid(k, x, n, g, bearing, lie)
     return pieces
 
-SHORE = 145.6                    # the bearing of the beach
 def models(Kit, sheet, _m):
     return [
-        _m('Gyro Beach volleyball', 332.9, -3554.5, 12.5, sand(Kit, SHORE, (.029, .021))), _m('Gyro Beach lawn volleyball', 426.5, -3592.0, 11.0, lawn(Kit, SHORE, (-.012, .004))),
+        _m('Gyro Beach sand soccer', *SANDS['Gyro Beach sand soccer'][:2], 17, soccer(Kit, SHORE, (-.007, -.009)), clear=21), _m('Gyro Beach volleyball', *SANDS['Gyro Beach volleyball'][:2], 13, volleyball(Kit, SHORE - 90, (-.013, -.012)), clear=17),
         _m('Gyro Beach zipline', 335.0, -3588.5, 9.5, zipline(Kit, 199, (.056, .033))), _m('Gyro Beach playground', 346.0, -3605.0, 6.0, climber(Kit, sheet, 90, (.045, .035))),
     ]

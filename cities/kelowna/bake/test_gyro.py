@@ -15,11 +15,22 @@ def test_everything_is_there_and_has_its_card():
 def test_shapes_are_sound():
     for m, x, n in OURS:
         for v, t in made(m, x, n): assert np.isfinite(v).all() and t.min() >= 0 and t.max() < len(v) and len(t) % 3 == 0, m['name']
-        v = np.vstack([v for v, _ in made(m, x, n)]); assert np.hypot(v[:, 0] - x, v[:, 1] - n).max() < 15 and v[:, 2].max() < 344 + 5.2, m['name']
+        v = np.vstack([v for v, _ in made(m, x, n)]); assert np.hypot(v[:, 0] - x, v[:, 1] - n).max() < 24 and v[:, 2].max() < 344 + 5.2, m['name']
 
 def test_a_court_is_a_court():
-    m, x, n = next(q for q in OURS if q[0]['name'] == 'Gyro Beach volleyball'); v = np.vstack([v for v, _ in made(m, x, n)]); a = np.radians(gyro.SHORE); d = v[:, :2] - (x, n); along, across = d @ (np.sin(a), np.cos(a)), d @ (np.cos(a), -np.sin(a))
-    assert abs(np.ptp(along) - 16) < .3 and abs(np.ptp(across) - 9.8 - 12.5) < .3 and 2.4 < v[:, 2].max() - 344 < 3.1
+    m, x, n = next(q for q in OURS if q[0]['name'] == 'Gyro Beach volleyball'); v = np.vstack([v for v, _ in made(m, x, n)]); a = np.radians(gyro.SHORE - 90); d = v[:, :2] - (x, n); along, across = d @ (np.sin(a), np.cos(a)), d @ (np.cos(a), -np.sin(a))
+    up = v[:, 2] > 344 + 1.5; assert abs(np.ptp(across[up]) - 9.6 - 12.2) < .3 and np.ptp(along[up]) < .5 and 2.4 < v[:, 2].max() - 344 < 3.2      # two nets in a line, along the shore
+
+def test_sand_lies_between_the_promenade_and_the_road_either_side_of_the_walkway():
+    at = {m['name']: np.array([x, n]) for m, x, n in OURS}; a, b = np.array([381., -3585.]), np.array([425., -3563.]); side = lambda p: np.sign((b - a)[0] * (p - a)[1] - (b - a)[1] * (p - a)[0])      # the walkway, by the survey
+    assert side(at['Gyro Beach sand soccer']) == 1 and side(at['Gyro Beach volleyball']) == -1
+
+def test_the_sand_as_ground_lies_under_the_sand_of_the_models():
+    import shapely
+    from geo import to_local
+    for g, name in gyro.sands():
+        m, x, n = next(q for q in OURS if q[0]['name'] == name); q = to_local(g); L, W = gyro.SANDS[name][2:4]; assert q.is_valid and abs(q.area - L * W) < 5
+        for v, _ in made(m, x, n): assert q.buffer(.3).contains(shapely.MultiPoint(v[:, :2])), name
 
 def test_the_sand_courts_and_the_play_ground_keep_clear_of_each_other():
     P = [np.vstack([v for v, _ in made(m, x, n)])[:, :2] for m, x, n in OURS]
