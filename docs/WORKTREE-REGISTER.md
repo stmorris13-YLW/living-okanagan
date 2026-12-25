@@ -18,7 +18,7 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 
 | Role | Who |
 |---|---|
-| Integration owner | not designated: until it is, only the user merges to main, on GitHub |
+| Integration owner | `WS-RELEASE`, named by the user on 25 December 2026, for joining branches on `claude/next-release` when the user says so for each. Merging to main stays with the user, on GitHub |
 | Map-release owner | `WS-RELEASE`, named by the user on 25 December 2026. Each release still needs the user's yes, and only the user merges it to main |
 
 To give a role to a workstream, put its ID here in backticks.
@@ -348,8 +348,8 @@ Settled: the numbers, by the release of 25 December.
 
 | Field | Value |
 |---|---|
-| Task | Join Beaches (`ad89b25`), Gyro Beach (`3332b34`) and Rutland (`c38f5e0`) on one branch, with two small fixes, and build the map for the user to look at |
-| Status | ready for validation |
+| Task | Join finished branches on one branch, and build and publish the map. First round, complete: Beaches (`ad89b25`), Gyro Beach (`3332b34`) and Rutland (`c38f5e0`), live since 25 December 2026 (pull request 8, map `35b1cece0c`). Second round: North End's surveyed ground (`148bcb1`), which the user agreed to on 25 December 2026 |
+| Status | active |
 | Branch | `claude/next-release` |
 | Owner | the session "Midtown build" |
 | Owns | none |
@@ -359,10 +359,10 @@ Settled: the numbers, by the release of 25 December.
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another. On 25 December 2026 the user agreed to the merge of the three branches, to the two fixes and to merging main |
 | Modifies | `cities/kelowna/bake.json` `cities/kelowna/bake/beachside.py` `cities/kelowna/bake/gyro.py` `cities/kelowna/bake/heights.py` `cities/kelowna/bake/landmarks.py` `cities/kelowna/bake/lots.py` `cities/kelowna/bake/more.py` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/roofs.py` `cities/kelowna/bake/rutland.py` `cities/kelowna/bake/test_bake.py` `cities/kelowna/bake/test_gyro.py` `cities/kelowna/bake/test_kettle.py` `cities/kelowna/bake/test_roofs.py` `cities/kelowna/bake/test_rutland.py` `cities/kelowna/bake/test_waterfront.py` `cities/kelowna/bake/waterfront.py` `cities/kelowna/city.json` `cities/kelowna/outdoors.json` `cities/kelowna/static/city/outdoors.json` `tests/outdoors.test.ts` `tools/bake/bake.py` `tools/bake/beach.py` `tools/bake/detail.py` `tools/bake/outdoors.py` `tools/bake/overture_layers.py` `tools/bake/test_beach.py` `tools/bake/test_detail.py` `tools/bake/test_outdoors.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/shallows.ts` `web/src/engine/tiles.ts` `web/src/live/outdoors.ts` `cities/kelowna/tiles.env` |
-| Against main | `cd6103a` merged in; 0 behind |
-| Depends on | nothing more: its map `living-kelowna-city-35b1cece0c.tar` is on `tiles` (`92f3113`), downloads, and has the checksum in `tiles.env` |
+| Against main | the first round is all on main |
+| Depends on | for the second round: WS-NORTHEND's `148bcb1`, not the head of its branch. A release after it needs a yes of its own |
 | Tests | on `17fde90`: types; Kelowna 472 passed, 2 skipped; the bake's own tests. On `e9c9ada`: Boston 427, Seattle 416 and Toronto 431 passed. Page builds of Kelowna and Boston after main was merged, of Seattle and Toronto before. One full bake, compared tile by tile with the released map; looked at by day, at night, in snow and on a simulated phone, not on a real one |
-| Next action | the user merges the release pull request. The user said yes to the release on 25 December 2026 |
+| Next action | merge `148bcb1`, see that what stands on the old ground still sits right, build the map, and show the user pictures of before and after |
 
 ## Finished before the register
 
