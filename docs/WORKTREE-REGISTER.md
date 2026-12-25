@@ -18,10 +18,13 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 
 | Role | Who |
 |---|---|
-| Integration owner | not designated: until it is, only the user merges to main, on GitHub |
+| Integration owner | `WS-RELEASE`, named by the user on 25 December 2026, for joining branches on `claude/next-release` when the user says so for each. Merging to main stays with the user, on GitHub |
 | Map-release owner | `WS-RELEASE`, named by the user on 25 December 2026. Each release still needs the user's yes, and only the user merges it to main |
 
 To give a role to a workstream, put its ID here in backticks.
+
+Where a role says that the user merges to main, the workflow `auto-merge` does it for them once a ready pull request passes its checks, except what it leaves to be merged by hand (the
+user's decision, 25 December 2026). See "Integration" in the protocol.
 
 ## Where things stand
 
@@ -73,6 +76,7 @@ eight different folders on eight machines.
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
+| [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 | [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | none | ready for validation: research only, no shared files |
 
 ## Files more than one workstream has changed
@@ -369,8 +373,8 @@ Settled: the numbers, by the release of 25 December.
 
 | Field | Value |
 |---|---|
-| Task | Join Beaches (`ad89b25`), Gyro Beach (`3332b34`) and Rutland (`c38f5e0`) on one branch, with two small fixes, and build the map for the user to look at |
-| Status | ready for validation |
+| Task | Join finished branches on one branch, and build and publish the map. First round, complete: Beaches (`ad89b25`), Gyro Beach (`3332b34`) and Rutland (`c38f5e0`), live since 25 December 2026 (pull request 8, map `35b1cece0c`). Second round: North End's surveyed ground (`148bcb1`), which the user agreed to on 25 December 2026 |
+| Status | active |
 | Branch | `claude/next-release` |
 | Owner | the session "Midtown build" |
 | Owns | none |
@@ -380,10 +384,29 @@ Settled: the numbers, by the release of 25 December.
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another. On 25 December 2026 the user agreed to the merge of the three branches, to the two fixes and to merging main |
 | Modifies | `cities/kelowna/bake.json` `cities/kelowna/bake/beachside.py` `cities/kelowna/bake/gyro.py` `cities/kelowna/bake/heights.py` `cities/kelowna/bake/landmarks.py` `cities/kelowna/bake/lots.py` `cities/kelowna/bake/more.py` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/roofs.py` `cities/kelowna/bake/rutland.py` `cities/kelowna/bake/test_bake.py` `cities/kelowna/bake/test_gyro.py` `cities/kelowna/bake/test_kettle.py` `cities/kelowna/bake/test_roofs.py` `cities/kelowna/bake/test_rutland.py` `cities/kelowna/bake/test_waterfront.py` `cities/kelowna/bake/waterfront.py` `cities/kelowna/city.json` `cities/kelowna/outdoors.json` `cities/kelowna/static/city/outdoors.json` `tests/outdoors.test.ts` `tools/bake/bake.py` `tools/bake/beach.py` `tools/bake/detail.py` `tools/bake/outdoors.py` `tools/bake/overture_layers.py` `tools/bake/test_beach.py` `tools/bake/test_detail.py` `tools/bake/test_outdoors.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/shallows.ts` `web/src/engine/tiles.ts` `web/src/live/outdoors.ts` `cities/kelowna/tiles.env` |
-| Against main | `cd6103a` merged in; 0 behind |
-| Depends on | nothing more: its map `living-kelowna-city-35b1cece0c.tar` is on `tiles` (`92f3113`), downloads, and has the checksum in `tiles.env` |
+| Against main | the first round is all on main |
+| Depends on | for the second round: WS-NORTHEND's `148bcb1`, not the head of its branch. A release after it needs a yes of its own |
 | Tests | on `17fde90`: types; Kelowna 472 passed, 2 skipped; the bake's own tests. On `e9c9ada`: Boston 427, Seattle 416 and Toronto 431 passed. Page builds of Kelowna and Boston after main was merged, of Seattle and Toronto before. One full bake, compared tile by tile with the released map; looked at by day, at night, in snow and on a simulated phone, not on a real one |
-| Next action | the user merges the release pull request. The user said yes to the release on 25 December 2026 |
+| Next action | merge `148bcb1`, see that what stands on the old ground still sits right, build the map, and show the user pictures of before and after |
+
+### WS-AUTOMERGE
+
+| Field | Value |
+|---|---|
+| Task | An agent on GitHub that merges pull requests to `main` once their checks pass |
+| Status | ready for validation |
+| Branch | `claude/magical-pasteur-4k20yh` |
+| Owner | the session `session_01VtiR9SpSNbtm77HA5rQQNE` |
+| Owns | none |
+| Interfaces | how work reaches `main`: a pull request that is ready and passes `check` is merged without a further yes, except those the agent holds for the user |
+| Kind | new |
+| Session | `session_01VtiR9SpSNbtm77HA5rQQNE` |
+| Worktree | the session's own container |
+| Agreed shared files | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` (WS-GOVERNANCE, the user's yes on 25 December 2026 to bringing the merge rule into line, there and under the roles above) |
+| Modifies | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` `.github/auto-merge.mjs` `.github/workflows/auto-merge.yml` `.github/workflows/check.yml` `tests/auto-merge.test.ts` `CONTRIBUTING.md` |
+| Depends on | nothing |
+| Tests | types; its own 14 tests; all tests for Kelowna and Boston; page builds of both. Run dry against the open pull requests on GitHub, and against 1 to 8. The workflow itself has not run: GitHub runs it only from `main` |
+| Next action | the user merges it by hand, then watches the first merge it makes reach Render |
 
 ### WS-COVERAGE
 
@@ -399,10 +422,11 @@ Settled: the numbers, by the release of 25 December.
 | Session | `session_01VtiR9QUXkPvzHY9bPth6QQ` |
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another |
-| Modifies | `docs/COVERAGE-AUDIT.md` `cities/kelowna/audit/` `docs/WORK-QUEUE.md` (its own row and section) `docs/WORKTREE-REGISTER.md` (this entry) |
+| Modifies | `docs/COVERAGE-AUDIT.md` `cities/kelowna/audit/` `docs/WORK-QUEUE.md` (its own row and section, and the two lines around the table that said Q001 was not authorised, which the user asked for) `docs/WORKTREE-REGISTER.md` (this entry) |
+| Against main | `6168a3d` merged in, as the user asked; 0 behind |
 | Depends on | nothing. Measures `living-kelowna-city-35b1cece0c.tar` |
 | Tests | types; all tests for Kelowna; the page build for Kelowna; its own 11 tests; measured twice with the same result. Ten areas looked at on screen, by night and by day |
-| Next action | the user reads `docs/COVERAGE-AUDIT.md`. No pull request is open. Joining main meets a conflict in this file, where both added a row |
+| Next action | the user reads `docs/COVERAGE-AUDIT.md`. No pull request is open |
 
 ## Finished before the register
 

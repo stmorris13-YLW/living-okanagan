@@ -15,6 +15,7 @@ Several Claude Code sessions work on this repository at once. `main` is the live
 ## Never without the user's say-so
 
 - Merge to `main`, or merge, pull or pick another workstream's branch. Never push to `main` at all.
+- Open a pull request to `main`, take one out of draft, or take off its `hold` label. GitHub merges a ready one by itself once its checks pass, and that puts it live.
 - Touch the `tiles` branch or any `tiles.env`, or run `tools/pack-city.sh`: that is the map-release owner's.
 - Reset, stash, clean, delete, rename or remake a branch or worktree that has work in it, your own included.
 - Take a quiet session or an old branch to be finished.
