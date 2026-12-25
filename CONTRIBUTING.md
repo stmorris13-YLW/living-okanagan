@@ -3,6 +3,24 @@
 Living Boston is two things in one repository: an engine that names no place, and Boston, the city it was built for. Other
 cities live in their makers' forks and are listed on [Living World](https://world.pja.fyi).
 
+## Working on Living Okanagan
+
+What follows after this section came with the engine, from Living Boston. This section is for this repository, where several sessions work side by side. The rules
+and their reasons are in [docs/WORKTREE-PROTOCOL.md](docs/WORKTREE-PROTOCOL.md).
+
+- **Start.** Run `git fetch origin`. In a Claude cloud session you already have a worktree and a branch. On your own computer:
+  `git worktree add --no-track -b feature/name ../living-okanagan-name origin/main`, then `npm ci` in the new folder.
+- **Register.** Copy the template at the end of [docs/WORKTREE-REGISTER.md](docs/WORKTREE-REGISTER.md) into a section of your own, say which files and interfaces are yours, commit
+  it on your branch and push. Others see it from there.
+- **Stay in step.** Fetch before anything risky, and look at `git log HEAD..origin/main`. Merge `origin/main` when it matters to your work, not each time it moves.
+- **Shared files.** See who else has changed a file before you do: the session-start report lists them. To see another branch's version, `git diff origin/main...origin/their-branch -- path`. If a
+  file has an owner, settle it with the user and note that in your entry.
+- **Save.** Push your branch often. A commit that starts with `checkpoint:` is accepted at any time.
+- **Validate.** `npm run typecheck`, `CITY=kelowna npm test`, `CITY=kelowna npm run build`; when shared code changed, `npm test` and `npm run build` too.
+- **Hand over.** Update your entry, with what is done, what is not, what was tested and the next step.
+- **Ask for integration.** Fetch, merge main if it has moved, run the checks again, and open a pull request to `main` that says what it does to other cities and whether it needs a map
+  release. The user decides when it is merged. Never push to `main`.
+
 ## Where things go
 
 | You have | It goes |
