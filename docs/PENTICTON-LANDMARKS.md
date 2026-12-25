@@ -1,6 +1,6 @@
 # Landmarks for Penticton
 
-The result of [Q009](WORK-QUEUE.md#q009), an assessment that the user authorised on 25 December 2026. **Nothing here is built.** **The user agreed to the list on 25 December 2026**, as it stands here. Building it is a second yes: the cards and views are [Q010](WORK-QUEUE.md#q010), which the user authorised the same day. The models have no yes. It serves [OPP-702](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-07](regions/penticton.md).
+The result of [Q009](WORK-QUEUE.md#q009), an assessment that the user authorised on 25 December 2026. **The user agreed to the list on 25 December 2026**, as it stands here. Building it is a second yes: the cards and views are [Q010](WORK-QUEUE.md#q010), which the user authorised the same day, and are built. **The models are not**, and have no yes. It serves [OPP-702](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-07](regions/penticton.md).
 
 ## In short
 
@@ -30,20 +30,20 @@ Our judgement: the first five are the ones a visitor looks for, the last five th
 
 ## What each card would say
 
-Drafts in our own words. Each statement is in the source named. All pages were opened on 25 December 2026.
+What the cards say, in our own words. Each statement is in the source named. All pages were opened on 25 December 2026. Where the map's own data has a name for the building, the card has the same, so that a press on the building opens it.
 
 ### 1. The PENTICTON sign
 
-- **Kind**: Sign, 1937
-- **Text**: "Letters 16.5 m tall and 94 m across, on the side of Munson Mountain. The Board of Trade laid them out in 1937 to put the town on the map, and volunteers have kept them since. The stone was set in concrete in 1998. A path of about 1 km there and back goes to the top."
+- **On the map**: "PENTICTON sign", Sign, 1937
+- **Text**: "Letters 16.5 m tall and 94 m across, spelling the city's name on Munson Mountain. The Board of Trade made them in 1937 to put the town on the map, and volunteers have kept them since. The stone was set in concrete in 1998. A path of about 1 km there and back goes to the top. The letters are not drawn on this map yet: the mark stands on their hill."
 - **Sources**: [Canada's Historic Places 6800](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=6800) for the sizes and history; [City of Penticton, Munson Mountain](https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/munson-mountain) for the path. **Link on the card**: the City's page.
 - **Model**: nine flat letters on the slope. The size is published. Their exact place and direction are not: they have to be found from a source with a clear licence, before the bake.
 - The hill has a label on the map already, "Mount Munson". The City writes Munson Mountain.
 
 ### 2. S.S. Sicamous
 
-- **Kind**: Sternwheeler, 1914
-- **Text**: "A paddle steamer of the Canadian Pacific Railway, 70 m long. From 1914 to 1936 it carried passengers and freight between Penticton and Okanagan Landing, every day but Sunday. The City bought it in 1949, and it has lain on this beach since 1951. Now it is a museum, with the steam tug Naramata beside it."
+- **On the map**: "SS Sicamous", Sternwheeler, 1914
+- **Text**: "A paddle steamer of the Canadian Pacific Railway, 70 m long. From 1914 to 1936 it carried passengers and freight between Penticton and Okanagan Landing, every day but Sunday. The City bought it in 1949, and it was towed home to Penticton in 1951. Now it is a museum, with the steam tug Naramata beside it. Only its outline is right on this map: its height and decks are not."
 - **Sources**: the S.S. Sicamous society: [history](https://www.sssicamous.ca/the-ss-sicamous), [questions and answers](https://www.sssicamous.ca/ss-sicamous-faq), [the tug](https://www.sssicamous.ca/ss-naramata), and [a newspaper of May 1914](https://www.sssicamous.ca/ss-sicamous) for the sizes: 228 feet over all, 40 feet wide. [City of Penticton, register](https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/ss-sicamous). **Link on the card**: the society.
 - **They differ** on the first voyage: the City says 1 July 1914, the society 19 May. The text gives the year only.
 - **Model**: hull, decks, pilot house, wheel. Length and width are published. The number and height of the decks have to be settled from published descriptions first. The outline of the ship is in the data the map uses.
@@ -51,71 +51,71 @@ Drafts in our own words. Each statement is in the source named. All pages were o
 
 ### 3. The Peach
 
-- **Kind**: Kiosk
-- **Text**: "A kiosk in the shape of a giant peach, on the lakefront at Rotary Park. In summer it sells ice cream and lemonade."
+- **On the map**: "The Peach", Kiosk
+- **Text**: "A kiosk in the shape of a giant peach, on the lakefront at Rotary Park, open in the warm months. Its round shape is not drawn on this map yet."
 - **Sources**: [City of Penticton, Rotary Park](https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/rotary-park); [the City's news of 4 April 2022](https://www.penticton.ca/city-hall/news-alerts/new-tenant-peach-concession-awarded-local-operator) on what it sells. **Link on the card**: Rotary Park.
-- The lease ran for three years at most, so what it sells now has to be looked up again before the card is made. Otherwise the text ends after the first sentence.
+- What it sells is left out: the City was [looking for someone to run it](https://www.penticton.ca/city-hall/news-alerts/rfp-two-city-concession-buildings) in March 2025, and no page says who won.
 - **No year and no history**: no source for them could be opened. A search spoke of the 1960s and of a night in 1991. Neither is used.
 - **Model**: a sphere with a leaf. Its outline is about 5.4 m across; its height is not published and would be a guess, said as one.
 
 ### 4. Gyro Park Bandshell
 
-- **Kind**: Bandshell
-- **Text**: "An open-air stage with a rounded concrete shell behind it, which throws the music out over the lawn. People have come to Gyro Park for concerts since 1936."
+- **On the map**: "Gyro Bandshell", Outdoor stage
+- **Text**: "An open-air stage in Gyro Park with a rounded shell behind it, which sends the sound out over the lawn. People have come to this park for music since 1936. The shell is not modelled here."
 - **Sources**: [City of Penticton, Gyro Park](https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/gyro-park); [register](https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/gyro-park-bandshell). **Link on the card**: Gyro Park.
 - **They differ** on its age: the register says 1936, the park's page that the present shell replaced the first stage in 1951. So the kind has no year.
 
 ### 5. Penticton Ikeda Japanese Garden
 
-- **Kind**: Garden, 2003
-- **Text**: "A Japanese garden by the lake, with ponds and fish. Ikeda in Hokkaido has been Penticton's sister city since 1977, and its mayor brought the first plans in 1993. Building began in 2003. Volunteers tend it. April and May are its best months."
+- **On the map**: "Ikeda Japanese Garden", Japanese garden
+- **Text**: "A garden by the lake, with ponds and fish. Ikeda in Hokkaido has been Penticton's sister city since 1977, and its mayor brought the first plans in 1993. Building began in 2003, and volunteers tend it. April and May are its best months."
 - **Source**: [City of Penticton, Ikeda Japanese Garden](https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/ikeda-japanese-garden). **Link on the card**: the same.
 
 ### 6. Penticton Post Office
 
-- **Kind**: Former post office, 1936
-- **Text**: "Red brick and cut stone in the Art Deco manner, with a clock tower on the corner. Robert Lyon, an architect of the town, designed it. Post and customs were here until 1979. Since 1989 it has held offices."
+- **On the map**: "Penticton Post Office", Former post office, 1936
+- **Text**: "Red brick and cut stone in the Art Deco manner, with a clock tower on the corner, by the Penticton architect Robert Lyon. Post and customs were here until 1979. In 1989 it was made into offices. The tower is not modelled here."
 - **Sources**: [Canada's Historic Places 6780](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=6780); [City of Penticton, register](https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/post-office). **Link on the card**: the City's page.
 - The map's data calls the building Nanaimo Square. The City's outline of the site falls on the same one.
 
 ### 7. St. Saviour's Anglican Church
 
-- **Kind**: Church, 1930
-- **Text**: "A Gothic church faced with stone, built in 1930 by local craftsmen. The small chapel beside it is older: it is a wooden building of 1891, moved here in 1934 and given a stone face to match."
+- **On the map**: "St. Saviour's Anglican Church", Heritage church, 1930
+- **Text**: "A Gothic church faced with stone, built in 1930 by local tradesmen. The small chapel beside it is older: a wooden building of 1891, moved here in 1934 and given a face of stone too."
 - **Sources**: [Canada's Historic Places 22057](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=22057); [City of Penticton, register](https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/st-saviors-anglican). **Link on the card**: the City's page.
 - The register calls the chapel the first church in Penticton. That is left out: it speaks for the reserve as well, and nobody there has been asked.
 
 ### 8. Ellis and Shatford Schools
 
-- **Kind**: Schools, 1912 and 1921
-- **Text**: "Two brick schools side by side: Ellis of 1912, and Shatford of 1921 to its north. The fieldstone wall and the row of maples in front date from about 1915."
+- **On the map**: "Ellis and Shatford Schools", Heritage schools, 1912 and 1921
+- **Text**: "Two brick schools side by side, as the City's heritage register describes them: Ellis of 1912, and Shatford of 1921 to its north. The fieldstone wall and the row of maples that frame them date from about 1915."
 - **Sources**: [Canada's Historic Places 6776](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=6776); [City of Penticton, register](https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/penticton-high-school-ellis). **Link on the card**: the City's page.
 - **They differ** by a year on Ellis: 1912 in both descriptions, 1913 in the City's date field.
-- The position is that of Shatford, whose outline has a name. Whether Ellis still stands was not checked: do that first.
+- The position is that of Shatford, whose outline has a name. The City's register, which is not dated, describes both as standing, and nothing newer than 2020 was found by a search. So the card gives it as the register's word.
 
 ### 9. Kettle Valley Railway Station
 
-- **Kind**: Railway station, 1941
-- **Text**: "The station of the Kettle Valley Railway, with the steep roofs of a chalet. In 1910 Penticton was chosen as the railway's headquarters, and the town more than doubled by the time the line was finished. The trail along the lake runs on its old bed."
+- **On the map**: "Kettle Valley Railway Station", Heritage station, 1941
+- **Text**: "The station of the Kettle Valley Railway, with the steep roofs of a chalet. In 1910 Penticton was chosen as the railway's headquarters, and the town more than doubled by the time the line was finished. The trail along Okanagan Lake runs on its old bed."
 - **Sources**: [City of Penticton, register](https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/kvr-station), [History](https://www.penticton.ca/our-community/about-us/history), [Trails](https://www.penticton.ca/parks-recreation/trails). **Link on the card**: the register.
 
 ### 10. Leir House
 
-- **Kind**: House, about 1929
-- **Text**: "A house clad in stones gathered on the spot, built by the lumberman Hugh Leir for a family of eleven children, with thirteen bedrooms. It was a nurses' residence until 1979, and then a centre for the arts."
-- **Sources**: [Canada's Historic Places 6774](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=6774); [City of Penticton, register](https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/leir-house). **Link on the card**: the City's page.
+- **On the map**: "Leir House", House and arts centre, 1927
+- **Text**: "A house clad in stones gathered on the spot. The lumberman Hugh Leir began it in 1927, for a family that grew to eleven children. It was a nurses' residence from 1951, and in 1980 it opened as an arts centre, with galleries that anyone may visit."
+- **Sources**: [Canada's Historic Places 6774](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=6774); [City of Penticton, register](https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/leir-house). **Link on the card**: the City's page about the arts centre.
 - **They differ** on the number in the street (220 and 274) and the year (1927 to 1930, and 1929). The position is the City's outline of the site.
-- The description is from before 2010. Whether it is still a centre for the arts has to be looked up before the card is made.
+- It is still an arts centre: the City's [own page](https://www.penticton.ca/our-community/arts-culture/leir-house-cultural-centre) names the groups that are in it. That page says that building began in 1927, and gives number 220.
 
 ## Views
 
 | Name | Centre | What it shows |
 |---|---|---|
-| The PENTICTON sign | -5540, 41340 | the letters on their hill, with the city and Skaha Lake behind |
-| Penticton's lakefront | -7500, 42800 | the Sicamous, the Peach, the bandshell and the garden, along one beach |
-| Skaha Beach | -6400, 48200 | the south end, which has none of the ten |
+| PENTICTON sign | -5540, 41340 | the hill from the west, the side the letters face, by Lower Bench Road |
+| Penticton's lakefront | -7700, 42840 | the beach from the Sicamous to the Peach and the bandshell |
+| Skaha Beach | -6400, 48300 | the south end, which has none of the ten |
 
-Distance, direction and tilt are set by looking, when they are built. The map has a view of Penticton as a whole and one of its airport already.
+The list had the city behind the sign, and the garden in the second view. From the side the letters face, the city is not behind them. The second view was turned along the beach so that it also holds the ship on a phone.
 
 ## Left out, and why
 
@@ -142,6 +142,5 @@ Distance, direction and tilt are set by looking, when they are built. The map ha
 
 ## What comes next
 
-1. **Cards and views**: ten entries in `landmarks` and three in `places` of `cities/kelowna/city.json`. No map release. That file is shared (SI-08), so it is agreed with whoever is working on it. Each is looked at in the browser, on a computer and a phone.
-2. **Models**: the sign, the ship and the Peach in `cities/kelowna/bake/landmarks.py`, with the next map release, whose publication is the user's own yes.
-3. What has to be looked up before the first step: what the Peach sells now, whether Leir House is still for the arts, and whether Ellis School stands.
+1. **Done, for the user to look at**: ten cards in `landmarks` and three views in `places` of `cities/kelowna/city.json`. No map release. The hill's own label, "Mount Munson", now shows only from close by, because it covered the sign's.
+2. **Not authorised**: models of the sign, the ship and the Peach in `cities/kelowna/bake/landmarks.py`, with a map release, whose publication is the user's own yes. The cards of the three say that their shape is not drawn, or not right, and have to be changed then.
