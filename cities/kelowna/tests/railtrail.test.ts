@@ -5,6 +5,7 @@ import { toX, toZ } from '../../../shared/geo.ts';
 import type { City } from '../../../shared/city.ts';
 import * as THREE from 'three';
 import { addLayer, layer } from '../../../web/src/live/layers.ts';
+import { long as length, pathsOf, type Trail } from '../../../web/src/live/trails.ts';
 import { pieces, Tours, type Tour, type TourPath } from '../../../web/src/live/tours.ts';
 
 const read = (f: string) => JSON.parse(readFileSync(new URL('../static/city/tours/' + f, import.meta.url), 'utf8'));
@@ -33,6 +34,12 @@ describe('the Okanagan Rail Trail', () => {
     const at = tour.stops.map((s) => along(whole, toX(s.at![1]), toZ(s.at![0]))); for (const [i, p] of at.entries()) expect(p.off, tour.stops[i]!.n).toBeLessThan(15);
     expect(at.map((p) => p.at)).toEqual(at.map((p) => p.at).sort((a, b) => a - b)); const from = long(north), to = from + long(gap);
     expect(tour.stops.filter((_, i) => at[i]!.at > from && at[i]!.at < to).map((s) => s.n)).toEqual(['The missing piece']);
+  });
+  it('is drawn on the map with the same piece not open, and nothing of it left out or drawn twice', () => {
+    const t = (JSON.parse(readFileSync(new URL('../static/city/outdoors.json', import.meta.url), 'utf8')).trails as Trail[]).find((q) => q.n === 'Okanagan Rail Trail')!, [shut, ...more] = pathsOf(t, t.x), open = pathsOf(t);
+    expect(more).toEqual([]); expect(length(shut!) / 1000).toBeCloseTo(2.6, 1); for (const [x, n] of shut!) expect(along(gap, x, -n).off).toBeLessThan(8);
+    for (const p of open) for (const [x, n] of p) { const q = along(gap, x, -n); expect(q.off > 8 || q.at < 25 || q.at > long(gap) - 25, `${x}, ${n}`).toBe(true); }
+    expect(Math.abs(open.reduce((s, p) => s + length(p), length(shut!)) - t.m)).toBeLessThan(250);
   });
   it('has its cards on the line: one for the whole, one in the piece that is not open, and the City\'s markers at their kilometres', () => {
     const card = (n: string) => { const l = city.landmarks!.filter((m) => m.name === n); expect(l, n).toHaveLength(1); return along(whole, l[0]!.at[0], -l[0]!.at[1]); }, from = long(north);

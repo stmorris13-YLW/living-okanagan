@@ -32,6 +32,19 @@ def test_holes_in_the_survey_are_left_alone():
     def holed(lon, lat): z = np.full(lon.shape, 500.0); z[(lon > -119.52) & (lon < -119.515)] = np.nan; return z
     r, c, z, w = ground(holed)[0][0]; assert np.isfinite(z).all() and np.isfinite(w).all() and abs(z[w > 0] - 500 + terrain.LOWER).max() < 1e-6 and (w == 0).any()
 
+def test_canal_at_oyama():
+    g = more.canal_banks(); assert g.is_valid; rows = more.CANAL; assert all(a[2] > b[2] and 8 < a[1] - a[0] < 22 for a, b in zip(rows, rows[1:]))      # north to south, no wider than the survey shows
+    north, south = shapely.box(7000, 24966, 9000, 26000), shapely.box(7000, 23000, 9000, 24788)
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(d + '/osm'); real, more.shapes = more.shapes, fake()
+        try:
+            for lakes, ok in (([(north, 'lake', 'Kalamalka Lake'), (south, 'lake', 'Wood Lake')], True), ([(north.union(shapely.box(7000, 24860, 9000, 24900)), 'lake', 'Kalamalka Lake'), (south, 'lake', 'Wood Lake')], False)):
+                pickle.dump({'road': [], 'water': lakes}, open(d + '/osm/layers.pkl', 'wb'))
+                try: w = more.MORE(d)['water']
+                except RuntimeError: assert not ok; continue
+                assert ok and len(w) == 1 and w[0][2] == 'Oyama Canal' and w[0][0].distance(north) == w[0][0].distance(south) == 0 and w[0][0].intersection(north.union(south)).area < 1
+        finally: more.shapes = real
+
 def test_standing():
     name, area = terrain.surveyed()[0]; x, y = area.representative_point().coords[0]
     with tempfile.TemporaryDirectory() as d:
@@ -56,7 +69,7 @@ def run_more(**k):
     finally: more.shapes, measured.MEASURED = real, asked
 
 def test_what_the_city_adds():
-    m = run_more(); assert set(m) == {'area', 'street', 'cover', 'road', *SURVEYED} and all(m[k] is v for k, v in SURVEYED.items()) and all(g.distance(shapely.Point(-1650, -10400)) > 5000 for g, *_ in m['road'])      # the one road is a walkway at Gyro Beach
+    m = run_more(); assert set(m) == {'area', 'street', 'cover', 'road', 'water', *SURVEYED} and all(m[k] is v for k, v in SURVEYED.items()) and all(g.distance(shapely.Point(-1650, -10400)) > 5000 for g, *_ in m['road'])      # the one road is a walkway at Gyro Beach
     assert [a[1] for a in m['area']] == ['construction', 'playground'] and 28000 < m['area'][0][0].area < 30500                 # two lots a metre apart are one site
     assert [(round(x), round(n), k) for x, n, k, _ in m['street']] == [(-1165, -10315, 'crossing')]
     assert {c for _, c in m['cover']} == {'grass'}; lawn = shapely.union_all([g for g, _ in m['cover']])

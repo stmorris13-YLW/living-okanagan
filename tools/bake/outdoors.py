@@ -107,9 +107,19 @@ def grounds(rows, parks, near=70.0):
 WAYS = {'path', 'footway', 'cycleway', 'track', 'pedestrian', 'steps', 'bridleway'}
 HARD = {'paved', 'asphalt', 'concrete', 'paving_stones'}
 ROADS = r'\b(Road|Rd|Street|St|Avenue|Ave|Drive|Crescent|Court|Lane|Highway|FSR|F S R|Forest Service)$'
-def trails(rows, limit, least=700.0, skip=None, call=None):
+def pack(p):
+    """a line as [x, n, then steps], in units of 2 m"""
+    c = np.round(shapely.get_coordinates(p) / 2).astype(int); d = np.diff(c, axis=0); d = d[np.any(d != 0, 1)]; return [int(v) for v in np.vstack([c[:1], d]).ravel()]
+def cut(lines, a, b, near=30.0):
+    """(the lines without the piece between two points, that piece): both points have to lie on one of the lines, within `near` metres"""
+    a, b = Point(a), Point(b); k = next((k for k, p in enumerate(lines) if p.distance(a) < near and p.distance(b) < near), None)
+    if k is None: raise SystemExit(f'"shut" in outdoors.json: no line of that trail passes both ({a.x:.0f}, {a.y:.0f}) and ({b.x:.0f}, {b.y:.0f})')
+    p = lines[k]; u, v = sorted((p.project(a), p.project(b))); at = lambda i, j: shapely.ops.substring(p, i, j)
+    return [*lines[:k], *(q for q in (at(0, u), at(v, p.length)) if q.length > 1), *lines[k + 1:]], at(u, v)
+def trails(rows, limit, least=700.0, skip=None, call=None, shut=None):
     """[{n, m its length, k path|cycle|track, h share of it paved, p [lines: x, n, then steps, in units of 2 m]}] of the paths that have
-    a name, longest first. rows: (line, name, class, surface). `skip` is a pattern of names that are not for walking or cycling."""
+    a name, longest first. rows: (line, name, class, surface). `skip` is a pattern of names that are not for walking or cycling. `shut` is
+    {name: {"from": [x, n], "to": [x, n]}}: a piece that is not open, which goes in x, in the form of p, and still counts in m."""
     by = collections.defaultdict(list); no = re.compile('|'.join(q for q in (ROADS, skip) if q))
     for g, n, c, s in rows:
         n = (call or {}).get(n, n)
@@ -120,10 +130,11 @@ def trails(rows, limit, least=700.0, skip=None, call=None):
         if m < least: continue
         w = collections.Counter(); hard = 0.0
         for q, c, s in gs: w['cycle' if c == 'cycleway' else 'track' if c == 'track' else 'path'] += q.length; hard += q.length * (s in HARD)
-        P = []
-        for p in sorted((p for p in shapely.get_parts(g) if p.geom_type == 'LineString' and p.length > 25), key=lambda p: -p.length):
-            c = np.round(shapely.get_coordinates(p.simplify(4)) / 2).astype(int); d = np.diff(c, axis=0); d = d[np.any(d != 0, 1)]; P.append([int(v) for v in np.vstack([c[:1], d]).ravel()])
-        if P: out.append(dict(n=n, m=round(m), k=w.most_common(1)[0][0], h=round(hard / max(sum(w.values()), 1), 2), p=P))
+        lines = [p for p in shapely.get_parts(g) if p.geom_type == 'LineString']; not_open = []
+        if n in (shut or {}): lines, q = cut(lines, shut[n]['from'], shut[n]['to']); not_open = [pack(q.simplify(4))]
+        P = [pack(p.simplify(4)) for p in sorted((p for p in lines if p.length > 25), key=lambda p: -p.length)]
+        if P: out.append(dict(n=n, m=round(m), k=w.most_common(1)[0][0], h=round(hard / max(sum(w.values()), 1), 2), p=P, **(dict(x=not_open) if not_open else {})))
+    if set(shut or {}) - {t['n'] for t in out}: raise SystemExit(f"\"shut\" in outdoors.json names no trail here: {sorted(set(shut) - {t['n'] for t in out})}")
     return sorted(out, key=lambda t: -t['m'])
 
 # ------------------------------------------------------------------ docks, and boats at them
@@ -305,7 +316,7 @@ def main():
     parks = [(g, name(r)) for g, r in use if name(r) and polys(g) and r['class'] in PLACES]
     play = grounds(C, parks)
     # trails
-    t = say.get('trails', {}); T = trails([(geo(r), name(r), r.get('class'), surface(r)) for r in R['segment'] if r.get('subtype') == 'road' and name(r) and r.get('class') in WAYS], limit, t.get('least', 700), t.get('skip'), t.get('call'))
+    t = say.get('trails', {}); T = trails([(geo(r), name(r), r.get('class'), surface(r)) for r in R['segment'] if r.get('subtype') == 'road' and name(r) and r.get('class') in WAYS], limit, t.get('least', 700), t.get('skip'), t.get('call'), t.get('shut'))
     # docks: lines the bake leaves out, the broad ones it draws, and marks on a shore
     waters = [(q, name(r)) for r in R['water'] if r['class'] in ('lake', 'reservoir', 'ocean', 'bay', 'river') or r['subtype'] == 'ocean' for q in polys(geo(r)) if q.area > 2e4]; wet = [q for q, _ in waters]; tree = STRtree(wet)
     lines, broad, marks = [], [], []

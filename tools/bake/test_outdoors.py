@@ -34,6 +34,12 @@ class Trails(unittest.TestCase):
         t = o.trails(rows, box(-10, -10, 5000, 5000), skip='Snowmobile'); self.assertEqual([(q['n'], q['m'], q['h']) for q in t], [('Creek Greenway', 1200, .5)])
         p = np.array(t[0]['p'][0]).reshape(-1, 2).cumsum(0) * 2; self.assertAlmostEqual(LineString(p).length, 1200, delta=6)
         self.assertEqual(o.trails([(LineString([(0, 0), (900, 0)]), 'Phase I', 'path', '')], box(-10, -10, 5000, 5000), call={'Phase I': 'Greenway'})[0]['n'], 'Greenway')
+    def test_a_piece_that_is_not_open(self):
+        rows = [(LineString([(0, 0), (2000, 0), (2000, 1000)]), 'Rail Trail', 'path', ''), (LineString([(2000, 1500), (2000, 2500)]), 'Rail Trail', 'path', '')]; way = lambda q: LineString(np.array(q).reshape(-1, 2).cumsum(0) * 2)
+        t = o.trails(rows, box(-10, -10, 5000, 5000), shut={'Rail Trail': {'from': [2003, 200], 'to': [600, 4]}})[0]; self.assertEqual(t['m'], 4000)
+        self.assertEqual([list(way(q).coords) for q in t['x']], [[(600, 0), (2000, 0), (2000, 200)]]); self.assertEqual(sorted(round(way(q).length) for q in t['p']), [600, 800, 1000])
+        self.assertNotIn('x', o.trails(rows, box(-10, -10, 5000, 5000))[0])
+        for bad in ({'Rail Trail': {'from': [600, 0], 'to': [2000, 2000]}}, {'Other': {'from': [0, 0], 'to': [1, 1]}}): self.assertRaises(SystemExit, o.trails, rows, box(-10, -10, 5000, 5000), shut=bad)
 
 class Docks(unittest.TestCase):
     lake = box(-500, 0, 500, 1000)
