@@ -2,11 +2,11 @@
 field laid over it takes its height only at its own corners, and between them it runs straight: under a fold of the ground, or over a
 hollow. Here every triangle that lies further off the drawn ground than a city allows (bake.json "lay", in metres) is cut where the
 ground folds, and its pieces are laid on it. Its place in the order of drawing, its colour and its markings stay. Triangles nearer than
-that stay whole, for each cut costs the page a few bytes; so does whatever was never meant to lie on the ground, a wall or a pier.
+that stay whole, for each cut costs the page a few bytes; so do the walls and piers in the ground's own mesh, which were never meant to lie on it.
 Local metres, x east and n north; plain arrays in and out, so it is tested apart from bake.py."""
 import numpy as np, shapely
 
-FOLD, LEAST, ON = .1, .02, .05      # how deep a square must be folded for the ground's own odd pieces to be parted there; the least piece kept, m2; how near height() a corner lies that was put on the ground
+FOLD, LEAST, ON, RISE = .1, .02, .05, .1      # how deep a square must be folded for the ground's own odd pieces to be parted there; the least piece kept, m2; how near height() a corner lies that was put on the ground; how far a piece may float, whatever a city allows, for a pavement in the air hides the street beside it
 _n = 8; WITHIN = np.array([(a, b, _n - a - b) for a in range(_n + 1) for b in range(_n + 1 - a)]) / _n      # where a triangle is compared with the ground
 
 class Ground:
@@ -23,12 +23,14 @@ class Ground:
     def holds(s, x, n): h, w = s.G.shape; return (x >= s.x0) & (n >= s.n0) & (x <= s.x0 + (w - 1) * s.c) & (n <= s.n0 + (h - 1) * s.c)
 
 def plan(t): return ((t[:, 1, 0] - t[:, 0, 0]) * (t[:, 2, 1] - t[:, 0, 1]) - (t[:, 1, 1] - t[:, 0, 1]) * (t[:, 2, 0] - t[:, 0, 0])) / 2
-def lying(t, g):
-    """the triangles that were put on the ground"""
-    return (np.abs(plan(t)) > LEAST) & g.holds(t[..., 0], t[..., 1]).all(1) & (np.abs(t[..., 2] - g.smooth(t[..., 0], t[..., 1])).max(1) < ON)
-def off(t, g):
-    """how far each triangle strays from the drawn ground, up or down"""
-    p = np.einsum('pk,tkd->tpd', WITHIN, t[:, :, :3]); return np.abs(p[..., 2] - g.drawn(p[..., 0], p[..., 1])).max(1) if len(t) else np.zeros(0)
+def flat(t, g):
+    """the triangles that can be seen from above, and lie within the ground we have"""
+    return (np.abs(plan(t)) > LEAST) & g.holds(t[..., 0], t[..., 1]).all(1)
+def strays(t, g):
+    """how far each triangle goes under the drawn ground, and how far over it"""
+    if not len(t): return np.zeros(0), np.zeros(0)
+    p = np.einsum('pk,tkd->tpd', WITHIN, t[:, :, :3]); d = p[..., 2] - g.drawn(p[..., 0], p[..., 1]); return np.maximum(-d.min(1), 0), np.maximum(d.max(1), 0)
+def off(t, g): return np.maximum(*strays(t, g))
 def once(v, a, i):
     """the same triangles in the same order, a corner that several share kept once"""
     r = np.column_stack([np.round(v * [16, 16, 16, 1]), a]).astype('i8')[i.ravel()]; _, f, inv = np.unique(r, axis=0, return_index=True, return_inverse=True); o = np.argsort(f); rank = np.empty(len(o), 'i8'); rank[o] = np.arange(len(o)); k = i.ravel()[f[o]]
@@ -49,9 +51,10 @@ def cut(v, a, i, g, hit):
     F = np.concatenate(F)[np.argsort(np.concatenate(o), kind='stable')]; turn = np.sign(plan(nv[F])) != np.sign(plan(v[i[of[F[:, 0]]]])); F[turn] = F[turn][:, ::-1]
     key = np.concatenate([np.flatnonzero(~hit), of[F[:, 0]]]); return np.concatenate([v, nv]), np.concatenate([a, nb]), np.concatenate([i[~hit], F + len(v)])[np.argsort(key, kind='stable')]
 def laid(v, a, i, g, allow):
-    """a tile's overlay on the drawn ground, nowhere further off it than `allow` metres"""
-    t = v[i]; hit = lying(t, g); hit[hit] = off(t[hit], g) > allow; return once(*cut(v, a, i, g, hit))
+    """a tile's overlay on the drawn ground, nowhere further under it than `allow` metres, nor further over it than RISE. A street is drawn level from side to side, so on a
+    slope it has no corner on the ground at all: whatever is in the overlay is taken to belong on it"""
+    t = v[i]; hit = flat(t, g); low, high = strays(t[hit], g); hit[hit] = (low > allow) | (high > min(allow, RISE)); return once(*cut(v, a, i, g, hit))
 def parted(v, a, i, g):
     """the ground itself: a piece of a square, where a shore or another cover cuts through it, bends where the whole square does"""
-    t = v[i]; hit = lying(t, g); m = t.mean(1); x, n = (m[:, 0] - g.x0) / g.c, (m[:, 1] - g.n0) / g.c; h, w = g.fold.shape; hit &= g.fold[np.clip(n.astype(int), 0, h - 1), np.clip(x.astype(int), 0, w - 1)] > FOLD
+    t = v[i]; hit = flat(t, g) & (np.abs(t[..., 2] - g.smooth(t[..., 0], t[..., 1])).max(1) < ON); m = t.mean(1); x, n = (m[:, 0] - g.x0) / g.c, (m[:, 1] - g.n0) / g.c; h, w = g.fold.shape; hit &= g.fold[np.clip(n.astype(int), 0, h - 1), np.clip(x.astype(int), 0, w - 1)] > FOLD
     hit[hit] = off(t[hit], g) > 1 / 16; return cut(v, a, i, g, hit)
