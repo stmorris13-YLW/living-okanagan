@@ -908,11 +908,11 @@ if FINE is not None:
     dr_tree = STRtree([ROADS[i][0] for i in drive]); way = lambda p, r=30.0: next(iter(drive[k] for k in dr_tree.query_nearest(p, max_distance=r)), None)
     STREET_G = shapely.union_all([ROADS[i][0].buffer(sum(KERB[i]) + 1.2, cap_style='flat') for i in kerbed]); shapely.prepare(STREET_G)
     # the ground between the halves of a divided road, and the diamonds in a lane kept for buses and shared cars
-    halves = collections.defaultdict(list)
+    pairs_ = collections.defaultdict(list)
     for i in kerbed:
-        if ROADS[i][6] and ROADS[i][1] <= 3: halves[ROADS[i][8]].append(i)
+        if ROADS[i][6] and ROADS[i][1] <= 3: pairs_[ROADS[i][8]].append(i)
     way_ = shapely.union_all([ROADS[i][0].buffer(half_(i), cap_style='flat') for i in drive])
-    for ks in halves.values(): MEDIAN += detail.medians([(ROADS[i][0], KERB[i][0]) for i in ks], way_)
+    for ks in pairs_.values(): MEDIAN += detail.medians([(ROADS[i][0], KERB[i][0]) for i in ks], way_)
     MD_TREE = STRtree([g for g, _ in MEDIAN]) if MEDIAN else None
     for rx, *b in BAKE.get('hov', []):
         for i in kerbed:

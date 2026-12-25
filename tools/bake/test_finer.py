@@ -42,6 +42,11 @@ def test_halves_of_a_cell_are_the_two_drawn():
     for i, q in enumerate(c):
         a, b = h[i], h[i + 16]; x0, n0, x1, n1 = q.bounds; assert abs(a.area - 50) < 1e-9 and abs(b.area - 50) < 1e-9 and shapely.union(a, b).equals(q)
         assert shapely.intersection(a, b).equals(shapely.LineString([(x1, n0), (x0, n1)]))      # south-east to north-west, as drawn() has it and a whole cell is cut
+def test_nothing_takes_the_name_of_a_function():
+    # bake.py is one long script: a list that is called what a function is called breaks the tiles that need the function, and only those
+    import ast; body = ast.parse(open(__file__.rsplit('/', 1)[0] + '/bake.py').read()).body; defs = {f.name for f in body if isinstance(f, ast.FunctionDef)}
+    main = [b for b in body if isinstance(b, ast.If) and '__main__' in ast.dump(b.test)]; names = {t.id for b in body if b not in main and not isinstance(b, ast.FunctionDef) for a in ast.walk(b) if isinstance(a, ast.Assign) for t in a.targets if isinstance(t, ast.Name)}
+    assert not defs & names, defs & names
 def test_shapes_cut_by_halves_lie_on_the_ground():
     import shapely; B = baker(); p = F.Patch((0, 0, 0, 0), hill, coarse); c = B['grid_cells'](0, 0, 1000, 96); t = shapely.STRtree(c); g = shapely.union(shapely.Point(480, 520).buffer(47), shapely.box(300, 300, 420, 333))
     def lay(halve):
