@@ -55,7 +55,7 @@ def run_more(**k):
     finally: more.shapes = real
 
 def test_what_the_city_adds():
-    m = run_more(); assert set(m) == {'area', 'street', 'cover', 'road'} and all(g.distance(shapely.Point(-1650, -10400)) > 5000 for g, *_ in m['road'])      # the one road is a walkway at Gyro Beach
+    m = run_more(); assert set(m) == {'area', 'street', 'cover', 'road', 'water'} and all(g.distance(shapely.Point(-1650, -10400)) > 5000 for g, *_ in m['road'])      # the one road is a walkway at Gyro Beach
     assert [a[1] for a in m['area']] == ['construction', 'playground'] and 28000 < m['area'][0][0].area < 30500                 # two lots a metre apart are one site
     assert [(round(x), round(n), k) for x, n, k, _ in m['street']] == [(-1165, -10315, 'crossing')]
     assert {c for _, c in m['cover']} == {'grass'}; lawn = shapely.union_all([g for g, _ in m['cover']])

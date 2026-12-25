@@ -7,7 +7,7 @@ import { Docks, type DockTile } from './docks.ts';
 import { plainText } from '../ui/dom.ts';
 import { both, MAP, type From, type Poi } from '../ui/place.ts';
 import { addLayer, layer, type Layer } from './layers.ts';
-import { heights, namesAt, nearestTrail, pathsOf, rankOf, Trails, type Trail } from './trails.ts';
+import { heights, long, namesAt, nearestTrail, pathsOf, rankOf, Trails, type Trail } from './trails.ts';
 import type { Spot } from './world.ts';
 
 /**
@@ -111,7 +111,7 @@ export class Outdoors {
   }
   trail(i: number): Poi {
     const t = this.file!.trails[i], at = namesAt(t), [x, n] = at[at.length >> 1]; let ends: [number, number] | undefined;   // the ground is read along the whole of it once, not each time an open card is drawn again
-    return { id: `trail:${i}`, n: t.n, k: t.k === 'cycle' ? 'Cycling and walking path' : 'Trail', x, z: -n, w: 0.5 * rankOf(t.m), card: () => { const [lo, hi] = (ends ??= heights(t, (a, b) => this.en.city.height(a, b))); return { dist: Math.min(9000, Math.max(1500, t.m * 0.5)), open: 'Closures and conditions are not known here.', rows: [['Length on this map', far(t.m)], ['Surface', paved(t.h)], ['Lowest point', `${tall(lo)} above the sea`], ['Highest point', `${tall(hi)} above the sea`]], drawn: 'All the ways mapped under this name are counted.', from: this.source }; } };
+    return { id: `trail:${i}`, n: t.n, k: t.k === 'cycle' ? 'Cycling and walking path' : 'Trail', x, z: -n, w: 0.5 * rankOf(t.m), card: () => { const [lo, hi] = (ends ??= heights(t, (a, b) => this.en.city.height(a, b))); return { dist: Math.min(9000, Math.max(1500, t.m * 0.5)), open: 'Closures and conditions are not known here.', rows: [['Length on this map', far(t.m)], ['Not open', t.x && `${far(pathsOf(t, t.x).reduce((s, p) => s + long(p), 0))} of it, dashed in red`], ['Surface', paved(t.h)], ['Lowest point', `${tall(lo)} above the sea`], ['Highest point', `${tall(hi)} above the sea`]], drawn: 'All the ways mapped under this name are counted.', from: this.source }; } };
   }
   /** the place of a mark, with its card */
   card(id: string): Poi | null { const [k, i] = id.split(':'), n = +i; return this.own.get(id) ?? (!this.file ? null : k === 'maker' ? this.maker(n) : k === 'marina' ? this.marina(n) : k === 'visit' ? this.visit(n) : k === 'ground' ? this.ground(n) : k === 'trail' ? this.trail(n) : null); }
