@@ -3,7 +3,8 @@
 The map Living Okanagan draws, as one file. `tools/get-city.sh` on `main` downloads the one named in `cities/kelowna/tiles.env`
 and checks it.
 
-- `living-kelowna-city-825a949df0.tar`: Knox Mountain and the North End, Midtown and Harvey Avenue, Mission Creek and Mission Recreation Park, Kettle Valley and the
+- `living-kelowna-city-35b1cece0c.tar`: the lake's beaches with their shallows, Gyro Beach Park and Rutland up close as well (25 December 2026)
+- `living-kelowna-city-825a949df0.tar`: the one before it. Knox Mountain and the North End, Midtown and Harvey Avenue, Mission Creek and Mission Recreation Park, Kettle Valley and the
   golf courses up close as well (25 December 2026)
 - `living-kelowna-city-9d801b8799.tar`: the one before it, with Pandosy Village up close as well as downtown (24 December 2026)
 - `living-kelowna-city-8774888075.tar`: with only downtown Kelowna up close and its landmarks (23 December 2026)
