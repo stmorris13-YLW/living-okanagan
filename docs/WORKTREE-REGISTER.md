@@ -79,7 +79,7 @@ eight different folders on eight machines.
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 | [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | all of it (pull request 21) | complete |
 | [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | the heights (pull request 23) | under way: the map release |
-| [WS-NAMES](#ws-names) | `claude/session-names` | none | under way: the build skill only, no app files |
+| [WS-NAMES](#ws-names) | `claude/session-names` | none | ready for validation: the build skill only, no app files |
 
 ## Files more than one workstream has changed
 
@@ -454,19 +454,19 @@ Settled: the numbers, by the release of 25 December.
 | Field | Value |
 |---|---|
 | Task | One form for session names, and no session renames another: rules in the skill `/living-ok-build` |
-| Status | active |
+| Status | ready for validation |
 | Branch | `claude/session-names` |
 | Owner | the session `session_01VtiR9NZNeL2NSgUn7snbKK` |
 | Owns | none |
 | Interfaces | the Session row of this register now also gives the session's name in the form the skill sets |
 | Kind | new |
-| Session | `session_01VtiR9NZNeL2NSgUn7snbKK` |
+| Session | "LO · NAMES · Session naming rules", `session_01VtiR9NZNeL2NSgUn7snbKK` |
 | Worktree | the session's own container |
 | Agreed shared files | `.claude/skills/living-ok-build/` (WS-GOVERNANCE, asked for by the user on 25 December 2026) |
 | Modifies | `.claude/skills/living-ok-build/SKILL.md` `tests/living-ok-build-skill.test.ts` `docs/WORKTREE-REGISTER.md` (this entry) |
 | Depends on | nothing |
-| Tests | not run yet |
-| Next action | write the rules and test them |
+| Tests | types; all tests and the page build for Kelowna; this session named itself in the new form. No live trial of the skill with these rules, and Boston's tests not run: no shared code changed |
+| Next action | the user decides on a pull request to main |
 
 ## Finished before the register
 
