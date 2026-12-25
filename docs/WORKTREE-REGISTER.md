@@ -78,6 +78,7 @@ eight different folders on eight machines.
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; its map is on `tiles`, the user merges |
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 | [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | none | ready for validation: research only, no shared files |
+| [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | all of it | under way |
 
 ## Files more than one workstream has changed
 
@@ -427,6 +428,25 @@ Settled: the numbers, by the release of 25 December.
 | Depends on | nothing. Measures `living-kelowna-city-35b1cece0c.tar` |
 | Tests | types; all tests for Kelowna; the page build for Kelowna; its own 11 tests; measured twice with the same result. Ten areas looked at on screen, by night and by day |
 | Next action | the user reads `docs/COVERAGE-AUDIT.md`. Its pull request to main was opened with the user's yes on 25 December 2026 |
+
+### WS-HEIGHTS
+
+| Field | Value |
+|---|---|
+| Task | Kelowna's buildings at their surveyed heights, from the City's 2021 building survey, outside the neighbourhoods that have them already |
+| Status | active |
+| Branch | `claude/kelowna-heights` |
+| Owner | the session that made the coverage audit |
+| Owns | `cities/kelowna/bake/measured.py` `cities/kelowna/bake/test_measured.py` |
+| Interfaces | none new. Fills the layer `osm_building`, which `bake.py` reads and which is empty for Kelowna, through the hook `more.py` |
+| Kind | new |
+| Session | `session_01VtiR9QUXkPvzHY9bPth6QQ` |
+| Worktree | the session's own container |
+| Agreed shared files | none owned by another. `tools/bake/bake.py` is left alone: WS-NORTHEND has unmerged work in it |
+| Modifies | `cities/kelowna/bake/more.py` (two lines) `docs/WORKTREE-REGISTER.md` (this entry) |
+| Depends on | a map release, which needs its own yes and is WS-RELEASE's to make |
+| Tests | under way |
+| Next action | bake a window, before and after, and look at both |
 
 ## Finished before the register
 
