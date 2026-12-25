@@ -31,19 +31,20 @@ def flat(lon, lat):
     q = shapely.get_coordinates(to_local(shapely.MultiPoint(np.column_stack([lon.ravel(), lat.ravel()])))); return np.where(shapely.contains_xy(LAKE, q[:, 0], q[:, 1]) | shapely.contains_xy(CREEK, q[:, 0], q[:, 1]), WET, 350.0).reshape(lon.shape)
 
 def test_bands():
-    b = ground(flat); assert len(b) == len(BAKE['lidar_along']) + len(BAKE['lidar']); shore, creek = b[:2]
+    b = ground(flat); assert len(b) == sum(len(BAKE[k]) for k in ('lidar', 'lidar_ground', 'lidar_along')); shore, creek = b[-2:]
     p = shapely.box(20, -7000, 380, -4500).intersection(AREAS['Lower Mission']).buffer(-40).representative_point()
     w, z = at([shore], p.x, p.y)[0]; assert w == 1 and abs(z - 350 + terrain.LOWER) < 1e-3, (p, w, z)
     assert at([creek], 1000, -4650)[0][0] == 1 and at([creek], 1000, -4710)[0][0] == 0, 'the creek itself is no ground'
     for r, c, z, w in b: assert np.concatenate([w[0], w[-1], w[:, 0], w[:, -1]]).max() < .01 and np.isfinite(z).all(), 'a step at the edge of a band'
 
 def test_water_does_not_pull_its_shore_down():
-    for r, c, z, w in ground(flat)[:2]: assert abs(z[w > 0] - 350 + terrain.LOWER).max() < 1e-3
+    for r, c, z, w in ground(flat)[len(BAKE['lidar']):]: assert abs(z[w > 0] - 350 + terrain.LOWER).max() < 1e-3
 
-def test_the_spared_keep_their_ground():
-    for n in BAKE['lidar_not']:
-        for r, c, z, w in ground(flat)[:2]:
-            X, N = np.meshgrid(X0 + (np.arange(c, c + w.shape[1]) + .5) * 10, N1 - (np.arange(r, r + w.shape[0]) + .5) * 10); m = shapely.contains_xy(AREAS[n], X, N); assert not m.any() or w[m].max() == 0, n
+def test_each_town_by_its_name():
+    first = len(BAKE['lidar']); b = ground(flat)
+    for k, n in enumerate(BAKE['lidar_ground']):
+        p = shapely.difference(AREAS[n], shapely.union(LAKE, CREEK).buffer(60)).representative_point(); (w, z), = at([b[first + k]], p.x, p.y); assert w == 1 and abs(z - 350 + terrain.LOWER) < 1e-3, (n, w, z)
+    assert not set(BAKE['lidar']) & set(BAKE['lidar_ground']), 'named twice'
 
 def falling(lon, lat, cell=5):
     """a creek that falls 2 m in a kilometre to a lake at 342, with a log across it at 1,500 m, a hole in the survey at 2,500 and a bridge at 3,000; banks 3 m higher"""
@@ -61,7 +62,7 @@ def test_the_way_of_the_water():
     assert far[4, 0] == 0 and far[4, 8] == 8 and np.isinf(far[0, 0]) and np.isinf(far[2, 2])
 
 def test_no_survey_without_the_water_layer():
-    with tempfile.TemporaryDirectory() as d: assert terrain.along(d) == ([], None, None)
+    with tempfile.TemporaryDirectory() as d: assert terrain.along(d) == ([], [])
 
 def test_a_name_that_is_not_there_stops_the_bake():
     try: ground(flat, ('Okanagan Lake', 'Another Creek'))

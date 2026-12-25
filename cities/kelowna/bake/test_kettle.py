@@ -19,7 +19,7 @@ def ground(survey):
 
 def test_ground_is_laid_where_it_belongs():
     plane = lambda lon, lat: 500 + (lon + 119.5) * 900 + (lat - 49.79) * 1200          # a slope: smoothing leaves it as it was
-    blocks, kept = ground(plane); assert len(blocks) == kept == 1
+    blocks, kept = ground(plane); assert len(blocks) == kept == len(terrain.surveyed()) + len(terrain.surveyed('lidar_ground'))      # Kettle Valley first, then the towns
     r, c, z, w = blocks[0]; assert z.shape == w.shape and np.isfinite(z).all() and w.min() == 0 and w.max() == 1
     area = to_local(terrain.surveyed()[0][1])
     for x, n in ((-1450, -10400), area.buffer(-60).representative_point().coords[0]):
