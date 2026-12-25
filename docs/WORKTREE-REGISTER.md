@@ -76,6 +76,7 @@ eight different folders on eight machines.
 | [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | all of it (pull request 1) | new work: main first |
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | none | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
+| [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
 
 ## Files more than one workstream has changed
 
@@ -347,6 +348,25 @@ Settled: the numbers, by the release of 25 December.
 | Depends on | WS-PRODUCT, for the work queue it reads. Until that is on main it reads it from WS-PRODUCT's branch |
 | Tests | in the handover of its branch |
 | Next action | the user decides whether it goes to main |
+
+### WS-RELEASE
+
+| Field | Value |
+|---|---|
+| Task | Join Beaches (`ad89b25`), Gyro Beach (`3332b34`) and Rutland (`c38f5e0`) on one branch, with two small fixes, and build the map for the user to look at |
+| Status | ready for validation |
+| Branch | `claude/next-release` |
+| Owner | the session "Midtown build" |
+| Owns | none |
+| Interfaces | in `bake.py`: `LAID`, the grass and sand that stay last in `AREAS`, the hook `lots.py` (`LOTS(geo, roads, known)`), and trees of `crowns.py` moved behind the kerb. In `outdoors.json`: `vague` (words of towns that are none) and `drawn` (what of a model is a reading). `SANDS` in `waterfront.py`, `beaches` in `bake.json` and `meta.json` |
+| Kind | new |
+| Session | "Midtown build", `session_01VtiR9T6vKYGZ4igb6RHRaY` |
+| Worktree | the session's own container |
+| Agreed shared files | none. The user agreed to the merge of the three branches and to the two fixes on 25 December 2026 |
+| Modifies | what the three branches modify, and `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/outdoors.py` `web/src/live/outdoors.ts` `cities/kelowna/outdoors.json` |
+| Depends on | a map release: the merge to main needs the new map published first |
+| Tests | in the handover of its branch |
+| Next action | the user looks at the pictures and decides about a release |
 
 ## Finished before the register
 
