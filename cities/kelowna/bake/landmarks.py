@@ -213,4 +213,4 @@ MODELS = [
     _m('Stuart Park Ice Rink', -28.4, 112.6, 8, skate_hut, clear=11), _m('City Park Water Park', -450, -292, 14, water_park), _m('City Park playground', -509, -387, 14, playground),
     _m('Quilchena Park slide', -1640, -10468, 9, tunnel_slide, land=True, clear=10), _m('Quilchena Park playground', -1656, -10440, 14, hill_playground, land=True, clear=13), _m('Quilchena Park splash park', -1632.3, -10417.4, 9, splash_park, land=True, clear=10),
 ]
-import mission, northend, kettle; MODELS += midtown.MODELS + mission.models(Kit, _m) + northend.models(Kit, _m) + kettle.models(Kit, _m)
+import beachside, mission, northend, kettle; MODELS += midtown.MODELS + mission.models(Kit, _m) + northend.models(Kit, _m) + kettle.models(Kit, _m) + beachside.models(Kit, _m)

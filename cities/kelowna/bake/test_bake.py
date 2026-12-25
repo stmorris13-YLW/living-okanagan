@@ -119,7 +119,7 @@ def test_a_number_shared_by_records_is_asked_for_once():
     rec = [{'geometry': {'type': 'Point', 'coordinates': [-119.49, 49.86]}, 'properties': {'OBJECTID': k // 3, 'TYPE_CODE': str(k)}} for k in range(900)]; asked = []
     def answer(req, timeout):
         ids = [int(v) for v in up.parse_qs(req.data.decode())['objectIds'][0].split(',')]; asked.extend(ids); return io.StringIO(j.dumps({'features': [r for r in rec if r['properties']['OBJECTID'] in ids]}))
-    real = opendata.get, opendata.urllib.request.urlopen; opendata.get = lambda l, q: {'objectIds': [r['properties']['OBJECTID'] for r in rec]}; opendata.urllib.request.urlopen = answer
+    real = opendata.get, opendata.urllib.request.urlopen; opendata.get = lambda l, q, *w: {'objectIds': [r['properties']['OBJECTID'] for r in rec]}; opendata.urllib.request.urlopen = answer
     try:
         with tempfile.TemporaryDirectory() as d: got = opendata.shapes(d, 'x', 'L', ['TYPE_CODE'], (-120, 49, -119, 50))
     finally: opendata.get, opendata.urllib.request.urlopen = real

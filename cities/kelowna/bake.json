@@ -16,6 +16,7 @@
   "live_games": ["Mission Recreation Park"],
   "paths": [["^Mission (Creek )?Greenway", 3.6]],
   "heights": [["^Capri Mall$", 6.8]],
+  "beaches": true,
   "corridors": [["^(Harvey Avenue|Highway 97 North)$", 70, [-300, -800, 6050, 1100]]],
   "hov": [["^(Harvey Avenue|Highway 97 North)$", [0, -800, 6050, 1100]]],
   "lanes": [["^Harvey Avenue$", 3], ["^Highway 97 North$", 3, [4300, -800, 6950, 2640]]],
