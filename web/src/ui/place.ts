@@ -1,0 +1,87 @@
+import type { City } from '../../../shared/city.ts';
+import { METRIC } from '../../../shared/units.ts';
+import { h, safeUrl, svg } from './dom.ts';
+
+/** Where a thing was read: the words, and the page if there is one. */
+export type From = [name: string, url?: string][];
+/** What is known of a place beside its name and kind. One shape for every kind of place; what is left out is not shown. */
+export interface PlaceCard {
+  /** the shape on the map is our own reading of what is known of the place, not a survey; or only some of what is drawn there is: said beside its kind, where a short card shows it too */ shape?: 'representative' | 'partly';
+  /** what to say of it, a blank line between paragraphs */ text?: string;
+  /** when it is open, in words; null where that is not known and a visitor has to ask; left out where the question does not arise */ open?: string | null;
+  /** what can be done here, before "Go there" and "Website"; true for the first thing to press */ acts?: [string, () => void, true?][];
+  /** its own site */ site?: string;
+  rows?: [string, string | number | null | undefined][];
+  /** what is drawn here without being known: simulated, guessed, our own model */ drawn?: string;
+  /** where the facts were read */ from?: From;
+  /** how far off to look at it from, in metres */ dist?: number;
+}
+/** A place that can be searched for and opened. */
+export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi }
+/** What a tour says at one of its stops. */
+export interface Telling { text: string; next?: string | null; /** address, description, credit */ img?: [string, string, string] | null; /** a page to read */ more?: string | null; credit?: string; /** the last stop */ end?: boolean; /** a live thing told with it, by id */ live?: string; /** the tour has recordings */ said?: boolean }
+
+type Kid = Node | string | null | undefined | false;
+export const ASK = 'Opening hours are not known here: ask before you go.';
+/** the map's own data: a name and a kind come from one or the other, and the map no longer knows which */
+export const MAP: From = [['OpenStreetMap', 'https://www.openstreetmap.org/copyright'], ['Overture Maps', 'https://overturemaps.org/']];
+const OUT = 'M8 16L18 6M10 6h8v8', FOLD = 'M6 9l6 6 6-6';
+
+export const row = (k: string, v: unknown): HTMLElement | null => (v == null || v === '' ? null : h('div', { class: 'row' }, h('dt', {}, k), h('dd', {}, v as Kid)));
+const link = (t: string, u?: string): Kid => (safeUrl(u) ? h('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, t) : t);
+export const links = (l: From, between = ', '): Kid[] => l.flatMap(([n, u], i) => [i ? between : null, link(n, u)]);
+/** The sites a list of pages belongs to, each once. */
+export const sites = (l: string[]): From => [...new Map(l.filter((u) => safeUrl(u)).map((u) => [new URL(u).hostname.replace(/^www\./, ''), u]))];
+
+/** The small print a card ends with, a paragraph to a line; nothing at all when there is nothing to say. */
+export function foot(...lines: (Kid[] | '' | 0 | null | undefined | false)[]): HTMLElement | null {
+  const l = lines.filter((q): q is Kid[] => !!q && q.some(Boolean)); return l.length ? h('div', { class: 'foot' }, ...l.map((q) => h('p', {}, ...q))) : null;
+}
+
+/** What the card needs of the app: what its buttons do, and what is known of the building the place is. */
+export interface Around { go: () => void; done: () => void; fold: () => void; tell?: Telling; live?: Kid[]; end?: Kid[]; rows?: Node[]; parts?: Kid[]; foot?: Kid[][] }
+/**
+ * The card of a place, in one order whatever the place is: its kind and name, what to say of it, when it is open, what can be
+ * done, the facts, what is near (the empty "async", filled later), and last what is drawn without being known and who says so.
+ */
+export function placeCard(p: Poi, o: Around): Node[] {
+  const c = p.card?.() ?? {}, t = o.tell, say = (t?.text ?? c.text ?? '').split(/\n\n+/).filter(Boolean), open = c.open === null ? ASK : c.open, site = safeUrl(c.site);
+  const rows = [...(c.rows ?? []).map(([k, v]) => row(k, v)), ...(o.rows ?? [])].filter(Boolean) as Node[];
+  const small = t ? foot(t.next && ['On to the next stop: ', t.next], t.more && safeUrl(t.more) && [link('More about this place', t.more)], t.credit && [`${t.said === false ? `Text${t.img ? ' and picture' : ''}` : `Text${t.img ? ', picture' : ''} and narration`}: ${t.credit}${t.img?.[2] ? ` (picture: ${t.img[2]})` : ''}`])
+    : foot(c.drawn && [c.drawn], c.from?.length && ['From ', ...links(c.from)], !p.card && p.from && ['Name and kind from ', ...links(p.from, ' or ')], ...(o.foot ?? []));
+  return ([
+    h('p', { class: 'kick' }, p.k + (c.shape ? ` · ${c.shape === 'partly' ? 'partly representative' : 'representative shape'}` : '')), h('h2', {}, p.n),
+    t?.img && h('img', { class: 'stopimg', src: t.img[0], alt: t.img[1] || '', loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
+    say.length ? h('div', { class: 'say' }, ...say.map((q) => h('p', {}, q))) : null, open ? h('p', { class: 'open' }, open) : null, ...(o.live ?? []),
+    t ? null : h('div', { class: 'acts' }, ...(c.acts ?? []).map(([n, f, first]) => h('button', { class: first ? 'pri' : '', onclick: () => { f(); o.done(); } }, n)), h('button', { onclick: o.go }, 'Go there'), site ? h('a', { href: site, target: '_blank', rel: 'noopener noreferrer' }, 'Website', svg(OUT, 11, 'out')) : null),
+    h('div', { class: 'rest' }, rows.length ? h('dl', {}, ...rows) : null, ...(o.parts ?? []), h('div', { class: 'async' }), small), ...(o.end ?? []),
+    t ? null : h('button', { class: 'fold', hidden: true, onclick: o.fold }, h('span'), svg(FOLD, 13)),
+  ] as Kid[]).filter(Boolean) as Node[];
+}
+/** What the button that opens a short card is called, by what it opens; null when there is nothing to open. */
+export const foldName = (facts: boolean, near: boolean, cut: boolean, small = true): string | null => (facts ? 'Facts and sources' : near ? (small ? 'Nearby and sources' : 'Nearby') : cut ? 'Read more' : null);
+
+/** The place that has a card for a building, by its name: the nearest of that name, and no farther than `near` metres. */
+export function cardFor(l: Poi[], name: string, x: number, z: number, near = 500): Poi | null {
+  let best: Poi | null = null, d = near; if (name) for (const p of l) if (p.card && p.n === name) { const q = Math.hypot(p.x - x, p.z - z); if (q <= d) { d = q; best = p; } } return best;
+}
+/** The card of a landmark from the city's own list. One that does not say so in "shape" is taken at the word of its text: that its shape is a reading, not a survey, or that something else there is representative, is said beside its kind too. */
+export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null): PlaceCard {
+  const told = `${m.about ?? ''} ${m.drawn ?? ''}`; return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(told) ? 'representative' : /\brepresentative\b/i.test(told) ? 'partly' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, from: m.link ? [m.link] : undefined };
+}
+/** The card of a place that two lists tell of: what the first says goes first, and nothing the second knows is left out. */
+export function both(a: PlaceCard, b: PlaceCard): PlaceCard {
+  return { ...b, ...Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined)), rows: [...(a.rows ?? []), ...(b.rows ?? [])], drawn: [a.drawn, b.drawn].filter(Boolean).join(' '), from: [...new Map([...(a.from ?? []), ...(b.from ?? [])].map((q) => [q[0], q])).values()] };
+}
+/** the word as the city spells it */
+export const HOOD = METRIC ? 'Neighbourhood' : 'Neighborhood';
+type Named = { n: string; k: string; x: number; y: number };
+/** what the map calls a settlement, in a word for a card */
+export const settled = (k: string) => (k === 'neighbourhood' ? HOOD : k[0].toUpperCase() + k.slice(1));
+/** The settlements that are not also one of the city's neighbourhoods, which search has already; and what a neighbourhood is when it is a town or a village of its own. */
+export function once<T extends Named>(places: T[], hoods: { n: string; x: number; y: number }[], near = 3000): { rest: T[]; kinds: Map<string, string> } {
+  const of = new Map(hoods.map((q) => [q.n, q])), kinds = new Map<string, string>();
+  const rest = places.filter((p) => { const q = of.get(p.n); if (!q || Math.hypot(p.x - q.x, p.y - q.y) > near) return true; if (['city', 'town', 'village', 'hamlet'].includes(p.k)) kinds.set(p.n, settled(p.k)); return false; }); return { rest, kinds };
+}
+/** Which control of a redrawn card has the keyboard: the one that stands where it was, unless the same words are now elsewhere. */
+export const again = (now: string[], i: number, was: string): number => (now[i] === was || !now.includes(was) ? Math.min(i, now.length - 1) : now.indexOf(was));

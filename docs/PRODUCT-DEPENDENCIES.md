@@ -1,0 +1,384 @@
+# Product dependencies
+
+What the items of the [product backlog](PRODUCT-BACKLOG.md) wait for. This file is where a dependency is decided; the backlog repeats it in short, and `tests/product-backlog.test.ts` compares the two.
+
+| Kind | Meaning |
+|---|---|
+| **Hard** | work cannot safely proceed without it. The item is not `ready` until the other is `complete` |
+| **Soft** | work can proceed, but is better after it. Starting before it is a choice to write down, not a fault |
+| **Shared** | the work touches something another workstream is changing. Settle it as `docs/WORKTREE-PROTOCOL.md` says, before editing |
+| **Data** | a source has to be found, its licence read and its quality checked |
+| **Decision** | only the user can answer it |
+
+Hard is used sparingly: for what would mislead visitors, or have to be built twice, if the order were reversed. An item that begins with an assessment may be **assessed** before its hard dependencies are complete; it may not be built.
+
+## In short
+
+1. **Trust comes first.** MAP-049 (sources) and MAP-051 (observed or estimated) stand under the layer panel, the information panels and everything that shows history, floods or scenarios. MAP-050 (freshness) stands under the dashboard.
+2. **Then one pattern for layers.** MAP-057 stands under MAP-002 and MAP-003.
+3. **Discovery does not have to wait.** MAP-017 to MAP-025 are better on the layer panel, but WS-GOLF and WS-COURTS have shown that they work without it.
+4. **The audit informs, it does not block.** MAP-010 gives MAP-011 its order. Neighbourhoods under way carry on.
+5. **The way is clear for the shared files, for now.** Search, the layer list, the place card and the app shell came together on main on 25 December 2026, and no open branch changes them. What is missing is who answers for each (PD-03).
+
+## The matrix
+
+An empty cell means none is known.
+
+| Item | Hard | Soft | Shared | Decisions |
+|---|---|---|---|---|
+| MAP-001 |  | MAP-003, MAP-057 | SI-01, SI-02 | PD-03 |
+| MAP-002 | MAP-049, MAP-051, MAP-057 | MAP-050 | SI-01, SI-03 | PD-03 |
+| MAP-003 | MAP-049, MAP-051, MAP-057 | MAP-050 | SI-01, SI-02 | PD-03 |
+| MAP-004 |  | MAP-010 | SI-01, SI-08 |  |
+| MAP-005 |  | MAP-001, MAP-007 | SI-01 |  |
+| MAP-006 |  | MAP-051 | SI-01, SI-04 |  |
+| MAP-007 | MAP-001 | MAP-002 | SI-01 |  |
+| MAP-008 |  | MAP-002, MAP-003 | SI-01 |  |
+| MAP-009 |  | MAP-002, MAP-004 | SI-01, SI-12 |  |
+| MAP-010 |  | MAP-049 |  |  |
+| MAP-011 |  | MAP-010, MAP-053, MAP-057 | SI-05, SI-06, SI-08 |  |
+| MAP-012 |  | MAP-002, MAP-006 | SI-03, SI-04, SI-10 |  |
+| MAP-013 | MAP-003, MAP-049 | MAP-051 | SI-02, SI-06 |  |
+| MAP-014 |  | MAP-010 | SI-04, SI-05, SI-09 |  |
+| MAP-015 | MAP-054 | MAP-010 | SI-05, SI-06, SI-10 |  |
+| MAP-016 |  | MAP-003, MAP-049 | SI-02, SI-03, SI-05 | PD-09 |
+| MAP-017 |  | MAP-002, MAP-003, MAP-010 | SI-02, SI-03, SI-08 |  |
+| MAP-018 |  | MAP-002, MAP-003, MAP-010, MAP-029, MAP-051 | SI-02, SI-07, SI-08, SI-09 |  |
+| MAP-019 |  | MAP-002, MAP-010, MAP-012 | SI-04, SI-07, SI-12 |  |
+| MAP-020 |  | MAP-002, MAP-010, MAP-019 | SI-03, SI-07, SI-12 |  |
+| MAP-021 |  | MAP-002, MAP-003, MAP-010 | SI-02, SI-07 |  |
+| MAP-022 |  | MAP-002, MAP-003, MAP-010 | SI-02, SI-08 | PD-09 |
+| MAP-023 |  | MAP-002, MAP-010, MAP-017 | SI-02, SI-07 |  |
+| MAP-024 |  | MAP-002, MAP-010, MAP-051 | SI-02, SI-05, SI-07, SI-10 |  |
+| MAP-025 |  | MAP-002, MAP-009, MAP-022 | SI-02 |  |
+| MAP-026 | MAP-003, MAP-050 | MAP-002, MAP-051 | SI-01 |  |
+| MAP-027 | MAP-026, MAP-051 | MAP-052 | SI-01 |  |
+| MAP-028 |  | MAP-003, MAP-012 | SI-03, SI-04, SI-09 |  |
+| MAP-029 | MAP-050 | MAP-014, MAP-028 | SI-09 |  |
+| MAP-030 |  | MAP-026, MAP-051 |  |  |
+| MAP-031 | MAP-051 | MAP-015 | SI-06, SI-10 | PD-09 |
+| MAP-032 | MAP-050, MAP-051 | MAP-026, MAP-030 |  |  |
+| MAP-033 | MAP-051, MAP-053 | MAP-015, MAP-042 | SI-05, SI-06, SI-10 |  |
+| MAP-034 |  | MAP-002, MAP-020, MAP-035, MAP-036 | SI-03 |  |
+| MAP-035 |  | MAP-002, MAP-051 | SI-03 |  |
+| MAP-036 | MAP-003 | MAP-002 | SI-03 |  |
+| MAP-037 | MAP-049 | MAP-002, MAP-052 | SI-03 | PD-05 |
+| MAP-038 | MAP-049, MAP-051 | MAP-012, MAP-028 | SI-03, SI-04, SI-09 | PD-06 |
+| MAP-039 | MAP-049, MAP-050 | MAP-013 |  | PD-07 |
+| MAP-040 |  | MAP-003, MAP-015, MAP-052 | SI-02, SI-06, SI-10 |  |
+| MAP-041 | MAP-049, MAP-051 | MAP-026, MAP-050 |  | PD-09, PD-10 |
+| MAP-042 |  | MAP-004, MAP-051 | SI-01 |  |
+| MAP-043 | MAP-041 | MAP-014 |  |  |
+| MAP-044 |  | MAP-004, MAP-011, MAP-053 | SI-01, SI-12 |  |
+| MAP-045 | MAP-006 | MAP-012, MAP-014 | SI-04 |  |
+| MAP-046 | MAP-053 | MAP-011, MAP-013 | SI-10 | PD-08 |
+| MAP-047 |  | MAP-009, MAP-041, MAP-049 | SI-08, SI-12 | PD-09 |
+| MAP-048 | MAP-049, MAP-051 | MAP-030, MAP-038, MAP-042 |  | PD-06 |
+| MAP-049 |  |  | SI-08, SI-11 |  |
+| MAP-050 |  | MAP-049 | SI-11 |  |
+| MAP-051 |  | MAP-049 | SI-02, SI-11 |  |
+| MAP-052 | MAP-049, MAP-051 | MAP-010, MAP-050 | SI-03, SI-11 |  |
+| MAP-053 |  | MAP-054, MAP-057 | SI-10 | PD-10 |
+| MAP-054 |  |  |  |  |
+| MAP-055 |  | MAP-050, MAP-054 |  |  |
+| MAP-056 |  | MAP-001, MAP-002, MAP-003 | SI-01, SI-02 |  |
+| MAP-057 |  | MAP-049 | SI-01, SI-03 | PD-03 |
+
+## Hard dependencies, drawn
+
+An arrow leads from what has to come first. Items that are not here have no hard dependency on another item.
+
+```mermaid
+flowchart LR
+  M001["MAP-001 Universal map search"]
+  M002["MAP-002 Central layer management interface"]
+  M003["MAP-003 Universal identify and information panels"]
+  M006["MAP-006 Distance, area and elevation measurement"]
+  M007["MAP-007 Shareable map views and deep links"]
+  M013["MAP-013 Regional building intelligence"]
+  M015["MAP-015 Forest and vegetation detail"]
+  M026["MAP-026 Environmental conditions dashboard"]
+  M027["MAP-027 Location-based environmental comparison"]
+  M029["MAP-029 Lake ecosystem and water quality"]
+  M031["MAP-031 Wildfire landscape recovery"]
+  M032["MAP-032 Environmental anomaly detection"]
+  M033["MAP-033 Seasonal landscape simulation"]
+  M036["MAP-036 Road and highway infrastructure explorer"]
+  M037["MAP-037 Regional utility infrastructure"]
+  M038["MAP-038 Floodplain and stormwater geography"]
+  M039["MAP-039 Development and construction tracker"]
+  M041["MAP-041 Historical map time machine"]
+  M043["MAP-043 Historical geographic comparison"]
+  M045["MAP-045 Interactive terrain cross-sections"]
+  M046["MAP-046 Immersive street-level exploration"]
+  M048["MAP-048 Scenario-based environmental visualisation"]
+  M049["MAP-049 Unified data provenance framework"]
+  M050["MAP-050 Data freshness and health indicators"]
+  M051["MAP-051 Observed versus estimated visual language"]
+  M052["MAP-052 Data coverage and confidence indicators"]
+  M053["MAP-053 Layer loading and rendering optimisation"]
+  M054["MAP-054 Map performance monitoring"]
+  M057["MAP-057 Reusable regional layer architecture"]
+  M049 --> M002
+  M051 --> M002
+  M057 --> M002
+  M049 --> M003
+  M051 --> M003
+  M057 --> M003
+  M001 --> M007
+  M003 --> M013
+  M049 --> M013
+  M054 --> M015
+  M003 --> M026
+  M050 --> M026
+  M026 --> M027
+  M051 --> M027
+  M050 --> M029
+  M051 --> M031
+  M050 --> M032
+  M051 --> M032
+  M051 --> M033
+  M053 --> M033
+  M003 --> M036
+  M049 --> M037
+  M049 --> M038
+  M051 --> M038
+  M049 --> M039
+  M050 --> M039
+  M049 --> M041
+  M051 --> M041
+  M041 --> M043
+  M006 --> M045
+  M053 --> M046
+  M049 --> M048
+  M051 --> M048
+  M049 --> M052
+  M051 --> M052
+```
+
+## Why
+
+| Item | Kind | Depends on | Because |
+|---|---|---|---|
+| MAP-001 | soft | MAP-057 | search entries are best declared with the layer |
+| MAP-001 | soft | MAP-003 | a result opens a panel; the present cards will do until then |
+| MAP-002 | hard | MAP-049 | a layer cannot state its source until layers are linked to source records |
+| MAP-002 | hard | MAP-051 | the panel shows how each layer is known, in the agreed words |
+| MAP-002 | hard | MAP-057 | the panel is built on the way layers declare themselves |
+| MAP-002 | soft | MAP-050 | freshness can be added to the panel later, as "not known" until then |
+| MAP-003 | hard | MAP-049 | a panel cannot name a source that is not linked to the feature |
+| MAP-003 | hard | MAP-051 | every panel shows the basis, in the agreed words |
+| MAP-003 | hard | MAP-057 | picking and panels are part of how a layer declares itself |
+| MAP-003 | soft | MAP-050 | age is shown for feeds already; baked data can follow |
+| MAP-004 | soft | MAP-010 | the audit shows which communities lack a view |
+| MAP-005 | soft | MAP-001 | a saved place uses the same identifier; saved views do not need it |
+| MAP-005 | soft | MAP-007 | export and links can share one format |
+| MAP-006 | soft | MAP-051 | a result says how sure it is |
+| MAP-007 | hard | MAP-001 | a link to a thing needs the lasting identifier that search gives it |
+| MAP-007 | soft | MAP-002 | layers in a link follow the final layer names |
+| MAP-008 | soft | MAP-002 | the layer panel is one of the main things to fit on a phone |
+| MAP-008 | soft | MAP-003 | so is the information panel |
+| MAP-009 | soft | MAP-004 | starting points are presets |
+| MAP-009 | soft | MAP-002 | an introduction should show the final tools |
+| MAP-010 | soft | MAP-049 | grades use source records; the present registry will do |
+| MAP-011 | soft | MAP-010 | the audit informs the order; work under way does not wait |
+| MAP-011 | soft | MAP-057 | landmarks and layers are simpler to add on the agreed pattern |
+| MAP-011 | soft | MAP-053 | each detailed area adds drawing cost |
+| MAP-012 | soft | MAP-006 | both answer "how high" |
+| MAP-012 | soft | MAP-002 | it is a layer with a legend |
+| MAP-013 | hard | MAP-049 | no building record ships without a source and licence for each field |
+| MAP-013 | hard | MAP-003 | facts are shown in the shared panel |
+| MAP-013 | soft | MAP-051 | height is measured, recorded or estimated |
+| MAP-014 | soft | MAP-010 | the audit lists shores and lakes that are wrong |
+| MAP-015 | hard | MAP-054 | trees are the costliest addition: measure before adding |
+| MAP-015 | soft | MAP-010 | the audit grades vegetation by area |
+| MAP-016 | soft | MAP-003 | features are explained in the shared panel |
+| MAP-016 | soft | MAP-049 | geology comes from sources not yet recorded |
+| MAP-017 | soft | MAP-002 | the layer panel is the foundation for discovery layers; what exists already runs without it |
+| MAP-017 | soft | MAP-010 | the audit shows where coverage is thin |
+| MAP-017 | soft | MAP-003 | cards take the shared form |
+| MAP-018 | soft | MAP-002 | the layer panel is the foundation for discovery layers; what exists already runs without it |
+| MAP-018 | soft | MAP-010 | the audit shows where coverage is thin |
+| MAP-018 | soft | MAP-003 | cards take the shared form |
+| MAP-018 | soft | MAP-051 | facilities and shore type are sourced or representative |
+| MAP-018 | soft | MAP-029 | water quality, where it exists, belongs on a beach card |
+| MAP-019 | soft | MAP-002 | the layer panel is the foundation for discovery layers; what exists already runs without it |
+| MAP-019 | soft | MAP-010 | the audit shows where coverage is thin |
+| MAP-019 | soft | MAP-012 | climb and profile use the same heights |
+| MAP-020 | soft | MAP-002 | the layer panel is the foundation for discovery layers; what exists already runs without it |
+| MAP-020 | soft | MAP-010 | the audit shows where coverage is thin |
+| MAP-020 | soft | MAP-019 | one line format for trails and cycle routes |
+| MAP-021 | soft | MAP-002 | the layer panel is the foundation for discovery layers; what exists already runs without it |
+| MAP-021 | soft | MAP-010 | the audit shows where coverage is thin |
+| MAP-021 | soft | MAP-003 | cards take the shared form |
+| MAP-022 | soft | MAP-002 | the layer panel is the foundation for discovery layers; what exists already runs without it |
+| MAP-022 | soft | MAP-010 | the audit shows where coverage is thin |
+| MAP-022 | soft | MAP-003 | cards take the shared form |
+| MAP-023 | soft | MAP-002 | the layer panel is the foundation for discovery layers; what exists already runs without it |
+| MAP-023 | soft | MAP-010 | the audit shows where coverage is thin |
+| MAP-023 | soft | MAP-017 | many campgrounds are in parks |
+| MAP-024 | soft | MAP-002 | the layer panel is the foundation for discovery layers; what exists already runs without it |
+| MAP-024 | soft | MAP-010 | the audit shows where coverage is thin |
+| MAP-024 | soft | MAP-051 | crops are stated or representative |
+| MAP-025 | soft | MAP-002 | the layer panel is the foundation for discovery layers; what exists already runs without it |
+| MAP-025 | soft | MAP-022 | suggestions are lists of places |
+| MAP-025 | soft | MAP-009 | both decide what a newcomer sees first |
+| MAP-026 | hard | MAP-003 | each figure leads to an information panel, and a second kind of panel must not be made |
+| MAP-026 | hard | MAP-050 | a summary of conditions without ages would mislead |
+| MAP-026 | soft | MAP-002 | the dashboard switches layers; the present switches will do |
+| MAP-026 | soft | MAP-051 | some figures are estimates |
+| MAP-027 | hard | MAP-026 | it compares the figures the dashboard defines |
+| MAP-027 | hard | MAP-051 | measured and estimated figures stand side by side |
+| MAP-027 | soft | MAP-052 | distance to the nearest station is a kind of confidence |
+| MAP-028 | soft | MAP-012 | paths of water use slope |
+| MAP-028 | soft | MAP-003 | a watershed is identified by a click |
+| MAP-029 | hard | MAP-050 | samples are old by nature and must show it |
+| MAP-029 | soft | MAP-028 | a sample belongs to a watershed and a lake |
+| MAP-029 | soft | MAP-014 | values are shown by lake |
+| MAP-030 | soft | MAP-026 | both show weather by station |
+| MAP-030 | soft | MAP-051 | normals are historical, not observed now |
+| MAP-031 | hard | MAP-051 | measured and illustrated recovery must be told apart |
+| MAP-031 | soft | MAP-015 | recovery is a change in the vegetation drawn |
+| MAP-032 | hard | MAP-050 | a stopped sensor must not look like an anomaly |
+| MAP-032 | hard | MAP-051 | notices state their certainty |
+| MAP-032 | soft | MAP-030 | normals for weather come from there |
+| MAP-032 | soft | MAP-026 | notices lead to the dashboard |
+| MAP-033 | hard | MAP-051 | a simulated season must not look like the present |
+| MAP-033 | hard | MAP-053 | it is the most demanding view of the whole map |
+| MAP-033 | soft | MAP-015 | vegetation must exist to change |
+| MAP-033 | soft | MAP-042 | it extends the season controls |
+| MAP-034 | soft | MAP-002 | modes are layers |
+| MAP-034 | soft | MAP-035 | transit is one of the modes |
+| MAP-034 | soft | MAP-036 | roads are another |
+| MAP-034 | soft | MAP-020 | so are cycle routes |
+| MAP-035 | soft | MAP-002 | routes and stops are layers |
+| MAP-035 | soft | MAP-051 | timetables are scheduled, not observed |
+| MAP-036 | hard | MAP-003 | roads must be selectable |
+| MAP-036 | soft | MAP-002 | road class is a layer |
+| MAP-037 | hard | MAP-049 | terms differ by utility and must be recorded |
+| MAP-037 | soft | MAP-002 | networks are layers |
+| MAP-037 | soft | MAP-052 | coverage by community must be visible |
+| MAP-038 | hard | MAP-049 | each flood map needs its author, year and purpose |
+| MAP-038 | hard | MAP-051 | modelled water must not look like observed water |
+| MAP-038 | soft | MAP-028 | floodplains belong to watersheds |
+| MAP-038 | soft | MAP-012 | terrain explains them |
+| MAP-039 | hard | MAP-049 | each project needs an official source |
+| MAP-039 | hard | MAP-050 | status goes out of date quickly |
+| MAP-039 | soft | MAP-013 | projects replace or join buildings |
+| MAP-040 | soft | MAP-003 | a tree is identified by a click |
+| MAP-040 | soft | MAP-015 | both draw trees |
+| MAP-040 | soft | MAP-052 | areas without data must be blank |
+| MAP-041 | hard | MAP-049 | each map needs its maker and terms |
+| MAP-041 | hard | MAP-051 | a historical map must not look like the present |
+| MAP-041 | soft | MAP-050 | the year shown uses the same form as other dates |
+| MAP-041 | soft | MAP-026 | layers of conditions are hidden while the past is shown |
+| MAP-042 | soft | MAP-051 | a preview is marked as such |
+| MAP-042 | soft | MAP-004 | views worth seeing at dusk are presets |
+| MAP-043 | hard | MAP-041 | it compares what the time machine provides |
+| MAP-043 | soft | MAP-014 | old shorelines are compared with the present one |
+| MAP-044 | soft | MAP-011 | flights are best over detailed areas |
+| MAP-044 | soft | MAP-004 | flights join presets |
+| MAP-044 | soft | MAP-053 | loading has to keep up |
+| MAP-045 | hard | MAP-006 | it uses the tool for drawing a line |
+| MAP-045 | soft | MAP-012 | and the same heights |
+| MAP-045 | soft | MAP-014 | lake bed, where depth is known |
+| MAP-046 | hard | MAP-053 | near views need limits and savings first |
+| MAP-046 | soft | MAP-011 | only detailed areas hold up at walking height |
+| MAP-046 | soft | MAP-013 | buildings are met face to face |
+| MAP-047 | soft | MAP-009 | stories are one way to explore |
+| MAP-047 | soft | MAP-041 | old maps illustrate them |
+| MAP-047 | soft | MAP-049 | texts and pictures need recorded rights |
+| MAP-048 | hard | MAP-049 | each scenario cites a study |
+| MAP-048 | hard | MAP-051 | a scenario must never look like the present |
+| MAP-048 | soft | MAP-038 | flood scenarios build on flood maps |
+| MAP-048 | soft | MAP-030 | climate scenarios build on the record |
+| MAP-048 | soft | MAP-042 | uses the same controls for light and season |
+| MAP-050 | soft | MAP-049 | the age of baked data belongs in its source record |
+| MAP-051 | soft | MAP-049 | terms are applied source by source |
+| MAP-052 | hard | MAP-049 | confidence rests on the source |
+| MAP-052 | hard | MAP-051 | confidence uses the agreed words |
+| MAP-052 | soft | MAP-050 | age is one reason for low confidence |
+| MAP-052 | soft | MAP-010 | the audit supplies the grades |
+| MAP-053 | soft | MAP-054 | measure before improving |
+| MAP-053 | soft | MAP-057 | savings are simpler on one pattern |
+| MAP-055 | soft | MAP-050 | failures are shown in the freshness form |
+| MAP-055 | soft | MAP-054 | failures should be noticed |
+| MAP-056 | soft | MAP-001, MAP-002, MAP-003 | the audit is best done on the final form; fixes to what exists need not wait |
+| MAP-057 | soft | MAP-049 | a layer declares its source |
+
+## Shared interfaces
+
+Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the workstream has changed it, not that it owns it: the register gives none of the feature workstreams a file.
+
+| ID | Interface | Where | Workstreams on it | Items |
+|---|---|---|---|---|
+| SI-01 | App shell and search | `web/src/main.ts`, `web/src/ui/app.ts`, `web/src/style.css` | none open. WS-GOLF and WS-COURTS are on main | MAP-001, MAP-002, MAP-003, MAP-004, MAP-005, MAP-006, MAP-007, MAP-008, MAP-009, MAP-026, MAP-027, MAP-042, MAP-044, MAP-056, MAP-057 |
+| SI-02 | Place card | `web/src/ui/place.ts` | none open. WS-GOLF wrote it, WS-COURTS's places use it, both on main | MAP-001, MAP-003, MAP-013, MAP-016, MAP-017, MAP-018, MAP-021, MAP-022, MAP-023, MAP-024, MAP-025, MAP-040, MAP-051, MAP-056 |
+| SI-03 | Layer list and overlays | `web/src/live/layers.ts`, `web/src/live/overlays.ts`, `web/src/live/world.ts` | none open. WS-GOLF and WS-COURTS are on main | MAP-002, MAP-012, MAP-016, MAP-017, MAP-020, MAP-028, MAP-034, MAP-035, MAP-036, MAP-037, MAP-038, MAP-052, MAP-057 |
+| SI-04 | Height of the ground | `height()` and `drape()` in `tools/bake/bake.py`, `web/src/engine/tiles.ts`, `web/src/engine/finer.ts`, `cities/kelowna/bake/terrain.py` | WS-NORTHEND, WS-BEACHES. WS-KETTLE's unfinished change was left out of main | MAP-006, MAP-012, MAP-014, MAP-019, MAP-028, MAP-038, MAP-045 |
+| SI-05 | Shared numbers | Ground types, prop kinds, wall colours, street bits | none open. Settled by the release of 25 December; a new number goes into `SHARED-NUMBERS.md` first | MAP-011, MAP-014, MAP-015, MAP-016, MAP-024, MAP-033 |
+| SI-06 | Bake settings and hooks | `tools/bake/bake.py`, `tools/bake/detail.py`, `cities/kelowna/bake.json`, `cities/kelowna/bake/opendata.py` | WS-NORTHEND, WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-011, MAP-013, MAP-015, MAP-031, MAP-033, MAP-040 |
+| SI-07 | Outdoors data | `cities/kelowna/static/city/outdoors.json`, `tools/bake/outdoors.py`, `web/src/live/outdoors.ts` | none open. WS-COURTS made it, on main | MAP-018, MAP-019, MAP-020, MAP-021, MAP-023, MAP-024 |
+| SI-08 | The city's own lists | `cities/kelowna/city.json`: views, landmarks, credits | WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-004, MAP-011, MAP-017, MAP-018, MAP-022, MAP-047, MAP-049 |
+| SI-09 | Water and lake level | `web/src/engine/water.ts`, `web/src/live/docks.ts`, `tools/bake/beach.py` | WS-BEACHES. WS-COURTS and WS-MISSION are on main | MAP-014, MAP-018, MAP-028, MAP-029, MAP-038 |
+| SI-10 | Drawing of ground, trees and buildings | `web/src/engine/ground.ts`, `props.ts`, `buildings.ts`, `trees.ts` | WS-BEACHES (`ground.ts`). The others are on main | MAP-012, MAP-015, MAP-024, MAP-031, MAP-033, MAP-040, MAP-046, MAP-053 |
+| SI-11 | Source records | `shared/model.ts`, `cities/kelowna/registry/sources.json` | the Rail Trail branch adds a file beside it. WS-GOLF is on main | MAP-049, MAP-050, MAP-051, MAP-052 |
+| SI-12 | Tours | `web/src/live/tours.ts`, `cities/kelowna/static/city/tours/tours.json` | `claude/nice-newton-yh9198` (Rail Trail) | MAP-009, MAP-019, MAP-020, MAP-044, MAP-047 |
+
+## Data that has to be found or cleared
+
+"Not tested" means that nobody has read the terms or fetched anything for this purpose. These are questions, not sources.
+
+| Item | What is missing |
+|---|---|
+| MAP-011 | Open data of municipalities other than Kelowna: not established |
+| MAP-012 | Coverage of the laser survey beyond Kettle Valley: not established |
+| MAP-013 | Building records: no source verified; reuse terms unknown |
+| MAP-014 | Lake depths: no source verified |
+| MAP-015 | Forest inventory beyond what is in use: not tested |
+| MAP-016 | Geology: not tested |
+| MAP-017 | Official park boundaries: not tested |
+| MAP-018 | Beach facts outside Kelowna: not collected |
+| MAP-019 | Official trail data: not tested |
+| MAP-020 | Municipal cycling networks: not tested |
+| MAP-021 | Municipal facility lists: not tested |
+| MAP-022 | Rights to descriptions |
+| MAP-023 | Provincial campground and recreation site data: not tested |
+| MAP-024 | Crops by field: not tested |
+| MAP-025 | Event listings: no feed verified |
+| MAP-028 | Watershed boundaries: not tested |
+| MAP-029 | Water quality: no source verified |
+| MAP-030 | Climate archive: not tested |
+| MAP-031 | Satellite measures of regrowth: not tested |
+| MAP-033 | Dates of blossom, leaf and snow by height: no source verified |
+| MAP-034 | Intercity services: no source verified |
+| MAP-036 | City street works: no source verified |
+| MAP-037 | Utilities other than Kelowna's water and drains: not tested, some likely withheld |
+| MAP-038 | Floodplain maps: age, licence and coverage unknown |
+| MAP-039 | Permits and projects: no source verified |
+| MAP-040 | Trees of other communities: not tested |
+| MAP-041 | Historical maps and photographs: archives and terms unknown |
+| MAP-043 | As MAP-041 |
+| MAP-047 | Rights to texts and pictures |
+| MAP-048 | Published regional studies: none reviewed |
+
+## Decisions for the user
+
+| ID | Question | Why it matters | Holds up |
+|---|---|---|---|
+| PD-01 | Which ground and prop numbers stand? | **Answered on 25 December 2026** by the release the user merged: those on main. They cannot change any more | nothing now. A new number needs an entry in `SHARED-NUMBERS.md` |
+| PD-02 | How do the finished workstreams reach main, and do the skill and this backlog follow? | **Answered for the most part** on 25 December 2026: six reached main through `claude/next-release`, and the rules by pull request 1. The skill and this backlog wait for a yes each | `/living-ok-build` reading the queue, in sessions that begin from main |
+| PD-03 | Who writes and answers for each shared file, above all search, the layer list and the place card? | `INTEGRATION.md` proposes one steward for each; none is named | Q004, Q005, Q006 |
+| PD-04 | Switch GitHub Issues on for this repository? | They are off, as is usual for a fork | Issues as the source of truth for tasks |
+| PD-05 | Which utilities may be shown, and in how much detail? | Safety of infrastructure, and owners' wishes | MAP-037 |
+| PD-06 | Should flood maps and "what if" scenarios be shown to the public, and in what words? | People may act on them | MAP-038, MAP-048 |
+| PD-07 | Which development projects are shown, and how current must they be? | Out-of-date status misleads; applicants are people | MAP-039 |
+| PD-08 | What should street level be? | Several very different and costly answers | MAP-046 |
+| PD-09 | Which stories are told, by whom, and with whose permission? | Includes syilx Okanagan history and names, and the people who lost homes to fire | MAP-047, and texts in MAP-016, MAP-022, MAP-031 and MAP-041 |
+| PD-10 | What limits are set for speed, first load and hosting cost? | The host includes 5 GB of traffic a month, and a visit starts at about 8 MB | MAP-041, MAP-053 and every item that adds much data |
+| PD-11 | May visits be measured, and how, to judge success? | The page can report to a tag manager; whether this site does so was not checked | The measures in the product vision |
+
+## Changing this file
+
+A dependency is added, dropped or moved between hard and soft with its reason, in the same commit as the "Depends on" row of the backlog. Hard dependencies may not form a circle, and no item may have a hard dependency on one of
+lower priority: raise the other, or make it soft. The test checks both. On 25 December 2026 neither happens.

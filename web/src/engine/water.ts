@@ -48,13 +48,20 @@ void main(){
   c+=uSunCol*(pow(nh,mix(90.,420.,fade))*.5+pow(nh,700.)*spark*5.)*day;
   c+=vec3(.5,.6,.85)*uMoon*pow(max(dot(N,normalize(V+uMoonDir)),0.),160.)*.4;
 
+  ${'' /* a creek drawn in detail (vSize 1): clear over its cobbles, and broken white where it runs shallow */}
+  if(uInland>.5&&vSize>.5&&vSize<1.5){
+    float sn=noise(vW.xz*.045), bed=noise(vW.xz*.55)*.6+noise(vW.xz*1.7)*.4, fine=1.-smoothstep(.2,1.4,px), light=dot(uSunCol,vec3(.333))*(.3+.6*max(uSunDir.y,0.))*(.35+.65*sh)+dot(uSkyCol,vec3(.333));
+    c=mix(c,vec3(.27,.25,.19)*(.62+.7*bed*fine+.25*(1.-fine))*light,.42*pow(max(V.y,0.),.6)*smoothstep(.75,.35,sn));
+    float run=smoothstep(.50,.72,sn)*smoothstep(.52,.80,noise(vW.xz*.31+vec2(uTime*.11,-uTime*.07))*.62+noise(vW.xz*.93-vec2(uTime*.17,uTime*.13))*.38);
+    c=mix(c,vec3(.86,.90,.92)*light,run*mix(.35,.72,fine));
+  }
   if(uInland<.5){
     float foam=smoothstep(.035,0.,sd)*smoothstep(.42,.75,noise(vW.xz*.02+vec2(uTime*.01,sin(uTime*.4)*.02)))*smoothstep(14.,2.,px);
     float cap=smoothstep(.80-uWave*.16,.94-uWave*.1,noise(vW.xz*.016+uWind*uTime*.006)*.6+noise(vW.xz*.06-uWind*uTime*.02)*.4)*smoothstep(8.,1.,px)*uWave;
     c+=(vec3(.8)*foam*.22+vec3(.75)*cap)*(uSunCol*.19+uSkyCol*.6);
   }
   ${'' /* a lake freezes when enough cold has gone into it: the larger, the more (vSize: 30 log10 of its square metres) */}
-  float fz=uInland>.5&&vSize>1.?frost(vW.y):0.;
+  float fz=uInland>.5&&vSize>1.5?frost(vW.y):0.;
   if(fz>1.){
     float need=10.+60.*pow(pow(10.,vSize/30.)*1e-6,.7), nz=noise(vW.xz*.009)*.6+noise(vW.xz*.041)*.4, ice=smoothstep(.75,1.25,fz/need+(nz-.5)*.5);
     if(ice>.01){

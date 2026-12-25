@@ -32,9 +32,14 @@ if __name__ == '__main__':
     with Pool() as p: print('converted', sum(p.imap_unordered(convert, fs, 32)), 'of', len(fs))
     m = json.load(open(C + '/meta.json')); raw = gzip.open(C + '/height.bin.gz').read()
     if raw[:4] != b'LBH2': height(C + '/height.bin.gz', np.frombuffer(raw, '<i2').reshape(m['gh'], m['gw']))
+    better = [(f'{C}/fine_{k}.bin.gz', p) for k, p in enumerate(m.get('fine', []))]   # ground known better than the rest (finer.py)
+    for f, p in better:
+        raw = gzip.open(f).read()
+        if raw[:4] != b'LBH2': height(f, np.frombuffer(raw, '<i2').reshape(p['h'], p['w']))
+    better += [(f'{C}/cover_{k}.bin.gz', p) for k, p in enumerate(m.get('fine', [])) if p.get('cover')]
     H = hashlib.sha256()
-    extra = [f for f in ('tracks.json', 'ski.json') if os.path.exists(f'{C}/{f}')]
-    for f in sorted(fs) + [C + '/height.bin.gz', C + '/shore.bin.gz', C + '/shapes.json', C + '/places.json'] + [f'{C}/{f}' for f in extra]: H.update(open(f, 'rb').read())
+    extra = [f for f in ('tracks.json', 'ski.json', 'golf.json') if os.path.exists(f'{C}/{f}')]
+    for f in sorted(fs) + [C + '/height.bin.gz', C + '/shore.bin.gz', C + '/shapes.json', C + '/places.json'] + [f'{C}/{f}' for f in extra] + [f for f, _ in better]: H.update(open(f, 'rb').read())
     m['v'] = H.hexdigest()[:10]; json.dump(m, open(C + '/meta.json', 'w'), separators=(',', ':'))
     for f in ('meta.json', 'places.json', 'shapes.json', *extra): open(f'{C}/{f}.gz', 'wb').write(gzip.compress(open(f'{C}/{f}', 'rb').read(), 9, mtime=0))
     print('city version', m['v'])

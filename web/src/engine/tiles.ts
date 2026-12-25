@@ -8,13 +8,14 @@ import { toX, toZ } from '../../../shared/geo.ts';
 import { buildingMaterial, depthMaterial } from './buildings.ts';
 import { waterMaterial, shore } from './water.ts';
 import { decodeHeight, type Sections } from './codec.ts';
+import { Finer, type FineMeta } from './finer.ts';
 import { plant, type Wood } from './canopy.ts';
 import { propDepth, propGeometry, propMaterial, REACH, runsOf } from './props.ts';
 import { lampMaterial, treeDepth, treeGeometry, treeMaterial, treeUniforms } from './trees.ts';
 
 export interface CityMeta {
   lat0: number; lon0: number; tile: number; cell: number; gx0: number; gn0: number; gw: number; gh: number; built: string; v?: string;
-  /** what tile heights are counted from, metres above the sea (0 where the bake does not say) */ base?: number; /** the kinds of wood its tiles name (canopy.ts), and the share that keeps its needles */ canopy?: Wood[]; evergreen?: number; /** there are ski lifts and runs in ski.json */ ski?: boolean;
+  /** what tile heights are counted from, metres above the sea (0 where the bake does not say) */ base?: number; /** the kinds of wood its tiles name (canopy.ts), and the share that keeps its needles */ canopy?: Wood[]; evergreen?: number; /** there are ski lifts and runs in ski.json */ ski?: boolean; /** the tiles have golf courses, listed in golf.json */ golf?: boolean; /** ground known better than the rest (finer.ts) */ fine?: FineMeta[];
   tiles: Record<'g' | 'f' | 'b' | 'm' | 'l' | 't', [number, number][]>; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[]; styles: string[];
 }
 type Decoded = { head: any; s: Sections; bytes: number };
@@ -37,6 +38,7 @@ function geom(p: Int16Array, a: Uint8Array, i: Uint16Array | Uint32Array, r: num
 export class City {
   group = new THREE.Group();
   heightData!: Float32Array; meta!: CityMeta; version = ''; /** what the tiles count their heights from */ base = 0; /** the highest ground */ top = 0; /** the GPU can filter 32-bit float textures */ floatTex = false;
+  private finer: { at: Finer; tex: THREE.DataTexture; cover: THREE.DataTexture | null; box: [number, number, number, number] }[] = [];
   private have: Record<string, Set<string>> = {};
   private tiles = new Map<string, Tile>();
   private queue: Tile[] = []; private inflight = 0; private ready: (() => void)[] = [];
@@ -64,6 +66,12 @@ export class City {
     U.uEvergreen.value = m.evergreen ?? 0.14; U.uGrown.value = m.canopy ? 1 : 0;
     const t = new THREE.DataTexture(tex, m.gw, m.gh, THREE.RedFormat, F ? THREE.FloatType : THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
     U.uHeight.value = t; const z0 = -(m.gn0 + (m.gh - 1) * m.cell); U.uHeightBox.value.set(m.gx0 - m.cell / 2, z0 - m.cell / 2, m.gw * m.cell, m.gh * m.cell);
+    await Promise.all((m.fine ?? []).map(async (f, k) => {
+      const r = await fetch(`/city/fine_${k}.bin?v=${this.version}`); if (!r.ok) throw new Error('no fine ground'); const at = new Finer(f, Float32Array.from(decodeHeight(await r.arrayBuffer(), f.w, f.h), (v) => v / 16 + B));
+      const smooth = (d: Uint8Array, w: number, h: number) => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
+      const c = f.cover ? await fetch(`/city/cover_${k}.bin?v=${this.version}`).then((r) => (r.ok ? r.arrayBuffer() : null)) : null, q = c && at.covering(new Uint8Array(c));
+      this.finer.push({ at, tex: smooth(at.shading(), f.w, f.h), cover: q && smooth(q.data, q.w, q.h), box: q ? q.box : [1e9, 1e9, 1, 1] }); this.top = Math.max(this.top, at.range().hi);
+    }));
     try {
       const b = await (await fetch('/city/shore.bin?v=' + this.version)).arrayBuffer(), dv = new Float32Array(b, 0, 6), [x, z, w, hh, nw, nh] = dv; this.shoreData = new Uint8Array(b, 24); this.shoreBox = [x, z, w, hh, nw, nh];
       const st = new THREE.DataTexture(new Uint8Array(b, 24), nw, nh, THREE.RedFormat); st.minFilter = st.magFilter = THREE.LinearFilter; st.wrapS = st.wrapT = THREE.ClampToEdgeWrapping; st.needsUpdate = true;
@@ -84,6 +92,7 @@ export class City {
     }
   }
   height(x: number, z: number): number {
+    for (const f of this.finer) if (f.at.holds(x, z)) return f.at.height(x, z);
     const m = this.meta, fx = Math.min(Math.max((x - m.gx0) / m.cell, 0), m.gw - 1.001), fn = Math.min(Math.max((-z - m.gn0) / m.cell, 0), m.gh - 1.001), i = fx | 0, j = fn | 0, a = fx - i, b = fn - j, H = this.heightData, o = j * m.gw + i;
     return (H[o] * (1 - a) + H[o + 1] * a) * (1 - b) + (H[o + m.gw] * (1 - a) + H[o + m.gw + 1] * a) * b;
   }
@@ -110,6 +119,7 @@ export class City {
     const masked = (o: THREE.Mesh, which: 'gmask' | 'bmask') => { o.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (!mat.uniforms?.uMaskLo) return; mat.uniforms.uMaskLo.value = (t as any)[which] ?? 0; mat.uniformsNeedUpdate = true; }; };
     const g_ = this.relief(t.cx, t.cz, t.kind === 'f' || t.kind === 'l' ? 4000 : 1000), Y = (g_.lo + g_.hi) / 2 + 40 - this.base, R = (t.kind === 'f' || t.kind === 'l' ? 2900 : 740) + (g_.hi - g_.lo) / 2;
     if (t.kind === 'g') {
+      { const w = s.wp ? new Int16Array((s.wp.length / 4) * 3) : null; if (w) for (let i = 0, j = 0; i < s.wp.length; i += 4) { w[j++] = s.wp[i]; w[j++] = s.wp[i + 1]; w[j++] = s.wp[i + 2]; } this.lakes.set(`${t.tx}_${t.ty}`, w); }
       if (s.bp) add(new THREE.Mesh(geom(s.bp, s.ba, s.bi, R, Y), this.mats.base), 0);
       if (s.wp) { add(new THREE.Mesh(geom(s.wp, s.wa, s.wi, R, Y), this.mats.water), 4); (t as any).wet = Math.abs(this.height(t.cx, t.cz) - 2 - U.uTide.value) < 6; }
       if (s.op) add(new THREE.Mesh(geom(s.op, s.oa, s.oi, R, Y), this.mats.overlay), 1);
@@ -131,6 +141,7 @@ export class City {
         const o = new THREE.Mesh(g, treeMaterial); o.position.set(t.cx, this.base, t.cz); o.renderOrder = 8; o.visible = false; o.matrixAutoUpdate = false; o.updateMatrix(); o.userData.cast = true; o.userData.depth = treeDepth; o.userData.n = inst.length / 4; o.userData.wild = wild; o.userData.fat = 1; o.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (mat.uniforms?.uFat) { mat.uniforms.uFat.value = o.userData.fat; mat.uniformsNeedUpdate = true; } }; this.group.add(o); t.objs.push(o); o.updateMatrixWorld(true);
       }
       for (const [kind, from, n] of s.p ? runsOf(s.p) : []) {   // what stands about the streets drawn in detail
+        if (kind === 1 || kind === 2) { const k = `${t.tx}_${t.ty}`, b = this.boats.get(k) ?? []; for (let i = from; i < from + n; i++) b.push(s.p[i * 4] / 16 + t.cx, s.p[i * 4 + 2] / 16 + t.cz); this.boats.set(k, b); }
         if (!this.propGeo.has(kind)) this.propGeo.set(kind, propGeometry(kind)); const src = this.propGeo.get(kind)![0], g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', src.getAttribute('position')); g.setAttribute('anc', src.getAttribute('anc')); g.setAttribute('inst', once(new THREE.InstancedBufferAttribute(s.p.slice(from * 4, (from + n) * 4), 4, true))); g.instanceCount = n; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, Y - 20, 0), R);
         const o = new THREE.Mesh(g, propMaterial); o.position.set(t.cx, this.base, t.cz); o.renderOrder = 7; o.visible = false; o.matrixAutoUpdate = false; o.updateMatrix(); o.userData.cast = true; o.userData.depth = propDepth; o.userData.prop = kind; o.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (mat.uniforms?.uKind) { mat.uniforms.uKind.value = kind; mat.uniformsNeedUpdate = true; } }; this.group.add(o); t.objs.push(o); o.updateMatrixWorld(true);
       }
@@ -140,6 +151,15 @@ export class City {
       }
     }
   }
+  // What is moored on the water is drawn by others (live/docks.ts): they ask how high a tile draws its inland water, and which boats it has already
+  private lakes = new Map<string, Int16Array | null>(); private boats = new Map<string, number[]>();
+  /** The height of the inland water drawn nearest to a point: null where that is none within `near` metres, undefined until the ground there has come. */
+  water(x: number, z: number, near = 80): number | null | undefined {
+    const tx = Math.floor(x / 1000), ty = Math.floor(-z / 1000), w = this.lakes.get(`${tx}_${ty}`); if (!w) return w; const u = (x - tx * 1000 - 500) * 16, v = (z + ty * 1000 + 500) * 16; let d = (near * 16) ** 2, y: number | null = null;
+    for (let i = 0; i < w.length; i += 3) { const q = (w[i] - u) ** 2 + (w[i + 2] - v) ** 2; if (q < d) { d = q; y = w[i + 1]; } } return y === null ? null : y / 16 + this.base;
+  }
+  /** The boats a tile brings with it, as x, z, x, z. */
+  moored(tx: number, ty: number): number[] { return this.boats.get(`${tx}_${ty}`) ?? []; }
   private get(kind: string, tx: number, ty: number): Tile | null {
     const k = `${tx}_${ty}`; if (!this.have[kind]?.has(k)) return null;
     const key = kind + k; let t = this.tiles.get(key);
@@ -161,9 +181,14 @@ export class City {
   }
   private show(t: Tile | null, on: boolean) { if (t && t.state === 2) for (const o of t.objs) o.visible = on; }
 
+  /** The shading of the fine ground nearest to what is looked at: one piece at a time, for a city with several. */
+  private fineNear(focus: THREE.Vector3) {
+    let best = this.finer[0], d = Infinity; for (const f of this.finer) { const e = Math.hypot(Math.max(f.at.m.x0 - focus.x, 0, focus.x - f.at.x1), Math.max(f.at.m.n0 + focus.z, 0, -focus.z - f.at.n1)); if (e < d) { d = e; best = f; } }
+    if (best && U.uFine.value !== best.tex) { U.uFine.value = best.tex; U.uFineBox.value.set(...best.at.box()); U.uCover.value = best.cover; U.uCoverBox.value.set(...best.box); }
+  }
   /** Choose levels for this frame. `dist` is camera distance to each tile in metres. */
   update(cam: THREE.PerspectiveCamera, frustum: THREE.Frustum, focus: THREE.Vector3, budgetMs = 5) {
-    this.frame++;
+    this.frame++; this.fineNear(focus);
     const end = performance.now() + budgetMs; while (this.ready.length && performance.now() < end) this.ready.shift()!();
     const pxScale = Math.tan((cam.fov * Math.PI) / 360) * 2, q = this.quality, sph = new THREE.Sphere();
     const NEAR_G = (3300 * q) / pxScale, FULL = (2100 * q) / pxScale, MID = (6400 * q) / pxScale, TREE = (2700 * q) / pxScale, TREE1 = (1000 * q) / pxScale, PROP = (1500 * q) / pxScale; let water = false;
@@ -206,7 +231,7 @@ export class City {
   }
   private evict() {
     const list = [...this.tiles.values()].filter((t) => t.state === 2 && t.kind !== 'f' && t.kind !== 'l').sort((a, b) => a.used - b.used); let bytes = list.reduce((s, t) => s + t.bytes, 0); const cap = this.budget * Math.min(1, this.quality);
-    for (const t of list) { if (bytes < cap || this.frame - t.used < 240) break; bytes -= t.bytes; for (const o of t.objs) { this.group.remove(o); (o as THREE.Mesh).geometry.dispose(); } t.objs = []; t.state = 0; t.info = undefined; }
+    for (const t of list) { if (bytes < cap || this.frame - t.used < 240) break; bytes -= t.bytes; for (const o of t.objs) { this.group.remove(o); (o as THREE.Mesh).geometry.dispose(); } t.objs = []; t.state = 0; t.info = undefined; if (t.kind === 'g') this.lakes.delete(`${t.tx}_${t.ty}`); if (t.kind === 't') this.boats.delete(`${t.tx}_${t.ty}`); }
   }
   /** March a ray through building boxes of loaded tiles. Returns the first building hit; its id is the tile and the record's place in it. */
   // ---- the city in a chosen year. A city may bake, beside its tiles, the year of the building each vertex belongs to
