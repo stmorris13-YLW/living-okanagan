@@ -1,0 +1,210 @@
+{
+ "tested": "2026-12-25",
+ "kelowna_buildings": {
+  "outlines": 46477,
+  "with_height": 44691,
+  "drawn": 37587,
+  "drawn_and_surveyed": 35259,
+  "no_height_now": 34527,
+  "of_those_surveyed": 32727,
+  "checked": 5879,
+  "off_m": 0.5,
+  "off_p90_m": 1.9,
+  "bias_m": 0.25,
+  "areas": {
+   "Capri Landmark": {
+    "buildings": 409,
+    "surveyed": 346,
+    "no_height_now": 339,
+    "of_those_surveyed": 299
+   },
+   "Midtown": {
+    "buildings": 141,
+    "surveyed": 116,
+    "no_height_now": 94,
+    "of_those_surveyed": 75
+   },
+   "Downtown Kelowna": {
+    "buildings": 528,
+    "surveyed": 418,
+    "no_height_now": 387,
+    "of_those_surveyed": 304
+   },
+   "Pandosy Village": {
+    "buildings": 736,
+    "surveyed": 662,
+    "no_height_now": 655,
+    "of_those_surveyed": 601
+   },
+   "Braeloch": {
+    "buildings": 519,
+    "surveyed": 507,
+    "no_height_now": 515,
+    "of_those_surveyed": 503
+   },
+   "Upper Mission": {
+    "buildings": 933,
+    "surveyed": 919,
+    "no_height_now": 930,
+    "of_those_surveyed": 918
+   },
+   "Southridge": {
+    "buildings": 291,
+    "surveyed": 288,
+    "no_height_now": 289,
+    "of_those_surveyed": 287
+   },
+   "Okanagan Mission": {
+    "buildings": 1642,
+    "surveyed": 1577,
+    "no_height_now": 1603,
+    "of_those_surveyed": 1548
+   },
+   "Crawford": {
+    "buildings": 761,
+    "surveyed": 731,
+    "no_height_now": 732,
+    "of_those_surveyed": 706
+   },
+   "Southeast Kelowna": {
+    "buildings": 916,
+    "surveyed": 843,
+    "no_height_now": 856,
+    "of_those_surveyed": 794
+   },
+   "Lower Mission": {
+    "buildings": 1687,
+    "surveyed": 1613,
+    "no_height_now": 1622,
+    "of_those_surveyed": 1557
+   },
+   "Kettle Valley": {
+    "buildings": 1470,
+    "surveyed": 1362,
+    "no_height_now": 1418,
+    "of_those_surveyed": 1320
+   },
+   "Magic Estates": {
+    "buildings": 1052,
+    "surveyed": 1025,
+    "no_height_now": 1046,
+    "of_those_surveyed": 1020
+   },
+   "Glenmore": {
+    "buildings": 2202,
+    "surveyed": 2157,
+    "no_height_now": 2168,
+    "of_those_surveyed": 2131
+   },
+   "North End": {
+    "buildings": 1652,
+    "surveyed": 1511,
+    "no_height_now": 1574,
+    "of_those_surveyed": 1463
+   },
+   "Dilworth Mountain": {
+    "buildings": 2327,
+    "surveyed": 2242,
+    "no_height_now": 2210,
+    "of_those_surveyed": 2145
+   },
+   "Rutland": {
+    "buildings": 7409,
+    "surveyed": 7010,
+    "no_height_now": 7048,
+    "of_those_surveyed": 6768
+   },
+   "Black Mountain": {
+    "buildings": 1448,
+    "surveyed": 1414,
+    "no_height_now": 1414,
+    "of_those_surveyed": 1397
+   },
+   "Wilden": {
+    "buildings": 1160,
+    "surveyed": 1049,
+    "no_height_now": 742,
+    "of_those_surveyed": 644
+   },
+   "UBC Okanagan": {
+    "buildings": 1025,
+    "surveyed": 916,
+    "no_height_now": 817,
+    "of_those_surveyed": 726
+   },
+   "Quail Ridge": {
+    "buildings": 276,
+    "surveyed": 242,
+    "no_height_now": 79,
+    "of_those_surveyed": 46
+   },
+   "North Kelowna": {
+    "buildings": 347,
+    "surveyed": 330,
+    "no_height_now": 63,
+    "of_those_surveyed": 52
+   },
+   "McKinley Landing": {
+    "buildings": 314,
+    "surveyed": 280,
+    "no_height_now": 97,
+    "of_those_surveyed": 67
+   },
+   "East Kelowna": {
+    "buildings": 767,
+    "surveyed": 728,
+    "no_height_now": 744,
+    "of_those_surveyed": 724
+   },
+   "Guisachan": {
+    "buildings": 3100,
+    "surveyed": 2910,
+    "no_height_now": 2980,
+    "of_those_surveyed": 2852
+   },
+   "Kirschner Mountain": {
+    "buildings": 682,
+    "surveyed": 658,
+    "no_height_now": 569,
+    "of_those_surveyed": 552
+   },
+   "The Ponds": {
+    "buildings": 468,
+    "surveyed": 434,
+    "no_height_now": 454,
+    "of_those_surveyed": 423
+   },
+   "Benvoulin": {
+    "buildings": 711,
+    "surveyed": 660,
+    "no_height_now": 646,
+    "of_those_surveyed": 609
+   },
+   "Tower Ranch": {
+    "buildings": 653,
+    "surveyed": 603,
+    "no_height_now": 593,
+    "of_those_surveyed": 560
+   },
+   "Gallagher's Canyon": {
+    "buildings": 1462,
+    "surveyed": 1369,
+    "no_height_now": 1379,
+    "of_those_surveyed": 1330
+   },
+   "McKinley Beach": {
+    "buildings": 499,
+    "surveyed": 339,
+    "no_height_now": 464,
+    "of_those_surveyed": 306
+   }
+  }
+ },
+ "kelowna_other": {
+  "contours_1m": 99362,
+  "streams": 489,
+  "top_of_bank": 249,
+  "trees": 24605,
+  "street_lights": 16962
+ }
+}
