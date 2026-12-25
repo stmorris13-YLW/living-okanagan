@@ -77,7 +77,7 @@ eight different folders on eight machines.
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
-| [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | under way: planning documents only |
+| [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | ready for validation: planning documents only |
 
 ## Files more than one workstream has changed
 
@@ -413,7 +413,7 @@ Settled: the numbers, by the release of 25 December.
 | Field | Value |
 |---|---|
 | Task | The geographic programme: the map's 111 areas in regional programmes, one way to assess them, a register of opportunities for each region, and their place in the backlog and the queue. Planning only |
-| Status | active |
+| Status | ready for validation |
 | Branch | `claude/geographic-programme` |
 | Owner | the session "Geographic programme framework for Living Okanagan" |
 | Owns | none |
@@ -422,10 +422,13 @@ Settled: the numbers, by the release of 25 December.
 | Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another. WS-COVERAGE is doing Q001: its state and authorisation in the queue are left as they are |
-| Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `docs/WORKTREE-REGISTER.md` (this entry) |
+| Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `docs/WORKTREE-REGISTER.md` (this entry) `docs/GEOGRAPHIC-PROGRAMME.md` `docs/GEOGRAPHIC-OPPORTUNITIES.md` `docs/regions/` `cities/kelowna/tests/geographic-programme.test.ts` |
+| Against main | nothing behind at `6168a3d`. A trial merge is clean with main, WS-RELEASE and WS-NORTHEND. With WS-COVERAGE only this register conflicts, as both add an entry at its end: keep both |
+| Risks | the first assessment and the scores come from files, not from the audit. The outcome of Q001 in the queue was refined at the user's request while WS-COVERAGE is at work on it: the wider report is not part of what the user authorised there until they say so in that session |
 | Depends on | nothing |
-| Tests | not run yet |
-| Next action | write the programme |
+| Tests | passed on 25 December 2026: types; Kelowna 501 (4 skipped); Boston 441 (6 skipped); production build. The new test was seen to fail on six deliberate mistakes. Nothing was looked at in the browser: nothing drawn has changed |
+| Can resume | yes |
+| Next action | the user reads it, and answers PD-12 to PD-15. Put right the grades and scores from the audit's report when it is accepted |
 
 ## Finished before the register
 
