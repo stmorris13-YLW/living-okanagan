@@ -33,7 +33,7 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 | Role | Who |
 |---|---|
 | Integration owner | `WS-RELEASE`, named by the user on 25 December 2026, for joining branches on `claude/next-release` when the user says so for each. Merging to main stays with the user, on GitHub |
-| Map-release owner | `WS-HEIGHTS`, named by the user on 25 December 2026, for the release with Kelowna's surveyed heights and the canal at Oyama, until the user names another. `WS-RELEASE` had the role before. Each release still needs the user's yes, and only the user merges it to main |
+| Map-release owner | `WS-PENTICTON`, named by the user on 25 December 2026, for the release with Penticton's three models (Q011), until the user names another. `WS-HEIGHTS` had the role before. Each release still needs the user's yes, and only the user merges it to main |
 
 To give a role to a workstream, put its ID here in backticks.
 
