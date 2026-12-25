@@ -327,23 +327,23 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 
 ## Data that has to be found or cleared
 
-"Not tested" means that nobody has read the terms or fetched anything for this purpose. These are questions, not sources.
+"Not tested" means that nobody has read the terms or fetched anything for this purpose. These are questions, not sources. What is missing in one place, and what was found there, is in the [register of opportunities](GEOGRAPHIC-OPPORTUNITIES.md).
 
 | Item | What is missing |
 |---|---|
 | MAP-011 | Open data of municipalities other than Kelowna: not established |
-| MAP-012 | Coverage of the laser survey beyond Kettle Valley: not established |
+| MAP-012 | The laser survey was tested on 25 December 2026: it covers 68% of the map and 107 of the 111 areas (OPP-001). A source for Lumby, Beaverdell, Carmi and Big White: not tested (OPP-805) |
 | MAP-013 | Building records: no source verified; reuse terms unknown |
 | MAP-014 | Lake depths: no source verified |
 | MAP-015 | Forest inventory beyond what is in use: not tested |
 | MAP-016 | Geology: not tested |
-| MAP-017 | Official park boundaries: not tested |
+| MAP-017 | The Province's park boundaries answered on 25 December 2026; terms not read. Those of regional districts and municipalities: not tested (OPP-003) |
 | MAP-018 | Beach facts outside Kelowna: not collected |
 | MAP-019 | Official trail data: not tested |
 | MAP-020 | Municipal cycling networks: not tested |
 | MAP-021 | Municipal facility lists: not tested |
 | MAP-022 | Rights to descriptions |
-| MAP-023 | Provincial campground and recreation site data: not tested |
+| MAP-023 | The Province's recreation sites answered on 25 December 2026; terms not read. Provincial campgrounds: not tested (OPP-004) |
 | MAP-024 | Crops by field: not tested |
 | MAP-025 | Event listings: no feed verified |
 | MAP-028 | Watershed boundaries: not tested |
@@ -377,6 +377,10 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | PD-09 | Which stories are told, by whom, and with whose permission? | Includes syilx Okanagan history and names, and the people who lost homes to fire | MAP-047, and texts in MAP-016, MAP-022, MAP-031 and MAP-041 |
 | PD-10 | What limits are set for speed, first load and hosting cost? | The host includes 5 GB of traffic a month, and a visit starts at about 8 MB | MAP-041, MAP-053 and every item that adds much data |
 | PD-11 | May visits be measured, and how, to judge success? | The page can report to a tag manager; whether this site does so was not checked | The measures in the product vision |
+| PD-12 | Do the eight regions stand as proposed? | A few places fit two regions or none: the west shore north of West Kelowna, Parker Cove, Ellison and the airport, Joe Rich, Faulder, and two names. The evidence and a proposal for each are in the [programme](GEOGRAPHIC-PROGRAMME.md#what-did-not-fit-and-what-is-proposed) | nothing at once: the audit can report by the proposed regions. Later it means moving rows |
+| PD-13 | May reserve communities be asked what they would like shown, by whom, and until then what is left as it is? | Four areas are reserves, and eight more reserves have no name on the map. It is theirs to say, not ours | OPP-015, and cards for places on reserve land |
+| PD-14 | After what is under way: depth in Kelowna's next neighbourhoods, or first a set of landmarks in the communities that have none? | Kelowna has 137 of 143 landmark cards. The [recommended sequence](GEOGRAPHIC-OPPORTUNITIES.md#recommended-sequence) puts Penticton, West Kelowna and Vernon first | the order of MAP-011 and MAP-022: OPP-301, OPP-302 and OPP-303 against OPP-702, OPP-401 and OPP-101 |
+| PD-15 | Do the two [proposed additions](GEOGRAPHIC-OPPORTUNITIES.md#proposed-additions-to-the-backlog) become items: surveyed ground for the whole region, and places with their official boundaries? | No existing item covers them | OPP-001 beyond the areas that have it, and OPP-002 |
 
 ## Changing this file
 
