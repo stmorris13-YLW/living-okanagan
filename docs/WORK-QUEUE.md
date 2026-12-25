@@ -6,11 +6,11 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 
 ## The queue
 
-On 25 December 2026 **only Q001 is authorised**, and it is in review. The other seven are proposals.
+On 25 December 2026 **only Q001 has been authorised**, and it is complete. The other seven are proposals.
 
 | Queue ID | Work | Backlog | Mode | State | Authorisation | Waits for |
 |---|---|---|---|---|---|---|
-| Q001 | Regional map coverage audit | MAP-010 | research | review | authorised by the user, 25 December 2026: grade all 111 areas and the land between them on the released map `living-kelowna-city-35b1cece0c.tar`, as a report and a script that can be run again; branch `claude/coverage-audit`; no application file changes | nothing |
+| Q001 | Regional map coverage audit | MAP-010 | research | complete | authorised by the user, 25 December 2026: grade all 111 areas and the land between them on the released map `living-kelowna-city-35b1cece0c.tar`, as a report and a script that can be run again; branch `claude/coverage-audit`; no application file changes | nothing |
 | Q002 | Data provenance, freshness and observed/estimated framework | MAP-049, MAP-050, MAP-051 | assessment | proposed | not authorised | nothing but the yes, for the assessment |
 | Q003 | Reusable layer architecture assessment | MAP-057 | assessment | proposed | not authorised | nothing but the yes; better after Q002 |
 | Q004 | Universal layer management | MAP-002 | implementation | proposed | not authorised | Q002, Q003 |
@@ -93,7 +93,7 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Workstreams | Measures areas that every feature workstream is changing, and changes none of their files. Their unmerged work is reported as "under way" |
 | Before starting | fetch; decide with the user which map is measured (the released one is suggested, `living-kelowna-city-825a949df0.tar` on 25 December, with a note on what open branches will change); read the register |
 | Mode | research |
-| State | review |
+| State | complete |
 | Readiness | every condition for `ready` appears to be met: no hard dependency, no shared file, no open decision |
 | Authorisation | authorised by the user, 25 December 2026: grade all 111 areas and the land between them on the released map `living-kelowna-city-35b1cece0c.tar`, as a report and a script that can be run again; branch `claude/coverage-audit`; no application file changes |
 | Accepted when | the criteria of MAP-010 are met, no application file has changed, and the user has read the report |

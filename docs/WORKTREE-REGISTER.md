@@ -19,7 +19,7 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 | Role | Who |
 |---|---|
 | Integration owner | `WS-RELEASE`, named by the user on 25 December 2026, for joining branches on `claude/next-release` when the user says so for each. Merging to main stays with the user, on GitHub |
-| Map-release owner | `WS-RELEASE`, named by the user on 25 December 2026. Each release still needs the user's yes, and only the user merges it to main |
+| Map-release owner | `WS-HEIGHTS`, named by the user on 25 December 2026, for the release with Kelowna's surveyed heights and the canal at Oyama, until the user names another. `WS-RELEASE` had the role before. Each release still needs the user's yes, and only the user merges it to main |
 
 To give a role to a workstream, put its ID here in backticks.
 
@@ -77,8 +77,8 @@ eight different folders on eight machines.
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; its map is on `tiles`, the user merges |
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
-| [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | none | ready for validation: research only, no shared files |
-| [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | all of it | ready for validation; needs a map release |
+| [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | all of it (pull request 21) | complete |
+| [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | the heights (pull request 23) | under way: the map release |
 
 ## Files more than one workstream has changed
 
@@ -414,7 +414,7 @@ Settled: the numbers, by the release of 25 December.
 | Field | Value |
 |---|---|
 | Task | Q001 (MAP-010, issue 9): grade what the released map shows in each of the 111 areas and the land between them, with a script that can be run again, and rank the gaps |
-| Status | ready for validation |
+| Status | complete: on main, and the user has read the report |
 | Branch | `claude/coverage-audit` |
 | Owner | the session started with `/living-ok-build Q001` |
 | Owns | none |
@@ -427,14 +427,14 @@ Settled: the numbers, by the release of 25 December.
 | Against main | `6168a3d` merged in, as the user asked; 0 behind |
 | Depends on | nothing. Measures `living-kelowna-city-35b1cece0c.tar` |
 | Tests | types; all tests for Kelowna; the page build for Kelowna; its own 11 tests; measured twice with the same result. Ten areas looked at on screen, by night and by day |
-| Next action | the user reads `docs/COVERAGE-AUDIT.md`. Its pull request to main was opened with the user's yes on 25 December 2026 |
+| Next action | nothing |
 
 ### WS-HEIGHTS
 
 | Field | Value |
 |---|---|
 | Task | Kelowna's buildings at their surveyed heights, from the City's 2021 building survey, outside the neighbourhoods that have them already |
-| Status | ready for validation |
+| Status | active: the map release |
 | Branch | `claude/kelowna-heights` |
 | Owner | the session that made the coverage audit |
 | Owns | `cities/kelowna/bake/measured.py` `cities/kelowna/bake/test_measured.py` |
@@ -444,9 +444,9 @@ Settled: the numbers, by the release of 25 December.
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another. `tools/bake/bake.py` is left alone: WS-NORTHEND has unmerged work in it |
 | Modifies | `cities/kelowna/bake/more.py` (two lines) `cities/kelowna/bake/test_kettle.py` (what `more.py` adds) `docs/KELOWNA.md` `docs/WORKTREE-REGISTER.md` (this entry) |
-| Depends on | a map release, which needs its own yes and is WS-RELEASE's to make |
-| Tests | types; all tests and the page build for Kelowna, Boston and Seattle; the bake's own tests; a window of 30 tiles baked from main and from this branch: only buildings differ. Looked at by day and at night, before and after. Not in winter or on a phone. No full bake |
-| Next action | a map release, which needs the user's yes |
+| Depends on | the map-release role, which this workstream has once it stands on main |
+| Tests | types; all tests and the page build for Kelowna, Boston and Seattle; the bake's own tests. A full bake of `63a8892` gave the map `5ebcb33b98`, 93.6 MB packed (93.5 before), not published: 25,537 buildings change height, 10 towers come, the canal at Oyama is drawn, and some 30 ground tiles differ by a few points, as they do in a bake of main without the heights on the same machine. With it installed: Kelowna's tests (496 passed, 2 skipped) and the page build. Looked at by day, at night, in summer, in snow and at a phone's size, at a dozen places. Not on a real phone |
+| Next action | with the role on main: pack the map, add it to `tiles`, check the download, commit `tiles.env`, and open the pull request that puts it live, which the user merges by hand |
 
 ## Finished before the register
 
