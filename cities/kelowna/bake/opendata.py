@@ -20,17 +20,18 @@ def layer(geo, name, layer, fields):
         os.makedirs(os.path.dirname(path), exist_ok=True); json.dump(out, open(path + '.part', 'w')); os.replace(path + '.part', path)
     return [(x, y, p) for x, y, p in json.load(open(path)) if x is not None]
 
-def shapes(geo, name, layer, fields, within):
+def shapes(geo, name, layer, fields, within, slack=0.0):
     """[(shapely geometry in lon/lat, properties)] of every line or polygon of a layer that meets a box (west, south, east, north).
     The server gives no more than 2,000 at a time and no order to trust, so they are asked for by their numbers, each once: in the
-    licences a number is a lot's, and brings all of the licences there."""
+    licences a number is a lot's, and brings all of the licences there. `slack` (degrees) lets it leave out
+    corners that lie that close to the line without them: the contours have one every few centimetres."""
     import shapely.geometry
     at = [round(v, 6) for v in within]; path = os.path.join(geo, 'misc', f'{name}_{zlib.crc32(repr(at).encode()):08x}.json')
     if not os.path.exists(path):
         box = f"geometry={','.join(map(str, at))}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects"
         ids = get(layer, box + '&returnIdsOnly=true&f=json').get('objectIds') or []; each = sorted(set(ids))
         def ask(i):
-            q = urllib.parse.urlencode(dict(objectIds=','.join(map(str, each[i:i + 200])), outFields=','.join(fields), outSR=4326, f='geojson')).encode()
+            q = urllib.parse.urlencode(dict(objectIds=','.join(map(str, each[i:i + 200])), outFields=','.join(fields), outSR=4326, f='geojson', **(dict(maxAllowableOffset=slack, geometryPrecision=6) if slack else {}))).encode()
             d = json.load(urllib.request.urlopen(urllib.request.Request(f'{BASE}/{layer}/query', data=q), timeout=90))
             if 'error' in d: raise RuntimeError(f"{layer}: {d['error']}")
             return d['features']
