@@ -85,6 +85,7 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Field | Value |
 |---|---|
 | Backlog | MAP-010 |
+| Issue | [#9](https://github.com/stmorris13-YLW/living-okanagan/issues/9) |
 | Objective | Establish a factual baseline of what the map shows and how well, area by area |
 | Outcome | a report and a script that can be run again; a ranked list of gaps |
 | Priority | P0 |
@@ -103,6 +104,7 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Field | Value |
 |---|---|
 | Backlog | MAP-049, MAP-050, MAP-051 |
+| Issue | [#10](https://github.com/stmorris13-YLW/living-okanagan/issues/10) (MAP-049), [#11](https://github.com/stmorris13-YLW/living-okanagan/issues/11) (MAP-050), [#12](https://github.com/stmorris13-YLW/living-okanagan/issues/12) (MAP-051) |
 | Objective | Agree on one way to say where data comes from, how old it is and how it is known |
 | Outcome | first an assessment: the vocabulary, what the registry already does, what is missing, and a plan in small steps. Building it is a second yes |
 | Priority | P0 |
@@ -121,6 +123,7 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Field | Value |
 |---|---|
 | Backlog | MAP-057 |
+| Issue | [#13](https://github.com/stmorris13-YLW/living-okanagan/issues/13) |
 | Objective | Find out whether, and where, layers should share more structure, and what must be left alone |
 | Outcome | **an assessment only, not a rewrite.** Existing patterns with their costs, recommended boundaries, a safe order of steps, and "change nothing" as an option that is taken seriously |
 | Priority | P0 |
@@ -211,6 +214,7 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Field | Value |
 |---|---|
 | Backlog | MAP-017, MAP-018, MAP-019, MAP-020, MAP-021, MAP-022, MAP-023, MAP-024, MAP-025 |
+| Issue | [#14](https://github.com/stmorris13-YLW/living-okanagan/issues/14), one for all nine |
 | Objective | Know, for the nine discovery items, which data exists, on what terms, how complete it is, and what is already built |
 | Outcome | one report: for each item what WS-COURTS, WS-GOLF, WS-BEACHES and the others already provide, what is missing, sources tested, and a suggested order |
 | Priority | P1 |
@@ -235,7 +239,7 @@ First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 06
 | C3 | Work that was not registered | **settled**: the Rail Trail is WS-RAILTRAIL and `claude/next-release` is WS-RELEASE, each on its own branch until merged. `claude/rutland` is joined in the second | nothing |
 | C4 | **Work outside main**: Beaches, Gyro and Rutland on `claude/next-release`; the Rail Trail; WS-NORTHEND's surveyed ground | open. The first is ready for validation and needs its map published before it is merged | the user's yes to that release. WS-RELEASE is the map-release owner |
 | C5 | The rules, the skill and this backlog were on three branches | **settled**: all on main (pull requests 1, 4 and 5) | nothing |
-| C6 | GitHub Issues are off | decided on 25 December 2026: they are to be on (PD-04). The links that led to the original project are put right | the user turns the switch: Settings, General, Features, Issues |
+| C6 | GitHub Issues were off | **settled** on 25 December 2026: the user turned them on. The links that led to the original project are put right | nothing |
 
 ## Overlap with existing work
 
@@ -261,9 +265,8 @@ The register stays the authority on who is doing what. If this table and the reg
 
 **The model**: a GitHub issue is the source of truth for one task that can be carried out. The backlog keeps the meaning, the queue the order and readiness, the register who is doing it.
 
-**Now**: the user decided on 25 December 2026 that Issues are to be on. The switch is not turned yet: it is under Settings, General, Features, and a Claude session cannot turn it. Until then a task's details stand in the backlog and its state in this file.
-
-Once it is on, six come first, and the user has agreed to them: MAP-010 (Q001); MAP-049, MAP-050 and MAP-051 (Q002); MAP-057 (Q003); and one for Q008, whose report covers nine items. After those, an issue is made when its item is about to be authorised, not 57 at once.
+**Now**: Issues are on since 25 December 2026, and six are made: [#9](https://github.com/stmorris13-YLW/living-okanagan/issues/9) for Q001, [#10](https://github.com/stmorris13-YLW/living-okanagan/issues/10), [#11](https://github.com/stmorris13-YLW/living-okanagan/issues/11) and [#12](https://github.com/stmorris13-YLW/living-okanagan/issues/12) for Q002, [#13](https://github.com/stmorris13-YLW/living-okanagan/issues/13) for Q003, and [#14](https://github.com/stmorris13-YLW/living-okanagan/issues/14) for Q008, whose report covers nine items. Q004 to Q007 have none yet. An issue is
+made when its item is about to be authorised, not 57 at once.
 
 - Title: `MAP-010: Regional geographic coverage audit`. One issue for each MAP item; a queue item with several gets one for each that is worked on. Q008 is the exception.
 - Body: a link to the backlog item, the scope agreed, its hard dependencies as links, the acceptance criteria as a list to tick, the workstreams to coordinate with. Where an assessment comes first, its criteria and those of the building stand apart, and the second needs its own yes. Every issue says that it authorises nothing. Labels: `enhancement` and the epic, such as `E02`.
