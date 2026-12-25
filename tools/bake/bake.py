@@ -125,7 +125,8 @@ if BAKE.get('beaches') and LAKE_LEVEL is not None and ocean:
     lines_ = lambda boxes: [(to_local(g), e) for g, e in hs_.CONTOURS(GEO, [tuple(float(v) for v in (*inv(b[0], b[1]), *inv(b[2], b[3]))) for b in boxes])] if hasattr(hs_, 'CONTOURS') else []
     sands_ = soft_ + stony_; STONES = STRtree(stony_); SHORE = beach.Fine(sands_, big_ocean, LAKE_LEVEL, lines_, HG, GX0, GN0, CELL)
     bed_ = [beach.under(soft_, big_ocean), beach.under(stony_, big_ocean)]; BEDS = [(p, k) for k, g in enumerate((bed_[0], shapely.difference(bed_[1], bed_[0]))) for p in beach.polygons(g)]
-    GAPS = [(p, k) for k, l in enumerate((soft_, stony_)) for q in l for p in beach.polygons(beach.joined(q, big_ocean))]; bd_tree, gp_tree = STRtree([b[0] for b in BEDS]), STRtree([b[0] for b in GAPS])
+    firm_ = [g for g, c, _, _ in L['area'] if c in ('scrub', 'wetland', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'playground', 'pool')]; fm_ = STRtree(firm_)      # what the sand between a beach and the water does not cover
+    GAPS = [(p, k) for k, l in enumerate((soft_, stony_)) for q in l for p in beach.polygons(beach.joined(q, big_ocean, [firm_[i] for i in fm_.query(q.buffer(10), predicate='intersects')]))]; bd_tree, gp_tree = STRtree([b[0] for b in BEDS]), STRtree([b[0] for b in GAPS])
 AREAS = sorted([(p, c) for g, c, n, s in L['area'] for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > 20], key=lambda a: (area_order.index(a[1]), -a[0].area))
 if SHORE is not None: AREAS += [(p, 'grass') for g, n in mine('LAWNS') for p in beach.polygons(g)]      # mown parks, whatever a satellite makes of their trees: last, so that every other area keeps its number, and its shade
 ar_tree = STRtree([a[0] for a in AREAS])
@@ -435,8 +436,8 @@ def ground_tile(tx, ty):
     byc = collections.defaultdict(list)
     for k in ar_tree.query(bx, predicate='intersects'): byc[AREAS[k][1]].append(k)
     def shape(k): q = shapely.intersection(AREAS[k][0], bx); return q if seen_land is None or q.is_empty else shapely.intersection(q, dry if AREAS[k][1] == 'beach' else seen_land)
-    for k in gp_tree.query(bx, predicate='intersects') if sandy else []: drape(ov_, shapely.intersection(GAPS[k][0], bx), cells, ct, MAT['beach'], height, rnd=GAPS[k][1])
     for c, k, q in painted(byc, bx, land, shape): drape(ov_, q, cells, ct, MAT[c], height, rnd=shut if c == 'wood' else AREA_INFO.get(k, k % 256))
+    for k in gp_tree.query(bx, predicate='intersects') if sandy else []: drape(ov_, shapely.intersection(GAPS[k][0], bx), cells, ct, MAT['beach'], height, rnd=GAPS[k][1])
     for k in ps_tree.query(bx, predicate='intersects'):
         if PISTES[k][0].geom_type.endswith('Polygon'): drape(ov_, shapely.intersection(shapely.intersection(PISTES[k][0], bx), land), cells, ct, MAT['piste'], height, rnd=ski.info(PISTES[k][1], PISTES[k][3], PISTES[k][5]))
     runs(ov_, bx, 12, True)
