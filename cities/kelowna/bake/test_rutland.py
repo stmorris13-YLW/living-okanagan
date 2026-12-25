@@ -50,6 +50,14 @@ def test_each_keeps_to_its_own_ground():
         for v, _, _ in shape(m):
             out = [tuple(p) for p in v[:, :2] if not ground.contains(shapely.Point(p))]; assert not out, (name, out[:3])
 
+def test_low_things_lie_on_whatever_ground_there_is():
+    """a track, a wet floor and a play area follow the ground: tipped, each stands over it as it would over level ground"""
+    hill = lambda x, n: 400 + np.asarray(x) * .08 - np.asarray(n) * .03 + np.sin(np.asarray(x) / 20)
+    for name in ('Kelowna BMX Club', 'Ben Lee Waterpark', 'Ben Lee Park playground'):
+        m = next(m for m in MINE if m['name'] == name); assert m['land']; g = float(hill(0, 0)); lie = m['pieces'](0.0, 0.0, g, hill); flat = m['pieces'](0.0, 0.0, 0.0)
+        a = np.concatenate([np.asarray(v)[:, 2] - hill(np.asarray(v)[:, 0], np.asarray(v)[:, 1]) for v, *_ in lie]); b = np.concatenate([np.asarray(v)[:, 2] for v, *_ in flat]); d = a - b
+        assert (d.min() > -.6 and d.max() < 1.1) if 'BMX' in name else abs(d).max() < 1e-6, (name, d.min(), d.max())      # the track is level from side to side, and so stands on the higher one
+
 def test_the_maps_own_blocks_make_way():
     """the outlines of these buildings as the map has them (metres from the model) leave nothing behind"""
     from solids import residual, replaces
