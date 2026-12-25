@@ -47,6 +47,9 @@ Then check what it guessed:
   Left out, the city keeps the engine's paler map colours.
 - **`landmarks`.** Places the map's own records say little about: `{ "name": "The Sails", "kind": "Public art, 1978", "at": [-206, -98], "km": 3, "about": "...", "link": ["City", "https://..."] }`,
   `at` being metres east and north of `center`. Each gets a label out to `km` of camera distance and is found by search; the card of a building or a hand-built model of the same name shows `about`.
+- **`places/`.** Optional, for a city that several people or sessions detail at once: a folder beside `city.json` with a file for each part of the city,
+  `places/<part>.json`: `{ "order": 30, "places": [...], "landmarks": [...] }`, written as in `city.json`, one view or landmark to a line. They are joined to
+  what `city.json` has, by `order` and then by name. A landmark's name may be in one file only. Kelowna is the example.
 - **`rinks`.** Outdoor ice: `{ "name": "...", "at": [-45, 137], "size": [58, 22.5], "bearing": 7.7, "season": ["2026-12-21", "2027-02-28"], "hours": [6, 23] }`.
   There is ice for the season and simulated skaters in the hours. Change the season every year.
 - **`ski`.** For a place with a ski hill: `{ "season": ["2026-12-03", "2027-04-04"], "hours": [9.25, 16], "lifts": { "Lara's Gondola": [7.75, 22] } }`.
@@ -98,7 +101,7 @@ Optional files make the bake better. Add them when you want to, and bake again:
 | `bake/buildings.py`, `bake/kerbs.py` | What the city knows of a detailed neighbourhood, for a box (west, south, east, north): `BUILDINGS(geo, box)` gives (outline, height in metres or `None`, use) and `KERBS(geo, box)` gives (a line along the kerb, the share of it full of parked cars). Without them the widths of streets are typical ones. Kelowna's read its open data. |
 | `bake.json` → `"podiums": true` | A tower mapped only as a part of a building it does not cover is drawn, standing on the rest of the building. |
 | `bake.json` → `"lanes": [[regex, lanes]]` | How many lanes a street has, by its name, where the map does not say. |
-| `bake/landmarks.py` | Landmarks modelled by hand: `MODELS`, each with a name, a place, a radius and `pieces(x, n, ground)`. `solids.py` has the shapes and `paint("#hex")` for plain colours. Toronto's and Kelowna's are examples. |
+| `bake/landmarks.py` | Landmarks modelled by hand: `MODELS`, each with a name, a place, a radius and `pieces(x, n, ground)`. `solids.py` has the shapes and `paint("#hex")` for plain colours. Toronto's is one file; Kelowna's finds a module for each neighbourhood beside it. |
 | `bake/trees.py`, `bake/lamps.py` | The city's own street trees (`TREES(geo)`: longitude, latitude, height, group) and street lights (`LAMPS(geo)`: longitude, latitude, and if known `"davit"` or `"post"`, the kind of pole drawn in a detailed neighbourhood). Leave the areas `lamps.py` covers out of `"lit"`. Kelowna's are short examples. |
 
 **Hills and wild land.** Where nobody has mapped what covers the ground, the bake takes it from satellite land cover, by way of

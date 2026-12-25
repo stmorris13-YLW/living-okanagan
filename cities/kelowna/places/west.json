@@ -1,0 +1,10 @@
+{
+  "order": 70,
+  "places": [
+    ["Bennett Bridge", {"x": -1080, "z": 865, "dist": 2600, "az": 20, "tilt": 22}],
+    ["West Kelowna", {"x": -6200, "z": 3100, "dist": 5200, "az": 30, "tilt": 32}],
+    ["Mount Boucherie", {"x": -5494, "z": 3700, "dist": 5000, "az": -40, "tilt": 24}],
+    ["Westbank Centre", {"x": -9500, "z": 6200, "dist": 3600, "az": 20, "tilt": 30}],
+    ["Glenrosa", {"x": -11900, "z": 5400, "dist": 4600, "az": 60, "tilt": 30}]
+  ]
+}

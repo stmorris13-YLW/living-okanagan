@@ -1,6 +1,6 @@
 """Landmarks of the Mission and of Mission Creek, built by hand (our own work: no third-party models, and nothing traced from a
 photograph). Each stands on the outline the map has for it, as tall as the City's building survey says; its roof, colours and
-windows are our reading of written descriptions, and city.json "landmarks" says so on the card. Read by landmarks.py, whose Kit
+windows are our reading of written descriptions, and the cards in places/ say so on the card. Read by landmarks.py, whose Kit
 of solids it is given: local metres, x east, n north, z up."""
 import math, numpy as np
 from shapely.geometry import Point, Polygon, box
