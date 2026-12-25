@@ -25,7 +25,7 @@ To give a role to a workstream, put its ID here in backticks.
 
 ## Where things stand
 
-Looked up on GitHub on 25 December 2026, about 06:15 UTC, with main at `6f2ab74`. Where this and a workstream's own entry differ, this is the newer. The entries themselves are left for their workstreams to bring up to date, as the rule above says.
+Looked up on GitHub on 25 December 2026, about 06:15 UTC, with main at `cd6103a`. Where this and a workstream's own entry differ, this is the newer. The entries themselves are left for their workstreams to bring up to date, as the rule above says.
 
 Six workstreams reached main together that day, with their map, by pull request 3, which the user merged. That their commits are on main does not say that their task is finished: only the workstream or the user can.
 
@@ -40,9 +40,9 @@ Six workstreams reached main together that day, with their map, by pull request 
 | `claude/modest-ptolemy-5amail` (WS-PANDOSY) | `3332b34` | 4 commits: Gyro Beach Park, joined in `claude/next-release`. The village itself is on main (pull request 2) |
 | `claude/practical-allen-jpphmr` (WS-BEACHES) | `ad89b25` | all 10 commits, joined in `claude/next-release` |
 | `claude/rutland`, which has no entry of its own | `c38f5e0` | all 8 commits, joined in `claude/next-release` |
-| `claude/next-release` (WS-RELEASE) | `3d0fcd8` | Beaches, Gyro and Rutland together. Its entry is on that branch until it is merged. **Needs a map release before the merge** |
+| `claude/next-release` (WS-RELEASE) | `1881916` | Beaches, Gyro and Rutland together. Its entry is on that branch until it is merged. **Needs a map release before the merge** |
 | `claude/nice-newton-yh9198` (WS-RAILTRAIL) | `aaad08f` | the Okanagan Rail Trail. Its entry is on that branch until it is merged |
-| `chore/worktree-governance`, `claude/hopeful-planck-x7n0hj` (WS-SKILL) | | nothing: pull requests 1 and 4 |
+| `chore/worktree-governance`, `claude/hopeful-planck-x7n0hj` (WS-SKILL) | | nothing: pull requests 1, 4 and 6 |
 
 ## Where the first entries come from
 

@@ -233,7 +233,7 @@ First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 06
 | C1 | Two lists of ground numbers | **settled**: the release fixed them, and `SHARED-NUMBERS.md` says the same | nothing |
 | C2 | The register was behind | **mostly settled**: its shared part is kept up to date on main. The entries of the first eight workstreams still say what they said on 24 December | each renews its own entry when it next works |
 | C3 | Work that was not registered | **settled**: the Rail Trail is WS-RAILTRAIL and `claude/next-release` is WS-RELEASE, each on its own branch until merged. `claude/rutland` is joined in the second | nothing |
-| C4 | **Work outside main**: Beaches, Gyro and Rutland on `claude/next-release`; the Rail Trail; WS-NORTHEND's surveyed ground | open. The first is ready for validation and needs its map published before it is merged | the user's yes to that release, and a map-release owner named in the register |
+| C4 | **Work outside main**: Beaches, Gyro and Rutland on `claude/next-release`; the Rail Trail; WS-NORTHEND's surveyed ground | open. The first is ready for validation and needs its map published before it is merged | the user's yes to that release. WS-RELEASE is the map-release owner |
 | C5 | The rules, the skill and this backlog were on three branches | **settled**: all on main (pull requests 1, 4 and 5) | nothing |
 | C6 | GitHub Issues are off | decided on 25 December 2026: they are to be on (PD-04). The links that led to the original project are put right | the user turns the switch: Settings, General, Features, Issues |
 
