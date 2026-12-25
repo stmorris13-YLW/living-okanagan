@@ -35,9 +35,10 @@ Never pick a number, not even a free one or the next one, and not "for now". Use
 
 ## On hold
 
-These stay untouched until the user lifts the hold by name. A feature that would need one is not that.
+This stays untouched until the user lifts the hold by name. A feature that would need it is not that.
 
-- **WS-MISSION's ground numbers**: its ground types, wherever they appear, are not renumbered, merged or built on.
-- **WS-KETTLE's ground change**: its `height()` and `drape()` in `bake.py` cut through streets. They are not finished, copied or merged.
+- **WS-KETTLE's ground change**: its `height()` and `drape()` in `bake.py` cut through streets. They are not finished, copied or merged. The release of 25 December 2026 left them out.
+
+Lifted: WS-MISSION's ground numbers, by the user on 25 December 2026. They are on main as 48 to 50, may be used under those names, and like every number there are never moved.
 
 For everyone else's holds see "Can resume" and "Risks" in the register, and "What can go on meanwhile" in `docs/INTEGRATION.md`.

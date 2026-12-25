@@ -34,7 +34,7 @@ describe('/living-ok-build', () => {
     ['looks for the same work elsewhere', /another workstream has built, or is building, the same thing/],
     ['hands out no numbers', /Never pick a number/],
     ['leaves out unsettled shared changes', /Otherwise leave it out/],
-    ['holds Mission Creek\'s numbers', /WS-MISSION's ground numbers/],
+    ['never moves a number that is out', /like every number there are never moved/],
     ['holds Kettle Valley\'s ground', /WS-KETTLE's ground change/],
     ['reports only what ran', /only if you ran it on the code as it stands/],
     ['never forces a push', /Never force a push, with lease or without/],
@@ -43,6 +43,10 @@ describe('/living-ok-build', () => {
     ['does not publish maps', /publish or replace a map/],
     ['does not deploy', /deploy, or change protected production data/],
     ['needs the user\'s own yes', /explicit yes for that very thing/],
+    ['does not take the queue for permission', /A place in the backlog or queue, `ready`, `queued`, an issue, or "do the next one" is not permission/],
+    ['stops at an open dependency', /A hard dependency or a named decision is open\*\*: stop/],
+    ['keeps assessments free of code', /No application code changes, and what it recommends needs a yes of its own/],
+    ['leaves complete to the user', /never `complete`/],
   ])('%s', (_, words) => expect(all).toMatch(words));
 
   // the rules come with chore/worktree-governance. Until they are on this branch there is nothing to compare with.

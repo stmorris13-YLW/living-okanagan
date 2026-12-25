@@ -39,6 +39,15 @@ Do not switch branches, or make one, to get past a stop.
 
 **Keep what is there.** List uncommitted work you did not make, leave it, and never sweep it into your commits: add files by name, not `git add -A` or `commit -a`. If you must edit a file that already has such changes, first save them as a `checkpoint:` commit of their own; ask instead if they look like a secret or like someone else's task.
 
+**Find it in the backlog.** Read `docs/WORK-QUEUE.md`, and the item in `docs/PRODUCT-BACKLOG.md` and `docs/PRODUCT-DEPENDENCIES.md`; if they are not in this checkout, use `git show origin/main:<path>`, and failing that `git show origin/claude/relaxed-hamilton-hvi5bc:<path>`. Match the request to its queue ID, its `MAP-` ID, and its GitHub issue if Issues are on.
+
+- **No item covers it**, as with a fix or a small feature: carry on, and say so in the report. Never make up an ID.
+- **An item covers it**: it must be `authorised` in the queue as that stands on main, or by the user's own yes in this conversation to that item and its scope. A place in the backlog or queue, `ready`, `queued`, an issue, or "do the next one" is not permission. Without it, show the item, its scope, what it waits for and its conflicts, and ask once. No yes: stop, with nothing changed. A yes: record it in the item's row, with the date and scope.
+- **A hard dependency or a named decision is open**: stop and say which. The user's yes to the item does not settle it unless they say so.
+- **Its mode is research or assessment**: the result is a document. No application code changes, and what it recommends needs a yes of its own.
+
+Work a registered workstream already has under way goes on under its own entry, without a queue row.
+
 **Look for it before you build it.** Search the code, then the other branches. Read the other register entries' tasks from their own branches, where they are newest. To see who has changed the files you are about to change:
 
 ```sh
@@ -95,8 +104,9 @@ Each needs the user's explicit yes for that very thing, and must still be allowe
 
 ## 7. Report
 
-Bring your register entry up to date, push, check that `git status` and `git log origin/<branch>..HEAD` say what you are about to say, then report briefly:
+Bring your register entry up to date. For a backlog item, also its own row and section in `docs/WORK-QUEUE.md` (`in_progress` when you begin, `review` when you hand over, never `complete`), its Status in the backlog when that file says to, and its issue if there is one. Then push, check that `git status` and `git log origin/<branch>..HEAD` say what you are about to say, then report briefly:
 
+- **Item**: its `MAP-` and queue ID and who authorised it, or "not in the backlog"
 - **Delivered**: what works now, and what does not yet
 - **Files changed**
 - **Decisions** worth knowing
