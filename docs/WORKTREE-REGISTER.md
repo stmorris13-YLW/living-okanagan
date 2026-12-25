@@ -23,6 +23,9 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 
 To give a role to a workstream, put its ID here in backticks.
 
+Where a role says that the user merges to main, the workflow `auto-merge` does it for them once a ready pull request passes its checks, except what it leaves to be merged by hand (the
+user's decision, 25 December 2026). See "Integration" in the protocol.
+
 ## Where things stand
 
 Looked up on GitHub on 25 December 2026, about 06:15 UTC, with main at `cd6103a`. Where this and a workstream's own entry differ, this is the newer. The entries themselves are left for their workstreams to bring up to date, as the rule above says.
@@ -73,6 +76,7 @@ eight different folders on eight machines.
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
+| [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 
 ## Files more than one workstream has changed
 
@@ -383,6 +387,25 @@ Settled: the numbers, by the release of 25 December.
 | Depends on | for the second round: WS-NORTHEND's `148bcb1`, not the head of its branch. A release after it needs a yes of its own |
 | Tests | on `be53bc2`: types; Kelowna 478 passed, 2 skipped; Boston 427, Seattle 416, Toronto 431 passed; the bake's own tests; page builds of Kelowna and Boston. One full bake with `beach_heights` at `survey` (map `0f9517d669`, 93.5 MB packed, 84.6 before), and the beaches between Bertram Creek and downtown once more from the contours. Streets more than 6 cm under the drawn ground: 29.0 % before, 2.3 % now. A simulated phone, slowed six times: as fast as before; not tried on a real one |
 | Next action | the user looks at the pictures and chooses. `beach_heights` is not set until then. No release without a yes of its own; its pull request opens as a draft |
+
+### WS-AUTOMERGE
+
+| Field | Value |
+|---|---|
+| Task | An agent on GitHub that merges pull requests to `main` once their checks pass |
+| Status | ready for validation |
+| Branch | `claude/magical-pasteur-4k20yh` |
+| Owner | the session `session_01VtiR9SpSNbtm77HA5rQQNE` |
+| Owns | none |
+| Interfaces | how work reaches `main`: a pull request that is ready and passes `check` is merged without a further yes, except those the agent holds for the user |
+| Kind | new |
+| Session | `session_01VtiR9SpSNbtm77HA5rQQNE` |
+| Worktree | the session's own container |
+| Agreed shared files | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` (WS-GOVERNANCE, the user's yes on 25 December 2026 to bringing the merge rule into line, there and under the roles above) |
+| Modifies | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` `.github/auto-merge.mjs` `.github/workflows/auto-merge.yml` `.github/workflows/check.yml` `tests/auto-merge.test.ts` `CONTRIBUTING.md` |
+| Depends on | nothing |
+| Tests | types; its own 14 tests; all tests for Kelowna and Boston; page builds of both. Run dry against the open pull requests on GitHub, and against 1 to 8. The workflow itself has not run: GitHub runs it only from `main` |
+| Next action | the user merges it by hand, then watches the first merge it makes reach Render |
 
 ## Finished before the register
 

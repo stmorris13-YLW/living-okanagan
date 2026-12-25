@@ -19,7 +19,11 @@ and their reasons are in [docs/WORKTREE-PROTOCOL.md](docs/WORKTREE-PROTOCOL.md).
 - **Validate.** `npm run typecheck`, `CITY=kelowna npm test`, `CITY=kelowna npm run build`; when shared code changed, `npm test` and `npm run build` too.
 - **Hand over.** Update your entry, with what is done, what is not, what was tested and the next step.
 - **Ask for integration.** Fetch, merge main if it has moved, run the checks again, and open a pull request to `main` that says what it does to other cities and whether it needs a map
-  release. The user decides when it is merged. Never push to `main`.
+  release. Never push to `main`.
+- **A pull request that is ready is merged by itself** once `check` passes, and goes live. So open one only when the user has asked for it, and keep it a draft, or give it the label `hold`,
+  while anything is still open: a look on screen, a map release it needs, the user's yes. A branch whose checks ran before `main` last moved waits for "Update branch". Left for the user to merge by hand:
+  a `tiles.env`, `render.yaml`, the workflows, the rules and hooks, the roles in the register, and anything from someone else. The status `auto-merge` on the pull request says which it is; the
+  rules are in [.github/auto-merge.mjs](.github/auto-merge.mjs).
 
 ## Where things go
 

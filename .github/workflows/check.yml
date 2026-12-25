@@ -5,6 +5,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch: # auto-merge.yml asks for this on main, because its merges start no workflow by themselves
 permissions:
   contents: read
 concurrency:
@@ -66,7 +67,7 @@ jobs:
       - name: Bake scripts compile
         run: python3 -m compileall -q tools/bake cities/*/bake
       - name: Node tools parse
-        run: for f in tools/*.mjs tools/dev/*.mjs; do node --check "$f"; done
+        run: for f in tools/*.mjs tools/dev/*.mjs .github/*.mjs; do node --check "$f"; done
       - name: Compose file is valid
         run: docker compose config -q
 
