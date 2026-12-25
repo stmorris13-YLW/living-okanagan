@@ -4,6 +4,12 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Sharper on phones (25 December 2026)
+
+- **Phones draw more of their screen's pixels** from the start: two a point each way, where it was one and a half.
+- **Engine, for any city:** a display held at 30 frames a second, as a phone saving power does, no longer counts as a slow machine, so the
+  picture is not made coarser there for nothing.
+
 ### Golf courses (23 December 2026)
 
 - **Golf courses**, from Vernon to Penticton. Fairways, greens, tees and bunkers are drawn as what they are, with mown stripes and raked
