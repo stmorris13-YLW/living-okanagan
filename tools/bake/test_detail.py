@@ -8,6 +8,9 @@ def test_codes_fit_the_tile_and_match_the_page():
     assert max(D.prop_code(k, 6.28) for k in D.PROP) < 32768 and D.prop_code('yacht', math.pi) == 2 * 512 + 256 and D.prop_code('car', -math.pi / 2) == 384
     src = open(os.path.join(HERE, '../../web/src/engine/props.ts')).read(); kinds = re.findall(r"'(\w+)'", re.search(r'KINDS = \[(.*?)\]', src).group(1)); assert kinds == list(D.PROP)
 
+def test_an_area_kept_plain_is_left_out():
+    a, b = box(0, 0, 100, 100), box(100, 0, 200, 100); assert D.without(a.union(b), [b]).equals(a) and D.without(a, []) is a and D.without(None, [b]) is None
+
 def test_kerbs_come_from_the_lines_along_a_street():
     st = LineString([(0, 0), (100, 0)]); roads = [(st, 4, 7.0, 'Main', True), (LineString([(100, 0), (200, 0)]), 4, 7.0, 'Main', True), (LineString([(0, 300), (100, 300)]), 4, 7.0, 'Other', True)]
     got = D.kerb_widths(roads, [LineString([(5, 7.5), (95, 7.5)]), LineString([(5, -7.5), (95, -7.5)])], [])

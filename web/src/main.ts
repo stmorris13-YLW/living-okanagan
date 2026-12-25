@@ -13,6 +13,7 @@ import { Live } from './live/store.ts';
 import { Fleet } from './live/fleet.ts';
 import { World } from './live/world.ts';
 import { addLayer, layer, layerOfEntity, without } from './live/layers.ts';
+import { byDay, Golf } from './live/golf.ts';
 import { App, VIEWS, type Poi } from './ui/app.ts';
 import { Clock } from './ui/clock.ts';
 import { Labels, type Place } from './ui/labels.ts';
@@ -22,8 +23,10 @@ import { h, hourIn } from './ui/dom.ts';
 import { CITY } from '../../shared/city.ts';
 import { Wire } from './live/wire.ts';
 import { GRADE, Ski, liftKind } from './live/ski.ts';
+import { Outdoors } from './live/outdoors.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
+import { cardFor, landmarkCard, MAP, once, settled } from './ui/place.ts';
 import { attributionEl } from './ui/attribution.ts';
 import { at10m, metOf, nearest, windAt, type Met } from './live/field.ts';
 import { WindLayer } from './live/wind.ts';
@@ -85,7 +88,11 @@ const drawHood = (r: [number, number][] | null) => { hoodLine.visible = !!r; if 
 // a ski hill: lifts and runs, where the tiles have them
 if (!en.city.meta.ski) without('ski');
 const ski = new Ski(en, () => clock.now(), () => ({ lifts: !!layer('lifts')?.on, runs: !!layer('runs')?.on })), skiFile = ski.load(); en.onFrame.push((dt) => ski.update(dt));
+// golf courses: what stands on them and who is out, where the tiles have some
+if (!en.city.meta.golf) without('golf');
+const golf = new Golf(en, { now: () => clock.now(), hour: () => clock.lightHour(), preview: () => clock.preview, setPreview: byDay(clock, () => en.soft > 0.9), on: () => !!layer('golf')?.on, changed: () => app.refreshPanel(true) }), golfFile = golf.load(); en.onFrame.push((dt) => golf.update(dt));
 const rinks = new Rinks(en, () => clock.now(), () => ['spring', 'summer', 'autumn'].includes(clock.preview ?? '')); if (CITY.rinks?.length) en.onFrame.push((dt) => rinks.update(dt));
+const outdoors = new Outdoors(en, () => (clock.env('tide') as any)?.levelMsl), outdoorsFile = outdoors.load(); en.onFrame.push((dt) => outdoors.update(dt, world.selected));
 const future = new Future(en.scene); void future.load().then((any) => { if (any && app.wantsFuture()) void future.show(true); });
 const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); void tours.load();
 const past = new PastMaps(en.scene, (x, z) => en.city.height(x, z), () => ({ x: en.rig.pose.x, z: en.rig.pose.z, mpp: en.mpp })); void past.load(); setInterval(() => { if (past.current) past.update(); }, 400);
@@ -94,19 +101,21 @@ const overlays = new Overlays(en.scene, (x, z) => en.city.height(x, z)); void ov
 let aloft: { z: number; tempC?: number; snowM?: number } | null = null;
 /** what the stations nearest to where you look say, for the line under the title; not from so far out that no one place is looked at */
 let nearby: { tempC?: number; place?: string; windMps?: number; windDir?: number; text?: string } | null = null;
-const app = new App(en, live, fleet, world, clock, { rink: (n) => rinks.state(n), aloft: () => aloft, nearby: () => nearby, mets: () => mets, warmScale: () => (warm.on ? warm.scale : null), tint, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
+const app = new App(en, live, fleet, world, clock, { built: (x, z) => en.city.pick(new THREE.Ray(new THREE.Vector3(x, 9000, z), new THREE.Vector3(0, -1, 0))), aloft: () => aloft, nearby: () => nearby, mets: () => mets, warmScale: () => (warm.on ? warm.scale : null), tint, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
 fetch('/api/sources', { priority: 'low' }).then((r) => r.json()).then((l) => app.setNames(l)).catch(() => {});
+// the city's own landmarks have one card, whatever stands there and however it is opened
+const marks = (CITY.landmarks ?? []).map((m): Poi => ({ n: m.name, k: m.kind, x: m.at[0], z: -m.at[1], w: 1, card: () => landmarkCard(m, rinks.state(m.name)) })); app.poi = [...marks];
 fetch('/city/places.json?v=' + en.city.version, { priority: 'low' }).then((r) => r.json()).then((d) => {
   const inside = (p: { x: number; y: number }) => inBounds(toLat(-p.y), toLon(p.x)); d.places = d.places.filter(inside); d.poi = d.poi.filter(inside);   // no labels past the edge of the map
   const L: Place[] = [], K: Record<string, string> = { museum: 'Museum', attraction: 'Attraction', theatre: 'Theater', library: 'Library', university: 'University', college: 'College', hospital: 'Hospital', stadium: 'Stadium', park: 'Park', station: 'Station', lighthouse: 'Lighthouse', peak: 'Hill', bay: 'Water', monument: 'Monument', memorial: 'Memorial', fort: 'Fort', aerodrome: 'Airport', terminal: 'Airport terminal', place_of_worship: 'Place of worship', hotel: 'Hotel', artwork: 'Public art', townhall: 'City or town hall', courthouse: 'Courthouse' };
-  app.poi = d.poi.map((p: any): Poi => ({ n: p.n, k: K[p.k.split('=')[1]] ?? p.k.split('=')[1].replace(/_/g, ' ').replace(/^./, (c: string) => c.toUpperCase()), x: p.x, z: -p.y, w: p.w })); for (const p of d.places) app.poi.push({ n: p.n, k: p.k[0].toUpperCase() + p.k.slice(1), x: p.x, z: -p.y, w: p.k === 'city' || p.k === 'town' ? 2 : 1 }); app.streets = d.streets.map((s: any) => [s[0], s[1], -s[2]]);
+  app.poi = d.poi.map((p: any): Poi => ({ n: p.n, k: K[p.k.split('=')[1]] ?? p.k.split('=')[1].replace(/_/g, ' ').replace(/^./, (c: string) => c.toUpperCase()), x: p.x, z: -p.y, w: p.w, from: MAP })); const { rest, kinds } = once<{ n: string; k: string; x: number; y: number }>(d.places, en.city.meta.hoods); app.hoodKinds = kinds; for (const p of rest) app.poi.push({ n: p.n, k: settled(p.k), x: p.x, z: -p.y, w: p.k === 'city' || p.k === 'town' ? 2 : 1, from: MAP }); app.streets = d.streets.map((s: any) => [s[0], s[1], -s[2]]);
   const towns = new Set(d.places.filter((p: any) => p.k === 'city' || p.k === 'town').map((p: any) => p.n));   // an area with its town's name gives way where the town's label begins
   for (const q of en.city.meta.hoods) L.push({ n: q.n, x: q.x, z: -q.y, rank: 20 - Math.min(9, q.a / 1.2e6), cls: 'hood', lo: 0.9, hi: towns.has(q.n) ? 3 : 13, pad: 20 });
   const names = new Set(en.city.meta.hoods.map((q) => q.n)); for (const p of d.places) { if (p.n === CITY.name) L.push({ n: CITY.name, x: p.x, z: -p.y, rank: 0, cls: 'city', lo: 13, hi: 400 }); else if (p.k === 'city' || p.k === 'town') L.push({ n: p.n, x: p.x, z: -p.y, rank: p.k === 'city' ? 4 : 8, cls: p.k === 'city' ? 'city' : 'town', lo: 3, hi: p.k === 'city' ? 90 : 46 }); else if (p.k === 'island' || p.k === 'islet') L.push({ n: p.n, x: p.x, z: -p.y, rank: 26, cls: 'isl', lo: 0.6, hi: 11 }); else if (!names.has(p.n) && (p.k !== 'square' || SQUARES?.test(p.n)) && ['suburb', 'neighbourhood', 'village', 'quarter', 'square'].includes(p.k)) L.push({ n: p.n, x: p.x, z: -p.y, rank: p.k === 'suburb' ? 24 : 34, cls: 'sub', lo: 0.6, hi: p.k === 'suburb' ? 9 : 4.2 }); }
   for (const [n, x, z, hi] of CITY.labels?.water ?? []) L.push({ n, x, z, rank: 12, cls: 'water', lo: 0.8, hi });
   for (const [n, x, z, hi] of CITY.labels?.peaks ?? []) { L.push({ n, x, z, rank: 24, cls: 'peak', lo: 0, hi }); app.poi.push({ n, k: 'Mountain', x, z, w: 1 }); }
   // the city's own list of landmarks comes before the map's marks of the same places
-  for (const m of CITY.landmarks ?? []) { L.push({ n: m.name, x: m.at[0], z: -m.at[1], rank: 28, cls: 'mark', lo: 0, hi: m.km ?? 2.5, pad: 10 }); app.poi = app.poi.filter((p) => p.n !== m.name || Math.hypot(p.x - m.at[0], p.z + m.at[1]) > 200); app.poi.push({ n: m.name, k: m.kind, x: m.at[0], z: -m.at[1], w: 1 }); }
+  for (const m of CITY.landmarks ?? []) { L.push({ n: m.name, x: m.at[0], z: -m.at[1], rank: 28, cls: 'mark', lo: 0, hi: m.km ?? 2.5, pad: 10 }); app.poi = app.poi.filter((p) => p.n !== m.name || Math.hypot(p.x - m.at[0], p.z + m.at[1]) > 200); } app.poi.push(...marks);
   const top = d.poi.filter((p: any) => p.w && /museum|attraction|stadium|university|library|monument|lighthouse|theatre|park|fort|ship|castle|terminal|zoo|aquarium|college/.test(p.k)).sort((a: any, b: any) => b.a - a.a); const seen = new Set<string>(); let i = 0; for (const p of top) { if (seen.has(p.n) || p.n.length > 34) continue; seen.add(p.n); L.push({ n: p.n, x: p.x, z: -p.y, rank: 40 + i++ * 0.01, cls: 'mark', lo: 0, hi: p.a > 60000 ? 4 : p.a > 6000 ? 2.2 : 1.1, pad: 14 }); if (i > 1400) break; }
   void skiFile.then((f) => {
     if (!f) return; const once = new Set<string>();
@@ -114,6 +123,16 @@ fetch('/city/places.json?v=' + en.city.version, { priority: 'low' }).then((r) =>
     for (const l of f.lifts) if (l.n) { const m = l.p[l.p.length >> 1]; L.push({ n: l.n, x: m[0], z: -m[1], rank: 30, cls: 'lift', lo: 0, hi: 7, when: () => !!layer('lifts')?.on }); app.poi.push({ n: l.n, k: liftKind(l), x: m[0], z: -m[1], w: 1 }); }
     for (const r of f.runs) { if (!r.n || once.has(r.n)) continue; once.add(r.n); const i = Math.floor(r.p.length / 4) * 2, x = r.p[i], z = -r.p[i + 1]; if (!r.g) L.push({ n: r.n, x, z, rank: 44 + r.d * 0.1, cls: 'run r' + r.d, lo: 0, hi: 3.4, when: () => !!layer('runs')?.on }); app.poi.push({ n: r.n, k: `Ski run, ${GRADE[r.d] ?? ''}${r.g ? ', gladed' : ''}${r.l ? ', lit at night' : ''}`, x, z, w: 0 }); }
     labels.set(L);
+  });
+  void outdoorsFile.then((f) => {
+    if (!f) return; outdoors.join(marks); app.poi = app.poi.filter((p) => p.card || !outdoors.replaces(p)); app.poi.push(...outdoors.poi());   // the same place, with more to say
+    L.push(...outdoors.names().filter((q) => !L.some((p) => p.n === q.n && p.cls === 'mark' && Math.hypot(p.x - q.x, p.z - q.z) < 400))); world.spots = outdoors.spots(); world.invalidate(); labels.set(L);
+  });
+  void golfFile.then((f) => {
+    if (!f) return; app.poi = app.poi.filter((p) => p.k !== 'Golf course'); layer('golf').n = f.length;
+    const P = f.map((l): Poi => ({ n: l.n, k: l.kind, x: l.x, z: l.z, w: 1, also: 'golf course', card: () => golf.card(l) })); app.poi.push(...P);
+    f.forEach((l) => L.push({ n: l.n, x: l.x, z: l.z, rank: 21 - Math.min(3, (l.c?.a ?? 0) / 50), cls: 'golf', lo: 0, hi: (l.c?.a ?? 0) > 60 ? 15 : (l.c?.a ?? 0) > 30 ? 11 : 6, when: () => !!layer('golf')?.on }));
+    app.lists.push({ title: 'Golf', items: f.map((l, i) => [P[i], l.f?.closed ? 'closed' : l.f?.parts ? `${l.f.parts.reduce((s, q) => s + (q.holes ?? 0), 0)} holes` : [l.f?.holes ? `${l.f.holes} holes` : l.f?.k?.toLowerCase(), l.f?.par ? `par ${String(l.f.par).split(',')[0]}` : ''].filter(Boolean).join(', ')]) }); labels.set(L);
   });
   for (const s of d.streets) if (s[0].length < 26) L.push({ n: s[0], x: s[1], z: -s[2], rank: 70, cls: 'st', lo: 0, hi: 0.75 }); labels.set(L);
 }).catch(() => {});
@@ -123,7 +142,9 @@ live.start(); void fleet.load().then(() => { if (fleet.tracksFile && (CITY.trans
 
 // -------------------------------------------------------------- the world follows the data
 const S = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }; const cur = { snow: new Float32Array(SLOTS), frost: new Float32Array(SLOTS), wet: 0, cloud: 0.3, precip: 0, snowf: 0, vis: 16000 };
-const PREV: Record<string, any> = { snow: { wx: 'snow', snowMmH: 3, precipMmH: 2, cloud: 0.72, visibilityM: 11000, snowDepthM: 0.15, tempC: -3, windMps: 5 }, rain: { wx: 'rain', precipMmH: 5, rainMmH: 5, cloud: 1, visibilityM: 8000, tempC: 11, windMps: 7 }, fog: { wx: 'fog', visibilityM: 700, cloud: 1, tempC: 8, windMps: 1 }, spring: { cloud: 0.25 }, summer: { cloud: 0.2 }, autumn: { cloud: 0.2 } };
+/** a look at another season is a look at a fair day in it, whatever falls today */
+const FINE = { wx: 'clear', precipMmH: 0, rainMmH: 0, snowMmH: 0, cloud: 0.2, visibilityM: 24000 };
+const PREV: Record<string, any> = { snow: { wx: 'snow', snowMmH: 3, precipMmH: 2, cloud: 0.72, visibilityM: 11000, snowDepthM: 0.15, tempC: -3, windMps: 5 }, rain: { wx: 'rain', precipMmH: 5, rainMmH: 5, cloud: 1, visibilityM: 8000, tempC: 11, windMps: 7 }, fog: { wx: 'fog', visibilityM: 700, cloud: 1, tempC: 8, windMps: 1 }, spring: { ...FINE, cloud: 0.25, tempC: 14 }, summer: { ...FINE, tempC: 27 }, autumn: { ...FINE, tempC: 11 } };
 let typical = 0.5; const TRAFFIC = [0.10, 0.06, 0.05, 0.05, 0.08, 0.2, 0.46, 0.78, 0.84, 0.66, 0.58, 0.6, 0.64, 0.64, 0.7, 0.8, 0.9, 0.92, 0.76, 0.58, 0.46, 0.38, 0.28, 0.18];
 let skyT = 0, wasLive = true;
 /** the city's one weather, with the sky and the wind of the place looked at laid over it where those are measured */
@@ -159,8 +180,11 @@ setTimeout(() => { if (!boot.classList.contains('out')) openUp(2.5); }, 15000);
 
 // -------------------------------------------------------------- pointing at things
 const at = (e: PointerEvent | MouseEvent) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as const; }; let hov = 0;
-canvas.addEventListener('pointermove', (e) => { if (e.buttons || performance.now() - hov < 40) return; hov = performance.now(); const [x, y] = at(e), m = world.pick(x, y), t = m ? null : fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); world.hover = m?.id ?? null; fleet.hover = t?.e.id ?? null; canvas.classList.toggle('hit', !!(m || t)); canvas.title = m ? (m.ev?.title ?? m.e?.label ?? '') : t ? t.e.label : ''; });
-canvas.addEventListener('click', (e) => { if (en.rig.wasDrag) return; const [x, y] = at(e), m = world.pick(x, y); if (m) { app.select({ t: m.ev ? 'event' : 'entity', id: m.id }); return; } const t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); return; } const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, b = ray ? en.city.pick(ray) : null, f = ray ? future.pick(ray) : null; if (f && (!b || f.dist <= ray!.origin.distanceTo(b.point))) app.select({ t: 'building', name: f.m.n, x: (f.m.b[0] + f.m.b[2]) / 2, z: (f.m.b[1] + f.m.b[3]) / 2, top: f.m.b[5], base: f.m.b[4], kick: f.m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: f.m.p } }); else if (b) app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); else app.select(null); });
+canvas.addEventListener('pointermove', (e) => { if (e.buttons || performance.now() - hov < 40) return; hov = performance.now(); const [x, y] = at(e), m = world.pick(x, y), t = m ? null : fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); world.hover = m?.id ?? null; fleet.hover = t?.e.id ?? null; canvas.classList.toggle('hit', !!(m || t)); canvas.title = m ? (m.ev?.title ?? m.e?.label ?? m.spot?.n ?? '') : t ? t.e.label : ''; });
+/** The place with a card whose name is written under the pointer, or near it: a finger is given more room. Names are the last thing asked about, after whatever stands there. */
+const told = (p: Place) => cardFor(app.poi, p.n, p.x, p.z), named = (x: number, y: number) => { const p = labels.at(x, y, matchMedia('(pointer: coarse)').matches ? 15 : 5, (q) => !!told(q)); return p && told(p); };
+canvas.addEventListener('pointermove', (e) => { if (!e.buttons) canvas.classList.toggle('named', !!named(...at(e))); });
+canvas.addEventListener('click', (e) => { if (en.rig.wasDrag) return; const [x, y] = at(e), m = world.pick(x, y); if (m?.spot) { const c = outdoors.card(m.id); app.select(c && { t: 'place', poi: c }); return; } if (m) { app.select({ t: m.ev ? 'event' : 'entity', id: m.id }); return; } const t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); return; } const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, b = ray ? en.city.pick(ray) : null, f = ray ? future.pick(ray) : null; let n: Poi | null; if (f && (!b || f.dist <= ray!.origin.distanceTo(b.point))) app.select({ t: 'building', name: f.m.n, x: (f.m.b[0] + f.m.b[2]) / 2, z: (f.m.b[1] + f.m.b[3]) / 2, top: f.m.b[5], base: f.m.b[4], kick: f.m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: f.m.p } }); else if (b) app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); else if ((n = named(x, y))) app.select({ t: 'place', poi: n }); else { const g = layer('golf')?.on && en.mpp < 14 ? en.city.ground(en.rig.ray(e.clientX, e.clientY)) : null, l = g ? golf.hit(g.x, g.z) : null, p = l ? app.poi.find((q) => q.card && q.x === l.x && q.z === l.z) : null; if (p) { app.select({ t: 'place', poi: p }); return; } const w = en.mpp < 60 ? en.city.ground(en.rig.ray(e.clientX, e.clientY)) : null, c = w ? outdoors.trailAt(w.x, w.z, Math.max(4, en.mpp * 9)) : null; app.select(c && { t: 'place', poi: c }); } });
 canvas.addEventListener('dblclick', (e) => { const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }); });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
-en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned };
+en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors };

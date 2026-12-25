@@ -95,7 +95,7 @@ def part_solid(poly, base, top, roof='flat', roof_h=None, floor=None, below=None
     return np.vstack(Vs), np.concatenate(Is)
 
 # ---------------------------------------------------------------------------------------------------- materials
-TINT = {'goldglass': 10, 'titanium': 11, 'metal': 12, 'darkglass': 13, 'concrete': 14, 'stadium': 15, 'sandstone': 16, 'screen': 17, 'shops': 18}
+TINT = {'goldglass': 10, 'titanium': 11, 'metal': 12, 'darkglass': 13, 'concrete': 14, 'stadium': 15, 'sandstone': 16, 'screen': 17, 'shops': 18, 'store': 19}
 NAMED = {'black': '#000000', 'white': '#ffffff', 'grey': '#808080', 'gray': '#808080', 'silver': '#c0c0c0', 'gold': '#ffd700',
          'blue': '#0000ff', 'darkgrey': '#404040', 'darkgray': '#404040', 'lightgrey': '#d3d3d3', 'brown': '#8b4513', 'red': '#ff0000'}
 def _rgb(c):
@@ -158,6 +158,13 @@ def residual(footprint, model):
     if len(model) > 3 and model[3] is not None: cover = cover.union(shapely.affinity.translate(Polygon(model[3]), mx, mn))
     rest = footprint.difference(cover)
     return rest if rest.area > max(250.0, 0.1 * footprint.area) else None
+
+def clears(m, x, n):
+    """would a tree x east and n north of a hand-built model's middle grow up through it? "clear" says how far from the middle, or
+    is the outline that must be free of trunks; a small model without one keeps most of its radius free."""
+    from shapely.geometry import Point, Polygon
+    c = m.get('clear') or (m['radius'] * .8 if m['radius'] < 12 else 0)
+    return Polygon(c).contains(Point(x, n)) if isinstance(c, (list, tuple)) else math.hypot(x, n) < c
 
 def replaces(models, x, n):
     """does a hand-built model stand where a building centred at (x, n) is? Models are (x, n, radius) or

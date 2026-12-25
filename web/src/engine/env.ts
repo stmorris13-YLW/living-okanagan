@@ -14,6 +14,7 @@ export const U = {
   /** where the haze that hides the map's east edge begins: far out over an ocean, at the edge for a map with land all round */ uEast: f(CITY.lake ? -200 : -30000),
   uShadowMap: { value: null as THREE.Texture | null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowOn: f(1), uShadowTexel: f(1 / 4096), uShadowWorld: f(1),
   uNoise: { value: null as THREE.Texture | null }, uHeight: { value: null as THREE.Texture | null }, uHeightBox: { value: new THREE.Vector4(0, 0, 1, 1) },
+  /** the slope of the ground where a city knows it better than the rest (finer.ts), and where that is */ uFine: { value: null as THREE.Texture | null }, uFineBox: { value: new THREE.Vector4(1e9, 1e9, 1, 1) }, /** what covers it: under trees, bare rock, green, open country */ uCover: { value: null as THREE.Texture | null }, uCoverBox: { value: new THREE.Vector4(1e9, 1e9, 1, 1) },
   uCloudOff: { value: new THREE.Vector2() }, uCloud: f(0.2), uWind: { value: new THREE.Vector2(1, 0) }, uTide: f(CITY.lake?.level ?? 0), uWave: f(0.4),
   uRefl: f(0), uReflOn: f(0), uReflTex: { value: null as THREE.Texture | null }, uRes: { value: new THREE.Vector2(1, 1) }, uTraffic: f(0.5), uTrafficOn: f(1), uXray: f(0), uPx: f(0.001), uMoonDir: v3(-0.4, 0.5, 0.2), uMoon: f(0), uFlash: f(0), uPlain: f(0), /** 1 for a city that asks to look as it does from the air (city.json "look") */ uLook: f(CITY.look === 'natural' ? 1 : 0),
   /** a colour laid over the land (web/src/live/warmth.ts), as strong as its alpha times uWarmOn */ uWarm: { value: null as THREE.Texture | null }, uWarmOn: f(0),
@@ -23,8 +24,8 @@ export const COMMON_FRAG = /* glsl */ `
 precision highp float; precision highp sampler2D; precision highp sampler2DShadow;
 uniform vec3 uSunDir,uSunCol,uSkyCol,uGndCol,uHorizon,uZenith,uFogCol,uMoonDir;
 uniform float uFogDen,uHaze,uFocusDist,uNight,uLamps,uTime,uHour,uWet,uLeaf,uAutumn,uSpring,uGrass,uShadowOn,uShadowTexel,uShadowWorld,uCloud,uXray,uPx,uMoon,uFlash,uPlain,uTraffic,uTrafficOn,uTide,uWave,uRefl,uReflOn,uTreeFar,uEvergreen,uGrown,uEast,uLook; uniform float uSnowAt[8],uFrost[8]; uniform vec2 uSnowY;
-uniform vec2 uCloudOff,uWind; uniform vec4 uHeightBox;
-uniform sampler2DShadow uShadowMap; uniform sampler2D uNoise,uHeight,uWarm; uniform float uWarmOn; uniform mat4 uShadowMat;
+uniform vec2 uCloudOff,uWind; uniform vec4 uHeightBox,uFineBox;
+uniform sampler2DShadow uShadowMap; uniform sampler2D uNoise,uHeight,uFine,uWarm; uniform float uWarmOn; uniform mat4 uShadowMat;
 // true where a 4 km far tile must give way to a loaded 1 km tile. Integer maths, because floating-point powers of two are not exact on every GPU.
 bool farMasked(vec2 L,float mask){ vec2 c=floor((vec2(L.x,-L.y)+2000.)/1000.); if(c.x<0.||c.x>3.||c.y<0.||c.y>3.) return false; int b=int(c.y)*4+int(c.x); return ((int(mask+.5)>>b)&1)==1; }
 // the mirrored pass for water reflections keeps only what stands above the water
@@ -74,6 +75,8 @@ vec3 terrainN(vec2 xz,float k){
   float l=texture(uHeight,uv-vec2(e.x,0.)).r,r=texture(uHeight,uv+vec2(e.x,0.)).r,d=texture(uHeight,uv-vec2(0.,e.y)).r,t=texture(uHeight,uv+vec2(0.,e.y)).r;
   return normalize(vec3((l-r)*k,62.5,(d-t)*k));
 }
+// the ground where it is known better: how it falls to the east and to the south, how far it stands above the ground about it (-1 to 1, a hollow to a ridge), and how much of this to go by
+vec4 finer(vec2 xz){ vec2 uv=(xz-uFineBox.xy)/uFineBox.zw, q=min(uv,1.-uv)*uFineBox.zw; vec3 t=(texture(uFine,uv).rgb*255.-128.)/127.; return vec4(t.xy*2.5,t.z,smoothstep(15.,100.,min(q.x,q.y))); }
 `;
 export const COMMON_VERT = /* glsl */ `precision highp float; uniform float uTime,uTide;`;
 
