@@ -11,7 +11,7 @@
   "spread": ["Capri Landmark", "Midtown", "Benvoulin"],
   "roofs": ["Pandosy Village"],
   "plain": ["Pandosy Village"],
-  "lay": [0.25, [-6000, -14000, 14000, 15000]],
+  "lay": [0.10, [-6000, -14000, 14000, 15000]],
   "lidar": ["Kettle Valley"],
   "lidar_ground": ["Downtown Kelowna", "Pandosy Village", "Capri Landmark", "Midtown", "Rutland", "Lower Mission"],
   "lidar_along": [["Okanagan Lake", 400, 2.0, ["Lower Mission"]], ["Mission Creek", 150, 0.6, [0, -9000, 12000, 0]]],
