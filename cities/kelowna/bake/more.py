@@ -31,5 +31,6 @@ def MORE(geo):
     lawn = [whole(to_local(g if g.is_valid else g.buffer(0)).difference(site), streets) for g, p in shapes(geo, 'kettle_parks', 'OpenData_Planning_and_other/MapServer/14', ['LOCATIONDESC'], KETTLE_VALLEY) if p.get('LOCATIONDESC') in LAWNS]
     # crossings raised to the height of the pavement, painted across
     raised = [to_local(g) for g, p in shapes(geo, 'kettle_humps', 'OpenData_Transportation/MapServer/9', ['TYPE'], KETTLE_VALLEY) if p.get('TYPE') == 'Raised Crosswalk']
-    return {'area': [*((g, 'construction', '', '') for g in shapely.get_parts(site) if g.area > 400), (shapely.Polygon(CURLEW).buffer(2), 'playground', '', '')],
+    import gyro      # a walkway in the park at Gyro Beach
+    return {'road': [(shapely.LineString(gyro.WALKWAY), 8, False, False, False, '0', '', '', '', '', '', '', 'footway', '', '')], 'area': [*((g, 'construction', '', '') for g in shapely.get_parts(site) if g.area > 400), (shapely.Polygon(CURLEW).buffer(2), 'playground', '', '')],
             'cover': [(q, 'grass') for g in lawn for q in shapely.get_parts(g) if q.area > 300], 'street': [(float(p.x), float(p.y), 'crossing', 'marked/zebra') for p in raised]}

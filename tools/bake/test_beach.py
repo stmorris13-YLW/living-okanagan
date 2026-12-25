@@ -1,0 +1,84 @@
+"""Tests for beach.py. Run: .geo/venv-world/bin/python tools/bake/test_beach.py"""
+import sys, numpy as np, shapely
+from shapely.geometry import LineString, Point, Polygon, box
+sys.path.insert(0, __file__.rsplit('/', 1)[0])
+import beach as B
+
+LEVEL = 100.0
+LAKE = box(-1000, -1000, 0, 1000)                      # water to the west, its edge along x = 0
+SAND = box(0, -60, 25, 60)
+def fine(sands=(SAND,), lines=(), high=103.0): return B.Fine(list(sands), LAKE, LEVEL, lambda boxes: list(lines), np.full((40, 40), high), -625.0, -625.0, 31.25)
+def at(f, x, n=0.0): return float(f(np.array([float(x)]), np.array([float(n)]))[0])
+
+def test_the_bed_goes_on_falling_from_the_shore():
+    d = np.linspace(0, B.RUN, 60); assert B.fall(0) == 0 and (np.diff(B.fall(d)) > 0).all()
+    f = fine(); z = [at(f, x) for x in (14, 6, -6, -14, -24, -34)]; assert all(a > b for a, b in zip(z, z[1:])), z
+    assert LEVEL - .2 < at(f, 0) < LEVEL + .5 and at(f, -34) < LEVEL - 2, z
+
+def test_sand_nobody_has_measured_rises_gently():
+    f = fine(); assert abs((at(f, 16) - at(f, 4)) / 12 - B.DRY) < .02
+
+def test_sand_follows_the_contours_where_there_are_some():
+    lines = [(LineString([(x, -400), (x, 400)]), e) for x, e in ((0, 100.0), (10, 101.0), (20, 102.0), (30, 103.0))]; f = fine(lines=lines)
+    assert abs(at(f, 10) - 101) < .15 and abs(at(f, 20) - 102) < .15, (at(f, 10), at(f, 20))
+
+def test_the_rest_of_the_map_keeps_its_own_heights():
+    f = fine(); x, n = np.meshgrid(np.linspace(-500, 500, 21), np.linspace(-500, 500, 21)); away = shapely.distance(shapely.points(x, n), SAND) > 150
+    assert (f(x, n)[away] == 103).all() and fine(sands=()).z.shape[0] == 0 and at(fine(sands=()), 5) == 103
+
+def test_a_tile_is_cut_into_squares_once():
+    f = fine(); q = f.squares(-500, -500, 1000); assert abs(shapely.area(q).sum() - 1e6) < 1 and abs(shapely.union_all(q).area - 1e6) < 1
+    n = 1024 + 63 * int((f.at[4:36, 4:36] >= 0).sum()); assert n < len(q) <= n + 64 * len(f.z) and (shapely.get_num_coordinates(q) == 5).all() and f.close(box(-50, -50, 50, 50)) and not f.close(box(300, 300, 400, 400))
+
+def test_every_piece_is_flat_so_nothing_shows_through():
+    f = fine(lines=[(LineString([(4 + n % 3 * 5, -400), (9 - n % 2 * 6, 400)]), e) for n, e in enumerate((100.0, 101.0, 102.0))]); r = np.random.default_rng(2); bent = 0
+    for g in f.squares(-500, -500, 1000):
+        c = shapely.get_coordinates(g)[:4]; z = f(c[:, 0], c[:, 1])
+        if g.area > 500: continue
+        w = r.dirichlet((1, 1, 1)); m = w @ c[:3]; assert abs(f(m[:1], m[1:])[0] - w @ z[:3]) < 1e-9; bent += len(np.unique(c, axis=0)) == 3
+    assert bent > 100, bent
+
+def test_a_beach_in_ground_known_better_passes_into_that_ground():
+    known = lambda x, n: 103 + .5 * np.sin(np.asarray(x, float) / 40); f = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25, known)
+    x, n = np.meshgrid(np.linspace(-500, 500, 21), np.linspace(-500, 500, 21)); away = shapely.distance(shapely.points(x, n), SAND) > 150; assert np.allclose(f(x, n)[away], known(x, n)[away])
+    q = f.squares(-500, -500, 1000, 3); assert abs(shapely.area(q).sum() - 1e6) < 1 and abs(shapely.union_all(q).area - 1e6) < 1 and abs(np.sqrt(shapely.area(q).max()) - 31.25 / 3) < .01
+    g = f.over(lambda x, n: np.full(np.shape(x), 7.0)); assert at(g, 300) == 7 and at(g, 6) == at(f, 6) < 102
+
+def test_strip_is_the_land_along_the_water():
+    park = box(-20, -30, 80, 30); q = B.strip(park, LAKE, 8); assert q.area > 8 * 58 and q.bounds[0] >= -.01 and q.bounds[2] <= 8.01 and q.bounds[3] <= 35.01
+    assert B.strip(box(60, -30, 90, 30), LAKE, 8).is_empty
+
+def test_a_gap_between_sand_and_water_is_filled():
+    g = B.joined(box(5, -40, 25, 40), LAKE); assert g.contains(Point(2.5, 0)) and not g.intersects(LAKE.buffer(-.1)) and B.joined(SAND, LAKE).area < 30      # no more than the corners rounded off
+
+def test_the_filling_leaves_what_else_is_there_and_may_be_none_at_all():
+    rock = box(1, -10, 4, 10); g = B.joined(box(5, -40, 25, 40), LAKE, [rock]); assert g.intersection(rock).area < 1e-6 and g.contains(Point(2.5, 20)) and not g.contains(Point(2.5, 0))
+    none = B.polygons(B.joined(box(300, -60, 325, 60), LAKE)); assert none == [] and len(shapely.STRtree([]).query(box(0, 0, 9, 9), predicate='intersects')) == 0      # bake.py asks for what crosses a tile, of none too
+
+def test_the_bed_reaches_out_from_the_beach_alone():
+    u = B.under([SAND], LAKE); assert u.contains(Point(-B.RUN + 3, 0)) and not u.contains(Point(-B.RUN - 3, 0)) and not u.contains(Point(-5, 150)) and u.intersection(box(1, -99, 99, 99)).is_empty
+
+def test_the_bed_sinks_away_beside_the_beach():
+    f = fine(); front = at(f, -8); z = [at(f, -8, 60 + k) for k in (0, 12, 24, 38)]; assert abs(z[0] - front) < .15 and z[1] >= z[2] > z[3], (front, z)
+    assert front > LEVEL - .7 and z[3] < LEVEL - 1.3 and at(f, 1, 60 + 38) > LEVEL - .5, z      # a low lake is some 1.2 m below a full one
+
+def test_shallows_cover_all_of_the_sand_and_fade_out():
+    f = fine(); o = lambda x, n=0.0: float(f.out(np.array([float(x)]), np.array([float(n)]))[0])
+    assert o(1) == o(12) == o(24) == 255 and o(-4) == 255 and o(-B.RUN) == 0
+    assert o(25 + 15.9) == 0 and o(10, 60 + 9 + 15.9) == 0 and 0 < o(25 + 12) < 255      # bake.py lays them 16 m round what `own` covers
+    assert f.own.buffer(16).covers(SAND)
+
+def test_nothing_wild_grows_under_a_full_lake():
+    low = shapely.union_all(fine().lower()); assert low.covers(Point(-3, 0)) and low.covers(Point(2, 0)) and not low.covers(Point(100, 0))
+
+def test_steep_squares_are_not_left_bent():
+    r = np.random.default_rng(1); z = r.random((9, 9)) * 3; w = np.ones((9, 9), bool); t = lambda a: np.abs(a[:-1, :-1] + a[1:, 1:] - a[:-1, 1:] - a[1:, :-1])
+    assert t(z).max() > 1 and t(B.untwist(z, w)).max() < .2 and (B.untwist(z, ~w) == z).all() and abs(B.untwist(z, w).mean() - z.mean()) < .2
+
+if __name__ == '__main__':
+    fails = 0
+    for k, f in list(globals().items()):
+        if k.startswith('test_'):
+            try: f(); print('ok  ', k)
+            except Exception as e: fails += 1; import traceback; print('FAIL', k, '-', type(e).__name__, e, traceback.extract_tb(e.__traceback__)[-1].line)
+    sys.exit(1 if fails else 0)
