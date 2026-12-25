@@ -18,12 +18,15 @@ def test_shapes_are_sound():
         v = np.vstack([v for v, _ in made(m, x, n)]); assert np.hypot(v[:, 0] - x, v[:, 1] - n).max() < 24 and v[:, 2].max() < 344 + 5.2, m['name']
 
 def test_a_court_is_a_court():
-    m, x, n = next(q for q in OURS if q[0]['name'] == 'Gyro Beach volleyball'); v = np.vstack([v for v, _ in made(m, x, n)]); a = np.radians(gyro.SHORE - 90); d = v[:, :2] - (x, n); along, across = d @ (np.sin(a), np.cos(a)), d @ (np.cos(a), -np.sin(a))
-    up = v[:, 2] > 344 + 1.5; assert abs(np.ptp(across[up]) - 9.6 - 12.2) < .3 and np.ptp(along[up]) < .5 and 2.4 < v[:, 2].max() - 344 < 3.2      # two nets in a line, along the shore
+    m, x, n = next(q for q in OURS if q[0]['name'] == 'Gyro Beach volleyball'); v = np.vstack([v for v, _ in made(m, x, n)]); a = np.radians(gyro.SHORE); d = v[:, :2] - (x, n); along, across = d @ (np.sin(a), np.cos(a)), d @ (np.cos(a), -np.sin(a))
+    up = v[:, 2] > 344 + 1.5; assert abs(np.ptp(across[up]) - 9.6 - 12.2) < .3 and np.ptp(along[up]) < .5 and 2.4 < v[:, 2].max() - 344 < 3.2      # two nets in a line, across the shore: a court to the west, a court to the east
 
 def test_sand_lies_between_the_promenade_and_the_road_either_side_of_the_walkway():
-    at = {m['name']: np.array([x, n]) for m, x, n in OURS}; a, b = np.array([381., -3585.]), np.array([425., -3563.]); side = lambda p: np.sign((b - a)[0] * (p - a)[1] - (b - a)[1] * (p - a)[0])      # the walkway, by the survey
+    at = {m['name']: np.array([x, n]) for m, x, n in OURS}; a, b = (np.array(q) for q in gyro.WALKWAY); side = lambda p: np.sign((b - a)[0] * (p - a)[1] - (b - a)[1] * (p - a)[0])
     assert side(at['Gyro Beach sand soccer']) == 1 and side(at['Gyro Beach volleyball']) == -1
+    import shapely
+    from geo import to_local
+    for g, name in gyro.sands(): assert to_local(g).distance(shapely.LineString(gyro.WALKWAY)) > 4, name      # half the strip is 3 m
 
 def test_the_sand_as_ground_lies_under_the_sand_of_the_models():
     import shapely

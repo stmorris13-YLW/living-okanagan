@@ -2,7 +2,7 @@
 landmarks (landmarks.py), which adds these to its own. No map or open data has any of them. What each place rests on:
   soccer, volleyball  someone who knows the park: sand soccer on the north-west side of the walkway from the washrooms to Lakeshore Road,
                       volleyball on its south-east side. The survey from the air of 2018 shows a shallow hollow on each side; the sand lies in them, clear of
-                      the crowns of the trees. How many courts there are nobody has told us: two are what fits
+                      the crowns of the trees. Two courts, they think, side by side from west to east
   zipline, play       something 19 m long and up to 4 m high stood on the sand in that survey, two smaller things beside it; that these are the zipline
                       and the climbing frame of the playground "right on the beach" (waymarking.com WMK3A0) is our reading
 Sizes: a beach court is 16 m by 8 with a net at 2.43 m, a beach soccer goal 5.5 by 2.2; the rest is representative, and city.json says so on the cards.
@@ -20,8 +20,16 @@ def laid(k, x, n, g, bearing, lie=(0.0, 0.0)):
     return out
 
 SHORE = 145.6                    # the bearing of the beach
-SANDS = {'Gyro Beach sand soccer': (382.0, -3530.0, 38, 27, SHORE), 'Gyro Beach volleyball': (428.0, -3594.0, 23, 26, SHORE - 90)}      # x, n, how long, how wide, and the bearing of the length
-GROUND = False                   # true once the bake lays sands() as ground, which takes snow as a model's top does not: the models then bring no sand
+SANDS = {'Gyro Beach sand soccer': (382.0, -3530.0, 38, 27, SHORE), 'Gyro Beach volleyball': (428.0, -3594.0, 23, 25, SHORE)}      # x, n, how long, how wide, and the bearing of the length
+# For whoever joins this with the beaches (tools/bake/bake.py with LAWNS) and with bake/more.py. A model's top takes little snow, so the sand belongs in the ground:
+#   1. bake.py, after the line that has mine('LAWNS'):  if SHORE is not None: AREAS += [(p, 'beach') for g, n in mine('SANDS') for p in beach.polygons(g)]      # sand laid in a park
+#   2. bake/waterfront.py:  def SANDS(geo): import gyro; return gyro.sands()
+#   3. here, GROUND = True: the models then bring no sand of their own
+# and the walkway from the promenade at the washrooms to Lakeshore Road, which the map lacks, is a record for MORE's 'road': WALKWAY below.
+GROUND = False
+# The survey shows a strip dead straight, 6 m wide and flat, a metre above the hollows, from about (392, -3590) to (424, -3568); its line is carried on to the promenade and the
+# pavement, whose own lines it meets at these two points. How much of the 6 m is paved is not known. In local metres, east and north.
+WALKWAY = [(381.6, -3596.8), (431.7, -3562.5)]      # MORE: 'road': [(shapely.LineString(gyro.WALKWAY), 8, False, False, False, '0', '', '', '', '', '', '', 'footway', '', '')]
 TOP = .02 if GROUND else .2      # the sand's surface over the ground at its middle: the map's ground is up to 15 cm off a plane there
 def patch(L, W): return box(-L / 2 + 2, -W / 2 + 2, L / 2 - 2, W / 2 - 2).buffer(2, quad_segs=5)
 def bed(k, name): GROUND or k.add(extrude(patch(*SANDS[name][2:4]), -.6, TOP, 3.5), SAND)
@@ -87,6 +95,6 @@ def climber(Kit, sheet, bearing, lie):
 
 def models(Kit, sheet, _m):
     return [
-        _m('Gyro Beach sand soccer', *SANDS['Gyro Beach sand soccer'][:2], 17, soccer(Kit, SHORE, (-.007, -.009)), clear=21), _m('Gyro Beach volleyball', *SANDS['Gyro Beach volleyball'][:2], 13, volleyball(Kit, SHORE - 90, (-.013, -.012)), clear=17),
+        _m('Gyro Beach sand soccer', *SANDS['Gyro Beach sand soccer'][:2], 17, soccer(Kit, SHORE, (-.007, -.009)), clear=21), _m('Gyro Beach volleyball', *SANDS['Gyro Beach volleyball'][:2], 13, volleyball(Kit, SHORE, (-.013, -.012)), clear=17),
         _m('Gyro Beach zipline', 335.0, -3588.5, 9.5, zipline(Kit, 199, (.056, .033))), _m('Gyro Beach playground', 346.0, -3605.0, 6.0, climber(Kit, sheet, 90, (.045, .035))),
     ]
