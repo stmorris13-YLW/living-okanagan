@@ -546,5 +546,28 @@
    "result": "on courses that are mapped, and were left out of the learning, 68% of the ground it called fairway was fairway, and it found 71% of the fairway there is"
   },
   "limitations": "Outlines are approximate, neighbouring fairways can run together, and greens, tees and bunkers are too small to see. A course that was not watered that summer shows few or none."
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "historical",
+  "status": "baked",
+  "id": "penticton-sign-sentinel2",
+  "name": "Where the PENTICTON sign lies, seen from space (Copernicus Sentinel-2, summers of 2025 and 2026)",
+  "provider": "European Union, Copernicus programme; Cloud-Optimized GeoTIFFs by Element 84 on AWS",
+  "docs": "https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2",
+  "endpoint": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/",
+  "dataType": "10 m satellite pictures in red, green and blue: the middle and the direction of the sign, written into cities/kelowna/bake/penticton.py",
+  "coverage": "one sign, on Munson Mountain",
+  "rateLimit": "none published; read once",
+  "updateFrequency": "every few days; the median of 46 clear days in July to September of 2025 and 2026 was used",
+  "license": "free, full and open; credit \"Contains modified Copernicus Sentinel data 2025-2026\"",
+  "tested": {
+   "at": "2026-12-25",
+   "result": "one white bar 93 m long, where the published width of the sign is 94 m"
+  },
+  "limitations": "A point of the picture is 10 m: it shows where the sign lies and which way it runs, not its letters, whose forms are our own reading."
  }
 ]

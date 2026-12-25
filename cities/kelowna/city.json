@@ -160,9 +160,9 @@
         "CC BY 4.0",
         "https://creativecommons.org/licenses/by/4.0/"
       ],
-      "), by way of Overture. Some golf fairways: contains modified ",
+      "), by way of Overture. Some golf fairways, and the place of the PENTICTON sign: contains modified ",
       ["Copernicus Sentinel", "https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2"],
-      " data (2026). ",
+      " data (2025, 2026). ",
       "Street trees, street lights, pipes, urban centres, and downtown's building outlines, zoning and street parking: ",
       [
         "City of Kelowna Open Data",
@@ -519,11 +519,11 @@
     [
       "PENTICTON sign",
       {
-        "x": -5540,
-        "z": 41340,
-        "dist": 1300,
-        "az": 65,
-        "tilt": 22
+        "x": -5570,
+        "z": 41305,
+        "dist": 760,
+        "az": 84,
+        "tilt": 20
       }
     ],
     [
@@ -781,9 +781,9 @@
     {"name": "Okanagan Sikh Temple", "kind": "Gurdwara", "at": [7968, 1788], "km": 2.2, "about": "The gurdwara of the Okanagan Sikh Temple and Cultural Society, which was formed in 1979 and opened its first temple in Kelowna in 1982; this one opened on 26 April 2008. It offers langar, a free community kitchen, and has a Punjabi school. Its outline and height are the City's survey's; the walls, windows, porch and domes here are representative, our own reading, not a likeness.", "link": ["Okanagan Sikh Temple and Cultural Society", "https://www.kelownasikhtemple.ca/"]},
     {"name": "Ben Lee Waterpark", "kind": "Splash pad", "at": [6696, 628], "km": 1.4, "about": "A waterpark for the warm months in Ben Lee Park, with new features opened on 2 May 2026: among them an activity tower and water cannons, beside a 12-foot sling soaker and a frog waterfall. The spray features are representative: nobody publishes where each one stands."},
     {"name": "Ben Lee Park playground", "kind": "Playground", "at": [6741, 635], "km": 1.0, "about": "The playground of Ben Lee Park, described by visitors as accessible, with a swing for a wheelchair. The play equipment is representative: nobody publishes what stands where."},
-    {"name": "PENTICTON sign", "kind": "Sign, 1937", "at": [-5540, -41340], "km": 6, "about": "Letters 16.5 m tall and 94 m across, spelling the city's name on Munson Mountain. The Board of Trade made them in 1937 to put the town on the map, and volunteers have kept them since. The stone was set in concrete in 1998. A path of about 1 km there and back goes to the top. The letters are not drawn on this map yet: the mark stands on their hill.", "link": ["City of Penticton", "https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/munson-mountain"]},
-    {"name": "SS Sicamous", "kind": "Sternwheeler, 1914", "at": [-8230, -42861], "km": 3.2, "about": "A paddle steamer of the Canadian Pacific Railway, 70 m long. From 1914 to 1936 it carried passengers and freight between Penticton and Okanagan Landing, every day but Sunday. The City bought it in 1949, and it was towed home to Penticton in 1951. Now it is a museum, with the steam tug Naramata beside it. Only its outline is right on this map: its height and decks are not.", "link": ["S.S. Sicamous Marine Heritage Society", "https://www.sssicamous.ca/the-ss-sicamous"]},
-    {"name": "The Peach", "kind": "Kiosk", "at": [-7238, -42803], "km": 2.2, "about": "A kiosk in the shape of a giant peach, on the lakefront at Rotary Park, open in the warm months. Its round shape is not drawn on this map yet.", "link": ["City of Penticton", "https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/rotary-park"]},
+    {"name": "PENTICTON sign", "kind": "Sign, 1937", "at": [-5570, -41305], "km": 6, "about": "Letters 16.5 m tall and 94 m across, spelling the city's name on Munson Mountain. The Board of Trade made them in 1937 to put the town on the map, and volunteers have kept them since. The stone was set in concrete in 1998. A path of about 1 km there and back goes to the top. Here they lie where satellite pictures show them; the form of each letter is our own reading.", "link": ["City of Penticton", "https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/munson-mountain"]},
+    {"name": "SS Sicamous", "kind": "Sternwheeler, 1914", "at": [-8230, -42861], "km": 3.2, "about": "A paddle steamer of the Canadian Pacific Railway, 70 m long. From 1914 to 1936 it carried passengers and freight between Penticton and Okanagan Landing, every day but Sunday. The City bought it in 1949, and it was towed home to Penticton in 1951. Now it is a museum, with the steam tug Naramata beside it. The model here has her published size and the roofs a laser survey found; windows, wheel and colours are our own reading.", "link": ["S.S. Sicamous Marine Heritage Society", "https://www.sssicamous.ca/the-ss-sicamous"]},
+    {"name": "The Peach", "kind": "Kiosk", "at": [-7238, -42803], "km": 2.2, "about": "A kiosk in the shape of a giant peach, on the lakefront at Rotary Park, open in the warm months. It is about 4 m high, by a laser survey. The window, leaf and colours here are our own reading.", "link": ["City of Penticton", "https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/rotary-park"]},
     {"name": "Gyro Bandshell", "kind": "Outdoor stage", "at": [-7070, -42871], "km": 1.8, "about": "An open-air stage in Gyro Park with a rounded shell behind it, which sends the sound out over the lawn. People have come to this park for music since 1936. The shell is not modelled here.", "link": ["City of Penticton", "https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/gyro-park"]},
     {"name": "Ikeda Japanese Garden", "kind": "Japanese garden", "at": [-6786, -42594], "km": 1.6, "about": "A garden by the lake, with ponds and fish. Ikeda in Hokkaido has been Penticton's sister city since 1977, and its mayor brought the first plans in 1993. Building began in 2003, and volunteers tend it. April and May are its best months.", "link": ["City of Penticton", "https://www.penticton.ca/parks-recreation/parks/find-parks-and-gardens/ikeda-japanese-garden"]},
     {"name": "Penticton Post Office", "kind": "Former post office, 1936", "at": [-6919, -43217], "km": 1.4, "about": "Red brick and cut stone in the Art Deco manner, with a clock tower on the corner, by the Penticton architect Robert Lyon. Post and customs were here until 1979. In 1989 it was made into offices. The tower is not modelled here.", "link": ["City of Penticton", "https://www.penticton.ca/business-building/community-planning-land-use/heritage-registry/post-office"]},

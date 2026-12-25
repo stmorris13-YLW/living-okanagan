@@ -70,7 +70,7 @@ def run_more(**k):
 
 def test_what_the_city_adds():
     m = run_more(); assert set(m) == {'area', 'street', 'cover', 'road', 'water', *SURVEYED} and all(m[k] is v for k, v in SURVEYED.items()) and all(g.distance(shapely.Point(-1650, -10400)) > 5000 for g, *_ in m['road'])      # the one road is a walkway at Gyro Beach
-    assert [a[1] for a in m['area']] == ['construction', 'playground'] and 28000 < m['area'][0][0].area < 30500                 # two lots a metre apart are one site
+    assert [a[1] for a in m['area']] == ['construction', 'playground', 'grass'] and 28000 < m['area'][0][0].area < 30500                 # two lots a metre apart are one site
     assert [(round(x), round(n), k) for x, n, k, _ in m['street']] == [(-1165, -10315, 'crossing')]
     assert {c for _, c in m['cover']} == {'grass'}; lawn = shapely.union_all([g for g, _ in m['cover']])
     assert lawn.area > 8000 and lawn.bounds[0] >= -1751 and lawn.bounds[2] <= -1549                               # the mown park, not the hillside
@@ -86,7 +86,7 @@ def test_models_follow_the_slope():
     ours = [m for m in L.MODELS if m.get('land')]; assert len(ours) >= 3
     for m in ours:
         x, n = (m['lon'] - L.LON) * L.M_LON, (m['lat'] - L.LAT) * L.M_LAT; g = float(land(x, n)); V = np.vstack([np.asarray(p[0]) for p in m['pieces'](x, n, g, land)])
-        assert np.isfinite(V).all() and (V[:, 2] - land(V[:, 0], V[:, 1])).max() < 14, m['name']
+        assert np.isfinite(V).all() and (V[:, 2] - land(V[:, 0], V[:, 1])).max() < 18, m['name']
         low = V[:, 2] - land(V[:, 0], V[:, 1]); assert low.min() < .05, (m['name'], 'floats')
 
 def test_school_is_as_high_as_the_survey_has_it():
