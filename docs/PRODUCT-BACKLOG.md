@@ -1632,11 +1632,11 @@ Accepted when:
 | Value and outcome | Shores, banks and hillside streets have their true shape in every community, and not only in Kelowna. Everything else stands on the ground, so everything else looks right. |
 | Scope | The ground of the communities the laser survey covers, one region at a time: heights from the survey, streets, buildings, trees and shores laid on it again, and the year and error written down. |
 | Not included | The mountains between, except where a community needs them; lake levels (MAP-014); building heights (MAP-011); slope and height as layers to read (MAP-012); another source for Lumby, Beaverdell, Carmi and Big White until one is found (OPP-805). |
-| What exists today | Elevation tiles of about 10 m for the whole map. Surveyed ground in Kettle Valley on main, and in six more parts of Kelowna on `claude/next-release`. The reader and the settings for it exist. |
+| What exists today | Elevation tiles of about 10 m for the whole map. Surveyed ground in Kettle Valley and six more neighbourhoods of Kelowna, on main. The reader and the settings for it exist. |
 | Depends on | Hard: none. Soft: MAP-010, MAP-053. Shared: SI-04, SI-06. Data: none missing for 107 of the 111 areas |
 | Data | HRDEM, the federal laser survey (Open Government Licence - Canada), in use. Tested on 25 December 2026: it covers 68% of the map and 107 of the 111 areas. |
-| Technical | One agreed function for the height of the ground. Finer ground makes larger tiles: the size and the drawing cost have to be measured on a trial region. It needs a map release. |
-| Existing work | WS-NORTHEND wrote it for Kelowna, and WS-RELEASE is bringing it to the released map. This item is only for what comes after them, and extends their method. |
+| Technical | One agreed function for the height of the ground. Finer ground makes larger tiles, and the packed map has 93.5 of the 100 MB that GitHub takes for one file: how it is packed is settled first. The size and the drawing cost have to be measured on a trial region. It needs a map release. |
+| Existing work | WS-NORTHEND wrote it for Kelowna, and WS-RELEASE brought it to the released map. This item is only for what comes after them, and extends their method. |
 | To look at | Shores, creek banks, bridges, streets on a slope and the edge where surveyed ground ends, by day and in snow. |
 
 Accepted when:

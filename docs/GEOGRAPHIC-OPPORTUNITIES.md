@@ -4,7 +4,7 @@ What could make the map truer, clearer or more useful, region by region: 43 oppo
 
 **Nothing here is authorised, and nothing here is new work by itself.** An opportunity is a place where a [backlog](PRODUCT-BACKLOG.md) item applies. To be built, it needs a row in the [work queue](WORK-QUEUE.md) and the user's yes there.
 
-Written on 25 December 2026 from `main` at `6168a3d` and the branches as they then were. The user accepted the report of the [coverage audit](https://github.com/stmorris13-YLW/living-okanagan/blob/10a80c5/docs/COVERAGE-AUDIT.md) (Q001) the same day, and the scores were put right from it: OPP-001, OPP-005, OPP-006, OPP-012, OPP-303 and OPP-702 changed, and OPP-016 is new.
+Written on 25 December 2026 from `main` at `6168a3d` and the branches as they then were, and put right the same day at `8c27d73`. The user accepted the report of the [coverage audit](COVERAGE-AUDIT.md) (Q001) the same day, and the scores were put right from it: OPP-001, OPP-005, OPP-006, OPP-012, OPP-303 and OPP-702 changed, and OPP-016 is new.
 
 ## In short
 
@@ -110,11 +110,11 @@ The user agreed to this order on 25 December 2026. **That is not a yes to the wo
 
 | Step | What | Why here |
 |---|---|---|
-| 1 | The audit is done and accepted (Q001). Let the second release finish, with the surveyed ground (WS-RELEASE, WS-NORTHEND) | it changes what is said here; nothing below touches their files meanwhile |
+| 1 | The audit is done and accepted (Q001). The second release, with surveyed ground in part of Kelowna, is on main since the same day | the ground of the other regions is now the largest fault of shape |
 | 2 | **Done on 25 December 2026**: the user's answers to PD-12, PD-14 and PD-15 | the regions stand, breadth comes before depth, and there are two new items |
 | 3 | A pilot of recognition in one community: **OPP-702, Penticton** (Q009), under MAP-011 and MAP-022 | the highest value with the least risk. Penticton, Vernon and West Kelowna score alike; Penticton's shape as a region is not in question |
 | 4 | OPP-401 and OPP-101 in the same form, each with its small neighbours: OPP-501, OPP-201, OPP-104, and OPP-601 as it fits | three more regions have no card; the form is known by then |
-| 5 | OPP-001, the surveyed ground, beginning round Vernon, where the audit found it furthest out; then a trial of OPP-005 on one town | buildings and close detail are laid on the ground, so it comes before them |
+| 5 | OPP-001, the surveyed ground, beginning round Vernon, where the audit found it furthest out. Before it, how the map is packed: it has 93.5 of the 100 MB that GitHub takes. Then a trial of OPP-005 on one town | buildings and close detail are laid on the ground, so it comes before them |
 | 6 | OPP-701, Skaha Lake's level, beginning with its assessment | needs the one function for lake levels, which others need too |
 | 7 | The report of Q008, with OPP-003, OPP-004, OPP-007, OPP-010 and OPP-016 in it | the same sources for all regions, asked once |
 | 8 | OPP-103, OPP-202, OPP-404, OPP-704, OPP-801, then flights over the regions (OPP-009) | places between the towns; a flight needs somewhere to fly to |
@@ -141,12 +141,12 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Region | REG-01 to REG-08 |
 | Dimensions | A |
 | Backlog | MAP-058 |
-| On the map now | The whole map stands on elevation tiles of about 10 m. Kettle Valley has surveyed ground on main; Downtown, Pandosy Village, Capri Landmark, Midtown, Rutland, Lower Mission and Mission Creek have it on `claude/next-release` |
+| On the map now | The whole map stands on elevation tiles of about 10 m. Kettle Valley, Downtown, Pandosy Village, Capri Landmark, Midtown, Rutland and Lower Mission have surveyed ground |
 | Missing or weak | Every community outside Kelowna. In Kettle Valley the old ground was up to 10 m out, in Rutland 3 to 6 (`bake/terrain.py`); the audit found 23 of the 30 areas of REG-01 lying 3.5 to 8 m too high, and thirteen areas in other regions by 3 m or more |
 | Sources and terms | HRDEM mosaic (Natural Resources Canada, Open Government Licence - Canada), in use. Not there for Lumby, Beaverdell, Carmi and Big White |
 | Accuracy | Flown in 2018 round Kelowna; the year elsewhere was not looked up. Heights count from another zero than the lake gauge (0.24 m, see `terrain.py`) |
-| Depends on | WS-RELEASE and WS-NORTHEND are at work on exactly this. One agreed function for the height of the ground (SI-04). A map release |
-| May it begin | Only with the user's yes in the queue, and better after the second release is live |
+| Depends on | The method is on main, by WS-NORTHEND and WS-RELEASE. One agreed function for the height of the ground (SI-04). A map release: **the packed map is 93.5 MB, and GitHub takes no file over 100**, so the packing comes first (WS-RELEASE says that gzip would make it 79) |
+| May it begin | Only with the user's yes in the queue, and better after the packed map has room for it: 93.5 of 100 MB are used |
 | Effort and confidence | L, High |
 | Geographic importance | High: everything else stands on the ground |
 | Value to residents | Medium: hillside streets and banks look right |
@@ -157,7 +157,7 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Complexity | Medium: the method exists; streets and buildings have to be laid on it again |
 | Reuse | High: one setting names the areas |
 | Suggested priority | First |
-| Next action | wait until the second release is live; then begin with REG-01, where the audit found the largest error |
+| Next action | settle how the map is packed; then begin with REG-01, where the audit found the largest error |
 
 ### OPP-002 — Place names and official boundaries
 

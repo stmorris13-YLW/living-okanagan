@@ -23,7 +23,7 @@ Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and mak
 
 ## Assessment
 
-**Measured**: how many of the region's areas have each grade in the [coverage audit](https://github.com/stmorris13-YLW/living-okanagan/blob/10a80c5/docs/COVERAGE-AUDIT.md), which the user accepted on 25 December 2026. It measured `living-kelowna-city-35b1cece0c.tar`, before the surveyed ground. Each area's own grades are there.
+**Measured**: how many of the region's areas have each grade in the [coverage audit](../COVERAGE-AUDIT.md), which the user accepted on 25 December 2026. It measured `living-kelowna-city-35b1cece0c.tar`, before the surveyed ground. Each area's own grades are there.
 
 | Aspect | Dimension | A | B | C | D | E | could not be graded | none there |
 |---|---|---|---|---|---|---|---|---|

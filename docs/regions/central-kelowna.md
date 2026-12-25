@@ -11,19 +11,19 @@ The City of Kelowna, from Kettle Valley to McKinley Beach, with Ellison and the 
 | Places that are no area | Mission Creek 8 and Medicine Creek 12 (reserves), Ellison Lake, Robert Lake |
 | On the map now | 28 of the map's 52 views, 137 of its 143 landmark cards, 158 courts, 15 golf courses, 41 makers of drink, about 24,600 trees and 16,800 lamps from the City, its water and drain pipes |
 | Finished work on main | Seven areas up close: Downtown Kelowna, Pandosy Village, Capri Landmark, Midtown, Benvoulin, Kettle Valley, Rutland. Knox Mountain's cover and trees, Mission Creek with its parks, Gyro and the beaches. The work of WS-PANDOSY, WS-MIDTOWN, WS-KETTLE, WS-MISSION, WS-BEACHES, WS-GOLF, WS-COURTS, `claude/rutland` and part of WS-NORTHEND |
-| On other branches | `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND, 10 commits): the North End up close, and surveyed ground. `claude/next-release` (WS-RELEASE, 9 commits): that ground, without the North End's newest commit, on its way to the next map |
-| Workstreams | WS-NORTHEND and WS-RELEASE are at work. Every other neighbourhood workstream is on main; its register entry says whether it has more to do |
+| On other branches | `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND, 4 commits): the North End up close |
+| Workstreams | WS-NORTHEND is at work. Every other neighbourhood workstream is on main; its register entry says whether it has more to do |
 | Weak or missing | About three quarters of the built-up land here is not drawn up close. The City's surveyed heights are used only where it is. The university and the airport have no cards. Water mains of Rutland and Black Mountain belong to others and are not here |
 | Accuracy | Up close: kerbs and heights from the City. Elsewhere as the rest of the valley. Buildings since 2021 are not in the survey |
 | Look at | the edge between a detailed and an undetailed neighbourhood; the city from the bridge; night |
 | Confidence of this profile | High |
-| Next action | let WS-RELEASE and WS-NORTHEND finish; the communities outside Kelowna come first (PD-14) |
+| Next action | let WS-NORTHEND finish; the communities outside Kelowna come first (PD-14) |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
 ## Assessment
 
-**Measured**: how many of the region's areas have each grade in the [coverage audit](https://github.com/stmorris13-YLW/living-okanagan/blob/10a80c5/docs/COVERAGE-AUDIT.md), which the user accepted on 25 December 2026. It measured `living-kelowna-city-35b1cece0c.tar`, before the surveyed ground. Each area's own grades are there.
+**Measured**: how many of the region's areas have each grade in the [coverage audit](../COVERAGE-AUDIT.md), which the user accepted on 25 December 2026. It measured `living-kelowna-city-35b1cece0c.tar`, before the surveyed ground. Each area's own grades are there. Since then six more neighbourhoods stand on surveyed ground, so their "Ground" is better than this table says.
 
 | Aspect | Dimension | A | B | C | D | E | could not be graded | none there |
 |---|---|---|---|---|---|---|---|---|
@@ -44,7 +44,7 @@ Of 39,235 buildings, 67% have a default height, 9% a machine's estimate and 23% 
 
 | Dimension | Grade | Why |
 |---|---|---|
-| A — Terrain and natural geography | Present but requiring improvement | surveyed ground in Kettle Valley, more on its way; cover on Knox Mountain |
+| A — Terrain and natural geography | Present but requiring improvement | surveyed ground in seven neighbourhoods; cover on Knox Mountain |
 | B — Built environment | Present but requiring improvement | seven areas up close, the rest by data and rule |
 | C — Transport and connectivity | Present but requiring improvement | streets 99% drawn; lanes and crossings up close; buses live. Cycling was not measured |
 | D — Community and destinations | Present but requiring improvement | most parks and beaches have cards; not every community |
