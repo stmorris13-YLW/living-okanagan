@@ -73,7 +73,7 @@ eight different folders on eight machines.
 | [WS-MIDTOWN](#ws-midtown) | `claude/sweet-feynman-xvfl5h` | all of it | new work: main first |
 | [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | none | main first; must coordinate shared files |
 | [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | all but its unfinished ground change | new work: main first |
-| [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | none | in review |
+| [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | all of it (pull request 1) | new work: main first |
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | none | ready for validation |
 
 ## Files more than one workstream has changed
@@ -317,7 +317,7 @@ Settled: the numbers, by the release of 25 December.
 | Status | ready for validation |
 | Branch | `claude/relaxed-hamilton-hvi5bc` |
 | Owner | the session "Living Okanagan product backlog formalisation" |
-| Owns | not agreed |
+| Owns | none |
 | Interfaces | the layout of `docs/PRODUCT-BACKLOG.md`, `docs/PRODUCT-DEPENDENCIES.md` and `docs/WORK-QUEUE.md`, which their test reads; the IDs in them, which are permanent |
 | Kind | new |
 | Session | "Living Okanagan product backlog formalisation", `session_01VtiR9SxmBNWEjm41vX1ACY` |

@@ -367,7 +367,7 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | ID | Question | Why it matters | Holds up |
 |---|---|---|---|
 | PD-01 | Which ground and prop numbers stand? | **Answered on 25 December 2026** by the release the user merged: those on main. They cannot change any more | nothing now. A new number needs an entry in `SHARED-NUMBERS.md` |
-| PD-02 | How do the finished workstreams reach main, and in what order do the rules, the skill and this backlog follow? | **The first half is answered**: six reached main through `claude/next-release` on 25 December 2026. The order of the other three is open; suggested: rules, skill, backlog | the links from these documents to the rules, and `/living-ok-build` reading the queue |
+| PD-02 | How do the finished workstreams reach main, and do the skill and this backlog follow? | **Answered for the most part** on 25 December 2026: six reached main through `claude/next-release`, and the rules by pull request 1. The skill and this backlog wait for a yes each | `/living-ok-build` reading the queue, in sessions that begin from main |
 | PD-03 | Who writes and answers for each shared file, above all search, the layer list and the place card? | `INTEGRATION.md` proposes one steward for each; none is named | Q004, Q005, Q006 |
 | PD-04 | Switch GitHub Issues on for this repository? | They are off, as is usual for a fork | Issues as the source of truth for tasks |
 | PD-05 | Which utilities may be shown, and in how much detail? | Safety of infrastructure, and owners' wishes | MAP-037 |

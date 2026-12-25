@@ -217,15 +217,15 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 
 ## Conflicts found, for the user to settle
 
-First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 05:10 UTC, after the release of that day. Other sessions are pushing meanwhile, so look again before relying on it.
+First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 05:40 UTC, after the release of that day. Other sessions are pushing meanwhile, so look again before relying on it.
 
 | | Conflict | Where it stands | What is needed |
 |---|---|---|---|
-| C1 | Two lists of ground numbers | **settled**: the release fixed them, and `SHARED-NUMBERS.md` on `chore/worktree-governance` now says the same | nothing |
-| C2 | The register was behind | **mostly settled**: its shared part was brought up to date on `chore/worktree-governance` at the user's request. The workstreams' own entries still say what they said on 24 December | each workstream renews its own entry |
-| C3 | **Work that is not registered**: `claude/rutland`, the Rail Trail on `claude/nice-newton-yh9198`, the skill on `claude/hopeful-planck-x7n0hj` | open; the register now names them | each adds its entry |
-| C4 | **Work outside main**: WS-BEACHES (8 files conflict in a trial merge with main), Rutland (4), WS-PANDOSY's Gyro (2), WS-NORTHEND and the Rail Trail (none) | open. The Midtown session is reported to be joining the first three on `claude/next-release` | the user's yes to that release when it comes |
-| C5 | **The rules are not on main.** Protocol, register and hooks wait in pull request 1; `/living-ok-build` is on a second branch; this backlog is on a third. All three merge cleanly with main | open | PD-02: the rules first, then the skill, then this. See [below](#waiting-to-be-joined) |
+| C1 | Two lists of ground numbers | **settled**: the release fixed them, and `SHARED-NUMBERS.md` says the same | nothing |
+| C2 | The register was behind | **mostly settled**: its shared part is up to date on main. The workstreams' own entries still say what they said on 24 December | each workstream renews its own entry |
+| C3 | **Work that is not registered**: `claude/rutland`, the Rail Trail on `claude/nice-newton-yh9198`, and `claude/next-release` | open; the register names the first two as such. The skill has its entry on its own branch | each adds its entry. The hooks stop its ordinary commits until then, once it has merged main |
+| C4 | **Work outside main**: Beaches, Gyro and Rutland are joined on `claude/next-release` (`c44dff2`, 25 December, 05:30 UTC); WS-NORTHEND's surveyed ground and the Rail Trail are on their own branches | open | the user's yes to each release |
+| C5 | **The skill and this backlog are not on main.** The rules are, since 25 December 2026 (pull request 1). `/living-ok-build` on `claude/hopeful-planck-x7n0hj` reads this queue, and does so from this branch until it is on main | open | PD-02: the user's yes to each |
 | C6 | **GitHub Issues are off**, so they cannot be the source of truth yet. The links in `.github/ISSUE_TEMPLATE/config.yml` lead to the original project | open | PD-04 |
 
 ## Overlap with existing work
@@ -263,13 +263,6 @@ Once they are on:
 - From then on state is changed in the issue first, and this file follows.
 - An issue, its label or its assignee authorises nothing.
 - Name this repository in every command: `gh` in a fork may turn to the original project, where our tasks do not belong.
-
-## Waiting to be joined
-
-One change belongs in files that are on another branch, whose owner is another workstream. It is ready as a patch in [`docs/proposals/`](proposals/), checked against that branch, and **not applied**: `living-ok-build-backlog.patch`, for
-`claude/hopeful-planck-x7n0hj`. It makes the skill find the item, check authorisation, dependencies and conflicts, and update the queue. After it is applied, or refused, the folder and this section go.
-
-This workstream's own entry in the register, WS-PRODUCT, is on `chore/worktree-governance` with the rules.
 
 ## Keeping this file
 
