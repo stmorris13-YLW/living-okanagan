@@ -24,7 +24,7 @@ from multiprocessing import Pool
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
 from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_solid, part_material, level_profile, joint_height, joins, LEVEL, clears, replaces, residual, TINT
-import woods, ski, detail, forms, finer, golf
+import woods, ski, detail, forms, finer, golf, lay
 
 GEO, OUT = sys.argv[1], sys.argv[2]
 # what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "called": {map name: shown name}, "landmarks": [[regex, style, tint]]}
@@ -456,6 +456,20 @@ def wide(k):
     stays open, and 1 for a creek drawn in detail"""
     if W_ITEMS[k][1] in ('creek', 'brook'): return 1
     return 0 if W_ITEMS[k][4] else int(np.clip(round(math.log10(max(W_ITEMS[k][0].area, 1)) * 30), 0, 255))
+# Streets laid on the ground as it is drawn (lay.py), where bake.json "lay" says how far off it they may lie, in metres, and only in a tile
+# with a hectare of pavement or more. Finer ground has a way of its own (halves(), and tar under its roads).
+def built_up(*ms):
+    a = 0.0
+    for m in {id(m): m for m in ms}.values():
+        if not m.n: continue
+        v, k, i = np.concatenate(m.v), np.concatenate(m.a), np.concatenate(m.i).reshape(-1, 3); a += np.abs(lay.plan(v[i[np.isin(k[i[:, 0], 0], (MAT['sidewalk'], MAT['kerbside']))]])).sum()
+    return a > 1e4
+def settle(base, ov_, rd_, x0, n0, allow):
+    i0, j0, k, m = round((x0 - GX0) / CELL), round((n0 - GN0) / CELL), round(TILE / CELL), 3; a, b = max(i0 - m, 0), max(j0 - m, 0); g = lay.Ground(HG[b:j0 + k + m + 1, a:i0 + k + m + 1], GX0 + a * CELL, GN0 + b * CELL, CELL)
+    def one(M, f):
+        if not M.n: return M
+        v, at, ix = f(np.concatenate(M.v).astype('f8'), np.concatenate(M.a).astype('u1'), np.concatenate(M.i).reshape(-1, 3)); out = Mesh(); out.add(v, at, ix); return out
+    laid = lambda v, at, ix: lay.laid(v, at, ix, g, allow); top = one(ov_, laid); return one(base, lambda v, at, ix: lay.parted(v, at, ix, g)), top, top if rd_ is ov_ else one(rd_, laid)
 def ground_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; bx = box(x0, n0, x0 + TILE, n0 + TILE)
     if not bx.intersects(LIMIT): return None
@@ -551,6 +565,7 @@ def ground_tile(tx, ty):
             sw_ = cl in (2, 3, 4, 5) and tag == 'r'
             ribbon(st, p, w + (2.4 if sw_ else 0.8), MAT['sidewalk'] if sw_ else MAT['deckside'], z - 0.06, cap=False, skirt=1.2 if cl < 6 else 0.5, skmat=MAT['deckside'] if cl < 6 else None)
             ribbon(st, p, w, mat, z + 0.05, info, cap=False)
+    if BAKE.get('lay') and not fine_g and built_up(ov_, rd_): base, ov_, rd_ = settle(base, ov_, rd_, x0, n0, float(BAKE['lay']))
     S_ = {**secs('b', base, x0 + 500, n0 + 500, True), **secs('o', ov_, x0 + 500, n0 + 500), **(secs('r', rd_, x0 + 500, n0 + 500) if town else {}), **secs('s', st, x0 + 500, n0 + 500), **secs('w', wa, x0 + 500, n0 + 500, True)}
     if not S_: return None
     write(f'{OUT}/g/{tx}_{ty}.bin', {}, S_)
