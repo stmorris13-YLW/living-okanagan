@@ -18,7 +18,8 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q006 | Universal map search | MAP-001 | implementation | proposed | not authorised | nothing but the yes; better after Q003 |
 | Q007 | Environmental dashboard and comparison | MAP-026, MAP-027 | implementation | proposed | not authorised | Q002, Q005 |
 | Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | proposed | not authorised | better after Q001 |
-| Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | review | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
+| Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
+| Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | proposed | not authorised | nothing but the yes |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -258,12 +259,30 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | none in the region. WS-COURTS has marks for courts, marinas and makers of drink there: they are not chosen again |
 | Before starting | fetch; follow [the steps for a task with a place](#when-the-task-has-a-place); read the [region's file](regions/penticton.md) and the audit's report |
 | Mode | assessment |
-| State | review |
+| State | complete |
 | Readiness | the user accepted its place in the order on 25 December 2026 (PD-14). No open condition for the list. Places on reserve land, and stories of the syilx people, are left out until the communities have been consulted (PD-13) |
 | Authorisation | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` |
 | Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
 | Handover | the list, what was left out and why, and which entries need a map release |
-| Result | [the list](PENTICTON-LANDMARKS.md): ten landmarks, all ten able to have a card without a map release, three of them worth a model. It waits for the user to agree it. Building it has no row yet |
+| Result | [the list](PENTICTON-LANDMARKS.md): ten landmarks, all ten able to have a card without a map release, three of them worth a model. **The user agreed to it on 25 December 2026**, as it stood. The cards and views are Q010 |
+
+### Q010
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | Put the [ten landmarks the user agreed to](PENTICTON-LANDMARKS.md) on the map, each with its card, and three views that lead to them |
+| Outcome | ten entries in `landmarks` and three in `places` of `cities/kelowna/city.json`. **No map release.** Not included: the models of the sign, the S.S. Sicamous and the Peach, which need a map release and a row of their own |
+| Priority | P1 |
+| Depends on | nothing hard. Q009, whose list is agreed |
+| Workstreams | none in the region. `city.json` is shared (SI-08): look at the open branches before starting |
+| Before starting | fetch; register the workstream on a branch of its own; follow [the steps for a task with a place](#when-the-task-has-a-place); look up what the Peach sells now, whether Leir House is still for the arts and whether Ellis School stands |
+| Mode | implementation |
+| State | proposed |
+| Readiness | no open condition but the user's yes |
+| Authorisation | not authorised |
+| Accepted when | each card says only what its sources say, and links to one that opens; each stands at its place, by day and at night, on a computer and a phone; the three views show what they name; none is on reserve land; the tests and the build pass |
+| Handover | pictures of the views, what was looked up again and what it changed, and what the models still need |
 
 ## Conflicts found, for the user to settle
 

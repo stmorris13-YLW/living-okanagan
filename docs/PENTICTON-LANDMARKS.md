@@ -1,6 +1,6 @@
-# Landmarks for Penticton: a list to agree
+# Landmarks for Penticton
 
-The result of [Q009](WORK-QUEUE.md#q009), an assessment that the user authorised on 25 December 2026. **Nothing here is built.** The list waits for the user to agree it, change it or strike from it. Building it is a second yes, as its own row in the queue. It serves [OPP-702](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-07](regions/penticton.md).
+The result of [Q009](WORK-QUEUE.md#q009), an assessment that the user authorised on 25 December 2026. **Nothing here is built.** **The user agreed to the list on 25 December 2026**, as it stands here. Building it is a second yes: the cards and views are [Q010](WORK-QUEUE.md#q010), which is not authorised. It serves [OPP-702](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-07](regions/penticton.md).
 
 ## In short
 
@@ -140,7 +140,7 @@ Distance, direction and tilt are set by looking, when they are built. The map ha
 | S.S. Sicamous society | "© 2025", no licence | the same. Its scale drawing of the ship is **not** traced without its permission |
 | Building outlines of the map (OpenStreetMap through Overture) | in use already, with credit | positions |
 
-## If the user agrees
+## What comes next
 
 1. **Cards and views**: ten entries in `landmarks` and three in `places` of `cities/kelowna/city.json`. No map release. That file is shared (SI-08), so it is agreed with whoever is working on it. Each is looked at in the browser, on a computer and a phone.
 2. **Models**: the sign, the ship and the Peach in `cities/kelowna/bake/landmarks.py`, with the next map release, whose publication is the user's own yes.

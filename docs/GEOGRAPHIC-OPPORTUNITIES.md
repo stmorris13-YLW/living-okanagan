@@ -112,7 +112,7 @@ The user agreed to this order on 25 December 2026. **That is not a yes to the wo
 |---|---|---|
 | 1 | The audit is done and accepted (Q001). The second release, with surveyed ground in part of Kelowna, is on main since the same day | the ground of the other regions is now the largest fault of shape |
 | 2 | **Done on 25 December 2026**: the user's answers to PD-12, PD-14 and PD-15 | the regions stand, breadth comes before depth, and there are two new items |
-| 3 | A pilot of recognition in one community: **OPP-702, Penticton** (Q009), under MAP-011 and MAP-022 | the highest value with the least risk. Penticton, Vernon and West Kelowna score alike; Penticton's shape as a region is not in question |
+| 3 | A pilot of recognition in one community: **OPP-702, Penticton**, under MAP-011 and MAP-022 | the highest value with the least risk. Penticton, Vernon and West Kelowna score alike; Penticton's shape as a region is not in question. The list is agreed (Q009); the cards and views are Q010 |
 | 4 | OPP-401 and OPP-101 in the same form, each with its small neighbours: OPP-501, OPP-201, OPP-104, and OPP-601 as it fits | three more regions have no card; the form is known by then |
 | 5 | OPP-001, the surveyed ground, beginning round Vernon, where the audit found it furthest out. Before it, how the map is packed: it has 93.5 of the 100 MB that GitHub takes. Then a trial of OPP-005 on one town | buildings and close detail are laid on the ground, so it comes before them |
 | 6 | OPP-701, Skaha Lake's level, beginning with its assessment | needs the one function for lake levels, which others need too |
