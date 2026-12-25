@@ -17,19 +17,36 @@ Winfield, Woodsdale, Oyama, Okanagan Centre, Carr's Landing and Lakestone, with 
 | Accuracy | Ground from tiles of about 10 m; the laser survey covers every area |
 | Look at | Oyama from above the isthmus; Winfield town centre; Okanagan Centre from the lake; Lakestone |
 | Confidence of this profile | Medium |
-| Next action | the audit; OPP-202 follows the Rail Trail |
+| Next action | OPP-202 follows the Rail Trail |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
-## First assessment
+## Assessment
 
-For the whole region, from the files and not from looking at the map. **It is not the audit**: Q001 grades each area, and where the two differ the audit is right. No dimension is called complete, because none has been compared with an independent source.
+**Measured**: how many of the region's areas have each grade in the [coverage audit](https://github.com/stmorris13-YLW/living-okanagan/blob/10a80c5/docs/COVERAGE-AUDIT.md), which the user accepted on 25 December 2026. It measured `living-kelowna-city-35b1cece0c.tar`, before the surveyed ground. Each area's own grades are there.
+
+| Aspect | Dimension | A | B | C | D | E | could not be graded | none there |
+|---|---|---|---|---|---|---|---|---|
+| Outlines | B |  |  | 6 |  |  |  |  |
+| Heights | B |  |  | 5 | 1 |  |  |  |
+| Streets | C |  | 6 |  |  |  |  |  |
+| Lights | B |  |  | 6 |  |  |  |  |
+| Trees | A |  |  | 5 | 1 |  |  |  |
+| Ground | A |  |  | 4 | 2 |  |  |  |
+| Water | A |  | 3 |  |  | 2 |  | 1 |
+| Places | D |  | 2 | 2 |  |  |  | 2 |
+| Instruments | G |  | 1 | 2 |  | 3 |  |  |
+| Close-up | B |  |  |  | 2 | 4 |  |  |
+
+Of 6,956 buildings, 28% have a default height, 72% a machine's estimate and 0% a surveyed one. 100% of the streets are drawn, and 0.2 of 3.9 km of larger creeks. 24 of 42 sights have their name on the map.
+
+**By dimension**: the audit's grades and what it did not measure, summed up in the words of the [programme](../GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed). Parks, beaches, crops, pipes and history were not measured by anybody: there the grade rests on what the files hold.
 
 | Dimension | Grade | Why |
 |---|---|---|
 | A — Terrain and natural geography | Present but requiring improvement | relief is there; ground is coarse; survey available |
 | B — Built environment | Incomplete | no surveyed heights, no landmark cards |
-| C — Transport and connectivity | Present but requiring improvement | the Rail Trail is done with care; the rest was not compared |
+| C — Transport and connectivity | Present but requiring improvement | streets nearly all drawn; the Rail Trail is done with care. Paths and cycling were not measured |
 | D — Community and destinations | Incomplete | marks, but no cards for parks, beaches and communities |
 | E — Agriculture and land use | Present but requiring improvement | orchard and vineyard ground without crops |
 | F — Infrastructure | Missing | gauges only |
@@ -105,3 +122,4 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 - [OPP-013](../GEOGRAPHIC-OPPORTUNITIES.md#opp-013--floodplains-and-storm-water) Floodplains and storm water
 - [OPP-014](../GEOGRAPHIC-OPPORTUNITIES.md#opp-014--the-valley-as-it-was-old-maps-and-shores) The valley as it was: old maps and shores
 - [OPP-015](../GEOGRAPHIC-OPPORTUNITIES.md#opp-015--syilx-okanagan-places-and-the-reserve-communities) Syilx Okanagan places and the reserve communities
+- [OPP-016](../GEOGRAPHIC-OPPORTUNITIES.md#opp-016--names-for-the-places-people-look-for) Names for the places people look for

@@ -21,15 +21,32 @@ The City of Kelowna, from Kettle Valley to McKinley Beach, with Ellison and the 
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
-## First assessment
+## Assessment
 
-For the whole region, from the files and not from looking at the map. **It is not the audit**: Q001 grades each area, and where the two differ the audit is right. No dimension is called complete, because none has been compared with an independent source.
+**Measured**: how many of the region's areas have each grade in the [coverage audit](https://github.com/stmorris13-YLW/living-okanagan/blob/10a80c5/docs/COVERAGE-AUDIT.md), which the user accepted on 25 December 2026. It measured `living-kelowna-city-35b1cece0c.tar`, before the surveyed ground. Each area's own grades are there.
+
+| Aspect | Dimension | A | B | C | D | E | could not be graded | none there |
+|---|---|---|---|---|---|---|---|---|
+| Outlines | B | 1 | 30 | 2 |  |  |  |  |
+| Heights | B | 1 | 5 | 6 | 21 |  |  |  |
+| Streets | C | 6 | 27 |  |  |  |  |  |
+| Lights | B | 28 |  | 3 |  |  | 2 |  |
+| Trees | A | 5 | 7 | 2 | 18 | 1 |  |  |
+| Ground | A | 2 | 10 | 10 | 10 | 1 |  |  |
+| Water | A |  | 13 |  |  | 5 |  | 15 |
+| Places | D | 3 | 5 | 4 | 8 | 1 |  | 12 |
+| Instruments | G | 10 | 4 | 3 | 8 | 8 |  |  |
+| Close-up | B | 5 | 2 | 3 | 2 | 21 |  |  |
+
+Of 39,235 buildings, 67% have a default height, 9% a machine's estimate and 23% a surveyed one. 99% of the streets are drawn, and 5.2 of 14.4 km of larger creeks. 114 of 227 sights have their name on the map.
+
+**By dimension**: the audit's grades and what it did not measure, summed up in the words of the [programme](../GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed). Parks, beaches, crops, pipes and history were not measured by anybody: there the grade rests on what the files hold.
 
 | Dimension | Grade | Why |
 |---|---|---|
 | A — Terrain and natural geography | Present but requiring improvement | surveyed ground in Kettle Valley, more on its way; cover on Knox Mountain |
 | B — Built environment | Present but requiring improvement | seven areas up close, the rest by data and rule |
-| C — Transport and connectivity | Present but requiring improvement | lanes, crossings and paths up close; buses live; not compared elsewhere |
+| C — Transport and connectivity | Present but requiring improvement | streets 99% drawn; lanes and crossings up close; buses live. Cycling was not measured |
 | D — Community and destinations | Present but requiring improvement | most parks and beaches have cards; not every community |
 | E — Agriculture and land use | Present but requiring improvement | orchard ground in the south-east without crops |
 | F — Infrastructure | Incomplete | the City's pipes and drains; none of the other utilities; no flood map |
@@ -97,12 +114,12 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Dimensions | B |
 | Backlog | MAP-011 |
 | On the map now | The City's survey of 2021 has a height for nine buildings in ten, and is read for the neighbourhoods drawn up close |
-| Missing or weak | The same heights everywhere else in the city |
+| Missing or weak | The same heights everywhere else in the city: the audit found one for 32,727 of the 34,527 buildings that lack it, usually right to 0.5 m |
 | Sources and terms | Building Outlines 2021 (Open Government Licence - Kelowna), in use |
 | Accuracy | As of 2021 |
 | Depends on | SI-06. A map release. It also gives OPP-005 something to be tested against |
 | May it begin | Only with the user's yes in the queue, and better after the first communities outside Kelowna (PD-14) |
-| Effort and confidence | M, Medium |
+| Effort and confidence | M, High |
 | Geographic importance | Medium: the shape of the city |
 | Value to residents | High: every home at its height |
 | Value to visitors | Low: seldom noticed |
@@ -128,3 +145,4 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 - [OPP-011](../GEOGRAPHIC-OPPORTUNITIES.md#opp-011--orchards-vineyards-and-farmland-by-crop) Orchards, vineyards and farmland by crop
 - [OPP-013](../GEOGRAPHIC-OPPORTUNITIES.md#opp-013--floodplains-and-storm-water) Floodplains and storm water
 - [OPP-014](../GEOGRAPHIC-OPPORTUNITIES.md#opp-014--the-valley-as-it-was-old-maps-and-shores) The valley as it was: old maps and shores
+- [OPP-016](../GEOGRAPHIC-OPPORTUNITIES.md#opp-016--names-for-the-places-people-look-for) Names for the places people look for

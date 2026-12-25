@@ -17,19 +17,36 @@ Big White, Joe Rich, Beaverdell and Carmi, and all land that belongs to no other
 | Accuracy | Ground from tiles of about 10 m. The laser survey covers about 59% of this land and none of Big White, Beaverdell or Carmi |
 | Look at | Myra Canyon; Okanagan Mountain from the lake; a highland lake; Big White in winter and summer |
 | Confidence of this profile | Low |
-| Next action | the audit, which has to grade this land as well as the areas |
+| Next action | OPP-801, when its turn comes |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
-## First assessment
+## Assessment
 
-For the whole region, from the files and not from looking at the map. **It is not the audit**: Q001 grades each area, and where the two differ the audit is right. No dimension is called complete, because none has been compared with an independent source.
+**Measured**: how many of the region's areas have each grade in the [coverage audit](https://github.com/stmorris13-YLW/living-okanagan/blob/10a80c5/docs/COVERAGE-AUDIT.md), which the user accepted on 25 December 2026. It measured `living-kelowna-city-35b1cece0c.tar`, before the surveyed ground. Each area's own grades are there.
+
+| Aspect | Dimension | A | B | C | D | E | could not be graded | none there |
+|---|---|---|---|---|---|---|---|---|
+| Outlines | B |  | 1 | 3 |  |  |  |  |
+| Heights | B |  |  | 1 | 3 |  |  |  |
+| Streets | C |  | 1 | 2 | 1 |  |  |  |
+| Lights | B |  |  | 2 |  |  | 1 | 1 |
+| Trees | A |  |  |  | 1 |  | 3 |  |
+| Ground | A |  | 1 |  |  |  | 3 |  |
+| Water | A |  | 1 |  |  | 2 |  | 1 |
+| Places | D |  |  |  |  | 1 |  | 3 |
+| Instruments | G |  |  |  |  | 4 |  |  |
+| Close-up | B |  |  |  |  | 4 |  |  |
+
+Of 665 buildings, 80% have a default height, 20% a machine's estimate and 0% a surveyed one. 94% of the streets are drawn, and 1.2 of 3.3 km of larger creeks. 1 of 7 sights have their name on the map.
+
+**By dimension**: the audit's grades and what it did not measure, summed up in the words of the [programme](../GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed). Parks, beaches, crops, pipes and history were not measured by anybody: there the grade rests on what the files hold.
 
 | Dimension | Grade | Why |
 |---|---|---|
 | A — Terrain and natural geography | Present but requiring improvement | relief, zones and snow are there; stands, wetlands and most names are not |
 | B — Built environment | Present but requiring improvement | Big White's village and scattered houses; detail matters little elsewhere |
-| C — Transport and connectivity | Unknown or not yet assessed | highways and trails are drawn; forest roads not compared |
+| C — Transport and connectivity | Incomplete | streets 94% drawn in the areas; of 11,794 km of back road in the Province's atlas, 2,978 km are drawn |
 | D — Community and destinations | Incomplete | campgrounds and trails have marks; parks have no cards |
 | E — Agriculture and land use | Present but requiring improvement | forest and open land from a picture of 2020 |
 | F — Infrastructure | Unknown or not yet assessed | reservoirs and dams supply the towns; what may be shown is a question of its own (PD-05) |
@@ -176,3 +193,4 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 - [OPP-010](../GEOGRAPHIC-OPPORTUNITIES.md#opp-010--community-facilities-in-every-community) Community facilities in every community
 - [OPP-013](../GEOGRAPHIC-OPPORTUNITIES.md#opp-013--floodplains-and-storm-water) Floodplains and storm water
 - [OPP-014](../GEOGRAPHIC-OPPORTUNITIES.md#opp-014--the-valley-as-it-was-old-maps-and-shores) The valley as it was: old maps and shores
+- [OPP-016](../GEOGRAPHIC-OPPORTUNITIES.md#opp-016--names-for-the-places-people-look-for) Names for the places people look for

@@ -17,19 +17,36 @@ West Kelowna with Westbank, the two Tsinstikeptum reserves, and the communities 
 | Accuracy | Ground from tiles of about 10 m; the laser survey covers every area. Neighbourhood outlines are worked out, not the city's |
 | Look at | Mount Boucherie from the lake; Westbank Centre; the burned slopes above Traders Cove; Fintry |
 | Confidence of this profile | Medium |
-| Next action | the audit; then OPP-401, if the user picks it |
+| Next action | OPP-401 after the pilot in Penticton |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
-## First assessment
+## Assessment
 
-For the whole region, from the files and not from looking at the map. **It is not the audit**: Q001 grades each area, and where the two differ the audit is right. No dimension is called complete, because none has been compared with an independent source.
+**Measured**: how many of the region's areas have each grade in the [coverage audit](https://github.com/stmorris13-YLW/living-okanagan/blob/10a80c5/docs/COVERAGE-AUDIT.md), which the user accepted on 25 December 2026. It measured `living-kelowna-city-35b1cece0c.tar`, before the surveyed ground. Each area's own grades are there.
+
+| Aspect | Dimension | A | B | C | D | E | could not be graded | none there |
+|---|---|---|---|---|---|---|---|---|
+| Outlines | B |  | 6 | 13 |  |  |  |  |
+| Heights | B |  |  | 15 | 4 |  |  |  |
+| Streets | C |  | 19 |  |  |  |  |  |
+| Lights | B |  |  | 17 |  |  | 2 |  |
+| Trees | A |  |  | 5 | 11 | 3 |  |  |
+| Ground | A |  | 1 | 12 | 4 | 2 |  |  |
+| Water | A |  | 11 |  |  | 5 |  | 3 |
+| Places | D | 1 | 3 | 5 | 1 | 1 |  | 8 |
+| Instruments | G |  | 2 | 8 | 3 | 6 |  |  |
+| Close-up | B |  |  |  |  | 19 |  |  |
+
+Of 16,738 buildings, 30% have a default height, 70% a machine's estimate and 0% a surveyed one. 99% of the streets are drawn, and 0.1 of 8.0 km of larger creeks. 38 of 76 sights have their name on the map.
+
+**By dimension**: the audit's grades and what it did not measure, summed up in the words of the [programme](../GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed). Parks, beaches, crops, pipes and history were not measured by anybody: there the grade rests on what the files hold.
 
 | Dimension | Grade | Why |
 |---|---|---|
 | A — Terrain and natural geography | Present but requiring improvement | relief is there; burned forest is drawn as it was in 2020 |
 | B — Built environment | Incomplete | no surveyed heights, no landmark cards |
-| C — Transport and connectivity | Unknown or not yet assessed | streets, buses and the bridge are drawn; not compared |
+| C — Transport and connectivity | Present but requiring improvement | streets 99% drawn; buses live. Paths, bridges and cycling were not measured |
 | D — Community and destinations | Incomplete | marks, but no card for a park, beach or landmark |
 | E — Agriculture and land use | Present but requiring improvement | vineyard ground without crops |
 | F — Infrastructure | Missing | no pipes, no flood map |
@@ -87,7 +104,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Complexity | Medium: a reader for another publisher |
 | Reuse | Medium: opens the way for others |
 | Suggested priority | Defer |
-| Next action | ask the city, or try again |
+| Next action | ask the city: it dropped the audit's connection too |
 
 ### OPP-403 — The land of the 2023 fire above West Kelowna
 
@@ -123,7 +140,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Backlog | MAP-017, MAP-018, MAP-022 |
 | On the map now | Six small communities from Traders Cove to Killiney Beach as houses and names. No view, no card |
 | Missing or weak | Bear Creek and Fintry parks, the delta and the shore road as places; a view for this shore |
-| Sources and terms | BC parks (Province of BC, tested) |
+| Sources and terms | BC parks (Province of BC, tested). Building outlines with heights from the Regional District of Central Okanagan: tested by the audit, terms not read |
 | Accuracy | Ground is coarse until OPP-001 reaches it |
 | Depends on | SI-08 |
 | May it begin | Only with the user's yes in the queue. Decisions its items name: PD-09 |
@@ -180,3 +197,4 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 - [OPP-013](../GEOGRAPHIC-OPPORTUNITIES.md#opp-013--floodplains-and-storm-water) Floodplains and storm water
 - [OPP-014](../GEOGRAPHIC-OPPORTUNITIES.md#opp-014--the-valley-as-it-was-old-maps-and-shores) The valley as it was: old maps and shores
 - [OPP-015](../GEOGRAPHIC-OPPORTUNITIES.md#opp-015--syilx-okanagan-places-and-the-reserve-communities) Syilx Okanagan places and the reserve communities
+- [OPP-016](../GEOGRAPHIC-OPPORTUNITIES.md#opp-016--names-for-the-places-people-look-for) Names for the places people look for

@@ -13,23 +13,40 @@ Vernon, Coldstream, Lumby, Lavington and the communities round them, to the nort
 | Finished work on main | Golf courses (WS-GOLF), courts, trails and marks (WS-COURTS), the north end of the Rail Trail with its cards (WS-RAILTRAIL), live buses of Vernon's system |
 | On other branches | none |
 | Workstreams | WS-GOLF, WS-COURTS and WS-RAILTRAIL have finished work here. Nobody is at work now |
-| Weak or missing | Vernon and Coldstream have no landmark card of their own. No surveyed heights, no municipal trees or lamps, no drains. Swan Lake is cut by the edge of the map (81% of it is inside), and so are Kedleston, Okanagan 1 and Foothills |
+| Weak or missing | The ground lies 5 to 8 m too high round Vernon, so shores and hillsides are too steep. Vernon and Coldstream have no landmark card of their own. No surveyed heights, no municipal trees or lamps, no drains. Swan Lake is cut by the edge of the map (81% of it is inside), and so are Kedleston, Okanagan 1 and Foothills |
 | Accuracy | Ground from tiles of about 10 m. The laser survey covers every area here but Lumby |
 | Look at | Vernon from the south and from Bella Vista; Kalamalka Lake by day; Lumby; the edge of the map behind Kedleston |
 | Confidence of this profile | Medium |
-| Next action | the audit; then OPP-101, if the user picks it |
+| Next action | OPP-101 after the pilot in Penticton; the ground (OPP-001) begins here |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
-## First assessment
+## Assessment
 
-For the whole region, from the files and not from looking at the map. **It is not the audit**: Q001 grades each area, and where the two differ the audit is right. No dimension is called complete, because none has been compared with an independent source.
+**Measured**: how many of the region's areas have each grade in the [coverage audit](https://github.com/stmorris13-YLW/living-okanagan/blob/10a80c5/docs/COVERAGE-AUDIT.md), which the user accepted on 25 December 2026. It measured `living-kelowna-city-35b1cece0c.tar`, before the surveyed ground. Each area's own grades are there.
+
+| Aspect | Dimension | A | B | C | D | E | could not be graded | none there |
+|---|---|---|---|---|---|---|---|---|
+| Outlines | B |  | 13 | 17 |  |  |  |  |
+| Heights | B |  |  | 13 | 17 |  |  |  |
+| Streets | C |  | 29 |  | 1 |  |  |  |
+| Lights | B |  |  | 30 |  |  |  |  |
+| Trees | A |  |  | 15 | 7 | 7 | 1 |  |
+| Ground | A |  | 1 | 4 | 19 | 5 | 1 |  |
+| Water | A |  | 5 | 1 |  | 12 |  | 12 |
+| Places | D | 1 | 1 | 1 | 3 | 1 |  | 23 |
+| Instruments | G | 1 | 11 | 9 | 1 | 8 |  |  |
+| Close-up | B |  |  |  | 1 | 29 |  |  |
+
+Of 26,041 buildings, 48% have a default height, 52% a machine's estimate and 0% a surveyed one. 98% of the streets are drawn, and 0.4 of 26.8 km of larger creeks. 34 of 84 sights have their name on the map.
+
+**By dimension**: the audit's grades and what it did not measure, summed up in the words of the [programme](../GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed). Parks, beaches, crops, pipes and history were not measured by anybody: there the grade rests on what the files hold.
 
 | Dimension | Grade | Why |
 |---|---|---|
-| A — Terrain and natural geography | Present but requiring improvement | relief is there; ground is coarse; survey available but for Lumby |
+| A — Terrain and natural geography | Present but requiring improvement | relief is there, but 23 of 30 areas lie 3.5 to 8 m too high; almost no creeks are drawn |
 | B — Built environment | Incomplete | no surveyed heights, no cards for civic buildings |
-| C — Transport and connectivity | Unknown or not yet assessed | streets and live buses are drawn; nobody has compared them |
+| C — Transport and connectivity | Present but requiring improvement | streets 98% drawn; buses live. Paths, bridges and cycling were not measured |
 | D — Community and destinations | Incomplete | marks for sports, camps and trails; no cards for parks or landmarks |
 | E — Agriculture and land use | Present but requiring improvement | orchard and vineyard ground without crops |
 | F — Infrastructure | Missing | gauges only; no water, drains or flood maps |
@@ -155,4 +172,5 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 - [OPP-013](../GEOGRAPHIC-OPPORTUNITIES.md#opp-013--floodplains-and-storm-water) Floodplains and storm water
 - [OPP-014](../GEOGRAPHIC-OPPORTUNITIES.md#opp-014--the-valley-as-it-was-old-maps-and-shores) The valley as it was: old maps and shores
 - [OPP-015](../GEOGRAPHIC-OPPORTUNITIES.md#opp-015--syilx-okanagan-places-and-the-reserve-communities) Syilx Okanagan places and the reserve communities
+- [OPP-016](../GEOGRAPHIC-OPPORTUNITIES.md#opp-016--names-for-the-places-people-look-for) Names for the places people look for
 - [OPP-805](../regions/mountains-and-rural.md#opp-805--better-ground-where-no-survey-reaches) Better ground where no survey reaches

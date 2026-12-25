@@ -17,19 +17,36 @@ Penticton, Naramata, Poplar Grove, West Bench, Skaha Hills and the northern part
 | Accuracy | Ground from tiles of about 10 m; the laser survey covers every area and 95% of the land. The shore of Skaha Lake is wrong until OPP-701 |
 | Look at | Penticton from both lakes; the channel; the Naramata bench from the west shore; the southern edge of the map |
 | Confidence of this profile | Medium |
-| Next action | the audit; then OPP-702, if the user picks it |
+| Next action | Q009: the list of landmarks for OPP-702 |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
-## First assessment
+## Assessment
 
-For the whole region, from the files and not from looking at the map. **It is not the audit**: Q001 grades each area, and where the two differ the audit is right. No dimension is called complete, because none has been compared with an independent source.
+**Measured**: how many of the region's areas have each grade in the [coverage audit](https://github.com/stmorris13-YLW/living-okanagan/blob/10a80c5/docs/COVERAGE-AUDIT.md), which the user accepted on 25 December 2026. It measured `living-kelowna-city-35b1cece0c.tar`, before the surveyed ground. Each area's own grades are there.
+
+| Aspect | Dimension | A | B | C | D | E | could not be graded | none there |
+|---|---|---|---|---|---|---|---|---|
+| Outlines | B |  | 8 | 3 |  |  |  |  |
+| Heights | B |  |  |  | 11 |  |  |  |
+| Streets | C |  | 10 | 1 |  |  |  |  |
+| Lights | B |  |  | 11 |  |  |  |  |
+| Trees | A |  |  | 2 | 4 | 5 |  |  |
+| Ground | A |  | 3 | 8 |  |  |  |  |
+| Water | A |  | 4 | 3 |  | 4 |  |  |
+| Places | D | 1 | 1 | 4 | 2 | 1 |  | 2 |
+| Instruments | G |  |  | 9 | 2 |  |  |  |
+| Close-up | B |  |  |  |  | 11 |  |  |
+
+Of 17,336 buildings, 73% have a default height, 25% a machine's estimate and 0% a surveyed one. 99% of the streets are drawn, and 1.4 of 9.6 km of larger creeks. 84 of 163 sights have their name on the map.
+
+**By dimension**: the audit's grades and what it did not measure, summed up in the words of the [programme](../GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed). Parks, beaches, crops, pipes and history were not measured by anybody: there the grade rests on what the files hold.
 
 | Dimension | Grade | Why |
 |---|---|---|
-| A — Terrain and natural geography | Present but requiring improvement | relief is there; Skaha Lake at the wrong level |
+| A — Terrain and natural geography | Present but requiring improvement | ground 1 to 2 m off; Skaha Lake at the wrong level; few street trees; 1.4 of 9.6 km of creek |
 | B — Built environment | Incomplete | no surveyed heights, no landmark cards |
-| C — Transport and connectivity | Unknown or not yet assessed | streets, buses and the airport are drawn; not compared |
+| C — Transport and connectivity | Present but requiring improvement | streets 99% drawn; buses live. Paths, bridges and cycling were not measured |
 | D — Community and destinations | Incomplete | many marks, no cards |
 | E — Agriculture and land use | Present but requiring improvement | vineyard rows without kinds or seasons |
 | F — Infrastructure | Missing | two gauges only |
@@ -77,17 +94,17 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Accuracy | Models are our own reading and say so |
 | Depends on | SI-08. Places on reserve land wait for OPP-015 |
 | May it begin | Only with the user's yes in the queue. Decisions its items name: PD-09 |
-| Effort and confidence | M, Medium |
+| Effort and confidence | M, High |
 | Geographic importance | High: the largest community of the south, between two lakes |
 | Value to residents | High: its people find none of their landmarks |
 | Value to visitors | High: beaches on two sides and events all summer |
-| Gap today | High: no landmark card at all |
+| Gap today | High: no landmark card at all: the audit's largest gap for visitors |
 | Visual impact | Medium: cards first, a few models later |
 | Data: availability and confidence | Medium: facts to be collected |
 | Complexity | Medium: choosing and checking, not code |
 | Reuse | Medium: the form exists |
 | Suggested priority | First |
-| Next action | agree the list of about ten landmarks with the user |
+| Next action | the user agrees the list of Q009 |
 
 ### OPP-703 — Penticton up close
 
@@ -108,11 +125,11 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Value to visitors | High: a walk between two lakes |
 | Gap today | High: no close detail |
 | Visual impact | High: the whole town centre |
-| Data: availability and confidence | Low: what the City publishes, and on what terms, is not established here |
+| Data: availability and confidence | Low: the City's trees were tested; kerbs, lamps and heights of its own were not found |
 | Complexity | Medium: the method exists, its data does not |
 | Reuse | Medium: a pattern for other towns |
 | Suggested priority | Defer |
-| Next action | the audit tests what Penticton publishes |
+| Next action | after OPP-001 and OPP-005 have reached it |
 
 ### OPP-704 — Naramata and its bench
 
@@ -181,3 +198,4 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 - [OPP-013](../GEOGRAPHIC-OPPORTUNITIES.md#opp-013--floodplains-and-storm-water) Floodplains and storm water
 - [OPP-014](../GEOGRAPHIC-OPPORTUNITIES.md#opp-014--the-valley-as-it-was-old-maps-and-shores) The valley as it was: old maps and shores
 - [OPP-015](../GEOGRAPHIC-OPPORTUNITIES.md#opp-015--syilx-okanagan-places-and-the-reserve-communities) Syilx Okanagan places and the reserve communities
+- [OPP-016](../GEOGRAPHIC-OPPORTUNITIES.md#opp-016--names-for-the-places-people-look-for) Names for the places people look for

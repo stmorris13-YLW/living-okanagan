@@ -34,7 +34,7 @@ describe('the regions', () => {
   });
   it('are assessed in all seven dimensions, with the agreed grades', () => {
     const grades = table(section(programme, 'How a place is assessed'), /^\*\*/).map((r) => r[0]!.replace(/\*/g, '')); expect(grades).toHaveLength(6);
-    for (const r of regions) { const rows = table(section(files[r.file]!, 'First assessment'), /^[A-G] — /); expect(rows.map((x) => x[0]![0]).join(''), r.id).toBe('ABCDEFG'); for (const x of rows) { expect(grades, r.id).toContain(x[1]); expect(x[2], r.id).toBeTruthy(); } }
+    for (const r of regions) { const rows = table(section(files[r.file]!, 'Assessment'), /^[A-G] — /); expect(rows.map((x) => x[0]![0]).join(''), r.id).toBe('ABCDEFG'); for (const x of rows) { expect(grades, r.id).toContain(x[1]); expect(x[2], r.id).toBeTruthy(); } }
   });
 });
 

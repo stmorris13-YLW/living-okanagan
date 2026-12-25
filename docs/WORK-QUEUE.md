@@ -85,7 +85,7 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 
 1. **Areas**: the rows of [the table](GEOGRAPHIC-PROGRAMME.md#the-areas) it means. A lake, park or mountain has its home under [the land between](GEOGRAPHIC-PROGRAMME.md#the-land-between). If a name is in neither, say so and ask; do not invent a border.
 2. **Region**: its `REG-` number, and that region's file in `docs/regions/`.
-3. **Baseline**: the audit's grades for those areas, or the region's first assessment while there is no accepted report. "Unknown" is an answer.
+3. **Baseline**: "Assessment" in the region's file, and for single areas the audit it links to. "Unknown" is an answer.
 4. **Opportunity and item**: the `OPP-` record and the `MAP-` items it names. If no record fits, say which item covers it, or that none does. An `OPP-` number authorises nothing.
 5. **Others in that region**: the register's entries and the open branches, not only the region's file, which may be older. If a workstream holds it, stop as usual.
 6. **Files and interfaces**: the `SI-` numbers of the record and the item, and what more the task needs.
@@ -293,7 +293,7 @@ On main since 25 December 2026: golf, courts, the North End, Mission, Midtown an
 | WS-KETTLE: Kettle Valley, surveyed ground | `claude/dreamy-gates-wgleo5` | MAP-011, MAP-012, MAP-040 | later neighbourhoods only |
 | Rutland, joined by WS-RELEASE | `claude/rutland`, `claude/next-release` | MAP-011, MAP-020 | later neighbourhoods only |
 | WS-RAILTRAIL: the trail's line, a tour of nine stops, labels and cards | `claude/nice-newton-yh9198` | MAP-009, MAP-019, MAP-020, MAP-044, MAP-047 | the network around it and other stories, never the trail itself |
-| WS-COVERAGE: the coverage audit, Q001 | `claude/coverage-audit`, going on | MAP-010 | nothing: it *is* the item. The [regions](GEOGRAPHIC-PROGRAMME.md) are there for its report to use |
+| WS-COVERAGE: the coverage audit, Q001 | `claude/coverage-audit`. The user accepted its report on 25 December 2026; its own branch has its row | MAP-010 | nothing: it *is* the item. Its grades are summed up by [region](GEOGRAPHIC-PROGRAMME.md#the-eight-regions) |
 | WS-GEOGRAPHY: the regions, the register of opportunities | `claude/geographic-programme` | all, by place | planning only. It builds nothing |
 | WS-GOVERNANCE: register, protocol, hooks | `chore/worktree-governance` | none | this queue relies on it and changes none of it |
 

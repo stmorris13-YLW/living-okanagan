@@ -17,19 +17,36 @@ Summerland, Prairie Valley, Garnet Valley, Crescent Beach and Trout Creek, with 
 | Accuracy | Ground from tiles of about 10 m; the laser survey covers every area |
 | Look at | Giants Head from the lake; the lower and upper town; Trout Creek's mouth |
 | Confidence of this profile | Medium |
-| Next action | the audit; then OPP-601, if the user picks it |
+| Next action | OPP-601, as it fits after the pilot |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
-## First assessment
+## Assessment
 
-For the whole region, from the files and not from looking at the map. **It is not the audit**: Q001 grades each area, and where the two differ the audit is right. No dimension is called complete, because none has been compared with an independent source.
+**Measured**: how many of the region's areas have each grade in the [coverage audit](https://github.com/stmorris13-YLW/living-okanagan/blob/10a80c5/docs/COVERAGE-AUDIT.md), which the user accepted on 25 December 2026. It measured `living-kelowna-city-35b1cece0c.tar`, before the surveyed ground. Each area's own grades are there.
+
+| Aspect | Dimension | A | B | C | D | E | could not be graded | none there |
+|---|---|---|---|---|---|---|---|---|
+| Outlines | B |  | 5 | 1 |  |  |  |  |
+| Heights | B |  |  | 1 | 5 |  |  |  |
+| Streets | C |  | 6 |  |  |  |  |  |
+| Lights | B |  |  | 4 |  |  | 2 |  |
+| Trees | A |  |  | 1 | 5 |  |  |  |
+| Ground | A |  |  | 6 |  |  |  |  |
+| Water | A |  | 3 |  |  | 2 |  | 1 |
+| Places | D | 1 | 2 | 1 |  |  |  | 2 |
+| Instruments | G |  |  |  | 4 | 2 |  |  |
+| Close-up | B |  |  |  |  | 6 |  |  |
+
+Of 7,563 buildings, 82% have a default height, 18% a machine's estimate and 0% a surveyed one. 100% of the streets are drawn, and 0.0 of 4.9 km of larger creeks. 34 of 46 sights have their name on the map.
+
+**By dimension**: the audit's grades and what it did not measure, summed up in the words of the [programme](../GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed). Parks, beaches, crops, pipes and history were not measured by anybody: there the grade rests on what the files hold.
 
 | Dimension | Grade | Why |
 |---|---|---|
 | A — Terrain and natural geography | Present but requiring improvement | relief is there; ground is coarse; survey available |
 | B — Built environment | Incomplete | no surveyed heights, no landmark cards |
-| C — Transport and connectivity | Unknown or not yet assessed | the rail trail is drawn; the rest not compared |
+| C — Transport and connectivity | Present but requiring improvement | streets nearly all drawn; the rail trail too. Paths and cycling were not measured |
 | D — Community and destinations | Incomplete | marks, but no cards |
 | E — Agriculture and land use | Present but requiring improvement | orchard and vineyard ground without crops |
 | F — Infrastructure | Missing | a creek gauge only |
@@ -104,3 +121,4 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 - [OPP-012](../GEOGRAPHIC-OPPORTUNITIES.md#opp-012--street-trees-and-lights-outside-kelowna) Street trees and lights outside Kelowna
 - [OPP-013](../GEOGRAPHIC-OPPORTUNITIES.md#opp-013--floodplains-and-storm-water) Floodplains and storm water
 - [OPP-014](../GEOGRAPHIC-OPPORTUNITIES.md#opp-014--the-valley-as-it-was-old-maps-and-shores) The valley as it was: old maps and shores
+- [OPP-016](../GEOGRAPHIC-OPPORTUNITIES.md#opp-016--names-for-the-places-people-look-for) Names for the places people look for

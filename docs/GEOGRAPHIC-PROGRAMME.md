@@ -9,7 +9,7 @@ How the map is improved **place by place**. The seven epics of the [backlog](PRO
 | Which regions there are, which area belongs to which, how a place is assessed, how regional work runs | this file |
 | What could be done in each place, compared and put in order | [GEOGRAPHIC-OPPORTUNITIES.md](GEOGRAPHIC-OPPORTUNITIES.md) |
 | What stands in one region today, and its own opportunities | one file for each region, linked [below](#the-eight-regions) |
-| How each area scores, measured on a released map | the coverage audit (Q001), when its report is there |
+| How each area scores, measured on a released map | the [coverage audit](https://github.com/stmorris13-YLW/living-okanagan/blob/10a80c5/docs/COVERAGE-AUDIT.md) (Q001), accepted on 25 December 2026. Each region's file sums it up |
 | How the backlog's items are divided by region | [PRODUCT-BACKLOG.md](PRODUCT-BACKLOG.md#regional-delivery) |
 
 Written on 25 December 2026 from `main` at `6168a3d`. `cities/kelowna/tests/geographic-programme.test.ts` fails when an area is missing or stands twice, or when these files and the backlog disagree.
@@ -381,4 +381,4 @@ An agent follows "When the task has a place" in the [work queue](WORK-QUEUE.md#w
 
 - Regions and areas change only with the user's yes. A new area in `areas.geojson` needs its row here in the same commit: the test fails without it.
 - Each regional workstream edits its own region's file. Changes to this one are rare and small.
-- When the audit's report is accepted, the "First assessment" in each region's file gives way to a link to it.
+- When the audit is run again on a new map, the tables under "Assessment" in the regions' files are made again from its `grades.csv`.
