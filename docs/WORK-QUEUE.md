@@ -10,7 +10,7 @@ On 25 December 2026 **nothing is authorised.** All eight are proposals.
 
 | Queue ID | Work | Backlog | Mode | State | Authorisation | Waits for |
 |---|---|---|---|---|---|---|
-| Q001 | Regional map coverage audit | MAP-010 | research | proposed | not authorised | nothing but the yes |
+| Q001 | Regional map coverage audit | MAP-010 | research | in_progress | authorised by the user, 25 December 2026: grade all 111 areas and the land between them on the released map `living-kelowna-city-35b1cece0c.tar`, as a report and a script that can be run again; branch `claude/coverage-audit`; no application file changes | nothing |
 | Q002 | Data provenance, freshness and observed/estimated framework | MAP-049, MAP-050, MAP-051 | assessment | proposed | not authorised | nothing but the yes, for the assessment |
 | Q003 | Reusable layer architecture assessment | MAP-057 | assessment | proposed | not authorised | nothing but the yes; better after Q002 |
 | Q004 | Universal layer management | MAP-002 | implementation | proposed | not authorised | Q002, Q003 |
@@ -93,9 +93,9 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Workstreams | Measures areas that every feature workstream is changing, and changes none of their files. Their unmerged work is reported as "under way" |
 | Before starting | fetch; decide with the user which map is measured (the released one is suggested, `living-kelowna-city-825a949df0.tar` on 25 December, with a note on what open branches will change); read the register |
 | Mode | research |
-| State | proposed |
+| State | in_progress |
 | Readiness | every condition for `ready` appears to be met: no hard dependency, no shared file, no open decision |
-| Authorisation | not authorised |
+| Authorisation | authorised by the user, 25 December 2026: grade all 111 areas and the land between them on the released map `living-kelowna-city-35b1cece0c.tar`, as a report and a script that can be run again; branch `claude/coverage-audit`; no application file changes |
 | Accepted when | the criteria of MAP-010 are met, no application file has changed, and the user has read the report |
 | Handover | the report, how to run the script again, which map and checksum it measured, areas that could not be graded, leads tested and untested |
 

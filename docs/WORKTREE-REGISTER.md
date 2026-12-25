@@ -73,6 +73,7 @@ eight different folders on eight machines.
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
+| [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | none | under way: research only, no shared files |
 
 ## Files more than one workstream has changed
 
@@ -383,6 +384,25 @@ Settled: the numbers, by the release of 25 December.
 | Depends on | nothing more: its map `living-kelowna-city-35b1cece0c.tar` is on `tiles` (`92f3113`), downloads, and has the checksum in `tiles.env` |
 | Tests | on `17fde90`: types; Kelowna 472 passed, 2 skipped; the bake's own tests. On `e9c9ada`: Boston 427, Seattle 416 and Toronto 431 passed. Page builds of Kelowna and Boston after main was merged, of Seattle and Toronto before. One full bake, compared tile by tile with the released map; looked at by day, at night, in snow and on a simulated phone, not on a real one |
 | Next action | the user merges the release pull request. The user said yes to the release on 25 December 2026 |
+
+### WS-COVERAGE
+
+| Field | Value |
+|---|---|
+| Task | Q001 (MAP-010, issue 9): grade what the released map shows in each of the 111 areas and the land between them, with a script that can be run again, and rank the gaps |
+| Status | active |
+| Branch | `claude/coverage-audit` |
+| Owner | the session started with `/living-ok-build Q001` |
+| Owns | none |
+| Interfaces | none: it only reads the baked map, `areas.geojson`, `bake.json`, `city.json` and the registry |
+| Kind | new |
+| Session | `session_01VtiR9QUXkPvzHY9bPth6QQ` |
+| Worktree | the session's own container |
+| Agreed shared files | none owned by another |
+| Modifies | `docs/COVERAGE-AUDIT.md` `cities/kelowna/audit/` `docs/WORK-QUEUE.md` (its own row and section) `docs/WORKTREE-REGISTER.md` (this entry) |
+| Depends on | nothing. Measures `living-kelowna-city-35b1cece0c.tar` |
+| Tests | not run yet |
+| Next action | measure the map |
 
 ## Finished before the register
 
