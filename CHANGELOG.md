@@ -4,6 +4,18 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Golf courses (23 December 2026)
+
+- **Golf courses**, from Vernon to Penticton. Fairways, greens, tees and bunkers are drawn as what they are, with mown stripes and raked
+  sand, and the trees stand between the holes instead of on them. In the season flags stand on the greens, and by day golfers and carts go round
+  (simulated). Click a course for its holes, par, length, designer and season; "Fly the course" goes low over it hole by hole, and
+  "See it in summer" shows it out of season. All of them are listed under Places, and searching "golf" finds them.
+- **Fairways from space.** Ten courses, Gallagher's Canyon among them, have no fairways in OpenStreetMap. Theirs were traced from
+  Sentinel-2 pictures of summer 2026.
+- **Previews of spring, summer and autumn** show a fair day, where they kept today's snowfall and temperature.
+- **Engine, for any city:** the layer appears where the map has golf courses. `static/courses.json` in the city's folder has the facts for the
+  cards, `fairways.geojson` the fairways OpenStreetMap lacks. New ground: rough, fairway, green, tee and bunker.
+
 ### Downtown up close (23 December 2026)
 
 - **Landmarks**, modelled by hand: the Sails, Ogopogo, Bear, the W.A.C. Bennett clock tower, the Rhapsody dolphins, the Island Stage, Prospera

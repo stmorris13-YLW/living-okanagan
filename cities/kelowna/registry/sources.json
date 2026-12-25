@@ -523,5 +523,28 @@
   },
   "limitations": "Nothing to show until somebody here puts one up.",
   "activation": "A kit of your own can be shown today with \"devices\" in city.json (docs/IOT.md)."
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "historical",
+  "status": "baked",
+  "id": "golf-fairways-sentinel2",
+  "name": "Golf fairways seen from space (Copernicus Sentinel-2, summer 2026)",
+  "provider": "European Union, Copernicus programme; Cloud-Optimized GeoTIFFs by Element 84 on AWS",
+  "docs": "https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2",
+  "endpoint": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/",
+  "dataType": "10 m satellite pictures, near infrared and red, turned into fairway outlines by cities/kelowna/bake/fairways.py",
+  "coverage": "150 fairways, on courses OpenStreetMap has only the outline of",
+  "rateLimit": "none published; read once for a bake",
+  "updateFrequency": "every few days; the clearest days of July and August 2026 were used",
+  "license": "free, full and open; credit \"Contains modified Copernicus Sentinel data 2026\"",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "on courses that are mapped, and were left out of the learning, 68% of the ground it called fairway was fairway, and it found 71% of the fairway there is"
+  },
+  "limitations": "Outlines are approximate, neighbouring fairways can run together, and greens, tees and bunkers are too small to see. A course that was not watered that summer shows few or none."
  }
 ]
