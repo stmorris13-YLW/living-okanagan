@@ -36,5 +36,25 @@
    "t": "First reported on 7 August 2026 in the hills west of Summerland, it was mapped at 25,163 hectares three weeks later: nearly as much as in 2003. Much of it lies past the edge of this map."},
   {"n": "The same hills, today", "at": [49.80, -119.47], "v": {"dist": 9000, "az": 200, "tilt": 24}, "y": 2026,
    "t": "This is where the fire of 2003 reached the edge of the city, with the marks of every year on it.\n\nWhen wildfires burn here, this map shows their outlines as they are published, which can be hours behind.\n\nFor evacuation alerts and orders, ask the BC Wildfire Service and your local government, not this page."}
+ ]},
+ {"id": "okanagan-rail-trail", "title": "The Okanagan Rail Trail", "path": "okanagan-rail-trail", "credit": "Living Okanagan", "about": "From Coldstream to downtown Kelowna on the bed of a railway, 50 km in nine stops.", "stops": [
+  {"n": "Kilometre 0, Coldstream", "at": [50.23338, -119.26912], "v": {"dist": 1500, "az": 20, "tilt": 30}, "u": "https://vernonmatters.ca/2023/03/23/all-aboard-coldstream-station-opens/",
+   "t": "The Okanagan Rail Trail begins here, by the head of Kalamalka Lake, and runs about 50 km to downtown Kelowna on the bed of a railway.\n\nColdstream Station, just below, opened in 2023 with parking and washrooms. It never saw a train. The posts along the trail count from this end."},
+  {"n": "Kalamalka Lake", "at": [50.18194, -119.33453], "v": {"dist": 4200, "az": 200, "tilt": 22}, "e": "river-gauges:08NM143", "u": "https://okanaganrailtrail.ca/kalamalka-lake-learn-more/",
+   "t": "For its first 17 km the trail keeps to the shore, at the water’s edge.\n\nThe lake turns from deep blue to turquoise as it warms: tiny crystals of marl, a chalky mineral, form in the water and scatter the light, then sink. The figure below is the lake’s gauge, now."},
+  {"n": "The canal at Oyama", "at": [50.11031, -119.38354], "v": {"dist": 1700, "az": 20, "tilt": 32}, "u": "https://lakecountrymuseum.com/the-canal/",
+   "t": "A neck of land parts Kalamalka Lake from Wood Lake. In 1908 a canal was dug through it for steamers.\n\nWood Lake had stood about a metre higher. It ran down until the two were level, as they still are. The canal is missing from this map."},
+  {"n": "Wood Lake", "at": [50.084, -119.38058], "v": {"dist": 4200, "az": 330, "tilt": 24}, "e": "drivebc-webcams:532", "u": "https://www.tourismkelowna.com/experiences/active-outdoors/okanagan-rail-trail/",
+   "t": "Down the whole east side of Wood Lake, with the highway across the water. The camera below stands on that side.\n\nNowhere is the trail steeper than 1.3%. Trains need a gentle slope, and that makes it an easy ride today."},
+  {"n": "The missing piece", "at": [50.00895, -119.39258], "v": {"dist": 4600, "az": 12, "tilt": 36}, "u": "https://www.kelowna.ca/roads-transportation/active-transportation/okanagan-rail-trail",
+   "t": "The dashed line is not open: 2.6 km, south from Beaver Lake Road.\n\nThe railway was laid through the Okanagan Indian Band’s Duck Lake reserve. That strip is to go from CN back to Canada, to be held for the Band, and the trail waits on that and on the Band’s approval. This was so in August 2026: follow the signs there."},
+  {"n": "Beside Duck Lake", "at": [49.98654, -119.38631], "v": {"dist": 4200, "az": 15, "tilt": 28}, "u": "https://kelownacapnews.com/2026/08/06/okanagan-rail-trail-adds-another-piece-to-the-puzzle/",
+   "t": "The newest stretch, 3.2 km north from Old Vernon Road, opened on 5 August 2026. It is gravel for now, with paving to follow.\n\nMaps call the water beside it Ellison Lake as well as Duck Lake."},
+  {"n": "Past the runway", "at": [49.95574, -119.38168], "v": {"dist": 2900, "az": 60, "tilt": 26}, "e": "weather-stations:1123939",
+   "t": "Kilometre 37. The trail runs along the edge of Kelowna’s airport, so close that you can watch the aircraft come and go. Those moving here are real.\n\nThe airport’s weather is below."},
+  {"n": "Downhill to the lake", "at": [49.8855, -119.44822], "v": {"dist": 3000, "az": 300, "tilt": 30},
+   "t": "Kilometre 47. From the airport to downtown the trail comes down 66 m in 12 km, by the City’s own figures for its posts: too little to see, though on a bicycle you may feel it.\n\nFields give way to workshops, and then to the city."},
+  {"n": "Where the rails ended", "at": [49.89764, -119.49218], "v": {"dist": 900, "az": 30, "tilt": 34}, "u": "https://www.castanetkamloops.net/news/Kelowna/571559/Today-is-the-100th-anniversary-of-the-arrival-of-the-railroad-in-Kelowna",
+   "t": "On 11 September 1925 Kelowna’s mayor, D. W. Sutherland, drove the last spike just west of Ellis Street. The station of 1926 still stands a short walk south, and is a pub.\n\nThe trains stopped in 2013. The towns bought most of the line in 2015, gifts helped to build the trail, and most of it opened on 27 September 2018."}
  ]}
 ]}

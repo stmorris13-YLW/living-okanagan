@@ -69,6 +69,7 @@ eight different folders on eight machines.
 | [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | none | main first; must coordinate shared files |
 | [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | all but its unfinished ground change | new work: main first |
 | [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | all of it (pull request 1) | new work: main first |
+| [WS-RAILTRAIL](#ws-railtrail) | `claude/nice-newton-yh9198` | none | ready for validation |
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
@@ -305,6 +306,25 @@ Settled: the numbers, by the release of 25 December.
 | Tests | types; tests and builds for Boston, Kelowna and Seattle; the bake's own tests; a full Kelowna bake, not looked at on screen: all pass (24 December 2026). The hooks ran in one live Claude Code session on this branch (24 December): the start report appeared, a build was stopped, a checkpoint dry run passed. Pushing to main, an unregistered branch and a real checkpoint commit were tried only by calling the hook |
 | Depends on | nothing |
 | Next action | the user reviews the pull request |
+
+### WS-RAILTRAIL
+
+| Field | Value |
+|---|---|
+| Task | The Okanagan Rail Trail: a tour along its real line, then its labels, cards, search entries and saved view |
+| Status | ready for validation |
+| Branch | `claude/nice-newton-yh9198` |
+| Owner | the session "Rail trail living Okanagan build" |
+| Owns | none |
+| Interfaces | an optional `path` in a tour (`tours.json`), which names a file of lines to follow; while such a tour runs, the layer `trails` is switched off, and back on after it. Tours without one are as before. No numbers |
+| Kind | new |
+| Session | "Rail trail living Okanagan build", `session_01VtiR9QwxFUXYxbPcGDUsQT` |
+| Worktree | the session's own container |
+| Agreed shared files | `cities/kelowna/city.json` (nobody owns it; WS-PANDOSY, WS-BEACHES and `claude/rutland` change it too. The user's yes to labels, cards and a saved view there, 25 December 2026) |
+| Modifies | `web/src/live/tours.ts` `cities/kelowna/city.json` `cities/kelowna/static/city/tours/tours.json` `cities/kelowna/static/city/tours/okanagan-rail-trail.json` `cities/kelowna/bake/railtrail.py` `cities/kelowna/registry/trails.json` `cities/kelowna/tests/eyes.test.ts` `cities/kelowna/tests/railtrail.test.ts` |
+| Depends on | nothing; no map release |
+| Tests | 25 December 2026, on main as merged at `01a6323`, with its map: types; Kelowna 478 passed, 2 skipped; Boston 427 passed, 6 skipped; Seattle 416 passed, 5 skipped; all three builds. Looked at: the cards, labels, search, saved view, the gap and the end of the tour, in summer light, and the main card at a phone's size; with a software renderer at its lowest quality |
+| Next action | the user reviews and merges its pull request |
 
 ### WS-PRODUCT
 
