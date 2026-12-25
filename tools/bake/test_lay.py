@@ -37,6 +37,12 @@ def test_what_reaches_over_the_edge_is_not_lost():
 def test_a_piece_of_a_square_bends_with_it():
     j, i = np.unravel_index(G.fold.argmax(), G.fold.shape); x, n = i * C, j * C; e = np.array([[x, n], [x + C, n], [x + C, n + C * .8], [x, n + C]]); v = np.column_stack([e, G.smooth(e[:, 0], e[:, 1]), np.zeros(4)]); t = np.array([[0, 1, 2], [0, 2, 3]]); a = np.zeros((4, 4), 'u1')
     assert lay.off(v[t], G).max() > .1; V, A, I = lay.parted(v, a, t, G); assert lay.off(V[I], G).max() < .01 and abs(np.abs(lay.plan(V[I])).sum() - np.abs(lay.plan(v[t])).sum()) < .1
+def test_a_beach_with_squares_of_its_own_is_left_alone():
+    v, a, i = STREETS; other = np.zeros((11, 11), bool); other[3:6, 2:6] = True; g = lay.Ground(HILL, 0., 0., C, other)
+    j = np.array([[4 * C, 4 * C], [4 * C + 8, 4 * C], [4 * C + 8, 4 * C + 8], [4 * C, 4 * C + 8]]); sand = (np.column_stack([j, G.smooth(j[:, 0], j[:, 1]) - .7, np.zeros(4)]), np.tile([7, 128, 0, 0], (4, 1)).astype('u1'), np.array([[0, 1, 2], [0, 2, 3]]))
+    beside = (sand[0] + [2 * C, 0, 0, 0], sand[1], sand[2])      # sand 0.7 m under the coarse ground, up to the edge of the beach's own squares, and the same beyond them
+    v, a, i = both(sand, beside); V, A, I = lay.laid(v, a, i, g, .1); t = V[I]; here = t[..., 0].max(1) < 6 * C - 1e-6; assert np.allclose(np.sort(t[here][..., 2].ravel()), np.sort(sand[0][sand[2]][..., 2].ravel())) and lay.off(t[~here], g).max() < .11
+    v, a, i = STREETS; V, A, I = lay.laid(v, a, i, g, .1); free = lay.flat(V[I], g); assert 0 < free.sum() < len(I) and max(d.max() for d in lay.strays(V[I][free], g)) <= .1 + 1e-6
 
 if __name__ == '__main__':
     fails = 0

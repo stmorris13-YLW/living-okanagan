@@ -186,22 +186,22 @@ Settled: the numbers, by the release of 25 December.
 
 | Field | Value |
 |---|---|
-| Task | The North End and Knox Mountain: landmarks and close detail |
+| Task | The North End and Knox Mountain: landmarks and close detail; the surveyed ground and level streets of the valley towns; the ball diamonds |
 | Kind | transition |
-| Status | checkpointed, paused |
-| Session | "North end and Knox mountain development", `session_01VtiR9QKajLqiqJSjkiikDn`. Verified session: idle |
+| Status | streets and buildings of the North End and the ball diamonds done, waiting for a release with the ground |
+| Session | "North end and Knox mountain development", `session_01VtiR9QKajLqiqJSjkiikDn` |
 | Branch | `claude/magical-brahmagupta-rc30dv` |
-| Worktree | the session's own container (not checked since the push) |
+| Worktree | the session's own container |
 | Owner | that session |
 | Owns | not agreed |
-| Modifies | `tools/bake/bake.py` `tools/bake/codec.py` `tools/bake/finer.py` `tools/bake/test_finer.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/tiles.ts` `web/src/engine/finer.ts` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/ground.py` `cities/kelowna/bake/cover.py` `cities/kelowna/bake/crowns.py` |
-| Interfaces | no new numbers; the `ground` (heights, not cover), `cover` and `crowns` bake hooks; `height()` in the bake and the page; `fine` in `meta.json`; new `fine_*.bin` and `cover_*.bin` files |
-| Depends on | nothing |
-| Against main | verified on GitHub: `14072cf`, one commit, 1 ahead, 0 behind; exactly the 12 files listed above |
-| Tests | run on `14072cf`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. No bake or build. The session's report: types pass, 310 passed and 2 skipped (Kelowna), 70 bake tests, 2 failed (Boston, the same two on a clean main). The new shader has never been run |
-| Risks | The canopy data is CC BY 4.0 and needs its credit before release |
-| Can resume | when the user says so; must coordinate shared files |
-| Next action | wait for the user. Then look at the second test bake |
+| Modifies | `cities/kelowna/bake.json` `cities/kelowna/bake/crowns.py` `cities/kelowna/bake/mission.py` `cities/kelowna/bake/roofs.py` `cities/kelowna/bake/terrain.py` `cities/kelowna/bake/test_kettle.py` `cities/kelowna/bake/test_northend.py` `cities/kelowna/bake/test_terrain.py` `cities/kelowna/outdoors.json` `cities/kelowna/static/city/outdoors.json` `tools/bake/bake.py` `tools/bake/lay.py` `tools/bake/outdoors.py` `tools/bake/test_finer.py` `tools/bake/test_lay.py` `tools/bake/test_outdoors.py` |
+| Interfaces | no new numbers. In `bake.json`: `lay` (streets laid on the ground as drawn), `lidar_ground` and `lidar_along` (surveyed ground), "North End" in `detail`, `spread` and `roofs`. In `bake.py`: the `CREEKS` hook of `terrain.py`, and `lay.py`. In a city's `outdoors.json`: `diamonds` (a home plate no rule can find). Nothing in `web/` is changed |
+| Depends on | a map release: the ground, the streets and the North End are in the tiles. The ball diamonds need none |
+| Against main | main merged at `01a6323` (25 December 2026). `148bcb1` is the ground by itself, **not to be baked together with the beaches without the commit after `4fccab2`** (`lay.py` leaves the beaches' own squares alone); `dc40c91` the North End; `4fccab2` the ball diamonds |
+| Tests | on the merged code: types; Kelowna 472 passed, 2 skipped; the 22 Python test files; Boston 427 passed, 2 failed (they read a Boston map, and Kelowna's is installed). Kelowna's production build passed at `1847d27`. Baked and looked at: the North End, downtown's shore and Gyro Beach, not the whole valley since main was merged |
+| Risks | packed, the ground is measured at 88.0 MB (limit 100), with the North End about 0.3 MB more; not measured together with the beaches and Rutland. Not tried on a real phone. The canopy data is CC BY 4.0, the laser survey Open Government Licence - Canada: both need their credit before release |
+| Can resume | yes; must coordinate shared files |
+| Next action | the map-release owner takes the ground, then the North End, with a full bake; this session looks at the result |
 
 ### WS-MISSION
 

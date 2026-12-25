@@ -10,8 +10,10 @@ FOLD, LEAST, ON, RISE = .1, .02, .05, .1      # how deep a square must be folded
 _n = 8; WITHIN = np.array([(a, b, _n - a - b) for a in range(_n + 1) for b in range(_n + 1 - a)]) / _n      # where a triangle is compared with the ground
 
 class Ground:
-    """G: heights at the corners of square cells, rows going north from n0, columns east from x0"""
-    def __init__(s, G, x0, n0, cell):
+    """G: heights at the corners of square cells, rows going north from n0, columns east from x0. `other` marks the squares that are drawn some
+    other way (a beach has finer ones, beach.py): what lies on those is cut to them already, and is left as it is"""
+    def __init__(s, G, x0, n0, cell, other=None):
+        s.other = other if other is not None and np.any(other) else None
         s.G, s.x0, s.n0, s.c = np.asarray(G, 'f8'), x0, n0, cell; h, w = s.G.shape; i, j = (v.ravel() for v in np.meshgrid(np.arange(w - 1), np.arange(h - 1)))
         x, n = x0 + i * cell, n0 + j * cell; q = np.stack([np.stack([x + cell, n], 1), np.stack([x + cell, n + cell], 1), np.stack([x, n + cell], 1), np.stack([x, n], 1)], 1)
         s.half = np.concatenate([shapely.polygons(q[:, [0, 1, 2]]), shapely.polygons(q[:, [0, 2, 3]])]); s.tree = shapely.STRtree(s.half); s.fold = np.abs(s.G[:-1, 1:] + s.G[1:, :-1] - s.G[:-1, :-1] - s.G[1:, 1:])
@@ -25,7 +27,10 @@ class Ground:
 def plan(t): return ((t[:, 1, 0] - t[:, 0, 0]) * (t[:, 2, 1] - t[:, 0, 1]) - (t[:, 1, 1] - t[:, 0, 1]) * (t[:, 2, 0] - t[:, 0, 0])) / 2
 def flat(t, g):
     """the triangles that can be seen from above, and lie within the ground we have"""
-    return (np.abs(plan(t)) > LEAST) & g.holds(t[..., 0], t[..., 1]).all(1)
+    ok = (np.abs(plan(t)) > LEAST) & g.holds(t[..., 0], t[..., 1]).all(1)
+    if g.other is not None and ok.any():
+        q = t[ok][:, :, :2]; p = np.einsum('pk,tkd->tpd', WITHIN, q); p = p + (q.mean(1)[:, None] - p) * .001; ok[ok] = ~g.other[g.at(p[..., 0], p[..., 1])[1::-1]].any(1)      # a point on the line between two squares is in its own triangle's
+    return ok
 def strays(t, g):
     """how far each triangle goes under the drawn ground, and how far over it"""
     if not len(t): return np.zeros(0), np.zeros(0)

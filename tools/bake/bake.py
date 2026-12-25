@@ -498,7 +498,7 @@ def built_up(*ms):
         v, k, i = np.concatenate(m.v), np.concatenate(m.a), np.concatenate(m.i).reshape(-1, 3); a += np.abs(lay.plan(v[i[np.isin(k[i[:, 0], 0], (MAT['sidewalk'], MAT['kerbside']))]])).sum()
     return a > 1e4
 def settle(base, ov_, rd_, x0, n0, allow):
-    i0, j0, k, m = round((x0 - GX0) / CELL), round((n0 - GN0) / CELL), round(TILE / CELL), 3; a, b = max(i0 - m, 0), max(j0 - m, 0); g = lay.Ground(HG[b:j0 + k + m + 1, a:i0 + k + m + 1], GX0 + a * CELL, GN0 + b * CELL, CELL)
+    i0, j0, k, m = round((x0 - GX0) / CELL), round((n0 - GN0) / CELL), round(TILE / CELL), 3; a, b = max(i0 - m, 0), max(j0 - m, 0); g = lay.Ground(HG[b:j0 + k + m + 1, a:i0 + k + m + 1], GX0 + a * CELL, GN0 + b * CELL, CELL, None if SHORE is None else SHORE.at[b:j0 + k + m, a:i0 + k + m] >= 0)
     def one(M, f):
         if not M.n: return M
         v, at, ix = f(np.concatenate(M.v).astype('f8'), np.concatenate(M.a).astype('u1'), np.concatenate(M.i).reshape(-1, 3)); out = Mesh(); out.add(v, at, ix); return out
