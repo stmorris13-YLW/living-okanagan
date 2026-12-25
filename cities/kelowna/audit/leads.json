@@ -200,6 +200,140 @@
    }
   }
  },
+ "region_buildings": {
+  "outlines": 12613,
+  "with_height": 12613,
+  "drawn": 5716,
+  "drawn_and_surveyed": 2381,
+  "no_height_now": 1105,
+  "of_those_surveyed": 368,
+  "checked": 2216,
+  "off_m": 0.67,
+  "off_p90_m": 2.18,
+  "bias_m": 0.3,
+  "areas": {
+   "Peachland": {
+    "buildings": 1337,
+    "surveyed": 1,
+    "no_height_now": 277,
+    "of_those_surveyed": 0
+   },
+   "La Casa": {
+    "buildings": 111,
+    "surveyed": 89,
+    "no_height_now": 17,
+    "of_those_surveyed": 15
+   },
+   "Fintry": {
+    "buildings": 182,
+    "surveyed": 175,
+    "no_height_now": 8,
+    "of_those_surveyed": 7
+   },
+   "Traders Cove": {
+    "buildings": 133,
+    "surveyed": 69,
+    "no_height_now": 8,
+    "of_those_surveyed": 2
+   },
+   "Ellison": {
+    "buildings": 1001,
+    "surveyed": 931,
+    "no_height_now": 214,
+    "of_those_surveyed": 172
+   },
+   "Parker Cove": {
+    "buildings": 662,
+    "surveyed": 160,
+    "no_height_now": 73,
+    "of_those_surveyed": 3
+   },
+   "Kelowna Airport": {
+    "buildings": 680,
+    "surveyed": 562,
+    "no_height_now": 203,
+    "of_those_surveyed": 103
+   },
+   "Tr\u00e9panier": {
+    "buildings": 1097,
+    "surveyed": 43,
+    "no_height_now": 213,
+    "of_those_surveyed": 19
+   },
+   "Killiney Beach": {
+    "buildings": 259,
+    "surveyed": 191,
+    "no_height_now": 17,
+    "of_those_surveyed": 13
+   },
+   "Wilson Landing": {
+    "buildings": 132,
+    "surveyed": 59,
+    "no_height_now": 60,
+    "of_those_surveyed": 20
+   },
+   "Ewings Landing": {
+    "buildings": 83,
+    "surveyed": 65,
+    "no_height_now": 2,
+    "of_those_surveyed": 1
+   },
+   "Joe Rich": {
+    "buildings": 39,
+    "surveyed": 36,
+    "no_height_now": 13,
+    "of_those_surveyed": 13
+   }
+  }
+ },
+ "penticton_trees": {
+  "trees": 9678,
+  "near_houses": 5047,
+  "looked_up": 9677,
+  "something_over_2m_there": 6054,
+  "areas": {
+   "Redlands": {
+    "listed": 1282,
+    "drawn_and_listed_now": 11,
+    "treetops": 3230
+   },
+   "Penticton": {
+    "listed": 1837,
+    "drawn_and_listed_now": 258,
+    "treetops": 2139
+   },
+   "Uplands": {
+    "listed": 281,
+    "drawn_and_listed_now": 0,
+    "treetops": 1034
+   },
+   "Penticton Airport": {
+    "listed": 243,
+    "drawn_and_listed_now": 0,
+    "treetops": 905
+   },
+   "South Penticton": {
+    "listed": 481,
+    "drawn_and_listed_now": 0,
+    "treetops": 1872
+   },
+   "Poplar Grove": {
+    "listed": 189,
+    "drawn_and_listed_now": 0,
+    "treetops": 1847
+   },
+   "Wiltse": {
+    "listed": 591,
+    "drawn_and_listed_now": 6,
+    "treetops": 4039
+   }
+  }
+ },
+ "region_roads": {
+  "roads": 2955,
+  "km": 2275,
+  "km_not_in_the_atlas": 71
+ },
  "kelowna_other": {
   "contours_1m": 99362,
   "streams": 489,

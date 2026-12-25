@@ -73,7 +73,7 @@ eight different folders on eight machines.
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
-| [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | none | under way: research only, no shared files |
+| [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | none | ready for validation: research only, no shared files |
 
 ## Files more than one workstream has changed
 
@@ -390,7 +390,7 @@ Settled: the numbers, by the release of 25 December.
 | Field | Value |
 |---|---|
 | Task | Q001 (MAP-010, issue 9): grade what the released map shows in each of the 111 areas and the land between them, with a script that can be run again, and rank the gaps |
-| Status | active |
+| Status | ready for validation |
 | Branch | `claude/coverage-audit` |
 | Owner | the session started with `/living-ok-build Q001` |
 | Owns | none |
@@ -401,8 +401,8 @@ Settled: the numbers, by the release of 25 December.
 | Agreed shared files | none owned by another |
 | Modifies | `docs/COVERAGE-AUDIT.md` `cities/kelowna/audit/` `docs/WORK-QUEUE.md` (its own row and section) `docs/WORKTREE-REGISTER.md` (this entry) |
 | Depends on | nothing. Measures `living-kelowna-city-35b1cece0c.tar` |
-| Tests | not run yet |
-| Next action | measure the map |
+| Tests | types; all tests for Kelowna; the page build for Kelowna; its own 11 tests; measured twice with the same result. Ten areas looked at on screen, by night and by day |
+| Next action | the user reads `docs/COVERAGE-AUDIT.md`. No pull request is open. Joining main meets a conflict in this file, where both added a row |
 
 ## Finished before the register
 
