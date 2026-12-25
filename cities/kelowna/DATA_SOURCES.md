@@ -2,7 +2,7 @@
 
 Generated 2026-12-23 23:33 UTC by `npm run registry` from the registry files and a running server. Do not edit by hand; edit the registry.
 
-**33 sources investigated.** 21 integrated with no credentials, 3 integrated but waiting for a key, 6 baked into the city, 3 verified but not integrated, 0 restricted by terms or access, 0 unavailable, 0 rejected. At generation time 15 adapters were healthy and 6 were failing.
+**35 sources investigated.** 21 integrated with no credentials, 3 integrated but waiting for a key, 8 baked into the city, 3 verified but not integrated, 0 restricted by terms or access, 0 unavailable, 0 rejected. At generation time 15 adapters were healthy and 6 were failing.
 
 Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulated*. "Age" is how old the newest observation was when we last heard from the source. Full fields (endpoints, limits, licenses, caveats) are in the registry files and in the app under data sources.
 
@@ -40,15 +40,17 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [Weather radar](https://geo.weather.gc.ca/geomet?service=WMS&version=1.3.0&request=GetCapabilities&layer=RADAR_1KM_RSNO) | Environment and Climate Change Canada | near-real-time | ok | 3 min | 829 ms | Environment and Climate Change Canada Data Services End-use… | The same echoes are published twice, read as snow and as rain; which is shown follows the temperature on the valley floor, so snow on the h… |
 | [Weather stations of the Okanagan](https://api.weather.gc.ca/collections/swob-realtime) | Environment and Climate Change Canada, … | near-real-time | ok | 7 min | 3800 ms | Environment and Climate Change Canada Data Services End-use… | 19 of the 25 are the Ministry of Agriculture's: their wind is measured 1.5 m above the ground, where it is lighter than at the usual 10 m, … |
 
-## Baked into the city (6)
+## Baked into the city (8)
 
 | Source | Provider | License | Result | Limitations |
 |---|---|---|---|---|
 | [Forest zones (Biogeoclimatic Ecosystem Classification)](https://open.canada.ca/data/en/dataset/f358a53b-ffde-4830-a325-a5a03ff672c3) | BC Ministry of Forests | Open Government Licence – British Columbia | zones from ponderosa pine by the lake to Engelmann spruce and subalpine fir at Big White | Gives the kind of forest, not the trees: how many stand in a zone, how tall and of what kind is an estimate. |
 | [Golf fairways seen from space (Copernicus Sentinel-2, summer 2026)](https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2) | European Union, Copernicus programme; C… | free, full and open; credit "Contains modified Co… | on courses that are mapped, and were left out of the learning, 68% of the ground it called fairway was fairway, and it found 71% … | Outlines are approximate, neighbouring fairways can run together, and greens, tees and bunkers are too small to see. A course tha… |
 | [Land cover (ESA WorldCover 2020, by way of Overture Maps)](https://esa-worldcover.org/) | ESA WorldCover consortium | CC BY 4.0 | read for the bounds of the map | As the ground was in 2020: logging and fires since then are missing, the 2023 McDougall Creek fire among them. |
+| [Rail corridor and the kilometre markers of the Okanagan Rail Trail](https://opendata.kelowna.ca/) | City of Kelowna | Open Government Licence - Kelowna, https://apps.k… | HTTP 200: one line of 22 km and 13 markers; the trail's line in OpenStreetMap passes within 7 m of each | The corridor is the railway's, and does not say where the trail is open. That comes from what the City announced in August 2026: … |
 | [Trees, street lights, building outlines, zoning, street parking and urban centres](https://opendata.kelowna.ca/) | City of Kelowna | Open Government Licence – City of Kelowna | about 24,600 trees, 16,800 lights, and 767 building outlines matched downtown | Buildings finished since the 2021 survey have no surveyed height. The parking lines say where a kerb is, not which stalls are ful… |
 | [Water mains, sewers and storm drains](https://opendata.kelowna.ca/) | City of Kelowna | Open Government Licence - Kelowna, https://apps.k… | HTTP 200: 5,839 + 11,175 + 10,072 mains, active ones kept | Mains in service only, to about a metre: no private connections, valves or hydrants. Not for digging: call before you dig. West K… |
+| [Where the PENTICTON sign lies, seen from space (Copernicus Sentinel-2, summers of 2025 and 2026)](https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2) | European Union, Copernicus programme; C… | free, full and open; credit "Contains modified Co… | one white bar 93 m long, where the published width of the sign is 94 m | A point of the picture is 10 m: it shows where the sign lies and which way it runs, not its letters, whose forms are our own read… |
 | [Wildfire perimeters since 1919](https://catalogue.data.gov.bc.ca/dataset/fire-perimeters-historical) | BC Wildfire Service | Open Government Licence - British Columbia, https… | HTTP 200: 656 outlines of past years and those of 2026, 42 kB once thinned and packed | Outlines before about 1940 were drawn by hand and hold mostly the larger fires, so the early years look emptier than they were. A… |
 
 ## Verified, not integrated (3)
