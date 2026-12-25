@@ -81,6 +81,7 @@ eight different folders on eight machines.
 | [WS-HEIGHTS](#ws-heights) | `claude/kelowna-heights` | the heights (pull request 23) | under way: the map release |
 | [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | the audit's grades are in the regions; Q009's list is agreed. Documents only |
 | [WS-PENTICTON](#ws-penticton) | `claude/penticton-cards` | none | ready for validation: Penticton's ten cards and three views. No map release |
+| [WS-NAMES](#ws-names) | `claude/session-names` | none | ready for validation: the build skill only, no app files |
 
 ## Files more than one workstream has changed
 
@@ -490,6 +491,25 @@ Settled: the numbers, by the release of 25 December.
 | Depends on | WS-GEOGRAPHY, pull request 24. No map release |
 | Tests | types; Kelowna and Boston; page build of Kelowna; its own 4 tests. Looked at on a simulated browser at the lowest quality: the three views by day, at night and at a phone's size, the ten marks close up by day, all ten cards opened. Not on a real phone, and not in summer |
 | Next action | the user said on 25 December 2026 that they go to main, after pull request 24. Then: see the ten cards on the live site. The models of the sign, the ship and the Peach have no yes |
+
+### WS-NAMES
+
+| Field | Value |
+|---|---|
+| Task | One form for session names, and no session renames another: rules in the skill `/living-ok-build` |
+| Status | ready for validation |
+| Branch | `claude/session-names` |
+| Owner | the session `session_01VtiR9NZNeL2NSgUn7snbKK` |
+| Owns | none |
+| Interfaces | the Session row of this register now also gives the session's name in the form the skill sets |
+| Kind | new |
+| Session | "LO · NAMES · Session naming rules", `session_01VtiR9NZNeL2NSgUn7snbKK` |
+| Worktree | the session's own container |
+| Agreed shared files | `.claude/skills/living-ok-build/` (WS-GOVERNANCE, asked for by the user on 25 December 2026) |
+| Modifies | `.claude/skills/living-ok-build/SKILL.md` `tests/living-ok-build-skill.test.ts` `docs/WORKTREE-REGISTER.md` (this entry) |
+| Depends on | nothing |
+| Tests | types; all tests and the page build for Kelowna, Boston and Seattle, with main merged in; this session named itself in the new form. No live trial of the skill with these rules |
+| Next action | the user decides on a pull request to main |
 
 ## Finished before the register
 
