@@ -12,8 +12,8 @@ that each add "the next one" merge without a conflict that says why, and then sa
 5. An agreed number needs the user's yes. Until then the tables say **proposed**, and work that depends on it waits.
 
 **What the test checks, and what it does not.** `tests/shared-numbers.test.ts` compares the first three tables below with the lists of names in the code. It fails when a list has a name that is not here, or has it at another
-place. It does not read the numbers written into shaders (`m==48`), Boston's own list, data files, or street bits. With the lists in the order proposed here and WS-MISSION's shader lines left as they are,
-it passes, while golf's rough is drawn as the dirt of a ball diamond (tried on 24 December 2026). So whoever moves a number searches the shaders and the data for it.
+place. It does not read the numbers written into shaders (`m==48`), Boston's own list, data files, or street bits. So a list and a shader can disagree
+while it passes: with WS-MISSION's three put after golf's five and its shader lines left as they were, golf's rough was drawn as the dirt of a ball diamond (tried on 24 December 2026). Whoever adds a number searches the shaders and the data for it.
 
 ## Ground types
 
@@ -72,20 +72,21 @@ look at it. It needs no new names while Boston draws none of them, but what it h
 | 45 | `paint` | on main |
 | 46 | `trail` | on main |
 | 47 | `cycleway` | on main |
-| 48 | `rough` | proposed, WS-GOLF |
-| 49 | `fairway` | proposed, WS-GOLF |
-| 50 | `green` | proposed, WS-GOLF |
-| 51 | `tee` | proposed, WS-GOLF |
-| 52 | `bunker` | proposed, WS-GOLF |
-| 53 | `infield` | proposed, WS-MISSION (48 in its files): the dirt of a ball diamond |
-| 54 | `turf` | proposed, WS-MISSION (49 in its files): artificial grass |
-| 55 | `shingle` | proposed, WS-MISSION (50 in its files): the stones of a creek |
+| 48 | `infield` | on main |
+| 49 | `turf` | on main |
+| 50 | `shingle` | on main |
+| 51 | `rough` | on main |
+| 52 | `fairway` | on main |
+| 53 | `green` | on main |
+| 54 | `tee` | on main |
+| 55 | `bunker` | on main |
 
-**The clash.** WS-GOLF has pushed 48 to 52 as above. WS-MISSION has pushed 48 to 50 for infield, turf and shingle. The proposal moves
-WS-MISSION's, because that changes three numbers and not five, not because golf is further along. If WS-GOLF moved instead, it would take 51 to 55. WS-GOLF's `m>=49` is
-harmless today, because it stands inside a test for plants that ends at 51, but it breaks rule 4 and would draw mowing stripes on any later number that counts as a plant.
+48 is the dirt of a ball diamond, 49 artificial grass, 50 the stones of a creek (WS-MISSION); 51 to 55 are golf's (WS-GOLF).
 
-WS-COURTS, WS-NORTHEND, WS-MIDTOWN, WS-PANDOSY, WS-BEACHES and WS-KETTLE add no ground types (read from their branches). WS-BEACHES gives the spare byte of
+**Settled on 25 December 2026** by the release the user merged (pull request 3). WS-GOLF and WS-MISSION had both begun at 48. This file had proposed golf first; the release put WS-MISSION's three first and moved golf to 51 to 55, and the
+published map holds them so. They are permanent now.
+
+The branches not yet on main (WS-PANDOSY, WS-NORTHEND, WS-BEACHES, `claude/rutland`) add no ground types and no things below (read from them on 25 December 2026). WS-BEACHES gives the spare byte of
 7 (beach) a meaning: 0 sand, 1 stones.
 
 ## Things that stand about
@@ -106,19 +107,18 @@ WS-COURTS, WS-NORTHEND, WS-MIDTOWN, WS-PANDOSY, WS-BEACHES and WS-KETTLE add no 
 | 6 | `signal` | on main |
 | 7 | `shelter` | on main |
 | 8 | `table` | on main |
-| 9 | `fence` | proposed, WS-MISSION |
-| 10 | `backstop` | proposed, WS-MISSION |
-| 11 | `goal` | proposed, WS-MISSION |
-| 12 | `mast` | proposed, WS-MISSION |
-| 13 | `dugout` | proposed, WS-MISSION |
-| 14 | `stand` | proposed, WS-MISSION |
-| 15 | `railing` | proposed, WS-MISSION |
-| 16 | `board` | proposed, WS-MISSION |
-| 17 | `bed` | proposed, WS-MISSION |
-| 18 | `lotmast` | proposed, WS-MIDTOWN (9 and `mast` in its files): the lamps of a car park |
+| 9 | `fence` | on main |
+| 10 | `backstop` | on main |
+| 11 | `goal` | on main |
+| 12 | `mast` | on main |
+| 13 | `dugout` | on main |
+| 14 | `stand` | on main |
+| 15 | `railing` | on main |
+| 16 | `board` | on main |
+| 17 | `bed` | on main |
+| 18 | `lotlamp` | on main |
 
-**The clash.** WS-MIDTOWN and WS-MISSION both start at 9, and both call one of theirs `mast`: a lamp in a car park, and a floodlight. WS-MIDTOWN has one number and
-WS-MISSION nine, so moving `mast` of WS-MIDTOWN to the end, under a name of its own, changes the least. If one shape serves both, 18 is not needed.
+9 to 17 are WS-MISSION's, 18 is WS-MIDTOWN's. **Settled on 25 December 2026** in the same release: both had a `mast`. The floodlight of a playing field kept the name, and the lamp of a car park is `lotlamp` (this file had proposed `lotmast`).
 
 ## Wall colours
 
@@ -137,11 +137,12 @@ From 128 the number is a colour from the map itself, not a name. Toronto's `bake
 | 16 | `sandstone` | on main |
 | 17 | `screen` | on main |
 | 18 | `shops` | on main |
-| 19 | `store` | proposed, WS-MIDTOWN. Nobody else wants it |
+| 19 | `store` | on main |
 
 ## Street bits
 
 The last byte of a street's points holds flags: 1, 2, 4 and 8 together the number of lanes, 16 one way, 32 a ramp or link, 64 drawn in detail (no edge lines), 128 inside a junction (no lines). **No bit is free.**
 
-WS-MIDTOWN gives bit 64 a second meaning: on a highway, no shoulders. **Not agreed.** Checked against the published map on 24 December 2026: 558 corners of highway carry it already, all in the two downtown
-tiles `-1_-1` and `0_-1`. Harvey Avenue downtown would change as soon as the page did, without a new bake. Whether it should is for the user to say, after seeing it.
+WS-MIDTOWN gave bit 64 a second meaning: on a highway, no shoulders. It is on main since 25 December 2026. In the map published before that, 558 corners of highway in the two downtown tiles `-1_-1` and `0_-1` carried the bit already
+(checked on 24 December), so wherever the present map still carries it there, Harvey Avenue downtown is drawn with wider lanes. **Neither the present tiles nor the picture
+was checked for this.**

@@ -1,11 +1,30 @@
 # Bringing the eight workstreams together
 
-**A proposal of 24 December 2026. The user has approved none of it.** Until they do, nobody merges, renumbers, or edits a feature file because of what stands here.
+**A proposal of 24 December 2026, partly overtaken by events.** What has happened since is in the next section. The rest is kept as it was written, and is not approved: nobody merges, renumbers, or edits a feature file because of what stands here.
 Who is working on what is in [WORKTREE-REGISTER.md](WORKTREE-REGISTER.md); numbers are in [SHARED-NUMBERS.md](SHARED-NUMBERS.md).
 
 Read from the eight branches on GitHub, 24 December, 13:30 UTC. What is only planned, or was seen on a screen, is as their sessions told it.
 
+## What has happened since
+
+On 25 December 2026 the user merged pull request 3. It gathered WS-GOLF, WS-COURTS, WS-NORTHEND, WS-MISSION, WS-MIDTOWN and WS-KETTLE on one integration branch, `claude/next-release`, and brought them to `main` together with their map. The merge commits there say what was settled by hand.
+
+| Question below | Where it stands |
+|---|---|
+| 1. The height of the ground | partly settled. WS-NORTHEND's finer ground is on main; WS-KETTLE's two unfinished hunks were left out. **Open**: WS-BEACHES's shore, which replaces `height()`, and one agreed function |
+| 2. Three files called `ground.py` | settled. `ground.py` has WS-MISSION's `GROUND` and WS-MIDTOWN's `UNDER`; WS-NORTHEND's heights are `heights.py`; WS-KETTLE's stay in `terrain.py` |
+| 3. Numbers | settled, in another order than proposed: see [SHARED-NUMBERS.md](SHARED-NUMBERS.md) |
+| 4. Cards for places | settled. One shared card, `web/src/ui/place.ts` |
+| 5. Sports fields in Mission Recreation Park | settled. The page draws the games there; `live_games` in `bake.json` keeps them out of the tiles |
+| 6. Water, docks and launches | **open** for WS-BEACHES. WS-COURTS's docks are on main |
+| 7. Streets, shops and buildings up close | settled for what is on main: WS-PANDOSY first (pull request 2), then the six. The fault with the ends of streets at junctions is gone (read in `bake.py`, 25 December) |
+| 8. Smaller ones | one `hook()` is on main. **Open**: those that name WS-BEACHES |
+
+Not yet on main: newer work of WS-PANDOSY and WS-NORTHEND, all of WS-BEACHES, and `claude/rutland`. Who has what is in the [register](WORKTREE-REGISTER.md#where-things-stand).
+
 ## Trial merges
+
+Of 24 December, before that release.
 
 Each pair of pushed branches, merged without touching either. The number is how many places conflict.
 
@@ -146,7 +165,7 @@ downtown among them, by day and night, summer and winter, and on a phone.
 deleted. Page and map go back together where a change needs both.
 
 **GitHub's part**, which only the user can switch on: protection of `main` (pull request required, no force pushes, no deletion) and `tiles` (no force pushes, no deletion), and the repository's
-own checks. `.github/workflows/check.yml` is there and has never run: this repository is a fork, and GitHub leaves a fork's workflows off until they are turned on in the Actions tab.
+own checks. Neither branch is protected (looked up on 25 December 2026). `.github/workflows/check.yml` runs since 24 December, 18:22 UTC: four times, on pull requests 2 and 3 and on `main` after each, and passed each time.
 
 ## An order
 

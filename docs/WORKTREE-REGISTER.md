@@ -23,6 +23,32 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 
 To give a role to a workstream, put its ID here in backticks.
 
+## Where things stand
+
+Looked up on GitHub on 25 December 2026, about 05:10 UTC, with main at `ea37126`. Where this and a workstream's own entry differ, this is the newer. The entries themselves are left for their workstreams to bring up to date, as the rule above says.
+
+Six workstreams reached main together that day, with their map, by pull request 3, which the user merged. That their commits are on main does not say that their task is finished: only the workstream or the user can.
+
+| Branch | At | Not on main |
+|---|---|---|
+| `claude/youthful-meitner-pq0brv` (WS-GOLF) | `6df226f` | nothing |
+| `claude/confident-darwin-qfntw6` (WS-COURTS) | `79b5d82` | nothing |
+| `claude/awesome-curie-qynmlx` (WS-MISSION) | `7fcac66` | nothing |
+| `claude/sweet-feynman-xvfl5h` (WS-MIDTOWN) | `93e08a5` | nothing. Its session made `claude/next-release` |
+| `claude/dreamy-gates-wgleo5` (WS-KETTLE) | `d99165b` | nothing by git's count, but its unfinished `height()` and `drape()` were **left out by hand** when it was merged |
+| `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND) | `13c3970` | 5 commits: surveyed ground along Mission Creek and Lower Mission. Work goes on |
+| `claude/modest-ptolemy-5amail` (WS-PANDOSY) | `3332b34` | 4 commits: Gyro Beach Park. The village itself is on main (pull request 2) |
+| `claude/practical-allen-jpphmr` (WS-BEACHES) | `ad89b25` | all 10 commits |
+| `claude/next-release` | `ea37126` | nothing; the same as main. Reported by the coordinating session at 05:03 UTC: the Midtown session is joining Beaches, Gyro and Rutland there |
+
+**Work without an entry**, whose sessions are to add one:
+
+| Branch | At | What it is |
+|---|---|---|
+| `claude/rutland` | `c38f5e0` | 8 commits: Rutland up close |
+| `claude/nice-newton-yh9198` | `589cea6` | 1 commit: a tour of the Okanagan Rail Trail |
+| `claude/hopeful-planck-x7n0hj` | `efbdb01` | 3 commits: the skill `/living-ok-build` |
+
 ## Where the first entries come from
 
 Audited 24 December 2026, about 05:30 UTC, with main at `090e4fe`. Each entry says how its facts are known:
@@ -37,44 +63,37 @@ eight different folders on eight machines.
 
 ## Overview
 
-| Workstream | Branch | Saved on GitHub | Can resume |
+| Workstream | Branch | On main | Can resume |
 |---|---|---|---|
-| [WS-GOLF](#ws-golf) | `claude/youthful-meitner-pq0brv` | yes | ready for validation |
-| [WS-COURTS](#ws-courts) | `claude/confident-darwin-qfntw6` | yes | with limited coordination |
-| [WS-PANDOSY](#ws-pandosy) | `claude/modest-ptolemy-5amail` | yes, `ed83381` | when the user says so; must coordinate shared files |
-| [WS-NORTHEND](#ws-northend) | `claude/magical-brahmagupta-rc30dv` | yes, `14072cf` | when the user says so; must coordinate shared files |
-| [WS-MISSION](#ws-mission) | `claude/awesome-curie-qynmlx` | yes, `b8a5f69` | when the user says so; must coordinate shared files |
-| [WS-MIDTOWN](#ws-midtown) | `claude/sweet-feynman-xvfl5h` | yes, `095e975` | when the user says so; must coordinate shared files |
-| [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | yes, `b88eac2` | when the user says so; must coordinate shared files |
-| [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | yes, `146ac49` | when the user says so; must coordinate shared files |
-| [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | yes | in review |
+| [WS-GOLF](#ws-golf) | `claude/youthful-meitner-pq0brv` | all of it | new work: main first |
+| [WS-COURTS](#ws-courts) | `claude/confident-darwin-qfntw6` | all of it | new work: main first |
+| [WS-PANDOSY](#ws-pandosy) | `claude/modest-ptolemy-5amail` | the village; not Gyro | main first; must coordinate shared files |
+| [WS-NORTHEND](#ws-northend) | `claude/magical-brahmagupta-rc30dv` | all but its newest commits | under way; must coordinate shared files |
+| [WS-MISSION](#ws-mission) | `claude/awesome-curie-qynmlx` | all of it | new work: main first |
+| [WS-MIDTOWN](#ws-midtown) | `claude/sweet-feynman-xvfl5h` | all of it | new work: main first |
+| [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | none | main first; must coordinate shared files |
+| [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | all but its unfinished ground change | new work: main first |
+| [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | none | in review |
+| [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | none | ready for validation |
 
 ## Files more than one workstream has changed
 
-All eight are compared as they are on GitHub (24 December, 13:30 UTC).
+Only work that is not on main, as it is on GitHub (25 December 2026, 05:10 UTC). Everything else that was listed here on 24 December has come together on main.
 
 | File | Workstreams |
 |---|---|
-| `tools/bake/bake.py` | **seven**: GOLF, PANDOSY, NORTHEND, MISSION, MIDTOWN, BEACHES, KETTLE |
-| `web/src/engine/ground.ts` | five: GOLF, NORTHEND, MISSION, MIDTOWN, BEACHES |
-| `cities/kelowna/bake.json` | five: PANDOSY, MISSION, MIDTOWN, BEACHES, KETTLE |
-| `web/src/engine/tiles.ts` | four: GOLF, COURTS, NORTHEND, BEACHES |
-| `cities/kelowna/bake/opendata.py` | four: PANDOSY, NORTHEND, MISSION, BEACHES |
-| `cities/kelowna/bake/ground.py` | three: NORTHEND, MISSION, MIDTOWN. **Not on main: each made its own** |
-| `tools/bake/detail.py` | three: PANDOSY, MISSION, MIDTOWN |
-| `tools/bake/overture_layers.py` | three: GOLF, MISSION, BEACHES |
-| `web/src/engine/props.ts` | three: COURTS, MISSION, MIDTOWN |
-| `web/src/main.ts`, `web/src/style.css`, `web/src/ui/app.ts` | GOLF, COURTS: a trial merge **conflicts** in all three |
-| `web/src/live/world.ts` | GOLF, COURTS: a trial merge is clean |
-| `tools/bake/codec.py` | GOLF, NORTHEND |
-| `tools/bake/osm_extract.py` | GOLF, MISSION |
-| `web/src/engine/buildings.ts` | PANDOSY, MIDTOWN |
-| `web/src/engine/env.ts` | NORTHEND, BEACHES |
-| `cities/kelowna/bake/landmarks.py` | MIDTOWN, KETTLE |
+| `cities/kelowna/bake.json` | four: PANDOSY, NORTHEND, BEACHES, `claude/rutland` |
+| `tools/bake/bake.py` | three: NORTHEND, BEACHES, `claude/rutland` |
+| `cities/kelowna/bake/landmarks.py` | three: PANDOSY, BEACHES, `claude/rutland` |
+| `cities/kelowna/city.json` | three: PANDOSY, BEACHES, `claude/rutland` |
+
+In a trial merge with main, WS-BEACHES conflicts in 8 files, `claude/rutland` in 4 and WS-PANDOSY in 2; WS-NORTHEND and the Rail Trail in none.
 
 What each of them changes there, and the clashes that no file comparison shows, are in [INTEGRATION.md](INTEGRATION.md).
 
 ## Still to be cleared up
+
+Written on 24 December.
 
 **All eight workstreams are on GitHub.** The six that were not were pushed about 13:30 UTC on 24 December. Each branch holds one commit on `090e4fe` with exactly the files its report listed.
 
@@ -96,8 +115,10 @@ What did not agree, or could not be explained:
 
 ## Decisions waiting for the user
 
-1. **The numbers** in [SHARED-NUMBERS.md](SHARED-NUMBERS.md).
-2. **Who decides what**, the open questions 1 to 7 and the order, in [INTEGRATION.md](INTEGRATION.md).
+1. **Who decides what**: the roles above, and the questions still open in [INTEGRATION.md](INTEGRATION.md#what-has-happened-since).
+2. **Protection** of `main` and `tiles` on GitHub, which is off.
+
+Settled: the numbers, by the release of 25 December.
 
 ## Workstreams
 
@@ -287,6 +308,25 @@ What did not agree, or could not be explained:
 | Tests | types; tests and builds for Boston, Kelowna and Seattle; the bake's own tests; a full Kelowna bake, not looked at on screen: all pass (24 December 2026). The hooks ran in one live Claude Code session on this branch (24 December): the start report appeared, a build was stopped, a checkpoint dry run passed. Pushing to main, an unregistered branch and a real checkpoint commit were tried only by calling the hook |
 | Depends on | nothing |
 | Next action | the user reviews the pull request |
+
+### WS-PRODUCT
+
+| Field | Value |
+|---|---|
+| Task | The product vision, the backlog MAP-001 to MAP-057, its dependencies and the work queue |
+| Status | ready for validation |
+| Branch | `claude/relaxed-hamilton-hvi5bc` |
+| Owner | the session "Living Okanagan product backlog formalisation" |
+| Owns | not agreed |
+| Interfaces | the layout of `docs/PRODUCT-BACKLOG.md`, `docs/PRODUCT-DEPENDENCIES.md` and `docs/WORK-QUEUE.md`, which their test reads; the IDs in them, which are permanent |
+| Kind | new |
+| Session | "Living Okanagan product backlog formalisation", `session_01VtiR9SxmBNWEjm41vX1ACY` |
+| Worktree | the session's own container |
+| Agreed shared files | `docs/WORKTREE-REGISTER.md` `docs/SHARED-NUMBERS.md` `docs/INTEGRATION.md` (WS-GOVERNANCE, asked for by the user on 25 December 2026: the corrections of that day on `chore/worktree-governance`) |
+| Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `tests/product-backlog.test.ts` |
+| Depends on | WS-GOVERNANCE, for the rules it refers to; the skill on `claude/hopeful-planck-x7n0hj`, for its part in it |
+| Tests | in the handover of its branch |
+| Next action | the user reads the documents and decides about the work queue |
 
 ## Finished before the register
 
