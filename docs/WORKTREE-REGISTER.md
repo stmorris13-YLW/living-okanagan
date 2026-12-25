@@ -364,6 +364,25 @@ Settled: the numbers, by the release of 25 December.
 | Tests | on `17fde90`: types; Kelowna 472 passed, 2 skipped; the bake's own tests. On `e9c9ada`: Boston 427, Seattle 416 and Toronto 431 passed. Page builds of Kelowna and Boston after main was merged, of Seattle and Toronto before. One full bake, compared tile by tile with the released map; looked at by day, at night, in snow and on a simulated phone, not on a real one |
 | Next action | the user merges the release pull request. The user said yes to the release on 25 December 2026 |
 
+### WS-AUTOMERGE
+
+| Field | Value |
+|---|---|
+| Task | An agent on GitHub that merges pull requests to `main` once their checks pass |
+| Status | active |
+| Branch | `claude/magical-pasteur-4k20yh` |
+| Owner | the session `session_01VtiR9SpSNbtm77HA5rQQNE` |
+| Owns | none |
+| Interfaces | how work reaches `main`: a pull request that is ready and passes `check` is merged without a further yes, except those the agent holds for the user |
+| Kind | new |
+| Session | `session_01VtiR9SpSNbtm77HA5rQQNE` |
+| Worktree | the session's own container |
+| Agreed shared files | none |
+| Modifies | `.github/auto-merge.mjs` `.github/workflows/auto-merge.yml` `.github/workflows/check.yml` `tests/auto-merge.test.ts` `CONTRIBUTING.md` |
+| Depends on | WS-GOVERNANCE: its protocol says that only the user merges, and has to be brought into line by the user's word |
+| Tests | not yet |
+| Next action | write it and test it |
+
 ## Finished before the register
 
 Their commits are all on main, and the session service says they hold nothing unpushed. Nothing here is a reason to delete a branch: that is the user's choice.
