@@ -19,7 +19,7 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 | Role | Who |
 |---|---|
 | Integration owner | not designated: until it is, only the user merges to main, on GitHub |
-| Map-release owner | not designated: until it is, nobody changes `tiles` or `tiles.env` |
+| Map-release owner | `WS-RELEASE`, named by the user on 25 December 2026. Each release still needs the user's yes, and only the user merges it to main |
 
 To give a role to a workstream, put its ID here in backticks.
 
