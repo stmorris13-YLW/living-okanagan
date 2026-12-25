@@ -143,4 +143,4 @@ The list had the city behind the sign, and the garden in the second view. From t
 ## What comes next
 
 1. **Done, and approved by the user on 25 December 2026**: ten cards in `landmarks` and three views in `places` of `cities/kelowna/places/penticton.json`. No map release. The hill's own label, "Mount Munson", now shows only from close by, because it covered the sign's.
-2. **[Q011](WORK-QUEUE.md#q011), authorised by the user on 25 December 2026**: models of the sign, the ship and the Peach in `cities/kelowna/bake/penticton.py`, with a map release, which the user merges.
+2. **[Q011](WORK-QUEUE.md#q011), done, and approved by the user on 25 December 2026**: models of the sign, the ship and the Peach in `cities/kelowna/bake/penticton.py`, with a map release, which the user merges.
