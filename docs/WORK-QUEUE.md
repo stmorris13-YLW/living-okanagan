@@ -19,7 +19,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q007 | Environmental dashboard and comparison | MAP-026, MAP-027 | implementation | proposed | not authorised | Q002, Q005 |
 | Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | proposed | not authorised | better after Q001 |
 | Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
-| Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | authorised | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
+| Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | in_progress | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -278,7 +278,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | none in the region. `city.json` is shared (SI-08): look at the open branches before starting |
 | Before starting | fetch; register the workstream on a branch of its own; follow [the steps for a task with a place](#when-the-task-has-a-place); look up what the Peach sells now, whether Leir House is still for the arts and whether Ellis School stands |
 | Mode | implementation |
-| State | authorised |
+| State | in_progress |
 | Readiness | every condition is met |
 | Authorisation | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` |
 | Accepted when | each card says only what its sources say, and links to one that opens; each stands at its place, by day and at night, on a computer and a phone; the three views show what they name; none is on reserve land; the tests and the build pass |

@@ -79,6 +79,7 @@ eight different folders on eight machines.
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 | [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | none | ready for validation: research only, no shared files |
 | [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | the audit's grades are in the regions; Q009's list is agreed. Documents only |
+| [WS-PENTICTON](#ws-penticton) | `claude/penticton-cards` | none | under way: Penticton's ten cards and three views |
 
 ## Files more than one workstream has changed
 
@@ -450,6 +451,25 @@ Settled: the numbers, by the release of 25 December.
 | Tests | passed on 25 December 2026: types; Kelowna 501 (4 skipped); Boston 441 (6 skipped); production build. The new test was seen to fail on six deliberate mistakes. All of it was run again after `2855900` was merged in: Kelowna 505, Boston 444. Nothing was looked at in the browser: nothing drawn has changed |
 | Can resume | yes |
 | Next action | the user reads the draft pull request to main, opened with their yes on 25 December 2026, and marks it ready. The cards of Penticton (Q010) are WS-PENTICTON's. The user asks the First Nations themselves (PD-13) |
+
+### WS-PENTICTON
+
+| Field | Value |
+|---|---|
+| Task | Q010 (MAP-011, MAP-022): the ten landmarks of Penticton that the user agreed to, each with its card, and three views. No models |
+| Status | active |
+| Branch | `claude/penticton-cards`, made from `claude/geographic-programme`, whose documents it needs |
+| Owner | the session "Geographic programme framework for Living Okanagan" |
+| Owns | none |
+| Interfaces | none: more entries in lists that exist |
+| Kind | new |
+| Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
+| Worktree | the session's own container |
+| Agreed shared files | none owned by another. No open branch has changed `city.json` on 25 December 2026 |
+| Modifies | `cities/kelowna/city.json` `cities/kelowna/tests/penticton.test.ts` `docs/PENTICTON-LANDMARKS.md` `docs/WORK-QUEUE.md` (Q010) `docs/regions/penticton.md` `docs/WORKTREE-REGISTER.md` (this entry) |
+| Depends on | WS-GEOGRAPHY, pull request 24. No map release |
+| Tests | none yet |
+| Next action | look up what is still open in the list, then write the cards |
 
 ## Finished before the register
 
