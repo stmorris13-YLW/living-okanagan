@@ -9,9 +9,20 @@ export interface Settings {
 export const SETTINGS: Record<Tier, Settings> = {
   high: { dpr: 2, maxPx: 4.2e6, minScale: 0.72, ao: true, refl: true, samples: 4, shadow: 4096, city: 1, budget: 640e6, drops: 9000, dof: 1 },
   medium: { dpr: 2, maxPx: 3.0e6, minScale: 0.7, ao: true, refl: true, samples: 4, shadow: 2048, city: 0.72, budget: 320e6, drops: 6000, dof: 1 },
-  low: { dpr: 1.5, maxPx: 2.1e6, minScale: 0.65, ao: false, refl: false, samples: 2, shadow: 2048, city: 0.5, budget: 160e6, drops: 3500, dof: 0.8 },
+  low: { dpr: 2, maxPx: 2.1e6, minScale: 0.65, ao: false, refl: false, samples: 2, shadow: 2048, city: 0.5, budget: 160e6, drops: 3500, dof: 0.8 },
   mini: { dpr: 1.5, maxPx: 1.5e6, minScale: 0.55, ao: false, refl: false, samples: 0, shadow: 1024, city: 0.36, budget: 80e6, drops: 1800, dof: 0 },
 };
+/** 60 frames a second, in milliseconds a frame */
+export const FRAME = 1000 / 60;
+/** Frames the engine leaves undrawn to time the display by itself (see Engine.adapt). */
+export const PROBE = 9;
+/**
+ * The display's own rhythm, from the gaps between frames in which nothing was drawn: 30 a second where the browser holds it there,
+ * as a phone saving power does, otherwise 60. The first gaps still wait for what was drawn before.
+ */
+export function displayRhythm(gaps: number[]): number {
+  const g = gaps.slice(3).sort((a, b) => a - b); return g.length && g[g.length >> 1] > 28 ? FRAME * 2 : FRAME;
+}
 export const isPhone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
 /** A starting guess only; the frame loop corrects it within seconds. */
 export function guessTier(gpu: string): Tier | 'software' {
