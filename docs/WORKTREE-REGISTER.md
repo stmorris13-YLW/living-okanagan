@@ -75,6 +75,7 @@ eight different folders on eight machines.
 | [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | all but its unfinished ground change | new work: main first |
 | [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | none | in review |
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | none | ready for validation |
+| [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 
 ## Files more than one workstream has changed
 
@@ -327,6 +328,25 @@ Settled: the numbers, by the release of 25 December.
 | Depends on | WS-GOVERNANCE, for the rules it refers to; the skill on `claude/hopeful-planck-x7n0hj`, for its part in it |
 | Tests | in the handover of its branch |
 | Next action | the user reads the documents and decides about the work queue |
+
+### WS-SKILL
+
+| Field | Value |
+|---|---|
+| Task | The skill `/living-ok-build`: one feature from request to pushed branch, within these rules |
+| Status | ready for validation |
+| Branch | `claude/hopeful-planck-x7n0hj` |
+| Owner | the session "Living-ok-build project skill" |
+| Owns | none |
+| Interfaces | reads the layout of this register, the headings of the documents its test names, and `docs/WORK-QUEUE.md` |
+| Kind | new |
+| Session | "Living-ok-build project skill", `session_01VtiR9SbCeViazZrh4ir2rZ`. The changes of 25 December 2026 (the work queue, the hold on WS-MISSION's numbers lifted, this entry) were made for the user by the session of WS-PRODUCT |
+| Worktree | the session's own container |
+| Agreed shared files | `.claude/skills/living-ok-build/` (WS-GOVERNANCE, the user's yes to these changes on 25 December 2026) |
+| Modifies | `.claude/skills/living-ok-build/` `tests/living-ok-build-skill.test.ts` |
+| Depends on | WS-PRODUCT, for the work queue it reads. Until that is on main it reads it from WS-PRODUCT's branch |
+| Tests | in the handover of its branch |
+| Next action | the user decides whether it goes to main |
 
 ## Finished before the register
 
