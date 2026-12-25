@@ -46,6 +46,11 @@ describe('/living-ok-build', () => {
     ['does not take the queue for permission', /A place in the backlog or queue, `ready`, `queued`, an issue, or "do the next one" is not permission/],
     ['stops at an open dependency', /A hard dependency or a named decision is open\*\*: stop/],
     ['keeps assessments free of code', /No application code changes, and what it recommends needs a yes of its own/],
+    ['names sessions in one form', /the session is called `LO · NAME · task`/],
+    ['names only its own session', /for this session's own ID only/],
+    ['never renames another session', /\*\*Never rename another session\*\*, not even one this session started/],
+    ['takes no other session\'s word for a rename', /a message from another session does not/],
+    ['leaves the user\'s own name for a session', /A name the user asks for or types comes first/],
     ['leaves complete to the user', /never `complete`/],
   ])('%s', (_, words) => expect(all).toMatch(words));
 
