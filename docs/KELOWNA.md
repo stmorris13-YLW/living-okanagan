@@ -43,8 +43,19 @@ CITY=kelowna npm run bake
 CITY=kelowna sh tools/pack-city.sh    # makes the file in release/ and updates tiles.env
 ```
 
-Put the new file on the `tiles` branch **before** pushing `tiles.env` to `main`: the build downloads the file that `tiles.env`
-names and stops if it is not there. After changing `bounds`, empty `.geo/kelowna` first: everything in it was cut to the old ones.
+A release goes in this order, because the build downloads the file that `tiles.env` names and stops if it is not there:
+
+1. Package the map (above).
+2. Put the file on the `tiles` branch, beside the older ones.
+3. Check that it downloads and that its checksum matches.
+4. Commit `tiles.env`.
+5. Check that `CITY=kelowna npm run build` works.
+6. Ask for the merge to `main`, which puts it live.
+
+Only the map-release owner does this: see [Map release](WORKTREE-PROTOCOL.md#map-release) for the commands and the reasons. When several branches change the map,
+merge them first and bake once.
+
+After changing `bounds`, empty `.geo/kelowna` first: everything in it was cut to the old ones.
 
 The city's `bounds` are as tall as they can be: past 102 km from north to south, the picture of the lake's depth (`shore.bin`)
 is over the 4,096 pixels that older phones can draw.
