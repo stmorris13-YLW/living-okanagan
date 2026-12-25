@@ -1,0 +1,38 @@
+diff --git a/docs/WORKTREE-REGISTER.md b/docs/WORKTREE-REGISTER.md
+index c58777f..c053c74 100644
+--- a/docs/WORKTREE-REGISTER.md
++++ b/docs/WORKTREE-REGISTER.md
+@@ -48,6 +48,7 @@ eight different folders on eight machines.
+ | [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | yes, `b88eac2` | when the user says so; must coordinate shared files |
+ | [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | yes, `146ac49` | when the user says so; must coordinate shared files |
+ | [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | yes | in review |
++| [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | yes | ready for validation |
+ 
+ ## Files more than one workstream has changed
+ 
+@@ -288,6 +289,25 @@ What did not agree, or could not be explained:
+ | Depends on | nothing |
+ | Next action | the user reviews the pull request |
+ 
++### WS-PRODUCT
++
++| Field | Value |
++|---|---|
++| Task | The product vision, the backlog MAP-001 to MAP-057, its dependencies and the work queue |
++| Status | ready for validation |
++| Branch | `claude/relaxed-hamilton-hvi5bc` |
++| Owner | the session "Living Okanagan product backlog formalisation" |
++| Owns | none: not agreed. Proposed: `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `tests/product-backlog.test.ts` |
++| Interfaces | the layout of those four documents, which the test reads; the IDs in them, which are permanent |
++| Kind | new |
++| Session | "Living Okanagan product backlog formalisation", `session_01VtiR9SxmBNWEjm41vX1ACY` |
++| Worktree | the session's own container |
++| Agreed shared files | none |
++| Modifies | nothing that another workstream has changed. Two changes for other branches are proposed as patches in `docs/proposals/` and not applied |
++| Depends on | WS-GOVERNANCE, for the rules it refers to; the skill on `claude/hopeful-planck-x7n0hj`, for its part in it |
++| Tests | see the handover of the session |
++| Next action | the user reads the documents and answers PD-01 to PD-04 |
++
+ ## Finished before the register
+ 
+ Their commits are all on main, and the session service says they hold nothing unpushed. Nothing here is a reason to delete a branch: that is the user's choice.
