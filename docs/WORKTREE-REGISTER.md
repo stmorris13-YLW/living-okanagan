@@ -19,13 +19,13 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 | Role | Who |
 |---|---|
 | Integration owner | not designated: until it is, only the user merges to main, on GitHub |
-| Map-release owner | not designated: until it is, nobody changes `tiles` or `tiles.env` |
+| Map-release owner | `WS-RELEASE`, named by the user on 25 December 2026. Each release still needs the user's yes, and only the user merges it to main |
 
 To give a role to a workstream, put its ID here in backticks.
 
 ## Where things stand
 
-Looked up on GitHub on 25 December 2026, about 05:10 UTC, with main at `ea37126`. Where this and a workstream's own entry differ, this is the newer. The entries themselves are left for their workstreams to bring up to date, as the rule above says.
+Looked up on GitHub on 25 December 2026, about 06:15 UTC, with main at `cd6103a`. Where this and a workstream's own entry differ, this is the newer. The entries themselves are left for their workstreams to bring up to date, as the rule above says.
 
 Six workstreams reached main together that day, with their map, by pull request 3, which the user merged. That their commits are on main does not say that their task is finished: only the workstream or the user can.
 
@@ -36,18 +36,13 @@ Six workstreams reached main together that day, with their map, by pull request 
 | `claude/awesome-curie-qynmlx` (WS-MISSION) | `7fcac66` | nothing |
 | `claude/sweet-feynman-xvfl5h` (WS-MIDTOWN) | `93e08a5` | nothing. Its session made `claude/next-release` |
 | `claude/dreamy-gates-wgleo5` (WS-KETTLE) | `d99165b` | nothing by git's count, but its unfinished `height()` and `drape()` were **left out by hand** when it was merged |
-| `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND) | `13c3970` | 5 commits: surveyed ground along Mission Creek and Lower Mission. Work goes on |
-| `claude/modest-ptolemy-5amail` (WS-PANDOSY) | `3332b34` | 4 commits: Gyro Beach Park. The village itself is on main (pull request 2) |
-| `claude/practical-allen-jpphmr` (WS-BEACHES) | `ad89b25` | all 10 commits |
-| `claude/next-release` | `ea37126` | nothing; the same as main. Reported by the coordinating session at 05:03 UTC: the Midtown session is joining Beaches, Gyro and Rutland there |
-
-**Work without an entry**, whose sessions are to add one:
-
-| Branch | At | What it is |
-|---|---|---|
-| `claude/rutland` | `c38f5e0` | 8 commits: Rutland up close |
-| `claude/nice-newton-yh9198` | `589cea6` | 1 commit: a tour of the Okanagan Rail Trail |
-| `claude/hopeful-planck-x7n0hj` | `efbdb01` | 3 commits: the skill `/living-ok-build` |
+| `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND) | `9ca2a4f` | 7 commits: surveyed ground. Work goes on |
+| `claude/modest-ptolemy-5amail` (WS-PANDOSY) | `3332b34` | 4 commits: Gyro Beach Park, joined in `claude/next-release`. The village itself is on main (pull request 2) |
+| `claude/practical-allen-jpphmr` (WS-BEACHES) | `ad89b25` | all 10 commits, joined in `claude/next-release` |
+| `claude/rutland`, which has no entry of its own | `c38f5e0` | all 8 commits, joined in `claude/next-release` |
+| `claude/next-release` (WS-RELEASE) | `1881916` | Beaches, Gyro and Rutland together. Its entry is on that branch until it is merged. **Needs a map release before the merge** |
+| `claude/nice-newton-yh9198` (WS-RAILTRAIL) | `aaad08f` | the Okanagan Rail Trail. Its entry is on that branch until it is merged |
+| `chore/worktree-governance`, `claude/hopeful-planck-x7n0hj` (WS-SKILL) | | nothing: pull requests 1, 4 and 6 |
 
 ## Where the first entries come from
 
@@ -75,8 +70,9 @@ eight different folders on eight machines.
 | [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | all but its unfinished ground change | new work: main first |
 | [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | all of it (pull request 1) | new work: main first |
 | [WS-RAILTRAIL](#ws-railtrail) | `claude/nice-newton-yh9198` | none | ready for validation |
-| [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | none | ready for validation |
+| [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
+| [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
 
 ## Files more than one workstream has changed
 
@@ -343,11 +339,11 @@ Settled: the numbers, by the release of 25 December.
 | Kind | new |
 | Session | "Living Okanagan product backlog formalisation", `session_01VtiR9SxmBNWEjm41vX1ACY` |
 | Worktree | the session's own container |
-| Agreed shared files | `docs/WORKTREE-REGISTER.md` `docs/SHARED-NUMBERS.md` `docs/INTEGRATION.md` (WS-GOVERNANCE, asked for by the user on 25 December 2026: the corrections of that day on `chore/worktree-governance`) |
-| Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `tests/product-backlog.test.ts` |
-| Depends on | WS-GOVERNANCE, for the rules it refers to; the skill on `claude/hopeful-planck-x7n0hj`, for its part in it |
+| Agreed shared files | `docs/WORKTREE-REGISTER.md` `docs/SHARED-NUMBERS.md` `docs/INTEGRATION.md` (WS-GOVERNANCE, asked for by the user on 25 December 2026: the corrections of that day on `chore/worktree-governance`, and the leftovers of this register afterwards) |
+| Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `tests/product-backlog.test.ts` `.github/ISSUE_TEMPLATE/config.yml` `.github/ISSUE_TEMPLATE/bug.yml` |
+| Depends on | WS-GOVERNANCE, for the rules it refers to; WS-SKILL, for its part in it |
 | Tests | in the handover of its branch |
-| Next action | the user reads the documents and decides about the work queue |
+| Next action | the user picks what is authorised first |
 
 ### WS-SKILL
 
@@ -364,9 +360,29 @@ Settled: the numbers, by the release of 25 December.
 | Worktree | the session's own container |
 | Agreed shared files | `.claude/skills/living-ok-build/` (WS-GOVERNANCE, the user's yes to these changes on 25 December 2026) |
 | Modifies | `.claude/skills/living-ok-build/` `tests/living-ok-build-skill.test.ts` |
-| Depends on | WS-PRODUCT, for the work queue it reads. Until that is on main it reads it from WS-PRODUCT's branch |
+| Depends on | WS-PRODUCT, for the work queue it reads |
 | Tests | in the handover of its branch |
-| Next action | the user decides whether it goes to main |
+| Next action | the first live trial, with Q001 |
+
+### WS-RELEASE
+
+| Field | Value |
+|---|---|
+| Task | Join Beaches (`ad89b25`), Gyro Beach (`3332b34`) and Rutland (`c38f5e0`) on one branch, with two small fixes, and build the map for the user to look at |
+| Status | ready for validation |
+| Branch | `claude/next-release` |
+| Owner | the session "Midtown build" |
+| Owns | none |
+| Interfaces | in `bake.py`: `LAID`, the grass and sand that stay last in `AREAS`, the hook `lots.py` (`LOTS(geo, roads, known)`), and trees of `crowns.py` moved behind the kerb. In `outdoors.json`: `vague` (words of towns that are none) and `drawn` (what of a model is a reading). `SANDS` in `waterfront.py`, `beaches` in `bake.json` and `meta.json`. `cities/kelowna/tiles.env` names the new map |
+| Kind | new |
+| Session | "Midtown build", `session_01VtiR9T6vKYGZ4igb6RHRaY` |
+| Worktree | the session's own container |
+| Agreed shared files | none owned by another. On 25 December 2026 the user agreed to the merge of the three branches, to the two fixes and to merging main |
+| Modifies | `cities/kelowna/bake.json` `cities/kelowna/bake/beachside.py` `cities/kelowna/bake/gyro.py` `cities/kelowna/bake/heights.py` `cities/kelowna/bake/landmarks.py` `cities/kelowna/bake/lots.py` `cities/kelowna/bake/more.py` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/roofs.py` `cities/kelowna/bake/rutland.py` `cities/kelowna/bake/test_bake.py` `cities/kelowna/bake/test_gyro.py` `cities/kelowna/bake/test_kettle.py` `cities/kelowna/bake/test_roofs.py` `cities/kelowna/bake/test_rutland.py` `cities/kelowna/bake/test_waterfront.py` `cities/kelowna/bake/waterfront.py` `cities/kelowna/city.json` `cities/kelowna/outdoors.json` `cities/kelowna/static/city/outdoors.json` `tests/outdoors.test.ts` `tools/bake/bake.py` `tools/bake/beach.py` `tools/bake/detail.py` `tools/bake/outdoors.py` `tools/bake/overture_layers.py` `tools/bake/test_beach.py` `tools/bake/test_detail.py` `tools/bake/test_outdoors.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/shallows.ts` `web/src/engine/tiles.ts` `web/src/live/outdoors.ts` `cities/kelowna/tiles.env` |
+| Against main | `cd6103a` merged in; 0 behind |
+| Depends on | nothing more: its map `living-kelowna-city-35b1cece0c.tar` is on `tiles` (`92f3113`), downloads, and has the checksum in `tiles.env` |
+| Tests | on `17fde90`: types; Kelowna 472 passed, 2 skipped; the bake's own tests. On `e9c9ada`: Boston 427, Seattle 416 and Toronto 431 passed. Page builds of Kelowna and Boston after main was merged, of Seattle and Toronto before. One full bake, compared tile by tile with the released map; looked at by day, at night, in snow and on a simulated phone, not on a real one |
+| Next action | the user merges the release pull request. The user said yes to the release on 25 December 2026 |
 
 ## Finished before the register
 

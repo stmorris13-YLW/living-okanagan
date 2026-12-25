@@ -19,7 +19,7 @@ def HEIGHTS(geo):
     if not os.path.exists(path):      # triangles between the contours, read off once
         from scipy.interpolate import LinearNDInterpolator
         (w, e), (s, n) = (tuple(float(v) for v in q) for q in inv(np.array([a, c]), np.array([b, d]))); P = []
-        for g, p in shapes(geo, 'contours_knox', 'OpenData_Environment/MapServer/0', ['ELEVATION'], (w, s, e, n), SLACK):
+        for g, p in shapes(geo, 'contours_knox', 'OpenData_Environment/MapServer/0', ['ELEVATION'], (w, s, e, n), slack=SLACK):
             q = shapely.get_coordinates(to_local(g)); q = q[(q[:, 0] > a) & (q[:, 0] < c) & (q[:, 1] > b) & (q[:, 1] < d)]
             if len(q): P.append(np.column_stack([q, np.full(len(q), float(p['ELEVATION']))]))
         P = np.concatenate(P); G = LinearNDInterpolator(P[:, :2], P[:, 2])(*np.meshgrid(np.arange(a, c + 1, GRAIN), np.arange(b, d + 1, GRAIN))).astype('f4')

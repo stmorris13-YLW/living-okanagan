@@ -10,11 +10,13 @@ import { waterMaterial, shore } from './water.ts';
 import { decodeHeight, type Sections } from './codec.ts';
 import { Finer, type FineMeta } from './finer.ts';
 import { plant, type Wood } from './canopy.ts';
+import { shallowsMaterial } from './shallows.ts';
 import { propDepth, propGeometry, propMaterial, REACH, runsOf } from './props.ts';
 import { lampMaterial, treeDepth, treeGeometry, treeMaterial, treeUniforms } from './trees.ts';
 
 export interface CityMeta {
   lat0: number; lon0: number; tile: number; cell: number; gx0: number; gn0: number; gw: number; gh: number; built: string; v?: string;
+  /** whether its tiles know the slope of the beaches (tools/bake/beach.py) */ beaches?: boolean;
   /** what tile heights are counted from, metres above the sea (0 where the bake does not say) */ base?: number; /** the kinds of wood its tiles name (canopy.ts), and the share that keeps its needles */ canopy?: Wood[]; evergreen?: number; /** there are ski lifts and runs in ski.json */ ski?: boolean; /** the tiles have golf courses, listed in golf.json */ golf?: boolean; /** ground known better than the rest (finer.ts) */ fine?: FineMeta[];
   tiles: Record<'g' | 'f' | 'b' | 'm' | 'l' | 't', [number, number][]>; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[]; styles: string[];
 }
@@ -63,7 +65,7 @@ export class City {
     const B = (this.base = m.base ?? 0), F = this.floatTex; this.heightData = new Float32Array(h.length); const tex = F ? new Float32Array(m.gw * m.gh) : new Uint16Array(m.gw * m.gh);
     for (let r = 0; r < m.gh; r++) for (let c = 0; c < m.gw; c++) { const v = h[r * m.gw + c] / 16; this.heightData[r * m.gw + c] = v + B; tex[(m.gh - 1 - r) * m.gw + c] = F ? v : THREE.DataUtils.toHalfFloat(v); }
     for (const v of this.heightData) if (v > this.top) this.top = v;
-    U.uEvergreen.value = m.evergreen ?? 0.14; U.uGrown.value = m.canopy ? 1 : 0;
+    U.uEvergreen.value = m.evergreen ?? 0.14; U.uGrown.value = m.canopy ? 1 : 0; U.uBeach.value = m.beaches ? 1 : 0;
     const t = new THREE.DataTexture(tex, m.gw, m.gh, THREE.RedFormat, F ? THREE.FloatType : THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
     U.uHeight.value = t; const z0 = -(m.gn0 + (m.gh - 1) * m.cell); U.uHeightBox.value.set(m.gx0 - m.cell / 2, z0 - m.cell / 2, m.gw * m.cell, m.gh * m.cell);
     await Promise.all((m.fine ?? []).map(async (f, k) => {
@@ -125,6 +127,7 @@ export class City {
       if (s.op) add(new THREE.Mesh(geom(s.op, s.oa, s.oi, R, Y), this.mats.overlay), 1);
       if (s.rp) add(new THREE.Mesh(geom(s.rp, s.ra, s.ri, R, Y), this.mats.overlay), 2);   // streets drawn in detail, over the pavements of every tile
       if (s.sp) add(new THREE.Mesh(geom(s.sp, s.sa, s.si, R + 500, Y), this.mats.structure), 6, true);
+      if (s.hp) add(new THREE.Mesh(geom(s.hp, s.ha, s.hi, R, Y), shallowsMaterial), 10);   // the water over a beach, after the lake it lies on
     } else if (t.kind === 'f') {
       if (s.bp) { const o = new THREE.Mesh(geom(s.bp, s.ba, s.bi, R, Y), this.mats.far); masked(o, 'gmask'); add(o, 0); }
       if (s.wp) { const o = new THREE.Mesh(geom(s.wp, s.wa, s.wi, R, Y), this.mats.waterFar); masked(o, 'gmask'); add(o, 4); }

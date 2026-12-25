@@ -18,7 +18,7 @@ Hard is used sparingly: for what would mislead visitors, or have to be built twi
 2. **Then one pattern for layers.** MAP-057 stands under MAP-002 and MAP-003.
 3. **Discovery does not have to wait.** MAP-017 to MAP-025 are better on the layer panel, but WS-GOLF and WS-COURTS have shown that they work without it.
 4. **The audit informs, it does not block.** MAP-010 gives MAP-011 its order. Neighbourhoods under way carry on.
-5. **The way is clear for the shared files, for now.** Search, the layer list, the place card and the app shell came together on main on 25 December 2026, and no open branch changes them. What is missing is who answers for each (PD-03).
+5. **The way is clear for the shared files, for now.** Search, the layer list, the place card and the app shell came together on main on 25 December 2026, and no open branch changes them. Whichever of Q004, Q005 and Q006 is in progress holds them (PD-03), so only one of the three runs at a time.
 
 ## The matrix
 
@@ -26,9 +26,9 @@ An empty cell means none is known.
 
 | Item | Hard | Soft | Shared | Decisions |
 |---|---|---|---|---|
-| MAP-001 |  | MAP-003, MAP-057 | SI-01, SI-02 | PD-03 |
-| MAP-002 | MAP-049, MAP-051, MAP-057 | MAP-050 | SI-01, SI-03 | PD-03 |
-| MAP-003 | MAP-049, MAP-051, MAP-057 | MAP-050 | SI-01, SI-02 | PD-03 |
+| MAP-001 |  | MAP-003, MAP-057 | SI-01, SI-02 |  |
+| MAP-002 | MAP-049, MAP-051, MAP-057 | MAP-050 | SI-01, SI-03 |  |
+| MAP-003 | MAP-049, MAP-051, MAP-057 | MAP-050 | SI-01, SI-02 |  |
 | MAP-004 |  | MAP-010 | SI-01, SI-08 |  |
 | MAP-005 |  | MAP-001, MAP-007 | SI-01 |  |
 | MAP-006 |  | MAP-051 | SI-01, SI-04 |  |
@@ -82,7 +82,7 @@ An empty cell means none is known.
 | MAP-054 |  |  |  |  |
 | MAP-055 |  | MAP-050, MAP-054 |  |  |
 | MAP-056 |  | MAP-001, MAP-002, MAP-003 | SI-01, SI-02 |  |
-| MAP-057 |  | MAP-049 | SI-01, SI-03 | PD-03 |
+| MAP-057 |  | MAP-049 | SI-01, SI-03 |  |
 
 ## Hard dependencies, drawn
 
@@ -367,9 +367,9 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | ID | Question | Why it matters | Holds up |
 |---|---|---|---|
 | PD-01 | Which ground and prop numbers stand? | **Answered on 25 December 2026** by the release the user merged: those on main. They cannot change any more | nothing now. A new number needs an entry in `SHARED-NUMBERS.md` |
-| PD-02 | How do the finished workstreams reach main, and do the skill and this backlog follow? | **Answered for the most part** on 25 December 2026: six reached main through `claude/next-release`, and the rules by pull request 1. The skill and this backlog wait for a yes each | `/living-ok-build` reading the queue, in sessions that begin from main |
-| PD-03 | Who writes and answers for each shared file, above all search, the layer list and the place card? | `INTEGRATION.md` proposes one steward for each; none is named | Q004, Q005, Q006 |
-| PD-04 | Switch GitHub Issues on for this repository? | They are off, as is usual for a fork | Issues as the source of truth for tasks |
+| PD-02 | How do the finished workstreams reach main, and do the skill and this backlog follow? | **Answered on 25 December 2026**: gathered on `claude/next-release` with their map, by a pull request the user merges. The rules, the skill and this backlog are on main | nothing now. Each release needs its own yes |
+| PD-03 | Who writes and answers for each shared file, above all search, the layer list and the place card? | **Answered by the user on 25 December 2026**: whichever of Q004, Q005 and Q006 is in progress owns them while it lasts, and gives them back when it ends. How is in the [work queue](WORK-QUEUE.md#who-holds-the-shared-files) | nothing now |
+| PD-04 | Switch GitHub Issues on for this repository? | **Answered by the user on 25 December 2026**: yes, with six first tasks as issues. The switch itself is still to be turned, which only the user can do. See the [work queue](WORK-QUEUE.md#github-issues) | the issues themselves. Nothing in the queue waits for them |
 | PD-05 | Which utilities may be shown, and in how much detail? | Safety of infrastructure, and owners' wishes | MAP-037 |
 | PD-06 | Should flood maps and "what if" scenarios be shown to the public, and in what words? | People may act on them | MAP-038, MAP-048 |
 | PD-07 | Which development projects are shown, and how current must they be? | Out-of-date status misleads; applicants are people | MAP-039 |

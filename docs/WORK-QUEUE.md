@@ -13,13 +13,22 @@ On 25 December 2026 **nothing is authorised.** All eight are proposals.
 | Q001 | Regional map coverage audit | MAP-010 | research | proposed | not authorised | nothing but the yes |
 | Q002 | Data provenance, freshness and observed/estimated framework | MAP-049, MAP-050, MAP-051 | assessment | proposed | not authorised | nothing but the yes, for the assessment |
 | Q003 | Reusable layer architecture assessment | MAP-057 | assessment | proposed | not authorised | nothing but the yes; better after Q002 |
-| Q004 | Universal layer management | MAP-002 | implementation | proposed | not authorised | Q002, Q003, PD-03 |
-| Q005 | Universal identify and information panels | MAP-003 | implementation | proposed | not authorised | Q002, Q003, PD-03 |
-| Q006 | Universal map search | MAP-001 | implementation | proposed | not authorised | PD-03 |
+| Q004 | Universal layer management | MAP-002 | implementation | proposed | not authorised | Q002, Q003 |
+| Q005 | Universal identify and information panels | MAP-003 | implementation | proposed | not authorised | Q002, Q003 |
+| Q006 | Universal map search | MAP-001 | implementation | proposed | not authorised | nothing but the yes; better after Q003 |
 | Q007 | Environmental dashboard and comparison | MAP-026, MAP-027 | implementation | proposed | not authorised | Q002, Q005 |
 | Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | proposed | not authorised | better after Q001 |
 
 Q001, Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
+
+### Who holds the shared files
+
+Decided by the user on 25 December 2026. The files are those of search, the layer list and the place card: `web/src/main.ts`, `web/src/ui/app.ts`, `web/src/style.css`, `web/src/ui/place.ts` and `web/src/live/layers.ts`.
+
+- The workstream of whichever of Q004, Q005 and Q006 is `in_progress` owns them. It writes them under "Owns" in its register entry when it begins, and `none` again when its work is on main or given up.
+- Before it writes them there, it looks for open branches that have changed them, and settles those with the user.
+- While it owns them, others need the user's yes to change them, as the protocol says for any file with an owner.
+- Between the three, nobody owns them, and the protocol's ordinary rules for shared files hold.
 
 ## States
 
@@ -102,7 +111,7 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Before starting | read `shared/model.ts`, `web/src/ui/place.ts`, the registry and `docs/ADAPTERS.md` on main |
 | Mode | assessment |
 | State | proposed |
-| Readiness | the assessment has no open condition. Building waits for its result, and for PD-03 where it touches cards |
+| Readiness | the assessment has no open condition. Building waits for its result. Where it touches cards, not at the same time as Q004, Q005 or Q006 |
 | Authorisation | not authorised |
 | Accepted when | the three vocabularies in use are compared and one is proposed; every layer on main is listed with its source, basis and age, or "not known"; each proposed step names the files it touches |
 | Handover | the assessment, the list of layers, the decisions the user has to make |
@@ -123,7 +132,7 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Readiness | no open condition for the assessment; better after Q002 |
 | Authorisation | not authorised |
 | Accepted when | the criteria of MAP-057 are met and no application file has changed |
-| Handover | the assessment, the owner each shared file needs, the steps with the risk of each, and what the user has to decide before Q004 |
+| Handover | the assessment, whether the rule for the shared files fits, the steps with the risk of each, and what the user has to decide before Q004 |
 
 ### Q004
 
@@ -135,10 +144,10 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Priority | P0 |
 | Depends on | hard: Q002 built (MAP-049, MAP-051) and Q003 with what it leads to (MAP-057). Soft: MAP-050 |
 | Workstreams | SI-01 and SI-03: WS-GOLF and WS-COURTS. Not at the same time as Q005 or Q006 |
-| Before starting | PD-03 answered; the shared files as they then stand on main |
+| Before starting | take over [the shared files](#who-holds-the-shared-files), as they then stand on main |
 | Mode | implementation |
 | State | proposed |
-| Readiness | not ready: two hard dependencies and one decision |
+| Readiness | not ready: two hard dependencies |
 | Authorisation | not authorised |
 | Accepted when | the criteria of MAP-002 are met |
 | Handover | as the protocol asks, and how a workstream adds a layer from now on |
@@ -153,10 +162,10 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Priority | P0 |
 | Depends on | hard: Q002 built (MAP-049, MAP-051) and Q003 with what it leads to (MAP-057). Soft: MAP-050 |
 | Workstreams | **SI-02: WS-GOLF has already written the shared card for places**, and WS-COURTS's places use it; both are on main. Q005 continues from it and writes no second one |
-| Before starting | PD-03 answered |
+| Before starting | take over [the shared files](#who-holds-the-shared-files), as they then stand on main |
 | Mode | implementation |
 | State | proposed |
-| Readiness | not ready: two hard dependencies and one decision |
+| Readiness | not ready: two hard dependencies |
 | Authorisation | not authorised |
 | Accepted when | the criteria of MAP-003 are met |
 | Handover | as the protocol asks, with the written picking order |
@@ -171,10 +180,10 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 | Priority | P0 |
 | Depends on | nothing hard. Soft: MAP-057, MAP-003 |
 | Workstreams | SI-01: WS-COURTS and WS-GOLF have both improved search already; the result is on main. Not at the same time as Q004 or Q005 |
-| Before starting | PD-03 answered; the list of test queries agreed with the user |
+| Before starting | take over [the shared files](#who-holds-the-shared-files); agree the list of test queries with the user |
 | Mode | implementation |
 | State | proposed |
-| Readiness | not ready: one decision. It could come before Q004 and Q005 if Q003 takes long |
+| Readiness | no hard dependency or decision is open. The list of test queries is still to be agreed. It could come before Q004 and Q005 if Q003 takes long |
 | Authorisation | not authorised |
 | Accepted when | the criteria of MAP-001 are met |
 | Handover | as the protocol asks, with the queries and their results, and what an identifier looks like (MAP-007 needs it) |
@@ -217,16 +226,16 @@ What `/living-ok-build` does with a task from here. The rules it follows are tho
 
 ## Conflicts found, for the user to settle
 
-First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 05:40 UTC, after the release of that day. Other sessions are pushing meanwhile, so look again before relying on it.
+First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 06:15 UTC. Other sessions are pushing meanwhile, so look again before relying on it.
 
 | | Conflict | Where it stands | What is needed |
 |---|---|---|---|
 | C1 | Two lists of ground numbers | **settled**: the release fixed them, and `SHARED-NUMBERS.md` says the same | nothing |
-| C2 | The register was behind | **mostly settled**: its shared part is up to date on main. The workstreams' own entries still say what they said on 24 December | each workstream renews its own entry |
-| C3 | **Work that is not registered**: `claude/rutland`, the Rail Trail on `claude/nice-newton-yh9198`, and `claude/next-release` | open; the register names the first two as such. The skill has its entry on its own branch | each adds its entry. The hooks stop its ordinary commits until then, once it has merged main |
-| C4 | **Work outside main**: Beaches, Gyro and Rutland are joined on `claude/next-release` (`c44dff2`, 25 December, 05:30 UTC); WS-NORTHEND's surveyed ground and the Rail Trail are on their own branches | open | the user's yes to each release |
-| C5 | **The skill and this backlog are not on main.** The rules are, since 25 December 2026 (pull request 1). `/living-ok-build` on `claude/hopeful-planck-x7n0hj` reads this queue, and does so from this branch until it is on main | open | PD-02: the user's yes to each |
-| C6 | **GitHub Issues are off**, so they cannot be the source of truth yet. The links in `.github/ISSUE_TEMPLATE/config.yml` lead to the original project | open | PD-04 |
+| C2 | The register was behind | **mostly settled**: its shared part is kept up to date on main. The entries of the first eight workstreams still say what they said on 24 December | each renews its own entry when it next works |
+| C3 | Work that was not registered | **settled**: the Rail Trail is WS-RAILTRAIL and `claude/next-release` is WS-RELEASE, each on its own branch until merged. `claude/rutland` is joined in the second | nothing |
+| C4 | **Work outside main**: Beaches, Gyro and Rutland on `claude/next-release`; the Rail Trail; WS-NORTHEND's surveyed ground | open. The first is ready for validation and needs its map published before it is merged | the user's yes to that release. WS-RELEASE is the map-release owner |
+| C5 | The rules, the skill and this backlog were on three branches | **settled**: all on main (pull requests 1, 4 and 5) | nothing |
+| C6 | GitHub Issues are off | decided on 25 December 2026: they are to be on (PD-04). The links that led to the original project are put right | the user turns the switch: Settings, General, Features, Issues |
 
 ## Overlap with existing work
 
@@ -242,8 +251,8 @@ On main since 25 December 2026: golf, courts, the North End, Mission, Midtown an
 | WS-MIDTOWN: Midtown, Highway 97. The same session made `next-release` | `claude/sweet-feynman-xvfl5h` | MAP-011, MAP-034, MAP-036, MAP-039 | information about roads, not their drawing |
 | WS-BEACHES: beaches, washrooms, launches | `claude/practical-allen-jpphmr` | MAP-011, MAP-014, MAP-018, MAP-029 | beaches outside Kelowna, comparing, water quality |
 | WS-KETTLE: Kettle Valley, surveyed ground | `claude/dreamy-gates-wgleo5` | MAP-011, MAP-012, MAP-040 | later neighbourhoods only |
-| Rutland (not registered) | `claude/rutland` | MAP-011, MAP-020 | later neighbourhoods only |
-| Rail Trail (not registered): its line, and a tour of nine stops | `claude/nice-newton-yh9198` | MAP-009, MAP-019, MAP-020, MAP-044, MAP-047 | the network around it and other stories, never the trail itself |
+| Rutland, joined by WS-RELEASE | `claude/rutland`, `claude/next-release` | MAP-011, MAP-020 | later neighbourhoods only |
+| WS-RAILTRAIL: the trail's line, a tour of nine stops, labels and cards | `claude/nice-newton-yh9198` | MAP-009, MAP-019, MAP-020, MAP-044, MAP-047 | the network around it and other stories, never the trail itself |
 | WS-GOVERNANCE: register, protocol, hooks | `chore/worktree-governance` | none | this queue relies on it and changes none of it |
 
 The register stays the authority on who is doing what. If this table and the register differ, the register is right.
@@ -252,13 +261,12 @@ The register stays the authority on who is doing what. If this table and the reg
 
 **The model**: a GitHub issue is the source of truth for one task that can be carried out. The backlog keeps the meaning, the queue the order and readiness, the register who is doing it.
 
-**Now**: Issues are switched off here, and none could be looked up, linked or created. Turning them on is a setting of the user's (PD-04). Until then a task's details stand in the backlog and its state in this file.
+**Now**: the user decided on 25 December 2026 that Issues are to be on. The switch is not turned yet: it is under Settings, General, Features, and a Claude session cannot turn it. Until then a task's details stand in the backlog and its state in this file.
 
-Once they are on:
+Once it is on, six come first, and the user has agreed to them: MAP-010 (Q001); MAP-049, MAP-050 and MAP-051 (Q002); MAP-057 (Q003); and one for Q008, whose report covers nine items. After those, an issue is made when its item is about to be authorised, not 57 at once.
 
-- Create an issue when a queue item is about to be authorised, not 57 at once. The first would be Q001, Q002 and Q003.
-- Title: `MAP-010: Regional geographic coverage audit`. One issue for each MAP item; a queue item with several gets one for each that is worked on.
-- Body: a link to the backlog item, the scope agreed, its hard dependencies as links, the acceptance criteria as a list to tick, the workstreams to coordinate with. Labels: `enhancement` and the epic, such as `E02`.
+- Title: `MAP-010: Regional geographic coverage audit`. One issue for each MAP item; a queue item with several gets one for each that is worked on. Q008 is the exception.
+- Body: a link to the backlog item, the scope agreed, its hard dependencies as links, the acceptance criteria as a list to tick, the workstreams to coordinate with. Where an assessment comes first, its criteria and those of the building stand apart, and the second needs its own yes. Every issue says that it authorises nothing. Labels: `enhancement` and the epic, such as `E02`.
 - Look for a duplicate first. Put the issue's number in the item's section here.
 - From then on state is changed in the issue first, and this file follows.
 - An issue, its label or its assignee authorises nothing.
