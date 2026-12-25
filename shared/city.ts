@@ -96,9 +96,10 @@ export interface City {
   places?: [string, Partial<Pose>][];
   /**
    * Places worth pointing out that the map's own records say little about: labelled out to `km` of camera distance (2.5 when left
-   * out), found by search, and told of on the card of a building or a hand-built model of the same name.
+   * out), found by search and by a press near the name, and told of on one card, which is also that of a building or a hand-built
+   * model of the same name.
    */
-  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string] }[];
+  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative'; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
   labels?: {
     /** names drawn on water and other open ground: [name, x, z, most kilometres of camera distance it shows at] */
     water?: [string, number, number, number][];
@@ -260,7 +261,7 @@ export function check(c: any, id: string): City {
   if (c.ships !== undefined && (typeof c.ships !== 'object' || Object.values(c.ships).some((v) => typeof v !== 'string'))) bad('"ships" maps a kind of ship to a model name, such as { "cargo": "bulk" }');
   const hrs = (v: unknown) => Array.isArray(v) && v.length === 2 && num(v[0], 0, 24) && num(v[1], 0, 24) && v[0] < v[1], day = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v));
   if (c.ski !== undefined && !(Array.isArray(c.ski?.season) && c.ski.season.length === 2 && c.ski.season.every(day) && c.ski.season[0] < c.ski.season[1] && hrs(c.ski.hours) && Object.values(c.ski.lifts ?? {}).every(hrs))) bad('"ski" needs a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first; "lifts" gives hours by name');
-  if (c.landmarks !== undefined && !(Array.isArray(c.landmarks) && c.landmarks.every((m: any) => typeof m?.name === 'string' && m.name && typeof m.kind === 'string' && m.kind && Array.isArray(m.at) && m.at.length === 2 && m.at.every(Number.isFinite) && (m.km === undefined || m.km > 0) && (m.about === undefined || typeof m.about === 'string') && (m.link === undefined || (Array.isArray(m.link) && typeof m.link[0] === 'string' && web(m.link[1])))))) bad('"landmarks" is a list, each with a "name", a "kind" and its place "at" [metres east, metres north]; "km", "about" and "link" [text, https address] are optional');
+  if (c.landmarks !== undefined && !(Array.isArray(c.landmarks) && c.landmarks.every((m: any) => typeof m?.name === 'string' && m.name && typeof m.kind === 'string' && m.kind && Array.isArray(m.at) && m.at.length === 2 && m.at.every(Number.isFinite) && (m.km === undefined || m.km > 0) && (m.about === undefined || typeof m.about === 'string') && (m.drawn === undefined || typeof m.drawn === 'string') && (m.shape === undefined || m.shape === 'representative') && (m.link === undefined || (Array.isArray(m.link) && typeof m.link[0] === 'string' && web(m.link[1])))))) bad('"landmarks" is a list, each with a "name", a "kind" and its place "at" [metres east, metres north]; "km", "about", "link" [text, https address], "drawn" and "shape" ("representative") are optional');
   if (c.look !== undefined && c.look !== 'natural') bad('"look" is "natural", or left out');
   if (c.rinks !== undefined && !(Array.isArray(c.rinks) && c.rinks.every((r: any) => typeof r?.name === 'string' && r.name && [r.at, r.size].every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) && r.size[0] >= r.size[1] && r.size[1] > 4 && Number.isFinite(r.bearing) && Array.isArray(r.season) && r.season.length === 2 && r.season.every(day) && r.season[0] < r.season[1] && hrs(r.hours)))) bad('"rinks" is a list of rinks, each with a "name", its middle "at" [metres east, metres north], its "size" [length, width], the "bearing" of its length, a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first');
   if (c.devices !== undefined) {

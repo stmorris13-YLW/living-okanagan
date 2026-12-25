@@ -9,12 +9,14 @@ const PAL: [string, string][] = [
   ['pier', '#b39f84'], ['seawall', '#a1988a'], ['track', '#b56a50'], ['playground', '#cdb58b'], ['scrub', '#9ba878'], ['reserve', '#9fb07c'], ['pool', '#6fb7c4'], ['sidewalk', '#c3bbac'], ['footpath', '#d6cbb4'], ['service', '#a19b90'],
   ['street', '#86837f'], ['avenue', '#7a7774'], ['highway', '#6f6d6b'], ['runway', '#6e6f72'], ['taxiway', '#8a8987'], ['rail', '#8d8274'], ['breakwater', '#9c948a'], ['water', '#4f7f8e'], ['deckside', '#b2aca2'], ['busway', '#a0685a'], ['concourse', '#c8c0b0'],
   ['piste', '#a9b487'], ['orchard', '#a3b27c'], ['vineyard', '#b1b288'], ['kerbside', '#86837f'], ['paint', '#efece4'], ['trail', '#d6cbb4'], ['cycleway', '#d6cbb4'], ['infield', '#c39b72'], ['turf', '#6d9a5c'], ['shingle', '#b9b1a2'],
+  ['rough', '#9aaf72'], ['fairway', '#89ae62'], ['green', '#74aa57'], ['tee', '#82ad60'], ['bunker', '#ecdfbd'],
 ];
 /** The same as they look from the air, for a city that asks for it (city.json "look": "natural"): asphalt, concrete, lawn and dry ground. */
 const NATURAL: Record<string, string> = {
   land: '#a8a08a', park: '#798d56', wood: '#66794c', grass: '#75894f', pitch: '#6c964c', cemetery: '#839c5e', golf: '#7ba054', beach: '#dacba4', wetland: '#7f8a5e', rock: '#9c958a', residential: '#9c9b82', commercial: '#a5a29b', industrial: '#a29e95', campus: '#a3a48a',
   railyard: '#8f877b', construction: '#b39c79', parking: '#737270', plaza: '#bcae98', aerodrome: '#979d6e', apron: '#a7a6a2', pier: '#97836a', seawall: '#8d877b', track: '#a5563f', playground: '#bda371', scrub: '#8a9465', reserve: '#889a66', pool: '#4aaecb', sidewalk: '#b9b6ae', footpath: '#bfbbb1', service: '#72716e',
   street: '#5d5d5e', avenue: '#58585a', highway: '#555557', runway: '#66676a', taxiway: '#7b7b7a', rail: '#7f766a', deckside: '#aaa59c', busway: '#7b5a52', concourse: '#b8b3a8', orchard: '#7d9455', vineyard: '#8d935e', kerbside: '#5f5f60', paint: '#ecebe6', trail: '#b8a27e', cycleway: '#6c6b69', infield: '#a97e58', turf: '#457a3f', shingle: '#99948a',
+  rough: '#7c9252', fairway: '#719f4b', green: '#64a04b', tee: '#6b9c4b', bunker: '#e4d7b3',
 };
 const col = PAL.map(([n, day]) => [n, (CITY.look === 'natural' && NATURAL[n]) || day]).map(([, c]) => { const k = new THREE.Color(c); return new THREE.Vector3(k.r, k.g, k.b); });
 export const MATS = Object.fromEntries(PAL.map(([n], i) => [n, i]));
@@ -35,7 +37,7 @@ void main(){
   if(uMode>1.5&&farMasked(vL,uMaskLo)) discard;
   float px=max(length(dFdx(vW)),length(dFdy(vW)));
   vec3 alb=uPal[m]; vec3 N=terrainN(vW.xz,2.1); vec4 F=finer(vW.xz); if(F.w>0.) N=normalize(mix(N,normalize(vec3(-F.x*1.25,1.,-F.y*1.25)),F.w)); float rough=noise(vW.xz*.011)*.6+noise(vW.xz*.0017)*.4; vec3 emit=vec3(0.); float road=0., rows=0., canopy=0.;
-  bool veg=(m>=1&&m<=6)||m==8||m==18||m==24||m==25||m>=41&&m<=43;
+  bool veg=(m>=1&&m<=6)||m==8||m==18||m==24||m==25||m>=41&&m<=43||m>=51&&m<=54;
   if(m==21||m==38||m==20&&abs(normalize(cross(dFdx(vW),dFdy(vW))).y)<.4){ N=normalize(cross(dFdx(vW),dFdy(vW))); if(m==21) alb*=.82+.18*step(.12,fract(vW.y*.8)); }
   if(veg||m==10||m==13){
     float g=veg?1.:.35; float s=noise(vW.xz*.05);
@@ -43,14 +45,17 @@ void main(){
     if(m==2||m==24||m==25) alb=mix(alb,mix(vec3(.44,.25,.09),vec3(.50,.36,.12),s),uAutumn*uLeaf*.4);
     alb*=.86+.26*rough; if(m==4&&px<2.) alb*=.97+.06*step(.5,fract(dot(vW.xz,vec2(.7,.7))*.1));
     ${'' /* rows of vines, or of fruit trees, along the field (info: their bearing) */}
-    if(m>=42){ float a=vInfo*3.14159/256., gap=m==43?2.6:4.2, u=dot(vW.xz,vec2(sin(a),cos(a)))/gap, row=1.-smoothstep(.10,.10+px/gap,abs(fract(u)-.5)); vec3 vine=mix(vec3(.20,.15,.11),m==43?vec3(.13,.21,.06):vec3(.12,.19,.07),uLeaf); vine=mix(vine,vec3(.62,.44,.10),uAutumn*uLeaf*.8); rows=mix(row,.24,smoothstep(gap*.3,gap*.8,px)); alb=mix(alb,vine,rows*.85); }
+    if(m==42||m==43){ float a=vInfo*3.14159/256., gap=m==43?2.6:4.2, u=dot(vW.xz,vec2(sin(a),cos(a)))/gap, row=1.-smoothstep(.10,.10+px/gap,abs(fract(u)-.5)); vec3 vine=mix(vec3(.20,.15,.11),m==43?vec3(.13,.21,.06):vec3(.12,.19,.07),uLeaf); vine=mix(vine,vec3(.62,.44,.10),uAutumn*uLeaf*.8); rows=mix(row,.24,smoothstep(gap*.3,gap*.8,px)); alb=mix(alb,vine,rows*.85); }
+    ${'' /* golf: the light and dark stripes a mower leaves, along the hole on a fairway, both ways on a green */}
+    if(m>=52&&m<=54){ float a=vInfo*3.14159/256., gap=m==52?7.:1.8; vec2 q=vec2(dot(vW.xz,vec2(sin(a),cos(a))),dot(vW.xz,vec2(cos(a),-sin(a))))/gap, w=smoothstep(-.12-px/gap,.12+px/gap,abs(fract(q*.5)-.5)-.25)-.5; alb*=1.+(m==53?w.x+w.y*.8:w.x)*(m==52?.10:.06)*(1.-smoothstep(gap*.25,gap*.9,px)); }
   } else if(m==0||m==11||m==12||m==15||m==16) alb*=.93+.13*rough;
   if(m==20){ alb*=.9+.14*step(.5,fract(vW.x*.35+vW.z*.2))*smoothstep(1.5,.2,px); }
-  if(m==7) alb*=.95+.1*rough;
+  if(m==7) alb*=(.95+.1*rough)*(1.+(noise(vW.xz*.31)*.6+noise(vW.xz*.93)*.4-.5)*.22*smoothstep(1.2,.15,px)); ${'' /* trodden sand */}
   ${'' /* a ball diamond's dirt, artificial turf laid in bands, and a creek's cobbles */}
   if(m==48) alb*=(.90+.16*noise(vW.xz*.09))*(1.+(h21(floor(vW.xz*7.))-.5)*.10*(1.-smoothstep(.05,.16,px)));
   if(m==49) alb*=.95+.10*noise(vW.xz*.03);
   if(m==50){ float near=1.-smoothstep(.10,.5,px); vec2 q=vW.xz*2.4+noise(vW.xz*.4)*2.; float st=h21(floor(q)), gap=smoothstep(.30,.50,length(fract(q)-.5)); alb*=mix(1.,(.72+.56*st)*(1.-.35*gap),near)*(.82+.34*noise(vW.xz*.06)); }
+  if(m==55) alb*=.97+.05*step(.5,fract(length(vW.xz-floor(vW.xz/40.)*40.)*1.1))*smoothstep(.5,.1,px); ${'' /* raked */}
   ${'' /* as from the air: grain and patches in asphalt, joints in concrete, mown and worn grass */}
   if(uLook>.5){
     float fine=1.-smoothstep(.10,.55,px), n1=noise(vW.xz*.31), n2=noise(vW.xz*.057);

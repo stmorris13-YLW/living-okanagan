@@ -15,7 +15,7 @@ import { lampMaterial, treeDepth, treeGeometry, treeMaterial, treeUniforms } fro
 
 export interface CityMeta {
   lat0: number; lon0: number; tile: number; cell: number; gx0: number; gn0: number; gw: number; gh: number; built: string; v?: string;
-  /** what tile heights are counted from, metres above the sea (0 where the bake does not say) */ base?: number; /** the kinds of wood its tiles name (canopy.ts), and the share that keeps its needles */ canopy?: Wood[]; evergreen?: number; /** there are ski lifts and runs in ski.json */ ski?: boolean; /** ground known better than the rest (finer.ts) */ fine?: FineMeta[];
+  /** what tile heights are counted from, metres above the sea (0 where the bake does not say) */ base?: number; /** the kinds of wood its tiles name (canopy.ts), and the share that keeps its needles */ canopy?: Wood[]; evergreen?: number; /** there are ski lifts and runs in ski.json */ ski?: boolean; /** the tiles have golf courses, listed in golf.json */ golf?: boolean; /** ground known better than the rest (finer.ts) */ fine?: FineMeta[];
   tiles: Record<'g' | 'f' | 'b' | 'm' | 'l' | 't', [number, number][]>; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[]; styles: string[];
 }
 type Decoded = { head: any; s: Sections; bytes: number };

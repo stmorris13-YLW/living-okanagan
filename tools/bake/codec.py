@@ -38,7 +38,7 @@ if __name__ == '__main__':
         if raw[:4] != b'LBH2': height(f, np.frombuffer(raw, '<i2').reshape(p['h'], p['w']))
     better += [(f'{C}/cover_{k}.bin.gz', p) for k, p in enumerate(m.get('fine', [])) if p.get('cover')]
     H = hashlib.sha256()
-    extra = [f for f in ('tracks.json', 'ski.json') if os.path.exists(f'{C}/{f}')]
+    extra = [f for f in ('tracks.json', 'ski.json', 'golf.json') if os.path.exists(f'{C}/{f}')]
     for f in sorted(fs) + [C + '/height.bin.gz', C + '/shore.bin.gz', C + '/shapes.json', C + '/places.json'] + [f'{C}/{f}' for f in extra] + [f for f, _ in better]: H.update(open(f, 'rb').read())
     m['v'] = H.hexdigest()[:10]; json.dump(m, open(C + '/meta.json', 'w'), separators=(',', ':'))
     for f in ('meta.json', 'places.json', 'shapes.json', *extra): open(f'{C}/{f}.gz', 'wb').write(gzip.compress(open(f'{C}/{f}', 'rb').read(), 9, mtime=0))

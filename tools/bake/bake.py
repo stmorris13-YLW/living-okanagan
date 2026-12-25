@@ -11,6 +11,7 @@ areas.geojson beside it (see docs/NEW_CITY.md).
     b/{x}_{y}.bin  m/  l/         buildings: full, mid, far (4 km)
     t/{x}_{y}.bin                 surveyed trees, what grows in each 10 m cell (woods.py), street lights
     ski.json                      ski lifts and runs, where the place has any (ski.py)
+    golf.json                     golf courses hole by hole, where the place has any (golf.py)
 """
 import sys, os, json, struct, pickle, gzip, math, time, collections, traceback, re
 import numpy as np, shapely, shapely.ops, mapbox_earcut as earcut
@@ -23,7 +24,7 @@ from multiprocessing import Pool
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
 from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_solid, part_material, level_profile, joint_height, joins, LEVEL, replaces, residual, TINT
-import woods, ski, detail, forms, finer
+import woods, ski, detail, forms, finer, golf
 
 GEO, OUT = sys.argv[1], sys.argv[2]
 # what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "called": {map name: shown name}, "landmarks": [[regex, style, tint]]}
@@ -31,7 +32,7 @@ BAKE = json.load(open(os.path.join(CITY_DIR, 'bake.json'), encoding='utf8')) if 
 ONLY = sys.argv[3] if len(sys.argv) > 3 else ''
 Q = 16.0
 for d in 'gfbmlt': os.makedirs(f'{OUT}/{d}', exist_ok=True)
-MAT = {k: i for i, k in enumerate(['land', 'park', 'wood', 'grass', 'pitch', 'cemetery', 'golf', 'beach', 'wetland', 'rock', 'residential', 'commercial', 'industrial', 'campus', 'railyard', 'construction', 'parking', 'plaza', 'aerodrome', 'apron', 'pier', 'seawall', 'track', 'playground', 'scrub', 'reserve', 'pool', 'sidewalk', 'footpath', 'service', 'street', 'avenue', 'highway', 'runway', 'taxiway', 'rail', 'breakwater', 'water', 'deckside', 'busway', 'concourse', 'piste', 'orchard', 'vineyard', 'kerbside', 'paint', 'trail', 'cycleway', 'infield', 'turf', 'shingle'])}
+MAT = {k: i for i, k in enumerate(['land', 'park', 'wood', 'grass', 'pitch', 'cemetery', 'golf', 'beach', 'wetland', 'rock', 'residential', 'commercial', 'industrial', 'campus', 'railyard', 'construction', 'parking', 'plaza', 'aerodrome', 'apron', 'pier', 'seawall', 'track', 'playground', 'scrub', 'reserve', 'pool', 'sidewalk', 'footpath', 'service', 'street', 'avenue', 'highway', 'runway', 'taxiway', 'rail', 'breakwater', 'water', 'deckside', 'busway', 'concourse', 'piste', 'orchard', 'vineyard', 'kerbside', 'paint', 'trail', 'cycleway', 'infield', 'turf', 'shingle', 'rough', 'fairway', 'green', 'tee', 'bunker'])}
 t0 = time.time()
 def log(*a): print(f'[{time.time() - t0:6.1f}]', *a, flush=True)
 
@@ -134,9 +135,13 @@ names = [w[3] for w in W_ITEMS if w[2]]; log('tidal inland polys', len(names), [
 wt_geo = [w[0] for w in W_ITEMS]
 ocean_parts = [p for g in ocean for p in shapely.get_parts(g)]
 wt_tree, oc_tree, pier_tree = STRtree(wt_geo), STRtree(ocean_parts), STRtree(piers)
-area_order = ['residential', 'commercial', 'industrial', 'campus', 'aerodrome', 'railyard', 'cemetery', 'reserve', 'park', 'golf', 'wetland', 'wood', 'scrub', 'grass', 'orchard', 'vineyard', 'beach', 'shingle', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'turf', 'playground', 'pool']
+area_order = ['residential', 'commercial', 'industrial', 'campus', 'aerodrome', 'railyard', 'cemetery', 'reserve', 'park', 'golf', 'wetland', 'wood', 'scrub', 'grass', 'orchard', 'vineyard', 'rough', 'fairway', 'tee', 'green', 'bunker', 'beach', 'shingle', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'turf', 'playground', 'pool']
 TURF = set(BAKE.get('turf', []))   # fields of artificial grass, by name
-AREAS = sorted([(p, 'turf' if n in TURF else c) for g, c, n, s in L['area'] for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > 20], key=lambda a: (area_order.index(a[1]), -a[0].area))
+# fairways nobody has mapped, seen from space: cities/<id>/fairways.geojson, made by a script of the city's own
+_fw = os.path.join(CITY_DIR, 'fairways.geojson')
+SEEN = golf.unmapped(L.get('golf', []), [golf.rounded(to_local(shapely.geometry.shape(f['geometry']))) for f in json.load(open(_fw, encoding='utf8'))['features']]) if os.path.exists(_fw) else []
+GOLF = ('rough', 'fairway', 'tee', 'green', 'bunker')
+AREAS = sorted([(p, 'turf' if n in TURF else c) for g, c, n, s in L['area'] + [(g, 'fairway', '', '') for g in SEEN] for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > (8 if c in GOLF else 20)], key=lambda a: (area_order.index(a[1]), -a[0].area))
 ar_tree = STRtree([a[0] for a in AREAS])
 log('areas', len(AREAS))
 # what covers the ground where nobody has mapped it, from satellite land cover (overture_layers.py; none in an OpenStreetMap
@@ -152,11 +157,11 @@ for g, c in L.get('cover', []):
             if not q.is_empty: COV.append((q, c))
 COV = [(p, c) for g, c in COV for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > 300]
 cv_tree = STRtree([c[0] for c in COV])
-# rows of vines and fruit trees run along a field's longer side: that bearing, in 256ths of half a turn
+# rows of vines and fruit trees, and the stripes of a mower, run along a field's longer side: that bearing, in 256ths of half a turn
 def rows_of(p):
     c = shapely.get_coordinates(shapely.minimum_rotated_rectangle(p)); d = np.diff(c[:3], axis=0) if len(c) > 2 else np.zeros((2, 2)); d = d[int(np.hypot(*d[1]) > np.hypot(*d[0]))]
     return int(round((math.atan2(d[1], d[0]) % math.pi) / math.pi * 256)) % 256
-AREA_INFO = {k: rows_of(p) for k, (p, c) in enumerate(AREAS) if c in ('orchard', 'vineyard')}
+AREA_INFO = {k: rows_of(p) for k, (p, c) in enumerate(AREAS) if c in ('orchard', 'vineyard', 'fairway', 'green', 'tee')}
 # ski runs, hardest drawn first so the easy ones, which are wider, do not hide them; and lifts
 PISTES = sorted(L.get('piste', []), key=lambda r: ski.info(r[1], r[3], False)); ps_tree = STRtree([r[0] for r in PISTES])
 LIFTS = [l for l in (ski.lift(shapely.get_coordinates(g)[:, :2], c, n, o, d, k, L.get('pylon', []), height) for g, c, n, o, d, k in L.get('lift', []) if X0 < g.centroid.x < X1 and N0 < g.centroid.y < N1) if l]
@@ -386,7 +391,7 @@ def painted(byc, bx, land, shape):
             q = shape(k)
             if q.is_empty: continue
             if wood is not None and c == 'wood': q = shapely.intersection(q, shapely.union_all(under)) if under else Polygon()
-            elif wood is not None and c in ('park', 'reserve'): q = shapely.difference(q, wood)
+            elif wood is not None and c in ('park', 'reserve', 'golf'): q = shapely.difference(q, wood)
             elif c != 'wood': under.append(q)
             if not q.is_empty: yield c, k, q
 def runs(mesh, bx, step, fine):
@@ -798,7 +803,7 @@ if os.path.exists(_ff) and hasattr(_fm, 'STANDS') and FINE is not None:
     STANDS = [(n, shapely.intersection(shapely.union_all(gs), FINE)) for n, gs in got_.items()]; STANDS = [(n, g) for n, g in STANDS if not g.is_empty]; log('stands', {n: round(g.area / 1e4) for n, g in STANDS}, 'hectares')
 C_ORDER = list(CANOPY)
 # where land cover and the map disagree, trees stand on these but not on the open kinds of land
-WOODED = ('park', 'reserve', 'residential', 'campus', 'commercial', 'industrial')
+WOODED = ('park', 'reserve', 'golf', 'residential', 'campus', 'commercial', 'industrial')
 
 def canopy(tx, ty, solid):
     """the woods of a tile: 100 x 100 bytes, or None where nothing grows"""
@@ -832,7 +837,7 @@ def canopy(tx, ty, solid):
     kill += [ROADS[k][0].buffer(ROADS[k][3] / 2 + 2.5) for k in rd_tree.query(bx.buffer(20), predicate='intersects') if ROADS[k][1] != 8]
     kill += [RUN[k][0].buffer(RUN[k][2] / 2 + 30) for k in rn_tree.query(bx.buffer(60), predicate='intersects')]
     kill += [RAILS[k][0].buffer(5) for k in rl_tree.query(bx.buffer(5), predicate='intersects')]
-    kill += [AREAS[k][0] for k in hit if AREAS[k][1] in ('aerodrome', 'pitch', 'apron', 'beach', 'parking')]
+    kill += [AREAS[k][0] for k in hit if AREAS[k][1] in ('aerodrome', 'pitch', 'apron', 'beach', 'parking', *GOLF[1:])]
     kill += [r[0] if r[0].geom_type.endswith('Polygon') else r[0].buffer(ski.width(r[1], r[3]) / 2 + 2) for r in (PISTES[k] for k in ps_tree.query(bx.buffer(30), predicate='intersects')) if not r[4]]
     kill += [shapely.LineString([(q[0], q[1]) for q in l['p']]).buffer(8) for l in LIFTS]
     G_ = woods.grid(M_, ras([g for g in kill if not g.is_empty and g.intersects(bx)], Affine(5, 0, x0, 0, -5, n0 + TILE), 200), C_ORDER)
@@ -1213,6 +1218,11 @@ def run(job):
 if __name__ == '__main__':
     jobs = []
     rng = [(tx, ty) for tx in range(TX0, TX1 + 1) for ty in range(TY0, TY1 + 1)]
+    # the courses on the map: only golf.json again after a change to golf.py, half a minute instead of a whole bake
+    COURSES = golf.courses([r for r in L.get('golf', []) if LIMIT.contains(r[0].representative_point())], SEEN); log('golf courses', len(COURSES), 'holes', sum(len(c['holes']) for c in COURSES), 'fairways seen from space', len(SEEN))
+    if COURSES: json.dump(dict(courses=COURSES), open(f'{OUT}/golf.json', 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
+    if ONLY == 'golf':
+        meta = json.load(open(f'{OUT}/meta.json')); meta['golf'] = bool(COURSES); json.dump(meta, open(f'{OUT}/meta.json', 'w'), separators=(',', ':')); sys.exit()
     if ONLY == 'core': rng = [(x, y) for x, y in rng if -14 <= x <= 14 and -12 <= y <= 12]
     elif ONLY: _w = [int(v) for v in ONLY.split(',')]; rng = [(x, y) for x, y in rng if _w[0] <= x <= _w[2] and _w[1] <= y <= _w[3]]   # west,south,east,north in tiles
     jobs += [('b', *t) for t in rng] + [('g', *t) for t in rng]
@@ -1258,6 +1268,6 @@ if __name__ == '__main__':
         if name and c <= 5:
             p = g.interpolate(.5, normalized=True); k = (name, round(p.x / 2500), round(p.y / 2500))
             if k not in st or g.length > st[k][2]: st[k] = (round(p.x), round(p.y), g.length)
-    json.dump(dict(lat0=LAT0, lon0=LON0, mLat=M_LAT, mLon=M_LON, tile=TILE, cell=CELL, gx0=GX0, gn0=GN0, gw=GW, gh=GH, base=BASE, mats=list(MAT), styles=list(STY), canopy=[CANOPY[k] for k in C_ORDER], evergreen=evergreen, ski=bool(LIFTS), **(dict(fine=[p.meta() for p in PATCH]) if PATCH else {}), tiles=man, hoods=hd, built=time.strftime('%Y-%m-%d'), city=CITY_ID), open(f'{OUT}/meta.json', 'w'), separators=(',', ':'))
+    json.dump(dict(lat0=LAT0, lon0=LON0, mLat=M_LAT, mLon=M_LON, tile=TILE, cell=CELL, gx0=GX0, gn0=GN0, gw=GW, gh=GH, base=BASE, mats=list(MAT), styles=list(STY), canopy=[CANOPY[k] for k in C_ORDER], evergreen=evergreen, ski=bool(LIFTS), golf=bool(COURSES), **(dict(fine=[p.meta() for p in PATCH]) if PATCH else {}), tiles=man, hoods=hd, built=time.strftime('%Y-%m-%d'), city=CITY_ID), open(f'{OUT}/meta.json', 'w'), separators=(',', ':'))
     json.dump(dict(places=places, poi=poi, streets=[[k[0], v[0], v[1]] for k, v in st.items()]), open(f'{OUT}/places.json', 'w'), separators=(',', ':'))
     log('done', dict(tot), {k: len(v) for k, v in man.items()})
