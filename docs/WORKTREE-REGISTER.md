@@ -426,7 +426,7 @@ Settled: the numbers, by the release of 25 December.
 | Against main | `6168a3d` merged in, as the user asked; 0 behind |
 | Depends on | nothing. Measures `living-kelowna-city-35b1cece0c.tar` |
 | Tests | types; all tests for Kelowna; the page build for Kelowna; its own 11 tests; measured twice with the same result. Ten areas looked at on screen, by night and by day |
-| Next action | the user reads `docs/COVERAGE-AUDIT.md`. No pull request is open |
+| Next action | the user reads `docs/COVERAGE-AUDIT.md`. Its pull request to main was opened with the user's yes on 25 December 2026 |
 
 ## Finished before the register
 
