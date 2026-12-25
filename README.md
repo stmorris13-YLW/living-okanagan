@@ -30,7 +30,8 @@ ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouv
 - **Eyes on the road:** 18 highway cameras. Open one and choose "Look the same way" to stand where it stands.
 - **The last hour of weather radar**, moving over the hills, and lightning where it is counted.
 - **A century of wildfire:** 631 fires since 1919, year by year, on the land they burned.
-- **Two tours:** the valley as it is this minute, told with its instruments and cameras, and the fires that shaped the hills.
+- **Three tours:** the valley as it is this minute, told with its instruments and cameras; the fires that shaped the hills; and the
+  Okanagan Rail Trail from end to end, about 50 km flown along its own line.
 - **Under the streets:** Kelowna's water mains, sewers and storm drains.
 - **Your own sensors**, from Home Assistant, ThingSpeak or anything that answers with JSON, and every reading as open data at
   `/api/sensors`: [docs/IOT.md](docs/IOT.md).
@@ -51,9 +52,11 @@ ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouv
 
 ![Lake Country, with Wood Lake to the north](docs/media/lake-country.jpg)
 
+![The Okanagan Rail Trail by Duck Lake: the red dashes are the 2.6 km that is not open](docs/media/rail-trail.jpg)
+
 ![West Kelowna, Highway 97 and Mount Boucherie](docs/media/kelowna-west.jpg)
 
-The pictures show the snow measured on 23 December 2026, under a clear sky chosen for them.
+The pictures show the snow measured on 23 December 2026, under a clear sky chosen for them. The Rail Trail's is the preview of summer.
 
 ## Run it
 

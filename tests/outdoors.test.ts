@@ -62,6 +62,10 @@ describe('trails', () => {
   it('writes its name on its longest stretch, and more than once on a very long one', () => { expect(namesAt(t)).toEqual([[1000, 0]]); expect(namesAt({ ...t, p: [[0, 0, 20000, 0]] }).length).toBe(4); });
   it('reads the lowest and the highest ground', () => expect(heights(t, (x, z) => x - z)).toEqual([0, 8020]));
   it('is picked within reach, the nearest of several, and not beyond', () => { const u = { ...t, p: [[0, 10, 500, 0]] }; expect(nearestTrail([t, u], 500, -3, 10)).toBe(0); expect(nearestTrail([t, u], 500, -18, 10)).toBe(1); expect(nearestTrail([t, u], 500, -60, 10)).toBe(-1); });
+  it('keeps what is not open apart, and still counts and finds it', () => {
+    const u = { ...t, x: [[500, 500, 0, 500]] }; expect(pathsOf(u)).toEqual(pathsOf(t)); expect(pathsOf(u, u.x)).toEqual([[[1000, 1000], [1000, 2000]]]); expect(namesAt(u)).toEqual(namesAt(t));
+    expect(nearestTrail([t], 1000, -1500, 10)).toBe(-1); expect(nearestTrail([u], 1000, -1500, 10)).toBe(0); expect(heights({ ...u, p: [[0, 0, 5, 0]] }, (x, z) => x - z)).toEqual([0, 3000]);
+  });
   it('is seen from further off the longer it is', () => { expect(rankOf(500)).toBe(0); expect(rankOf(5000)).toBeGreaterThan(0.3); expect(rankOf(90000)).toBe(1); });
 });
 
