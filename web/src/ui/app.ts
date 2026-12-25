@@ -90,6 +90,7 @@ export class App {
   /** what visitors watch, for the city's Tag Manager container (see track.ts) */
   private watch = new Watch(toDataLayer);
   select(s: Sel | null, fly = false, how: How = 'map') {
+    if (s?.t === 'place' && s.poi.of) s = { ...s, poi: s.poi.of };
     if (s?.t === 'building' && s.id) { const p = cardFor(this.poi, s.name, s.x, s.z); if (p) s = { t: 'place', poi: p, b: s }; }   // one place, one card, however it is opened
     const back = this.panel.contains(document.activeElement) ? this.back : null; this.back = s ? back : null; if (this.offer) { if (s) this.offer.remove(); else this.root.append(this.offer); }
     const e = s?.t === 'entity' ? this.live.entities.get(s.id) ?? this.fleet.tracks.get(s.id)?.e : undefined;
