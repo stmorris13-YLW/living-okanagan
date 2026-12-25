@@ -77,6 +77,7 @@ eight different folders on eight machines.
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
+| [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | under way: planning documents only |
 
 ## Files more than one workstream has changed
 
@@ -406,6 +407,25 @@ Settled: the numbers, by the release of 25 December.
 | Depends on | nothing |
 | Tests | types; its own 14 tests; all tests for Kelowna and Boston; page builds of both. Run dry against the open pull requests on GitHub, and against 1 to 8. The workflow itself has not run: GitHub runs it only from `main` |
 | Next action | the user merges it by hand, then watches the first merge it makes reach Render |
+
+### WS-GEOGRAPHY
+
+| Field | Value |
+|---|---|
+| Task | The geographic programme: the map's 111 areas in regional programmes, one way to assess them, a register of opportunities for each region, and their place in the backlog and the queue. Planning only |
+| Status | active |
+| Branch | `claude/geographic-programme` |
+| Owner | the session "Geographic programme framework for Living Okanagan" |
+| Owns | none |
+| Interfaces | the table of areas in `docs/GEOGRAPHIC-PROGRAMME.md` and the register in `docs/GEOGRAPHIC-OPPORTUNITIES.md`, which their test reads. What the audit (Q001) is expected to deliver |
+| Kind | new |
+| Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
+| Worktree | the session's own container |
+| Agreed shared files | none owned by another. WS-COVERAGE is doing Q001: its state and authorisation in the queue are left as they are |
+| Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `docs/WORKTREE-REGISTER.md` (this entry) |
+| Depends on | nothing |
+| Tests | not run yet |
+| Next action | write the programme |
 
 ## Finished before the register
 
