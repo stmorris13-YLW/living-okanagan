@@ -74,6 +74,15 @@ describe('what only the user merges', () => {
   });
 });
 
+describe('when it runs', () => {
+  const yml = (f: string) => readFileSync(`.github/workflows/${f}.yml`, 'utf8').replace(/^\s*#.*$/gm, '');
+  it('follows the checks, which run again when a draft is ready or let go', () => {
+    expect(yml('auto-merge')).toMatch(/workflow_run:\s+workflows: \[check\]/);
+    for (const t of ['opened', 'synchronize', 'reopened', 'ready_for_review', 'unlabeled']) expect(yml('check')).toMatch(new RegExp(`types: \\[.*\\b${t}\\b.*\\]`));
+  });
+  it('does not count on an event GitHub blocks in public repositories', () => { expect(yml('auto-merge')).not.toContain('pull_request_target'); });
+});
+
 describe('a round', () => {
   it('merges the commit it judged, says so, and starts the checks on main', async () => {
     const { out, wrote } = await run();

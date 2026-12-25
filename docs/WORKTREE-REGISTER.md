@@ -405,8 +405,8 @@ Settled: the numbers, by the release of 25 December.
 | Agreed shared files | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` (WS-GOVERNANCE, the user's yes on 25 December 2026 to bringing the merge rule into line, there and under the roles above) |
 | Modifies | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` `.github/auto-merge.mjs` `.github/workflows/auto-merge.yml` `.github/workflows/check.yml` `tests/auto-merge.test.ts` `CONTRIBUTING.md` |
 | Depends on | nothing |
-| Tests | types; its own 14 tests; all tests for Kelowna and Boston; page builds of both. Run dry against the open pull requests on GitHub, and against 1 to 8. The workflow itself has not run: GitHub runs it only from `main` |
-| Next action | the user merges it by hand, then watches the first merge it makes reach Render |
+| Tests | types; its own 16 tests; all tests for Kelowna and Boston. On GitHub it has run after `check` and found nothing to merge. It has merged nothing yet. Marking a draft ready did not start it (pull request 19): GitHub blocks `pull_request_target`, which it no longer uses |
+| Next action | the user merges the correction by hand, then watches the first merge it makes reach Render |
 
 ### WS-COVERAGE
 
