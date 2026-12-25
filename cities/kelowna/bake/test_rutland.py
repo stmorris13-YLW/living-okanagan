@@ -4,7 +4,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 import numpy as np, shapely
 from shapely.geometry import Polygon
 import landmarks as L, rutland as R
-CITY = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); MINE = R.models(L.Kit, L._m)
+from geo import city_files
+CITY = city_files(os.path.join(HERE, '..')); MINE = R.models(L.Kit, L._m)
 def at(m): return (m['lon'] - L.LON) * L.M_LON, (m['lat'] - L.LAT) * L.M_LAT
 def shape(m, g=0.0): return [(np.asarray(v, float), np.asarray(t).reshape(-1, 3), c) for v, t, _, c in m['pieces'](0.0, 0.0, g)]
 def volume(v, t): a = v[t] - v.mean(0); return np.einsum('ij,ij->i', a[:, 0], np.cross(a[:, 1], a[:, 2])).sum() / 6

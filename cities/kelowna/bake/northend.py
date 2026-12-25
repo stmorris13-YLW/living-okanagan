@@ -1,6 +1,6 @@
 """Landmarks of Knox Mountain and the North End, built by hand (our own work: no third-party models, and nothing traced from a
 photograph). Where each stands and its outline are the map's; what stands on that outline is our reading of written descriptions,
-and city.json "landmarks" says so on the card. Read by landmarks.py, whose Kit and _m are handed in."""
+and the cards in places/ say so on the card. Read by landmarks.py, whose Kit and _m are handed in."""
 import math, numpy as np
 from shapely.geometry import LineString, Polygon
 from solids import extrude, part_solid

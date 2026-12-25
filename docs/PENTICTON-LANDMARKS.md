@@ -5,13 +5,13 @@ The result of [Q009](WORK-QUEUE.md#q009), an assessment that the user authorised
 ## In short
 
 - **Ten landmarks**, each with a source that was opened on 25 December 2026. None stands on reserve land, and none of the texts tells a story of the syilx people.
-- **All ten can have a card without a map release**: a card is an entry in `cities/kelowna/city.json`.
+- **All ten can have a card without a map release**: a card is an entry in `cities/kelowna/places/penticton.json`.
 - **Three deserve a model as well**: the PENTICTON sign, the S.S. Sicamous and the Peach. Models are baked into the tiles, so they need a map release. The sign has published sizes; the ship has them in part; the Peach has none.
 - **Nothing of the ten is at the Skaha Lake end of the city.** Its beach park already has its marks from WS-COURTS. A view of the beach is proposed instead.
 
 ## The ten
 
-Positions are the map's own local metres, east and south of its centre, as `x` and `z` of a view. `at` of a landmark in `city.json` counts north, so there the second number is negative. "Reserve" is the distance to the nearest reserve boundary in the Province's data, measured from the City's own outline of the site where there is one.
+Positions are the map's own local metres, east and south of its centre, as `x` and `z` of a view. `at` of a landmark there counts north, so there the second number is negative. "Reserve" is the distance to the nearest reserve boundary in the Province's data, measured from the City's own outline of the site where there is one.
 
 | | Landmark | Position | Reserve | Card or model | Why this one |
 |---|---|---|---|---|---|
@@ -142,5 +142,5 @@ The list had the city behind the sign, and the garden in the second view. From t
 
 ## What comes next
 
-1. **Done, for the user to look at**: ten cards in `landmarks` and three views in `places` of `cities/kelowna/city.json`. No map release. The hill's own label, "Mount Munson", now shows only from close by, because it covered the sign's.
-2. **Not authorised**: models of the sign, the ship and the Peach in `cities/kelowna/bake/landmarks.py`, with a map release, whose publication is the user's own yes. The cards of the three say that their shape is not drawn, or not right, and have to be changed then.
+1. **Done, for the user to look at**: ten cards in `landmarks` and three views in `places` of `cities/kelowna/places/penticton.json`. No map release. The hill's own label, "Mount Munson", now shows only from close by, because it covered the sign's.
+2. **Not authorised**: models of the sign, the ship and the Peach in a module of their own in `cities/kelowna/bake/`, with a map release, whose publication is the user's own yes. The cards of the three say that their shape is not drawn, or not right, and have to be changed then.

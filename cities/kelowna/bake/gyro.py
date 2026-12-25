@@ -5,11 +5,12 @@ landmarks (landmarks.py), which adds these to its own. No map or open data has a
                       the crowns of the trees. Two courts, they think, side by side from west to east
   zipline, play       something 19 m long and up to 4 m high stood on the sand in that survey, two smaller things beside it; that these are the zipline
                       and the climbing frame of the playground "right on the beach" (waymarking.com WMK3A0) is our reading
-Sizes: a beach court is 16 m by 8 with a net at 2.43 m, a beach soccer goal 5.5 by 2.2; the rest is representative, and city.json says so on the cards.
+Sizes: a beach court is 16 m by 8 with a net at 2.43 m, a beach soccer goal 5.5 by 2.2; the rest is representative, and the cards in places/ say so.
 Each lies on the ground as the map has it (`land`), whatever its slope."""
 import math, numpy as np, shapely
 from shapely.geometry import box
 from geo import inv
+from kit import sheet
 from solids import extrude, lathe
 
 RED, WOOD, STEEL, BLUE, YELLOW, WHITE, CORD, SAND = '#c3202b', '#8a6239', '#c9cdd0', '#2459a6', '#f0b51e', '#f4f4f0', '#5b6066', '#cead80'
@@ -89,7 +90,7 @@ def climber(Kit, sheet, bearing):
         return laid(k, x, n, g, bearing, land)
     return pieces
 
-def models(Kit, sheet, _m):
+def models(Kit, _m):
     return [
         _m('Gyro Beach sand soccer', *SANDS['Gyro Beach sand soccer'][:2], 17, soccer(Kit, SHORE), land=True, clear=21), _m('Gyro Beach volleyball', *SANDS['Gyro Beach volleyball'][:2], 13, volleyball(Kit, SHORE), land=True, clear=17),
         _m('Gyro Beach zipline', 335.0, -3588.5, 9.5, zipline(Kit, 199), land=True), _m('Gyro Beach playground', 346.0, -3605.0, 6.0, climber(Kit, sheet, 90), land=True),

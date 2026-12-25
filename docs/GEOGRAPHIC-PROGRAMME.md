@@ -337,7 +337,7 @@ Four stages. Each needs its own yes, and none leads to the next by itself.
 
 **Existing work comes first.** What a workstream has built or holds is not a gap and is not planned again. The [register](WORKTREE-REGISTER.md) says who holds what, and [the queue](WORK-QUEUE.md#overlap-with-existing-work) which item each meets. Every opportunity names the workstreams it follows.
 
-**Files.** Several regions at once meet in the same few files: `cities/kelowna/city.json` (SI-08), `bake.json` and `landmarks.py` (SI-06). It is best that only one package at a time changes the bake settings, and that packages which only add cards keep to their own lines. The protocol's rules for shared files hold in any case.
+**Files.** Several regions at once meet in `bake.json` (SI-06): it is best that only one package at a time changes the bake settings. Views and cards (SI-08) and hand-built models have a file for each neighbourhood, in `cities/kelowna/places/` and `cities/kelowna/bake/`: a package keeps to its own. The protocol's rules for shared files hold in any case.
 
 ### Acceptance for every regional package
 

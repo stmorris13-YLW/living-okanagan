@@ -1,6 +1,6 @@
 """The washrooms and changing rooms of Kelowna's beaches, and the Apple at Gyro Beach, built by hand like the landmarks (landmarks.py), which adds these to its own.
 Where each stands, its outline and its height are the City's survey's (its open data, "Building outlines"), but for two that only
-Overture has (Sarsons, Sutherland Bay), and the Apple, which no survey outlines: it stands where a visitor's GPS put it, its size ours. Walls, doors, roofs and colours are ours: representative, and city.json says so on the cards.
+Overture has (Sarsons, Sutherland Bay), and the Apple, which no survey outlines: it stands where a visitor's GPS put it, its size ours. Walls, doors, roofs and colours are ours: representative, and the cards in places/ say so.
 Strathcona and Kinsmen have washrooms too, which neither source shows: there is none here rather than one in the wrong place."""
 import math, numpy as np
 from shapely.geometry import LineString, Point, Polygon
@@ -62,7 +62,7 @@ def apple(Kit, outline, high, face):
         return k.set(x, n, g)
     return pieces
 
-# name (its card's in city.json, to the letter: a click finds the card by it), x and n of its middle in metres from the centre of the map, how far round it replaces what the map had, and its shape
+# name (its card's in places/, to the letter: a click finds the card by it), x and n of its middle in metres from the centre of the map, how far round it replaces what the map had, and its shape
 def models(Kit, _m):
     B = lambda *a, **kw: block(Kit, *a, **kw)
     return [
