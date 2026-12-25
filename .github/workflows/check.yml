@@ -3,6 +3,9 @@
 name: check
 on:
   pull_request:
+    # the last two are for auto-merge.yml, which follows this: a draft that is ready, or one let go from "hold", is
+    # checked again, with main as it is now
+    types: [opened, synchronize, reopened, ready_for_review, unlabeled]
   push:
     branches: [main]
   workflow_dispatch: # auto-merge.yml asks for this on main, because its merges start no workflow by themselves

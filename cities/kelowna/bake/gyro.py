@@ -6,17 +6,17 @@ landmarks (landmarks.py), which adds these to its own. No map or open data has a
   zipline, play       something 19 m long and up to 4 m high stood on the sand in that survey, two smaller things beside it; that these are the zipline
                       and the climbing frame of the playground "right on the beach" (waymarking.com WMK3A0) is our reading
 Sizes: a beach court is 16 m by 8 with a net at 2.43 m, a beach soccer goal 5.5 by 2.2; the rest is representative, and city.json says so on the cards.
-`lie` is how the ground slopes there: metres up for each metre east, and north, by the survey for the playground and as the map draws it for the sand."""
+Each lies on the ground as the map has it (`land`), whatever its slope."""
 import math, numpy as np, shapely
 from shapely.geometry import box
 from geo import inv
 from solids import extrude, lathe
 
 RED, WOOD, STEEL, BLUE, YELLOW, WHITE, CORD, SAND = '#c3202b', '#8a6239', '#c9cdd0', '#2459a6', '#f0b51e', '#f4f4f0', '#5b6066', '#cead80'
-def laid(k, x, n, g, bearing, lie=(0.0, 0.0)):
-    """turned to a bearing (its own x runs that way, degrees from north), set down, and tipped with the ground"""
+def laid(k, x, n, g, bearing, land=None):
+    """turned to a bearing (its own x runs that way, degrees from north) and laid on the ground there is: every corner as far over it as it would be over level ground"""
     out = []
-    for v, t, s, c in k.set(x, n, g, 90 - bearing): v[:, 2] += (v[:, 0] - x) * lie[0] + (v[:, 1] - n) * lie[1]; out.append((v, t, s, c))
+    for v, t, s, c in k.set(x, n, g, 90 - bearing): v[:, 2] += 0 if land is None else land(v[:, 0], v[:, 1]) - g; out.append((v, t, s, c))
     return out
 
 SHORE = 145.6                    # the bearing of the beach
@@ -44,11 +44,11 @@ def court(k, y0):
         for z in (H - .04, H - 1): k.bar((0, y0 + s * W, z), (0, y0 + s * (W + .8), z), .065, WHITE)
     k.bar((0, y0 - W, H - .04), (0, y0 + W, H - .04), .085, YELLOW); k.bar((0, y0 - W, H - 1), (0, y0 + W, H - 1), .07, YELLOW); k.bar((0, y0 - W, H - .5), (0, y0 + W, H - .5), .062, CORD)
     for y in np.linspace(-W, W, 9): k.bar((0, y0 + y, H - 1), (0, y0 + y, H), .062, CORD)      # cords of the net, as few as still read as one
-def volleyball(Kit, bearing, lie):
-    def pieces(x, n, g): k = Kit(); bed(k, 'Gyro Beach volleyball'); court(k, -6.1); court(k, 6.1); return laid(k, x, n, g, bearing, lie)
+def volleyball(Kit, bearing):
+    def pieces(x, n, g, land=None): k = Kit(); bed(k, 'Gyro Beach volleyball'); court(k, -6.1); court(k, 6.1); return laid(k, x, n, g, bearing, land)
     return pieces
-def soccer(Kit, bearing, lie):
-    def pieces(x, n, g):
+def soccer(Kit, bearing):
+    def pieces(x, n, g, land=None):
         k = Kit(); bed(k, 'Gyro Beach sand soccer'); tape(k, 34, 23); Y, Z, D = 2.75, TOP + 2.2, 1.4
         for s in (-1, 1):
             a, b = s * 17, s * (17 + D)
@@ -56,11 +56,11 @@ def soccer(Kit, bearing, lie):
             k.tube([(a, -Y, Z), (a, Y, Z)], .08, YELLOW, 6); k.bar((b, -Y, TOP + .05), (b, Y, TOP + .05), .062, CORD)
             for y in np.linspace(-Y, Y, 8)[1:-1]: k.bar((a, y, Z), (b, y, TOP + .05), .062, CORD)
             for q in (.33, .66): k.bar((a + (b - a) * q, -Y, Z - (Z - TOP) * q), (a + (b - a) * q, Y, Z - (Z - TOP) * q), .062, CORD)
-        return laid(k, x, n, g, bearing, lie)
+        return laid(k, x, n, g, bearing, land)
     return pieces
 
-def zipline(Kit, bearing, lie):
-    def pieces(x, n, g):
+def zipline(Kit, bearing):
+    def pieces(x, n, g, land=None):
         k = Kit(); L = 8.6
         for s, h in ((-1, 3.7), (1, 3.3)):
             for y in (-1.5, 1.5): k.tube([(s * L, y, -.4), (s * (L - .3), 0, h)], .11, WOOD, 6)
@@ -69,12 +69,12 @@ def zipline(Kit, bearing, lie):
         k.block(-L + .5, -.9, -L + 2.3, .9, .75, .9, WOOD)
         for y in (-.8, .8): k.block(-L + .6, y - .08, -L + .76, y + .08, -.3, .75, WOOD); k.block(-L + 2.04, y - .08, -L + 2.2, y + .08, -.3, .75, WOOD)
         for i in range(3): k.block(-L - .1 + i * .2, -.7, -L + .1 + i * .2, .7, .15 + i * .22, .27 + i * .22, WOOD)
-        k.bar((-3.4, 0, 3.15), (-3.4, 0, 1.0), .062, '#2b2b2b'); k.disc(-3.4, 0, .22, .85, 1.0, '#2b2b2b', 12); return laid(k, x, n, g, bearing, lie)
+        k.bar((-3.4, 0, 3.15), (-3.4, 0, 1.0), .062, '#2b2b2b'); k.disc(-3.4, 0, .22, .85, 1.0, '#2b2b2b', 12); return laid(k, x, n, g, bearing, land)
     return pieces
 
-def climber(Kit, sheet, bearing, lie):
+def climber(Kit, sheet, bearing):
     """a deck under a roof with a slide and a net to climb, and swings beside it"""
-    def pieces(x, n, g):
+    def pieces(x, n, g, land=None):
         k = Kit(); z = 1.5
         for a in (-1, 1):
             for b in (-1, 1): k.tube([(a, b, -.3), (a, b, 3.1)], .09, BLUE, 6)
@@ -86,11 +86,11 @@ def climber(Kit, sheet, bearing, lie):
         for s in (-2.2, 2.2): k.bar((s + 11.5, -1.2, -.2), (s + 11.5, 0, 2.5), .075, BLUE); k.bar((s + 11.5, 1.2, -.2), (s + 11.5, 0, 2.5), .075, BLUE)
         k.bar((9.3, 0, 2.5), (13.7, 0, 2.5), .08, BLUE)
         for s in (10.5, 12.5): k.bar((s - .22, 0, 2.5), (s - .22, 0, .55), .062, '#5c5e60'); k.bar((s + .22, 0, 2.5), (s + .22, 0, .55), .062, '#5c5e60'); k.block(s - .3, -.12, s + .3, .12, .45, .58, '#2b2b2b')
-        return laid(k, x, n, g, bearing, lie)
+        return laid(k, x, n, g, bearing, land)
     return pieces
 
 def models(Kit, sheet, _m):
     return [
-        _m('Gyro Beach sand soccer', *SANDS['Gyro Beach sand soccer'][:2], 17, soccer(Kit, SHORE, (-.007, -.009)), clear=21), _m('Gyro Beach volleyball', *SANDS['Gyro Beach volleyball'][:2], 13, volleyball(Kit, SHORE, (-.013, -.012)), clear=17),
-        _m('Gyro Beach zipline', 335.0, -3588.5, 9.5, zipline(Kit, 199, (.056, .033))), _m('Gyro Beach playground', 346.0, -3605.0, 6.0, climber(Kit, sheet, 90, (.045, .035))),
+        _m('Gyro Beach sand soccer', *SANDS['Gyro Beach sand soccer'][:2], 17, soccer(Kit, SHORE), land=True, clear=21), _m('Gyro Beach volleyball', *SANDS['Gyro Beach volleyball'][:2], 13, volleyball(Kit, SHORE), land=True, clear=17),
+        _m('Gyro Beach zipline', 335.0, -3588.5, 9.5, zipline(Kit, 199), land=True), _m('Gyro Beach playground', 346.0, -3605.0, 6.0, climber(Kit, sheet, 90), land=True),
     ]

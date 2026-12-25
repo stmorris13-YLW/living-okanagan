@@ -43,7 +43,7 @@ Six workstreams reached main together that day, with their map, by pull request 
 | `claude/modest-ptolemy-5amail` (WS-PANDOSY) | `3332b34` | 4 commits: Gyro Beach Park, joined in `claude/next-release`. The village itself is on main (pull request 2) |
 | `claude/practical-allen-jpphmr` (WS-BEACHES) | `ad89b25` | all 10 commits, joined in `claude/next-release` |
 | `claude/rutland`, which has no entry of its own | `c38f5e0` | all 8 commits, joined in `claude/next-release` |
-| `claude/next-release` (WS-RELEASE) | `1881916` | Beaches, Gyro and Rutland together. Its entry is on that branch until it is merged. **Needs a map release before the merge** |
+| `claude/next-release` (WS-RELEASE) | `be53bc2` | North End's surveyed ground, and what stood on the old ground set right. Its map is on `tiles` |
 | `claude/nice-newton-yh9198` (WS-RAILTRAIL) | `aaad08f` | the Okanagan Rail Trail. Its entry is on that branch until it is merged |
 | `chore/worktree-governance`, `claude/hopeful-planck-x7n0hj` (WS-SKILL) | | nothing: pull requests 1, 4 and 6 |
 
@@ -75,8 +75,9 @@ eight different folders on eight machines.
 | [WS-RAILTRAIL](#ws-railtrail) | `claude/nice-newton-yh9198` | none | ready for validation |
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
-| [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
+| [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; its map is on `tiles`, the user merges |
 | [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
+| [WS-COVERAGE](#ws-coverage) | `claude/coverage-audit` | none | ready for validation: research only, no shared files |
 | [WS-GEOGRAPHY](#ws-geography) | `claude/geographic-programme` | none | the audit's grades are in the regions; Q009's list waits for the user. Documents only |
 
 ## Files more than one workstream has changed
@@ -374,20 +375,20 @@ Settled: the numbers, by the release of 25 December.
 | Field | Value |
 |---|---|
 | Task | Join finished branches on one branch, and build and publish the map. First round, complete: Beaches (`ad89b25`), Gyro Beach (`3332b34`) and Rutland (`c38f5e0`), live since 25 December 2026 (pull request 8, map `35b1cece0c`). Second round: North End's surveyed ground (`148bcb1`), which the user agreed to on 25 December 2026 |
-| Status | active |
+| Status | ready for validation; the map is on `tiles`, and the pull request is a draft for the user to merge |
 | Branch | `claude/next-release` |
 | Owner | the session "Midtown build" |
 | Owns | none |
-| Interfaces | in `bake.py`: `LAID`, the grass and sand that stay last in `AREAS`, the hook `lots.py` (`LOTS(geo, roads, known)`), and trees of `crowns.py` moved behind the kerb. In `outdoors.json`: `vague` (words of towns that are none) and `drawn` (what of a model is a reading). `SANDS` in `waterfront.py`, `beaches` in `bake.json` and `meta.json`. `cities/kelowna/tiles.env` names the new map |
+| Interfaces | in `bake.py`: `LAID`, the grass and sand that stay last in `AREAS`, the hook `lots.py` (`LOTS(geo, roads, known)`), and trees of `crowns.py` moved behind the kerb. In `outdoors.json`: `vague` (words of towns that are none) and `drawn` (what of a model is a reading). `SANDS` in `waterfront.py`, `beaches` in `bake.json` and `meta.json`. `cities/kelowna/tiles.env` names the new map. Second round: `settle()` in `bake.py` lays streets on a beach's finer squares as a ground of their own; `lay.Ground` takes `but`; `beach_heights` in `bake.json`: `survey`, by the user's choice (unset means `contours`); a model with `land=True` is given the ground under it |
 | Kind | new |
 | Session | "Midtown build", `session_01VtiR9T6vKYGZ4igb6RHRaY` |
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another. On 25 December 2026 the user agreed to the merge of the three branches, to the two fixes and to merging main |
-| Modifies | `cities/kelowna/bake.json` `cities/kelowna/bake/beachside.py` `cities/kelowna/bake/gyro.py` `cities/kelowna/bake/heights.py` `cities/kelowna/bake/landmarks.py` `cities/kelowna/bake/lots.py` `cities/kelowna/bake/more.py` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/roofs.py` `cities/kelowna/bake/rutland.py` `cities/kelowna/bake/test_bake.py` `cities/kelowna/bake/test_gyro.py` `cities/kelowna/bake/test_kettle.py` `cities/kelowna/bake/test_roofs.py` `cities/kelowna/bake/test_rutland.py` `cities/kelowna/bake/test_waterfront.py` `cities/kelowna/bake/waterfront.py` `cities/kelowna/city.json` `cities/kelowna/outdoors.json` `cities/kelowna/static/city/outdoors.json` `tests/outdoors.test.ts` `tools/bake/bake.py` `tools/bake/beach.py` `tools/bake/detail.py` `tools/bake/outdoors.py` `tools/bake/overture_layers.py` `tools/bake/test_beach.py` `tools/bake/test_detail.py` `tools/bake/test_outdoors.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/shallows.ts` `web/src/engine/tiles.ts` `web/src/live/outdoors.ts` `cities/kelowna/tiles.env` |
-| Against main | the first round is all on main |
-| Depends on | for the second round: WS-NORTHEND's `148bcb1`, not the head of its branch. A release after it needs a yes of its own |
-| Tests | on `17fde90`: types; Kelowna 472 passed, 2 skipped; the bake's own tests. On `e9c9ada`: Boston 427, Seattle 416 and Toronto 431 passed. Page builds of Kelowna and Boston after main was merged, of Seattle and Toronto before. One full bake, compared tile by tile with the released map; looked at by day, at night, in snow and on a simulated phone, not on a real one |
-| Next action | merge `148bcb1`, see that what stands on the old ground still sits right, build the map, and show the user pictures of before and after |
+| Modifies | `cities/kelowna/bake.json` `cities/kelowna/bake/beachside.py` `cities/kelowna/bake/gyro.py` `cities/kelowna/bake/heights.py` `cities/kelowna/bake/landmarks.py` `cities/kelowna/bake/lots.py` `cities/kelowna/bake/mission.py` `cities/kelowna/bake/more.py` `cities/kelowna/bake/opendata.py` `cities/kelowna/bake/roofs.py` `cities/kelowna/bake/rutland.py` `cities/kelowna/bake/terrain.py` `cities/kelowna/bake/test_bake.py` `cities/kelowna/bake/test_gyro.py` `cities/kelowna/bake/test_kettle.py` `cities/kelowna/bake/test_roofs.py` `cities/kelowna/bake/test_rutland.py` `cities/kelowna/bake/test_terrain.py` `cities/kelowna/bake/test_waterfront.py` `cities/kelowna/bake/waterfront.py` `cities/kelowna/city.json` `cities/kelowna/outdoors.json` `cities/kelowna/static/city/outdoors.json` `cities/kelowna/tiles.env` `tests/outdoors.test.ts` `tools/bake/bake.py` `tools/bake/beach.py` `tools/bake/detail.py` `tools/bake/lay.py` `tools/bake/outdoors.py` `tools/bake/overture_layers.py` `tools/bake/test_beach.py` `tools/bake/test_detail.py` `tools/bake/test_finer.py` `tools/bake/test_lay.py` `tools/bake/test_outdoors.py` `web/src/engine/env.ts` `web/src/engine/ground.ts` `web/src/engine/shallows.ts` `web/src/engine/tiles.ts` `web/src/live/outdoors.ts` |
+| Against main | the first round is all on main. The second: the merge of `148bcb1` (`951cfee`), `df2d226`, `be53bc2`, the merge of main (`08cadcd`) and the release commit. Nothing behind |
+| Depends on | nothing. The user chose the survey for the beaches and said yes to this release on 25 December 2026 |
+| Tests | with main in (`08cadcd`): types; Kelowna 492 passed, 2 skipped; Boston 441, Seattle 430, Toronto 445 passed; the bake's own tests. On `be53bc2`: page builds of Kelowna and Boston. Two full bakes of the released code gave the same map (`0f9517d669`, 93.5 MB packed, 84.6 before); the second bears another version, `9c6c84167c`, because the workers finish in another order: the tile list and 36 far tiles hold the same things in another order. Streets more than 6 cm under the drawn ground: 29.0 % before, 2.3 % now. A simulated phone, slowed six times: as fast as before; not tried on a real one |
+| Next action | the user merges the draft by hand; then see that the live site has the map. After it, before more neighbourhoods: the packed map nears the 100 MB that GitHub takes (gzip would make it 79 MB) |
 
 ### WS-AUTOMERGE
 
@@ -405,8 +406,28 @@ Settled: the numbers, by the release of 25 December.
 | Agreed shared files | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` (WS-GOVERNANCE, the user's yes on 25 December 2026 to bringing the merge rule into line, there and under the roles above) |
 | Modifies | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` `.github/auto-merge.mjs` `.github/workflows/auto-merge.yml` `.github/workflows/check.yml` `tests/auto-merge.test.ts` `CONTRIBUTING.md` |
 | Depends on | nothing |
-| Tests | types; its own 14 tests; all tests for Kelowna and Boston; page builds of both. Run dry against the open pull requests on GitHub, and against 1 to 8. The workflow itself has not run: GitHub runs it only from `main` |
-| Next action | the user merges it by hand, then watches the first merge it makes reach Render |
+| Tests | types; its own 16 tests; all tests for Kelowna and Boston. On GitHub it has run after `check` and found nothing to merge. It has merged nothing yet. Marking a draft ready did not start it (pull request 19): GitHub blocks `pull_request_target`, which it no longer uses |
+| Next action | the user merges the correction by hand, then watches the first merge it makes reach Render |
+
+### WS-COVERAGE
+
+| Field | Value |
+|---|---|
+| Task | Q001 (MAP-010, issue 9): grade what the released map shows in each of the 111 areas and the land between them, with a script that can be run again, and rank the gaps |
+| Status | ready for validation |
+| Branch | `claude/coverage-audit` |
+| Owner | the session started with `/living-ok-build Q001` |
+| Owns | none |
+| Interfaces | none: it only reads the baked map, `areas.geojson`, `bake.json`, `city.json` and the registry |
+| Kind | new |
+| Session | `session_01VtiR9QUXkPvzHY9bPth6QQ` |
+| Worktree | the session's own container |
+| Agreed shared files | none owned by another |
+| Modifies | `docs/COVERAGE-AUDIT.md` `cities/kelowna/audit/` `docs/WORK-QUEUE.md` (its own row and section, and the two lines around the table that said Q001 was not authorised, which the user asked for) `docs/WORKTREE-REGISTER.md` (this entry) |
+| Against main | `6168a3d` merged in, as the user asked; 0 behind |
+| Depends on | nothing. Measures `living-kelowna-city-35b1cece0c.tar` |
+| Tests | types; all tests for Kelowna; the page build for Kelowna; its own 11 tests; measured twice with the same result. Ten areas looked at on screen, by night and by day |
+| Next action | the user reads `docs/COVERAGE-AUDIT.md`. Its pull request to main was opened with the user's yes on 25 December 2026 |
 
 ### WS-GEOGRAPHY
 
@@ -423,10 +444,10 @@ Settled: the numbers, by the release of 25 December.
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another. WS-COVERAGE is doing Q001: its state and authorisation in the queue are left as they are |
 | Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `docs/WORKTREE-REGISTER.md` (this entry) `docs/GEOGRAPHIC-PROGRAMME.md` `docs/GEOGRAPHIC-OPPORTUNITIES.md` `docs/regions/` `docs/PENTICTON-LANDMARKS.md` `cities/kelowna/tests/geographic-programme.test.ts` |
-| Against main | nothing behind at `6168a3d`. A trial merge is clean with main, WS-RELEASE and WS-NORTHEND. With WS-COVERAGE only this register conflicts, as both add an entry at its end: keep both |
-| Risks | the summed grades are the audit's on `claude/coverage-audit` at `10a80c5`, of a map from before the surveyed ground. The outcome of Q001 in the queue was refined at the user's request while WS-COVERAGE is at work on it: the wider report is not part of what the user authorised there until they say so in that session. The user accepted its report on 25 December 2026: its own branch has to record that |
+| Against main | `8c27d73` is merged in, with the audit and the map on surveyed ground; 0 behind |
+| Risks | the summed grades are the audit's, of `living-kelowna-city-35b1cece0c.tar`. The map has changed since: `0f9517d669` has surveyed ground in part of Kelowna, so REG-03 is graded too low for its ground. The outcome of Q001 in the queue was refined at the user's request while WS-COVERAGE was at work on it: the wider report is not part of what the user authorised there until they say so in that session. The user accepted its report on 25 December 2026. Its row still says `review`: that is for its own session to change |
 | Depends on | nothing |
-| Tests | passed on 25 December 2026: types; Kelowna 501 (4 skipped); Boston 441 (6 skipped); production build. The new test was seen to fail on six deliberate mistakes. All of it was run again with the audit's grades and the list of Q009: the same numbers. Nothing was looked at in the browser: nothing drawn has changed |
+| Tests | passed on 25 December 2026: types; Kelowna 501 (4 skipped); Boston 441 (6 skipped); production build. The new test was seen to fail on six deliberate mistakes. All of it was run again after `8c27d73` was merged in: Kelowna 503, Boston 443. Nothing was looked at in the browser: nothing drawn has changed |
 | Can resume | yes |
 | Next action | the user agrees, changes or refuses the list of Q009. The user asks the First Nations themselves (PD-13) |
 

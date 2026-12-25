@@ -10,7 +10,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 
 | Queue ID | Work | Backlog | Mode | State | Authorisation | Waits for |
 |---|---|---|---|---|---|---|
-| Q001 | Regional map coverage audit | MAP-010 | research | proposed | not authorised | nothing but the yes |
+| Q001 | Regional map coverage audit | MAP-010 | research | review | authorised by the user, 25 December 2026: grade all 111 areas and the land between them on the released map `living-kelowna-city-35b1cece0c.tar`, as a report and a script that can be run again; branch `claude/coverage-audit`; no application file changes | nothing |
 | Q002 | Data provenance, freshness and observed/estimated framework | MAP-049, MAP-050, MAP-051 | assessment | proposed | not authorised | nothing but the yes, for the assessment |
 | Q003 | Reusable layer architecture assessment | MAP-057 | assessment | proposed | not authorised | nothing but the yes; better after Q002 |
 | Q004 | Universal layer management | MAP-002 | implementation | proposed | not authorised | Q002, Q003 |
@@ -20,7 +20,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | proposed | not authorised | better after Q001 |
 | Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | review | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
 
-Q001, Q002, Q003, Q008 and Q009 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
+Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
 ### Who holds the shared files
 
@@ -111,11 +111,11 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | Measures areas that every feature workstream is changing, and changes none of their files. Their unmerged work is reported as "under way" |
 | Before starting | fetch; decide with the user which map is measured (the released one is suggested, `living-kelowna-city-825a949df0.tar` on 25 December, with a note on what open branches will change); read the register |
 | Mode | research |
-| State | proposed |
+| State | review |
 | Readiness | every condition for `ready` appears to be met: no hard dependency, no shared file, no open decision |
-| Authorisation | not authorised |
+| Authorisation | authorised by the user, 25 December 2026: grade all 111 areas and the land between them on the released map `living-kelowna-city-35b1cece0c.tar`, as a report and a script that can be run again; branch `claude/coverage-audit`; no application file changes |
 | Accepted when | the criteria of MAP-010 are met, no application file has changed, and the user has read the report |
-| Handover | the report, how to run the script again, which map and checksum it measured, areas that could not be graded, leads tested and untested |
+| Handover | [COVERAGE-AUDIT.md](COVERAGE-AUDIT.md): the report, how to run the script again, which map and checksum it measured, areas that could not be graded, leads tested and untested |
 
 ### Q002
 
@@ -294,7 +294,7 @@ On main since 25 December 2026: golf, courts, the North End, Mission, Midtown an
 | WS-KETTLE: Kettle Valley, surveyed ground | `claude/dreamy-gates-wgleo5` | MAP-011, MAP-012, MAP-040 | later neighbourhoods only |
 | Rutland, joined by WS-RELEASE | `claude/rutland`, `claude/next-release` | MAP-011, MAP-020 | later neighbourhoods only |
 | WS-RAILTRAIL: the trail's line, a tour of nine stops, labels and cards | `claude/nice-newton-yh9198` | MAP-009, MAP-019, MAP-020, MAP-044, MAP-047 | the network around it and other stories, never the trail itself |
-| WS-COVERAGE: the coverage audit, Q001 | `claude/coverage-audit`. The user accepted its report on 25 December 2026; its own branch has its row | MAP-010 | nothing: it *is* the item. Its grades are summed up by [region](GEOGRAPHIC-PROGRAMME.md#the-eight-regions) |
+| WS-COVERAGE: the coverage audit, Q001 | `claude/coverage-audit`, on main. The user accepted its report on 25 December 2026; its row above is for its own session to close | MAP-010 | nothing: it *is* the item. Its grades are summed up by [region](GEOGRAPHIC-PROGRAMME.md#the-eight-regions) |
 | WS-GEOGRAPHY: the regions, the register of opportunities | `claude/geographic-programme` | all, by place | planning only. It builds nothing |
 | WS-GOVERNANCE: register, protocol, hooks | `chore/worktree-governance` | none | this queue relies on it and changes none of it |
 

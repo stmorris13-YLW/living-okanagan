@@ -1,0 +1,475 @@
+{
+ "note": "Every fixed instrument the page showed at the time given, from a run of the app's own server (/api/snapshot). The snow stations' host could not be reached from there: theirs are the places in adapters/env/mountain.ts.",
+ "at": "2026-12-25T08:39Z",
+ "instruments": [
+  {
+   "kind": "air",
+   "name": "Air quality, Central Okanagan",
+   "lat": 49.8833333333333,
+   "lon": -119.483333333333,
+   "source": "air-quality-health"
+  },
+  {
+   "kind": "air",
+   "name": "Air quality, North Okanagan",
+   "lat": 50.2583333333333,
+   "lon": -119.266666666667,
+   "source": "air-quality-health"
+  },
+  {
+   "kind": "camera",
+   "name": "Callan Road",
+   "lat": 49.656746,
+   "lon": -119.700008,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "camera",
+   "name": "Highway 6 at Mountain View Avenue",
+   "lat": 50.241304,
+   "lon": -118.978992,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "camera",
+   "name": "Highway 97 at Highway 33 in Kelowna",
+   "lat": 49.889277,
+   "lon": -119.4210821,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "camera",
+   "name": "Highway 97 at Highway 97C",
+   "lat": 49.804376,
+   "lon": -119.665134,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "camera",
+   "name": "Highway 97 in Lake Country by Wood Lake",
+   "lat": 50.057111,
+   "lon": -119.407653,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "camera",
+   "name": "Kalamalka Lookout",
+   "lat": 50.212062,
+   "lon": -119.30546,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "camera",
+   "name": "McCulloch",
+   "lat": 49.757721,
+   "lon": -119.126135,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "camera",
+   "name": "WR Bennett Bridge east approach at Abbott Street",
+   "lat": 49.88378,
+   "lon": -119.4995,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "camera",
+   "name": "WR Bennett Bridge east end",
+   "lat": 49.88131,
+   "lon": -119.5019,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "camera",
+   "name": "WR Bennett Bridge mid-span",
+   "lat": 49.87867,
+   "lon": -119.5156,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "camera",
+   "name": "WR Bennett Bridge west end",
+   "lat": 49.87784,
+   "lon": -119.5201,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "gauge",
+   "name": "B.X. Creek at Swan Lake",
+   "lat": 50.26975,
+   "lon": -119.2771,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "B.X. Creek at the ranch park",
+   "lat": 50.28122,
+   "lon": -119.23378,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Belgo Creek",
+   "lat": 50.00041,
+   "lon": -119.07283,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Bessette Creek, Lumby",
+   "lat": 50.25247,
+   "lon": -118.96124,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Bessette Creek, below Lumby",
+   "lat": 50.2979,
+   "lon": -118.85912,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Clark Creek, Winfield",
+   "lat": 50.04875,
+   "lon": -119.33597,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Coldstream Creek",
+   "lat": 50.21671,
+   "lon": -119.22455,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Dennis Creek",
+   "lat": 49.62417,
+   "lon": -119.38143,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Kalamalka Lake",
+   "lat": 50.22992,
+   "lon": -119.27442,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Lambly Creek",
+   "lat": 49.99692,
+   "lon": -119.61572,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Mission Creek, East Kelowna",
+   "lat": 49.87793,
+   "lon": -119.41347,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Okanagan Lake at Kelowna",
+   "lat": 49.88613,
+   "lon": -119.49966,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Okanagan River at Penticton",
+   "lat": 49.49852,
+   "lon": -119.61536,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Pearson Creek",
+   "lat": 49.88675,
+   "lon": -119.06136,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Shatford Creek",
+   "lat": 49.42746,
+   "lon": -119.75155,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Skaha Lake at Okanagan Falls",
+   "lat": 49.42642,
+   "lon": -119.57508,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Trapping Creek",
+   "lat": 49.56537,
+   "lon": -119.05196,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Trout Creek, Summerland",
+   "lat": 49.56797,
+   "lon": -119.63172,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Vance Creek",
+   "lat": 50.28432,
+   "lon": -118.94704,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Vernon Creek, Lake Country",
+   "lat": 50.02881,
+   "lon": -119.40158,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Vernon Creek, near its mouth",
+   "lat": 50.25792,
+   "lon": -119.30114,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "West Kettle River",
+   "lat": 49.70292,
+   "lon": -119.09247,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Whiteman Creek",
+   "lat": 50.212,
+   "lon": -119.54375,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "snow",
+   "name": "Beaverdell",
+   "lat": 49.4564,
+   "lon": -119.0886,
+   "source": "mountain-snow"
+  },
+  {
+   "kind": "snow",
+   "name": "Greyback Reservoir",
+   "lat": 49.61634,
+   "lon": -119.42268,
+   "source": "mountain-snow"
+  },
+  {
+   "kind": "snow",
+   "name": "McCulloch",
+   "lat": 49.76731,
+   "lon": -119.12403,
+   "source": "mountain-snow"
+  },
+  {
+   "kind": "snow",
+   "name": "Mission Creek",
+   "lat": 49.94467,
+   "lon": -118.9497,
+   "source": "mountain-snow"
+  },
+  {
+   "kind": "snow",
+   "name": "Oyama Lake",
+   "lat": 50.11633,
+   "lon": -119.279,
+   "source": "mountain-snow"
+  },
+  {
+   "kind": "snow",
+   "name": "Whiterocks Mountain",
+   "lat": 50.01669,
+   "lon": -119.7461,
+   "source": "mountain-snow"
+  },
+  {
+   "kind": "weather",
+   "name": "Belgo",
+   "lat": 49.88,
+   "lon": -119.38,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Bella Vista",
+   "lat": 50.26,
+   "lon": -119.34,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Benvoulin",
+   "lat": 49.87,
+   "lon": -119.45,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Blue Springs",
+   "lat": 50.25,
+   "lon": -118.87,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "East Kelowna",
+   "lat": 49.87,
+   "lon": -119.42,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Ellison",
+   "lat": 49.95,
+   "lon": -119.37,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Glenmore",
+   "lat": 49.92,
+   "lon": -119.42,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Kelowna Airport",
+   "lat": 49.9572,
+   "lon": -119.378,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Lavington",
+   "lat": 50.23,
+   "lon": -119.1,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Lumby",
+   "lat": 50.22,
+   "lon": -119.03,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Naramata Bench",
+   "lat": 49.53,
+   "lon": -119.57,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Oyama",
+   "lat": 50.09,
+   "lon": -119.36,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Penticton Airport",
+   "lat": 49.4626,
+   "lon": -119.602,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "South Kelowna",
+   "lat": 49.83,
+   "lon": -119.45,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Summerland",
+   "lat": 49.559178,
+   "lon": -119.645871,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Summerland Front Bench",
+   "lat": 49.58,
+   "lon": -119.65,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Summerland Upper South",
+   "lat": 49.57,
+   "lon": -119.68,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Summerland, Jones Flat",
+   "lat": 49.61,
+   "lon": -119.69,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "UBC Okanagan",
+   "lat": 49.940767,
+   "lon": -119.400214,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Vernon, BX",
+   "lat": 50.29,
+   "lon": -119.23,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Vernon, Coldstream",
+   "lat": 50.2233,
+   "lon": -119.1936,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Vernon, Mission Hill",
+   "lat": 50.239472,
+   "lon": -119.29047,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "West Kelowna",
+   "lat": 49.84,
+   "lon": -119.63,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Winfield North",
+   "lat": 50.06,
+   "lon": -119.43,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Winfield South",
+   "lat": 50.05,
+   "lon": -119.42,
+   "source": "weather-stations"
+  }
+ ]
+}
