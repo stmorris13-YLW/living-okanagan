@@ -14,7 +14,7 @@ are never reused, renumbered or given another meaning. A new item takes the next
 | What it waits for, and why | [PRODUCT-DEPENDENCIES.md](PRODUCT-DEPENDENCIES.md). The "Depends on" row here repeats it in short |
 | What comes next, whether it is ready, and whether it is allowed | [WORK-QUEUE.md](WORK-QUEUE.md) |
 | Who is working on what, and which files are theirs | `docs/WORKTREE-REGISTER.md`, which comes with [pull request 1](https://github.com/stmorris13-YLW/living-okanagan/pull/1) |
-| The task itself, once there is one | a GitHub issue. **Issues are switched off in this repository** (25 December 2026); until they are on, this file and the queue stand in |
+| The task itself, once there is one | a GitHub issue, made when it is about to be needed: see the [work queue](WORK-QUEUE.md#github-issues) |
 
 `tests/product-backlog.test.ts` fails when an ID is missing or doubled, when a dependency or queue row names something that does not exist, or when these documents disagree.
 
@@ -169,7 +169,7 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 | Scope | One index for everything that can be found; results grouped or labelled by kind; ranking that puts well-known and nearby things first; a sensible answer when nothing is found; the same behaviour by keyboard and touch. |
 | Not included | Address-level geocoding, routing and directions, free-form questions, and sending what people type to an outside service. |
 | What exists today | Search exists (key `/`): places, streets, live vehicles and events, city landmarks, peaks, lifts and runs, without needing accents. Words may come in any order, and a place can have other names. |
-| Depends on | Hard: none. Soft: MAP-003, MAP-057. Shared: SI-01, SI-02. Decisions: PD-03 |
+| Depends on | Hard: none. Soft: MAP-003, MAP-057. Shared: SI-01, SI-02 |
 | Data | Uses what the map already holds. No new source. Closed or renamed places need a list that somebody keeps. |
 | Technical | Extend `renderSearch()` in `web/src/ui/app.ts` and the `Poi` shape; no second index. Each result needs an identifier that stays the same between map releases, which MAP-007 relies on. |
 | Existing work | WS-COURTS and WS-GOLF both changed search; the two are together on main. Build on that. |
@@ -195,7 +195,7 @@ Accepted when:
 | Scope | One panel for all layers: groups that suit this region, a filter, presets for common purposes, a line on source, basis and freshness for each, and the remembered choice. |
 | Not included | New data layers themselves; uploading one's own layers; editing data; a layer-ordering tool. |
 | What exists today | A Layers drawer exists (key `L`): grouped switches, counts, a note such as "simulated" or "estimate", choices kept in the browser, empty layers folded away. Groups come from Boston ("Harbor & sky", "Under the city"). No source, freshness, filter or presets there. |
-| Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-03. Decisions: PD-03 |
+| Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-03 |
 | Data | Needs each layer's source record and health, which `registry/` and `/api/sources` already hold for feeds. |
 | Technical | Extend `LAYERS` in `web/src/live/layers.ts` within the boundaries Q003 recommends. `LAYERS` is shared by every city: names and groups for this one belong in `city.json`. |
 | Existing work | WS-GOLF added a layer in `layers.ts`; WS-COURTS draws marks for trails, courts and places to go that are not in the layer list. Both are on main. |
@@ -221,7 +221,7 @@ Accepted when:
 | Scope | One panel shape for every kind of feature; a stated order for what a click selects when things overlap; basis, source and age in the same place on each; related actions; what is near. |
 | Not included | New facts about features; editing; comments or reviews by visitors. |
 | What exists today | Cards exist for vehicles, instruments, cameras, events, buildings and landmarks, with a provenance line on live things and a "Nearby" list. Every kind of place has one shared card (`web/src/ui/place.ts`), with "representative" and "partly representative" beside the kind. |
-| Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-02. Decisions: PD-03 |
+| Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-02 |
 | Data | Needs source and basis for baked features, which today are described for the map as a whole and not for each feature. |
 | Technical | **Start from `web/src/ui/place.ts`; do not write another card.** What remains is to bring live things, buildings and overlays to the same structure, and to state the picking order. Text from feeds goes through `textContent`, as now. |
 | Existing work | WS-GOLF wrote the shared card; WS-COURTS's places use it. This item takes over from there and repeats none of it. |
@@ -1564,7 +1564,7 @@ Accepted when:
 | Scope | **Assessment first (Q003).** How a layer declares its data, source, basis, drawing, picking, card, search entries and legend, once. Then only the changes the user approves. |
 | Not included | A rewrite; changing the renderer; moving finished workstreams onto a new pattern without need. |
 | What exists today | Several patterns side by side: feed layers in `layers.ts`, baked overlays, burned land, golf, and the outdoors marks, each with its own drawing and picking. All are wired up in `main.ts`, which is where branches conflict. |
-| Depends on | Hard: none. Soft: MAP-049. Shared: SI-01, SI-03. Decisions: PD-03 |
+| Depends on | Hard: none. Soft: MAP-049. Shared: SI-01, SI-03 |
 | Data | None. |
 | Technical | The engine names no place, and other cities use it. Any change has to be possible in small steps, each leaving every city as it was. |
 | Existing work | Touches files every feature workstream has used. No open branch changes the app shell or the layer list (25 December); look again before building. |

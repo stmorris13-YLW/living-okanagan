@@ -25,7 +25,7 @@ To give a role to a workstream, put its ID here in backticks.
 
 ## Where things stand
 
-Looked up on GitHub on 25 December 2026, about 05:10 UTC, with main at `ea37126`. Where this and a workstream's own entry differ, this is the newer. The entries themselves are left for their workstreams to bring up to date, as the rule above says.
+Looked up on GitHub on 25 December 2026, about 06:15 UTC, with main at `6f2ab74`. Where this and a workstream's own entry differ, this is the newer. The entries themselves are left for their workstreams to bring up to date, as the rule above says.
 
 Six workstreams reached main together that day, with their map, by pull request 3, which the user merged. That their commits are on main does not say that their task is finished: only the workstream or the user can.
 
@@ -36,18 +36,13 @@ Six workstreams reached main together that day, with their map, by pull request 
 | `claude/awesome-curie-qynmlx` (WS-MISSION) | `7fcac66` | nothing |
 | `claude/sweet-feynman-xvfl5h` (WS-MIDTOWN) | `93e08a5` | nothing. Its session made `claude/next-release` |
 | `claude/dreamy-gates-wgleo5` (WS-KETTLE) | `d99165b` | nothing by git's count, but its unfinished `height()` and `drape()` were **left out by hand** when it was merged |
-| `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND) | `13c3970` | 5 commits: surveyed ground along Mission Creek and Lower Mission. Work goes on |
-| `claude/modest-ptolemy-5amail` (WS-PANDOSY) | `3332b34` | 4 commits: Gyro Beach Park. The village itself is on main (pull request 2) |
-| `claude/practical-allen-jpphmr` (WS-BEACHES) | `ad89b25` | all 10 commits |
-| `claude/next-release` | `ea37126` | nothing; the same as main. Reported by the coordinating session at 05:03 UTC: the Midtown session is joining Beaches, Gyro and Rutland there |
-
-**Work without an entry**, whose sessions are to add one:
-
-| Branch | At | What it is |
-|---|---|---|
-| `claude/rutland` | `c38f5e0` | 8 commits: Rutland up close |
-| `claude/nice-newton-yh9198` | `589cea6` | 1 commit: a tour of the Okanagan Rail Trail |
-| `claude/hopeful-planck-x7n0hj` | `efbdb01` | 3 commits: the skill `/living-ok-build` |
+| `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND) | `9ca2a4f` | 7 commits: surveyed ground. Work goes on |
+| `claude/modest-ptolemy-5amail` (WS-PANDOSY) | `3332b34` | 4 commits: Gyro Beach Park, joined in `claude/next-release`. The village itself is on main (pull request 2) |
+| `claude/practical-allen-jpphmr` (WS-BEACHES) | `ad89b25` | all 10 commits, joined in `claude/next-release` |
+| `claude/rutland`, which has no entry of its own | `c38f5e0` | all 8 commits, joined in `claude/next-release` |
+| `claude/next-release` (WS-RELEASE) | `3d0fcd8` | Beaches, Gyro and Rutland together. Its entry is on that branch until it is merged. **Needs a map release before the merge** |
+| `claude/nice-newton-yh9198` (WS-RAILTRAIL) | `aaad08f` | the Okanagan Rail Trail. Its entry is on that branch until it is merged |
+| `chore/worktree-governance`, `claude/hopeful-planck-x7n0hj` (WS-SKILL) | | nothing: pull requests 1 and 4 |
 
 ## Where the first entries come from
 
@@ -74,7 +69,7 @@ eight different folders on eight machines.
 | [WS-BEACHES](#ws-beaches) | `claude/practical-allen-jpphmr` | none | main first; must coordinate shared files |
 | [WS-KETTLE](#ws-kettle) | `claude/dreamy-gates-wgleo5` | all but its unfinished ground change | new work: main first |
 | [WS-GOVERNANCE](#ws-governance) | `chore/worktree-governance` | all of it (pull request 1) | new work: main first |
-| [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | none | ready for validation |
+| [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 
 ## Files more than one workstream has changed
@@ -323,11 +318,11 @@ Settled: the numbers, by the release of 25 December.
 | Kind | new |
 | Session | "Living Okanagan product backlog formalisation", `session_01VtiR9SxmBNWEjm41vX1ACY` |
 | Worktree | the session's own container |
-| Agreed shared files | `docs/WORKTREE-REGISTER.md` `docs/SHARED-NUMBERS.md` `docs/INTEGRATION.md` (WS-GOVERNANCE, asked for by the user on 25 December 2026: the corrections of that day on `chore/worktree-governance`) |
-| Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `tests/product-backlog.test.ts` |
-| Depends on | WS-GOVERNANCE, for the rules it refers to; the skill on `claude/hopeful-planck-x7n0hj`, for its part in it |
+| Agreed shared files | `docs/WORKTREE-REGISTER.md` `docs/SHARED-NUMBERS.md` `docs/INTEGRATION.md` (WS-GOVERNANCE, asked for by the user on 25 December 2026: the corrections of that day on `chore/worktree-governance`, and the leftovers of this register afterwards) |
+| Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `tests/product-backlog.test.ts` `.github/ISSUE_TEMPLATE/config.yml` `.github/ISSUE_TEMPLATE/bug.yml` |
+| Depends on | WS-GOVERNANCE, for the rules it refers to; WS-SKILL, for its part in it |
 | Tests | in the handover of its branch |
-| Next action | the user reads the documents and decides about the work queue |
+| Next action | the user picks what is authorised first |
 
 ### WS-SKILL
 
@@ -344,9 +339,9 @@ Settled: the numbers, by the release of 25 December.
 | Worktree | the session's own container |
 | Agreed shared files | `.claude/skills/living-ok-build/` (WS-GOVERNANCE, the user's yes to these changes on 25 December 2026) |
 | Modifies | `.claude/skills/living-ok-build/` `tests/living-ok-build-skill.test.ts` |
-| Depends on | WS-PRODUCT, for the work queue it reads. Until that is on main it reads it from WS-PRODUCT's branch |
+| Depends on | WS-PRODUCT, for the work queue it reads |
 | Tests | in the handover of its branch |
-| Next action | the user decides whether it goes to main |
+| Next action | the first live trial, with Q001 |
 
 ## Finished before the register
 
