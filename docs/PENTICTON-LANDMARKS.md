@@ -1,6 +1,6 @@
 # Landmarks for Penticton
 
-The result of [Q009](WORK-QUEUE.md#q009), an assessment that the user authorised on 25 December 2026. **Nothing here is built.** **The user agreed to the list on 25 December 2026**, as it stands here. Building it is a second yes: the cards and views are [Q010](WORK-QUEUE.md#q010), which is not authorised. It serves [OPP-702](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-07](regions/penticton.md).
+The result of [Q009](WORK-QUEUE.md#q009), an assessment that the user authorised on 25 December 2026. **Nothing here is built.** **The user agreed to the list on 25 December 2026**, as it stands here. Building it is a second yes: the cards and views are [Q010](WORK-QUEUE.md#q010), which the user authorised the same day. The models have no yes. It serves [OPP-702](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-07](regions/penticton.md).
 
 ## In short
 
@@ -11,7 +11,7 @@ The result of [Q009](WORK-QUEUE.md#q009), an assessment that the user authorised
 
 ## The ten
 
-Positions are the map's own local metres, east and south of its centre, as `at` in `city.json` takes them. "Reserve" is the distance to the nearest reserve boundary in the Province's data, measured from the City's own outline of the site where there is one.
+Positions are the map's own local metres, east and south of its centre, as `x` and `z` of a view. `at` of a landmark in `city.json` counts north, so there the second number is negative. "Reserve" is the distance to the nearest reserve boundary in the Province's data, measured from the City's own outline of the site where there is one.
 
 | | Landmark | Position | Reserve | Card or model | Why this one |
 |---|---|---|---|---|---|

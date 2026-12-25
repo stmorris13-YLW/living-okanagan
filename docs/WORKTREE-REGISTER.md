@@ -449,7 +449,7 @@ Settled: the numbers, by the release of 25 December.
 | Depends on | nothing |
 | Tests | passed on 25 December 2026: types; Kelowna 501 (4 skipped); Boston 441 (6 skipped); production build. The new test was seen to fail on six deliberate mistakes. All of it was run again after `2855900` was merged in: Kelowna 505, Boston 444. Nothing was looked at in the browser: nothing drawn has changed |
 | Can resume | yes |
-| Next action | the user says whether the cards of Penticton (Q010) may be built, and whether this branch goes to main. The user asks the First Nations themselves (PD-13) |
+| Next action | the user reads the draft pull request to main, opened with their yes on 25 December 2026, and marks it ready. The cards of Penticton (Q010) are WS-PENTICTON's. The user asks the First Nations themselves (PD-13) |
 
 ## Finished before the register
 
