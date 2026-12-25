@@ -23,6 +23,9 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 
 To give a role to a workstream, put its ID here in backticks.
 
+Where a role says that the user merges to main, the workflow `auto-merge` does it for them once a ready pull request passes its checks, except what it leaves to be merged by hand (the
+user's decision, 25 December 2026). See "Integration" in the protocol.
+
 ## Where things stand
 
 Looked up on GitHub on 25 December 2026, about 06:15 UTC, with main at `cd6103a`. Where this and a workstream's own entry differ, this is the newer. The entries themselves are left for their workstreams to bring up to date, as the rule above says.
@@ -73,6 +76,7 @@ eight different folders on eight machines.
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
 | [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
+| [WS-AUTOMERGE](#ws-automerge) | `claude/magical-pasteur-4k20yh` | none | ready for validation |
 
 ## Files more than one workstream has changed
 
@@ -383,6 +387,25 @@ Settled: the numbers, by the release of 25 December.
 | Depends on | for the second round: WS-NORTHEND's `148bcb1`, not the head of its branch. A release after it needs a yes of its own |
 | Tests | on `17fde90`: types; Kelowna 472 passed, 2 skipped; the bake's own tests. On `e9c9ada`: Boston 427, Seattle 416 and Toronto 431 passed. Page builds of Kelowna and Boston after main was merged, of Seattle and Toronto before. One full bake, compared tile by tile with the released map; looked at by day, at night, in snow and on a simulated phone, not on a real one |
 | Next action | merge `148bcb1`, see that what stands on the old ground still sits right, build the map, and show the user pictures of before and after |
+
+### WS-AUTOMERGE
+
+| Field | Value |
+|---|---|
+| Task | An agent on GitHub that merges pull requests to `main` once their checks pass |
+| Status | ready for validation |
+| Branch | `claude/magical-pasteur-4k20yh` |
+| Owner | the session `session_01VtiR9SpSNbtm77HA5rQQNE` |
+| Owns | none |
+| Interfaces | how work reaches `main`: a pull request that is ready and passes `check` is merged without a further yes, except those the agent holds for the user |
+| Kind | new |
+| Session | `session_01VtiR9SpSNbtm77HA5rQQNE` |
+| Worktree | the session's own container |
+| Agreed shared files | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` (WS-GOVERNANCE, the user's yes on 25 December 2026 to bringing the merge rule into line, there and under the roles above) |
+| Modifies | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` `.github/auto-merge.mjs` `.github/workflows/auto-merge.yml` `.github/workflows/check.yml` `tests/auto-merge.test.ts` `CONTRIBUTING.md` |
+| Depends on | nothing |
+| Tests | types; its own 14 tests; all tests for Kelowna and Boston; page builds of both. Run dry against the open pull requests on GitHub, and against 1 to 8. The workflow itself has not run: GitHub runs it only from `main` |
+| Next action | the user merges it by hand, then watches the first merge it makes reach Render |
 
 ## Finished before the register
 
