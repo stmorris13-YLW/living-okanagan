@@ -32,9 +32,9 @@ def polygons(g): return [p for p in shapely.get_parts(shapely.get_parts(g)) if p
 def shoreline(sand, lake, reach=9.0):
     """the part of the lake's edge that is a beach's own"""
     near = sand.buffer(reach); return shapely.intersection(shapely.intersection(lake, near.envelope.buffer(5)).boundary, near).difference(near.envelope.buffer(4).boundary.buffer(1.5))
-def joined(sand, lake, reach=7.0):
-    """what lies between a beach and the water where the map leaves a gap between them"""
-    loc = shapely.intersection(lake, sand.envelope.buffer(40)); u = shapely.union(sand, loc).buffer(reach).buffer(-reach); return shapely.intersection(u, sand.buffer(reach + 2)).difference(loc).difference(sand).buffer(0)
+def joined(sand, lake, but=(), reach=7.0):
+    """what lies between a beach and the water where the map leaves a gap between them, less what else is known to be there"""
+    loc = shapely.intersection(lake, sand.envelope.buffer(40)); u = shapely.union(sand, loc).buffer(reach).buffer(-reach); g = shapely.intersection(u, sand.buffer(reach + 2)).difference(loc).difference(sand); return (shapely.difference(g, shapely.union_all(list(but))) if len(but) else g).buffer(0)
 def under(sands, lake):
     """the bed out from the beaches, as far as it is drawn"""
     if not sands: return Polygon()
@@ -77,6 +77,8 @@ def heights(x, n, sand, lake, level, contours):
     if bed.any() and not bed.all():
         dist, (i, j) = ndimage.distance_transform_edt(bed, return_indices=True); at = np.where(np.isnan(z), base, z)[i, j]
         z = np.where(bed, np.minimum(at, level + .3) - fall(dist * step), z)
+        if not own.is_empty:      # beside the beach the bed sinks away, or a low lake would leave it dry up to where it stops, and square
+            side = ndimage.distance_transform_edt(~ras([own], True)) * step - dist * step; z = np.where(bed, z - 2.5 * smooth((side - 4) / (RUN * .7)) * smooth(dist * step / 5), z)
     z = ndimage.gaussian_filter(z, 1.1)
     off = lambda g, r: np.maximum(ndimage.distance_transform_edt(~ras([g], True)) * step - r, 0) if not g.is_empty else np.full(shp, 1e9)
     return z, np.minimum(off(sand, LAND), off(own, RUN))
@@ -118,13 +120,19 @@ class Fine:
         fx, fn, i, j = s.cell(x, n); k = s.at[j, i]; m = k >= 0
         if not np.any(m): return out
         u, v = (fx - i) * K, (fn - j) * K; p, q = np.minimum(u.astype(int), K - 1), np.minimum(v.astype(int), K - 1); a, b = u - p, v - q; Z = s.z; k_ = np.where(m, k, 0)
-        fine = (Z[k_, q, p] * (1 - a) + Z[k_, q, p + 1] * a) * (1 - b) + (Z[k_, q + 1, p] * (1 - a) + Z[k_, q + 1, p + 1] * a) * b; return np.where(m, fine, out)
+        A, B, C, D = Z[k_, q, p], Z[k_, q, p + 1], Z[k_, q + 1, p], Z[k_, q + 1, p + 1]      # flat on either side of the diagonal `squares` cuts along
+        return np.where(m, np.where(a + b <= 1, A + a * (B - A) + b * (C - A), D + (1 - a) * (C - D) + (1 - b) * (B - D)), out)
     def squares(s, x0, n0, size):
-        """the squares a tile's ground is cut into: the map's own, and the finer ones in their place"""
+        """the squares a tile's ground is cut into: the map's own, and the finer ones in their place. A finer one that is bent comes as two
+        triangles (five points each, like a square, one of them twice): what is laid on the ground is cut up apart from the ground, and
+        only where both are flat does neither show through the other"""
         k = round(size / s.c); i0, j0 = round((x0 - s.x0) / s.c), round((n0 - s.n0) / s.c); i, j = np.meshgrid(np.arange(k), np.arange(k)); i, j = i.ravel(), j.ravel()
         inside = (i + i0 >= 0) & (j + j0 >= 0) & (i + i0 < s.at.shape[1]) & (j + j0 < s.at.shape[0]); f = np.zeros(len(i), bool); f[inside] = s.at[j[inside] + j0, i[inside] + i0] >= 0
         out = [shapely.box(x0 + i[~f] * s.c, n0 + j[~f] * s.c, x0 + (i[~f] + 1) * s.c, n0 + (j[~f] + 1) * s.c)]; h = s.c / K; p, q = np.meshgrid(np.arange(K), np.arange(K)); p, q = p.ravel(), q.ravel()
-        if f.any(): a, b = (x0 + i[f, None] * s.c + p * h).ravel(), (n0 + j[f, None] * s.c + q * h).ravel(); out.append(shapely.box(a, b, a + h, b + h))
+        if f.any():
+            a, b = (x0 + i[f, None] * s.c + p * h).ravel(), (n0 + j[f, None] * s.c + q * h).ravel(); z = s.z[s.at[j[f] + j0, i[f] + i0]]; t = (z[:, :-1, :-1] + z[:, 1:, 1:] - z[:, :-1, 1:] - z[:, 1:, :-1]).reshape(-1) != 0
+            out.append(shapely.box(a[~t], b[~t], a[~t] + h, b[~t] + h)); a, b = a[t], b[t]
+            for tri in (((0, 0), (1, 0), (0, 1), (0, 1), (0, 0)), ((1, 0), (1, 1), (0, 1), (0, 1), (1, 0))): out.append(shapely.polygons(np.stack([np.column_stack([a + u * h, b + v * h]) for u, v in tri], 1)))
         return np.concatenate(out)
     def close(s, g): return not s.zone.is_empty and s.zone.intersects(g)
     def lower(s, by=.45, full=.5):

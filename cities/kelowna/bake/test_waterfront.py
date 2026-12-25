@@ -31,9 +31,9 @@ def test_washrooms_stand_on_the_ground_and_as_high_as_surveyed():
         P = m['pieces'](1000.0, -500.0, 343.0); V = np.vstack([p[0] for p in P]); assert 343 + 2.8 < V[:, 2].max() < 343 + 6.5 and V[:, 2].min() < 342, m['name']
         assert (np.abs(V[:, :2].mean(0) - (1000, -500)) < 4).all() and np.abs(V[:, :2] - (1000, -500)).max() < 22, m['name']
         for v, t, *_ in P: assert np.isfinite(v).all() and len(t) % 3 == 0 and np.max(t) < len(v)
-def test_the_apple_is_round_and_stands_on_its_outline():
-    P = next(m for m in landmarks.MODELS if m['name'] == 'The Apple')['pieces'](0.0, 0.0, 0.0); V = np.vstack([p[0] for p in P]); assert abs(V[:, 2].max() - 4.818) < .2 and np.abs(V[:, :2]).max() < 6
-    skin = max(P, key=lambda p: len(p[0]))[0]; w = np.hypot(*skin[:, :2].T); assert 3 < w.max() < 3.7 and w[skin[:, 2] > skin[:, 2].max() - .01].min() > 1      # a hollow at the top
+def test_the_apple_is_round_and_has_a_hollow_at_the_top():
+    P = next(m for m in landmarks.MODELS if m['name'] == 'The Apple')['pieces'](0.0, 0.0, 0.0); V = np.vstack([p[0] for p in P]); assert abs(V[:, 2].max() - 4.4) < .2 and np.abs(V[:, :2]).max() < 6
+    skin = max(P, key=lambda p: len(p[0]))[0]; w = np.hypot(*skin[:, :2].T); assert 2.4 < w.max() < 3.2 and w[skin[:, 2] > skin[:, 2].max() - .01].min() > 1
 def test_every_building_of_ours_has_a_card_of_its_very_name():
     import beachside; C = {m['name']: m for m in json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8'))['landmarks']}; o = W._lonlat(Point(0, 0))
     for m in beachside.models(landmarks.Kit, landmarks._m):      # a click on a building finds its card by the name

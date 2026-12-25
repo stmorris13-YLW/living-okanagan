@@ -28,7 +28,15 @@ def test_the_rest_of_the_map_keeps_its_own_heights():
 
 def test_a_tile_is_cut_into_squares_once():
     f = fine(); q = f.squares(-500, -500, 1000); assert abs(shapely.area(q).sum() - 1e6) < 1 and abs(shapely.union_all(q).area - 1e6) < 1
-    assert len(q) == 1024 + 63 * int((f.at[4:36, 4:36] >= 0).sum()) and f.close(box(-50, -50, 50, 50)) and not f.close(box(300, 300, 400, 400))
+    n = 1024 + 63 * int((f.at[4:36, 4:36] >= 0).sum()); assert n < len(q) <= n + 64 * len(f.z) and (shapely.get_num_coordinates(q) == 5).all() and f.close(box(-50, -50, 50, 50)) and not f.close(box(300, 300, 400, 400))
+
+def test_every_piece_is_flat_so_nothing_shows_through():
+    f = fine(lines=[(LineString([(4 + n % 3 * 5, -400), (9 - n % 2 * 6, 400)]), e) for n, e in enumerate((100.0, 101.0, 102.0))]); r = np.random.default_rng(2); bent = 0
+    for g in f.squares(-500, -500, 1000):
+        c = shapely.get_coordinates(g)[:4]; z = f(c[:, 0], c[:, 1])
+        if g.area > 500: continue
+        w = r.dirichlet((1, 1, 1)); m = w @ c[:3]; assert abs(f(m[:1], m[1:])[0] - w @ z[:3]) < 1e-9; bent += len(np.unique(c, axis=0)) == 3
+    assert bent > 100, bent
 
 def test_strip_is_the_land_along_the_water():
     park = box(-20, -30, 80, 30); q = B.strip(park, LAKE, 8); assert q.area > 8 * 58 and q.bounds[0] >= -.01 and q.bounds[2] <= 8.01 and q.bounds[3] <= 35.01
@@ -37,8 +45,16 @@ def test_strip_is_the_land_along_the_water():
 def test_a_gap_between_sand_and_water_is_filled():
     g = B.joined(box(5, -40, 25, 40), LAKE); assert g.contains(Point(2.5, 0)) and not g.intersects(LAKE.buffer(-.1)) and B.joined(SAND, LAKE).area < 30      # no more than the corners rounded off
 
+def test_the_filling_leaves_what_else_is_there_and_may_be_none_at_all():
+    rock = box(1, -10, 4, 10); g = B.joined(box(5, -40, 25, 40), LAKE, [rock]); assert g.intersection(rock).area < 1e-6 and g.contains(Point(2.5, 20)) and not g.contains(Point(2.5, 0))
+    none = B.polygons(B.joined(box(300, -60, 325, 60), LAKE)); assert none == [] and len(shapely.STRtree([]).query(box(0, 0, 9, 9), predicate='intersects')) == 0      # bake.py asks for what crosses a tile, of none too
+
 def test_the_bed_reaches_out_from_the_beach_alone():
     u = B.under([SAND], LAKE); assert u.contains(Point(-B.RUN + 3, 0)) and not u.contains(Point(-B.RUN - 3, 0)) and not u.contains(Point(-5, 150)) and u.intersection(box(1, -99, 99, 99)).is_empty
+
+def test_the_bed_sinks_away_beside_the_beach():
+    f = fine(); front = at(f, -8); z = [at(f, -8, 60 + k) for k in (0, 12, 24, 38)]; assert abs(z[0] - front) < .15 and z[1] >= z[2] > z[3], (front, z)
+    assert front > LEVEL - .7 and z[3] < LEVEL - 1.3 and at(f, 1, 60 + 38) > LEVEL - .5, z      # a low lake is some 1.2 m below a full one
 
 def test_shallows_cover_all_of_the_sand_and_fade_out():
     f = fine(); o = lambda x, n=0.0: float(f.out(np.array([float(x)]), np.array([float(n)]))[0])

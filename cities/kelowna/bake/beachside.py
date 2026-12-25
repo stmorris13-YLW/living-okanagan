@@ -1,6 +1,6 @@
 """The washrooms and changing rooms of Kelowna's beaches, and the Apple at Gyro Beach, built by hand like the landmarks (landmarks.py), which adds these to its own.
 Where each stands, its outline and its height are the City's survey's (its open data, "Building outlines"), but for two that only
-Overture has (Sarsons, Sutherland Bay). Walls, doors, roofs and colours are ours: representative, and city.json says so on the cards.
+Overture has (Sarsons, Sutherland Bay), and the Apple, which no survey outlines: it stands where a visitor's GPS put it, its size ours. Walls, doors, roofs and colours are ours: representative, and city.json says so on the cards.
 Strathcona and Kinsmen have washrooms too, which neither source shows: there is none here rather than one in the wrong place."""
 import math, numpy as np
 from shapely.geometry import LineString, Point, Polygon
@@ -48,9 +48,9 @@ def shelter(Kit, outline, high):
         return k.set(x, n, g)
     return pieces
 def apple(Kit, outline, high, face):
-    """a snack kiosk in the shape of an apple, on the outline's own floor, its window towards `face`, in degrees from east"""
+    """a snack kiosk in the shape of an apple, on a floor of its own, its window towards `face`, in degrees from east"""
     def pieces(x, n, g):
-        k = Kit(); p = Polygon(outline); R = min(p.exterior.distance(Point(0, 0)), 3.6); a = math.radians(face)
+        k = Kit(); p = Polygon(outline); R = p.exterior.distance(Point(0, 0)) - .4; a = math.radians(face)
         def slab(at, r0, r1, wide, z0, z1, colour):      # a box that stands out of the skin, `at` radians from the window
             c, s = math.cos(a + at), math.sin(a + at); k.add(extrude(Polygon([(r0 * c - v * s, r0 * s + v * c) if i < 2 else (r1 * c - v * s, r1 * s + v * c) for i, v in enumerate((wide / 2, -wide / 2, -wide / 2, wide / 2))]).buffer(0), z0, z1, 0), colour)
         k.add(extrude(p.buffer(.5, join_style='mitre'), -.5, .08, 3.5), PAVE); h = high - .75
@@ -72,7 +72,7 @@ def models(Kit, _m):
         _m('Waterfront Park concession', -170.7, 677.7, 5, B([(11.5, 4.1), (2.1, 10.6), (-3.7, 3.8), (-7.1, 1.1), (-10.8, -.7), (-6.1, -10.6), (-.5, -7.8), (4.1, -4.1)], 6.4, 130, 3, wall='#cfc6b4', top='#5f6b70', rise=.6, eave=.9, hatches=2)),
         _m('Gyro Beach washrooms', 381.4, -3576.4, 4, B(rect(14.7, 9.4, 128), 4.4, 218, 6, wall='#e3ddd0', roof='skillion', rise=1.0, eave=1.1, showers=((-7.6, -4.4), (-6.2, -6.2)))),
         _m('Gyro Beach north washrooms', 323.4, -3486.1, 4, B([(5.2, -3.7), (3.8, 4.9), (-5.1, 3.6), (-4.0, -4.8)], 5.6, 7, 3, wall='#c7b79c', roof='pyramidal', rise=2.4)),
-        _m('The Apple', 449.5, -3628.9, 4, apple(Kit, [(5.0, -1.0), (1.3, 4.9), (-5.0, 1.0), (-1.3, -4.9)], 4.818, 165)),
+        _m('The Apple', 400.0, -3605.6, 4, apple(Kit, rect(6.4, 6.4, 40), 4.4, 220)),
         _m('Rotary Beach washrooms', 695.6, -4234.8, 4, B([(7.4, -3.6), (5.3, 6.3), (-7.4, 3.6), (-5.3, -6.3)], 2.9, 282, 4, showers=((-7.9, -2.5),))),
         _m('Sarsons Beach washrooms', -139.0, -6794.0, 3, B(rect(7.3, 4.6, 43), 3.2, 133, 2, roof='pyramidal', rise=.9, eave=.45)),
         _m('Bertram Creek washrooms', -4472.0, -11186.0, 4, B([(6.2, 3.9), (-5.0, 5.4), (-6.2, -3.9), (5.0, -5.4)], 4.8, 82, 4, wall='#b59a78', top='#4d5a48', roof='pyramidal', rise=2.0)),
