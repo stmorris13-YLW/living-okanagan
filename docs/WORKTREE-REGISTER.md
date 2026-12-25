@@ -72,7 +72,7 @@ eight different folders on eight machines.
 | [WS-RAILTRAIL](#ws-railtrail) | `claude/nice-newton-yh9198` | none | ready for validation |
 | [WS-PRODUCT](#ws-product) | `claude/relaxed-hamilton-hvi5bc` | the documents (pull request 5) | ready for validation |
 | [WS-SKILL](#ws-skill) | `claude/hopeful-planck-x7n0hj` | none | ready for validation |
-| [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release, and the user's yes to it |
+| [WS-RELEASE](#ws-release) | `claude/next-release` | none | ready for validation; needs a map release |
 
 ## Files more than one workstream has changed
 
