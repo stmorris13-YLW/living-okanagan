@@ -11,6 +11,8 @@
   "spread": ["Capri Landmark", "Midtown", "Benvoulin"],
   "roofs": ["Pandosy Village"],
   "lidar": ["Kettle Valley"],
+  "lidar_along": [["Okanagan Lake", 400, 2.0, ["Lower Mission"]], ["Mission Creek", 150, 0.6, [0, -9000, 12000, 0]]],
+  "lidar_not": ["Downtown Kelowna", "Pandosy Village"],
   "turf": ["Mission Field 15"],
   "live_games": ["Mission Recreation Park"],
   "paths": [["^Mission (Creek )?Greenway", 3.6]],

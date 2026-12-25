@@ -24,13 +24,13 @@ def test_ground_is_laid_where_it_belongs():
     area = to_local(terrain.surveyed()[0][1])
     for x, n in ((-1450, -10400), area.buffer(-60).representative_point().coords[0]):
         i, j = int((N1 - n) // 10) - r, int((x - X0) // 10) - c; lon, lat = inv(X0 + (j + c + .5) * 10, N1 - (i + r + .5) * 10)
-        assert w[i, j] == 1 and abs(z[i, j] - plane(lon, lat)) < .05, (x, n, z[i, j])
+        assert w[i, j] == 1 and abs(z[i, j] - plane(lon, lat) + terrain.LOWER) < .05, (x, n, z[i, j])
     edge = np.concatenate([w[0], w[-1], w[:, 0], w[:, -1]]); assert edge.max() < .01, 'a step at the edge of the block'
     assert area.contains(shapely.Point(-1450, -10400))
 
 def test_holes_in_the_survey_are_left_alone():
     def holed(lon, lat): z = np.full(lon.shape, 500.0); z[(lon > -119.52) & (lon < -119.515)] = np.nan; return z
-    r, c, z, w = ground(holed)[0][0]; assert np.isfinite(z).all() and np.isfinite(w).all() and abs(z[w > 0] - 500).max() < 1e-6 and (w == 0).any()
+    r, c, z, w = ground(holed)[0][0]; assert np.isfinite(z).all() and np.isfinite(w).all() and abs(z[w > 0] - 500 + terrain.LOWER).max() < 1e-6 and (w == 0).any()
 
 def test_standing():
     name, area = terrain.surveyed()[0]; x, y = area.representative_point().coords[0]
