@@ -40,8 +40,7 @@ Two older lists stay as they are. `ROADMAP.md` came with the engine and is about
 **Status**: how far the **item** is: `proposed`, `in_progress`, `complete`, `deferred`, `rejected` or `superseded`, with the meanings of the [work queue](WORK-QUEUE.md#states). The stages in between, readiness and permission are
 kept in the queue only. An item stays `proposed` while it is only being assessed, and is `complete` when all of its criteria are met. All 57 are `proposed`.
 
-**What exists today** describes `main` at `9b5f47e`, which is the live site, unless it names a branch. "`next-release`" is the branch `claude/next-release` at `d89fbbb`: six workstreams joined, not on main and not live. It was read
-from the code and its commit messages on 25 December 2026, not looked at on screen.
+**What exists today** describes `main` at `ea37126`, which is the live site, unless it names a branch. It was read from the code and from what the workstreams wrote, on 25 December 2026, not looked at on screen. Look again before relying on it.
 
 **Leads** under Data are kinds of source worth looking for. Nobody has tested them or read their terms unless the entry says so.
 
@@ -169,11 +168,11 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 | Value and outcome | Anyone can type what they are looking for and get there. One search finds places, streets, facilities, instruments, cameras and events, and says what each result is. |
 | Scope | One index for everything that can be found; results grouped or labelled by kind; ranking that puts well-known and nearby things first; a sensible answer when nothing is found; the same behaviour by keyboard and touch. |
 | Not included | Address-level geocoding, routing and directions, free-form questions, and sending what people type to an outside service. |
-| What exists today | Search exists (key `/`): places, streets, live vehicles and events, city landmarks, peaks, lifts and runs, without needing accents. `next-release` adds words in any order, other names for a place, and one entry for a neighbourhood that was listed twice. |
-| Depends on | Hard: none. Soft: MAP-003, MAP-057. Shared: SI-01, SI-02. Decisions: PD-02, PD-03 |
+| What exists today | Search exists (key `/`): places, streets, live vehicles and events, city landmarks, peaks, lifts and runs, without needing accents. Words may come in any order, and a place can have other names. |
+| Depends on | Hard: none. Soft: MAP-003, MAP-057. Shared: SI-01, SI-02. Decisions: PD-03 |
 | Data | Uses what the map already holds. No new source. Closed or renamed places need a list that somebody keeps. |
 | Technical | Extend `renderSearch()` in `web/src/ui/app.ts` and the `Poi` shape; no second index. Each result needs an identifier that stays the same between map releases, which MAP-007 relies on. |
-| Existing work | WS-COURTS and WS-GOLF both changed search, and `next-release` holds the two together. Build on that version, not on main's. |
+| Existing work | WS-COURTS and WS-GOLF both changed search; the two are together on main. Build on that. |
 | To look at | Results list on a phone and a desktop; a query with no result; two places with one name; selecting a result flies there and opens its card. |
 
 Accepted when:
@@ -196,10 +195,10 @@ Accepted when:
 | Scope | One panel for all layers: groups that suit this region, a filter, presets for common purposes, a line on source, basis and freshness for each, and the remembered choice. |
 | Not included | New data layers themselves; uploading one's own layers; editing data; a layer-ordering tool. |
 | What exists today | A Layers drawer exists (key `L`): grouped switches, counts, a note such as "simulated" or "estimate", choices kept in the browser, empty layers folded away. Groups come from Boston ("Harbor & sky", "Under the city"). No source, freshness, filter or presets there. |
-| Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-03. Decisions: PD-02, PD-03 |
+| Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-03. Decisions: PD-03 |
 | Data | Needs each layer's source record and health, which `registry/` and `/api/sources` already hold for feeds. |
 | Technical | Extend `LAYERS` in `web/src/live/layers.ts` within the boundaries Q003 recommends. `LAYERS` is shared by every city: names and groups for this one belong in `city.json`. |
-| Existing work | WS-GOLF adds a layer in `layers.ts`; WS-COURTS draws marks that are not in the layer list. Both are on `next-release`. |
+| Existing work | WS-GOLF added a layer in `layers.ts`; WS-COURTS draws marks for trails, courts and places to go that are not in the layer list. Both are on main. |
 | To look at | Panel with all layers off, a few on and all on; phone and desktop; day and night backgrounds behind the panel. |
 
 Accepted when:
@@ -221,11 +220,11 @@ Accepted when:
 | Value and outcome | Click anything and get the same kind of answer: what it is, what is known, how it is known, how old that is and who says so. |
 | Scope | One panel shape for every kind of feature; a stated order for what a click selects when things overlap; basis, source and age in the same place on each; related actions; what is near. |
 | Not included | New facts about features; editing; comments or reviews by visitors. |
-| What exists today | Cards exist for vehicles, instruments, cameras, events, buildings and landmarks, with a provenance line on live things and a "Nearby" list. `next-release` adds one shared card for every kind of place (`web/src/ui/place.ts`) with "representative" and "partly representative" beside the kind. |
-| Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-02. Decisions: PD-02, PD-03 |
+| What exists today | Cards exist for vehicles, instruments, cameras, events, buildings and landmarks, with a provenance line on live things and a "Nearby" list. Every kind of place has one shared card (`web/src/ui/place.ts`), with "representative" and "partly representative" beside the kind. |
+| Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-02. Decisions: PD-03 |
 | Data | Needs source and basis for baked features, which today are described for the map as a whole and not for each feature. |
 | Technical | **Start from `web/src/ui/place.ts`; do not write another card.** What remains is to bring live things, buildings and overlays to the same structure, and to state the picking order. Text from feeds goes through `textContent`, as now. |
-| Existing work | WS-GOLF wrote the shared card; WS-COURTS's places use it on `next-release`. This item takes over from there and repeats none of it. |
+| Existing work | WS-GOLF wrote the shared card; WS-COURTS's places use it. This item takes over from there and repeats none of it. |
 | To look at | One panel of each kind side by side; overlapping features; a phone with the short and the opened form. |
 
 Accepted when:
@@ -300,7 +299,7 @@ Accepted when:
 | What exists today | Building cards give height and ground elevation. There is no measuring tool. |
 | Depends on | Hard: none. Soft: MAP-051. Shared: SI-01, SI-04 |
 | Data | The heights the map is built from. Their accuracy differs by place (about 10 m grid in most of the valley, finer where a laser survey is used), and this has to be said with the result. |
-| Technical | Uses `en.city.height()` and `en.city.ground()` in the page. On `next-release` these also answer from finer ground, so test against both. |
+| Technical | Uses `en.city.height()` and `en.city.ground()` in the page. Where there is finer ground these answer from it, so test inside and outside such an area. |
 | Existing work | Reads the ground height that WS-NORTHEND, WS-BEACHES and WS-KETTLE are changing. |
 | To look at | Lines over hills and across the lake; labels readable by day, by night and on snow. |
 
@@ -347,7 +346,7 @@ Accepted when:
 | Value and outcome | The map is as useful on a phone, where many people will meet it, as on a desktop. |
 | Scope | Touch targets, panels that leave the map visible, gestures, reading in sunlight, data use on a mobile connection. |
 | Not included | A native app; offline maps. |
-| What exists today | The page works on phones: a phone opening view, lighter quality tiers, panels at the foot. `next-release` has a short card that opens, and a tour bar that stays together. No systematic test on real devices has been recorded. |
+| What exists today | The page works on phones: a phone opening view, lighter quality tiers, panels at the foot. A card is short and opens, and the tour bar stays together. No systematic test on real devices has been recorded. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003. Shared: SI-01 |
 | Data | None. Needs real devices, or a person who has them. |
 | Technical | Begin with a list of faults seen on real phones, then fix in order. About 8 MB is fetched to begin with. |
@@ -400,7 +399,7 @@ Accepted when:
 | What exists today | No such audit exists. `docs/KELOWNA.md` lists some known gaps: Vernon's and Penticton's trees and lights, West Kelowna's outlines, Skaha Lake's level. |
 | Depends on | Hard: none. Soft: MAP-049 |
 | Data | The released map, `areas.geojson`, `bake.json`, the registry. Read-only checks of whether better public data exists count as leads until tested. |
-| Technical | A script that only reads, and a report in `docs/`. The result depends on which map is measured: name the release and its checksum, and say what `next-release` will change. |
+| Technical | A script that only reads, and a report in `docs/`. The result depends on which map is measured: name the release and its checksum, and say which branches will change it. |
 | Existing work | Measures areas that all eight registered workstreams and Rutland are changing. It must report their work as "under way" and not as a gap. |
 | To look at | Look at a sample of ten areas on the map and compare with their grades. |
 
@@ -424,7 +423,7 @@ Accepted when:
 | Scope | Neighbourhoods **not yet taken by a workstream**, one at a time, in two streams: landmarks, and closer detail of buildings, streets and paths. Order set by MAP-010 and the user. |
 | Not included | Areas that already have a workstream; photographic textures; private yards and interiors. |
 | What exists today | Downtown and Pandosy Village are released. Seven further areas are built on branches: North End and Knox, Mission Creek, Midtown and Benvoulin, Kettle Valley, the beaches, Rutland, and golf courses across the valley. |
-| Depends on | Hard: none. Soft: MAP-010, MAP-053, MAP-057. Shared: SI-05, SI-06, SI-08. Data: open data of municipalities other than Kelowna: not established. Decisions: PD-01 |
+| Depends on | Hard: none. Soft: MAP-010, MAP-053, MAP-057. Shared: SI-05, SI-06, SI-08. Data: open data of municipalities other than Kelowna: not established |
 | Data | City of Kelowna open data for Kelowna. Outside it, what each municipality publishes, and on what terms, is not established. The City's aerial photographs have no stated licence and are not used, not even to trace. |
 | Technical | Follows the pattern in `docs/KELOWNA.md` (`detail` in `bake.json`, `bake/landmarks.py`, `landmarks` in `city.json`). Each neighbourhood is its own workstream and its own register entry. |
 | Existing work | **Largest overlap.** WS-PANDOSY, WS-NORTHEND, WS-MISSION, WS-MIDTOWN, WS-BEACHES, WS-KETTLE and `claude/rutland` deliver parts of it already. This item is only for what comes after them. |
@@ -500,7 +499,7 @@ Accepted when:
 | Scope | Shores of all lakes in the map, each at its own level; depth where it is published; shoreline types; islands, points and creek mouths. |
 | Not included | Beaches, washrooms and launches (WS-BEACHES); docks and marinas (WS-COURTS); swimming advice. |
 | What exists today | Okanagan Lake follows its gauge. Skaha Lake is drawn as part of the same lake although it is about 4 m lower. Depth is only an estimate from the distance to shore. |
-| Depends on | Hard: none. Soft: MAP-010. Shared: SI-04, SI-05, SI-09. Data: lake depths: no source verified. Decisions: PD-01 |
+| Depends on | Hard: none. Soft: MAP-010. Shared: SI-04, SI-05, SI-09. Data: lake depths: no source verified |
 | Data | Lake level from the Water Survey of Canada, in use. A source and licence for lake depths is not verified. |
 | Technical | One lake level for the whole engine today. WS-COURTS and WS-BEACHES each need a level for each lake; that has to be one function, agreed before this starts. |
 | Existing work | WS-BEACHES (shores, shallows), WS-COURTS (docks, lake level) and WS-MISSION (creek mouths, streams) are all at work here. **Assessment only until they are merged.** |
@@ -524,8 +523,8 @@ Accepted when:
 | Value and outcome | The change from sagebrush and pine to spruce and fir can be seen and understood. |
 | Scope | Vegetation by zone and stand across the valley, sagebrush grassland, riparian woods, and a card or layer that explains the zones. |
 | Not included | Street and park trees (MAP-040); burned areas (MAP-031). |
-| What exists today | Forests follow the Province's ecosystem zones; number, height and species of trees are estimates. `next-release` adds cover and individual crowns on Knox Mountain and woodland along Mission Creek. |
-| Depends on | Hard: MAP-054. Soft: MAP-010. Shared: SI-05, SI-06, SI-10. Data: forest inventory beyond what is in use: not tested. Decisions: PD-01 |
+| What exists today | Forests follow the Province's ecosystem zones; number, height and species of trees are estimates. Knox Mountain has cover and individual crowns, and Mission Creek its woodland. |
+| Depends on | Hard: MAP-054. Soft: MAP-010. Shared: SI-05, SI-06, SI-10. Data: forest inventory beyond what is in use: not tested |
 | Data | Provincial ecosystem zones and ESA land cover (2020), both in use. Canopy height data used by WS-NORTHEND is CC BY 4.0 and needs its credit. Better forest inventory data is a lead, not tested. |
 | Technical | More trees cost frame time and download. Measure first (MAP-054). |
 | Existing work | WS-NORTHEND (`cover.py`, `crowns.py`), WS-MISSION (`forest.py`) and WS-KETTLE (`trees.py`). |
@@ -550,7 +549,7 @@ Accepted when:
 | Scope | Named natural features with short explanations; an optional geology layer. |
 | Not included | Mineral claims, hazard ratings, locations of sensitive or sacred sites. |
 | What exists today | Names of 36 peaks and 29 lakes. No geology. |
-| Depends on | Hard: none. Soft: MAP-003, MAP-049. Shared: SI-02, SI-03, SI-05. Data: geology: not tested. Decisions: PD-01, PD-09 |
+| Depends on | Hard: none. Soft: MAP-003, MAP-049. Shared: SI-02, SI-03, SI-05. Data: geology: not tested. Decisions: PD-09 |
 | Data | Provincial and federal geological maps are leads; none has been tested, nor its licence read. |
 | Technical | Fits the overlay format (`o/<id>.json`) if areas are supported; today it holds lines and dots. |
 | Existing work | WS-NORTHEND describes Knox Mountain; WS-MISSION describes Scenic Canyon. |
@@ -623,7 +622,7 @@ Accepted when:
 | Value and outcome | People choose a walk by length, climb and surface, and see where it goes. |
 | Scope | A connected network of hiking and walking trails, with length, climb, surface and managing body, and a profile for each. |
 | Not included | Turn-by-turn navigation, conditions reports by visitors, difficulty ratings of our own making. |
-| What exists today | Paths are drawn. `next-release` has 354 named trails with marks and cards from WS-COURTS. |
+| What exists today | Paths are drawn, and 354 named trails have marks and cards. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-012. Shared: SI-04, SI-07, SI-12. Data: official trail data: not tested |
 | Data | OpenStreetMap by way of Overture, in use. Official trail data of the authorities: leads, not tested. Unofficial trails exist in the map data and need a rule. |
 | Technical | Starts from `outdoors.json` and `web/src/live/trails.ts`. Length and climb are computed from the ground heights. |
@@ -648,7 +647,7 @@ Accepted when:
 | Value and outcome | Residents see where they can ride safely; visitors find the well-known routes. |
 | Scope | Protected lanes, painted lanes, shared paths and rail trails as one layer, by type, with gaps visible. |
 | Not included | Route planning; live counts unless a source is verified; mountain-bike ratings. |
-| What exists today | Cycleways are a kind of ground and bike lanes are drawn in detailed areas. No cycling layer. Skateparks and bike tracks are on `next-release`. |
+| What exists today | Cycleways are a kind of ground and bike lanes are drawn in detailed areas. No cycling layer. Skateparks and bike tracks have marks. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-019. Shared: SI-03, SI-07, SI-12. Data: municipal cycling networks: not tested |
 | Data | OpenStreetMap, in use. Municipal cycling network data is a lead, not tested. |
 | Technical | Uses the same line format as MAP-019; do not make a second. |
@@ -673,7 +672,7 @@ Accepted when:
 | Value and outcome | New and existing residents find libraries, schools, clinics, arenas and public washrooms. |
 | Scope | Public facilities across the region by kind, with name, operator and link. |
 | Not included | Private businesses in general, reviews, live availability, emergency directions. |
-| What exists today | Many are searchable from the map data. `next-release` marks courts, arenas, markets, skateparks and dog parks. |
+| What exists today | Many are searchable from the map data. Marks show courts, arenas, markets, skateparks and dog parks. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-07. Data: municipal facility lists: not tested |
 | Data | OpenStreetMap and Overture, in use; quality by community not measured. Municipal facility lists: leads, not tested. |
 | Technical | Extends the outdoors data and its marks. Kinds are data, not code. |
@@ -698,7 +697,7 @@ Accepted when:
 | Value and outcome | The things people ask about are on the map, once each and with something worth reading. |
 | Scope | Museums, viewpoints, public art, heritage places and attractions across the valley, with rules for what is included. |
 | Not included | Paid placement, reviews, general shops and restaurants. |
-| What exists today | 39 landmarks with cards on main, 87 on `next-release`, nearly all in Kelowna. Others are names only. |
+| What exists today | 87 landmarks with cards, nearly all in Kelowna. Others are names only. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-08. Data: rights to descriptions. Decisions: PD-09 |
 | Data | Published descriptions, credited. Wikipedia text is supported by the engine. |
 | Technical | Landmarks live in `city.json`. That file is growing quickly and every workstream edits it; assess whether they should have a file of their own. |
@@ -723,7 +722,7 @@ Accepted when:
 | Value and outcome | Visitors and residents find where to camp, launch, fish and ski. |
 | Scope | Campgrounds, recreation sites, launches and ski areas with operator, season and booking link. |
 | Not included | Booking, availability, fishing regulations beyond a link. |
-| What exists today | Big White is drawn with lifts and runs. `next-release` marks campgrounds from the map data, with private member camps left out. |
+| What exists today | Big White is drawn with lifts and runs. Campgrounds from the map data have marks, with private member camps left out. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-017. Shared: SI-02, SI-07. Data: provincial campground and recreation site data: not tested |
 | Data | OpenStreetMap and Overture, in use. Provincial campground and recreation site data: leads, not tested. |
 | Technical | Another kind in the outdoors data. |
@@ -748,8 +747,8 @@ Accepted when:
 | Value and outcome | The working landscape is legible: what grows where, and when. |
 | Scope | Crops by field where known, the seasons of an orchard and a vineyard, farm gates and markets. |
 | Not included | Yields, farm finances, anything that identifies a private operator who does not sell to the public. |
-| What exists today | Orchards and vineyards have their own ground and rows. `next-release` marks 176 makers of wine, beer, cider and spirits, and farmers markets. |
-| Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-051. Shared: SI-02, SI-05, SI-07, SI-10. Data: crops by field: not tested. Decisions: PD-01 |
+| What exists today | Orchards and vineyards have their own ground and rows. 176 makers of wine, beer, cider and spirits have marks, and so have farmers markets. |
+| Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-051. Shared: SI-02, SI-05, SI-07, SI-10. Data: crops by field: not tested |
 | Data | Orchard and vineyard outlines from OpenStreetMap, in use. Crop data by field: leads, not tested. |
 | Technical | Seasonal looks need the ground shader, shared with five workstreams. |
 | Existing work | WS-COURTS holds the makers of wine and drink. |
@@ -971,7 +970,7 @@ Accepted when:
 | Scope | A continuous year for vegetation, snow line, lake level and crops, driven by typical or recorded conditions. |
 | Not included | Forecasting; the simple season switch (MAP-042). |
 | What exists today | Leaves and grass follow the calendar, snow lies by measured height, and there are previews of spring, summer, autumn and snow. |
-| Depends on | Hard: MAP-051, MAP-053. Soft: MAP-015, MAP-042. Shared: SI-05, SI-06, SI-10. Data: dates of blossom, leaf and snow by height: no source verified. Decisions: PD-01 |
+| Depends on | Hard: MAP-051, MAP-053. Soft: MAP-015, MAP-042. Shared: SI-05, SI-06, SI-10. Data: dates of blossom, leaf and snow by height: no source verified |
 | Data | Typical dates of blossom, leaf and snow by height: no source verified. |
 | Technical | Shaders of ground, trees and water together. High cost and high risk of conflict. |
 | Existing work | Ground, tree and water shaders are shared with most workstreams. |
@@ -1190,7 +1189,7 @@ Accepted when:
 | Value and outcome | The change of light and season is a pleasure in itself, and easy to reach. |
 | Scope | Better presentation of light and season controls, golden-hour and night views, seasonal suggestions. |
 | Not included | A full simulated year (MAP-033). |
-| What exists today | Time-of-day slider, season and weather previews, real sun and moon, night lighting. `next-release` opens golf by daylight. |
+| What exists today | Time-of-day slider, season and weather previews, real sun and moon, night lighting. Golf opens by daylight. |
 | Depends on | Hard: none. Soft: MAP-004, MAP-051. Shared: SI-01 |
 | Data | Computed sun and moon, in use. |
 | Technical | Mainly interface and data; the shaders exist. |
@@ -1239,7 +1238,7 @@ Accepted when:
 | Value and outcome | A visitor sits back and sees the valley. |
 | Scope | Authored flights along the lake, the hills and themes; pause, skip and resume; respect for reduced motion. |
 | Not included | Video export; narration (MAP-047). |
-| What exists today | Ambient mode moves between views. `next-release` flies over the holes of a golf course. No authored regional flights. |
+| What exists today | Ambient mode moves between views. A golf course can be flown over hole by hole. No authored regional flights. |
 | Depends on | Hard: none. Soft: MAP-004, MAP-011, MAP-053. Shared: SI-01, SI-12 |
 | Data | None beyond existing views. |
 | Technical | Reuses the camera flight and the tour bar. The path must clear the terrain. |
@@ -1414,7 +1413,7 @@ Accepted when:
 | Value and outcome | Nobody mistakes a guess for a measurement. |
 | Scope | One vocabulary and one look for observed, estimated, scheduled, historical, simulated and representative, on cards, layers, legends and the map itself. |
 | Not included | New data; changing what is estimated. |
-| What exists today | The model has five kinds of basis, and cards name them. Layers carry free-text notes. `next-release` adds "representative" and "partly representative" beside a place's kind. On the map surface itself nothing marks an estimate. |
+| What exists today | The model has five kinds of basis, and cards name them. Layers carry free-text notes. A place's card says "representative" or "partly representative" beside its kind. On the map surface itself nothing marks an estimate. |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-02, SI-11 |
 | Data | None. |
 | Technical | Join two vocabularies: `Basis` in `shared/model.ts` and `shape` in `place.ts`. The certainty of notices (observed, correlation, inferred) is a third. |
@@ -1467,7 +1466,7 @@ Accepted when:
 | What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. No written limits. The released map is one file of 77 MB, and a visit begins with about 8 MB. |
 | Depends on | Hard: none. Soft: MAP-054, MAP-057. Shared: SI-10. Decisions: PD-10 |
 | Data | Measurements from MAP-054, on the released map. |
-| Technical | Measure `next-release` before and after its map release: it adds ground, trees, courts and cards at once. |
+| Technical | Measure first how the release of 25 December changed things: it added ground, trees, courts and cards at once, and its own notes put opening the map and flying downtown on a phone at about 10.5 MB instead of 9.2. |
 | Existing work | WS-NORTHEND's finer ground, WS-COURTS's courts and WS-GOLF's turf all add drawing cost. |
 | To look at | Paired pictures, and a slow flight across the valley. |
 
@@ -1489,7 +1488,7 @@ Accepted when:
 | Value and outcome | Slowdowns and failures are noticed before visitors complain. |
 | Scope | A repeatable performance run on fixed views, results kept over time, and a simple check that the live site and its feeds are well. |
 | Not included | Tracking individual visitors; paid monitoring services without the user's yes. |
-| What exists today | `tools/dev/perf.mjs`, `soak.mjs` and `loadtest.mjs` exist and are run by hand. `/api/health` exists. No results are kept, and GitHub's checks have never run on this fork. |
+| What exists today | `tools/dev/perf.mjs`, `soak.mjs` and `loadtest.mjs` exist and are run by hand. `/api/health` exists. No results are kept. GitHub's checks run on pull requests and on main (types, tests, build), and measure no speed. |
 | Depends on | Hard: none. Soft: none |
 | Data | None. |
 | Technical | Runs without a graphics card measure loading and draw calls, not real frame rate; say which. |
@@ -1539,7 +1538,7 @@ Accepted when:
 | Value and outcome | People who cannot use a mouse, or cannot see the map well, can still use it. |
 | Scope | An audit, then fixes: keyboard reach, focus, names for controls, contrast, reduced motion, and a list form of what the map shows. |
 | Not included | Formal certification. |
-| What exists today | Buttons have names, panels can be reached by keyboard, reduced motion is respected in the interface. The scene has no text alternative; the engine's roadmap says so. `next-release` handles focus in cards. |
+| What exists today | Buttons have names, panels can be reached by keyboard, reduced motion is respected in the interface. The scene has no text alternative; the engine's roadmap says so. Cards handle focus. |
 | Depends on | Hard: none. Soft: MAP-001, MAP-002, MAP-003. Shared: SI-01, SI-02 |
 | Data | None. |
 | Technical | The list form can use `/api/near`. Name the standard to aim for in the audit (WCAG 2.2 AA is suggested, not decided). |
@@ -1565,10 +1564,10 @@ Accepted when:
 | Scope | **Assessment first (Q003).** How a layer declares its data, source, basis, drawing, picking, card, search entries and legend, once. Then only the changes the user approves. |
 | Not included | A rewrite; changing the renderer; moving finished workstreams onto a new pattern without need. |
 | What exists today | Several patterns side by side: feed layers in `layers.ts`, baked overlays, burned land, golf, and the outdoors marks, each with its own drawing and picking. All are wired up in `main.ts`, which is where branches conflict. |
-| Depends on | Hard: none. Soft: MAP-049. Shared: SI-01, SI-03. Decisions: PD-02, PD-03 |
+| Depends on | Hard: none. Soft: MAP-049. Shared: SI-01, SI-03. Decisions: PD-03 |
 | Data | None. |
 | Technical | The engine names no place, and other cities use it. Any change has to be possible in small steps, each leaving every city as it was. |
-| Existing work | Touches the files every feature workstream uses. **Not to be built until `next-release` has landed or been set aside.** |
+| Existing work | Touches files every feature workstream has used. No open branch changes the app shell or the layer list (25 December); look again before building. |
 | To look at | None for the assessment. Later: identical pictures before and after each step. |
 
 Accepted when:
