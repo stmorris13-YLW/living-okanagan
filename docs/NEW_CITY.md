@@ -238,6 +238,10 @@ version, so it can be rebuilt and deployed without touching the tiles; `deploy/p
 `/city/tours/tours.json` when the tiles have none. Kelowna keeps its tours, its wildfires and its pipes this way, so they change with a commit
 and no new bake.
 
+**A trail with a piece that is not open.** `cities/<id>/outdoors.json` tells `tools/bake/outdoors.py` what the map does not know of courts, trails, docks and
+makers. Under `trails`, `"shut": { "<name of the trail>": { "from": [x, n], "to": [x, n] } }` gives the two ends of such a piece, in metres east and north of
+the city's centre. The page draws it in short red dashes, and the trail's card says how long it is. Kelowna's Rail Trail is the example.
+
 **A tour can be written by hand.** A stop needs a name `n`, a place `at: [lat, lon]` and its text `t`. It can also set the view (`v: { dist, az, tilt }`),
 show what a camera or an instrument says at that moment (`e`, the thing's id), go to a year of wildfires (`y`) and switch layers on while it lasts
 (`l`, their ids; overlays are `o:<id>`). `"route": false` leaves out the line between stops. The first tour in the file is offered to new visitors, once.

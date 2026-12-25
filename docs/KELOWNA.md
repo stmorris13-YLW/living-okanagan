@@ -123,8 +123,12 @@ is over the 4,096 pixels that older phones can draw.
   and a few of those reach over a lake, where they are not drawn.
 - **Pipes**: `CITY=kelowna npx tsx cities/kelowna/bake/pipes.mjs` reads the city's water mains, sewers and storm drains again. Only the City of
   Kelowna's: there are no water mains in it for Rutland or Black Mountain and few for Glenmore, where other utilities supply the water.
-- **The two tours** are in `static/city/tours/tours.json`. The figures in the wildfire tour have to match `burned.json`: `npm test` checks. The
-  text leaves out the homes that were lost, by choice.
+- **The three tours** are in `static/city/tours/tours.json`. The figures in the wildfire tour have to match `burned.json`: `npm test` checks. The
+  text leaves out the homes that were lost, by choice. The Rail Trail's flies along a line of its own, which `bake/railtrail.py` makes.
+- **The piece of the Rail Trail that is not open**, 2.6 km south from Beaver Lake Road, was still so in August 2026. When it opens, take it out in
+  three places and run both scripts again: `"shut"` in `outdoors.json` (`tools/bake/outdoors.py`), the gap in `bake/railtrail.py`, and what the
+  tour and the cards in `city.json` say of it.
+- **The canal at Oyama** is only a line in Overture Maps. Its banks are in `bake/more.py`, read by eye from the laser survey of 2018, within about 2 m.
 - **The time zone** is `America/Fort_Nelson`: UTC-7 all year.
 - **Neighbourhood outlines** are approximate, except those of four urban centres (City of Kelowna) and the Westbank First Nation
   reserves (OpenStreetMap). `bake/areas.py` makes them: each house takes the name of the nearest place, going round the lakes and not
