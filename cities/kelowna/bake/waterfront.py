@@ -1,6 +1,6 @@
 """The waterfront of Kelowna, from the City's open data, read by tools/bake/bake.py when bake.json asks for "beaches":
 CONTOURS(geo, boxes) the 1 m contours near the beaches, which give the sand its slope; PARKS(geo) the parks along the lake; LAWNS(geo)
-those that are mown; and SHORES(geo) the public shores too small for the map to have drawn a beach on, each a park and how deep its band of shore is."""
+those that are mown; SANDS(geo) the sand courts laid in them; and SHORES(geo) the public shores too small for the map to have drawn a beach on, each a park and how deep its band of shore is."""
 import hashlib, http.client, os, sys, time, concurrent.futures as cf
 import numpy as np, shapely
 from shapely.geometry import LineString, Polygon
@@ -33,6 +33,10 @@ LAWN = {'Boyce-Gyro Beach Park', 'Kinsmen Park', 'Strathcona Beach Park', 'Rotar
 def LAWNS(geo):
     """[(outline in lon/lat, name)]"""
     return [(g, n) for g, n in PARKS(geo) if n in LAWN]
+
+def SANDS(geo):
+    """[(outline in lon/lat, name)] of the sand laid in a park for games, away from the shore (gyro.py)"""
+    import gyro; return gyro.sands()
 
 # How deep the band of shore is, in metres, and whether it is sand (0) or stones (1): the City names these as places to reach the
 # water, but neither it nor OpenStreetMap has drawn the beach. The depth is representative; the park and the water's edge are not.

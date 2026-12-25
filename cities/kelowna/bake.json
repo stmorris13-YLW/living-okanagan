@@ -20,7 +20,7 @@
   "corridors": [["^(Harvey Avenue|Highway 97 North)$", 70, [-300, -800, 6050, 1100]]],
   "hov": [["^(Harvey Avenue|Highway 97 North)$", [0, -800, 6050, 1100]]],
   "lanes": [["^Harvey Avenue$", 3], ["^Highway 97 North$", 3, [4300, -800, 6950, 2640]]],
-  "landmarks": [["Laurel Pack|VQA Wine|Train Station Pub", "brick", 0], ["Rotary Centre for the Arts", "brick", 0]],
+  "landmarks": [["Laurel Pack|VQA Wine|Train Station Pub", "brick", 0], ["Rotary Centre for the Arts", "brick", 0], ["^(Movala|Caban|Cristalina Parc)$", "modern", 18]],
   "dense": [
     "Downtown Kelowna",
     "Pandosy Village",

@@ -144,7 +144,7 @@ SEEN = golf.unmapped(L.get('golf', []), [golf.rounded(to_local(shapely.geometry.
 GOLF = ('rough', 'fairway', 'tee', 'green', 'bunker')
 # The beaches of a lake (bake.json "beaches"): their true slope, and the bed below them, in finer squares (beach.py). A city may
 # know more of its shore than the map does, in cities/<id>/bake/waterfront.py: CONTOURS(geo, boxes) -> [(line, metres above the sea)],
-# PARKS(geo) and LAWNS(geo) -> [(outline, name)] and SHORES(geo) -> [(outline of a park, how deep its band of beach is, 0 sand or 1 stones, name)].
+# PARKS(geo), LAWNS(geo) and SANDS(geo) -> [(outline, name)] and SHORES(geo) -> [(outline of a park, how deep its band of beach is, 0 sand or 1 stones, name)].
 SHORE, STONES = None, []
 if BAKE.get('beaches') and LAKE_LEVEL is not None and ocean:
     hs_ = hook('waterfront'); mine = lambda f: [(to_local(r[0]).buffer(0), *r[1:]) for r in getattr(hs_, f)(GEO)] if hasattr(hs_, f) else []
@@ -163,8 +163,9 @@ if BAKE.get('beaches') and LAKE_LEVEL is not None and ocean:
     GAPS = [(p, k) for k, l in enumerate((soft_, stony_)) for q in l for p in beach.polygons(beach.joined(q, big_ocean, [firm_[i] for i in fm_.query(q.buffer(10), predicate='intersects')]))]; bd_tree, gp_tree = STRtree([b[0] for b in BEDS]), STRtree([b[0] for b in GAPS])
 in_order = lambda a: (area_order.index(a[1]), -a[0].area)
 AREAS = sorted([(p, 'turf' if n in TURF else c) for g, c, n, s in L['area'] + [(g, 'fairway', '', '') for g in SEEN] for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > (8 if c in GOLF else 20)], key=in_order)
-LAWNS = [(p, 'grass') for g, n in mine('LAWNS') for p in beach.polygons(g)] if SHORE is not None else []      # mown parks, whatever a satellite makes of their trees: last, so that every other area keeps its number, and its shade
-AREAS += LAWNS
+# mown parks, whatever a satellite makes of their trees, and sand laid in a park: last, so that every other area keeps its number, and its shade
+LAID = [(p, c) for f, c in (('LAWNS', 'grass'), ('SANDS', 'beach')) for g, n in mine(f) for p in beach.polygons(g)] if SHORE is not None else []
+AREAS += LAID
 ar_tree = STRtree([a[0] for a in AREAS])
 log('areas', len(AREAS))
 if SHORE is not None:
@@ -921,7 +922,7 @@ if FINE is not None:
     if SPREAD is not None: COVERED = [(p, c) for g, c in ask('ground', 'UNDER', SPREAD) if c in MAT for p in polys(shapely.intersection(g if g.is_valid else g.buffer(0), SPREAD))]; CV_TREE = STRtree([g for g, _ in COVERED]) if COVERED else None
     # the ground the city has mapped more closely than anyone else
     more_ = [(q, c) for g, c in ask('ground', 'GROUND', near_) for q in polys(shapely.intersection(g if g.is_valid else g.buffer(0), SURVEYED))] + [(q, 'wood') for _, g in STANDS for q in polys(g)]
-    if more_: AREAS = sorted(AREAS[:len(AREAS) - len(LAWNS)] + [(p, c) for p, c in more_ if p.area > 20], key=in_order) + LAWNS; ar_tree = STRtree([a[0] for a in AREAS]); AREA_INFO = info_of(AREAS)
+    if more_: AREAS = sorted(AREAS[:len(AREAS) - len(LAID)] + [(p, c) for p, c in more_ if p.area > 20], key=in_order) + LAID; ar_tree = STRtree([a[0] for a in AREAS]); AREA_INFO = info_of(AREAS)
     # creeks: the ones mapped as water run just below their banks, and the ones mapped as a line are given their width
     W_ITEMS = [(p, 'creek', t, n, r) if r and p.intersects(SURVEYED) else (p, l, t, n, r) for p, l, t, n, r in W_ITEMS]; wide_as = lambda g: next((float(p['stream']) for s, p in SPOTS if p.get('stream') and s.intersects(g)), None); brooks = 0
     for g, c, n, tn, *w in L.get('waterway', []):
