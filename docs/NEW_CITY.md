@@ -54,7 +54,9 @@ Then check what it guessed:
   There is ice for the season and simulated skaters in the hours. Change the season every year.
 - **`ski`.** For a place with a ski hill: `{ "season": ["2026-12-03", "2027-04-04"], "hours": [9.25, 16], "lifts": { "Lara's Gondola": [7.75, 22] } }`.
   The bake finds the lifts and runs by itself. This says when the chairs go round, since no lift company publishes which are
-  running, and they are marked simulated. Left out, they stand still. Kelowna is the example.
+  running, and they are marked simulated. Left out, they stand still. `"then": ["2027-02-01", [8.5, 15.5]]` gives other hours from a day on, and
+  `"nights": { "until": 20.5, "lifts": ["Silver Queen"], "days": [5, 6], "also": ["2026-12-27"] }` the lifts of night skiing, on days of the week (0 is
+  Sunday) and dates besides. A place with several hills has a list, each with its middle, `"at": [31600, 53000]` in metres east and north. Kelowna is the example.
 - **Golf courses** need no setting. The bake paints their fairways, greens, tees and bunkers, lists them in `golf.json`, and the map gets a
   layer with flags, and golfers in season. What a visitor reads on a course's card comes from `cities/<id>/static/courses.json`:
   `{ "season": ["03-15", "10-31"], "hours": [7, 19], "s": [pages the season was read on], "courses": [{ "n": "Harvest Golf Club", "at": [lat, lon],
@@ -94,7 +96,7 @@ Optional files make the bake better. Add them when you want to, and bake again:
 | `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern. |
 | `areas.geojson` | Named neighborhoods as polygons with a `name`, and `at` ([lon, lat]) when the name should stand at a point of its own instead of the middle. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
 | `bake.json` → `"lit": [names]` | The areas whose streets get lamps spaced along them, when that is not the same list as `"dense"`. |
-| `bake.json` → `"called": {"City Centre": "Downtown Vernon"}` | Your names for places the map calls something else, on labels and in search. |
+| `bake.json` → `"called": {"City Centre": "Downtown Vernon"}` | Your names for places the map calls something else, on labels and in search. An empty name, `""`, leaves the place's own label out. |
 | `bake.json` → `"osm": "overture"` | Builds the map from Overture Maps alone, downloading only your bounds, when the OpenStreetMap extract is too big or out of reach. Lane counts, lit streets and amenities mapped as points are lost. |
 | `bake/forest.py` | What grows in the woods: `FOREST(geo)` gives `(name, kind, polygons)`, a kind being how thick, how tall and which trees (`tools/bake/woods.py`). `HIGH` thins the trees above a height and `PARKS` sets them for parks and golf courses. Without it, every wood is the same mix. Kelowna's reads the Province's ecosystem map. |
 | `bake.json` → `"detail": [names]` | Neighbourhoods (from `areas.geojson`) drawn up close: streets from kerb to kerb, crossings, stop bars, signals, parking stalls, parked cars, boats at the docks, benches, lines on courts, parapets, rooftop units, balconies and shopfronts. Where things stand comes from the map; which stalls and berths are full, and what is on a roof, is representative, so say that in `text.form`. Best with `"osm": "overture"`, which brings the crossings, signals, lots and stalls. It adds about 1 MB for a downtown. |

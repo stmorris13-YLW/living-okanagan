@@ -39,7 +39,7 @@ def test_canal_at_oyama():
         os.makedirs(d + '/osm'); real, more.shapes = more.shapes, fake()
         try:
             for lakes, ok in (([(north, 'lake', 'Kalamalka Lake'), (south, 'lake', 'Wood Lake')], True), ([(north.union(shapely.box(7000, 24860, 9000, 24900)), 'lake', 'Kalamalka Lake'), (south, 'lake', 'Wood Lake')], False)):
-                pickle.dump({'road': [], 'water': lakes}, open(d + '/osm/layers.pkl', 'wb'))
+                pickle.dump({'road': [], 'water': lakes, 'area': FARM}, open(d + '/osm/layers.pkl', 'wb'))
                 try: w = more.MORE(d)['water']
                 except RuntimeError: assert not ok; continue
                 assert ok and len(w) == 1 and w[0][2] == 'Oyama Canal' and w[0][0].distance(north) == w[0][0].distance(south) == 0 and w[0][0].intersection(north.union(south)).area < 1
@@ -53,6 +53,7 @@ def test_standing():
         got = terrain.standing(d, [x, x + 2 * s, x + 8 * s, x - 14 * s, -119.49], [y, y, y, y + 14 * s, 49.9])
         assert abs(got[0] - 6.2) < .01 and abs(got[1] - 6.2) < .01 and got[2] == 0 and np.isnan(got[4]), got
 
+FARM = [(shapely.box(-9500, -8800, -9200, -8400), 'park', 'Gellatly Nut Farm Regional Park', '')]      # the park that westside.py plants as an orchard
 def fake(site=True):
     sq = lambda x, n, r: shapely.transform(shapely.box(x - r, n - r, x + r, n + r), lambda c: np.column_stack(inv(c[:, 0], c[:, 1])))
     def shapes(geo, name, layer, fields, within):
@@ -65,12 +66,12 @@ def run_more(**k):
     real, more.shapes = more.shapes, fake(**k); asked, measured.MEASURED = measured.MEASURED, lambda geo: SURVEYED
     try:
         with tempfile.TemporaryDirectory() as d:
-            os.makedirs(d + '/osm'); pickle.dump({'road': [(shapely.LineString([(-1800, -10500), (-1500, -10500)]), 5), (shapely.LineString([(-1800, -10400), (-1500, -10400)]), 8)]}, open(d + '/osm/layers.pkl', 'wb')); return more.MORE(d)
+            os.makedirs(d + '/osm'); pickle.dump({'area': FARM, 'road': [(shapely.LineString([(-1800, -10500), (-1500, -10500)]), 5), (shapely.LineString([(-1800, -10400), (-1500, -10400)]), 8)]}, open(d + '/osm/layers.pkl', 'wb')); return more.MORE(d)
     finally: more.shapes, measured.MEASURED = real, asked
 
 def test_what_the_city_adds():
     m = run_more(); assert set(m) == {'area', 'street', 'cover', 'road', 'water', *SURVEYED} and all(m[k] is v for k, v in SURVEYED.items()) and all(g.distance(shapely.Point(-1650, -10400)) > 5000 for g, *_ in m['road'])      # the one road is a walkway at Gyro Beach
-    assert [a[1] for a in m['area']] == ['construction', 'playground', 'grass'] and 28000 < m['area'][0][0].area < 30500                 # two lots a metre apart are one site
+    assert [a[1] for a in m['area']] == ['construction', 'playground', 'grass', 'orchard', 'grass', 'grass', 'grass'] and 28000 < m['area'][0][0].area < 30500                 # two lots a metre apart are one site
     assert [(round(x), round(n), k) for x, n, k, _ in m['street']] == [(-1165, -10315, 'crossing')]
     assert {c for _, c in m['cover']} == {'grass'}; lawn = shapely.union_all([g for g, _ in m['cover']])
     assert lawn.area > 8000 and lawn.bounds[0] >= -1751 and lawn.bounds[2] <= -1549                               # the mown park, not the hillside

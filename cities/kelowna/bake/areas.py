@@ -21,7 +21,7 @@ SKIP = {'Kelowna', 'West Kelowna', 'Westbank', 'Lake Country', 'West Central Oka
 # places the map has no point for. Penticton is long: its south end is out of reach of the point downtown
 MORE = {'Kelowna Airport': (-119.378, 49.9561), 'Penticton Airport': (-119.6022, 49.4631), 'South Penticton': (-119.5835, 49.4570)}
 # the Province's points (BC Geographical Names); Ewings Landing is "Ewing" there, and Joe Rich is where Joe Rich Creek meets Highway 33
-MORE |= {'Big White': (-118.927778, 49.721389), 'West Bench': (-119.6299, 49.4968), 'Poplar Grove': (-119.5616, 49.5309), 'Garnet Valley': (-119.7135, 49.6423), 'Crescent Beach': (-119.6641, 49.6248), 'Trépanier': (-119.7106, 49.7862), 'Killiney Beach': (-119.4978, 50.1878), 'Wilson Landing': (-119.4923, 49.9879), 'Faulder': (-119.7819, 49.6111), 'East Kelowna': (-119.4184, 49.8599), 'Ewings Landing': (-119.5033, 50.1672), 'Joe Rich': (-119.1486, 49.865)}
+MORE |= {'Big White': (-118.927778, 49.721389), 'SilverStar': (-119.0595, 50.3602), 'West Bench': (-119.6299, 49.4968), 'Poplar Grove': (-119.5616, 49.5309), 'Garnet Valley': (-119.7135, 49.6423), 'Crescent Beach': (-119.6641, 49.6248), 'Trépanier': (-119.7106, 49.7862), 'Killiney Beach': (-119.4978, 50.1878), 'Wilson Landing': (-119.4923, 49.9879), 'Faulder': (-119.7819, 49.6111), 'East Kelowna': (-119.4184, 49.8599), 'Ewings Landing': (-119.5033, 50.1672), 'Joe Rich': (-119.1486, 49.865)}
 # City of Kelowna: a village centre of its 2040 plan, and the parks named after their neighbourhoods. The map's own point for
 # McKinley Landing is a kilometre north of the place, at McKinley Beach
 MORE |= {'McKinley Landing': (-119.4602, 49.9614), 'Guisachan': (-119.4754, 49.8735), 'Kirschner Mountain': (-119.3551, 49.8604), 'The Ponds': (-119.4668, 49.8055)}
@@ -78,7 +78,7 @@ def main():
     fixed += [(k, reserve[k]) for k in sorted(RESERVES, key=lambda k: int(k.split()[-1]))]
     pts = {}
     for p in pickle.load(open(f'{GEO}/osm/layers.pkl', 'rb'))['place']:
-        if p[3] not in SKIP: pts.setdefault(SHOWN.get(p[3], p[3]), (p[0], p[1]))
+        if p[3] not in SKIP and SHOWN.get(p[3]) != '': pts.setdefault(SHOWN.get(p[3], p[3]), (p[0], p[1]))
     for k, (lo, la) in MORE.items(): pts[k] = tuple(float(v) for v in fwd(lo, la))
     centres = {k for k, _ in fixed} | WIDE - set(pts)
     # the centres and reserves claim the buildings around them too, so a neighbour's name does not spread into them; the

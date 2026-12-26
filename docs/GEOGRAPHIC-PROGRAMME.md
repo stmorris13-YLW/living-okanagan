@@ -16,7 +16,7 @@ Written on 25 December 2026 from `main` at `6168a3d`. `cities/kelowna/tests/geog
 
 ## Why by region
 
-The map covers 7,056 km². The 111 named areas are 317 km² of it, 4.5%, and nearly all of them are built-up land: no mountain, lake or forest is an area. Kelowna has 137 of the 143 landmark cards and every area drawn up close. A list of capabilities does not show that; a list of places does.
+The map covers 7,676 km² since its north edge moved to 50.41° for SilverStar (Q016); the shares below are of the 7,056 km² it covered before. The 111 areas named then are 317 km² of that, 4.5%, and nearly all of them are built-up land: no mountain, lake or forest is an area. Kelowna has 137 of the 143 landmark cards and every area drawn up close. A list of capabilities does not show that; a list of places does.
 
 What we want: every community recognisable to the people who live there, the land between them as true as data allows, and effort going where it does the most good and not where there are most people.
 
@@ -31,7 +31,7 @@ What we want: every community recognisable to the people who live there, the lan
 | REG-05 | [Peachland](regions/peachland.md) | 2 | 8.2 km² | 1.3% | Peachland and Trépanier. |
 | REG-06 | [Summerland](regions/summerland.md) | 6 | 23.1 km² | 2.6% | Summerland, Prairie Valley, Garnet Valley, Crescent Beach and Trout Creek, with Faulder. |
 | REG-07 | [Penticton and South Okanagan](regions/penticton.md) | 11 | 37.1 km² | 5.2% | Penticton, Naramata, Poplar Grove, West Bench, Skaha Hills and the northern part of Skaha Lake. |
-| REG-08 | [Mountains and rural landscapes](regions/mountains-and-rural.md) | 4 | 3.3 km² | 67.7% | Big White, Joe Rich, Beaverdell and Carmi, and all land that belongs to no other region: highlands, forests, lakes and backcountry. |
+| REG-08 | [Mountains and rural landscapes](regions/mountains-and-rural.md) | 5 | 3.6 km² | 67.7% | Big White, SilverStar, Joe Rich, Beaverdell and Carmi, and all land that belongs to no other region: highlands, forests, lakes and backcountry. |
 
 Built-up land is the size of the areas' outlines. The share counts everything by [the rule for land](#the-land-between). Regions are for planning only: nothing on the map shows them, and they are not districts of any authority.
 
@@ -72,7 +72,7 @@ The rule is for counting. Named features have a home of their own, so that nobod
 | Kalamalka Lake | REG-01 | REG-02, the southern shore |
 | Wood Lake | REG-02 | |
 | Ellison Lake | REG-03 | REG-02 |
-| Swan Lake | REG-01 | a fifth of it is off the map |
+| Swan Lake | REG-01 | all of it, since the north edge moved |
 | Skaha Lake | REG-07 | more than half of it is off the map |
 | Kalamalka Lake Provincial Park | REG-01 | |
 | Knox Mountain, Dilworth Mountain, Mission Creek below the canyon | REG-03 | the creek's upper valley is REG-08 |
@@ -87,7 +87,7 @@ The rule is for counting. Named features have a home of their own, so that nobod
 
 ## The areas
 
-One row for each of the 111 areas in `cities/kelowna/areas.geojson`. This table is the only place that says which region an area is in; the audit and the regional files take it from here.
+One row for each of the 112 areas in `cities/kelowna/areas.geojson`. This table is the only place that says which region an area is in; the audit and the regional files take it from here.
 
 **Kind**
 
@@ -98,7 +98,7 @@ One row for each of the 111 areas in `cities/kelowna/areas.geojson`. This table 
 | neighbourhood | a part of a municipality, by its middle | 79 |
 | community | a settlement outside any municipality | 16 |
 | reserve | a First Nation's reserve | 4 |
-| airport, resort | what they say | 2, 1 |
+| airport, resort | what they say | 2, 2 |
 
 **Official name** is what BC Geographical Names calls a feature of that name within 3 km. "none" means that no such entry was found: the name may be a developer's, a municipality's or simply in use. It is not wrong, and not to be called official. **Lies in** is how much of the outline is in which municipality, electoral area or reserve; parts under 2% are left out.
 
@@ -213,16 +213,18 @@ One row for each of the 111 areas in `cities/kelowna/areas.geojson`. This table 
 | Wiltse | REG-07 | neighbourhood | none | Penticton 89%, Okanagan-Similkameen D 11% |  |
 | Beaverdell | REG-08 | community | Community | Kootenay Boundary E | a tenth of the outline runs off the map |
 | Big White | REG-08 | resort | Recreational Community | Kootenay Boundary E |  |
+| SilverStar | REG-08 | resort | Recreational Community | North Okanagan C | named and outlined with Q016, after the audit, so it has no grade |
 | Carmi | REG-08 | community | Locality | Kootenay Boundary E |  |
 | Joe Rich | REG-08 | community | none | Central Okanagan East | rural, on the way to Big White: PD-12 |
 
 ### Boundaries and names to know about
 
 - **Most outlines are worked out, not official**: the nearest built-up land to a name. They are good for lights, detail and counting, and not for telling people where they live. Correcting them is OPP-002.
-- **Four outlines run past the edge of the map**: Kedleston, Okanagan 1, Beaverdell and Foothills. A share of buildings or trees there has to be taken of the part that is on the map.
+- **Four outlines ran past the edge of the map**: Kedleston, Okanagan 1, Beaverdell and Foothills. Since the north edge moved it is Beaverdell alone, but the outlines of the other three still end where the old edge was. A share of buildings or trees there has to be taken of the part that is on the map.
 - **Settlements the Province names that have no area**: Blue Springs, McCulloch, Myra, Chute Lake, Nahun, Caesars and Greata. Chute Lake was left out on purpose in `areas.py`; why the others have none was not looked into. Cedar Grove, Pixie Beach, Westside and Westbank lie inside an area of another name.
-- **Reserves with no name on the map**: Penticton 2, Penticton 3A, Mission Creek 8, Duck Lake 7, Medicine Creek 12, Medicine Hill 11, Priest's Valley 6, and Swan Lake 4 at the edge. The communities are consulted first (PD-13). No agent adds them, or writes to anyone about it.
-- **Off the map, and not to be planned for**: Armstrong and Spallumcheen, SilverStar's village, Okanagan Falls and everything south. The [vision](PRODUCT-VISION.md#in-scope-and-not) keeps the map at its present size.
+- **Reserves with no name on the map**: Penticton 2, Penticton 3A, Mission Creek 8, Duck Lake 7, Medicine Creek 12, Medicine Hill 11, Priest's Valley 6 and Swan Lake 4, and by the north edge Harris 3 and Otter Lake 2, which came onto the map when it moved. The communities are consulted first (PD-13). No agent adds them, or writes to anyone about it.
+- **Off the map, and not to be planned for**: Armstrong and the north of Spallumcheen, Okanagan Falls and everything south. The [vision](PRODUCT-VISION.md#in-scope-and-not) keeps the map at its present size, which the user made taller for SilverStar on 26 December 2026.
+- **On the map since then, without an area of its own**: the south of Spallumcheen, with Grandview. Only what SilverStar needs was added.
 
 ## How a place is assessed
 

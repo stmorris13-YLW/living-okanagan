@@ -1635,7 +1635,7 @@ Accepted when:
 | What exists today | Elevation tiles of about 10 m for the whole map. Surveyed ground in Kettle Valley and six more neighbourhoods of Kelowna, on main. The reader and the settings for it exist. |
 | Depends on | Hard: none. Soft: MAP-010, MAP-053. Shared: SI-04, SI-06. Data: none missing for 107 of the 111 areas |
 | Data | HRDEM, the federal laser survey (Open Government Licence - Canada), in use. Tested on 25 December 2026: it covers 68% of the map and 107 of the 111 areas. |
-| Technical | One agreed function for the height of the ground. Finer ground makes larger tiles, and the packed map has 93.5 of the 100 MB that GitHub takes for one file: how it is packed is settled first. The size and the drawing cost have to be measured on a trial region. It needs a map release. |
+| Technical | One agreed function for the height of the ground. Finer ground makes larger tiles, and GitHub takes 100 MB for one file: with the packing of Q016 the map has 83 of them, was 93.5. The size and the drawing cost have to be measured on a trial region. It needs a map release. |
 | Existing work | WS-NORTHEND wrote it for Kelowna, and WS-RELEASE brought it to the released map. This item is only for what comes after them, and extends their method. |
 | To look at | Shores, creek banks, bridges, streets on a slope and the edge where surveyed ground ends, by day and in snow. |
 

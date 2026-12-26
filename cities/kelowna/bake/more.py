@@ -41,7 +41,7 @@ def MORE(geo):
     lakes = shapely.union_all([r[0] for r in pickle.load(open(os.path.join(geo, 'osm', 'layers.pkl'), 'rb')).get('water', []) if r[2] in ('Kalamalka Lake', 'Wood Lake')])
     canal = [g for g in shapely.get_parts(canal_banks().difference(lakes)) if g.area > 200]
     if len(canal) != 1: raise RuntimeError('the canal at Oyama no longer joins the two lakes in one piece: see bake/more.py')
-    import gyro, penticton      # a walkway in the park at Gyro Beach; the slope the PENTICTON sign lies on
+    import gyro, penticton, westside      # a walkway in the park at Gyro Beach; the slope the PENTICTON sign lies on; the nut farm and Telemark
     from measured import MEASURED      # the City's word on how high its buildings are, and which have a tower
-    return {**MEASURED(geo), 'water': [(canal[0], 'canal', 'Oyama Canal', '', '')], 'road': [(shapely.LineString(gyro.WALKWAY), 8, False, False, False, '0', '', '', '', '', '', '', 'footway', '', '')], 'area': [*((g, 'construction', '', '') for g in shapely.get_parts(site) if g.area > 400), (shapely.Polygon(CURLEW).buffer(2), 'playground', '', ''), (penticton.clearing(), 'grass', '', '')],
+    return {**MEASURED(geo), 'water': [(canal[0], 'canal', 'Oyama Canal', '', '')], 'road': [(shapely.LineString(gyro.WALKWAY), 8, False, False, False, '0', '', '', '', '', '', '', 'footway', '', '')], 'area': [*((g, 'construction', '', '') for g in shapely.get_parts(site) if g.area > 400), (shapely.Polygon(CURLEW).buffer(2), 'playground', '', ''), (penticton.clearing(), 'grass', '', ''), *westside.GROUND(geo)],
             'cover': [(q, 'grass') for g in lawn for q in shapely.get_parts(g) if q.area > 300], 'street': [(float(p.x), float(p.y), 'crossing', 'marked/zebra') for p in raised]}

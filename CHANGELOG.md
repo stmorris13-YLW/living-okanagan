@@ -4,6 +4,22 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### SilverStar (26 December 2026)
+
+- **The map reaches 9 km further north, to SilverStar**: its village, the runs by difficulty, the lifts with moving cabins and chairs on their
+  own towers, the runs that are lit at night, the forest and the snow, with a card and three views, as Big White has. The whole of Swan Lake is
+  on the map too.
+- **Each hill keeps its own days and hours.** SilverStar's lifts begin half an hour earlier from February, and the Silver Queen turns until 20:30 on
+  Fridays, Saturdays and some days of the holidays. The chairs are simulated from the published hours, as at Big White.
+- **Engine, for any city:** `ski` in `city.json` can be a list of hills, with a change of hours in the season and with night skiing; the picture of
+  the lakes' depth grows coarser on a very tall map instead of passing what older phones can draw; the packed map is about 15% smaller.
+
+### Vernon's landmarks (26 December 2026)
+
+- **Fifteen places in and round Vernon have a card**: the Courthouse, Polson Park, the train station, St. James Church, Rattlesnake Point over
+  Kalamalka Lake, Kal Beach, Davison Orchards, the Okanagan Landing Station House and more, each with its source.
+- **Three new views**: Downtown Vernon, Rattlesnake Point and Okanagan Landing.
+
 ### Satellites (26 December 2026)
 
 - **Passes of the International Space Station, Tiangong and Hubble** are listed again. Search "space station" for the next two days' worth; a good
@@ -15,6 +31,15 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 
 - **Wind over the ground** is off until you switch it on, in Layers. Browsers that had it on from before start with it off once; after that
   your choice is kept. The wind written beside each weather station stays.
+
+### West Kelowna's landmarks (25 December 2026)
+
+- **Twenty places in West Kelowna have a card**, from Mount Boucherie to Telemark, each with the page it was read on, and seven new views lead to them.
+- **Five are modelled** at the size a laser survey or the City gives them: the M.V. Pendozi, the CNR Wharf, Mission Hill's bell tower, Telemark's
+  chalet, and the playground Julia's Junction. Windows, rails and colours are our own reading.
+- **Drawn close up**: the middle of Westbank, Boucherie Road with its wineries, Gellatly Bay, and the foot of the Telemark trails, where the
+  forest now opens round the chalet and the range. The Gellatly Nut Farm has its orchard, and 138 buildings
+  have the height the survey found. These need the next map release.
 
 ### Sharper on phones (25 December 2026)
 

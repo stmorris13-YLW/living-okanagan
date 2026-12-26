@@ -1,18 +1,18 @@
 # REG-08 — Mountains and rural landscapes
 
-Big White, Joe Rich, Beaverdell and Carmi, and all land that belongs to no other region: highlands, forests, lakes and backcountry. One of the eight programmes of the [geographic programme](../GEOGRAPHIC-PROGRAMME.md), which says what the words here mean. **Nothing here is authorised**: that stands in the [work queue](../WORK-QUEUE.md) only.
+Big White, SilverStar, Joe Rich, Beaverdell and Carmi, and all land that belongs to no other region: highlands, forests, lakes and backcountry. One of the eight programmes of the [geographic programme](../GEOGRAPHIC-PROGRAMME.md), which says what the words here mean. **Nothing here is authorised**: that stands in the [work queue](../WORK-QUEUE.md) only.
 
 ## Profile
 
 | Field | Value |
 |---|---|
-| Areas | 4: Beaverdell, Carmi, Big White, Joe Rich |
-| Why these | Joe Rich is in the electoral area Central Okanagan East; the other three are in Kootenay Boundary E. The land is what the rule for land between areas leaves over: about two thirds of the map |
-| Places that are no area | Okanagan Mountain, Myra-Bellevue and Graystokes provincial parks, SilverStar (its mountain is just outside the map), McCulloch, Myra and Chute Lake (localities), Medicine Hill 11 (reserve) |
+| Areas | 5: Beaverdell, Carmi, Big White, SilverStar, Joe Rich |
+| Why these | Joe Rich is in the electoral area Central Okanagan East, SilverStar in North Okanagan C; the other three are in Kootenay Boundary E. The land is what the rule for land between areas leaves over: about two thirds of the map |
+| Places that are no area | Okanagan Mountain, Myra-Bellevue and Graystokes provincial parks, McCulloch, Myra and Chute Lake (localities), Medicine Hill 11 (reserve) |
 | On the map now | 8 views, among them Myra Canyon and three of Big White. One landmark card, the Okanagan Rail Trail's own. 36 campgrounds, 11 water gauges, 6 snow stations, 17 named peaks, about 20 named lakes, 77 named trails that pass through |
 | Finished work on main | Big White with lifts and runs, forests by zone, snow by height, wildfire outlines, trails and campgrounds (WS-COURTS) |
-| On other branches | none |
-| Workstreams | Nobody is at work here |
+| On other branches | SilverStar, on a map 9 km taller to the north (Q016, `claude/silverstar`) |
+| Workstreams | WS-SILVERSTAR: the village, the lifts and the runs of SilverStar, built like Big White |
 | Weak or missing | The Province lists 1,049 lakes and 145 names of lakes here, 13 protected areas and 113 recreation outlines, nearly all without a word on the map. Forest is drawn by rule. Outside the 111 areas nothing has been graded |
 | Accuracy | Ground from tiles of about 10 m. The laser survey covers about 59% of this land and none of Big White, Beaverdell or Carmi |
 | Look at | Myra Canyon; Okanagan Mountain from the lake; a highland lake; Big White in winter and summer |

@@ -27,7 +27,7 @@ from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_
 import woods, ski, detail, beach, forms, finer, golf, lay
 
 GEO, OUT = sys.argv[1], sys.argv[2]
-# what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "called": {map name: shown name}, "landmarks": [[regex, style, tint]]}
+# what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "called": {map name: shown name, or "" for none}, "landmarks": [[regex, style, tint]]}
 BAKE = json.load(open(os.path.join(CITY_DIR, 'bake.json'), encoding='utf8')) if os.path.exists(os.path.join(CITY_DIR, 'bake.json')) else {}
 ONLY = sys.argv[3] if len(sys.argv) > 3 else ''
 Q = 16.0
@@ -1361,7 +1361,7 @@ if __name__ == '__main__':
     open(f'{OUT}/height.bin.gz', 'wb').write(gzip.compress(HG16.tobytes(), 6))
     for k, p in enumerate(PATCH): open(f'{OUT}/fine_{k}.bin.gz', 'wb').write(gzip.compress(np.round((p.H - BASE) * Q).astype('<i2').tobytes(), 6)); p.cover is None or open(f'{OUT}/cover_{k}.bin.gz', 'wb').write(gzip.compress(p.cover.tobytes(), 9))
     called = BAKE.get('called', {})
-    places = [dict(n=called.get(n, n), k=k, x=round(x), y=round(y)) for x, y, k, n, pop in L['place'] if k in ('city', 'town', 'suburb', 'neighbourhood', 'village', 'hamlet', 'quarter', 'island', 'islet', 'locality', 'square')]
+    places = [dict(n=called.get(n, n), k=k, x=round(x), y=round(y)) for x, y, k, n, pop in L['place'] if k in ('city', 'town', 'suburb', 'neighbourhood', 'village', 'hamlet', 'quarter', 'island', 'islet', 'locality', 'square') and called.get(n, n)]
     poi = [dict(n=n, k=f'{k}={v}', x=round(x), y=round(y), a=round(a), w=1 if wd else 0) for x, y, k, v, n, wd, a, oid in L['poi'] if X0 < x < X1 and N0 < y < N1]
     stand = lambda n, g: HOOD_AT.get(n) or (g.representative_point().x, g.representative_point().y)
     hd = [dict(n=n, x=round(stand(n, g)[0]), y=round(stand(n, g)[1]), a=round(g.area), r=[[round(a), round(b)] for a, b in max(polys(g), key=lambda p: p.area).simplify(12).exterior.coords]) for n, g in HOODS]

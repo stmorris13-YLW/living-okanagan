@@ -21,6 +21,11 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
 | Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
 | Q011 | Penticton's three models: the sign, the ship and the Peach | MAP-011 | implementation | complete | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` | nothing |
+| Q012 | West Kelowna recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of fifteen landmarks of West Kelowna with their sources, for the user to agree; a document only, no application file changes; branch `claude/westside-landmarks` | nothing |
+| Q013 | West Kelowna's twenty cards, its views, and its thin places developed | MAP-011, MAP-022 | implementation | review | authorised by the user, 25 December 2026: the cards and views of the agreed list, with Julia's Junction for the cemetery, Telemark and the wineries along Boucherie Road, and the development of what is thin on the map at these places; branch `claude/westside-landmarks` | the map release |
+| Q014 | Vernon recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` | nothing |
+| Q015 | Vernon's fifteen cards and three views | MAP-011, MAP-022 | implementation | review | authorised by the user, 26 December 2026: fifteen cards and three views of Vernon in `cities/kelowna/places/vernon.json`, without models and without a map release; branch `claude/vernon-landmarks` | the user's merge |
+| Q016 | The map 9 km further north, with SilverStar built like Big White | MAP-011, MAP-022 | implementation | review | authorised by the user, 26 December 2026: the map's north edge moved about 9 km for SilverStar, built like Big White, beginning with the size of the packed map; on a branch, the map release a yes of its own; branch `claude/silverstar` | the release needs the user's yes |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -304,6 +309,100 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Accepted when | each model stands at its place and at its published or surveyed size, and its card says what is our own reading; each is looked at by day, at night, in winter and at a phone's size; nothing else on the map has changed; the packed map is under 100 MB; the tests and the build pass; the user merges the release by hand |
 | Handover | pictures of the three, what each size rests on, and the size of the packed map |
 | Result | three models and the map `8031b8fa79`, 93.7 MB packed, live since 25 December 2026 (pull request 33). Letters 16.5 by 94 m; the ship's published size, with roofs from the laser survey; the Peach 4 m high, from the same survey. White letters are hard to read under snow. **The user approved it on 25 December 2026** |
+
+### Q012
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | Choose what would make West Kelowna recognisable to the people who live there: the step after the pilot in Penticton (OPP-401, in REG-04) |
+| Outcome | a list of fifteen landmarks for the user to agree: for each its place, why it is chosen, and what a card would say with its sources and terms; and three views. Building them is a second yes, as a row of its own |
+| Priority | P1 |
+| Depends on | nothing hard. Q009, whose form it follows |
+| Workstreams | none in the region. WS-COURTS has marks there for courts, wineries and marinas: they are not chosen again |
+| Before starting | fetch; follow [the steps for a task with a place](#when-the-task-has-a-place); read the [region's file](regions/westside.md) |
+| Mode | assessment |
+| State | complete |
+| Readiness | no open condition for the list. Places on reserve land, and stories of the syilx people, are left out until the communities have been consulted (PD-13) |
+| Authorisation | authorised by the user, 25 December 2026: a list of fifteen landmarks of West Kelowna with their sources, for the user to agree; a document only, no application file changes; branch `claude/westside-landmarks` |
+| Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
+| Handover | the list, what was left out and why, and the terms the user has to decide on |
+| Result | [the list](WESTSIDE-LANDMARKS.md): fifteen landmarks. The user agreed to it on 25 December 2026 with changes, which makes twenty: Q013 |
+
+### Q013
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | Build what the user agreed to in Q012, and develop what is thin on the map at those places |
+| Outcome | twenty cards and seven views in `cities/kelowna/places/west.json`; five models and the ground of the nut farm and Telemark in `cities/kelowna/bake/westside.py`; five places drawn close up in `cities/kelowna/detail.geojson` |
+| Priority | P1 |
+| Depends on | Q012, which the user agreed to. The models and the ground need a map release |
+| Workstreams | WS-COURTS has marks for the wineries and marinas: a card of the same name takes the mark's place. WS-PENTICTON has the map-release role. WS-NORTHEND waits for a release too: merge first, bake once |
+| Before starting | measure in an open source; keep off reserve land |
+| Mode | implementation |
+| State | review |
+| Readiness | built and looked at. On 25 December 2026 the user gave the release to WS-PENTICTON's session, and said that main may be merged into the branch. The release still goes to main only by the user's own hand |
+| Authorisation | authorised by the user, 25 December 2026: the cards and views of the agreed list, with Julia's Junction for the cemetery, Telemark and the wineries along Boucherie Road, and the development of what is thin on the map at these places; branch `claude/westside-landmarks` |
+| Accepted when | every card has a source that somebody opened; each model has its surveyed or published size, and its card says what is our own reading; nothing is added on reserve land; each is looked at by day, at night, in winter and at a phone's size; the packed map stays under 100 MB; the tests and the build pass |
+| Handover | pictures, what each size rests on, and how much larger the map gets |
+
+### Q014
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | Choose what would make Vernon recognisable to the people who live there, in the same form as Penticton (Q009): OPP-101, in REG-01, which covers Vernon and Coldstream |
+| Outcome | a list of about ten landmarks for the user to agree: for each its place, why it is chosen, the facts a card would state with their sources and terms, whether a card is enough or a model is needed, and two or three views. Building them is a second yes, as a row of its own |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | none in the region. West Kelowna's list is another session's, on `claude/westside-landmarks`. WS-COURTS, WS-GOLF and WS-RAILTRAIL have marks and cards there: they are not chosen again |
+| Before starting | fetch; follow [the steps for a task with a place](#when-the-task-has-a-place); read the [region's file](regions/north-okanagan.md) and the audit's report |
+| Mode | assessment |
+| State | complete |
+| Readiness | the user accepted its place in the order on 25 December 2026 (PD-14). No open condition for the list. Places on reserve land, and stories of the syilx people, are left out until the communities have been consulted (PD-13) |
+| Authorisation | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` |
+| Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
+| Handover | the list, what was left out and why, and which entries need a map release |
+| Result | [the list](VERNON-LANDMARKS.md): fifteen landmarks after a second check that the user asked for, and four that the user added on 26 December 2026: Kal Beach, O'Keefe Ranch, SilverStar and Davison Orchards. Fifteen are ready for a card. Two wait for the user's word on the former Commonage reserve. SilverStar and O'Keefe Ranch are beyond the map's edge (Q016), and O'Keefe Ranch is passing to the Okanagan Indian Band, so its card waits for them. **The user accepted it on 26 December 2026** and asked for the building to begin |
+
+### Q015
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | Put what the user chose in Q014 on the map: OPP-101, in REG-01 |
+| Outcome | cards for landmarks 1 to 13, 16 and 19 of [the list](VERNON-LANDMARKS.md), and views of Downtown Vernon, Kalamalka Lake and Okanagan Landing, in `cities/kelowna/places/vernon.json` |
+| Priority | P1 |
+| Depends on | Q014 |
+| Workstreams | WS-VERNON. WS-COURTS, WS-GOLF and WS-RAILTRAIL have marks and cards there, which stay as they are |
+| Before starting | fetch; settle which viewpoint of Rattlesnake Point has the platform; where the floral clock stands |
+| Mode | implementation |
+| State | review |
+| Readiness | every condition is met |
+| Authorisation | authorised by the user, 26 December 2026: fifteen cards and three views of Vernon in `cities/kelowna/places/vernon.json`, without models and without a map release; branch `claude/vernon-landmarks` |
+| Accepted when | every card says what its sources say and names one; each opens from search and from a press on the map, by day and at a phone's size; nothing else on the map has changed; no map release; the tests and the build pass |
+| Handover | pictures of the cards and the three views |
+| Result | fifteen cards and three views on the branch, looked at by day, and some of them at night and at a phone's size. Rattlesnake Point stands at the eastern viewpoint, the highest ground there by the federal laser survey. Heights on five cards are the map's own estimates and too low for the Courthouse, the station and St. James: they need measured heights or models, and so a map release. Where the floral clock stands is still open: the card stands in the middle of the park. Not merged |
+
+### Q016
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | The user asked on 26 December 2026 for SilverStar, "same build spec as big white", and for O'Keefe Ranch. Both lie north of the map's edge |
+| Outcome | the map's north edge at 50.41°; SilverStar with its village, runs, lifts with moving chairs, lit runs, forest, snow and three views, as [set out](VERNON-LANDMARKS.md#built-like-big-white); its card |
+| Priority | P2 |
+| Depends on | a map release, which the user approved on 26 December 2026 together with Q013 and Q015. The packing is settled: 83.2 MB with all three |
+| Workstreams | WS-SILVERSTAR, which has the map-release role for this release. Any session that bakes meanwhile has to know that the edge moves |
+| Before starting | nothing more. The user decided on the larger map, which [the vision](PRODUCT-VISION.md#in-scope-and-not) had left to them; the vision, the programme and the region's file change with it |
+| Mode | implementation |
+| State | review |
+| Readiness | built, and the map is on `tiles`. The user merges the release by hand |
+| Authorisation | authorised by the user, 26 December 2026: the map's north edge moved about 9 km for SilverStar, built like Big White, beginning with the size of the packed map; on a branch, the map release a yes of its own; branch `claude/silverstar` |
+| Accepted when | SilverStar has everything that Big White has, and is looked at by day, at night, in winter and at a phone's size; Big White's lifts keep their own season and hours; the lake's shores look right in Kelowna and Penticton; no reserve gains a name or a card; the packed map is under 100 MB; the tests and the build pass, Boston's too; the user merges the release by hand |
+| Handover | pictures of SilverStar beside the same of Big White, and the size of the packed map |
+| Result | [what came of it](VERNON-LANDMARKS.md#a-taller-map-for-silverstar-and-okeefe-ranch): the map `8b7dcfbd47`, 83.2 MB packed, baked from `f1a080e` with West Kelowna's models and ground (Q013). SilverStar has its village, 10 lifts with moving chairs, the runs by difficulty and lit at night, forest and snow, three views and a card. Harris 3 and Otter Lake 2 lie inside the new edge too, besides the two reserves that were known; none has a name or a card there |
 
 ## Conflicts found, for the user to settle
 
