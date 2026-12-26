@@ -23,7 +23,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q011 | Penticton's three models: the sign, the ship and the Peach | MAP-011 | implementation | complete | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` | nothing |
 | Q014 | Vernon recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` | nothing |
 | Q015 | Vernon's fifteen cards and three views | MAP-011, MAP-022 | implementation | review | authorised by the user, 26 December 2026: fifteen cards and three views of Vernon in `cities/kelowna/places/vernon.json`, without models and without a map release; branch `claude/vernon-landmarks` | the user's merge |
-| Q016 | The map 9 km further north, with SilverStar built like Big White | MAP-011, MAP-022 | implementation | in_progress | authorised by the user, 26 December 2026: the map's north edge moved about 9 km for SilverStar, built like Big White, beginning with the size of the packed map; on a branch, the map release a yes of its own; branch `claude/silverstar` | how the map is packed; the release needs the user's yes |
+| Q016 | The map 9 km further north, with SilverStar built like Big White | MAP-011, MAP-022 | implementation | review | authorised by the user, 26 December 2026: the map's north edge moved about 9 km for SilverStar, built like Big White, beginning with the size of the packed map; on a branch, the map release a yes of its own; branch `claude/silverstar` | the release needs the user's yes |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -354,16 +354,16 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Objective | The user asked on 26 December 2026 for SilverStar, "same build spec as big white", and for O'Keefe Ranch. Both lie north of the map's edge |
 | Outcome | the map's north edge at 50.41°; SilverStar with its village, runs, lifts with moving chairs, lit runs, forest, snow and three views, as [set out](VERNON-LANDMARKS.md#built-like-big-white); its card |
 | Priority | P2 |
-| Depends on | how the map is packed: it is estimated at 98 to 103 MB, and GitHub takes 100 |
+| Depends on | a map release, for which the user is asked. The packing is settled: 82.9 MB |
 | Workstreams | WS-SILVERSTAR. WS-PENTICTON is the map-release owner. Any session that bakes meanwhile has to know that the edge moves |
 | Before starting | nothing more. The user decided on the larger map, which [the vision](PRODUCT-VISION.md#in-scope-and-not) had left to them; the vision, the programme and the region's file change with it |
 | Mode | implementation |
-| State | in_progress |
-| Readiness | open: the packing; `ski` in `city.json` for two hills, which is shared code; the picture of the lake's depth at 30 m to a pixel |
+| State | review |
+| Readiness | built. The release is not begun: it needs the user's yes |
 | Authorisation | authorised by the user, 26 December 2026: the map's north edge moved about 9 km for SilverStar, built like Big White, beginning with the size of the packed map; on a branch, the map release a yes of its own; branch `claude/silverstar` |
 | Accepted when | SilverStar has everything that Big White has, and is looked at by day, at night, in winter and at a phone's size; Big White's lifts keep their own season and hours; the lake's shores look right in Kelowna and Penticton; no reserve gains a name or a card; the packed map is under 100 MB; the tests and the build pass, Boston's too; the user merges the release by hand |
 | Handover | pictures of SilverStar beside the same of Big White, and the size of the packed map |
-| Result | none yet |
+| Result | [what came of it](VERNON-LANDMARKS.md#a-taller-map-for-silverstar-and-okeefe-ranch): the map `6d488e5e70`, baked from `da5af69` and not released, 82.9 MB packed. SilverStar has its village, 10 lifts with moving chairs, the runs by difficulty and lit at night, forest and snow, three views and a card. Harris 3 and Otter Lake 2 lie inside the new edge too, besides the two reserves that were known; none has a name or a card there |
 
 ## Conflicts found, for the user to settle
 

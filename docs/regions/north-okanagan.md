@@ -17,7 +17,7 @@ Vernon, Coldstream, Lumby, Lavington and the communities round them, to the nort
 | Accuracy | Ground from tiles of about 10 m. The laser survey covers every area here but Lumby |
 | Look at | Vernon from the south and from Bella Vista; Kalamalka Lake by day; Lumby; the edge of the map behind Kedleston |
 | Confidence of this profile | Medium |
-| Next action | Vernon's cards (Q015) reach main when the user merges them; the taller map with SilverStar (Q016) is being worked on; the ground (OPP-001) begins here |
+| Next action | Vernon's cards (Q015) reach main when the user merges them; the taller map with SilverStar (Q016) is baked and waits for a release; the ground (OPP-001) begins here |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 

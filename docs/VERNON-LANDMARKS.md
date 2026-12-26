@@ -7,7 +7,7 @@ The result of [Q014](WORK-QUEUE.md#q014), an assessment that the user authorised
 - **Nineteen landmarks**, each with a source that was opened on 26 December 2026: fifteen from the assessment and four that the user added. None stands on reserve land. None of the texts tells a story of the syilx people.
 - **Fifteen are ready** and need no map release: 1 to 13, Kal Beach and Davison Orchards. A card is an entry in `cities/kelowna/places/vernon.json`.
 - **Two wait for the user's word**: the Allan Brooks Nature Centre and Ellison Provincial Park may lie on the former Commonage reserve ([below](#land-that-was-a-reserve)).
-- **Two are beyond the map's north edge**: SilverStar and O'Keefe Ranch. They need [a taller map](#a-taller-map-for-silverstar-and-okeefe-ranch), and that a map release.
+- **Two are beyond the live map's north edge**: SilverStar and O'Keefe Ranch. [A taller map](#a-taller-map-for-silverstar-and-okeefe-ranch) that holds both is baked, on a branch, and waits for a map release.
 - **O'Keefe Ranch is changing hands**: the City of Vernon is passing it to the Okanagan Indian Band. Its card waits for them, whatever happens to the map ([below](#17-okeefe-ranch-waits)).
 - **Three would deserve a model as well**: the Courthouse, the railway station and St. James Church. Models are baked into the tiles, so they need a map release.
 - **Two are in Coldstream**: Rattlesnake Point and Kal Beach. Coldstream's other landmarks are not in this list.
@@ -34,8 +34,8 @@ Positions are the map's own local metres, east and south of its centre, as `x` a
 | 14 | Allan Brooks Nature Centre (waits) | 14865, -39231 | 3.0 km | card | the hilltop over the city, once a weather station |
 | 15 | Ellison Provincial Park (waits) | 4609, -31968 | 3.5 km | card | headlands and coves on Okanagan Lake |
 | 16 | Kal Beach | 16564, -38249 | 4.9 km | card | the user's choice: the beach of Vernon and Coldstream, with its pier |
-| 17 | O'Keefe Ranch (waits, off the map) | 15369, -53031 | 0.6 km | card | the user's choice: the ranch of 1867, with its church and mansion |
-| 18 | SilverStar (off the map) | 31407, -52605 | 13.8 km | built like Big White | the user's choice: the ski village above Vernon |
+| 17 | O'Keefe Ranch (waits, off the live map) | 15369, -53031 | 0.6 km | card | the user's choice: the ranch of 1867, with its church and mansion |
+| 18 | SilverStar (off the live map) | 31407, -52605 | 13.8 km | built like Big White | the user's choice: the ski village above Vernon |
 | 19 | Davison Orchards | 13467, -41951 | 1.9 km | card | the user's choice: the family farm above the city that everybody visits |
 
 Our judgement: visitors look for 1 to 5, 11, 14 and 15. The others are the ones a resident knows. If the list is too long, 10 and 13 can go first.
@@ -207,19 +207,21 @@ In our own words. Each statement is in the source named. All pages were opened o
 
 The map ends at 50.33° north. SilverStar's village is at 50.36°, its northernmost run at 50.404°, and O'Keefe Ranch at 50.364°. An edge at 50.41° takes in all three, 9 km more. The [vision](PRODUCT-VISION.md#in-scope-and-not) and the [programme](GEOGRAPHIC-PROGRAMME.md) keep the map at its present size, "unless the user decides otherwise".
 
-| What stands in the way | What was found | What it takes |
+**Baked on 26 December 2026**, on `claude/silverstar`. What stood in the way, and what came of it:
+
+| What stood in the way | What was found before | What came of it |
 |---|---|---|
-| The lake's depth is one picture, and older phones draw at most 4,096 pixels ([KELOWNA.md](KELOWNA.md)) | now 4,080 high, at 25 m to a pixel. At 50.41° it would be 4,440 | `tools/bake/shore.py` draws it at 30 m to a pixel instead: 3,700 high. The depth tint grows a little softer along every shore of Okanagan Lake, so it has to be looked at in Kelowna and Penticton too |
-| The packed map may not pass 100 MB, which is GitHub's limit for one file | 93.7 MB now. The added rows are estimated at 4 to 9 MB, so 98 to 103 MB | settle first how the map is packed. The surveyed ground (OPP-001) waits for the same thing |
-| Everything fetched was cut to the old edge | 1.2 GB of map data, ground and forest zones | fetched again, then one full bake and a map release |
-| More of two reserves comes onto the map | Swan Lake 4 whole, and more of Okanagan 1 | they are drawn like any other ground, with no name and no card added. The user should know it before saying yes (PD-13) |
-| What is newly inside the edge | the north of Swan Lake and part of Spallumcheen, without neighbourhoods or names. Armstrong stays outside | areas, lights and names for SilverStar at least |
+| The lake's depth is one picture, and older phones draw at most 4,096 pixels ([KELOWNA.md](KELOWNA.md)) | now 4,080 high, at 25 m to a pixel. At 50.41° it would be 4,440 | `tools/bake/shore.py` takes the finest whole number of metres that fits: 28 m, 3,964 high. Within 200 m of the shore the distances differ by 3 m in the middle and 15 m at most in 95 of 100 places; side by side, Kelowna's and Penticton's shores look the same |
+| The packed map may not pass 100 MB, which is GitHub's limit for one file | 93.7 MB now. The added rows are estimated at 4 to 9 MB, so 98 to 103 MB | `tools/pack-city.sh` compresses the package: **82.9 MB** with SilverStar, where it would have been 98.7. Unpacked again, every file was the same. The surveyed ground (OPP-001) has 17 MB of room |
+| Everything fetched was cut to the old edge | 1.2 GB of map data, ground and forest zones | fetched again in under two minutes, and baked in full. Away from the edge the buildings and the trees came out the same, and the ground differs by roundings. The map release is still to come |
+| More of two reserves comes onto the map | Swan Lake 4 whole, and more of Okanagan 1 | **four, not two**: Harris 3 and Otter Lake 2 lie inside the new edge as well. They are drawn like any other ground, with no name and no card. The map's data has a second point named Okanagan 1 there, which is left out. The user should know it before the release (PD-13) |
+| What is newly inside the edge | the north of Swan Lake and part of Spallumcheen, without neighbourhoods or names. Armstrong stays outside | an area, lights and names for SilverStar alone. Spallumcheen, Grandview and the O'Keefe Ranch are found in the search, as the map's data has them |
 
 The height of the ground is no obstacle: Silver Star's top is about 1,900 m, below Big White's.
 
 ### Built like Big White
 
-What Big White has on the map today, and what there is to do the same at SilverStar. Counts are of the map data's release of 16 December 2026.
+What Big White has on the map today, and what SilverStar has on the branch. The table is as it was written before the work. Counts are of the map data's release of 16 December 2026.
 
 | Big White has | For SilverStar |
 |---|---|
@@ -230,6 +232,8 @@ What Big White has on the map today, and what there is to do the same at SilverS
 | The village, as plain buildings | 358 buildings, 25 of them with a height. The federal laser survey has ground here, so heights could be measured, which Big White cannot have |
 | Forest by the Province's zones, snow by height, snow ghosts | the same data. The Province's snow station on Silver Star is read already |
 | Three views: village, runs, summit | the same three |
+
+**All of it is built.** 10 of the 11 lifts are drawn; the shortest carpet, of 26 m, falls under the length that the map draws. The views look up at the village and the runs as Big White's do, but the one of the summit looks southwest, over the front of the mountain, because Big White's direction showed only forest here. The heights of the village are still estimates: the laser survey was not used, as it is not for Big White.
 
 The map has a view of the whole city already. Three more were added with the cards. Lake Country has a view called Kalamalka Lake already, so this one is named for the point.
 

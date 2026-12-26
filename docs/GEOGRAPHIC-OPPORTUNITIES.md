@@ -114,7 +114,7 @@ The user agreed to this order on 25 December 2026. **That is not a yes to the wo
 | 2 | **Done on 25 December 2026**: the user's answers to PD-12, PD-14 and PD-15 | the regions stand, breadth comes before depth, and there are two new items |
 | 3 | A pilot of recognition in one community: **OPP-702, Penticton**, under MAP-011 and MAP-022 | the highest value with the least risk. Penticton, Vernon and West Kelowna score alike; Penticton's shape as a region is not in question. The list is agreed (Q009); the cards and views are Q010 |
 | 4 | OPP-401 and OPP-101 in the same form, each with its small neighbours: OPP-501, OPP-201, OPP-104, and OPP-601 as it fits | three more regions have no card; the form is known by then |
-| 5 | OPP-001, the surveyed ground, beginning round Vernon, where the audit found it furthest out. Before it, how the map is packed: it has 93.5 of the 100 MB that GitHub takes. Then a trial of OPP-005 on one town | buildings and close detail are laid on the ground, so it comes before them |
+| 5 | OPP-001, the surveyed ground, beginning round Vernon, where the audit found it furthest out. The packed map has room for it once Q016 is on main: 83 of the 100 MB that GitHub takes, was 93.5. Then a trial of OPP-005 on one town | buildings and close detail are laid on the ground, so it comes before them |
 | 6 | OPP-701, Skaha Lake's level, beginning with its assessment | needs the one function for lake levels, which others need too |
 | 7 | The report of Q008, with OPP-003, OPP-004, OPP-007, OPP-010 and OPP-016 in it | the same sources for all regions, asked once |
 | 8 | OPP-103, OPP-202, OPP-404, OPP-704, OPP-801, then flights over the regions (OPP-009) | places between the towns; a flight needs somewhere to fly to |
@@ -145,8 +145,8 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Missing or weak | Every community outside Kelowna. In Kettle Valley the old ground was up to 10 m out, in Rutland 3 to 6 (`bake/terrain.py`); the audit found 23 of the 30 areas of REG-01 lying 3.5 to 8 m too high, and thirteen areas in other regions by 3 m or more |
 | Sources and terms | HRDEM mosaic (Natural Resources Canada, Open Government Licence - Canada), in use. Not there for Lumby, Beaverdell, Carmi and Big White |
 | Accuracy | Flown in 2018 round Kelowna; the year elsewhere was not looked up. Heights count from another zero than the lake gauge (0.24 m, see `terrain.py`) |
-| Depends on | The method is on main, by WS-NORTHEND and WS-RELEASE. One agreed function for the height of the ground (SI-04). A map release: **the packed map is 93.5 MB, and GitHub takes no file over 100**, so the packing comes first (WS-RELEASE says that gzip would make it 79) |
-| May it begin | Only with the user's yes in the queue, and better after the packed map has room for it: 93.5 of 100 MB are used |
+| Depends on | The method is on main, by WS-NORTHEND and WS-RELEASE. One agreed function for the height of the ground (SI-04). A map release: **GitHub takes no file over 100 MB**; compressed, as Q016 packs it, the map has 83, was 93.5 |
+| May it begin | Only with the user's yes in the queue, and better after Q016, whose packing leaves room for it: 83 of 100 MB are used |
 | Effort and confidence | L, High |
 | Geographic importance | High: everything else stands on the ground |
 | Value to residents | Medium: hillside streets and banks look right |
