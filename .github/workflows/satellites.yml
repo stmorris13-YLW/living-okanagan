@@ -10,7 +10,7 @@ on:
   schedule:
     - cron: '23 */2 * * *' # CelesTrak allows one download of a group every 2 hours; the 5 hours below keep well within that
   push: # and at once when this file reaches main
-    branches: [main, claude/satellites] # the second only while this is tried out
+    branches: [main]
     paths: [.github/workflows/satellites.yml]
   workflow_dispatch:
 permissions:
