@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CITY } from '../../../shared/city.ts';
 import { hillOf, turning, type Lift } from '../../../web/src/live/ski.ts';
@@ -23,5 +24,9 @@ describe('SilverStar and Big White', () => {
   it('has the same three views, and a card', () => {
     const names = (CITY.places ?? []).map((p) => p[0]); for (const k of ['village', 'runs', 'summit']) for (const h of ['Big White', 'SilverStar']) expect(names).toContain(`${h} ${k}`);
     const card = CITY.landmarks?.find((l) => l.name === 'SilverStar'); expect(card?.at).toEqual([31407, 52605]); expect(card?.about).not.toMatch(/nation|syilx|okanagan people/i);
+  });
+  it('gives no reserve a second name where the map grew: Okanagan 1 keeps the one it had', () => {
+    const bake = JSON.parse(readFileSync(new URL('../bake.json', import.meta.url), 'utf8')); expect(bake.called['Okanagan 1']).toBe(''); expect(bake.lit).toContain('SilverStar');
+    expect((CITY.landmarks ?? []).filter((l) => l.at[1] > 49300).map((l) => l.name)).toEqual(['SilverStar']);
   });
 });

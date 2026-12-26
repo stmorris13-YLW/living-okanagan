@@ -78,7 +78,7 @@ def main():
     fixed += [(k, reserve[k]) for k in sorted(RESERVES, key=lambda k: int(k.split()[-1]))]
     pts = {}
     for p in pickle.load(open(f'{GEO}/osm/layers.pkl', 'rb'))['place']:
-        if p[3] not in SKIP: pts.setdefault(SHOWN.get(p[3], p[3]), (p[0], p[1]))
+        if p[3] not in SKIP and SHOWN.get(p[3]) != '': pts.setdefault(SHOWN.get(p[3], p[3]), (p[0], p[1]))
     for k, (lo, la) in MORE.items(): pts[k] = tuple(float(v) for v in fwd(lo, la))
     centres = {k for k, _ in fixed} | WIDE - set(pts)
     # the centres and reserves claim the buildings around them too, so a neighbour's name does not spread into them; the
