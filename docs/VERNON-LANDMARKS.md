@@ -1,17 +1,18 @@
 # Landmarks for Vernon
 
-The result of [Q013](WORK-QUEUE.md#q013), an assessment that the user authorised on 26 December 2026. **The user has not agreed to the list yet.** Building it is a second yes, as a row of its own. It serves [OPP-101](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-01](regions/north-okanagan.md), in the same form as the list for [Penticton](PENTICTON-LANDMARKS.md).
+The result of [Q014](WORK-QUEUE.md#q014), an assessment that the user authorised on 26 December 2026. The user asked for a second check, allowed up to fifteen, and on 26 December 2026 added four of their own choice: Kal Beach, O'Keefe Ranch, SilverStar and Davison Orchards. Building is a second yes: [Q015](WORK-QUEUE.md#q015) for the cards and [Q016](WORK-QUEUE.md#q016) for the map beyond its present edge. It serves [OPP-101](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-01](regions/north-okanagan.md), in the same form as the list for [Penticton](PENTICTON-LANDMARKS.md).
 
 ## In short
 
-- **Fifteen landmarks**, each with a source that was opened on 26 December 2026. The user asked for a second check and allowed up to fifteen, so five were added to the first ten. None stands on reserve land: the nearest is 1.5 km from one. None of the texts tells a story of the syilx people.
-- **Thirteen are ready. Two wait for the user's word**: the Allan Brooks Nature Centre and Ellison Provincial Park may lie on the former Commonage reserve ([below](#land-that-was-a-reserve)).
-- **All fifteen can have a card without a map release**: a card is an entry in `cities/kelowna/places/vernon.json`.
+- **Nineteen landmarks**, each with a source that was opened on 26 December 2026: fifteen from the assessment and four that the user added. None stands on reserve land. None of the texts tells a story of the syilx people.
+- **Fifteen are ready** and need no map release: 1 to 13, Kal Beach and Davison Orchards. A card is an entry in `cities/kelowna/places/vernon.json`.
+- **Two wait for the user's word**: the Allan Brooks Nature Centre and Ellison Provincial Park may lie on the former Commonage reserve ([below](#land-that-was-a-reserve)).
+- **Two are beyond the map's north edge**: SilverStar and O'Keefe Ranch. They need [a taller map](#a-taller-map-for-silverstar-and-okeefe-ranch), and that a map release.
+- **O'Keefe Ranch is changing hands**: the City of Vernon is passing it to the Okanagan Indian Band. Its card waits for them, whatever happens to the map ([below](#17-okeefe-ranch-waits)).
 - **Three would deserve a model as well**: the Courthouse, the railway station and St. James Church. Models are baked into the tiles, so they need a map release.
-- **O'Keefe Ranch is not on the map**: it lies north of the map's edge. It is the best known place that is missing here.
-- **One of the fifteen is outside the city**: Rattlesnake Point, in Kalamalka Lake Park beside Coldstream. Coldstream's own landmarks are not in this list.
+- **Two are in Coldstream**: Rattlesnake Point and Kal Beach. Coldstream's other landmarks are not in this list.
 
-## The fifteen
+## The nineteen
 
 Positions are the map's own local metres, east and south of its centre, as `x` and `z` of a view. `at` of a landmark there counts north, so there the second number is positive. "Reserve" is the distance to the nearest reserve boundary in the Province's data, from the position or, for the park, from its outline.
 
@@ -32,12 +33,16 @@ Positions are the map's own local metres, east and south of its centre, as `x` a
 | 13 | Ukrainian Orthodox Church | 16553, -42893 | 3.5 km | card | onion domes on 27th Street |
 | 14 | Allan Brooks Nature Centre (waits) | 14865, -39231 | 3.0 km | card | the hilltop over the city, once a weather station |
 | 15 | Ellison Provincial Park (waits) | 4609, -31968 | 3.5 km | card | headlands and coves on Okanagan Lake |
+| 16 | Kal Beach | 16564, -38249 | 4.9 km | card | the user's choice: the beach of Vernon and Coldstream, with its pier |
+| 17 | O'Keefe Ranch (waits, off the map) | 15369, -53031 | 0.6 km | card | the user's choice: the ranch of 1867, with its church and mansion |
+| 18 | SilverStar (off the map) | 31407, -52605 | 13.8 km | built like Big White | the user's choice: the ski village above Vernon |
+| 19 | Davison Orchards | 13467, -41951 | 1.9 km | card | the user's choice: the family farm above the city that everybody visits |
 
-Our judgement: visitors look for 1 to 5, 11, 14 and 15. The others are the ones a resident knows. If fifteen is too many, 10 and 13 can go first.
+Our judgement: visitors look for 1 to 5, 11, 14 and 15. The others are the ones a resident knows. If the list is too long, 10 and 13 can go first.
 
 ## The second check
 
-- **Against what others name.** Visitor guides were compared by web search: [Tripadvisor](https://www.tripadvisor.ca/Attractions-g154946-Activities-Vernon_Okanagan_Valley_British_Columbia.html), [Must Do Canada](https://www.mustdocanada.com/things-to-do-in-vernon/), [Expedia](https://www.expedia.ca/Things-To-Do-In-Vernon.d10619.Travel-Guide-Activities) and others. Only what the search showed of them was read, not the pages. They name Kalamalka Lake Park, Polson Park, Ellison Park, the downtown murals, the Allan Brooks Nature Centre, Davison Orchards, O'Keefe Ranch, SilverStar, Planet Bee and the Rail Trail. The first ten had only two of these. Three more are now in; the rest are on the map already, beyond its edge, or a business.
+- **Against what others name.** Visitor guides were compared by web search: [Tripadvisor](https://www.tripadvisor.ca/Attractions-g154946-Activities-Vernon_Okanagan_Valley_British_Columbia.html), [Must Do Canada](https://www.mustdocanada.com/things-to-do-in-vernon/), [Expedia](https://www.expedia.ca/Things-To-Do-In-Vernon.d10619.Travel-Guide-Activities) and others. Only what the search showed of them was read, not the pages. They name Kalamalka Lake Park, Polson Park, Ellison Park, the downtown murals, the Allan Brooks Nature Centre, Davison Orchards, O'Keefe Ranch, SilverStar, Planet Bee and the Rail Trail. The first ten had only two of these. Three more are now in; the rest were on the map already, beyond its edge, or a business. The user then added Davison Orchards, O'Keefe Ranch and SilverStar, which these guides name, and Kal Beach.
 - **Against the heritage lists.** Of the 19 Vernon entries of Canada's Historic Places that were found, five are in the list. Of the others, nine are houses, and the rest are a cemetery, a rock, two commercial buildings and a federal office.
 - **Against the sources.** The figures, dates and claims of the first ten texts were looked up again in the pages they cite. All were there.
 
@@ -45,7 +50,7 @@ Our judgement: visitors look for 1 to 5, 11, 14 and 15. The others are the ones 
 
 The distances above are to the reserves of today. Two places have an older history, found in this check:
 
-- **Kal Beach** stands on Long Lake Reserve 5, which was cut off in 1913, says [Vernon Museum](https://vernonmuseum.ca/long-lake-reserve-5/). It is left out, though many would look for it.
+- **Kal Beach** stands on Long Lake Reserve 5, which was cut off in 1913, says [Vernon Museum](https://vernonmuseum.ca/long-lake-reserve-5/). It was left out for that. The user has since added it: it is no reserve today, and its card says nothing of the land's history.
 - **The Commonage**, between Okanagan Lake and Kalamalka Lake south of Vernon, was a reserve from 1877 until it was auctioned in the 1890s, and the Okanagan Indian Band has brought a claim for it. This is from search results ([iNFOnews](https://infonews.ca/?p=8604), [Lake Country Museum](https://lakecountrymuseum.com/wp-content/uploads/2026/06/The-Commonage-Land-Claims-Activity-Guide.pdf)); neither page could be opened, and no map of its edge was found. The Nature Centre and Ellison Park probably lie inside it, and other places on this list could: Okanagan Landing is near its north end.
 
 PD-13 speaks of reserve land as it is now, so it does not settle this. **It is the user's decision**: add 14 and 15 with cards that say nothing of the land's history, or keep them until the user has spoken with the Okanagan Indian Band.
@@ -165,7 +170,66 @@ In our own words. Each statement is in the source named. All pages were opened o
 - **Source**: [BC Parks, Ellison Park](https://bcparks.ca/ellison-park/). **Link on the card**: the same.
 - The same page says that there are four archaeological sites in the park. The card does not mention them. The position is the middle of the park; its campground is on the map already.
 
-## Views
+### 16. Kal Beach
+
+- **On the map**: "Kal Beach", Beach, pier of 1934
+- **Text**: "The beach at the north end of Kalamalka Lake, with courts for beach volleyball. The Rotary Club built the pier in 1934 and gave it to the city. It was one straight line at first, had sides added in the 1960s and '70s, and has had the shape of a T since about 2008. Do not dive from it: the water is too shallow."
+- **Sources**: Vernon Museum, [Rotary Pier](https://vernonmuseum.ca/rotary-pier/); City of Vernon, [parks, fields and beaches](https://www.vernon.ca/parks-recreation/parks-fields-beaches), which gives 13836 Kalamalka Road. **Link on the card**: the museum.
+- The museum's page speaks of rebuilding the pier. Whether that has happened was not found, so it has to be asked before the card says more.
+- The pier is on the map already. Kilometre 0 of the Okanagan Rail Trail has its card about 340 m away.
+
+### 17. O'Keefe Ranch (waits)
+
+- **On the map**: "O'Keefe Ranch", Heritage ranch, 1867
+- **Text**: none yet. The facts are at hand: founded in 1867, St. Anne's Church completed in 1889, a mansion of the 1880s, a general store that is partly a reproduction, open as a heritage site since 1967.
+- **Sources**: the ranch, [Our story](https://www.okeeferanch.ca/our-story) and [Saint Anne's Church](https://www.okeeferanch.ca/attractions/saint-annes-church-cemetery); [City of Vernon](https://www.vernon.ca/activities-events/okeefe-ranch).
+- **Why it waits.** The ranch's [front page](https://www.okeeferanch.ca/) says that the Okanagan Indian Band has acquired it and takes over at the end of March 2027, and that nobody has said what it will be used for. By search results, the City and the Band announced on 4 December 2026 that they are working towards the transfer, with 2027 as the goal and no fixed date ([Vernon Morning Star](https://vernonmorningstar.com/2026/12/04/okeefe-ranch-to-be-transferred-from-city-of-vernon-to-okanagan-indian-band/), [Okanagan Indian Band](https://www.okib.ca/news/community-update-okeefe-ranch-announcement/); neither page was opened).
+- So a card written now could be wrong by April, and it would be about a place that is about to be the Band's. PD-13 asks for them first, and its approach is the user's own.
+- Two points in the map's data carry the ranch's name. The one here fits the address, 9380 Highway 97; the other is 5 km off.
+
+### 18. SilverStar
+
+- **On the map**: "SilverStar", Ski resort
+- **Text**: "A ski village at 1,609 m on Silver Star Mountain, 22 km northeast of Vernon. The runs fall 760 m from top to bottom, and there are 133 of them. About 7 m of snow falls in a year, and none is made by machine. The old forest fire lookout still stands at the top of the gondola."
+- **Sources**: SilverStar, [front page](https://www.skisilverstar.com/) and [history](https://www.skisilverstar.com/events-activities/silverstar-history/); [BC Parks, Silver Star Park](https://bcparks.ca/silver-star-park/). **Link on the card**: the resort.
+- **They differ** on the runs: 133 on the resort's page, 132 in Wikipedia.
+- Both the resort and BC Parks say that Indigenous people hunted and picked berries here. The card does not mention it (PD-13).
+- What is to be built is [below](#built-like-big-white).
+
+### 19. Davison Orchards
+
+- **On the map**: "Davison Orchards", Family farm, since 1933
+- **Text**: "A family's farm since 1933, now with its fifth generation. Visitors pick their own apples and pumpkins, ride through the orchard behind a tractor and meet the animals in the log barn. It is closed in winter."
+- **Source**: Davison Orchards, [front page](https://www.davisonorchards.ca/) and [about](https://www.davisonorchards.ca/about). **Link on the card**: the same.
+- The dates of the season change every year, so the card gives none. It names no price and no product: it is a card about a place, not an advertisement.
+
+## A taller map, for SilverStar and O'Keefe Ranch
+
+The map ends at 50.33° north. SilverStar's village is at 50.36°, its northernmost run at 50.404°, and O'Keefe Ranch at 50.364°. An edge at 50.41° takes in all three, 9 km more. The [vision](PRODUCT-VISION.md#in-scope-and-not) and the [programme](GEOGRAPHIC-PROGRAMME.md) keep the map at its present size, "unless the user decides otherwise".
+
+| What stands in the way | What was found | What it takes |
+|---|---|---|
+| The lake's depth is one picture, and older phones draw at most 4,096 pixels ([KELOWNA.md](KELOWNA.md)) | now 4,080 high, at 25 m to a pixel. At 50.41° it would be 4,440 | `tools/bake/shore.py` draws it at 30 m to a pixel instead: 3,700 high. The depth tint grows a little softer along every shore of Okanagan Lake, so it has to be looked at in Kelowna and Penticton too |
+| The packed map may not pass 100 MB, which is GitHub's limit for one file | 93.7 MB now. The added rows are estimated at 4 to 9 MB, so 98 to 103 MB | settle first how the map is packed. The surveyed ground (OPP-001) waits for the same thing |
+| Everything fetched was cut to the old edge | 1.2 GB of map data, ground and forest zones | fetched again, then one full bake and a map release |
+| More of two reserves comes onto the map | Swan Lake 4 whole, and more of Okanagan 1 | they are drawn like any other ground, with no name and no card added. The user should know it before saying yes (PD-13) |
+| What is newly inside the edge | the north of Swan Lake and part of Spallumcheen, without neighbourhoods or names. Armstrong stays outside | areas, lights and names for SilverStar at least |
+
+The height of the ground is no obstacle: Silver Star's top is about 1,900 m, below Big White's.
+
+### Built like Big White
+
+What Big White has on the map today, and what there is to do the same at SilverStar. Counts are of the map data's release of 16 December 2026.
+
+| Big White has | For SilverStar |
+|---|---|
+| Runs by difficulty, in the colours of the trail map | 218 pieces of downhill run and 286 of cross-country trail are mapped, nearly all with their difficulty |
+| Lifts with moving chairs and cabins, on their mapped towers | 11 are mapped: the Des Schumann Summit Express gondola, Comet, Silver Woods, Silver Queen, Attridge, Putnam, a T-bar and four carpets; and 84 towers |
+| Lifts that turn by the resort's season and hours, marked simulated | [published](https://www.skisilverstar.com/the-mountain/hours-of-operation/mountain-hours/): 12 December 2026 to 4 April 2027; 9:00 to 16:00, and 8:30 to 15:30 from 1 February; night skiing until 20:30 on Fridays, Saturdays and 27 to 30 December. **`ski` in `city.json` holds one season for the whole map**, so it has to learn a second hill, a change of hours in the season, and days of the week. That is shared code |
+| Light on the runs that are open at night | 7 pieces of run are mapped as lit |
+| The village, as plain buildings | 358 buildings, 25 of them with a height. The federal laser survey has ground here, so heights could be measured, which Big White cannot have |
+| Forest by the Province's zones, snow by height, snow ghosts | the same data. The Province's snow station on Silver Star is read already |
+| Three views: village, runs, summit | the same three |
 
 The map has a view of the whole city already. Three more are proposed. Direction and distance are to be tried out when they are built.
 
@@ -179,20 +243,17 @@ The map has a view of the whole city already. Three more are proposed. Direction
 
 | Place | Why |
 |---|---|
-| O'Keefe Ranch | north of the map's edge, by its [address](https://www.vernon.ca/activities-events/okeefe-ranch) and its published coordinates. A wider map would be a decision of its own |
 | The lookout over Kalamalka Lake on Highway 97 | known to many, but no page of its owner could be opened. Rattlesnake Point stands for the lake |
-| Kal Beach | on land cut off from a reserve in 1913 ([above](#land-that-was-a-reserve)) |
 | Beairsto Elementary School, 3302 27th Street | **the first in reserve**, for any that is struck: a brick school of 1909 with a cupola, by the register. Its courts are on the map already |
 | Campbell House and the other heritage houses | people live in them, or may. A card would send visitors to a private door |
 | Pleasant Valley Cemetery | a place of mourning, better with a name than with a card |
 | The Rock beside the cabin | its story is that of the old crossing (PD-13) |
 | BX Falls | known for its walk, but outside the city, and the City's page has only an address. It needs a source and an exact position |
-| SilverStar | the ski resort lies north of the map's edge |
 | Caetani Centre | an artist's family home and now a cultural centre, but its own page could not be opened. A good one for later |
 | The army camp | in use by the Department of National Defence |
 | Cenotaph, Museum, City Hall, Performing Arts Centre | they need their name on the map: OPP-016 |
 | Kal Tire Place, the marinas, courts, golf courses, makers of drink, the Okanagan Rail Trail | on the map already, by WS-COURTS, WS-GOLF and WS-RAILTRAIL |
-| Davison Orchards and other businesses | the map does not advertise |
+| Businesses, but for Davison Orchards, which the user added | the map does not advertise |
 | Mackie Lake House, Coldstream Ranch | in Coldstream. The user asked for Vernon; they can be a list of their own |
 
 ## Terms
@@ -208,6 +269,7 @@ The map has a view of the whole city already. Three more are proposed. Direction
 
 ## What comes next
 
-1. **The user agrees to the list**, or strikes and adds.
-2. A second yes: the cards agreed to and three views in `cities/kelowna/places/vernon.json`. No map release.
-3. A third: models of the Courthouse, the station and St. James, with a map release. The ground lies 5 to 8 m too high round Vernon ([region](regions/north-okanagan.md)), which should be looked at first, so that the models need not be placed twice.
+1. **[Q015](WORK-QUEUE.md#q015)**: fifteen cards and three views in `cities/kelowna/places/vernon.json`. No map release. It needs the user's yes.
+2. **[Q016](WORK-QUEUE.md#q016)**: the taller map with SilverStar, built like Big White. It needs the user's yes, and the map release a yes of its own.
+3. The user's word on 14 and 15, and on O'Keefe Ranch after speaking with the Okanagan Indian Band.
+4. Another yes: models of the Courthouse, the station and St. James, with a map release. The ground lies 5 to 8 m too high round Vernon ([region](regions/north-okanagan.md)), which should be looked at first, so that the models need not be placed twice.

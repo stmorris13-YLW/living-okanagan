@@ -21,7 +21,9 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
 | Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
 | Q011 | Penticton's three models: the sign, the ship and the Peach | MAP-011 | implementation | complete | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` | nothing |
-| Q013 | Vernon recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | review | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` | nothing |
+| Q014 | Vernon recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | review | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` | nothing |
+| Q015 | Vernon's fifteen cards and three views | MAP-011, MAP-022 | implementation | proposed | none | the user's yes |
+| Q016 | The map 9 km further north, with SilverStar built like Big White | MAP-011, MAP-022 | implementation | proposed | none | the user's yes; how the map is packed |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -306,7 +308,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Handover | pictures of the three, what each size rests on, and the size of the packed map |
 | Result | three models and the map `8031b8fa79`, 93.7 MB packed, live since 25 December 2026 (pull request 33). Letters 16.5 by 94 m; the ship's published size, with roofs from the laser survey; the Peach 4 m high, from the same survey. White letters are hard to read under snow. **The user approved it on 25 December 2026** |
 
-### Q013
+### Q014
 
 | Field | Value |
 |---|---|
@@ -323,7 +325,45 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` |
 | Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
 | Handover | the list, what was left out and why, and which entries need a map release |
-| Result | [the list](VERNON-LANDMARKS.md): fifteen landmarks after a second check that the user asked for on 26 December 2026, all able to have a card without a map release, three of them worth a model. Two of the fifteen, which may lie on the former Commonage reserve, wait for the user's word. The user has not agreed to the list yet |
+| Result | [the list](VERNON-LANDMARKS.md): fifteen landmarks after a second check that the user asked for, and four that the user added on 26 December 2026: Kal Beach, O'Keefe Ranch, SilverStar and Davison Orchards. Fifteen are ready for a card. Two wait for the user's word on the former Commonage reserve. SilverStar and O'Keefe Ranch are beyond the map's edge (Q016), and O'Keefe Ranch is passing to the Okanagan Indian Band, so its card waits for them |
+
+### Q015
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | Put what the user chose in Q014 on the map: OPP-101, in REG-01 |
+| Outcome | cards for landmarks 1 to 13, 16 and 19 of [the list](VERNON-LANDMARKS.md), and views of Downtown Vernon, Kalamalka Lake and Okanagan Landing, in `cities/kelowna/places/vernon.json` |
+| Priority | P1 |
+| Depends on | Q014 |
+| Workstreams | WS-VERNON. WS-COURTS, WS-GOLF and WS-RAILTRAIL have marks and cards there, which stay as they are |
+| Before starting | fetch; settle which viewpoint of Rattlesnake Point has the platform; ask the user where the floral clock stands |
+| Mode | implementation |
+| State | proposed |
+| Readiness | no open condition but the user's yes |
+| Authorisation | none |
+| Accepted when | every card says what its sources say and names one; each opens from search and from a press on the map, by day and at a phone's size; nothing else on the map has changed; no map release; the tests and the build pass |
+| Handover | pictures of the cards and the three views |
+| Result | none yet |
+
+### Q016
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | The user asked on 26 December 2026 for SilverStar, "same build spec as big white", and for O'Keefe Ranch. Both lie north of the map's edge |
+| Outcome | the map's north edge at 50.41°; SilverStar with its village, runs, lifts with moving chairs, lit runs, forest, snow and three views, as [set out](VERNON-LANDMARKS.md#built-like-big-white); its card |
+| Priority | P2 |
+| Depends on | how the map is packed: it is estimated at 98 to 103 MB, and GitHub takes 100 |
+| Workstreams | WS-PENTICTON is the map-release owner. Any session that bakes meanwhile has to know that the edge moves |
+| Before starting | the user's yes to a larger map, which [the vision](PRODUCT-VISION.md#in-scope-and-not) rules out unless they decide otherwise; the vision, the programme and the region's file are then changed with it |
+| Mode | implementation |
+| State | proposed |
+| Readiness | open: the packing; `ski` in `city.json` for two hills, which is shared code; the picture of the lake's depth at 30 m to a pixel |
+| Authorisation | none |
+| Accepted when | SilverStar has everything that Big White has, and is looked at by day, at night, in winter and at a phone's size; Big White's lifts keep their own season and hours; the lake's shores look right in Kelowna and Penticton; no reserve gains a name or a card; the packed map is under 100 MB; the tests and the build pass, Boston's too; the user merges the release by hand |
+| Handover | pictures of SilverStar beside the same of Big White, and the size of the packed map |
+| Result | none yet |
 
 ## Conflicts found, for the user to settle
 
