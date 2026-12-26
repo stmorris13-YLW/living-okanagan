@@ -16,5 +16,5 @@
 | Agreed shared files | none owned by another |
 | Modifies | `docs/WORK-QUEUE.md` (Q013) `docs/regions/north-okanagan.md` this file |
 | Depends on | nothing |
-| Tests | none yet |
-| Next action | look up the landmarks and their sources |
+| Tests | `tests/product-backlog.test.ts` `cities/kelowna/tests/geographic-programme.test.ts` `tests/worktree-hooks.test.ts` |
+| Next action | the user agrees the list, or strikes and adds |

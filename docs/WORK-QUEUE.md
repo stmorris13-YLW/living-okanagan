@@ -21,7 +21,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
 | Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
 | Q011 | Penticton's three models: the sign, the ship and the Peach | MAP-011 | implementation | complete | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` | nothing |
-| Q013 | Vernon recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | in_progress | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` | nothing |
+| Q013 | Vernon recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | review | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` | nothing |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -318,11 +318,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | none in the region. West Kelowna's list is another session's, on `claude/westside-landmarks`. WS-COURTS, WS-GOLF and WS-RAILTRAIL have marks and cards there: they are not chosen again |
 | Before starting | fetch; follow [the steps for a task with a place](#when-the-task-has-a-place); read the [region's file](regions/north-okanagan.md) and the audit's report |
 | Mode | assessment |
-| State | in_progress |
+| State | review |
 | Readiness | the user accepted its place in the order on 25 December 2026 (PD-14). No open condition for the list. Places on reserve land, and stories of the syilx people, are left out until the communities have been consulted (PD-13) |
 | Authorisation | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` |
 | Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
 | Handover | the list, what was left out and why, and which entries need a map release |
+| Result | [the list](VERNON-LANDMARKS.md): ten landmarks, all ten able to have a card without a map release, three of them worth a model. The user has not agreed to it yet |
 
 ## Conflicts found, for the user to settle
 
