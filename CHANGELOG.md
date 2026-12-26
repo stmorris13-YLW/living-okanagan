@@ -4,6 +4,11 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Wind off at first (26 December 2026)
+
+- **Wind over the ground** is off until you switch it on, in Layers. Browsers that had it on from before start with it off once; after that
+  your choice is kept. The wind written beside each weather station stays.
+
 ### Sharper on phones (25 December 2026)
 
 - **Phones draw more of their screen's pixels** from the start: two a point each way, where it was one and a half.
