@@ -10,7 +10,8 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Five are modelled** at the size a laser survey or the City gives them: the M.V. Pendozi, the CNR Wharf, Mission Hill's bell tower, Telemark's
   chalet, and the playground Julia's Junction. Windows, rails and colours are our own reading.
 - **Drawn close up**: the middle of Westbank, Boucherie Road with its wineries, Gellatly Bay, and the foot of the Telemark trails, where the
-  forest now opens round the chalet and the range. The Gellatly Nut Farm has its orchard. These need the next map release.
+  forest now opens round the chalet and the range. The Gellatly Nut Farm has its orchard, and 138 buildings
+  have the height the survey found. These need the next map release.
 
 ### Sharper on phones (25 December 2026)
 

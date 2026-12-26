@@ -40,7 +40,7 @@ The Allison log house has its place on the card of Quails' Gate, where it stands
 
 - **Julia's Junction**: City of West Kelowna, [the playground](https://www.westkelownacity.ca/parks-recreation-facilities/parks/julias-junction-inclusive-play-space/), which lists what stands in it, and [its opening](https://www.westkelownacity.ca/news/posts/west-kelowna-celebrates-the-opening-of-julia-s-junction/), 31 July 2023. The card names Julia Grassmick as the City does, and says nothing of her health.
 - **The wineries**: City of West Kelowna, [four wineries recognized](https://www.westkelownacity.ca/news/posts/west-kelowna-wineries-recognized-as-best-places-in-the-world-for-food-and-viticulture/), 2026.
-- **Telemark**: @@TELEMARK@@
+- **Telemark**: Telemark Nordic Club, [club history](https://telemarknordic.com/about-telemark/) for 1974, the lodge of 1996 and the range of 2003; [its front page](https://telemarknordic.com/) for the 50 km groomed; [hours](https://telemarknordic.com/hours-of-operation/) for the 3.5 km lit. In the winter of 2026 the club says 275 m of that is dark, after a storm; the card says "about".
 
 ### What was thin, and what was done
 
@@ -53,6 +53,9 @@ The Allison log house has its place on the card of Quails' Gate, where it stands
 | Telemark | forest over the stadium, the range and the car park | three openings, and the chalet | the same survey |
 | Gellatly Nut Farm | grass and scrub | an orchard | the survey shows the rows of trees; the rows drawn are ours |
 | Streets of Westbank Centre, Boucherie Road, Gellatly Bay, Mission Hill, Telemark's car park | drawn from afar | kerbs, crossings, parked cars, roofs | OpenStreetMap; the parked cars are representative |
+| The 440 buildings of those places | a default height for 150 of them | the survey's height for 138 of those; walls after what each is for | the same survey; the map's own class of a building, and the land it stands on |
+
+**Known gap.** Nothing open says which buildings on Main Street and Dobbin Road hold shops, so most of Westbank Centre's have plain walls.
 
 **No vines were added at Mission Hill**: the survey shows none beside the winery, and no other source was found. The ground drawn close up stops 10 m short of every reserve boundary.
 

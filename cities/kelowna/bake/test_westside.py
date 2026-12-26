@@ -33,6 +33,14 @@ def test_the_playground_is_level_and_keeps_to_its_circle():
 def test_the_openings_at_telemark_hold_what_stands_there():
     a, b, c = (shapely.Polygon(p).buffer(0) for p in W.OPEN); assert all(1e4 < q.area < 2.4e4 for q in (a, b, c)); assert a.distance(shapely.Point(W.CHALET)) < 20
 
+def test_a_building_is_a_shop_only_where_something_says_so():
+    assert W.use(None, None, 110, set()) == 'farm' and W.use(None, None, 110, {'commercial'}) == 'shop' and W.use('retail', 'commercial', 900, set()) == 'shop'
+    assert W.use(None, None, 5000, {'vineyard'}) == 'farm' and W.use('house', 'residential', 200, {'commercial'}) == 'house' and W.use(None, 'religious', 400, {'commercial'}) == 'hall' and W.use(None, None, 900, {'residential'}) == 'flats'
+
+def test_a_roof_is_measured_and_a_tree_over_it_is_not():
+    a = np.full((10, 10), 400.0); b = a + 4; inside = np.ones((10, 10), bool); assert W.roof(a, b, inside) == 4; b[0, :] += 12; b[1, 0] += 12; assert W.roof(a, b, inside) == 6.4
+    assert W.roof(a, a + .3, inside) is None and W.roof(a, b, np.zeros((10, 10), bool)) is None      # nothing stood there in 2018, or too little to tell
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'): f(); print('ok', k)

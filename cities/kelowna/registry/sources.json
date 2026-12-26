@@ -582,7 +582,7 @@
   "provider": "Natural Resources Canada, HRDEM Mosaic",
   "docs": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
   "endpoint": "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/",
-  "dataType": "the ground and the top of what stands on it, a point a metre: sizes and places of five landmarks and three openings in the forest, written into cities/kelowna/bake/westside.py",
+  "dataType": "the ground and the top of what stands on it, a point a metre: sizes and places of five landmarks and three openings in the forest, written into cities/kelowna/bake/westside.py; and, read at each bake, the height of 138 buildings that the maps have none for",
   "coverage": "the CNR Wharf, the M.V. Pendozi, the tower at Mission Hill, and the foot of the Telemark trails",
   "rateLimit": "none published; read once",
   "updateFrequency": "rarely; flown in 2018",

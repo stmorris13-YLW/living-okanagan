@@ -57,7 +57,7 @@ def bells(x, n, g):
 # ---------------------------------------------------------------------------------------------------- Telemark's chalet
 CHALET, LIE = (-15695.7, -2685.8), 15.2
 def chalet(x, n, g):
-    k, W, R = kit.Kit(), '#8b5f3c', '#4a5a50'; kit.gabled(k, -9.7, -7.2, 9.7, 7.2, 4.3, 8.3, W, R, 'x', 1.0, -.6, .25)
+    k, W, R = kit.Kit(), '#6d5a47', '#4a5a50'; kit.gabled(k, -9.7, -7.2, 9.7, 7.2, 4.3, 8.3, W, R, 'x', 1.0, -.6, .25)
     for c in np.arange(-7.6, 8, 3.0): [k.block(c - .8, s * 7.2 - .07, c + .8, s * 7.2 + .07, 1.3, 2.9, GLASS) for s in (-1, 1)]
     for s in (-1, 1): k.block(s * 9.7 - .07, -2.6, s * 9.7 + .07, 2.6, 1.0, 5.6, GLASS)
     k.block(-9.7, -10.4, 9.7, -7.2, -.6, .35, TIMBER); [k.tube([(c, -10.1, .35), (c, -10.1, 1.35)], .08, W, 5) for c in np.arange(-9.4, 9.6, 2.35)]; k.bar((-9.4, -10.1, 1.35), (9.4, -10.1, 1.35), .09, W)      # the deck toward the stadium
@@ -81,6 +81,58 @@ def junction(x, n, g):
     ring(0, 0, 1.7, 2.2, .1, BLUE, 25); [(k.tube([(1.7 * math.cos(t), 1.7 * math.sin(t), 0), (1.7 * math.cos(t), 1.7 * math.sin(t), 2.2)], .1, BLUE, 6), k.block(1.7 * math.cos(t) - .22, 1.7 * math.sin(t) - .22, 1.7 * math.cos(t) + .22, 1.7 * math.sin(t) + .22, 1.0, 1.5, RED)) for t in np.arange(8) * math.pi / 4]      # the game one plays all round
     for i in range(6): k.tube([(7.6, -2.6 + i * .42, .1), (7.6, -2.6 + i * .42, 1.0 + i * .13)], .12, (RED, SUN, GREEN, BLUE, PLUM, RED)[i], 8)                 # chimes
     return k.set(x, n, g)
+
+# ---------------------------------------------------------------------------------------------------- the buildings
+# In the places drawn close up a building whose use nobody gives is drawn as a shop. Kelowna's zoning says what stands there, and stops at the lake.
+# So here the map's own class of a building says it, and after that the land it stands on: a hut in a park is no shop, nor is a winery's cellar.
+PLACES = ('Westbank Centre', 'Boucherie Road', 'Mission Hill', 'Gellatly Bay', 'Telemark')
+def use(cls, sub, area, land):
+    """what a building is for, in the words of buildings.py: `land` is the kinds of ground of the map it stands on"""
+    if cls in ('house', 'detached', 'garage', 'shed'): return 'house'
+    if sub in ('civic', 'education', 'religious', 'medical'): return 'hall'
+    if sub == 'industrial' or 'industrial' in land: return 'works'
+    if 'vineyard' in land or sub == 'agricultural': return 'farm'
+    if sub == 'commercial' or cls in ('retail', 'office') or 'commercial' in land or 'retail' in land: return 'shop'
+    if cls == 'apartments' or area >= 420 and 'residential' in land: return 'flats'
+    return 'farm'                                                                                              # small: plain wood; large: a plain shed
+
+def roof(ground, top, inside):
+    """how high a roof stands, from the survey's two heights at each metre and which of them the outline holds; None where there was no building"""
+    h = (top - ground)[inside & np.isfinite(top - ground)]
+    if len(h) < 6 or np.median(h) < 2: return None                                                             # put up since 2018, or a roof too low to tell
+    return round(float(min(np.percentile(h, 90), np.median(h) * 1.6)), 1)                                      # a branch over the eaves is no roof
+
+def measure(shapes):
+    """the height of each of these buildings (lon/lat), from the federal survey"""
+    import concurrent.futures as cf, rasterio, terrain
+    from rasterio.features import geometry_mask
+    from rasterio.warp import transform_geom
+    from rasterio.windows import Window, from_bounds
+    def one(some):
+        out = []
+        with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR'), rasterio.open('/vsicurl/' + terrain.SOURCE % 'dtm') as lo, rasterio.open('/vsicurl/' + terrain.SOURCE % 'dsm') as hi:
+            for g in some:
+                q = shapely.geometry.shape(transform_geom('EPSG:4326', lo.crs, shapely.geometry.mapping(g))); w = from_bounds(*q.buffer(2).bounds, lo.transform); w = Window(int(w.col_off), int(w.row_off), int(w.width) + 1, int(w.height) + 1)
+                a, b = (d.read(1, window=w, masked=True).filled(np.nan) for d in (lo, hi)); keep = ~geometry_mask([q.buffer(-1) if not q.buffer(-1).is_empty else q], a.shape, lo.window_transform(w)); out.append(roof(a, b, keep))
+        return out
+    n = 24; parts = [shapes[i:i + n] for i in range(0, len(shapes), n)]
+    with cf.ThreadPoolExecutor(6) as ex: return [h for r in ex.map(one, parts) for h in r]
+
+def BUILDINGS(geo, within):
+    """(outline, metres or None, use) of the buildings of these places in a box, all in lon/lat. A height only where the maps have none"""
+    import json, os, pickle, shapely.geometry, pyarrow.parquet as pq
+    from geo import CITY_DIR, to_local
+    spots = [shapely.geometry.shape(f['geometry']).buffer(0) for f in json.load(open(os.path.join(CITY_DIR, 'detail.geojson'), encoding='utf8'))['features'] if f['properties']['name'] in PLACES]
+    here = shapely.union_all(spots).intersection(box(*within))
+    if here.is_empty: return []
+    t = pq.read_table(os.path.join(geo, 'overture', 'building.parquet'), columns=['id', 'height', 'subtype', 'class', 'wkb']); g = shapely.from_wkb(t['wkb'].to_numpy(zero_copy_only=False)); k = np.flatnonzero(shapely.intersects(g, here))
+    rows = t.select(['id', 'height', 'subtype', 'class']).take(k).to_pylist(); g = g[k]; path = os.path.join(geo, 'misc', 'westside_roofs.json'); known = json.load(open(path)) if os.path.exists(path) else {}
+    ask = [i for i, r in enumerate(rows) if not r['height'] and r['id'] not in known]
+    if ask: known.update(zip([rows[i]['id'] for i in ask], measure([g[i] for i in ask]))); json.dump(known, open(path + '.part', 'w')); os.replace(path + '.part', path)
+    land = [(a[0], a[1]) for a in pickle.load(open(os.path.join(geo, 'osm', 'layers.pkl'), 'rb'))['area'] if a[1] in ('industrial', 'commercial', 'retail', 'residential', 'vineyard')]; tree = shapely.STRtree([a for a, _ in land]); out = []
+    for q, r in zip(g, rows):
+        p = to_local(q); out.append((q, None if r['height'] else known.get(r['id']), use(r['class'], r['subtype'], p.area, {land[j][1] for j in tree.query(p.representative_point(), predicate='within')})))
+    return out
 
 def ring_of(p, deg, more=0.0): return [tuple(c) for c in np.asarray(shapely.affinity.rotate(p.buffer(more, join_style='mitre'), deg, origin=(0, 0)).exterior.coords)[:-1]]
 def models(Kit, _m):
