@@ -68,13 +68,14 @@ def test_every_neighbourhoods_landmarks_are_found():
     src = open(os.path.join(HERE, 'landmarks.py'), encoding='utf8').read(); assert not [p for p in L.PARTS if f'import {p}' in src], 'a list here is where two neighbourhoods would clash'
 
 def test_landmarks_stand_where_they_say():
-    import landmarks as L
+    import landmarks as L, westside
     city = city_files(os.path.join(HERE, '..')); c = city['center']; at = {m['name']: m for m in L.MODELS}
+    afloat = {'M.V. Pendozi', 'CNR Wharf'}; assert afloat <= set(at)      # these stand at the lake's own height, whatever the ground beside them
     assert len(at) == len(L.MODELS) and {'The Sails', 'Ogopogo', 'Bear', 'Stuart Park Ice Rink'} <= set(at)
     for m in L.MODELS:
         x, n = (m['lon'] - c['lon']) * 71863.334, (m['lat'] - c['lat']) * 111226.887; P = m['pieces'](x, n, 100.0); assert P, m['name']
         for V, t, _, tint in P: V = np.asarray(V); assert np.isfinite(V).all() and np.asarray(t).max() < len(V) and 0 <= tint < 256, m['name']
-        V = np.vstack([np.asarray(p[0]) for p in P]); assert V[:, 2].min() > 90 and 100.5 < V[:, 2].max() < 220, (m['name'], V[:, 2].min(), V[:, 2].max())
+        V = np.vstack([np.asarray(p[0]) for p in P]) - [0, 0, westside.LAKE - 100 if m['name'] in afloat else 0]; assert V[:, 2].min() > 90 and 100.5 < V[:, 2].max() < 220, (m['name'], V[:, 2].min(), V[:, 2].max())
     tops = lambda n: max(np.asarray(p[0])[:, 2].max() for p in at[n]['pieces'](0.0, 0.0, 0.0)); assert 11 < tops('The Sails') < 14 and 9 < tops('W.A.C. Bennett Clock Tower') < 13
 
 def test_mission_models_keep_to_their_ground():
