@@ -315,7 +315,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Outcome | a list of about ten landmarks for the user to agree: for each its place, why it is chosen, the facts a card would state with their sources and terms, whether a card is enough or a model is needed, and two or three views. Building them is a second yes, as a row of its own |
 | Priority | P1 |
 | Depends on | nothing |
-| Workstreams | none in the region. Q012, West Kelowna, is WS-WESTSIDE's. WS-COURTS, WS-GOLF and WS-RAILTRAIL have marks and cards there: they are not chosen again |
+| Workstreams | none in the region. West Kelowna's list is another session's, on `claude/westside-landmarks`. WS-COURTS, WS-GOLF and WS-RAILTRAIL have marks and cards there: they are not chosen again |
 | Before starting | fetch; follow [the steps for a task with a place](#when-the-task-has-a-place); read the [region's file](regions/north-okanagan.md) and the audit's report |
 | Mode | assessment |
 | State | in_progress |
