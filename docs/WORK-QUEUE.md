@@ -20,8 +20,8 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | proposed | not authorised | better after Q001 |
 | Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
 | Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
-| Q011 | Penticton's three models: the sign, the ship and the Peach | MAP-011 | implementation | in_progress | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` | nothing |
-| Q012 | West Kelowna recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | review | authorised by the user, 25 December 2026: a list of fifteen landmarks of West Kelowna with their sources, for the user to agree; a document only, no application file changes; branch `claude/westside-landmarks` | nothing |
+| Q011 | Penticton's three models: the sign, the ship and the Peach | MAP-011 | implementation | complete | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` | nothing |
+| Q012 | West Kelowna recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of fifteen landmarks of West Kelowna with their sources, for the user to agree; a document only, no application file changes; branch `claude/westside-landmarks` | nothing |
 | Q013 | West Kelowna's twenty cards, its views, and its thin places developed | MAP-011, MAP-022 | implementation | review | authorised by the user, 25 December 2026: the cards and views of the agreed list, with Julia's Junction for the cemetery, Telemark and the wineries along Boucherie Road, and the development of what is thin on the map at these places; branch `claude/westside-landmarks` | the map release |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
@@ -300,11 +300,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | WS-HEIGHTS, whose map release is on main: this one starts from it. |
 | Before starting | find the place and direction of the letters, and the heights of the ship and the Peach, in sources with an open licence. No photograph of the City of Kelowna's, and no 3D mesh |
 | Mode | implementation |
-| State | in_progress |
+| State | complete |
 | Readiness | every condition is met |
 | Authorisation | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` |
 | Accepted when | each model stands at its place and at its published or surveyed size, and its card says what is our own reading; each is looked at by day, at night, in winter and at a phone's size; nothing else on the map has changed; the packed map is under 100 MB; the tests and the build pass; the user merges the release by hand |
 | Handover | pictures of the three, what each size rests on, and the size of the packed map |
+| Result | three models and the map `8031b8fa79`, 93.7 MB packed, live since 25 December 2026 (pull request 33). Letters 16.5 by 94 m; the ship's published size, with roofs from the laser survey; the Peach 4 m high, from the same survey. White letters are hard to read under snow. **The user approved it on 25 December 2026** |
 
 ### Q012
 
@@ -318,7 +319,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | none in the region. WS-COURTS has marks there for courts, wineries and marinas: they are not chosen again |
 | Before starting | fetch; follow [the steps for a task with a place](#when-the-task-has-a-place); read the [region's file](regions/westside.md) |
 | Mode | assessment |
-| State | review |
+| State | complete |
 | Readiness | no open condition for the list. Places on reserve land, and stories of the syilx people, are left out until the communities have been consulted (PD-13) |
 | Authorisation | authorised by the user, 25 December 2026: a list of fifteen landmarks of West Kelowna with their sources, for the user to agree; a document only, no application file changes; branch `claude/westside-landmarks` |
 | Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
@@ -338,7 +339,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Before starting | measure in an open source; keep off reserve land |
 | Mode | implementation |
 | State | review |
-| Readiness | every condition is met but one: the release has no owner's yes yet |
+| Readiness | built and looked at. On 25 December 2026 the user gave the release to WS-PENTICTON's session, and said that main may be merged into the branch. The release still goes to main only by the user's own hand |
 | Authorisation | authorised by the user, 25 December 2026: the cards and views of the agreed list, with Julia's Junction for the cemetery, Telemark and the wineries along Boucherie Road, and the development of what is thin on the map at these places; branch `claude/westside-landmarks` |
 | Accepted when | every card has a source that somebody opened; each model has its surveyed or published size, and its card says what is our own reading; nothing is added on reserve land; each is looked at by day, at night, in winter and at a phone's size; the packed map stays under 100 MB; the tests and the build pass |
 | Handover | pictures, what each size rests on, and how much larger the map gets |

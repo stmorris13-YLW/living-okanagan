@@ -4,6 +4,11 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Wind off at first (26 December 2026)
+
+- **Wind over the ground** is off until you switch it on, in Layers. Browsers that had it on from before start with it off once; after that
+  your choice is kept. The wind written beside each weather station stays.
+
 ### West Kelowna's landmarks (25 December 2026)
 
 - **Twenty places in West Kelowna have a card**, from Mount Boucherie to Telemark, each with the page it was read on, and seven new views lead to them.
@@ -18,6 +23,8 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Phones draw more of their screen's pixels** from the start: two a point each way, where it was one and a half.
 - **Engine, for any city:** a display held at 30 frames a second, as a phone saving power does, no longer counts as a slow machine, so the
   picture is not made coarser there for nothing.
+- **Smoother on phones.** A phone keeps to the phone's quality, where it was moved up to a computer's effects after twelve smooth seconds and
+  then stuttered. When it misses frames it draws a little coarser sooner. Any quality can still be chosen under Rendering.
 
 ### Golf courses (23 December 2026)
 

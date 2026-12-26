@@ -12,12 +12,12 @@ Penticton, Naramata, Poplar Grove, West Bench, Skaha Hills and the northern part
 | On the map now | Views of Penticton, its airport and Naramata. No landmark card. 79 courts, 4 golf courses, 62 makers of drink, 5 campgrounds, 2 marinas, 2 water gauges, live buses, and 67 named trails that pass through |
 | Finished work on main | Golf courses (WS-GOLF), courts, trails, docks and marks (WS-COURTS) |
 | On other branches | none |
-| Workstreams | WS-PENTICTON: three models and their map release. WS-COURTS planned Skaha Lake's level and has not begun |
+| Workstreams | WS-PENTICTON has finished. WS-COURTS planned Skaha Lake's level and has not begun |
 | Weak or missing | Skaha Lake is drawn about 4 m too high, and the river between the lakes with it. The map ends across Skaha Lake: 42% of it is inside, and no community south of it |
 | Accuracy | Ground from tiles of about 10 m; the laser survey covers every area and 95% of the land. The shore of Skaha Lake is wrong until OPP-701 |
 | Look at | Penticton from both lakes; the channel; the Naramata bench from the west shore; the southern edge of the map |
 | Confidence of this profile | Medium |
-| Next action | the user looks at the models of the [agreed list](../PENTICTON-LANDMARKS.md) on the live site ([Q011](../WORK-QUEUE.md#q011)), for OPP-702 |
+| Next action | none in hand: the [agreed list](../PENTICTON-LANDMARKS.md) is built and approved ([Q010](../WORK-QUEUE.md#q010), [Q011](../WORK-QUEUE.md#q011)). What comes next here needs the user's yes |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
@@ -104,7 +104,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Complexity | Medium: choosing and checking, not code |
 | Reuse | Medium: the form exists |
 | Suggested priority | First |
-| Next action | the user looks at the three models on the live site ([Q011](../WORK-QUEUE.md#q011)) |
+| Next action | none in hand: cards, views and three models are built and approved ([Q010](../WORK-QUEUE.md#q010), [Q011](../WORK-QUEUE.md#q011)) |
 
 ### OPP-703 — Penticton up close
 
