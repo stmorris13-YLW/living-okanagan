@@ -1,0 +1,11 @@
+{
+  "order": 145,
+  "places": [
+    ["SilverStar village", {"x": 31450, "z": -52500, "dist": 2600, "az": -20, "tilt": 26}],
+    ["SilverStar runs", {"x": 31500, "z": -53000, "dist": 6000, "az": -20, "tilt": 26}],
+    ["SilverStar summit", {"x": 31109, "z": -53669, "dist": 3600, "az": 150, "tilt": 20}]
+  ],
+  "landmarks": [
+    {"name": "SilverStar", "kind": "Ski resort", "at": [31407, 52605], "km": 6, "about": "A ski village at 1,609 m on Silver Star Mountain, 22 km northeast of Vernon. The runs fall 760 m from top to bottom, and there are 133 of them. About 7 m of snow falls in a year, and none is made by machine. The old forest fire lookout still stands at the top of the gondola.", "link": ["SilverStar", "https://www.skisilverstar.com/"]}
+  ]
+}

@@ -95,7 +95,7 @@ Before an item is proposed or built, it should be able to answer:
 
 ## In scope, and not
 
-**In scope**: the area on the map now, from Vernon and Lumby to Penticton and Skaha Lake, and east to Big White; public information about places, nature, infrastructure and history; use in a browser on phones and computers.
+**In scope**: the area on the map now, from SilverStar, Vernon and Lumby to Penticton and Skaha Lake, and east to Big White; public information about places, nature, infrastructure and history; use in a browser on phones and computers.
 
 **Not in scope**, unless the user decides otherwise:
 
@@ -107,7 +107,7 @@ Before an item is proposed or built, it should be able to answer:
 - advertising, sponsored placement, booking and sales. Some sources also forbid commercial use
 - accounts and visitors' own content
 - photographs of streets
-- a larger map: its height is at the limit of what older phones can draw (see [KELOWNA.md](KELOWNA.md))
+- a larger map. The user decided otherwise once, on 26 December 2026: 9 km more to the north, for SilverStar (Q016). What limits it is in [KELOWNA.md](KELOWNA.md)
 
 ## Assumptions
 

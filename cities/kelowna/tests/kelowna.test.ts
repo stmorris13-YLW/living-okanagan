@@ -12,8 +12,8 @@ const snow = { id: 'drivebc.ca/RIDE-112017', status: 'ACTIVE', updated: '2026-12
   geography: { type: 'LineString', coordinates: [[-119.14984, 49.86633], [-119.24, 49.87], [-119.3, 49.88], [-119.35, 49.885], [-119.4, 49.89]] }, roads: [{ name: 'Highway 33', direction: 'BOTH', state: 'ALL_LANES_OPEN' }] };
 
 describe('the map', () => {
-  it('reaches from Vernon to Penticton, and east to Lumby and Big White', () => {
-    for (const [lat, lon] of [[50.267, -119.272], [50.245, -119.332], [50.02, -119.4], [49.888, -119.496], [49.774, -119.737], [49.606, -119.678], [49.4991, -119.5937], [49.4631, -119.6022], [50.25, -118.965], [49.7214, -118.9278]]) expect([lat, lon, inBounds(lat, lon)]).toEqual([lat, lon, true]);
+  it('reaches from SilverStar and Vernon to Penticton, and east to Lumby and Big White', () => {
+    for (const [lat, lon] of [[50.267, -119.272], [50.245, -119.332], [50.02, -119.4], [49.888, -119.496], [49.774, -119.737], [49.606, -119.678], [49.4991, -119.5937], [49.4631, -119.6022], [50.25, -118.965], [49.7214, -118.9278], [50.3602, -119.0595], [50.404, -119.02]]) expect([lat, lon, inBounds(lat, lon)]).toEqual([lat, lon, true]);
   });
   it('has the buses of all three transit systems, each from its own feed', () => {
     expect(CITY.transit?.map((t) => t.id)).toEqual(['bct', 'bct-vernon', 'bct-south-okanagan']);

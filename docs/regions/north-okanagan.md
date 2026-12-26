@@ -13,7 +13,7 @@ Vernon, Coldstream, Lumby, Lavington and the communities round them, to the nort
 | Finished work on main | Golf courses (WS-GOLF), courts, trails and marks (WS-COURTS), the north end of the Rail Trail with its cards (WS-RAILTRAIL), live buses of Vernon's system |
 | On other branches | none |
 | Workstreams | WS-GOLF, WS-COURTS and WS-RAILTRAIL have finished work here. WS-VERNON has written a [list of landmarks](../VERNON-LANDMARKS.md), nineteen with the four that the user added, and built fifteen cards and three views (Q015, on a branch) |
-| Weak or missing | The ground lies 5 to 8 m too high round Vernon, so shores and hillsides are too steep. Vernon and Coldstream have no landmark card of their own. No surveyed heights, no municipal trees or lamps, no drains. Swan Lake is cut by the edge of the map (81% of it is inside), and so are Kedleston, Okanagan 1 and Foothills |
+| Weak or missing | The ground lies 5 to 8 m too high round Vernon, so shores and hillsides are too steep. Vernon and Coldstream have no landmark card of their own. No surveyed heights, no municipal trees or lamps, no drains. On `main` Swan Lake is cut by the edge of the map (81% of it is inside), and so are Kedleston, Okanagan 1 and Foothills; the taller map of Q016 has the whole lake, but their outlines still end at the old edge |
 | Accuracy | Ground from tiles of about 10 m. The laser survey covers every area here but Lumby |
 | Look at | Vernon from the south and from Bella Vista; Kalamalka Lake by day; Lumby; the edge of the map behind Kedleston |
 | Confidence of this profile | Medium |

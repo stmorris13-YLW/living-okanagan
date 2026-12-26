@@ -54,7 +54,9 @@ Then check what it guessed:
   There is ice for the season and simulated skaters in the hours. Change the season every year.
 - **`ski`.** For a place with a ski hill: `{ "season": ["2026-12-03", "2027-04-04"], "hours": [9.25, 16], "lifts": { "Lara's Gondola": [7.75, 22] } }`.
   The bake finds the lifts and runs by itself. This says when the chairs go round, since no lift company publishes which are
-  running, and they are marked simulated. Left out, they stand still. Kelowna is the example.
+  running, and they are marked simulated. Left out, they stand still. `"then": ["2027-02-01", [8.5, 15.5]]` gives other hours from a day on, and
+  `"nights": { "until": 20.5, "lifts": ["Silver Queen"], "days": [5, 6], "also": ["2026-12-27"] }` the lifts of night skiing, on days of the week (0 is
+  Sunday) and dates besides. A place with several hills has a list, each with its middle, `"at": [31600, 53000]` in metres east and north. Kelowna is the example.
 - **Golf courses** need no setting. The bake paints their fairways, greens, tees and bunkers, lists them in `golf.json`, and the map gets a
   layer with flags, and golfers in season. What a visitor reads on a course's card comes from `cities/<id>/static/courses.json`:
   `{ "season": ["03-15", "10-31"], "hours": [7, 19], "s": [pages the season was read on], "courses": [{ "n": "Harvest Golf Club", "at": [lat, lon],

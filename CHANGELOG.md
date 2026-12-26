@@ -4,6 +4,16 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### SilverStar (26 December 2026)
+
+- **The map reaches 9 km further north, to SilverStar**: its village, the runs by difficulty, the lifts with moving cabins and chairs on their
+  own towers, the runs that are lit at night, the forest and the snow, with a card and three views, as Big White has. The whole of Swan Lake is
+  on the map too.
+- **Each hill keeps its own days and hours.** SilverStar's lifts begin half an hour earlier from February, and the Silver Queen turns until 20:30 on
+  Fridays, Saturdays and some days of the holidays. The chairs are simulated from the published hours, as at Big White.
+- **Engine, for any city:** `ski` in `city.json` can be a list of hills, with a change of hours in the season and with night skiing; the picture of
+  the lakes' depth grows coarser on a very tall map instead of passing what older phones can draw; the packed map is about 15% smaller.
+
 ### Vernon's landmarks (26 December 2026)
 
 - **Fifteen places in and round Vernon have a card**: the Courthouse, Polson Park, the train station, St. James Church, Rattlesnake Point over

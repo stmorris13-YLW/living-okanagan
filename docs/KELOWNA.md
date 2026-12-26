@@ -15,7 +15,7 @@ What someone needs to know to keep it running or change it. How a city is put to
 | The city | [`cities/kelowna/`](../cities/kelowna): words and credits in `city.json`, each neighbourhood's views and landmark cards in `places/`, feeds in `adapters/`, map scripts in `bake/` |
 | The loading screen | `cities/kelowna/boot.svg` |
 | Tours, past wildfires and city pipes | `cities/kelowna/static/city/`, small files that are served beside the map and change with a commit |
-| The baked map | one 94 MB file on the `tiles` branch, named with its checksum in `cities/kelowna/tiles.env`. GitHub takes no file over 100 MB |
+| The baked map | one file on the `tiles` branch, 94 MB until its packing was changed and about 83 MB with SilverStar,, named with its checksum in `cities/kelowna/tiles.env`. GitHub takes no file over 100 MB |
 
 `npm run build`, `npm test` and `npm run registry` work on Boston unless `CITY=kelowna` is in front of them.
 
@@ -57,12 +57,13 @@ merge them first and bake once.
 
 After changing `bounds`, empty `.geo/kelowna` first: everything in it was cut to the old ones.
 
-The city's `bounds` are as tall as they can be: past 102 km from north to south, the picture of the lake's depth (`shore.bin`)
-is over the 4,096 pixels that older phones can draw.
+Older phones draw no picture over 4,096 pixels. The one of the lake's depth (`shore.bin`) has 25 m to a pixel as long as that
+fits, and more on a map over 102 km from north to south: 28 m for this one, which reaches from Penticton to SilverStar. The ground's own grid
+(`height.bin`, 3,553 rows) passes the limit at 128 km, and there the map ends.
 
 ## Choices worth knowing
 
-- **Snow on the hills** comes from nine of the Province's automated snow weather stations, five of them on the map
+- **Snow on the hills** comes from nine of the Province's automated snow weather stations, six of them on the map
   (`adapters/env/mountain.ts`). A tenth, Beaverdell, can be clicked but is left out of the estimates (`alone`): cold air settles
   on its valley floor, and it would chill every slope at its height. Between stations depth is estimated by height alone, so one side of the valley is taken to have
   as much as the other. The numbers are the Province's raw ones: a station that goes wrong shows on the map until it is fixed, or
@@ -70,7 +71,8 @@ is over the 4,096 pixels that older phones can draw.
 - **When a lake freezes** is an estimate from the cold since 1 October, its height and its size. Rivers and the big lakes stay open.
   Never use it to judge ice.
 - **Ski lifts** are where OpenStreetMap has them. Nobody publishes which are running, so the chairs go round by the season and
-  hours in `ski` in `city.json` and are marked simulated. **Change `season` every autumn**: as it is, they stop on 4 April 2027.
+  hours in `ski` in `city.json`, one entry for Big White and one for SilverStar, and are marked simulated. **Change both every autumn**, with
+  SilverStar's change of hours (`then`) and its extra nights (`nights`): as it is, both stop on 4 April 2027.
 - **Downtown is drawn up close** (`detail` in `bake.json`), the first neighbourhood to be. The kerbs come from the City's street parking
   map and the heights of about 770 buildings from its survey of outlines. The parked cars, boats, rooftop units, awnings and balconies are
   representative. To do another neighbourhood, add its name from `areas.geojson` to `detail`, look at what comes out, and put its

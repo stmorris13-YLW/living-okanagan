@@ -19,7 +19,7 @@ const opps = Object.entries(files).flatMap(([file, s]) => s.split('\n### ').slic
 const index = table(section(register, 'Index'), /^\[OPP-/), matrix = new Map(table(section(deps, 'The matrix'), /^MAP-/).map((r) => [r[0]!, { hard: ids(r[1]!), decisions: r[4]!.match(/PD-\d\d/g) ?? [] }]));
 
 describe('the regions', () => {
-  it('hold every area of the map, each once', () => { expect(onMap).toHaveLength(111); expect(areas.map((a) => a.name).sort()).toEqual([...onMap].sort()); });
+  it('hold every area of the map, each once', () => { expect(onMap).toHaveLength(112); expect(areas.map((a) => a.name).sort()).toEqual([...onMap].sort()); });
   it('are eight, with a file each that lists the same areas', () => {
     expect(regions.map((r) => r.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `REG-0${n}`)); expect(readdirSync(new URL('regions/', docs)).map((f) => `regions/${f}`).sort()).toEqual(regions.map((r) => r.file).sort());
     for (const a of areas) expect(regions.map((r) => r.id), a.name).toContain(a.region);
@@ -30,7 +30,7 @@ describe('the regions', () => {
   });
   it('say what kind of place each area is', () => {
     const kinds = table(section(programme, 'The areas').split('| Area | Region |')[0]!, /^(urban|town|neigh|comm|reserve|airport)/), count = (k: string) => areas.filter((a) => a.kind === k).length;
-    for (const [k, , n] of kinds) expect(k!.split(', ').map(count).join(', '), k).toBe(n); expect(kinds.flatMap(([k]) => k!.split(', ')).reduce((s, k) => s + count(k), 0)).toBe(111);
+    for (const [k, , n] of kinds) expect(k!.split(', ').map(count).join(', '), k).toBe(n); expect(kinds.flatMap(([k]) => k!.split(', ')).reduce((s, k) => s + count(k), 0)).toBe(112);
   });
   it('are assessed in all seven dimensions, with the agreed grades', () => {
     const grades = table(section(programme, 'How a place is assessed'), /^\*\*/).map((r) => r[0]!.replace(/\*/g, '')); expect(grades).toHaveLength(6);

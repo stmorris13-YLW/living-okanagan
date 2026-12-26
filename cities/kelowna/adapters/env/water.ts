@@ -1,5 +1,6 @@
 import { defineAdapter } from '../../../../server/src/core/adapter.ts';
 import type { Entity } from '../../../../shared/model.ts';
+import { CITY } from '../../../../shared/city.ts';
 import { trace, type Trace } from './_trace.ts';
 import USUAL from './_usual.json' with { type: 'json' };
 
@@ -8,7 +9,7 @@ import USUAL from './_usual.json' with { type: 'json' };
  * and sending it on within the hour. The numbers are as they arrive, before anyone has checked them: ice can lift a level in
  * winter, and a gauge that is being worked on can jump. What is usual for the month comes from each gauge's own past (bake/usual.mjs).
  */
-const API = 'https://api.weather.gc.ca/collections/hydrometric-realtime/items?f=json&limit=10000&skipGeometry=true&properties=STATION_NUMBER,DATETIME,LEVEL,DISCHARGE&bbox=-119.8,49.42,-118.83,50.33&datetime=';
+const B = CITY.bounds, API = `https://api.weather.gc.ca/collections/hydrometric-realtime/items?f=json&limit=10000&skipGeometry=true&properties=STATION_NUMBER,DATETIME,LEVEL,DISCHARGE&bbox=${B.west},${B.south},${B.east},${B.north}&datetime=`;
 const MIN = 60e3, HOUR = 60 * MIN, OLD = 8 * HOUR;
 export interface Gauge { id: string; name: string; lat: number; lon: number; /** a lake: its level is the news, not a flow */ lake?: true; /** metres above the sea of the gauge's zero, where that is known */ zero?: number }
 /** Places and numbers from the survey's own list (hydrometric-stations). Okanagan Lake's zero is 340.236 m: with it the flood of 8 June 2017 reads 343.26 m, as it was. */
