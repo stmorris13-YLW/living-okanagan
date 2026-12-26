@@ -21,7 +21,7 @@ Positions are the map's own local metres, east and south of its centre, as `x` a
 | 1 | Vernon Courthouse | 16556, -41929 | 4.1 km | model | granite on the hill at the head of downtown; the museum calls it one of the city's most distinctive landmarks |
 | 2 | Polson Park and its floral clock | 16314, -41180 | 4.0 km | card | the city's old park, best known for the clock |
 | 3 | Vernon Train Station | 16365, -41975 | 3.9 km | model | the brick station with its turret |
-| 4 | Rattlesnake Point, Kalamalka Lake | 14511, -34889 | 5.6 km | card | the viewpoint over the lake that turns blue and green |
+| 4 | Rattlesnake Point, Kalamalka Lake | 14604, -34836 | 5.6 km | card | the viewpoint over the lake that turns blue and green |
 | 5 | St. James Catholic Church | 16565, -41680 | 4.3 km | model | a steeple 30 m high on East Hill |
 | 6 | Okanagan Science Centre, once Park School | 16233, -41534 | 4.1 km | card | the city's first brick school, now a science centre |
 | 7 | Luc Girouard Cabin | 15566, -41923 | 3.4 km | card | a log cabin of the 1860s by the roundabout |
@@ -89,12 +89,12 @@ In our own words. Each statement is in the source named. All pages were opened o
 - **Text**: "A viewing platform with eight benches, on a point in Kalamalka Lake Park. Kalamalka is a marl lake: when it warms in summer, crystals of limestone form in the water and reflect the sunlight, which makes its blue and green. The Crest Trail runs here from the parking lot, about 1 km along steep cliffs. There are rattlesnakes, so keep to the trail."
 - **Source**: [BC Parks, Kalamalka Lake Park](https://bcparks.ca/kalamalka-lake-park/). **Link on the card**: the same.
 - The same page says that the grasslands and bluffs were used by the Okanagan Nation, and that there are remains of villages in the park. The card does not mention them, and marks only the platform that BC Parks tells visitors about. They wait for the answer of the communities (PD-13). So does the meaning of the lake's name.
-- The map's data has two viewpoints on the point, 107 m apart. This is the western one. Which one has the platform has to be checked when it is built.
+- The map's data has two viewpoints on the point, 107 m apart. BC Parks says that the platform is "atop" it. By the federal laser survey the eastern one stands at 445 m, the highest ground within 60 m, and the western one 40 m lower, so this is the eastern.
 
 ### 5. St. James Catholic Church
 
 - **On the map**: "St. James Catholic Church", Heritage church, 1910
-- **Text**: "A Gothic church of concrete blocks dressed to look like stone, 28 m long and 30 m to the top of its steeple. It was begun in 1908 and built twice: the first blocks were found defective, and the half-finished walls were torn down. The bell was bought in France in 1902."
+- **Text**: "A Gothic church of concrete blocks dressed to look like stone, 28 m long and 30 m to the top of its steeple. It was begun in 1908 and built twice: the first blocks were found defective, and the half-finished walls were torn down. The bell was bought in France in 1902. The steeple is not modelled here."
 - **Sources**: [Canada's Historic Places 17105](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=17105), which gives 92, 44 and 100 feet; register, 2607 27th Street. **Link on the card**: Canada's Historic Places.
 - **They differ** on the steeple: four sides in one line of the description, six in another and in the register. A photograph we may use, or a visit, has to settle it before a model.
 - **Model**: length, width and height are published, so this one is the best founded of the three.
@@ -231,12 +231,12 @@ What Big White has on the map today, and what there is to do the same at SilverS
 | Forest by the Province's zones, snow by height, snow ghosts | the same data. The Province's snow station on Silver Star is read already |
 | Three views: village, runs, summit | the same three |
 
-The map has a view of the whole city already. Three more are proposed. Direction and distance are to be tried out when they are built.
+The map has a view of the whole city already. Three more were added with the cards. Lake Country has a view called Kalamalka Lake already, so this one is named for the point.
 
 | Name | Centre | What it shows |
 |---|---|---|
-| Downtown Vernon | 16350, -41850 | the Courthouse, the station, St. James and 30th Avenue |
-| Kalamalka Lake | 14511, -34889 | Rattlesnake Point and the lake, with Coldstream behind |
+| Downtown Vernon | 16420, -41840 | the Courthouse, the station, St. James and 30th Avenue |
+| Rattlesnake Point | 14604, -34836 | Rattlesnake Point and the lake, with Coldstream behind |
 | Okanagan Landing | 9847, -38634 | the Station House and the arm of the lake |
 
 ## Left out, and why
@@ -269,7 +269,7 @@ The map has a view of the whole city already. Three more are proposed. Direction
 
 ## What comes next
 
-1. **[Q015](WORK-QUEUE.md#q015)**: fifteen cards and three views in `cities/kelowna/places/vernon.json`. No map release. It needs the user's yes.
-2. **[Q016](WORK-QUEUE.md#q016)**: the taller map with SilverStar, built like Big White. It needs the user's yes, and the map release a yes of its own.
+1. **[Q015](WORK-QUEUE.md#q015)**: fifteen cards and three views in `cities/kelowna/places/vernon.json`. No map release. Built on 26 December 2026, on the branch.
+2. **[Q016](WORK-QUEUE.md#q016)**: the taller map with SilverStar, built like Big White. The user said yes on 26 December 2026; the map release needs a yes of its own.
 3. The user's word on 14 and 15, and on O'Keefe Ranch after speaking with the Okanagan Indian Band.
 4. Another yes: models of the Courthouse, the station and St. James, with a map release. The ground lies 5 to 8 m too high round Vernon ([region](regions/north-okanagan.md)), which should be looked at first, so that the models need not be placed twice.

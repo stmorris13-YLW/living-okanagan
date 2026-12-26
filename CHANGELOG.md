@@ -4,6 +4,12 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Vernon's landmarks (26 December 2026)
+
+- **Fifteen places in and round Vernon have a card**: the Courthouse, Polson Park, the train station, St. James Church, Rattlesnake Point over
+  Kalamalka Lake, Kal Beach, Davison Orchards, the Okanagan Landing Station House and more, each with its source.
+- **Three new views**: Downtown Vernon, Rattlesnake Point and Okanagan Landing.
+
 ### Wind off at first (26 December 2026)
 
 - **Wind over the ground** is off until you switch it on, in Layers. Browsers that had it on from before start with it off once; after that
