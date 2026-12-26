@@ -9,15 +9,15 @@ Vernon, Coldstream, Lumby, Lavington and the communities round them, to the nort
 | Areas | 30: Okanagan 1, The Commonage, Ellison Landing, Harwood, Roxborough by the Creek, North Vernon, Amblands, BX Creek Estates, Blue Jay, Foothills, Kedleston, Lumby, Lavington, Parker Cove, Adventure Bay, Middleton Mountain, Beachcomber Bay, Bella Vista West, Bella Vista, West Vernon, Mission Hill, Okanagan Landing, The Cliffs, The Terraces, Polson, Alexis Park, Downtown Vernon, East Hill, Predator Ridge, Coldstream |
 | Why these | All 30 areas lie in the Regional District of North Okanagan, but for 45% of Parker Cove. Most lie in Vernon or Coldstream; Lumby and Kedleston are mostly outside a municipality |
 | Places that are no area | Swan Lake, Kalamalka Lake Park and Kekuli Bay (provincial parks), Ellison Provincial Park, Priest's Valley 6 and Swan Lake 4 (reserves), Blue Springs (a locality east of Lumby) |
-| On the map now | One view for Vernon, one for Predator Ridge, one for Lumby. 3 landmark cards, all of the Okanagan Rail Trail. 132 courts and pitches, 8 golf courses, 8 makers of drink, 11 campgrounds, 3 marinas, 8 water gauges, and 61 named trails that pass through |
+| On the map now | Views of Vernon, Downtown Vernon, Rattlesnake Point, Okanagan Landing, Predator Ridge and Lumby. 18 landmark cards: fifteen in and round Vernon (Q015) and three of the Okanagan Rail Trail. 132 courts and pitches, 8 golf courses, 8 makers of drink, 11 campgrounds, 3 marinas, 8 water gauges, and 61 named trails that pass through |
 | Finished work on main | Golf courses (WS-GOLF), courts, trails and marks (WS-COURTS), the north end of the Rail Trail with its cards (WS-RAILTRAIL), live buses of Vernon's system |
 | On other branches | none |
-| Workstreams | WS-GOLF, WS-COURTS and WS-RAILTRAIL have finished work here. WS-VERNON has written a [list of landmarks](../VERNON-LANDMARKS.md), nineteen with the four that the user added, and built fifteen cards and three views (Q015, on a branch) |
-| Weak or missing | The ground lies 5 to 8 m too high round Vernon, so shores and hillsides are too steep. Vernon and Coldstream have no landmark card of their own. No surveyed heights, no municipal trees or lamps, no drains. On `main` Swan Lake is cut by the edge of the map (81% of it is inside), and so are Kedleston, Okanagan 1 and Foothills; the taller map of Q016 has the whole lake, but their outlines still end at the old edge |
+| Workstreams | WS-GOLF, WS-COURTS and WS-RAILTRAIL have finished work here. WS-VERNON has written a [list of landmarks](../VERNON-LANDMARKS.md), nineteen with the four that the user added, and built fifteen cards and three views (Q015, on main) |
+| Weak or missing | The ground lies 5 to 8 m too high round Vernon, so shores and hillsides are too steep. Coldstream's own landmarks are not listed yet. No surveyed heights, no municipal trees or lamps, no drains. Since Q016 the map has the whole of Swan Lake, but the outlines of Kedleston, Okanagan 1 and Foothills still end at the old edge |
 | Accuracy | Ground from tiles of about 10 m. The laser survey covers every area here but Lumby |
 | Look at | Vernon from the south and from Bella Vista; Kalamalka Lake by day; Lumby; the edge of the map behind Kedleston |
 | Confidence of this profile | Medium |
-| Next action | Vernon's cards (Q015) reach main when the user merges them; the taller map with SilverStar (Q016) is baked and waits for a release; the ground (OPP-001) begins here |
+| Next action | the ground (OPP-001) begins here, once it is allowed |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
@@ -79,7 +79,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Complexity | Medium: choosing and checking, not code |
 | Reuse | Medium: the form exists |
 | Suggested priority | First |
-| Next action | the user's merge of Q015, the cards of [the list](../VERNON-LANDMARKS.md), which covers Vernon; Coldstream's own landmarks are still to be listed |
+| Next action | Vernon's part is done (Q015, [the list](../VERNON-LANDMARKS.md)); Coldstream's own landmarks are still to be listed |
 
 ### OPP-102 — Downtown Vernon up close
 
