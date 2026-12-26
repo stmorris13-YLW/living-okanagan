@@ -17,6 +17,8 @@ services:
       - { key: TRUST_PROXY, value: cloudflare }  # Render sits behind Cloudflare; the last forwarded address is Render's own
       - { key: PUBLIC_URL, value: "https://living-okanagan.onrender.com" }
       - { key: AIRCRAFT_PROVIDER, value: adsb.lol }      # adsb.fi is for personal use, not public sites
+      # CelesTrak does not answer Render. .github/workflows/satellites.yml keeps a copy of its orbits on this branch
+      - { key: SATELLITES_URL, value: "https://raw.githubusercontent.com/stmorris13-YLW/living-okanagan/satellites" }
       - { key: TILE_CACHE_MB, value: "24" }               # the plan has 512 MB of memory
       - { key: NODE_OPTIONS, value: "--max-old-space-size=256" }
       - { key: FRAME_HOURS, value: "6" }
