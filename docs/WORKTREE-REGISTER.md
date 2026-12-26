@@ -32,8 +32,8 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 
 | Role | Who |
 |---|---|
-| Integration owner | `WS-RELEASE`, named by the user on 25 December 2026, for joining branches on `claude/next-release` when the user says so for each. Merging to main stays with the user, on GitHub |
-| Map-release owner | `WS-PENTICTON`, named by the user on 25 December 2026, for the release with Penticton's three models (Q011), until the user names another. `WS-HEIGHTS` had the role before. Each release still needs the user's yes, and only the user merges it to main |
+| Integration owner | `WS-SILVERSTAR`, for one release, which the user approved on 26 December 2026: SilverStar, Vernon's cards (`claude/vernon-landmarks`) and West Kelowna (`claude/westside-landmarks`), joined on `claude/silverstar`. No other branch without the user's word. WS-RELEASE had the role before. Merging to main stays with the user, on GitHub |
+| Map-release owner | `WS-SILVERSTAR`, for that same release, until the user names another. It is the session that had the role as WS-PENTICTON. Each release still needs the user's yes, and only the user merges it to main |
 
 To give a role to a workstream, put its ID here in backticks.
 
