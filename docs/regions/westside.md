@@ -9,15 +9,15 @@ West Kelowna with Westbank, the two Tsinstikeptum reserves, and the communities 
 | Areas | 19: Tsinstikeptum 9, Tsinstikeptum 10, Gellatly, Westbank Centre, Green Bay, Glenrosa, La Casa, Fintry, West Kelowna Estates / Rose Valley, South Boucherie, Smith Creek, Shannon Lake, Casa Loma, Boucherie Centre, Lakeview Heights, Traders Cove, Killiney Beach, Wilson Landing, Ewings Landing |
 | Why these | Eleven areas lie wholly in the City of West Kelowna. Two are reserves of Westbank First Nation. The six along the shore lie in the electoral area Central Okanagan West, which Traders Cove shares with West Kelowna |
 | Places that are no area | Fintry and Bear Creek provincial parks, Fintry Protected Area, Rose Valley and Shannon lakes, Nahun and Caesars (place names on the west shore with no area) |
-| On the map now | Views of West Kelowna, Mount Boucherie, Westbank Centre and Glenrosa. No landmark card. 59 courts, 4 golf courses, 22 makers of drink, 4 campgrounds, 4 marinas, 1 water gauge, and 72 named trails that pass through |
+| On the map now | Eleven views of the west side, 20 landmark cards and five models: M.V. Pendozi, the CNR Wharf, Mission Hill's bell tower, Telemark's chalet and Julia's Junction (Q013). 59 courts, 4 golf courses, 22 makers of drink, 4 campgrounds, 4 marinas, 1 water gauge, and 72 named trails that pass through |
 | Finished work on main | Golf courses (WS-GOLF), courts, trails and marks (WS-COURTS), wildfire outlines |
 | On other branches | none |
 | Workstreams | WS-WESTSIDE: twenty landmarks with their views, five models, and five places drawn close up (Q013) |
-| Weak or missing | No card at all for a city beside the one with 137. No view of the west shore. The forest burned in 2023 is drawn whole. No municipal data: the city's server refused every connection |
+| Weak or missing | No card for the small communities up the west shore, from Traders Cove to Ewings Landing. The forest burned in 2023 is drawn whole. No municipal data: the city's server refused every connection |
 | Accuracy | Ground from tiles of about 10 m; the laser survey covers every area. Neighbourhood outlines are worked out, not the city's |
 | Look at | Mount Boucherie from the lake; Westbank Centre; the burned slopes above Traders Cove; Fintry |
 | Confidence of this profile | Medium |
-| Next action | the map release for the [twenty landmarks](../WESTSIDE-LANDMARKS.md) of OPP-401 (Q013) |
+| Next action | none begun: the [twenty landmarks](../WESTSIDE-LANDMARKS.md) of OPP-401 are done (Q013) |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
@@ -79,7 +79,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Complexity | Medium: choosing and checking, not code |
 | Reuse | Medium: the form exists |
 | Suggested priority | First |
-| Next action | the map release for the [twenty landmarks](../WESTSIDE-LANDMARKS.md) (Q013) |
+| Next action | none: the [twenty landmarks](../WESTSIDE-LANDMARKS.md) are on the map (Q013) |
 
 ### OPP-402 — West Kelowna's own neighbourhoods and city data
 

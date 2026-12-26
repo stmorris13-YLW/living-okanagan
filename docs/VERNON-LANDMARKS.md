@@ -273,7 +273,7 @@ The map has a view of the whole city already. Three more were added with the car
 
 ## What comes next
 
-1. **[Q015](WORK-QUEUE.md#q015)**: fifteen cards and three views in `cities/kelowna/places/vernon.json`. No map release. Built on 26 December 2026, on the branch.
-2. **[Q016](WORK-QUEUE.md#q016)**: the taller map with SilverStar, built like Big White. The user said yes on 26 December 2026; the map release needs a yes of its own.
+1. **[Q015](WORK-QUEUE.md#q015)**: fifteen cards and three views in `cities/kelowna/places/vernon.json`. No map release. Done, and live since 26 December 2026.
+2. **[Q016](WORK-QUEUE.md#q016)**: the taller map with SilverStar, built like Big White. Done, and live since 26 December 2026.
 3. The user's word on 14 and 15, and on O'Keefe Ranch after speaking with the Okanagan Indian Band.
 4. Another yes: models of the Courthouse, the station and St. James, with a map release. The ground lies 5 to 8 m too high round Vernon ([region](regions/north-okanagan.md)), which should be looked at first, so that the models need not be placed twice.
