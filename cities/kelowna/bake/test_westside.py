@@ -1,0 +1,38 @@
+"""Tests for westside.py. Run: CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/test_westside.py"""
+import json, math, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '../../../tools/bake'))
+import numpy as np, shapely
+import kit, landmarks, westside as W
+from geo import city_files, fwd
+OURS = {m['name']: (m, *(float(v) for v in fwd(m['lon'], m['lat']))) for m in landmarks.MODELS if m['name'] in {q['name'] for q in W.models(kit.Kit, kit._m)}}
+def made(name, g=342.0): m, x, n = OURS[name]; return [(np.asarray(v), np.asarray(t), c) for v, t, _, c in m['pieces'](x, n, g)]
+def along(name, at, deg, g=342.0): v = np.vstack([v for v, _, _ in made(name, g)]) - (*at, g); a = math.radians(deg); return v[:, 0] * math.cos(a) + v[:, 1] * math.sin(a), -v[:, 0] * math.sin(a) + v[:, 1] * math.cos(a), v[:, 2]
+
+def test_each_stands_where_its_card_is():
+    marks = {q['name']: q for q in city_files(os.path.join(HERE, '..'))['landmarks']}; assert len(OURS) == 5
+    for k, card in {'M.V. Pendozi': 'M.V. Pendozi', 'CNR Wharf': 'CNR Wharf', 'Mission Hill bell tower': 'Mission Hill Family Estate Winery', 'Telemark Chalet': 'Telemark', "Julia's Junction": "Julia's Junction"}.items():
+        _, x, n = OURS[k]; q = marks[card]; assert np.hypot(x - q['at'][0], n - q['at'][1]) < 2, k; assert 'our own reading' in q['about'] and q['shape'] == 'representative', k
+
+def test_shapes_are_sound():
+    for k in OURS:
+        for v, t, _ in made(k): assert np.isfinite(v).all() and t.min() >= 0 and t.max() < len(v) and len(t) % 3 == 0, k
+
+def test_they_have_the_surveyed_sizes():
+    u, w, z = along('M.V. Pendozi', W.FERRY, W.HEAD); assert abs(np.ptp(u) - 40.4) < .8 and abs(np.ptp(w) - 11.3) < .6 and abs(z.max() - 10.2) < .1
+    u, w, z = along('CNR Wharf', W.PIER, W.RUN); wood = [v for v, _, c in made('CNR Wharf') if np.ptp(v[:, 2]) < .4 and np.ptp(np.hypot(v[:, 0], v[:, 1])) > 5]; assert abs(np.ptp(u) - 41) < .1 and wood and abs(z.max() - 8) < .3
+    _, _, z = along('Mission Hill bell tower', W.BELL, 27, 440.0); assert abs(z.max() - 32) < .1
+    _, _, z = along('Telemark Chalet', W.CHALET, W.LIE, 1003.0); assert 8.3 < z.max() < 9.4
+
+def test_the_two_on_the_water_stand_on_the_lake_whatever_the_ground():
+    for k in ('M.V. Pendozi', 'CNR Wharf'): assert np.allclose(made(k, 340)[0][0], made(k, 351)[0][0]), k
+
+def test_the_playground_is_level_and_keeps_to_its_circle():
+    u, w, z = along("Julia's Junction", W.PLAY, 0); assert np.hypot(u, w).max() < W.ROUND + .3 and z.max() < 2.7
+    ground = [v for v, _, _ in made("Julia's Junction")][:3]; assert all(v[:, 2].max() - 342 < .15 for v in ground)      # no step up to anything
+
+def test_the_openings_at_telemark_hold_what_stands_there():
+    a, b, c = (shapely.Polygon(p).buffer(0) for p in W.OPEN); assert all(1e4 < q.area < 2.4e4 for q in (a, b, c)); assert a.distance(shapely.Point(W.CHALET)) < 20
+
+if __name__ == '__main__':
+    for k, f in list(globals().items()):
+        if k.startswith('test_'): f(); print('ok', k)

@@ -4,6 +4,14 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### West Kelowna's landmarks (25 December 2026)
+
+- **Twenty places in West Kelowna have a card**, from Mount Boucherie to Telemark, each with the page it was read on, and seven new views lead to them.
+- **Five are modelled** at the size a laser survey or the City gives them: the M.V. Pendozi, the CNR Wharf, Mission Hill's bell tower, Telemark's
+  chalet, and the playground Julia's Junction. Windows, rails and colours are our own reading.
+- **Drawn close up**: the middle of Westbank, Boucherie Road with its wineries, Gellatly Bay, and the foot of the Telemark trails, where the
+  forest now opens round the chalet and the range. The Gellatly Nut Farm has its orchard. These need the next map release.
+
 ### Sharper on phones (25 December 2026)
 
 - **Phones draw more of their screen's pixels** from the start: two a point each way, where it was one and a half.

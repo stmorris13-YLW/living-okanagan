@@ -569,5 +569,51 @@
    "result": "one white bar 93 m long, where the published width of the sign is 94 m"
   },
   "limitations": "A point of the picture is 10 m: it shows where the sign lies and which way it runs, not its letters, whose forms are our own reading."
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "historical",
+  "status": "baked",
+  "id": "westside-laser-survey",
+  "name": "West Kelowna's landmarks measured by laser (federal elevation mosaic, flown 2018)",
+  "provider": "Natural Resources Canada, HRDEM Mosaic",
+  "docs": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
+  "endpoint": "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/",
+  "dataType": "the ground and the top of what stands on it, a point a metre: sizes and places of five landmarks and three openings in the forest, written into cities/kelowna/bake/westside.py",
+  "coverage": "the CNR Wharf, the M.V. Pendozi, the tower at Mission Hill, and the foot of the Telemark trails",
+  "rateLimit": "none published; read once",
+  "updateFrequency": "rarely; flown in 2018",
+  "license": "Open Government Licence – Canada",
+  "tested": {
+   "at": "2026-12-25",
+   "result": "the ship 40 m long with her roof 5.5 m over the water; two lift towers 8 m over the water; the bell tower 32 m; the chalet 8.3 m"
+  },
+  "limitations": "Nothing built after 2018 is in it: not Julia's Junction, nor the city hall. A point is a metre: windows, rails and colours are our own reading."
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "historical",
+  "status": "baked",
+  "id": "west-kelowna-pages",
+  "name": "West Kelowna's landmarks: pages and plans of the City and of the Regional District",
+  "provider": "City of West Kelowna; Regional District of Central Okanagan",
+  "docs": "https://www.westkelownacity.ca/city-hall/freedom-of-information/disclaimer-privacy-policy/",
+  "endpoint": "https://www.westkelownacity.ca/",
+  "dataType": "facts for the cards in cities/kelowna/places/west.json, in our own words, with a link on each card. No text, picture or outline of theirs is copied",
+  "coverage": "twenty landmarks of West Kelowna",
+  "rateLimit": "none published; read once",
+  "updateFrequency": "as they change them",
+  "license": "No licence stated by the City, whose disclaimer promises no accuracy; the Regional District's terms for its geographic data include an indemnity, which the user accepted on 25 December 2026",
+  "tested": {
+   "at": "2026-12-25",
+   "result": "each page opened; docs/WESTSIDE-LANDMARKS.md names them"
+  },
+  "limitations": "Where sources differ, the card leaves the point out. The list says where they do."
  }
 ]

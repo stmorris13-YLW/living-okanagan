@@ -12,12 +12,12 @@ West Kelowna with Westbank, the two Tsinstikeptum reserves, and the communities 
 | On the map now | Views of West Kelowna, Mount Boucherie, Westbank Centre and Glenrosa. No landmark card. 59 courts, 4 golf courses, 22 makers of drink, 4 campgrounds, 4 marinas, 1 water gauge, and 72 named trails that pass through |
 | Finished work on main | Golf courses (WS-GOLF), courts, trails and marks (WS-COURTS), wildfire outlines |
 | On other branches | none |
-| Workstreams | WS-WESTSIDE: the list of landmarks, a document only |
+| Workstreams | WS-WESTSIDE: twenty landmarks with their views, five models, and five places drawn close up (Q013) |
 | Weak or missing | No card at all for a city beside the one with 137. No view of the west shore. The forest burned in 2023 is drawn whole. No municipal data: the city's server refused every connection |
 | Accuracy | Ground from tiles of about 10 m; the laser survey covers every area. Neighbourhood outlines are worked out, not the city's |
 | Look at | Mount Boucherie from the lake; Westbank Centre; the burned slopes above Traders Cove; Fintry |
 | Confidence of this profile | Medium |
-| Next action | the user agrees, or changes, the [list of fifteen landmarks](../WESTSIDE-LANDMARKS.md) for OPP-401 (Q012) |
+| Next action | the map release for the [twenty landmarks](../WESTSIDE-LANDMARKS.md) of OPP-401 (Q013) |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
@@ -79,7 +79,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Complexity | Medium: choosing and checking, not code |
 | Reuse | Medium: the form exists |
 | Suggested priority | First |
-| Next action | the user agrees, or changes, the [list of fifteen landmarks](../WESTSIDE-LANDMARKS.md) (Q012) |
+| Next action | the map release for the [twenty landmarks](../WESTSIDE-LANDMARKS.md) (Q013) |
 
 ### OPP-402 — West Kelowna's own neighbourhoods and city data
 

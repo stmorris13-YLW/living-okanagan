@@ -22,6 +22,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
 | Q011 | Penticton's three models: the sign, the ship and the Peach | MAP-011 | implementation | in_progress | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` | nothing |
 | Q012 | West Kelowna recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | review | authorised by the user, 25 December 2026: a list of fifteen landmarks of West Kelowna with their sources, for the user to agree; a document only, no application file changes; branch `claude/westside-landmarks` | nothing |
+| Q013 | West Kelowna's twenty cards, its views, and its thin places developed | MAP-011, MAP-022 | implementation | in_progress | authorised by the user, 25 December 2026: the cards and views of the agreed list, with Julia's Junction for the cemetery, Telemark and the wineries along Boucherie Road, and the development of what is thin on the map at these places; branch `claude/westside-landmarks` | the map release |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -322,7 +323,25 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 25 December 2026: a list of fifteen landmarks of West Kelowna with their sources, for the user to agree; a document only, no application file changes; branch `claude/westside-landmarks` |
 | Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
 | Handover | the list, what was left out and why, and the terms the user has to decide on |
-| Result | [the list](WESTSIDE-LANDMARKS.md): fifteen landmarks, all able to have a card without a map release. **The user has not agreed to it yet** |
+| Result | [the list](WESTSIDE-LANDMARKS.md): fifteen landmarks. The user agreed to it on 25 December 2026 with changes, which makes twenty: Q013 |
+
+### Q013
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011, MAP-022 |
+| Objective | Build what the user agreed to in Q012, and develop what is thin on the map at those places |
+| Outcome | twenty cards and seven views in `cities/kelowna/places/west.json`; five models and the ground of the nut farm and Telemark in `cities/kelowna/bake/westside.py`; five places drawn close up in `cities/kelowna/detail.geojson` |
+| Priority | P1 |
+| Depends on | Q012, which the user agreed to. The models and the ground need a map release |
+| Workstreams | WS-COURTS has marks for the wineries and marinas: a card of the same name takes the mark's place. WS-PENTICTON has the map-release role. WS-NORTHEND waits for a release too: merge first, bake once |
+| Before starting | measure in an open source; keep off reserve land |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | every condition is met but one: the release has no owner's yes yet |
+| Authorisation | authorised by the user, 25 December 2026: the cards and views of the agreed list, with Julia's Junction for the cemetery, Telemark and the wineries along Boucherie Road, and the development of what is thin on the map at these places; branch `claude/westside-landmarks` |
+| Accepted when | every card has a source that somebody opened; each model has its surveyed or published size, and its card says what is our own reading; nothing is added on reserve land; each is looked at by day, at night, in winter and at a phone's size; the packed map stays under 100 MB; the tests and the build pass |
+| Handover | pictures, what each size rests on, and how much larger the map gets |
 
 ## Conflicts found, for the user to settle
 

@@ -1,6 +1,64 @@
 # Landmarks for West Kelowna
 
-The result of [Q012](WORK-QUEUE.md#q012), an assessment that the user authorised on 25 December 2026. **The user has not agreed to the list yet.** Building it is a second yes, as a row of its own. It serves [OPP-401](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-04](regions/westside.md).
+The result of [Q012](WORK-QUEUE.md#q012), an assessment that the user authorised on 25 December 2026. The user agreed to it on 25 December 2026, with changes; they come first below. It serves [OPP-401](GEOGRAPHIC-OPPORTUNITIES.md) in [REG-04](regions/westside.md).
+
+## Agreed, and changed, by the user on 25 December 2026
+
+- Westbank Cemetery goes out, and **Julia's Junction** comes in.
+- **Telemark** and the **wineries along Boucherie Road** come in.
+- The Regional District's terms are acceptable to the user: its site carries its own disclaimers.
+- The views are to be built, and what is thin on the map at these places is to be developed.
+
+That is [Q013](WORK-QUEUE.md#q013), and makes twenty. Positions are `x`, `z` in the map's local metres; "Reserve" is the distance to the nearest reserve boundary.
+
+| | Landmark | Position | Reserve | What it is | On the map |
+|---|---|---|---|---|---|
+| 1 | Mount Boucherie | -6100, 3705 | 570 m | Extinct volcano | card |
+| 2 | Gellatly Nut Farm | -9360, 8500 | 1.5 km | Heritage orchard, 1905 | ground |
+| 3 | CNR Wharf | -8805, 7307 | 290 m | Wharf | model |
+| 4 | M.V. Pendozi | -9026, 7975 | 960 m | Former car ferry | model |
+| 5 | Quails' Gate Estate Winery | -5042, 4946 | 1.6 km | Winery and log house, 1870s | card |
+| 6 | Glen Canyon | -9737, 7939 | 1.1 km | Regional park | card |
+| 7 | Goats Peak | -10844, 8889 | 2.5 km | Regional park | card |
+| 8 | Kalamoir Regional Park | -3407, 4151 | 2.5 km | Regional park | card |
+| 9 | Gellatly Heritage Park | -10001, 8191 | 1.4 km | Heritage park | card |
+| 10 | Rose Valley Reservoir | -4783, -1455 | 1.3 km | Reservoir, 1949 | card |
+| 11 | City Hall and Library | -9163, 6608 | 40 m | City hall, 2024 | card |
+| 12 | Memorial Park | -9071, 6701 | 62 m; its outline touches the boundary | Park and outdoor stage | card |
+| 13 | Westbank Lions Community Centre | -9551, 6377 | 310 m | Community hall, 1930 | card |
+| 14 | Julia's Junction | -9989, 6768 | 740 m | Inclusive playground, 2023 | model |
+| 15 | Shannon Lake | -8336, 3365 | 850 m | Lake and regional park | card |
+| 16 | Telemark | -15696, 2686 | 6.6 km | Cross-country ski trails | model |
+| 17 | Westside Wine Trail | -4310, 3300 | 1.4 km | Wineries along Boucherie Road | card |
+| 18 | Mission Hill Family Estate Winery | -6594, 5817 | 60 m | Winery with a bell tower | model |
+| 19 | Volcanic Hills Estate Winery | -4221, 3487 | 1.6 km | Winery | card |
+| 20 | Little Straw Vineyards | -4513, 3353 | 1.5 km | Winery | card |
+
+The Allison log house has its place on the card of Quails' Gate, where it stands. The other wineries on Boucherie Road keep the marks they had, with their addresses.
+
+### Sources of the ones that came in
+
+- **Julia's Junction**: City of West Kelowna, [the playground](https://www.westkelownacity.ca/parks-recreation-facilities/parks/julias-junction-inclusive-play-space/), which lists what stands in it, and [its opening](https://www.westkelownacity.ca/news/posts/west-kelowna-celebrates-the-opening-of-julia-s-junction/), 31 July 2023. The card names Julia Grassmick as the City does, and says nothing of her health.
+- **The wineries**: City of West Kelowna, [four wineries recognized](https://www.westkelownacity.ca/news/posts/west-kelowna-wineries-recognized-as-best-places-in-the-world-for-food-and-viticulture/), 2026.
+- **Telemark**: @@TELEMARK@@
+
+### What was thin, and what was done
+
+| Place | Before | Now | It rests on |
+|---|---|---|---|
+| Julia's Junction | a bare tan circle | the playground, with a fence and gates | the City's list of what is there; the circle is OpenStreetMap's; where each piece stands is ours |
+| CNR Wharf | a flat strip | the raised deck and its two lift towers | the City's annual report of 2014 (7 by 41 m) and the federal laser survey of 2018 |
+| M.V. Pendozi | a plain box | the ship | OpenStreetMap's outline and the same survey |
+| Mission Hill | no tower | the bell tower, 32 m | the same survey |
+| Telemark | forest over the stadium, the range and the car park | three openings, and the chalet | the same survey |
+| Gellatly Nut Farm | grass and scrub | an orchard | the survey shows the rows of trees; the rows drawn are ours |
+| Streets of Westbank Centre, Boucherie Road, Gellatly Bay, Mission Hill, Telemark's car park | drawn from afar | kerbs, crossings, parked cars, roofs | OpenStreetMap; the parked cars are representative |
+
+**No vines were added at Mission Hill**: the survey shows none beside the winery, and no other source was found. The ground drawn close up stops 10 m short of every reserve boundary.
+
+# As first proposed
+
+What follows is the list the user was shown, kept as it was.
 
 ## In short
 
@@ -16,21 +74,21 @@ Positions are the map's own local metres, east and south of its centre, as `x` a
 
 | | Landmark | Position | Reserve | Why this one |
 |---|---|---|---|---|
-| 1 | Mount Boucherie | -6100, 3705 | 570 m | the old volcano that the city is built around |
-| 2 | Gellatly Nut Farm | -9321, 8522 | 1.5 km | a working nut orchard on the lake, more than a hundred years old |
-| 3 | CNR Wharf | -8831, 7223 | 210 m | where fruit left by barge, and where people swim now |
-| 4 | M.V. Pendozi | -8980, 8018 | 1.0 km | the first car ferry of the old crossing, now a clubhouse |
-| 5 | Allison log house | -5038, 4907 | 1.6 km | the log house of the 1870s ranch at Sunnyside |
-| 6 | Glen Canyon | -9737, 7939 | 1.1 km | a canyon with a 24 m waterfall inside the city |
-| 7 | Goats Peak | -10844, 8889 | 2.5 km | the steep hill over the lake at the south entry |
-| 8 | Kalamoir Regional Park | -3407, 4151 | 2.5 km | the wild shore opposite Kelowna |
-| 9 | Gellatly Heritage Park | -10001, 8191 | 1.4 km | the family's cemetery and buildings, which gave the bay its name |
-| 10 | Rose Valley Reservoir | -4783, -1455 | 1.3 km | the lake behind the dam that watered Lakeview Heights |
-| 11 | City Hall and Library | -9154, 6612 | 47 m | the city's first purpose-built city hall |
-| 12 | Memorial Park | -9071, 6701 | 62 m; its outline touches the boundary | the summer concerts |
-| 13 | Westbank Lions Community Centre | -9551, 6377 | 310 m | the hall on Main Street since 1930 |
-| 14 | Westbank Cemetery | -10048, 4500 | 780 m | a hundred years old in 2026 |
-| 15 | Shannon Lake | -8336, 3365 | 850 m | the small lake among the houses |
+| 1. | Mount Boucherie | -6100, 3705 | 570 m | the old volcano that the city is built around |
+| 2. | Gellatly Nut Farm | -9321, 8522 | 1.5 km | a working nut orchard on the lake, more than a hundred years old |
+| 3. | CNR Wharf | -8831, 7223 | 210 m | where fruit left by barge, and where people swim now |
+| 4. | M.V. Pendozi | -8980, 8018 | 1.0 km | the first car ferry of the old crossing, now a clubhouse |
+| 5. | Allison log house | -5038, 4907 | 1.6 km | the log house of the 1870s ranch at Sunnyside |
+| 6. | Glen Canyon | -9737, 7939 | 1.1 km | a canyon with a 24 m waterfall inside the city |
+| 7. | Goats Peak | -10844, 8889 | 2.5 km | the steep hill over the lake at the south entry |
+| 8. | Kalamoir Regional Park | -3407, 4151 | 2.5 km | the wild shore opposite Kelowna |
+| 9. | Gellatly Heritage Park | -10001, 8191 | 1.4 km | the family's cemetery and buildings, which gave the bay its name |
+| 10. | Rose Valley Reservoir | -4783, -1455 | 1.3 km | the lake behind the dam that watered Lakeview Heights |
+| 11. | City Hall and Library | -9154, 6612 | 47 m | the city's first purpose-built city hall |
+| 12. | Memorial Park | -9071, 6701 | 62 m; its outline touches the boundary | the summer concerts |
+| 13. | Westbank Lions Community Centre | -9551, 6377 | 310 m | the hall on Main Street since 1930 |
+| 14. | Westbank Cemetery | -10048, 4500 | 780 m | a hundred years old in 2026 |
+| 15. | Shannon Lake | -8336, 3365 | 850 m | the small lake among the houses |
 
 ## What each card would say
 
