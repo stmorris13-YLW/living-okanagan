@@ -117,8 +117,8 @@ When several branches need new tiles, merge them first and bake once. Tiles from
 | Before a handoff | `npm run typecheck`, `CITY=kelowna npm test`, `CITY=kelowna npm run build` |
 | Before a handoff, when `web/`, `server/`, `shared/`, `tools/` or the build changed | also `npm test` and `npm run build`, which are Boston's |
 
-- `npm test` and `npm run build` are Boston's unless `CITY=kelowna` is in front. Some of Boston's tests read the baked map, and fail on a machine that holds
-  Kelowna's: check them where no map, or Boston's, is installed before calling them broken.
+- `npm test` and `npm run build` are Boston's unless `CITY=kelowna` is in front. The tests that read the baked map are skipped where no map, or
+  another city's, is installed.
 - One full bake at a time on a machine **[hook]**. Try things on a window of tiles, by giving `bake.py` a third argument (`west,south,east,north`).
 - Look at any change to what is drawn, by day and night, in summer and winter, and on a phone's screen. Say what you have not looked at.
 - Small commits that each do one thing.
