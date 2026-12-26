@@ -1,14 +1,16 @@
 # Fetches the orbits of the satellites from CelesTrak and keeps them on the branch `satellites`, for a site whose host cannot
 # reach CelesTrak itself. The server reads them there when SATELLITES_URL says so (render.yaml).
 #
-# The branch holds these files and nothing else, in one commit that each run replaces. If a fetch fails or brings something
-# odd, the run stops and the copy from before stays. The server leaves out orbits more than five days old.
+# The branch holds these files and nothing else, in one commit that each new copy replaces. CelesTrak does not answer every one of
+# GitHub's machines, and each run gets another: so it looks every 2 hours, and fetches when the copy is over 5 hours old. A fetch that
+# fails, or brings something odd, leaves the copy from before, and counts as a failure only once that is over 2 days old. The server
+# leaves out orbits more than five days old.
 name: satellites
 on:
   schedule:
-    - cron: '23 */6 * * *' # CelesTrak allows one download of a group every 2 hours
+    - cron: '23 */2 * * *' # CelesTrak allows one download of a group every 2 hours; the 5 hours below keep well within that
   push: # and at once when this file reaches main
-    branches: [main]
+    branches: [main, claude/satellites] # the second only while this is tried out
     paths: [.github/workflows/satellites.yml]
   workflow_dispatch:
 permissions:
@@ -22,16 +24,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Fetch
+      - name: Fetch, if it is time
+        id: fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          at=$(gh api "repos/$GITHUB_REPOSITORY/commits/satellites" --jq .commit.committer.date) || at=1970-01-01T00:00:00Z # none yet
+          age=$(( ($(date +%s) - $(date -d "$at" +%s)) / 3600 ))
+          echo "the copy is from $at"
+          if [ "$age" -lt 5 ]; then echo "$age hours old: nothing to do"; exit 0; fi
+          failed() {
+            if [ "$age" -lt 48 ]; then echo "::warning::$1. The copy from $at stays, and the next run tries again."; exit 0; fi
+            echo "::error::$1, and the copy is from $at"; exit 1
+          }
           mkdir out && cd out
           for g in stations visual; do
-            curl -fsS -m 40 --retry 2 --retry-delay 20 -A 'open-data-client/1.0' -o "$g.json" "https://celestrak.org/NORAD/elements/gp.php?GROUP=$g&FORMAT=json"
-            jq -e 'type == "array" and length >= 5 and all(.[]; .NORAD_CAT_ID and .EPOCH and .MEAN_MOTION)' "$g.json" >/dev/null || { echo "::error::$g is not a list of orbits"; exit 1; }
+            curl -fsS --connect-timeout 15 -m 40 --retry 1 --retry-delay 10 -A 'open-data-client/1.0' -o "$g.json" "https://celestrak.org/NORAD/elements/gp.php?GROUP=$g&FORMAT=json" || failed "CelesTrak did not give $g"
+            jq -e 'type == "array" and length >= 5 and all(.[]; .NORAD_CAT_ID and .EPOCH and .MEAN_MOTION)' "$g.json" >/dev/null || failed "$g is not a list of orbits"
             echo "$g: $(jq length "$g.json") objects, newest $(jq -r 'map(.EPOCH) | max' "$g.json")"
           done
-          echo 'Orbits of satellites from [CelesTrak](https://celestrak.org), as published there. Made by `.github/workflows/satellites.yml` on `main`, which replaces this branch every 6 hours.' > README.md
+          echo 'Orbits of satellites from [CelesTrak](https://celestrak.org), as published there. Made by `.github/workflows/satellites.yml` on `main`, which replaces this branch about every 6 hours.' > README.md
+          echo 'new=yes' >> "$GITHUB_OUTPUT"
       - name: Keep
+        if: steps.fetch.outputs.new == 'yes'
         env:
           TOKEN: ${{ github.token }}
         run: |

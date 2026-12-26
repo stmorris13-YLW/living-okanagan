@@ -30,8 +30,9 @@ What someone needs to know to keep it running or change it. How a city is put to
   instead of visitors.
 - `AIRCRAFT_PROVIDER` is `adsb.lol` because adsb.fi is for personal use, not public sites.
 - CelesTrak, which publishes the orbits of the satellites, does not answer Render (December 2026). The workflow
-  [`satellites`](../.github/workflows/satellites.yml) fetches them on GitHub every 6 hours and keeps them on the branch `satellites`, where
-  the server reads them (`SATELLITES_URL`). GitHub switches such workflows off when a public repository has been quiet for 60 days. Then the satellites
+  [`satellites`](../.github/workflows/satellites.yml) fetches them on GitHub about every 6 hours and keeps them on the branch `satellites`, where
+  the server reads them (`SATELLITES_URL`). CelesTrak does not answer every one of GitHub's machines either: a run that gets nothing says so in a warning, the next one
+  is 2 hours later, and it fails, with a mail from GitHub, only once the copy is over 2 days old. GitHub switches such workflows off when a public repository has been quiet for 60 days. Then the satellites
   go missing after about five days, until it is switched on again under Actions.
 - If the address changes, change `PUBLIC_URL` as well, and `FORWARD_TO` for the old address.
 - The site was called Living Kelowna until 23 December 2026. The folder `cities/kelowna` and `CITY=kelowna` keep that name. A changed
