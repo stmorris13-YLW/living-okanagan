@@ -69,7 +69,7 @@ def junction(x, n, g, height=None):
     if height is not None: a, r = (v.ravel() for v in np.meshgrid(np.linspace(0, 2 * math.pi, 48), (0, 4, 8, ROUND + .4))); g = float(np.max(height(x + r * np.cos(a), n + r * np.sin(a)))) + .06
     k = kit.Kit(); BLUE, SUN, RED, GREEN, PLUM = '#2f7fb8', '#f0b51e', '#d1453b', '#5aa553', '#7d4f93'; ring = lambda cx, cy, r, z, w, c, m=24, a=0.0, b=2 * math.pi: k.tube([(cx + r * math.cos(q), cy + r * math.sin(q), z) for q in np.linspace(a, b, m)], w, c, 5)
     k.disc(0, 0, ROUND + .3, -1.6, .02, '#b9b2a3', 48)
-    for r, c in ((10.6, '#5f9fc4'), (7.4, '#8cc07a'), (4.0, '#e2c15a')): k.disc(0, 0, r, .02, .10 + (10.6 - r) * .006, c, 36)                       # soft ground, level all through
+    for r, q, c in ((10.6, 7.4, '#5f9fc4'), (7.4, 4.0, '#8cc07a'), (4.0, 0, '#e2c15a')): k.add(kit.extrude(Point(0, 0).buffer(r, quad_segs=9).difference(Point(0, 0).buffer(q, quad_segs=9)), .02, .10, 0), c)      # soft ground, side by side: laid on one another they flicker
     gate = math.radians(62); gap = .16
     for z in (.3, 1.15): ring(0, 0, ROUND, z, .06, DARK, 40, gate + gap, gate + 2 * math.pi - gap)                                                    # fenced all round, with a gate toward the car park
     for q in np.linspace(gate + gap, gate + 2 * math.pi - gap, 46): k.bar((ROUND * math.cos(q), ROUND * math.sin(q), 0), (ROUND * math.cos(q), ROUND * math.sin(q), 1.2), .06, DARK)
