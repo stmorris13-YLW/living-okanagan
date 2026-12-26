@@ -4,6 +4,13 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Satellites (26 December 2026)
+
+- **Passes of the International Space Station, Tiangong and Hubble** are listed again. Search "space station" for the next two days' worth; a good
+  one is in City activity from three hours before. The site's host cannot reach CelesTrak, so GitHub fetches the orbits every six hours and
+  the site reads that copy.
+- **Engine, for any city:** `SATELLITES_URL` names a copy of CelesTrak's lists to read instead. Without it nothing changes.
+
 ### Wind off at first (26 December 2026)
 
 - **Wind over the ground** is off until you switch it on, in Layers. Browsers that had it on from before start with it off once; after that

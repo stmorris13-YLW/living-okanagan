@@ -29,6 +29,10 @@ What someone needs to know to keep it running or change it. How a city is put to
 - `TRUST_PROXY` has to be `cloudflare`. Render sits behind Cloudflare, and with `proxy` the limits count Render's own machines
   instead of visitors.
 - `AIRCRAFT_PROVIDER` is `adsb.lol` because adsb.fi is for personal use, not public sites.
+- CelesTrak, which publishes the orbits of the satellites, does not answer Render (December 2026). The workflow
+  [`satellites`](../.github/workflows/satellites.yml) fetches them on GitHub every 6 hours and keeps them on the branch `satellites`, where
+  the server reads them (`SATELLITES_URL`). GitHub switches such workflows off when a public repository has been quiet for 60 days. Then the satellites
+  go missing after about five days, until it is switched on again under Actions.
 - If the address changes, change `PUBLIC_URL` as well, and `FORWARD_TO` for the old address.
 - The site was called Living Kelowna until 23 December 2026. The folder `cities/kelowna` and `CITY=kelowna` keep that name. A changed
   `name` in `render.yaml` makes another site with another address, and leaves the old one as it was.
@@ -170,5 +174,4 @@ is over the 4,096 pixels that older phones can draw.
 - **Vernon's and Penticton's own data**: street trees, street lights and neighbourhood outlines, if the cities publish them. Until
   then their lights and outlines are estimates and they have only the trees OpenStreetMap has.
 - **A name for the whole valley**, now that the map is more than Kelowna.
-- **Satellites.** CelesTrak could not be reached from Render in December 2026.
 - **The globe.** Ask for the listing on [Living World](https://github.com/RealMithrandir/living-world/issues/new?template=city.yml).
