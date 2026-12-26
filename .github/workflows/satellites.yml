@@ -1,0 +1,18 @@
+# Being tried out: can GitHub's machines reach CelesTrak?
+name: satellites
+on:
+  push:
+    branches: [claude/satellites]
+    paths: [.github/workflows/satellites.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for g in stations visual; do
+            curl -sS -m 40 -A 'open-data-client/1.0' -o $g.json -w "$g %{http_code} %{size_download} bytes in %{time_total}s\n" "https://celestrak.org/NORAD/elements/gp.php?GROUP=$g&FORMAT=json" || true
+            [ -f $g.json ] && head -c 300 $g.json; echo
+          done
