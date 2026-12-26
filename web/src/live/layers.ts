@@ -64,6 +64,8 @@ export const layerOfEvent = (e: CityEvent) => choose(vMap.get(e.kind), e.source)
 /** Drop the layers for something this city has not got. */
 export function without(what: NonNullable<Layer['only']>) { for (let i = LAYERS.length - 1; i >= 0; i--) if (LAYERS[i].only === what) LAYERS.splice(i, 1); }
 const KEY = 'lb.layers';
+// The wind was on at first until 26 December 2026, and a change to any layer saves them all: an "on" from before then is seldom a choice, so it is forgotten, once.
+try { if (!localStorage.getItem('lb.windOff')) { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (s.wind) { delete s.wind; localStorage.setItem(KEY, JSON.stringify(s)); } localStorage.setItem('lb.windOff', '1'); } } catch { /* private mode */ }
 try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if ('rail' in s) { s.subway ??= s.rail; s.lightrail ??= s.rail; } /* the old combined layer, before subway and light rail were split */ for (const l of LAYERS) if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ }
 export const layer = (id: string) => LAYERS.find((l) => l.id === id)!;
 /** A layer that arrives after start (a baked overlay): placed before the last group, with the choice the visitor saved for it. */
