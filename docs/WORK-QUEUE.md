@@ -323,7 +323,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` |
 | Accepted when | every landmark has a source that somebody opened, with the date; none is on reserve land or tells a story that needs a permission not given; the user has agreed the list; no application file has changed |
 | Handover | the list, what was left out and why, and which entries need a map release |
-| Result | [the list](VERNON-LANDMARKS.md): ten landmarks, all ten able to have a card without a map release, three of them worth a model. The user has not agreed to it yet |
+| Result | [the list](VERNON-LANDMARKS.md): fifteen landmarks after a second check that the user asked for on 26 December 2026, all able to have a card without a map release, three of them worth a model. Two of the fifteen, which may lie on the former Commonage reserve, wait for the user's word. The user has not agreed to the list yet |
 
 ## Conflicts found, for the user to settle
 

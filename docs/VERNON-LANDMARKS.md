@@ -4,13 +4,14 @@ The result of [Q013](WORK-QUEUE.md#q013), an assessment that the user authorised
 
 ## In short
 
-- **Ten landmarks**, each with a source that was opened on 26 December 2026. None stands on reserve land: the nearest is 1.5 km from one. None of the texts tells a story of the syilx people.
-- **All ten can have a card without a map release**: a card is an entry in `cities/kelowna/places/vernon.json`.
+- **Fifteen landmarks**, each with a source that was opened on 26 December 2026. The user asked for a second check and allowed up to fifteen, so five were added to the first ten. None stands on reserve land: the nearest is 1.5 km from one. None of the texts tells a story of the syilx people.
+- **Thirteen are ready. Two wait for the user's word**: the Allan Brooks Nature Centre and Ellison Provincial Park may lie on the former Commonage reserve ([below](#land-that-was-a-reserve)).
+- **All fifteen can have a card without a map release**: a card is an entry in `cities/kelowna/places/vernon.json`.
 - **Three would deserve a model as well**: the Courthouse, the railway station and St. James Church. Models are baked into the tiles, so they need a map release.
 - **O'Keefe Ranch is not on the map**: it lies north of the map's edge. It is the best known place that is missing here.
-- **One of the ten is outside the city**: Rattlesnake Point, in Kalamalka Lake Park beside Coldstream. Coldstream's own landmarks are not in this list.
+- **One of the fifteen is outside the city**: Rattlesnake Point, in Kalamalka Lake Park beside Coldstream. Coldstream's own landmarks are not in this list.
 
-## The ten
+## The fifteen
 
 Positions are the map's own local metres, east and south of its centre, as `x` and `z` of a view. `at` of a landmark there counts north, so there the second number is positive. "Reserve" is the distance to the nearest reserve boundary in the Province's data, from the position or, for the park, from its outline.
 
@@ -26,8 +27,28 @@ Positions are the map's own local metres, east and south of its centre, as `x` a
 | 8 | Okanagan Landing Station House | 9847, -38634 | 1.5 km | card | where the trains met the paddle steamers |
 | 9 | Grey Canal Trail, Turtle Mountain | 14768, -42592 | 2.4 km | card | the canal that made the orchards, now a walk above the city |
 | 10 | Bank of Commerce | 16063, -41912 | 3.7 km | card | the grandest front on 30th Avenue |
+| 11 | Downtown murals | 16147, -42122 | 3.6 km | card | more than two dozen painted walls that tell the town's history |
+| 12 | Powerhouse Theatre | 16279, -42318 | 3.6 km | card | a power station that volunteers made into a theatre |
+| 13 | Ukrainian Orthodox Church | 16553, -42893 | 3.5 km | card | onion domes on 27th Street |
+| 14 | Allan Brooks Nature Centre (waits) | 14865, -39231 | 3.0 km | card | the hilltop over the city, once a weather station |
+| 15 | Ellison Provincial Park (waits) | 4609, -31968 | 3.5 km | card | headlands and coves on Okanagan Lake |
 
-Our judgement: the first five are the ones a visitor looks for, the last five the ones a resident knows. If ten is too many, they can be cut from the bottom.
+Our judgement: visitors look for 1 to 5, 11, 14 and 15. The others are the ones a resident knows. If fifteen is too many, 10 and 13 can go first.
+
+## The second check
+
+- **Against what others name.** Visitor guides were compared by web search: [Tripadvisor](https://www.tripadvisor.ca/Attractions-g154946-Activities-Vernon_Okanagan_Valley_British_Columbia.html), [Must Do Canada](https://www.mustdocanada.com/things-to-do-in-vernon/), [Expedia](https://www.expedia.ca/Things-To-Do-In-Vernon.d10619.Travel-Guide-Activities) and others. Only what the search showed of them was read, not the pages. They name Kalamalka Lake Park, Polson Park, Ellison Park, the downtown murals, the Allan Brooks Nature Centre, Davison Orchards, O'Keefe Ranch, SilverStar, Planet Bee and the Rail Trail. The first ten had only two of these. Three more are now in; the rest are on the map already, beyond its edge, or a business.
+- **Against the heritage lists.** Of the 19 Vernon entries of Canada's Historic Places that were found, five are in the list. Of the others, nine are houses, and the rest are a cemetery, a rock, two commercial buildings and a federal office.
+- **Against the sources.** The figures, dates and claims of the first ten texts were looked up again in the pages they cite. All were there.
+
+## Land that was a reserve
+
+The distances above are to the reserves of today. Two places have an older history, found in this check:
+
+- **Kal Beach** stands on Long Lake Reserve 5, which was cut off in 1913, says [Vernon Museum](https://vernonmuseum.ca/long-lake-reserve-5/). It is left out, though many would look for it.
+- **The Commonage**, between Okanagan Lake and Kalamalka Lake south of Vernon, was a reserve from 1877 until it was auctioned in the 1890s, and the Okanagan Indian Band has brought a claim for it. This is from search results ([iNFOnews](https://infonews.ca/?p=8604), [Lake Country Museum](https://lakecountrymuseum.com/wp-content/uploads/2026/06/The-Commonage-Land-Claims-Activity-Guide.pdf)); neither page could be opened, and no map of its edge was found. The Nature Centre and Ellison Park probably lie inside it, and other places on this list could: Okanagan Landing is near its north end.
+
+PD-13 speaks of reserve land as it is now, so it does not settle this. **It is the user's decision**: add 14 and 15 with cards that say nothing of the land's history, or keep them until the user has spoken with the Okanagan Indian Band.
 
 ## What each card would say
 
@@ -110,6 +131,40 @@ In our own words. Each statement is in the source named. All pages were opened o
 - **Sources**: [Canada's Historic Places 17108](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=17108); register, 3117 30th Avenue. **Link on the card**: Canada's Historic Places.
 - What is in it now is left out: that would soon be wrong.
 
+### 11. Downtown murals
+
+- **On the map**: "Downtown murals", Public art, from 1999
+- **Text**: "More than two dozen painted walls downtown show people and moments from Vernon's past. The city, the museum and the Downtown Vernon Association began them in 1999 with the artist Michelle Loughery. The museum leads walking tours, which start on its front steps."
+- **Sources**: Vernon Museum, [Mural Tours](https://vernonmuseum.ca/events/historic-downtown-mural-tours/); City of Vernon, [release of May 2017](https://www.vernon.ca/sites/default/files/docs/news/media_release_canada_150_29_may_2017.pdf) and [council news of April 2026](https://www.vernon.ca/activities-events/news-events/news-archive/highlights-april-27-council-meeting). **Link on the card**: the museum's tours.
+- **They differ** on the number: 26 in that release, 29 in the City's [profile of 2020](https://www.vernon.ca/sites/default/files/docs/community-economic/210127_vernon_community_profile_2020-web.pdf), 28 in Wikipedia. The text gives none. News that could not be opened has the first in 1998.
+- The position is the museum, where the tours start. The murals are works of art under copyright: none is copied, drawn or modelled.
+
+### 12. Powerhouse Theatre
+
+- **On the map**: "Powerhouse Theatre", Theatre in a former power station, 1910
+- **Text**: "A concrete power station of 1910. In 1963 volunteers, with the architects Allen and Huggins, made it into a theatre, and they have enlarged it five times since. It has its own company of players."
+- **Sources**: register, 2901 35th Avenue; [City of Vernon, Powerhouse Theatre](https://www.vernon.ca/activities-events/vernon-performing-arts-centre/powerhouse-theatre). **Link on the card**: the City's page.
+
+### 13. Ukrainian Orthodox Church
+
+- **On the map**: the name in the map's data, "Saint Mary's Ukrainian Orthodox Church", Church, 1947
+- **Text**: "A stucco church with the onion domes of Ukrainian tradition, built in 1947 and named for the Assumption of St. Mary. The first Ukrainian family in Vernon, the Melnichuks, came in 1914."
+- **Sources**: register, 4105 27th Street; [Vernon Museum, Ukrainian Canadian](https://vernonmuseum.ca/early-ukrainian-immigrants/). **Link on the card**: the museum.
+
+### 14. Allan Brooks Nature Centre (waits)
+
+- **On the map**: "Allan Brooks Nature Centre", Nature centre
+- **Text**: "On a grassy hill over the city, in what was the Vernon Upper Air Station. From 1971 to 1994 a balloon more than 1.5 m wide was sent up from here twice a day to measure the weather. The centre is named for Allan Brooks, an artist and naturalist who lived at Okanagan Landing."
+- **Sources**: Vernon Museum, [Vernon Upper Air Station](https://vernonmuseum.ca/vernon-upper-air-station/) and [Allan Brooks Nature Centre](https://vernonmuseum.ca/major-allan-brooks/). **Link on the card**: the museum's page about the centre.
+- It is open for part of the year only, by search results. The card gives no hours.
+
+### 15. Ellison Provincial Park (waits)
+
+- **On the map**: "Ellison Provincial Park", Provincial park
+- **Text**: "Two hundred and twenty hectares of forest above a rocky shore, with coves between the headlands and three main beaches. More than six kilometres of trails lead to viewpoints over Okanagan Lake. Divers come to a freshwater dive park with things sunk for them to find."
+- **Source**: [BC Parks, Ellison Park](https://bcparks.ca/ellison-park/). **Link on the card**: the same.
+- The same page says that there are four archaeological sites in the park. The card does not mention them. The position is the middle of the park; its campground is on the map already.
+
 ## Views
 
 The map has a view of the whole city already. Three more are proposed. Direction and distance are to be tried out when they are built.
@@ -126,12 +181,16 @@ The map has a view of the whole city already. Three more are proposed. Direction
 |---|---|
 | O'Keefe Ranch | north of the map's edge, by its [address](https://www.vernon.ca/activities-events/okeefe-ranch) and its published coordinates. A wider map would be a decision of its own |
 | The lookout over Kalamalka Lake on Highway 97 | known to many, but no page of its owner could be opened. Rattlesnake Point stands for the lake |
-| Powerhouse Theatre, 2901 35th Avenue | **the first in reserve**: a power station of 1910 that volunteers made into a theatre in 1963, by the register. It takes the place of any that is struck |
-| Beairsto Elementary School, 3302 27th Street | the second in reserve: a brick school of 1909 with a cupola, by the register. Its courts are on the map already |
+| Kal Beach | on land cut off from a reserve in 1913 ([above](#land-that-was-a-reserve)) |
+| Beairsto Elementary School, 3302 27th Street | **the first in reserve**, for any that is struck: a brick school of 1909 with a cupola, by the register. Its courts are on the map already |
 | Campbell House and the other heritage houses | people live in them, or may. A card would send visitors to a private door |
 | Pleasant Valley Cemetery | a place of mourning, better with a name than with a card |
 | The Rock beside the cabin | its story is that of the old crossing (PD-13) |
-| Cenotaph, Museum, City Hall, Performing Arts Centre, Allan Brooks Nature Centre | they need their name on the map: OPP-016 |
+| BX Falls | known for its walk, but outside the city, and the City's page has only an address. It needs a source and an exact position |
+| SilverStar | the ski resort lies north of the map's edge |
+| Caetani Centre | an artist's family home and now a cultural centre, but its own page could not be opened. A good one for later |
+| The army camp | in use by the Department of National Defence |
+| Cenotaph, Museum, City Hall, Performing Arts Centre | they need their name on the map: OPP-016 |
 | Kal Tire Place, the marinas, courts, golf courses, makers of drink, the Okanagan Rail Trail | on the map already, by WS-COURTS, WS-GOLF and WS-RAILTRAIL |
 | Davison Orchards and other businesses | the map does not advertise |
 | Mackie Lake House, Coldstream Ranch | in Coldstream. The user asked for Vernon; they can be a list of their own |
@@ -142,7 +201,7 @@ The map has a view of the whole city already. Three more are proposed. Direction
 |---|---|---|
 | Canada's Historic Places | copying for personal, educational and non-commercial use, with the source named; commercial copies only with written permission ([notice](https://www.historicplaces.ca/en/pages/more-plus/notices-avis.aspx)) | facts, in our own words, with the source named. No sentence and no photograph is copied |
 | City of Vernon, website and register | "© 2026 City of Vernon"; no licence found | the same |
-| Vernon Museum | "© 2026 Vernon Museum & Archives"; no licence found | the same. Its old photographs would need its permission |
+| Vernon Museum | "© 2026 Vernon Museum & Archives"; no licence found | the same. Its photographs would need its permission |
 | BC Parks | the page links to the Province's copyright notice, which could not be opened from here | the same |
 | S.S. Sicamous society | no licence, as for Penticton | the same |
 | Building outlines, viewpoints and trails of the map (OpenStreetMap through Overture) | in use already, with credit | positions |
@@ -150,5 +209,5 @@ The map has a view of the whole city already. Three more are proposed. Direction
 ## What comes next
 
 1. **The user agrees to the list**, or strikes and adds.
-2. A second yes: ten cards and three views in `cities/kelowna/places/vernon.json`. No map release.
+2. A second yes: the cards agreed to and three views in `cities/kelowna/places/vernon.json`. No map release.
 3. A third: models of the Courthouse, the station and St. James, with a map release. The ground lies 5 to 8 m too high round Vernon ([region](regions/north-okanagan.md)), which should be looked at first, so that the models need not be placed twice.

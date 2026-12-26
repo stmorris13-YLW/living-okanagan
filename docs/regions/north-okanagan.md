@@ -79,7 +79,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Complexity | Medium: choosing and checking, not code |
 | Reuse | Medium: the form exists |
 | Suggested priority | First |
-| Next action | the user agrees [the list of ten](../VERNON-LANDMARKS.md), which covers Vernon; Coldstream's own landmarks are still to be listed |
+| Next action | the user agrees [the list of fifteen](../VERNON-LANDMARKS.md), which covers Vernon; Coldstream's own landmarks are still to be listed |
 
 ### OPP-102 — Downtown Vernon up close
 
