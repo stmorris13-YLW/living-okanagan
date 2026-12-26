@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Task | Q016 (MAP-011, MAP-022): the map 9 km further north, with SilverStar built like Big White |
-| Status | active |
-| In short | SilverStar, on a taller map |
-| On main | none |
+| Task | Q016 (MAP-011, MAP-022): the map 9 km further north, with SilverStar built like Big White; and one map release of it with Vernon's cards (Q015) and West Kelowna's landmarks (Q013) |
+| Status | ready for validation |
+| In short | ready for validation: the release of SilverStar, Vernon and West Kelowna; the user merges |
+| On main | the roles for this release (pull request 39) |
 | Branch | `claude/silverstar` |
 | Owner | the session "Geographic programme framework for Living Okanagan" |
 | Owns | `cities/kelowna/places/silverstar.json` `cities/kelowna/tests/silverstar.test.ts` |
@@ -13,8 +13,8 @@
 | Kind | new |
 | Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
 | Worktree | the session's own container |
-| Agreed shared files | none owned by another. `docs/VERNON-LANDMARKS.md` is WS-VERNON's, the same session |
-| Modifies | `cities/kelowna/city.json` `cities/kelowna/bake.json` `cities/kelowna/areas.geojson` `cities/kelowna/bake/areas.py` `cities/kelowna/adapters/env/water.ts` `cities/kelowna/registry/sources.json` `cities/kelowna/tests/kelowna.test.ts` `cities/kelowna/tests/geographic-programme.test.ts` `shared/city.ts` `web/src/live/ski.ts` `tests/ski.test.ts` `tools/bake/shore.py` `tools/pack-city.sh` `deploy/push.sh` `docs/KELOWNA.md` `docs/NEW_CITY.md` `docs/PRODUCT-VISION.md` `docs/GEOGRAPHIC-PROGRAMME.md` `docs/regions/mountains-and-rural.md` `docs/regions/north-okanagan.md` `docs/VERNON-LANDMARKS.md` `docs/WORK-QUEUE.md` `docs/GEOGRAPHIC-OPPORTUNITIES.md` `docs/PRODUCT-BACKLOG.md` `cities/kelowna/tests/mountain.test.ts` `tools/bake/bake.py` `CHANGELOG.md` this file |
-| Depends on | WS-VERNON, whose branch this one began from; a map release, which needs the user's own yes |
-| Tests | types; all tests for Kelowna and Boston; the page build for Kelowna; the bake's own tests. A full bake of `da5af69` gave the map `6d488e5e70`, 82.9 MB packed (93.7 before), kept in the session's container and not on `tiles`. Against the live map the buildings and trees away from the edge are the same, and the ground differs by roundings. SilverStar was looked at beside Big White by day with snow (sample depths: the Province's feed cannot be reached from here), at night and at a phone's size, and the lake's shores in Kelowna and Penticton beside the live ones. `tools/pack-city.sh` itself was not run: its commands were, by hand, and the package unpacked to the same files |
-| Next action | the user says yes to the map release, which goes with a new pull request |
+| Agreed shared files | none owned by another. `docs/VERNON-LANDMARKS.md` is WS-VERNON's, the same session. On 26 December 2026 the user approved joining `claude/westside-landmarks`, whose files came as they were |
+| Modifies | `cities/kelowna/tiles.env` (the release) `docs/WORKTREE-REGISTER.md` (the roles) `cities/kelowna/bake/test_bake.py` `cities/kelowna/bake/test_kettle.py` `cities/kelowna/city.json` `cities/kelowna/bake.json` `cities/kelowna/areas.geojson` `cities/kelowna/bake/areas.py` `cities/kelowna/adapters/env/water.ts` `cities/kelowna/registry/sources.json` `cities/kelowna/tests/kelowna.test.ts` `cities/kelowna/tests/geographic-programme.test.ts` `shared/city.ts` `web/src/live/ski.ts` `tests/ski.test.ts` `tools/bake/shore.py` `tools/pack-city.sh` `deploy/push.sh` `docs/KELOWNA.md` `docs/NEW_CITY.md` `docs/PRODUCT-VISION.md` `docs/GEOGRAPHIC-PROGRAMME.md` `docs/regions/mountains-and-rural.md` `docs/regions/north-okanagan.md` `docs/VERNON-LANDMARKS.md` `docs/WORK-QUEUE.md` `docs/GEOGRAPHIC-OPPORTUNITIES.md` `docs/PRODUCT-BACKLOG.md` `cities/kelowna/tests/mountain.test.ts` `tools/bake/bake.py` `CHANGELOG.md` this file |
+| Depends on | nothing. The user approved the release on 26 December 2026 |
+| Tests | types; all tests for Kelowna (557 passed, 2 skipped), Boston and Seattle; the page build for Kelowna; the bake's own tests. A full bake of `f1a080e`, which has all three branches, gave the map `8b7dcfbd47`, 83.2 MB packed, on `tiles` since `63795f2`, downloaded again and its checksum checked. Against the bake of SilverStar alone, buildings, models and trees differ only in West Kelowna; elsewhere the ground differs by roundings, and the representative parked cars of Kelowna's neighbourhoods stand in other bays, for they are dealt from one sequence. Looked at on a simulated browser: West Kelowna's five models and three of its views, by day and the views at night; Vernon and SilverStar at a phone's size; before that SilverStar beside Big White by day with sample snow and at night, and the lake's shores. Not on a real phone |
+| Next action | the user merges the release by hand; then see that the live site has the map. Pull request 37 (West Kelowna) is contained in it |
