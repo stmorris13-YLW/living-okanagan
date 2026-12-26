@@ -64,8 +64,11 @@ def chalet(x, n, g):
     k.block(3.4, 1.4, 4.6, 2.6, 6.5, 9.2, '#8a8580'); return k.set(x, n, g, LIE)
 # ---------------------------------------------------------------------------------------------------- Julia's Junction
 PLAY, ROUND = (-9989.2, -6768.2), 11.0
-def junction(x, n, g):
+def junction(x, n, g, height=None):
+    # the lawn falls across it, so it is laid level at the lawn's highest point, on a low footing
+    if height is not None: a, r = (v.ravel() for v in np.meshgrid(np.linspace(0, 2 * math.pi, 48), (0, 4, 8, ROUND + .4))); g = float(np.max(height(x + r * np.cos(a), n + r * np.sin(a)))) + .06
     k = kit.Kit(); BLUE, SUN, RED, GREEN, PLUM = '#2f7fb8', '#f0b51e', '#d1453b', '#5aa553', '#7d4f93'; ring = lambda cx, cy, r, z, w, c, m=24, a=0.0, b=2 * math.pi: k.tube([(cx + r * math.cos(q), cy + r * math.sin(q), z) for q in np.linspace(a, b, m)], w, c, 5)
+    k.disc(0, 0, ROUND + .3, -1.6, .02, '#b9b2a3', 48)
     for r, c in ((10.6, '#5f9fc4'), (7.4, '#8cc07a'), (4.0, '#e2c15a')): k.disc(0, 0, r, .02, .10 + (10.6 - r) * .006, c, 36)                       # soft ground, level all through
     gate = math.radians(62); gap = .16
     for z in (.3, 1.15): ring(0, 0, ROUND, z, .06, DARK, 40, gate + gap, gate + 2 * math.pi - gap)                                                    # fenced all round, with a gate toward the car park
@@ -135,10 +138,10 @@ def BUILDINGS(geo, within):
     return out
 
 def ring_of(p, deg, more=0.0): return [tuple(c) for c in np.asarray(shapely.affinity.rotate(p.buffer(more, join_style='mitre'), deg, origin=(0, 0)).exterior.coords)[:-1]]
-def models(Kit, _m):
+def models(Kit, _m):      # each has the name of its card, so that a tap on it opens that
     hull, deck, tower = plank(-20.2, 20.2), box(DECK[0], OFF - 5.2, DECK[1], OFF + 5.2), box(-SIDE / 2, -SIDE / 2, SIDE / 2, SIDE / 2)
     return [_m('M.V. Pendozi', *FERRY, 21, ferry, clear=ring_of(hull, HEAD, 2)), _m('CNR Wharf', *PIER, 21, wharf, outline=ring_of(deck, RUN), clear=ring_of(deck, RUN, 2)),
-            _m('Mission Hill bell tower', *BELL, 4, bells, clear=5), _m('Telemark Chalet', *CHALET, 11, chalet, clear=15), _m("Julia's Junction", *PLAY, 11, junction, clear=11.5)]
+            _m('Mission Hill Family Estate Winery', *BELL, 4, bells, clear=5), _m('Telemark', *CHALET, 11, chalet, clear=15), _m("Julia's Junction", *PLAY, 11, junction, clear=11.5, land=True)]
 
 # ---------------------------------------------------------------------------------------------------- the ground
 # Three openings in the forest at the foot of Telemark's trails, where the survey found nothing taller than a metre and a half: the stadium by the
