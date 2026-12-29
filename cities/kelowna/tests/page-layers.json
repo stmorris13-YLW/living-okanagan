@@ -64,12 +64,20 @@
   {"id":"o:watermains","name":"Water mains","group":"Under the city","on":false},
   {"id":"o:sewers","name":"Sewers","group":"Under the city","on":false},
   {"id":"o:stormdrains","name":"Storm drains","group":"Under the city","on":false},
+  {"id":"o:net-highways","name":"Highways","group":"Streets","on":false},
+  {"id":"o:net-bus-kelowna","name":"Buses between towns: Kelowna Regional","group":"Streets","on":false},
+  {"id":"o:net-bus-vernon","name":"Buses between towns: Vernon Regional","group":"Streets","on":false},
+  {"id":"o:net-bus-south","name":"Buses between towns: South Okanagan","group":"Streets","on":false},
+  {"id":"o:net-bus-sunday","name":"Buses between towns on a Sunday","group":"Streets","on":false},
+  {"id":"o:net-bus-no-sunday","name":"No bus between towns on a Sunday","group":"Streets","on":false},
+  {"id":"o:net-railtrails","name":"Rail trails","group":"Streets","on":false},
+  {"id":"o:net-airports","name":"Airports","group":"Streets","on":false},
   {"id":"infra","name":"Internet & radio","group":"World","on":false}
  ],
  "marks": {"all":504,"by":{"arenas":19,"breweries":33,"camps":83,"cideries":15,"courts":164,"discgolf":4,"distilleries":10,"docks":16,"dogparks":19,"markets":7,"skateparks":16,"wineries":118}},
- "names": {"all":7297,"by":{"city":4,"golf":33,"hood":112,"lift":26,"mark":555,"peak":37,"run":226,"st":5892,"sub":5,"town":3,"trail":364,"water":40}},
- "places": {"all":2338,"cards":1195},
- "search": {"all":8416,"by":{"area":128,"lift":26,"place":1641,"run":254,"street":5978,"tour":3,"trail":354,"water":32}}
+ "names": {"all":7325,"by":{"city":4,"golf":33,"hood":112,"lift":26,"mark":583,"peak":37,"run":226,"st":5892,"sub":5,"town":3,"trail":364,"water":40}},
+ "places": {"all":2342,"cards":1223},
+ "search": {"all":8421,"by":{"area":128,"lift":26,"place":1645,"run":254,"street":5978,"tour":4,"trail":354,"water":32}}
 },
 "without places.json": {
  "map": "c71a60c715",
@@ -136,12 +144,20 @@
   {"id":"o:watermains","name":"Water mains","group":"Under the city","on":false},
   {"id":"o:sewers","name":"Sewers","group":"Under the city","on":false},
   {"id":"o:stormdrains","name":"Storm drains","group":"Under the city","on":false},
+  {"id":"o:net-highways","name":"Highways","group":"Streets","on":false},
+  {"id":"o:net-bus-kelowna","name":"Buses between towns: Kelowna Regional","group":"Streets","on":false},
+  {"id":"o:net-bus-vernon","name":"Buses between towns: Vernon Regional","group":"Streets","on":false},
+  {"id":"o:net-bus-south","name":"Buses between towns: South Okanagan","group":"Streets","on":false},
+  {"id":"o:net-bus-sunday","name":"Buses between towns on a Sunday","group":"Streets","on":false},
+  {"id":"o:net-bus-no-sunday","name":"No bus between towns on a Sunday","group":"Streets","on":false},
+  {"id":"o:net-railtrails","name":"Rail trails","group":"Streets","on":false},
+  {"id":"o:net-airports","name":"Airports","group":"Streets","on":false},
   {"id":"infra","name":"Internet & radio","group":"World","on":false}
  ],
  "marks": {"all":504,"by":{"arenas":19,"breweries":33,"camps":83,"cideries":15,"courts":164,"discgolf":4,"distilleries":10,"docks":16,"dogparks":19,"markets":7,"skateparks":16,"wineries":118}},
- "names": {"all":1391,"by":{"golf":33,"hood":112,"lift":26,"mark":553,"peak":37,"run":226,"trail":364,"water":40}},
- "places": {"all":1512,"cards":1195},
- "search": {"all":1657,"by":{"area":112,"lift":26,"place":876,"run":254,"tour":3,"trail":354,"water":32}}
+ "names": {"all":1419,"by":{"golf":33,"hood":112,"lift":26,"mark":581,"peak":37,"run":226,"trail":364,"water":40}},
+ "places": {"all":1540,"cards":1223},
+ "search": {"all":1686,"by":{"area":112,"lift":26,"place":904,"run":254,"tour":4,"trail":354,"water":32}}
 },
 "without outdoors.json": {
  "map": "c71a60c715",
@@ -195,12 +211,20 @@
   {"id":"o:watermains","name":"Water mains","group":"Under the city","on":false},
   {"id":"o:sewers","name":"Sewers","group":"Under the city","on":false},
   {"id":"o:stormdrains","name":"Storm drains","group":"Under the city","on":false},
+  {"id":"o:net-highways","name":"Highways","group":"Streets","on":false},
+  {"id":"o:net-bus-kelowna","name":"Buses between towns: Kelowna Regional","group":"Streets","on":false},
+  {"id":"o:net-bus-vernon","name":"Buses between towns: Vernon Regional","group":"Streets","on":false},
+  {"id":"o:net-bus-south","name":"Buses between towns: South Okanagan","group":"Streets","on":false},
+  {"id":"o:net-bus-sunday","name":"Buses between towns on a Sunday","group":"Streets","on":false},
+  {"id":"o:net-bus-no-sunday","name":"No bus between towns on a Sunday","group":"Streets","on":false},
+  {"id":"o:net-railtrails","name":"Rail trails","group":"Streets","on":false},
+  {"id":"o:net-airports","name":"Airports","group":"Streets","on":false},
   {"id":"infra","name":"Internet & radio","group":"World","on":false}
  ],
  "marks": {"all":0,"by":{}},
- "names": {"all":6613,"by":{"city":4,"golf":33,"hood":112,"lift":26,"mark":235,"peak":37,"run":226,"st":5892,"sub":5,"town":3,"water":40}},
- "places": {"all":1567,"cards":266},
- "search": {"all":7646,"by":{"area":128,"lift":26,"place":1225,"run":254,"street":5978,"tour":3,"water":32}}
+ "names": {"all":6641,"by":{"city":4,"golf":33,"hood":112,"lift":26,"mark":263,"peak":37,"run":226,"st":5892,"sub":5,"town":3,"water":40}},
+ "places": {"all":1571,"cards":294},
+ "search": {"all":7651,"by":{"area":128,"lift":26,"place":1229,"run":254,"street":5978,"tour":4,"water":32}}
 },
 "without golf.json": {
  "map": "c71a60c715",
@@ -267,11 +291,19 @@
   {"id":"o:watermains","name":"Water mains","group":"Under the city","on":false},
   {"id":"o:sewers","name":"Sewers","group":"Under the city","on":false},
   {"id":"o:stormdrains","name":"Storm drains","group":"Under the city","on":false},
+  {"id":"o:net-highways","name":"Highways","group":"Streets","on":false},
+  {"id":"o:net-bus-kelowna","name":"Buses between towns: Kelowna Regional","group":"Streets","on":false},
+  {"id":"o:net-bus-vernon","name":"Buses between towns: Vernon Regional","group":"Streets","on":false},
+  {"id":"o:net-bus-south","name":"Buses between towns: South Okanagan","group":"Streets","on":false},
+  {"id":"o:net-bus-sunday","name":"Buses between towns on a Sunday","group":"Streets","on":false},
+  {"id":"o:net-bus-no-sunday","name":"No bus between towns on a Sunday","group":"Streets","on":false},
+  {"id":"o:net-railtrails","name":"Rail trails","group":"Streets","on":false},
+  {"id":"o:net-airports","name":"Airports","group":"Streets","on":false},
   {"id":"infra","name":"Internet & radio","group":"World","on":false}
  ],
  "marks": {"all":504,"by":{"arenas":19,"breweries":33,"camps":83,"cideries":15,"courts":164,"discgolf":4,"distilleries":10,"docks":16,"dogparks":19,"markets":7,"skateparks":16,"wineries":118}},
- "names": {"all":7264,"by":{"city":4,"hood":112,"lift":26,"mark":555,"peak":37,"run":226,"st":5892,"sub":5,"town":3,"trail":364,"water":40}},
- "places": {"all":2331,"cards":1162},
- "search": {"all":8409,"by":{"area":128,"lift":26,"place":1634,"run":254,"street":5978,"tour":3,"trail":354,"water":32}}
+ "names": {"all":7292,"by":{"city":4,"hood":112,"lift":26,"mark":583,"peak":37,"run":226,"st":5892,"sub":5,"town":3,"trail":364,"water":40}},
+ "places": {"all":2335,"cards":1190},
+ "search": {"all":8414,"by":{"area":128,"lift":26,"place":1638,"run":254,"street":5978,"tour":4,"trail":354,"water":32}}
 }
 }

@@ -3,6 +3,8 @@
 A feed for one place goes in that city's folder. A feed that works anywhere, taking its place from `city.json` and naming none,
 goes in the engine and reaches every city.
 
+What a new layer needs on the page, step by step, and how to show that it broke nothing: [ADDING-A-LAYER.md](ADDING-A-LAYER.md).
+
 1. Add a record to a file in `cities/<id>/registry/` (or `registry/` for an engine feed). The type is `SourceRecord` in `shared/model.ts`.
    Say in it what it shows, how that is known and how old it may be: [What a record says for the map](#what-a-record-says-for-the-map).
 2. Add `cities/<id>/adapters/<domain>/<name>.ts` (or `server/src/adapters/...`) that default-exports
