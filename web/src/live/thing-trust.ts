@@ -51,7 +51,8 @@ function named(name: string, url: string | undefined, l: SourceRecord[]): Source
 }
 /**
  * A place, a building, a run: what the records of its layers say (ids of layers, or parts of the ground), cut down to the sources its card
- * names itself. Where it names none, all of its layer's are listed as such, and a date is told only if they agree on one.
+ * names itself. Where it names none, all of its layer's are listed as such, and a date is told only if they agree on one; but a landmark or a
+ * golf course is to name its own page, and where it does not, the source is not known.
  */
 export function ofPlace(layers: string[], from: From | undefined, live: LiveState, now: number, recs = sourceRecords()): Known {
   // each record as it answers for this place, whichever of the layers it stands under
@@ -60,6 +61,8 @@ export function ofPlace(layers: string[], from: From | undefined, live: LiveStat
   // a page read for one place alone, on a day the card tells, has no record of its own
   if (!page) for (const [n, u] of from ?? []) { const day = /^(.*) \(read (\d{4}-\d\d-\d\d)\)$/.exec(n); if (day && !named(n, u, l)) mine.push({ id: 'page:' + n, name: day[1], provider: day[1].split(/, (?:on|its) /)[0], docs: u ?? null, license: 'not known', status: 'baked', shows: ['*'], basis: 'recorded', asOf: day[2] } as SourceRecord); }
   if (mine.length) { const t = trustOf('*', live, mine.filter((r, i) => mine.findIndex((q) => q.id === r.id) === i)); return { basis: t.basis, age: ageWords(t, now), ill: !!t.ill.length, who: sourceWords(t), trust: t }; }
+  // where each card is to name its own page, one that names none does not have the sources of the others: it is not known
+  if (page && !from?.length && layers.every((id) => PAGES[id])) { const { basis } = trustOf('*', live, [page]); return { basis, age: '', who: '', trust: bare(basis) }; }
   const t = trustOf('*', live, l), dates = new Set(t.sources.map((s) => s.asOf)), n = t.sources.length;
   return { basis: t.basis, age: n && dates.size === 1 ? ageWords(t, now) : '', who: n > 1 ? `one or more of ${n} sources` : sourceWords(t), trust: t, ...(n > 1 ? { all: LAYERS.find((x) => x.id === layers[0])?.name ?? GROUND[layers[0] as keyof typeof GROUND] ?? '' } : {}) };
 }

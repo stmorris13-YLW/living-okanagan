@@ -10,6 +10,8 @@ export const OLD_WARNINGS = 2 * 3600e3;
 
 /** ", 2 h ago" in words, for a reading that is not of this hour; nothing for one that is, or whose time is not known. */
 export const told = (at: number | null | undefined, now: number) => (at != null && now - at > OLD ? `${ago(now - at)} ago` : '');
+/** What an instrument reads, and how old that is where it is older than the newest thing the instrument said: its card tells the age of that one alone. */
+export const reading = (r: { value: unknown; unit?: string; t?: number }, now: number) => `${r.value}${r.unit ? ' ' + r.unit : ''}${r.t !== undefined && r.t <= now ? `, read ${ago(now - r.t)} ago` : ''}`;
 /** The oldest of the readings that one line is made of. */
 export const oldest = (l: (number | null | undefined)[]) => { const t = l.filter((x): x is number => typeof x === 'number' && Number.isFinite(x)); return t.length ? Math.min(...t) : undefined; };
 /** The newest time a snow station gives. */

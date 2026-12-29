@@ -4,12 +4,11 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
-### Where am I (29 December 2026)
+### Cards that say what is not known, and a keyboard that keeps its place (29 December 2026)
 
-- **Press the target beside the compass** to see where you are, how exactly that is known, and the eight nearest places with their distance in a
-  straight line. Press it again to come back to yourself after looking elsewhere, and once more to switch it off.
-- **Your position stays in the page.** Nothing is asked before you press. It is not stored, sent, or put in the page's address or a link you share.
-- **Engine, for any city:** `locate` in `city.json` turns it on. Without it the page may not ask for a position at all.
+- **A snow station's card gives the age of each reading** that is older than the newest one, not one age for all.
+- **A landmark whose card names no page says that its source is not known.** It used to say "one or more of 7 sources", most of which had nothing to do with it.
+- **After a press on the map, Tab goes on from the card that opened**, or from where the keyboard was, and no longer from the top of the page.
 
 ### Land acknowledgement (29 December 2026)
 
@@ -25,6 +24,13 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Three studies**: [how often the buses come, and for how many homes](docs/BUS-SERVICE.md), [who cannot use the map by keyboard or screen reader](docs/ACCESSIBILITY-AUDIT.md), and which lengths of trails are published
   ([MAP-019](docs/DISCOVERY-DATA.md)). The [coverage audit](docs/COVERAGE-AUDIT.md) was measured again, with SilverStar.
 - **The usual and the record of each day** since about 1900, for four towns, as data only: nothing shows it yet.
+
+### Where am I (29 December 2026)
+
+- **Press the target beside the compass** to see where you are, how exactly that is known, and the eight nearest places with their distance in a
+  straight line. Press it again to come back to yourself after looking elsewhere, and once more to switch it off.
+- **Your position stays in the page.** Nothing is asked before you press. It is not stored, sent, or put in the page's address or a link you share.
+- **Engine, for any city:** `locate` in `city.json` turns it on. Without it the page may not ask for a position at all.
 
 ### Where it comes from, conditions now, and links that remember (29 December 2026)
 
