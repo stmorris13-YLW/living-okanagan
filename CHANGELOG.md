@@ -4,6 +4,13 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Where am I (29 December 2026)
+
+- **Press the target beside the compass** to see where you are, how exactly that is known, and the eight nearest places with their distance in a
+  straight line. Press it again to come back to yourself after looking elsewhere, and once more to switch it off.
+- **Your position stays in the page.** Nothing is asked before you press. It is not stored, sent, or put in the page's address or a link you share.
+- **Engine, for any city:** `locate` in `city.json` turns it on. Without it the page may not ask for a position at all.
+
 ### Where it comes from, conditions now, and links that remember (29 December 2026)
 
 - **Layers says where each layer comes from**, how it is known and how old it is. It has a filter, presets with Undo, and groups of the valley's own.

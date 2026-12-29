@@ -79,6 +79,7 @@
   "look": "natural",
   "share": true,
   "compass": true,
+  "locate": true,
   "cards": true,
   "conditions": {
     "watch": [

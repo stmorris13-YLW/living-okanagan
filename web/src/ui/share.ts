@@ -1,3 +1,4 @@
+import type { Pose } from '../engine/camera.ts';
 import type { Engine } from '../engine/engine.ts';
 import { changedLayers, lendLayers, lentOthers } from '../live/layers.ts';
 import type { Live } from '../live/store.ts';
@@ -9,7 +10,7 @@ import { readLink, readSpot, readStop, spot, stop, writeLink, type Link } from '
 import { byId, fold, idOf, lasts, type Thing } from './search.ts';
 
 type Building = { id: string; name: string; x: number; z: number; top: number; base: number };
-interface Around { en: Engine; live: Live; clock: Clock; tours: Tours; /** the building that stands at a point, where its tile is here */ built: (x: number, z: number) => Building | null; /** settled when all that stands still has a name */ named: Promise<unknown> }
+interface Around { en: Engine; live: Live; clock: Clock; tours: Tours; /** the building that stands at a point, where its tile is here */ built: (x: number, z: number) => Building | null; /** settled when all that stands still has a name */ named: Promise<unknown>; /** this view would tell where the visitor is (locate.ts) */ tells?: (p: Pose) => boolean; /** the view the page begins with */ opening: Pose }
 const X = 'M6 6l12 12M18 6L6 18', wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), /** the loading screen or the notice still lies over the page */ veiled = () => !!document.querySelector('.boot,.veil');
 /** how long to look for what a link names, in ms: at the longest, and for a live thing once the feeds have answered */
 const LONG = 45e3, FEEDS = 10e3;
@@ -59,32 +60,34 @@ export class Share {
 
   // ------------------------------------------------------------ making
   /** The lasting name of what is open, and what to call it; or why it is not in the link. */
-  private chosen(): { id?: string; n?: string; not?: string } {
+  private chosen(): { id?: string; n?: string; not?: string; /** where it is */ at?: { x: number; z: number } } {
     const { app } = this, s = app.sel, T = this.o.tours, tour = T.current, no = (n: string, why: string) => ({ not: `${n} is not in the link: ${why}.` });
-    if (tour && (!s || (s.t === 'place' && s.tell))) return { id: stop(tour.id, T.at), n: tour.title };
-    if (!s) { const t = app.hood ? app.things().find((q) => q.sort === 'area' && q.n === app.hood) : null; return t ? { id: idOf(t), n: t.n } : {}; }
+    if (tour && (!s || (s.t === 'place' && s.tell))) { const q = tour.stops[T.at]; return { id: stop(tour.id, T.at), n: tour.title, at: q?.at ? q : undefined }; }
+    if (!s) { const t = app.hood ? app.things().find((q) => q.sort === 'area' && q.n === app.hood) : null; return t ? { id: idOf(t), n: t.n, at: t } : {}; }
     if (s.t === 'obs') return no('The note that is open', 'it is only for now');
     if (s.t === 'event') { const e = this.o.live.events.get(s.id); return no(e?.title ?? 'What is open', 'it comes and goes'); }
-    if (s.t === 'entity') { const t = app.lively().find((q) => q.sort === 'live' && q.key === s.id); return !t ? no('What is open', 'it is no longer reporting') : lasts(t) ? { id: idOf(t), n: t.n } : no(`${t.k} ${t.n}`, 'it moves on'); }
-    if (s.t === 'building') { const b = this.o.built(s.x, s.z); return s.id && b?.id === s.id ? { id: spot(s), n: s.name || 'the building' } : no(s.name || 'This building', 'it has no lasting mark on the map'); }
+    if (s.t === 'entity') { const t = app.lively().find((q) => q.sort === 'live' && q.key === s.id); return !t ? no('What is open', 'it is no longer reporting') : lasts(t) ? { id: idOf(t), n: t.n, at: t } : no(`${t.k} ${t.n}`, 'it moves on'); }
+    if (s.t === 'building') { const b = this.o.built(s.x, s.z); return s.id && b?.id === s.id ? { id: spot(s), n: s.name || 'the building', at: s } : no(s.name || 'This building', 'it has no lasting mark on the map'); }
     const p = s.poi, l = app.things(), q = app.poi.find((v) => v === p || v.of === p || (!!p.id && (v.of ?? v).id === p.id)) ?? p, off = (t: Thing) => Math.hypot(t.x - q.x, t.z - q.z);
-    const t = l.filter((v) => fold(v.n) === fold(q.n) && off(v) < 1000).sort((a, b) => off(a) - off(b))[0]; return t && byId(idOf(t), l) ? { id: idOf(t), n: p.n } : no(p.n, 'it has no lasting name');
+    const t = l.filter((v) => fold(v.n) === fold(q.n) && off(v) < 1000).sort((a, b) => off(a) - off(b))[0]; return t && byId(idOf(t), l) ? { id: idOf(t), n: p.n, at: t } : no(p.n, 'it has no lasting name');
   }
   /** The link, and what a visitor should know that it does not carry. */
-  make(): { url: string; name?: string; not: string[] } {
+  make(): { url: string; name?: string; not: string[]; /** it is not this view */ moved: boolean } {
     const { clock, en } = this.o, c = this.chosen(), not = [c.not, clock.isLive ? '' : 'The recording is not in the link: it opens on the present.', this.app.year == null ? '' : 'The year is not in the link: it opens on today.'].filter((s): s is string => !!s);
-    return { url: location.origin + location.pathname + writeLink({ view: en.rig.goal, layers: changedLayers(), light: clock.lightOffset ?? undefined, look: clock.preview ?? undefined, thing: c.id }), name: c.n, not };
+    // a view that would tell where the visitor is does not go into a link: it is moved to what is open, or is the one the address still has
+    const to = c.id ? c.at : undefined, moved = !!this.o.tells?.(en.rig.goal); let view = en.rig.goal; if (moved) { view = to ? { ...view, x: to.x, z: to.z } : readLink(location.hash)?.view ?? this.o.opening; not.push(to ? `Its view is centred on ${c.n}, not on where you are.` : 'Where you are is not in the link: it opens the view from before that.'); }
+    return { url: location.origin + location.pathname + writeLink({ view, layers: changedLayers(), light: clock.lightOffset ?? undefined, look: clock.preview ?? undefined, thing: c.id }), name: c.n, not, moved };
   }
   async send() {
-    const { url, name, not } = this.make(), what = `It opens this view${name ? ` with ${name}` : ''}.`;
+    const { url, name, not, moved } = this.make(), what = moved ? '' : `It opens this view${name ? ` with ${name}` : ''}.`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) try { await navigator.share({ title: document.title, url }); if (not.length) this.say(not.join(' '), 12e3); return; } catch (e) { if ((e as Error)?.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(url); this.say(['Link copied.', what, ...not].join(' '), not.length ? 12e3 : 6e3); }
+    try { await navigator.clipboard.writeText(url); this.say(['Link copied.', what, ...not].filter(Boolean).join(' '), not.length ? 12e3 : 6e3); }
     catch { const i = h('input', { type: 'text', value: url, readOnly: true, 'aria-label': 'The link', onfocus: () => i.select() }); this.say(['The browser did not let the link be copied. Copy it from here.', ...not].join(' '), 0, i); i.focus(); }
   }
   /** Said until it is closed, or for `ms`. */
-  private say(text: string, ms: number, more?: HTMLElement) {
-    clearTimeout(this.timer); const off = () => { clearTimeout(this.timer); const had = this.box.contains(document.activeElement); this.box.replaceChildren(); if (had) document.getElementById('b-share')?.focus({ preventScroll: true }); };
+  say(text: string, ms: number, more?: HTMLElement, /** the button it came from */ from = 'b-share'): () => void {
+    clearTimeout(this.timer); const off = () => { clearTimeout(this.timer); const had = this.box.contains(document.activeElement); this.box.replaceChildren(); if (had) document.getElementById(from)?.focus({ preventScroll: true }); };
     this.box.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); off(); } };
-    const had = this.box.contains(document.activeElement), x = h('button', { class: 'x', 'aria-label': 'Close', onclick: off }, svg(X, 14)); this.box.replaceChildren(h('p', {}, text), x, ...(more ? [more] : [])); if (had) x.focus({ preventScroll: true }); if (ms) this.timer = setTimeout(off, ms);
+    const had = this.box.contains(document.activeElement), x = h('button', { class: 'x', 'aria-label': 'Close', onclick: off }, svg(X, 14)); this.box.replaceChildren(h('p', {}, text), x, ...(more ? [more] : [])); if (had) x.focus({ preventScroll: true }); if (ms) this.timer = setTimeout(off, ms); const line = this.box.firstChild; return () => { if (this.box.firstChild === line) off(); };
   }
 }

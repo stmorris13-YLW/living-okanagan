@@ -2,28 +2,28 @@
 
 | Field | Value |
 |---|---|
-| Task | ten improvements for a tourist that are not in the backlog, ranked; the four the user chose added to the backlog |
-| Status | complete |
-| In short | MAP-060 to MAP-063 (photographs, where am I, eat and stay, postcard) added to the backlog; nothing built |
+| Task | what a tourist would miss: ten improvements that were not in the backlog, the four the user chose added to it, and now the first of them built: MAP-061, where am I |
+| Status | active |
+| In short | MAP-060 to MAP-063 are in the backlog on main (pull request 63). MAP-061, a button that shows the visitor their own position, is built on this branch |
 | Branch | `claude/inspiring-ramanujan-7ibtg3` |
 | Owner | the session `session_01VtiR9PexHZnDzoTLEkEjzD` |
-| Owns | none |
-| Interfaces | the numbers MAP-060 to MAP-063, which are permanent; MAP-022 no longer leaves out restaurants, MAP-062 has them |
-| On main | none |
+| Owns | `web/src/ui/locate.ts` `tests/locate.test.ts` |
+| Interfaces | the numbers MAP-060 to MAP-063, which are permanent; a new key `locate` in `city.json`, off unless a city sets it, and the `permissions-policy` header of a city that does; the view in the page's address and in shared links, which leaves out the visitor's position |
+| On main | the four backlog items (pull request 63) |
 | Kind | new |
-| Queue item | none: the user asked for a backlog item, not for a place in the queue |
-| Authorisation | the user, 29 December 2026: "List 10, rank by impact and add the most impactful to the backlog". The same day: "Open the pr to put 060 on main. I also like where am I. I love places to eat and stay. I love the postcard aspect", read as a yes to the pull request and to those three as proposed items. Documents only. Not: building any of them, the merge |
+| Queue item | `Q060` |
+| Authorisation | the user, 29 December 2026: "List 10, rank by impact and add the most impactful to the backlog". The same day: "Open the pr to put 060 on main. I also like where am I. I love places to eat and stay. I love the postcard aspect", read as a yes to the pull request and to those three as proposed items. Documents only. Not: building any of them, the merge. Later that day, asked which of the four to build first: "Where am I. 63 merged", read as a yes to building MAP-061 on this branch. Not: a pull request for it, a merge, a map release |
 | Session | `session_01VtiR9PexHZnDzoTLEkEjzD` |
 | Worktree | the session's own container |
 | Agreed shared files | none |
-| Modifies | `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` |
-| Depends on | nothing. WS-DISCOVERY changes other lines of the same two documents |
-| Tests | `tests/product-backlog.test.ts` and `cities/kelowna/tests/geographic-programme.test.ts` pass (21 tests). Documents only, so nothing else was run, as `npm run governance -- risk` says |
-| Next action | the user merges the pull request, or says what to change; then which of the four gets a row in the queue |
+| Modifies | `web/src/main.ts` `web/src/ui/app.ts` `web/src/ui/share.ts` `web/src/style.css` `server/src/main.ts` `shared/city.ts` `cities/kelowna/city.json` `docs/PRODUCT-BACKLOG.md` `docs/WORK-QUEUE.md` `CHANGELOG.md` `README.md` `ARCHITECTURE.md` |
+| Depends on | nothing. WS-PLAY and WS-DISCOVERY change other lines of `city.json`, the change log and the queue |
+| Tests | being run |
+| Next action | the full checks, and a look by someone other than its builder |
 | Stopped at | `83c9416` |
-| Done | MAP-060 to MAP-063 in the backlog, with their dependencies; the ranked list of ten was given to the user in the session |
-| Not done | none |
-| Reviewed | nobody but its builder |
-| Defects | none known. The licences of the pictures were not read: commons.wikimedia.org was not opened from the cloud session |
+| Done | the button, the dot and its ring, the list of what is near, the refusals, the header, the address and the links |
+| Not done | the trial on a real iPhone and a real Android phone, which needs the user |
+| Reviewed | under way |
+| Defects | none known |
 | Decisions | none open. The hosting stays on the free plan for now, the user said on 29 December 2026 |
-| Ready to integrate | yes, documents only; the merge is the user's |
+| Ready to integrate | no: being checked |

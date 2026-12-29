@@ -38,6 +38,7 @@ import { tint, WarmthLayer } from './live/warmth.ts';
 import { Chips } from './ui/chips.ts';
 import { readLink, viewText } from './ui/link.ts';
 import { Share } from './ui/share.ts';
+import { Locate } from './ui/locate.ts';
 import { RadarLoop } from './live/radar.ts';
 import { Burned } from './live/burned.ts';
 const SQUARES = CITY.labels?.squares ? new RegExp(CITY.labels.squares) : null;
@@ -150,7 +151,10 @@ const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priorit
 }).catch(() => {});
 live.onEntity.push((e) => { if (clock.isLive) fleet.set(e); }); live.onDrop.push((id) => { if (clock.isLive) fleet.drop(id); }); live.onEnv.push((k) => { if (k === 'radar') radar(); });
 fleet.show = (t) => { const l = layerOfEntity(t.e); return !l || l.on || t.e.id === fleet.selected; };
-const share = new Share(app, { en, live, clock, tours, built: builtAt, named: Promise.all([placed, skiFile, outdoorsFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
+const share: Share = new Share(app, { en, live, clock, tours, built: builtAt, opening: OPENING, tells: (p) => !!locate?.kept.tells(p), named: Promise.all([placed, skiFile, outdoorsFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
+// where the visitor is, once they press for it: main.ts and share.ts only ask it which views would tell that
+const locate = CITY.locate ? new Locate({ en, tell: (s, ms) => share.say(s, ms, undefined, 'b-here'), pass: (s) => app.say(s), open: () => app.isOpen('here'), toggle: () => app.toggle('here'), near: (x, z, n) => app.placesNear(x, z, n), area: (x, z) => app.areaOf(x, z), go: (t) => { app.close(); t.open(); } }) : null;
+if (locate) { app.locates(locate); document.body.insertBefore(locate.dot, document.getElementById('ui')); }
 live.start(); void fleet.load().then(() => { if (fleet.tracksFile && (CITY.transit ?? []).some((f) => f.rails?.wire)) { const w = new Wire(en, fleet.tracksFile); en.onFrame.push(() => w.update()); } return fleet.prefill(); }).catch(() => {});
 
 // -------------------------------------------------------------- the world follows the data
@@ -182,7 +186,7 @@ function sky(dt: number) {
   // representative traffic volume: typical curve by hour, pulled toward observed road speeds when a feed provides them
   const hr = hourIn(clock.now()), i = Math.floor(hr), base = TRAFFIC[i % 24] + (TRAFFIC[(i + 1) % 24] - TRAFFIC[i % 24]) * (hr - i), dow = new Date(clock.now()).getDay(); typical += (base * (dow === 0 || dow === 6 ? 0.78 : 1) - typical) * k; let obs = 0, n = 0; for (const e of live.entities.values()) if (e.kind === 'roadsegment' && typeof e.props.ratio === 'number') { obs += e.props.ratio as number; n++; } U.uTraffic.value = n > 5 ? typical * 0.5 + (1.15 - obs / n) * 0.6 : typical; U.uTrafficOn.value = layer('traffic').on ? 1 : 0; U.uXray.value += (fleet.xray - U.uXray.value) * (1 - Math.exp(-dt * 4)); weather.update(dt, w);
 }
-en.onFrame.push((dt, now) => { clock.tick(dt); if (clock.isLive !== wasLive) { wasLive = clock.isLive; radar(); } readMets(now); sky(dt); fleet.update(now, dt, live.skew); world.update(dt); wind.update(dt, en.night); warm.update(dt); burned.update(dt); loop.update(dt); chips.update(world.shown, en.rig.pose.az, canvas.clientWidth, canvas.clientHeight, clock.isLive && !clock.preview && en.mpp < 60, world.selected); labels.update(); app.tick(now); if ((en.city.loadedOnce || (now > 6500 && en.city.stats().tiles >= 45)) && !boot.classList.contains('out')) openUp(7); else if (!boot.classList.contains('out')) prog(live.connected ? 'Building the city' : 'Finding everyone', 0.5 + 0.5 * Math.min(1, en.city.stats().tiles / 70)); if (now - skyT > 1500) { skyT = now; const n = viewText(en.rig.goal); if (n !== location.hash && !share.keeps(n) && !app.ambient && boot.classList.contains('out')) history.replaceState(null, '', n); } });
+en.onFrame.push((dt, now) => { clock.tick(dt); if (clock.isLive !== wasLive) { wasLive = clock.isLive; radar(); } readMets(now); sky(dt); fleet.update(now, dt, live.skew); world.update(dt); wind.update(dt, en.night); warm.update(dt); burned.update(dt); loop.update(dt); chips.update(world.shown, en.rig.pose.az, canvas.clientWidth, canvas.clientHeight, clock.isLive && !clock.preview && en.mpp < 60, world.selected); labels.update(); app.tick(now); locate?.update(); if ((en.city.loadedOnce || (now > 6500 && en.city.stats().tiles >= 45)) && !boot.classList.contains('out')) openUp(7); else if (!boot.classList.contains('out')) prog(live.connected ? 'Building the city' : 'Finding everyone', 0.5 + 0.5 * Math.min(1, en.city.stats().tiles / 70)); if (now - skyT > 1500) { skyT = now; const n = viewText(en.rig.goal); if (n !== location.hash && !share.keeps(n) && !app.ambient && !locate?.kept.tells(en.rig.goal) && boot.classList.contains('out')) history.replaceState(null, '', n); } });
 // Dismissing the loading screen and landing the opening view are one step. When tiles are slow, the 15 s
 // fallback used to drop the screen alone, leaving the camera at its pulled-back start and the welcome unshown.
 function openUp(flySeconds: number) {
@@ -217,4 +221,4 @@ const choose = (e: MouseEvent) => {
 };
 canvas.addEventListener('dblclick', (e) => { const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }, undefined, true); });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
-en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, share };
+en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, share, locate };

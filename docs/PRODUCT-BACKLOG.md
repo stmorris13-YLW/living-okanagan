@@ -1725,7 +1725,7 @@ Accepted when:
 | Value and outcome | Someone standing in the valley sees where they are on the map, and what is around them. |
 | Scope | A button that asks for the visitor's position once it is pressed, shows it with how exact it is, flies there, and lists the nearest places with their distance in a straight line. Switched off as easily as on. |
 | Not included | Routes, directions and travel times, which the [vision](PRODUCT-VISION.md#in-scope-and-not) leaves out; following in the background; keeping or sending positions; notices when something is near. |
-| What exists today | Nothing. The server's header forbids the page to ask for a position (`geolocation=()` in `server/src/main.ts`). Looked up at `dde8f55` on 29 December 2026. |
+| What exists today | The button, a dot with a ring as wide as the position is unsure, and a list of the eight nearest places. Built by [WS-VISITOR](workstreams/WS-VISITOR.md) on 29 December 2026, not yet on main. In Kelowna so far. Tried with a simulated position only, not on a real phone. |
 | Depends on | Hard: none. Soft: MAP-001, MAP-008. Shared: SI-01 |
 | Data | None beyond the position the browser gives, which stays in the page. |
 | Technical | The header has to allow the page itself, and nobody else. The view is kept in the page's address and goes into a shared link, and a card asks `/api/near` with its coordinates: neither may carry the visitor's position unasked, so what is near is worked out in the page. A phone indoors can be hundreds of metres out. |

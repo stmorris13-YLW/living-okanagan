@@ -34,6 +34,7 @@ import { LayersPanel } from './layers-panel.ts';
 import { told, unreached } from './age.ts';
 import { titled } from './link.ts';
 import { MapNav } from './compass.ts';
+import { nearestOf } from './locate.ts';
 import { Trail } from './back.ts';
 import { type View, viewList } from './views.ts';
 import { apart, idOf, isReserve, mayTell, Search, shortFor, shown, type Thing } from './search.ts';
@@ -60,13 +61,16 @@ export class App {
     const btn = (id: string, icon: string, label: string, fn?: () => void) => h('button', { class: 'ib', id: 'b-' + id, title: label, 'aria-label': label, onclick: fn ?? (() => this.toggle(id)) }, svg(icon));
     this.root.append(h('header', { class: 'mast' }, h('h1', {}, CITY.title), this.byline(), h('p', {}, this.clockEl, this.dateEl), h('p', {}, this.wxEl), this.warnEl), this.attrib(),
       h('nav', { class: 'rail', 'aria-label': 'Tools' }, btn('search', I.search, 'Search  /'), btn('layers', I.layers, 'Layers  L'), btn('places', I.places, 'Places & saved views  P'), btn('readings', I.dial, CITY.conditions ? 'Conditions now  I' : 'Instruments  I'), btn('time', I.moon, 'Time of day & playback  T'), btn('ambient', I.film, 'Ambient mode  M', () => this.setAmbient(!this.ambient)), btn('settings', I.cog, 'Settings'), btn('about', I.info, 'About  ?'), CITY.share ? btn('share', I.share, 'Share this view', () => this.hooks.share?.()) : ''),
-      h('section', { class: 'feedbox', 'aria-label': 'City activity' }, h('button', { class: 'feedhead', 'aria-expanded': String(this.feedOpen), onclick: (e: Event) => { this.feedOpen = !this.feedOpen; put('feed', this.feedOpen); (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(this.feedOpen)); this.feedEl.hidden = !this.feedOpen; } }, 'City activity', h('i')), this.feedEl), h('button', { class: 'dx', 'aria-label': 'Close', onclick: () => { const from = document.getElementById('b-' + this.open) ?? this.status; this.close(); from.focus({ preventScroll: true }); } }, svg(I.x, 14)), this.drawer, this.panel, this.bar, this.status, this.keys(), CITY.compass ? this.nav.el : '', this.toast); document.getElementById('b-readings')!.hidden = !CITY.conditions;
+      h('section', { class: 'feedbox', 'aria-label': 'City activity' }, h('button', { class: 'feedhead', 'aria-expanded': String(this.feedOpen), onclick: (e: Event) => { this.feedOpen = !this.feedOpen; put('feed', this.feedOpen); (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(this.feedOpen)); this.feedEl.hidden = !this.feedOpen; } }, 'City activity', h('i')), this.feedEl), h('button', { class: 'dx', 'aria-label': 'Close', onclick: () => { const from = document.getElementById('b-' + this.open) ?? this.status; this.close(); from.focus({ preventScroll: true }); } }, svg(I.x, 14)), this.drawer, this.panel, this.bar, this.status, this.keys(), CITY.compass ? this.nav.el : CITY.locate ? this.corner : '', this.toast); document.getElementById('b-readings')!.hidden = !CITY.conditions;
     this.panel.setAttribute('aria-labelledby', 'panel-name'); for (const e of [this.bar, this.panel, this.drawer]) this.dock.observe(e); addEventListener('resize', () => this.stand()); this.feedEl.hidden = !this.feedOpen; live.onObs.push(() => this.renderFeed()); live.onEvents.push((a, snap) => { this.renderFeed(); if (!snap && this.notify) this.pushNotes(a); }); live.onState.push(() => this.renderStatus()); setInterval(() => { this.renderStatus(); this.renderFeed(); if (this.open === 'sources' || this.open === 'places') return; }, 15000); setInterval(() => this.renderMast(), 1000); clock.onChange.push(() => { this.conditions?.turned(); this.renderMast(); this.renderBar(); if (this.open === 'time') this.renderTime(); }); live.onEnv.push(() => this.renderMast());
     en.rig.onLeave = (p) => { if (!this.ambient && !this.hooks.tours?.current) this.leaving(p); }; en.rig.onFollowLost = () => this.refreshPanel(true); addEventListener('keydown', (e) => this.key(e)); let idle: any; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); if (this.ambient) idle = setTimeout(() => document.body.classList.add('idle'), 3500); }; addEventListener('pointermove', wake); addEventListener('keydown', wake); addEventListener('pointerdown', wake);
     document.addEventListener('visibilitychange', () => (document.hidden ? this.watch.pause() : this.watch.resume())); addEventListener('pagehide', () => this.watch.pause());
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && this.ambient) this.setAmbient(false); }); en.rig.onSent = () => { if (this.still || this.tapped) { this.free(); this.centre(); } }; en.rig.onUser = () => { if (this.still) this.still = 'left'; if (this.ambient) this.cineHold = performance.now() + 25000; }; this.renderMast(); this.renderBar(); this.renderStatus();
   }
   private cineHold = 0; private opts: DisplayOptions; private nav: MapNav; private trail = new Trail();
+  private corner = h('div', { class: 'mapnav' }); private here: { render: (into: HTMLElement) => void; list: () => void } | null = null;
+  /** Where am I (locate.ts): its button stands by the compass, and its drawer opens like the others. */
+  locates(l: { button: HTMLElement; render: (into: HTMLElement) => void; list: () => void }) { this.here = l; (CITY.compass ? this.nav.el : this.corner).append(l.button); }
   private north() { const id = this.riding; this.riding = null; this.en.rig.north(); if (id) this.refreshPanel(true); }
   /** The map is about to go elsewhere: this is the view to come back to. */
   leaving(p: Pose = this.en.rig.goal) { this.trail.leave(p); this.nav.canBack(true); }
@@ -192,6 +196,7 @@ export class App {
     }
     rig.shift((x0 + x1 - W) / 2, (y0 + y1 - H) / 2);
   }
+  isOpen(id: string) { return this.open === id; }
   /** Whether a tap on the map is to put a panel away first, as on a phone. */
   get covers() { return !!this.open && small(); }
   private xbtn() { return h('button', { class: 'x', 'aria-label': 'Close', onclick: () => this.select(null) }, svg(I.x, 14)); }
@@ -293,7 +298,7 @@ export class App {
   private learn(s: Sel, b: Built) { if (b.id && !b.rec) void recordOf(b.id).then((r) => { if (r && this.sel === s) { b.rec = r.rec; b.recMeta = r.meta; this.refreshPanel(false); const box = this.panel.querySelector<HTMLElement>('.async'); if (r.rec.wk && box) void this.wiki(r.rec.wk, box, () => this.sel === s); } }); }
   fly(lon: number, lat: number, dist = 1500) { this.en.rig.flyTo({ x: toX(lon), z: toZ(lat), dist: Math.min(this.en.rig.goal.dist, dist) }); }
   // ------------------------------------------------------------ drawers
-  toggle(id: string) { if (this.open === id) this.close(); else { this.close(); this.open = id; this.drawer.hidden = false; this.drawer.className = 'drawer d-' + id; document.getElementById('b-' + id)?.classList.add('on'); ({ search: () => this.renderSearch(), layers: () => this.renderLayers(), places: () => this.renderPlaces(), readings: () => this.renderReadings(), time: () => this.renderTime(), sources: () => void this.renderSources(), settings: () => this.renderSettings(), about: () => this.renderAbout() } as any)[id]?.(); } }
+  toggle(id: string) { if (this.open === id) this.close(); else { this.close(); this.open = id; this.drawer.hidden = false; this.drawer.className = 'drawer d-' + id; document.getElementById('b-' + id)?.classList.add('on'); ({ search: () => this.renderSearch(), layers: () => this.renderLayers(), places: () => this.renderPlaces(), readings: () => this.renderReadings(), time: () => this.renderTime(), sources: () => void this.renderSources(), settings: () => this.renderSettings(), about: () => this.renderAbout(), here: () => this.here?.render(this.drawer) } as any)[id]?.(); } }
   close() {
     // what a drawer opens as it closes takes the keyboard, and gives it back when it is closed itself
     const from = document.querySelector<HTMLElement>('.ib.on'), was = this.sel; if (from) queueMicrotask(() => { if (!this.sel || this.sel === was || this.open) return; this.back = from; this.panel.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true }); });
@@ -328,7 +333,7 @@ export class App {
   private conditions: Conditions | null = null;
   /** A city with `conditions` has them as a summary, with places side by side; it stands while its feeds are silent, and says so. */
   private renderConditions(go: (id: string) => void, w?: Layer) {
-    const near = (x: number, z: number, not = '') => { const a = this.hoodAt(x, z); return a && isReserve(a) ? null : this.whereabouts(x, z, not); }, fold = () => { if (small()) this.close(); };
+    const near = (x: number, z: number, not = '') => this.areaOf(x, z, not), fold = () => { if (small()) this.close(); };
     (this.conditions ??= new Conditions({ live: this.live, drawer: this.drawer, mets: () => this.hooks.mets?.() ?? [], height: (x, z) => (this.en.city.exact ? this.en.city.height(x, z) : undefined), then: () => (this.clock.isLive ? null : this.clock.now()), back: () => this.clock.goLive(), trial: () => !!this.clock.preview || this.clock.lightOffset != null,
       warm: () => !!w?.on, setWarm: (on) => { if (w) { w.on = on; this.layerChange(); this.renderInstruments(); } }, go, event: (id) => { fold(); this.select({ t: 'event', id }, true); }, fly: (x, z) => { fold(); this.fly(toLon(x), toLat(z), 3000); },
       find: (q) => { this.learnt(); return shown(this.search.find(q, [], this.en.rig.goal).hits.filter((f) => this.search.comparable(f.t)), 6, (t) => near(t.x, t.z, t.n)).rows.map(({ t, s }) => ({ id: idOf(t), n: t.n, k: s, x: t.x, z: t.z, ...(t.sort === 'water' ? { wet: true } : {}) })); }, wet: (x, z) => this.en.city.onWater(x, z),
@@ -342,12 +347,16 @@ export class App {
   /** what search has read of all that stands still; read again when more of it has come */
   private search = new Search((x, z) => this.whereabouts(x, z)); private known = false; /** the settlements, and how far each one's name carries */ towns: { n: string; x: number; z: number; far: number }[] = []; private searchAgain: (() => void) | null = null;
   /** more to find has come: places, trails, golf courses, tours */
-  arrived() { this.known = false; if (this.open === 'search') this.searchAgain?.(); }
+  arrived() { this.known = false; if (this.open === 'search') this.searchAgain?.(); if (this.open === 'here') this.here?.render(this.drawer); }
   /** the neighbourhood a point is in, or the nearest settlement */
   private whereabouts(x: number, z: number, not = '', /** a ski run is told by the village at the foot of its hill */ hill = false): string | null {
     const q = this.hoodAt(x, z); if (q && q !== not) return q; let b = '', bd = 25e3; if (hill) for (const d of this.hoods) { const m = Math.hypot(d.x - x, d.y + z); if (m < Math.min(bd, 5000)) { bd = m; b = d.n; } } if (b) return b;
     for (const t of this.towns) { const d = Math.hypot(t.x - x, t.z - z) / t.far; if (d < bd && t.n !== not) { bd = d; b = t.n; } } return b && `near ${b}`;
   }
+  /** the same in words that may be told: a reserve is not named */
+  areaOf(x: number, z: number, not = '') { const a = this.hoodAt(x, z); return a && isReserve(a) ? null : this.whereabouts(x, z, not); }
+  /** The places nearest to a point: none that is a reserve, or in one. */
+  placesNear(x: number, z: number, most: number): Thing[] { this.learnt(); return nearestOf(this.things().filter((t) => t.sort === 'place' && this.search.comparable(t)), { x, z }, most); }
   /** All that stands still and has a name. */
   things(): Thing[] {
     const at = (p: Poi): Thing => ({ n: p.n, k: p.k, sort: p.sort ?? ((p.of ?? p).id?.startsWith('trail:') ? 'trail' : 'place'), x: p.x, z: p.z, w: 1 + p.w * 0.4, also: [...(p.also ? [[p.also, 0.8] as [string, number]] : []), ...shortFor(p.n, TEXT.short)], open: (stay) => this.goTo(p, stay) }), l = this.poi.map(at), tell = new Map(l.map((t, i) => [t, (this.poi[i].card || this.poi[i].of ? 10 : 0) + this.poi[i].w]));

@@ -1064,14 +1064,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | a button that shows the visitor's own position, how exact it is, and the nearest places; the position stays in the page |
 | Priority | P1 |
 | Depends on | nothing |
-| Workstreams | WS-LOCATE. WS-PLAY and WS-DISCOVERY have open branches, in other files or other lines |
+| Workstreams | WS-VISITOR. WS-PLAY and WS-DISCOVERY have open branches, in other files or other lines |
 | Before starting | fetch; read what it builds on |
 | Mode | implementation |
 | State | in_progress |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: MAP-061, "Where am I", the first of MAP-060 to MAP-063 to be built; no merge, no pull request, no map release; branch `claude/inspiring-ramanujan-7ibtg3` |
 | Accepted when | the criteria of MAP-061 are met. The trial on a real iPhone and a real Android phone needs the user |
-| Handover | the entry of WS-LOCATE |
+| Handover | the entry of WS-VISITOR |
 
 ## Conflicts found, for the user to settle
 
