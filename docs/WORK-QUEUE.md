@@ -179,7 +179,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Objective | One place to see, find, understand and switch every layer |
 | Outcome | the present Layers drawer grown into that, with source, basis and freshness for each layer |
 | Priority | P0 |
-| Depends on | hard: Q002 built (MAP-049, MAP-051) and Q003 with what it leads to (MAP-057). Soft: MAP-050 |
+| Depends on | hard: Q002 built (MAP-049, MAP-051): steps 1, 2 and 4 of [its order of building](DATA-TRUST.md), said the user on 29 December 2026; and Q003 with what it leads to (MAP-057): [steps 1 to 3](LAYER-ARCHITECTURE.md#the-steps), if the user agrees. Soft: MAP-050 |
 | Workstreams | SI-01 and SI-03: WS-GOLF and WS-COURTS. Not at the same time as Q005 or Q006 |
 | Before starting | take over [the shared files](#who-holds-the-shared-files), as they then stand on main |
 | Mode | implementation |
@@ -197,7 +197,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Objective | The same kind of answer from anything one clicks |
 | Outcome | live things, buildings and overlays brought to the structure of the shared place card |
 | Priority | P0 |
-| Depends on | hard: Q002 built (MAP-049, MAP-051) and Q003 with what it leads to (MAP-057). Soft: MAP-050 |
+| Depends on | hard: Q002 built (MAP-049, MAP-051): steps 1, 2 and 4 of [its order of building](DATA-TRUST.md), said the user on 29 December 2026; and Q003 with what it leads to (MAP-057): [steps 1 to 3](LAYER-ARCHITECTURE.md#the-steps), if the user agrees. Soft: MAP-050 |
 | Workstreams | **SI-02: WS-GOLF has already written the shared card for places**, and WS-COURTS's places use it; both are on main. Q005 continues from it and writes no second one |
 | Before starting | take over [the shared files](#who-holds-the-shared-files), as they then stand on main |
 | Mode | implementation |

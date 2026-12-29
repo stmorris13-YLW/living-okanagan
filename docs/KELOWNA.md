@@ -117,7 +117,8 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
 - **The orchard stations' wind** is measured at 1.5 m, where it is lighter. The numbers shown are as measured. For drawing the wind they are raised to
   10 m by the usual formula for open farmland, and only stations at 10 m are compared in City activity.
 - **The lake** follows its gauge at Kelowna (`adapters/env/water.ts`), and stands at 342 m when the gauge is silent. Skaha Lake is really 4 m lower;
-  it is drawn as part of the same lake, because the engine has one lake level and lower ground would be under it.
+  it is drawn as part of the same lake, because the engine has one lake level and lower ground would be under it. How far
+  each lake is out, and what to do: [LAKES-ASSESSMENT.md](LAKES-ASSESSMENT.md).
 - **What is usual for water** is the middle half of each month's averages over the last 30 years, for the 19 gauges with at least ten years of
   them, in `adapters/env/_usual.json`. `node cities/kelowna/bake/usual.mjs` makes it again; once every few years is enough.
 - **City activity** is written by `rules.ts`. In the cold, a creek that reads more is said to be perhaps icing over, not rising.

@@ -4,6 +4,20 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Search, parks and feeds that fail (29 December 2026)
+
+- **Search finds everything on the map that has a name**: lakes, creeks and guided tours too, and things by kind, such as "wineries". It
+  understands misspellings, short forms such as "Hwy", and a town after a name: "main street penticton".
+- **44 parks of Lake Country and Coldstream have a card**, with what is there, its hours where they are published, who looks after it, and a
+  link to the district.
+- **Old readings go by themselves.** The weather, the radar, lightning and the highway cameras are taken off when no newer ones come. An error
+  sent in place of the road closures or the aircraft no longer wipes them.
+- **Your choice of layers is kept** when you change one before all have loaded, and one file that fails to load no longer takes the wineries,
+  courts and marinas with it.
+- **A neighbourhood you pick says who drew its outline**: this map did, from where the houses stand. It is not an official boundary.
+- **Bus lines** are no longer cut into pieces at the edge of the map. This shows from the next map release on.
+- **Engine, for any city:** `ctx.env` takes a time at which a value ends; `text.outline` in `city.json` is the sentence about outlines.
+
 ### SilverStar (26 December 2026)
 
 - **The map reaches 9 km further north, to SilverStar**: its village, the runs by difficulty, the lifts with moving cabins and chairs on their

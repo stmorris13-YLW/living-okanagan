@@ -340,10 +340,10 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | MAP-011 | Open data of municipalities other than Kelowna: not established |
 | MAP-012 | The laser survey was tested on 25 December 2026: it covers 68% of the map and 107 of the 111 areas (OPP-001). A source for Lumby, Beaverdell, Carmi and Big White: not tested (OPP-805) |
 | MAP-013 | Building records: no source verified; reuse terms unknown |
-| MAP-014 | Lake depths: no source verified |
+| MAP-014 | Lake depths: only scanned maps, open but not opened yet ([LAKES-ASSESSMENT.md](LAKES-ASSESSMENT.md#sources-tested)) |
 | MAP-015 | Forest inventory beyond what is in use: not tested |
 | MAP-016 | Geology: not tested |
-| MAP-017 | The Province's park boundaries answered on 25 December 2026; terms not read. Those of regional districts and municipalities: not tested (OPP-003) |
+| MAP-017 | Names and managers: the Province's open list, terms read ([DISCOVERY-DATA.md](DISCOVERY-DATA.md)). Outlines of protected areas: see there (OPP-003) |
 | MAP-018 | Beach facts outside Kelowna: not collected |
 | MAP-019 | Official trail data: not tested |
 | MAP-020 | Municipal cycling networks: not tested |

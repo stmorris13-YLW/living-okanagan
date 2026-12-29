@@ -178,11 +178,11 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Value to visitors | Medium: names help to find one's way |
 | Gap today | Medium: names are there, boundaries are not |
 | Visual impact | Low: a line and a label |
-| Data: availability and confidence | Medium: tested: the Province's service answers; its terms for these sets not read |
+| Data: availability and confidence | High for municipalities, regional districts and electoral areas: open, terms read on 29 December 2026 ([PLACES-AND-BOUNDARIES.md](PLACES-AND-BOUNDARIES.md)). BC Geographical Names is "Access Only"; the Gazetteer is open |
 | Complexity | Medium: many places use the outlines |
 | Reuse | High: the audit, search and cards all use it |
 | Suggested priority | Later |
-| Next action | the terms of the Province's sets; the reserves wait for PD-13 |
+| Next action | the ten municipalities' borders wait, at the user's word, for the consultation where a border touches a reserve (PD-13) |
 
 ### OPP-003 — Parks and protected areas with their real outlines
 
@@ -203,11 +203,11 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Value to visitors | High: most of what visitors come to see outdoors |
 | Gap today | Medium: drawn, but not explained |
 | Visual impact | Medium: outlines and signs |
-| Data: availability and confidence | Medium: provincial: tested, 25 inside the map; regional and municipal: not tested |
+| Data: availability and confidence | High: the outlines of all 25 provincial parks here agree with the official ones; an open list names 791 local and regional parks and who manages each ([DISCOVERY-DATA.md](DISCOVERY-DATA.md)) |
 | Complexity | Low: a known kind of data |
 | Reuse | High: one layer for all regions |
 | Suggested priority | Next |
-| Next action | part of the report of Q008 |
+| Next action | cards for the towns after Lake Country and Coldstream, which Q025 did; each needs a yes |
 
 ### OPP-004 — Recreation sites and trails on Crown land
 
@@ -228,11 +228,11 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Value to visitors | High: camping, lakes and trailheads |
 | Gap today | Medium: many are drawn, few are explained |
 | Visual impact | Low: marks and cards |
-| Data: availability and confidence | Medium: tested: 137 outlines inside the map; terms not read |
+| Data: availability and confidence | Medium: the open set to use is the recreation sites subset, 86 sites with pitches and closures ([DISCOVERY-DATA.md](DISCOVERY-DATA.md)); the lines are mostly permits, nearly half retired |
 | Complexity | Medium: two sources to match by place |
 | Reuse | High: the same for all regions |
 | Suggested priority | Later |
-| Next action | part of the report of Q008 |
+| Next action | a yes to build MAP-023, which is small |
 
 ### OPP-005 — Building heights outside Kelowna from the laser survey
 
@@ -303,11 +303,11 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Value to visitors | High: the first question of most summer visitors |
 | Gap today | High: cards for Kelowna's beaches only |
 | Visual impact | Medium: sand, shallows and lawns |
-| Data: availability and confidence | Medium: shapes in use; facts to be read from each authority's own pages |
+| Data: availability and confidence | Medium: public access to the water is listed for every lakeside community, thinly for Vernon ([DISCOVERY-DATA.md](DISCOVERY-DATA.md)); facts to be read from each authority's own pages |
 | Complexity | Medium: the method exists for Okanagan Lake |
 | Reuse | High: the form WS-BEACHES made fits all |
 | Suggested priority | First |
-| Next action | list the public beaches of each region with their source (part of Q008) |
+| Next action | a yes to build MAP-018, after the parks |
 
 ### OPP-008 — The Kettle Valley Rail Trail as one line
 
@@ -378,11 +378,11 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Value to visitors | Medium: washrooms, libraries, information |
 | Gap today | Medium: uneven; not measured |
 | Visual impact | Low: marks and cards |
-| Data: availability and confidence | Medium: OpenStreetMap and Overture, in use; municipal lists not tested |
+| Data: availability and confidence | High: the open lists of the Province name what is missing ([DISCOVERY-DATA.md](DISCOVERY-DATA.md)) |
 | Complexity | Medium: kinds and duplicates |
 | Reuse | High: the same for all regions |
 | Suggested priority | Later |
-| Next action | part of the report of Q008 |
+| Next action | a yes to build MAP-021, which is small |
 
 ### OPP-011 — Orchards, vineyards and farmland by crop
 
