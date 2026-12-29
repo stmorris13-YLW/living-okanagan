@@ -24,7 +24,7 @@ from multiprocessing import Pool
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
 from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_solid, part_material, level_profile, joint_height, joins, LEVEL, clears, replaces, residual, TINT
-import woods, ski, detail, beach, forms, finer, golf, lay
+import woods, ski, detail, beach, forms, finer, golf, lay, decks
 
 GEO, OUT = sys.argv[1], sys.argv[2]
 # what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "called": {map name: shown name, or "" for none}, "landmarks": [[regex, style, tint]]}
@@ -536,7 +536,8 @@ def ground_tile(tx, ty):
         for q, k in beds + [(rocky, 1), (shapely.difference(wash, rocky), 0)]: drape(sh_, q, cells, ct, k, lie, rnd=SHORE.out, halve=fine_g)
     po = pr.difference(land).buffer(0)
     pz = lambda x, n: np.maximum(height(x, n), 2.5 if SHORE is None else LAKE_LEVEL + .9)      # a dock stands clear of a full lake
-    if not po.is_empty: drape(base, po, cells, ct, MAT['pier'], pz); skirt_edges(base, po, bx, pz, 1.6 if SHORE is None else 2.4, MAT['pier'])
+    for d, up in decks.decks(po, pz, [(q, W_ITEMS[k][1]) for q, k in wt if W_ITEMS[k][3] in BAKE.get('docks', []) and isinstance(W_ITEMS[k][1], float)]):
+        drape(base, d, cells, ct, MAT['pier'], up); skirt_edges(base, d, bx, up, 1.6 if SHORE is None else 2.4, MAT['pier'])
     for q, k in wt:
         hf = surface(W_ITEMS[k][1])
         drape(wa, q.buffer(0), cells, ct, MAT['water'], hf, rnd=wide(k))

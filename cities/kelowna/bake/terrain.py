@@ -1,8 +1,9 @@
 """The lie of the land from a survey by laser, for the neighbourhoods in bake.json "lidar" (their ground and the height of their trees)
 and "lidar_ground" (their ground alone), and for the land along a lake or a creek in "lidar_along": [[name of the water, metres either
 side, SMOOTH there, [the neighbourhoods it is wanted in], or [west, south, east, north] in local metres]]. A neighbourhood taken out of
-the list has the ground of the elevation tiles again. Those, on which the rest of the map stands, are older than some of the hillsides
-people live on: in Kettle Valley they are up to 10 m out, in Rutland 3 to 6. By the lake they put land under the water, they turn the
+the list has the ground of the elevation tiles again. "lidar_land" does the same for neighbourhoods that lie together, as one piece with the
+land between them: [{"areas": names, "join": metres of land between two of them that is closed, "round": metres taken in round them}]. Those tiles, on which the rest of the map stands, are older than some of the hillsides
+people live on: in Kettle Valley they are up to 10 m out, in Rutland 3 to 6, round Vernon 5 to 8 too high beside lakes that are not. By the lake they put land under the water, they turn the
 banks of a creek into walls, and in the flat of the towns they are rough enough to bury streets.
 Read by tools/bake/bake.py: GROUND(geo, x0, n1) gives blocks of its 10 m grid, whose north-west corner is (x0, n1) in local metres,
 as (row, column, metres, how much they count). They count in full in the neighbourhood and fade out over FADE metres round it.
@@ -24,6 +25,7 @@ SMOOTH = 2.0                                           # squares of CELL
 # 08NM083, zero 340.236 m) had it at 341.43 to 341.47 between 9 and 27 April 2018, about when the low land was flown: 0.32 by that reckoning.
 # Higher ground was flown later that year, from the same zero.
 LOWER = 0.24
+MARGIN = 60.0                                          # metres round a reserve that are left alone with it
 CITY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
 def fade(d):
@@ -89,11 +91,72 @@ def along(geo):
         waters.append((name, water)); out.append((water.buffer(reach).intersection(shapely.union_all([areas[a] for a in where]) if isinstance(where[0], str) else shapely.box(*where)), smooth))
     return out, waters
 
+def pieces(geo):
+    """the pieces of land of bake.json "lidar_land", in local metres"""
+    import shapely, shapely.geometry
+    from geo import to_local
+    said = json.load(open(os.path.join(CITY, 'bake.json'), encoding='utf8')).get('lidar_land', [])
+    areas = {f['properties']['name']: shapely.make_valid(to_local(shapely.geometry.shape(f['geometry']))) for f in json.load(open(os.path.join(CITY, 'areas.geojson'), encoding='utf8'))['features']} if said else {}
+    return [shapely.union_all([areas[n] for n in q['areas']]).buffer(q['round'] + q['join'] / 2, quad_segs=4).buffer(-q['join'] / 2, quad_segs=4) for q in said]
+
+def must():
+    """a point in each reserve beside the pieces, bake.json "lidar_land" "reserves": an outline that is missing from the map would let its ground move"""
+    return [p for q in json.load(open(os.path.join(CITY, 'bake.json'), encoding='utf8')).get('lidar_land', []) for p in q['reserves']]
+
+def reserves(geo):
+    """the reserves as OpenStreetMap maps them, in local metres, and MARGIN round them, for its outlines and the Province's differ by up to a few tens of
+    metres. Their ground is left as it is until their communities have been asked, and so is a lake that lies on one
+    for more than a tenth, for a lake has one level. They are read for this only, and drawn nowhere"""
+    import shapely
+    from geo import to_local
+    path = os.path.join(geo, 'misc', 'reserves.json')
+    if not os.path.exists(path):
+        from overture_layers import fetch, release
+        found = [shapely.to_wkt(shapely.from_wkb(bytes(r['geometry'])), rounding_precision=7) for r in fetch('base', 'land_use', release())[1] if r['class'] == 'aboriginal_land']
+        if not found: raise SystemExit('no reserve found in Overture Maps, so the ground of "lidar_land" cannot be told from theirs')
+        os.makedirs(os.path.dirname(path), exist_ok=True); json.dump(found, open(path, 'w'))
+    own = [shapely.make_valid(to_local(shapely.from_wkt(w))) for w in json.load(open(path))]; all_ = shapely.union_all(own); shapely.prepare(all_)
+    for x, n in must():
+        if not all_.intersects(shapely.Point(x, n)): raise SystemExit(f'no reserve at {x}, {n}, where bake.json "lidar_land" says that there is one: its outline is missing or wrong')
+    water = os.path.join(geo, 'overture', 'water.parquet')
+    if os.path.exists(water):
+        import duckdb
+        for b, in duckdb.connect().execute(f"select wkb from '{water}'").fetchall():
+            g = shapely.make_valid(to_local(shapely.from_wkb(bytes(b))))
+            if g.area > 1e4 and all_.intersects(g) and g.intersection(all_).area > .1 * g.area: own.append(g)
+    return [g.buffer(MARGIN, quad_segs=2) for g in own]
+
+def LAND(geo, x0, n1):
+    """the blocks of GROUND() for "lidar_land". It counts for less towards the edge of the piece, of a reserve and of what was flown, over FADE metres each, so that there is no step.
+    A lake counts with the surface the laser saw: without it a road on a narrow shelf under a hill is drawn up by the hill (by 3 m at Adventure Bay)"""
+    import shapely
+    from geo import inv
+    from rasterio.features import rasterize
+    from rasterio.transform import Affine
+    from scipy import ndimage
+    out = []; all_ = pieces(geo); kept = reserves(geo) if all_ else []
+    for area in all_:
+        a, b, c, d = area.buffer(FADE).bounds; c0, c1, r0, r1 = int((a - x0) // CELL), int((c - x0) // CELL) + 1, int((n1 - d) // CELL), int((n1 - b) // CELL) + 1; shape = r1 - r0, c1 - c0; at = Affine(CELL, 0, x0 + c0 * CELL, 0, -CELL, n1 - r0 * CELL)
+        on = lambda gs, **k: rasterize([(g, 1) for g in gs], out_shape=shape, transform=at, dtype='u1', **k).astype(bool) if gs else np.zeros(shape, bool)
+        near = lambda gs: [g for g in gs if g.intersects(shapely.box(a, b, c, d))]; path = os.path.join(geo, 'misc', f'land_{r0}_{c0}_{r1}_{c1}.npy')
+        if not os.path.exists(path):      # a piece of 5 km at a time
+            import concurrent.futures as cf
+            X, N = np.meshgrid(x0 + (np.arange(c0, c1) + .5) * CELL, n1 - (np.arange(r0, r1) + .5) * CELL); z = np.full(shape, np.nan, 'f4'); k = 500
+            def one(ij): q = np.s_[ij[0]:ij[0] + k, ij[1]:ij[1] + k]; z[q] = survey(*(np.asarray(v) for v in inv(X[q], N[q])))
+            with cf.ThreadPoolExecutor(6) as ex: list(ex.map(one, [(i, j) for i in range(0, shape[0], k) for j in range(0, shape[1], k)]))
+            os.makedirs(os.path.dirname(path), exist_ok=True); np.save(path, z)
+        z = np.load(path) - LOWER; known = np.isfinite(z)
+        far = lambda m: ndimage.distance_transform_edt(~m) * CELL if m.any() else np.full(shape, np.inf); within = lambda m: 1 - fade(far(m))
+        have = ndimage.gaussian_filter(known.astype(float), SMOOTH); z = ndimage.gaussian_filter(np.where(known, z, 0.0), SMOOTH) / np.maximum(have, 1e-6)
+        w = np.where(known, fade(far(on([area]))) * within(on(near(kept), all_touched=True)) * within(~known), 0.0); out.append((r0, c0, z, w))
+    return out
+
 def GROUND(geo, x0, n1):
     import shapely
     from geo import inv, to_local
     from scipy import ndimage
     bands, waters = along(geo); water = shapely.union_all([g for _, g in waters]); shapely.prepare(water); out = []
+    out += LAND(geo, x0, n1)      # first, for a neighbourhood with a word of its own has the last one
     # the bands come last, for near a creek they are smoothed less
     for area, smooth, dry in [(to_local(g), SMOOTH, False) for _, g in surveyed()] + [(to_local(g), SMOOTH, True) for _, g in surveyed('lidar_ground')] + [(*b, True) for b in bands]:
         a, b, c, d = area.buffer(FADE).bounds

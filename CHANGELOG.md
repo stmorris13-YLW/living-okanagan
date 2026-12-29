@@ -4,6 +4,13 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### The ground round Vernon (29 December 2026)
+
+- **Vernon stands on surveyed ground**: 243 square kilometres from Ellison Landing to Lavington and Kedleston come from the federal laser survey of
+  2018. They lay 5 to 8 m too high beside lakes that did not, so beaches ended in a wall and docks ran downhill. The usual error is now under a metre.
+  Kalamalka Lake lies half a metre lower, near the level the survey found, Kal Beach has its whole pier, and no dock climbs the cliffs any more. The ground of the reserves is as it was.
+- **Engine, for any city:** `docks` in `bake.json` names smaller lakes whose docks lie level over the water, whatever the shore beside them.
+
 ### SilverStar (26 December 2026)
 
 - **The map reaches 9 km further north, to SilverStar**: its village, the runs by difficulty, the lifts with moving cabins and chairs on their
