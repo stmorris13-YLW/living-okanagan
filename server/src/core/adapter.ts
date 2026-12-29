@@ -62,9 +62,14 @@ export interface Adapter {
 /** Use in each adapter file: `export default defineAdapter({...})` (an array is fine too). */
 export const defineAdapter = <T extends Adapter | Adapter[]>(a: T): T => a;
 
+/** What an error page says, without its markup. A map server puts its reason after 300 characters of XML heading, where a cut would lose it. */
+export function saidIn(body: string): string {
+  const b = body.slice(0, 5000), reason = /<(?:\w+:)?(?:ExceptionText|ServiceException)\b[^>]*>([\s\S]*?)<\//.exec(b)?.[1];
+  return (reason ?? (/^\s*</.test(b) ? b.replace(/<(style|script)\b[\s\S]*?(<\/\1>|$)/gi, ' ').replace(/<[^>]*(>|$)/g, ' ') : b)).replace(/\s+/g, ' ').trim();
+}
 export class HttpError extends Error {
   constructor(public status: number, public url: string, public retryAfterMs?: number, body = '') {
-    super(`HTTP ${status} ${new URL(url).host}${body ? ': ' + body.slice(0, 160) : ''}`);
+    const said = saidIn(body).slice(0, 160); super(`HTTP ${status} ${new URL(url).host}${said ? ': ' + said : ''}`);
   }
 }
 

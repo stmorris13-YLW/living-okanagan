@@ -4,6 +4,12 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Wildfires that keep coming (29 December 2026)
+
+- **The wildfire feed gets over a refusal.** The Province's map server turns a good question down now and then. It is asked again within seconds, not
+  after 2 to 15 minutes, and fires are shown even when their perimeters do not come.
+- **Engine, for any city:** when a source answers with an error page, Data sources and the log say its reason, without the markup.
+
 ### Campgrounds, pools and watersheds (29 December 2026)
 
 - **Provincial campgrounds say when they open**, how many sites there are, what is there, and lead to where one books. From BC Parks, with the day it was read.
