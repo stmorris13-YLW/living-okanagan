@@ -37,8 +37,8 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q026 | The ground round Vernon from the laser survey | MAP-058 | implementation | review | authorised by the user, 29 December 2026: the ground around Vernon built from the federal laser survey and tested, with pictures before and after and the new size of the map; on a branch only, no map release and nothing live without a separate yes; branch `claude/vernon-ground` |
 | Q027 | The age of the weather, and warnings out of reach | MAP-055 | implementation | review | authorised by the user, 29 December 2026: the age of the weather line, no hill figure from old snow stations, and a line when weather warnings cannot be reached; branch `claude/sharp-fermat-eyaz83` | Q006, Q020 |
 | Q028 | Two faults of the layers: lost choices, vanishing marks | MAP-057 | implementation | review | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` | Q006 |
-| Q029 | The phone: panels, places in sight, room for a finger | MAP-008 | implementation | in_progress | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` | Q021, Q006 |
-| Q030 | The first visit: a line that moves, and a trial of coarse heights | MAP-008 | implementation | in_progress | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` | Q021 |
+| Q029 | The phone: panels, places in sight, room for a finger | MAP-008 | implementation | review | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` | Q021, Q006 |
+| Q030 | The first visit: a line that moves, and a trial of coarse heights | MAP-008 | implementation | review | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` | Q021 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -632,7 +632,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-COURTS has changed `app.ts`, `main.ts` and `style.css` on its branch |
 | Before starting | Q006 is on the same branch |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no condition is open |
 | Authorisation | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | the three emulated phones are measured again both ways up: a panel upright takes no more than half the screen, the place is in sight beside its card, no control but links in text is under 44 px; a computer looks as before |
@@ -650,7 +650,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | none other |
 | Before starting | read `web/src/engine/tiles.ts` |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no condition is open |
 | Authorisation | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | on a slowed connection the line moves as the file comes; hills, shores and towns are compared in pictures; nothing of the map file, its format or its release has changed |

@@ -4,7 +4,7 @@
 |---|---|
 | Task | ten items of the backlog side by side: Q002, Q003, Q006, Q008 and Q019 to Q024 |
 | Status | active |
-| In short | search, feeds that fail, the age of the weather, 44 park cards and speed measuring built; seven assessments written |
+| In short | search, feeds that fail, the age of the weather, 44 park cards, the phone, the loading line, speed measuring and a check of the site built; seven assessments written |
 | Branch | `claude/sharp-fermat-eyaz83` |
 | Owner | the session `session_01VtiR9Qs4pJAKzZmtEp6FcU`, with an agent for each item |
 | Owns | `web/src/main.ts` `web/src/ui/app.ts` `web/src/style.css` `web/src/ui/place.ts` `web/src/live/layers.ts` (while Q006 is in progress: the user's rule of 25 December 2026, "Who holds the shared files" in the work queue) |
@@ -16,14 +16,14 @@
 | Session | LO · BATCH · Ten backlog items, `session_01VtiR9Qs4pJAKzZmtEp6FcU` |
 | Worktree | the session's own container, with a local worktree for each item beside it. Nothing is pushed from those: finished work is brought together here |
 | Agreed shared files | none owned by another |
-| Modifies | `docs/WORK-QUEUE.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/GEOGRAPHIC-OPPORTUNITIES.md` `docs/KELOWNA.md` `docs/ADAPTERS.md` `CHANGELOG.md` `shared/city.ts` `shared/model.ts` `server/src/core/` (adapter, http, runtime, store, stream) `server/src/main.ts` `server/src/intel/engine.ts` `server/src/adapters/` (aircraft, earth, sky, gtfs-rt) `web/src/live/field.ts` `web/src/ui/search.ts` and `web/src/ui/age.ts` (new) `tools/bake/shapes.py` `tools/bake/cut.py` (new) `tools/dev/` (browser, perf, perf-judge, site) `cities/kelowna/city.json` `cities/kelowna/registry/sources.json` `cities/kelowna/places/lakecountry.json` `cities/kelowna/places/coldstream.json` |
+| Modifies | `docs/WORK-QUEUE.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/GEOGRAPHIC-OPPORTUNITIES.md` `docs/KELOWNA.md` `docs/ADAPTERS.md` `CHANGELOG.md` `shared/city.ts` `shared/model.ts` `server/src/core/` (adapter, http, runtime, store, stream) `server/src/main.ts` `server/src/intel/engine.ts` `server/src/adapters/` (aircraft, earth, sky, gtfs-rt) `web/src/live/field.ts` `web/src/ui/search.ts` and `web/src/ui/age.ts` (new) `web/src/engine/camera.ts` `web/src/engine/tiles.ts` `web/src/engine/download.ts` (new) `web/src/ui/dom.ts` `tools/bake/shapes.py` `tools/bake/cut.py` (new) `tools/dev/` (browser, perf, perf-judge, site) `.github/workflows/site.yml` (new) `cities/kelowna/city.json` `cities/kelowna/registry/sources.json` `cities/kelowna/places/lakecountry.json` `cities/kelowna/places/coldstream.json` |
 | Depends on | nothing |
-| Tests | on `c7e10e3`: Kelowna and Boston in full on `0497848` (916 passed, 2 skipped; 665 passed, 6 skipped), and types; since then only tools and documents, whose tests pass. All 23 tests of the bake with `CITY=kelowna`. The ten views on `c6656d6`: nothing heavier. Seen on screen, without live feeds, at computer and phone size: the search, the sentence about outlines, a failed file of names, the weather line, the hill figure and the warnings line. Not looked at: the new park cards in summer light, another city, a real phone. **Not run: a full build**, which waits for main to be brought in (17 commits). `cities/kelowna/audit/test_audit.py` fails, as it did before this work |
-| Next action | bring in main, when the user agrees; then the tests and the builds of Kelowna and Boston |
-| Stopped at | `c7e10e3` |
-| Done | all ten items, and Q025, Q027 and Q028 |
+| Tests | on `26dd194`, with main at `7e11426` and its map `c71a60c715` in: types; Kelowna 945 passed, 2 skipped; Boston 693 passed, 6 skipped; both builds. All 23 tests of the bake with `CITY=kelowna`, before main came in. Seen on screen, without live feeds, in Chromium only: small and large iPhone and Android, imitated, both ways up, a tablet, and a computer compared box by box with the page before. The ten views on the new map: being measured. **Not tried: a real phone, Safari**, live buses on a phone, Boston on screen. `cities/kelowna/audit/test_audit.py` fails, as it did before this work |
+| Next action | the user decides whether a pull request is opened; a yes to that is no yes to its merge |
+| Stopped at | `26dd194`, and after it the kept run of the ten views and these records |
+| Done | all ten items, and Q025, Q027, Q028, Q029 and Q030; main is in, as the user agreed |
 | Not done | what the documents propose and the user has not said yes to |
-| Reviewed | the shared code up to `ba8b22f` by a second agent that did not build it, 29 December 2026: five findings, one of them against the rule on First Nations reserves, all put right in `0497848`. A second check, of what came after, is under way |
+| Reviewed | by agents that did not build it, 29 December 2026: the shared code up to `ba8b22f` (five findings, one of them against the rule on First Nations reserves, put right in `0497848`); what came after, up to `c7e10e3` (seven findings, put right in `69ab9eb`); the phone and the loading line, up to `366e498` (twelve findings, put right in `efad97e` and `26dd194`). `26dd194` itself was tried again by its builder only |
 | Defects | the bus lines are whole only from the next map release; [the phone's faults](../PHONE-FAULTS.md); `tools/bake/pipes.mjs` writes over `o/meta.json`; W.A.C. Bennett's clock tower is in the search twice |
-| Decisions | bringing in main; phone steps 1 to 3 and the first visit ([questions](../PHONE-FAULTS.md#what-you-have-to-decide)); the limits and a daily check ([questions](../PERFORMANCE.md#what-you-have-to-decide)); the layers ([steps](../LAYER-ARCHITECTURE.md#the-steps)) |
-| Ready to integrate | no: main has to be brought in and the builds run |
+| Decisions | a pull request; coarse heights shown first ([questions](../PHONE-FAULTS.md#what-you-have-to-decide)); the layers ([steps](../LAYER-ARCHITECTURE.md#the-steps)) |
+| Ready to integrate | yes, when the user says so: main at `7e11426` is in, tests and builds pass |
