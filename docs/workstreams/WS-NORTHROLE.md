@@ -20,9 +20,10 @@
 | Depends on | nothing |
 | Tests | the 107 tests of the governance rules and the hooks |
 | Next action | none here: the release is in WS-NORTHEND |
+| Stopped at | `1e4e0f5` |
 | Done | the row names WS-NORTHEND |
 | Not done | none |
-| Reviewed | the user, who merges it |
+| Reviewed | nobody but its builder yet: one line, for the user to read before they merge it |
 | Defects | none known |
 | Decisions | none |
 | Ready to integrate | yes |
