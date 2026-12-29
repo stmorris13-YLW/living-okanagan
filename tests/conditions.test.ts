@@ -4,11 +4,13 @@ import { CITY, cityFiles, type City } from '../shared/city.ts';
 import { toLat, toLon } from '../shared/geo.ts';
 import type { CityEvent, Entity, SourceHealth, SourceRecord } from '../shared/model.ts';
 import { METRIC } from '../shared/units.ts';
-import { figure, LIMITS, speaks, stations, type Measure, type Station } from '../web/src/live/conditions.ts';
+import { figure, LIMITS, speaks, stations, STEADY, WIND_REACH, type Measure, type Spot, type Station } from '../web/src/live/conditions.ts';
 import { nearest, type Met } from '../web/src/live/field.ts';
 import type { Live } from '../web/src/live/store.ts';
 import { setRecords } from '../web/src/live/trust.ts';
-import { away, Conditions, knownOf, nearWords, valueOf, windWords, type Around, type Place } from '../web/src/ui/conditions.ts';
+import { away, Conditions, knownOf, nearWords, official, valueOf, windWords, type Around, type Place } from '../web/src/ui/conditions.ts';
+import { inside } from '../web/src/engine/inside.ts';
+import { Search, type Thing } from '../web/src/ui/search.ts';
 import { settle } from '../web/src/ui/settle.ts';
 
 // as much of a page as the panel needs: there is no browser here
@@ -24,7 +26,7 @@ class E extends N {
   insertBefore(n: N, at: N | null) { n.remove(); this.childNodes.splice(at ? this.childNodes.indexOf(at) : this.childNodes.length, 0, n); n.parentNode = this; }
   hasAttribute(k: string) { return k in this.map; } getAttribute(k: string) { return this.map[k] ?? null; } setAttribute(k: string, v: string) { this.map[k] = String(v); } removeAttribute(k: string) { delete this.map[k]; }
   addEventListener(k: string, f: (e: object) => void) { this.on[k] = f; } focus() { doc.activeElement = this; } contains(n: N | null): boolean { for (; n; n = n.parentNode) if (n === this) return true; return false; }
-  all(): E[] { return this.children.flatMap((c) => [c, ...c.all()]); } querySelector() { return null; }
+  all(): E[] { return this.children.flatMap((c) => [c, ...c.all()]); } querySelector(t: string) { return this.all().find((e) => e.nodeName === t.toUpperCase()) ?? null; } querySelectorAll(q: string) { if (q !== '[data-k]') throw new Error(q); return this.all().filter((e) => e.dataset.k !== undefined); }
 }
 let drawer: E; const doc = { activeElement: null as E | null, createElement: (t: string) => new E(t), createElementNS: (_: string, t: string) => new E(t), createTextNode: (s: string) => new N(s), addEventListener: () => {} };
 beforeAll(() => { drawer = new E('section'); vi.stubGlobal('Node', N); vi.stubGlobal('Element', E); vi.stubGlobal('HTMLElement', E); vi.stubGlobal('document', doc); vi.stubGlobal('addEventListener', () => {}); vi.useFakeTimers(); });
@@ -62,6 +64,22 @@ describe('a figure for a place', () => {
   });
   it('is left out where no station is near enough, with the nearest named', () => { expect(fig('temp', 40000, 400, world(valley))).toMatchObject({ is: 'far', near: { st: { name: 'C' } } }); expect(fig('wind', 0, 1500, world(valley))).toMatchObject({ is: 'far', near: { st: { name: 'A' }, up: -1100 } }); });
   it('is a wind between stations a little farther than one may stand', () => { const f = fig('wind', 13000, 420, world(valley)); expect(f).toMatchObject({ is: 'worked', n: 2 }); if (f.is === 'worked') { expect(f.v).toBeCloseTo(3, 1); expect(f.deg).toBeCloseTo(180, 0); } });
+  const W = (id: string, x: number, mps: number, deg?: number, y = 400, h = 10): Met => ({ id: 'weather-stations:' + id, name: id, x, z: 0, y, mps, deg, h, at: NOW - 20 * MIN }), blow = (l: Met[], p: Partial<Spot> = {}) => figure('wind', { x: 0, z: 0, y: 400, ...p }, stations(world([]), l, () => 0, RECS), l);
+  it('is no wind where they blow against each other, though a mean of them would be calm', () => {
+    expect(blow([W('n', -6000, 8, 0), W('s', 6000, 8, 180)])).toMatchObject({ is: 'far', mixed: true }); expect(blow([W('n', -6000, 8, 0), W('e', 6000, 8, 90)])).toMatchObject({ is: 'far', mixed: true });
+    const same = blow([W('n', -6000, 8, 0), W('e', 6000, 8, 50)]); expect(same).toMatchObject({ is: 'worked', n: 2 }); if (same.is === 'worked') { expect(same.v / 8).toBeGreaterThan(STEADY); expect(same.deg).toBeCloseTo(25, 0); } expect(blow([W('n', -6000, 0.2), W('s', 6000, 0.3, 180)])).toMatchObject({ is: 'worked' });
+  });
+  it('is no wind from one station alone, nor from one far above or below, nor against one that does not tell from where', () => {
+    expect(blow([W('only', 7000, 8, 0)]).is).toBe('far'); expect(blow([W('near', 7000, 8, 0), W('beyond', WIND_REACH + 1, 8, 0)]).is).toBe('far'); expect(blow([W('ridge', 3000, 14, 270, 1300), W('ridge2', 4000, 14, 270, 1300)]).is).toBe('far'); expect(blow([W('down', 3000, 14, 270, 400), W('down2', 4000, 14, 270, 400)], { y: 1300 }).is).toBe('far');
+    expect(blow([W('dumb', 6000, 6), W('calm', 7000, 0.3), W('calm2', 7500, 0.3)])).toMatchObject({ is: 'far', mixed: true });
+  });
+  it('waits while the height is not known, and does not say that none is near', () => { for (const m of ['temp', 'wind'] as Measure[]) expect(fig(m, 0, undefined, world(valley))).toEqual({ is: 'waits' }); expect(fig('temp', 0, undefined, world([]))).toEqual({ is: 'silent' }); });
+  it('of snow is none on open water, and waits while that is not known', () => { const l = world(valley), at = (wet?: boolean | null, m: Measure = 'snow') => figure(m, { x: 0, z: 0, y: 400, wet }, by(l), metsOf(l)).is; expect([at(true), at(null), at(false), at()]).toEqual(['water', 'waits', 'read', 'read']); expect([at(true, 'temp'), at(null, 'temp')]).toEqual(['read', 'read']); });
+  it('has the age of its own reading where a station said something newer', () => {
+    const e = snow('S', 0, 400, 65); (e.props.readings as { t?: number }[])[0].t = NOW - 5 * H; expect(fig('snow', 0, 400, world([e]))).toMatchObject({ is: 'read', near: { st: { t: NOW - 5 * H, state: 'late' } } });
+    (e.props.readings as { t?: number }[])[0].t = NOW - 7 * H; const v = by(world([e])); expect(v.snow).toEqual([]); expect(v.gone.snow).toMatchObject([{ name: 'S', t: NOW - 7 * H }]);
+  });
+  it('keeps apart what has stopped or run out, though the page still has it', () => { const old = wx('Old', 0, 400, 1, { mps: 2, deg: 0, min: 200 }), out = { ...wx('Out', 0, 400, 1, { mps: 2, deg: 0, min: 100 }), expires: NOW - 1 }, l = world([old, out]), v = by(l, metsOf(l).slice(0, 1)); expect([v.temp, v.wind]).toEqual([[], []]); expect(v.gone.temp.map((s) => s.name)).toEqual(['Old', 'Out']); expect(v.gone.wind.map((s) => s.name)).toEqual(['Old', 'Out']); });
   it('of snow follows the height, within reach of the stations that stand for the hills', () => {
     const env = { stations: [{ id: 'S' }, { id: 'T' }] }, l = world([...valley, ...hills]), f = fig('snow', 12000, 1550, l, env); expect(f).toMatchObject({ is: 'worked', n: 3, from: ['weather-stations', 'mountain-snow'] }); if (f.is === 'worked') expect(f.v).toBeCloseTo(0.6, 2);
     expect(fig('snow', 12000, 2300, l, env).is).toBe('far'); expect(fig('snow', 60000, 1550, l, env).is).toBe('far'); expect(fig('snow', 12000, 1550, l, { stations: [{ id: 'S' }] }).is).toBe('far');
@@ -77,8 +95,10 @@ describe('how it is written', () => {
     expect(valueOf('temp', -3.6)).toBe(METRIC ? '−4°' : '26°'); expect(valueOf('temp', -0.3)).toBe(METRIC ? '0°' : '31°'); expect(valueOf('snow', 0.65)).toBe(METRIC ? '65 cm' : '26 in'); expect(windWords(4.2, 138)).toBe(METRIC ? '15 km/h from the south-east' : '9 mph from the south-east'); expect(windWords(0.3, 90)).toBe('Calm');
     expect([away(340), away(6240), away(43200), away(5000)]).toEqual(METRIC ? ['350 m', '6.2 km', '43 km', '5 km'] : ['0.2 mi', '3.9 mi', '27 mi', '3.1 mi']);
   });
-  it('an estimate is never written as a reading is', () => { for (const [m, v] of [['temp', 3], ['temp', -2], ['wind', 5], ['wind', 0], ['snow', 0.5], ['snow', 0]] as [Measure, number][]) { const w = valueOf(m, v, 90, undefined, true); expect(w).not.toBe(valueOf(m, v, 90)); expect(w).toMatch(/^(About|Probably) /); } });
+  it('an estimate is never written as a reading is', () => { for (const [m, v] of [['temp', 3], ['temp', -2], ['wind', 5], ['wind', 0], ['snow', 0.5], ['snow', 0], ['snow', 0.002]] as [Measure, number][]) { const w = valueOf(m, v, 90, undefined, true); expect(w).not.toBe(valueOf(m, v, 90)); expect(w).toMatch(/^(About|Probably) /); } expect(valueOf('snow', 0.002, undefined, undefined, true)).toBe('Probably none'); });
   it('the station has its distance, and its height where that differs', () => { const n = (far: number, up?: number) => nearWords({ st: {} as Station, far, up }); expect(n(6240, -42)).toBe(METRIC ? '6.2 km away, 40 m lower' : '3.9 mi away, 100 ft lower'); expect(n(6240, 5)).toBe(METRIC ? '6.2 km away' : '3.9 mi away'); expect(n(10)).toBe('here'); });
+  it('a station whose place is given to about 1 km is never "here", nor so many metres off', () => { const n = (far: number) => nearWords({ st: { rough: 1000 } as Station, far, up: 0 }); expect([n(0), n(300), n(350), n(1300), n(6240)]).toEqual(METRIC ? ['within 1 km', 'within 1 km', 'about 1 km away', 'about 1 km away', 'about 6 km away'] : ['within 0.6 mi', 'within 0.6 mi', 'about 1 mi away', 'about 1 mi away', 'about 4 mi away']); });
+  it('an address is called official only where the official page is, and safe', () => { const p = 'https://www.drivebc.ca/'; expect(official('https://www.drivebc.ca/x?y=1', p)).toBe('https://www.drivebc.ca/x?y=1'); for (const u of ['http://www.drivebc.ca/x', 'https://evil.example/x', 'https://www.drivebc.ca.evil.example/', 'https://www.drivebc.ca@evil.example/', 'javascript:alert(1)', '', undefined]) expect(official(u, p), String(u)).toBeUndefined(); });
   it('a source that failed says so with the time of its last word', () => { const l = world([], { ill: [health('air-quality-health', { state: 'error', entities: 0, newestObservation: NOW - 7 * H })] }); expect(knownOf(['airquality'], l, RECS)).toMatchObject({ age: 'stopped, last read 7 h ago', ill: true, who: 'air-quality-health office' }); expect(knownOf(['airquality'], l, [])).toMatchObject({ basis: [], ill: false, who: '' }); });
 });
 
@@ -94,10 +114,26 @@ describe('what stands on the page', () => {
   });
 });
 
+describe('what may be compared', () => {
+  it('is nothing that is a reserve, is named after one or stands in one, whatever was typed', () => {
+    const T = (n: string, x: number, o: Partial<Thing> = {}): Thing => ({ n, k: 'Pitch', sort: 'place', x, z: 0, w: 1, open() {}, ...o }), l = [T('Somewhere 9', 0, { sort: 'area' }), T('Soccer field, Somewhere 9', 5000), T('Shop', 10, { also: [['store', 1]] }), T('Tour', 5000, { sort: 'tour' }), T('Other field', 5000), T('Highway 97', 5000, { sort: 'street' })];
+    const s = new Search((x) => (x < 100 ? 'Somewhere 9' : 'Midtown')); s.learn(l, ['Somewhere 9', 'Midtown']); const got = (q: string) => s.find(q).hits.filter((h) => s.comparable(h.t)).map((h) => h.t.n);
+    for (const q of ['somewhere 9', 'somewhere', 'soccer field', 'shop', 'store', 'tour']) expect(got(q), q).toEqual([]); expect(got('field')).toEqual(['Other field']); expect(got('highway 97')).toEqual(['Highway 97']);
+  });
+  it('a point is on water if a tile has it in one of its triangles', () => { const p = [0, 5, 0, 0, 100, 5, 0, 0, 0, 5, 100, 0], i = [0, 1, 2]; expect(inside(p, i, 20, 20)).toBe(true); expect(inside(p, [0, 2, 1], 20, 20)).toBe(true); expect(inside(p, i, 80, 80)).toBe(false); expect(inside([], [], 0, 0)).toBe(false); });
+});
+
+/** the selectors of a sheet, one by one, with those inside @media */
+const selectors = (css: string) => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((q) => !q.startsWith('@')).flatMap((q) => q.split(/,(?![^(]*\))/)).map((q) => q.trim());
+it('every rule of the panel keeps to the panel: no other word of the page is dressed by it', () => {
+  const css = readFileSync(new URL('../web/src/style.css', import.meta.url), 'utf8'), at = css.indexOf('/* present conditions, and places side by side'); expect(at).toBeGreaterThan(0); const end = css.indexOf('\n/*', at + 3), ours = selectors(css.slice(at, end < 0 ? undefined : end));
+  expect(ours.length).toBeGreaterThan(50); expect(ours.filter((q) => !/^(:where\(\.cond\)|\.cond)[ .]/.test(q))).toEqual([]); expect(selectors(css).filter((q) => /\.off\b/.test(q) && !/cond|status/.test(q))).toEqual([]);
+});
+
 describe.runIf(CITY.conditions)('the panel', () => {
   const K: Place = { id: 'k', n: 'Kay', k: 'Town', x: 0, z: 0 }, B: Place = { id: 'b', n: 'Bee', k: 'Hill', x: 60000, z: 0 }, C: Place = { id: 'c', n: 'Cee', k: 'Town', x: 500, z: 0 };
   function panel(live: Live, o: Partial<Around> = {}) {
-    setRecords(RECS); drawer.replaceChildren(); let next = K; const went: string[] = [], p = new Conditions({ live, drawer: drawer as never, mets: () => metsOf(live), height: () => 400, then: () => null, back: () => {}, trial: () => false, warm: () => false, setWarm: () => {}, go: (id) => went.push(id), event: (id) => went.push(id), fly: (x) => went.push('fly ' + Math.round(x)), find: () => [], here: () => next, ...o }); p.render();
+    setRecords(RECS); drawer.replaceChildren(); let next = K; const went: string[] = [], p = new Conditions({ live, drawer: drawer as never, mets: () => metsOf(live), height: () => 400, then: () => null, back: () => {}, trial: () => false, warm: () => false, setWarm: () => {}, go: (id) => went.push(id), event: (id) => went.push(id), fly: (x) => went.push('fly ' + Math.round(x)), find: () => [], here: () => next, wet: () => Promise.resolve(false), ...o }); p.render();
     const press = (t: string) => { const b = drawer.all().find((e) => e.nodeName === 'BUTTON' && e.textContent.startsWith(t)); if (!b) throw new Error('no button ' + t); b.on.click({}); }, row = (k: string) => drawer.all().find((e) => e.dataset.k === k)!;
     return { p, went, press, row, text: () => drawer.textContent, side: (...l: Place[]) => { press('Places side'); for (const q of l) { next = q; press('Add the middle'); } } };
   }
@@ -122,6 +158,29 @@ describe.runIf(CITY.conditions)('the panel', () => {
     let then: number | null = null; const q = panel(world([airport()]), { then: () => then }), cond = drawer.all().find((e) => e.className === 'cond')!; expect(q.text()).toContain('Kelowna Airport');
     cond.on.pointerdown({}); then = NOW - 7 * H; q.p.turned(); expect(q.text()).toContain('The map shows another time'); expect(q.text()).not.toMatch(/Observed|Kelowna Airport/); then = null; q.p.turned(); expect(q.text()).toContain('Kelowna Airport');
   });
+  it('leaves out an address that is not the official page\'s, and shows one line at least of what is minor', () => {
+    const far = 'https://weather.gc.ca/en/location/index.html?coords=50.267,-119.272', q = panel(world([], { events: [event('weather-alerts:1', 'weather-alerts', { url: far }), event('wildfires-bc:1', 'wildfires-bc', { url: 'https://evil.example/x' }), ...['a', 'b', 'c'].map((i) => event('drivebc:' + i, 'drivebc', { title: 'Slippery ' + i, severity: 0 }))] }));
+    const hrefs = drawer.all().map((e) => (e as never as { href?: string }).href ?? e.map.href).filter(Boolean); expect(hrefs).toContain(far); expect(hrefs.join()).not.toContain('evil'); expect(q.text()).toContain('Slippery a'); expect(q.text()).not.toContain('Slippery b');
+    q.press('Show all 3'); expect(q.text()).toContain('Slippery c'); expect(doc.activeElement!.textContent).toContain('Slippery b');
+  });
+  it('gives no figure of an instrument that has stopped, and names it', () => {
+    const s = snow('2F05P', 0, 1780, 65, 450), q = panel(world([airport(200), s, sensor('river-gauges:08NM083', 'Okanagan Lake', 0, 0, 342, { readings: [{ name: 'Level', value: 341.6, unit: 'm' }] }, 500), aqhi('JAFUV', 0, 2, 300)], { env: { skies: [{ name: 'Kelowna', lat: 49, lon: -119, t: NOW - 4 * H, text: 'Cloudy' }] } }));
+    for (const k of ['g:mountain-snow:2F05P:snow', 'g:weather-stations:1123939:c', 'g:weather-stations:1123939:wind', 'g:river-gauges:08NM083:', 'g:air-quality-health:JAFUV:', 'sky:Kelowna']) expect(q.row(k).textContent, k).toMatch(/stopped, last read \d+ h ago.*No reading/); expect(q.text()).not.toMatch(/65 cm|341\.6|Cloudy/);
+    for (const [k, n] of [['g:snow', '2F05P'], ['g:temp', 'Kelowna Airport'], ['g:wind', 'Kelowna Airport'], ['g:water', 'Okanagan Lake'], ['g:air', 'JAFUV']]) { expect(q.row(k).textContent, k).toContain('no reading'); expect(q.row(k).textContent, k).toContain(`Stopped: ${n}, last read`); }
+    q.side(K); expect(q.row('v:temp').textContent).toMatch(/No reading now.*Kelowna Airport has stopped, last read 3 h ago/);
+  });
+  it('gives none either once the connection has been gone for hours', () => { const l = { ...world([airport()]), connected: false, now: () => NOW + 9 * H } as unknown as Live, q = panel(l); expect(q.text()).toContain('No connection just now'); expect(q.row('g:weather-stations:1123939:c').textContent).toMatch(/last read 9 h ago.*No reading/); expect(q.row('g:temp').textContent).toContain('Stopped: Kelowna Airport'); expect(q.text()).not.toContain('1°'); });
+  it('gives the age of the depth, and not of the air beside it', () => { const s = snow('2F05P', 0, 1780, 65, 1); (s.props.readings as { t?: number }[])[0].t = NOW - 5 * H; expect(panel(world([s])).row('g:mountain-snow:2F05P:snow').textContent).toMatch(/late, read 5 h ago.*65 cm/); });
+  it('says of a place on water that snow is not told there, and of land that has not come that it waits', async () => {
+    let y: number | undefined; const s = snow('Shore', 0, 400, 12), q = panel(world([airport(), s]), { height: () => y, wet: (x) => Promise.resolve(x === 0) }); q.side(K, C); expect(q.row('v:temp').textContent).toContain('Waiting for the land of this place'); expect(q.row('v:temp').textContent).not.toContain('No station near enough');
+    y = 400; await Promise.resolve(); await Promise.resolve(); q.p.render(); const t = q.row('v:snow').children.map((c) => c.textContent); expect(t[0]).toBe('No figure on waterIt is measured on land'); expect(t[1]).toContain('12 cm');
+  });
+  it('puts the keyboard on after Back to now, and keeps the running time out of what is read aloud', () => {
+    let then: number | null = NOW - 7 * H; const q = panel(world([airport()]), { then: () => then, back: () => { then = null; } }), said = () => drawer.all().filter((e) => e.map.role === 'status' && e.isConnected).map((e) => e.textContent), a = said(); then += H; q.p.turned(); expect(said()).toEqual(a); expect(a.join()).toContain('The map shows another time'); q.press('Back to now'); expect(doc.activeElement!.textContent).toBe('The valley');
+  });
+  it('goes on after a press whose end nobody told', () => { const l = world([airport()]), q = panel(l), cond = drawer.all().find((e) => e.className === 'cond')!, tick = vi.spyOn(Date, 'now'); let t = Date.now(); tick.mockImplementation(() => t); cond.on.pointerdown({}); l.entities.clear(); t += 6000; vi.advanceTimersByTime(1000); expect(q.text()).not.toContain('Silent since'); t += 6000; vi.advanceTimersByTime(1000); tick.mockRestore(); expect(q.text()).toContain('Silent since you came: Kelowna Airport'); });
+  it('answers alike for whatever it does not offer', () => { const q = panel(world([])); q.press('Places side'); const inp = drawer.all().find((e) => e.nodeName === 'INPUT' && e.map['aria-label']?.startsWith('Add a place'))!; inp.value = 'Somewhere 9'; inp.on.input({}); expect(q.text()).toContain('Nothing to compare by that name.'); expect(q.text()).not.toContain('Somewhere'); });
+  it('has a group for what a city measures besides', () => { const q = panel(world([{ ...sensor('my-buoy:1', 'A buoy', 0, 0, 342, { readings: [{ name: 'Waves', value: 0.3, unit: 'm' }] }), kind: 'buoy' }, sensor('weather-stations:hum', 'A hygrometer', 0, 0, 342, { readings: [{ name: 'Humidity', value: 40, unit: '%' }] })])); expect(q.row('g:buoys').textContent).toMatch(/1 reporting.*A buoyWaves.*0.3 m/); expect(q.row('g:other').textContent).toMatch(/Other instruments1 reporting.*A hygrometerHumidity.*40 %/); });
   it('names no time while the clock has not got there', () => { const q = panel(world([]), { then: () => 0 }); expect(q.text()).toContain('The map shows another time. What'); });
   it('keeps up by the clock where ticks come late, and names what fell silent since', () => {
     const l = world([airport()]), q = panel(l), tick = vi.spyOn(Date, 'now'); let t = Date.now(); tick.mockImplementation(() => t); vi.advanceTimersByTime(1000); l.entities.clear(); t += 6000; vi.advanceTimersByTime(1000); tick.mockRestore(); expect(q.text()).toContain('Silent since you came: Kelowna Airport');

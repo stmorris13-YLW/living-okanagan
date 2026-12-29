@@ -2,7 +2,7 @@
  * Snow, frost and warmth by height. A valley can be green under white hills, so a city with high ground is not given one
  * depth of snow: stations at different heights are joined into a curve, and the ground is whitened by its own height.
  */
-export interface SnowStation { id: string; name: string; lat: number; lon: number; /** metres above the sea */ z: number; /** metres of snow on the ground */ depthM?: number; tempC?: number; at?: number }
+export interface SnowStation { id: string; name: string; lat: number; lon: number; /** metres above the sea */ z: number; /** metres of snow on the ground */ depthM?: number; tempC?: number; /** the newest of what it said */ at?: number; /** when each of the two was read, where the feed tells */ depthAt?: number; airAt?: number }
 /** The env record "snow" (server): stations, and the frost of the winter so far at a few heights, in degree-days. */
 export interface SnowEnv { stations?: SnowStation[]; frost?: [number, number][]; season?: string }
 export type Curve = (z: number) => number;

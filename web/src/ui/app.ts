@@ -331,7 +331,7 @@ export class App {
     const near = (x: number, z: number, not = '') => { const a = this.hoodAt(x, z); return a && isReserve(a) ? null : this.whereabouts(x, z, not); }, fold = () => { if (small()) this.close(); };
     (this.conditions ??= new Conditions({ live: this.live, drawer: this.drawer, mets: () => this.hooks.mets?.() ?? [], height: (x, z) => (this.en.city.exact ? this.en.city.height(x, z) : undefined), then: () => (this.clock.isLive ? null : this.clock.now()), back: () => this.clock.goLive(), trial: () => !!this.clock.preview || this.clock.lightOffset != null,
       warm: () => !!w?.on, setWarm: (on) => { if (w) { w.on = on; this.layerChange(); this.renderInstruments(); } }, go, event: (id) => { fold(); this.select({ t: 'event', id }, true); }, fly: (x, z) => { fold(); this.fly(toLon(x), toLat(z), 3000); },
-      find: (q) => { this.learnt(); return shown(this.search.find(q, [], this.en.rig.goal).hits.filter((f) => f.t.sort !== 'tour' && !(f.t.sort === 'area' && isReserve(f.t.n))), 6, (t) => near(t.x, t.z, t.n)).rows.map(({ t, s }) => ({ id: idOf(t), n: t.n, k: s, x: t.x, z: t.z })); },
+      find: (q) => { this.learnt(); return shown(this.search.find(q, [], this.en.rig.goal).hits.filter((f) => this.search.comparable(f.t)), 6, (t) => near(t.x, t.z, t.n)).rows.map(({ t, s }) => ({ id: idOf(t), n: t.n, k: s, x: t.x, z: t.z, ...(t.sort === 'water' ? { wet: true } : {}) })); }, wet: (x, z) => this.en.city.onWater(x, z),
       here: () => { const { x, z } = this.en.rig.goal, a = near(x, z); return { id: `at:${Math.round(x)},${Math.round(z)}`, n: a ? `A point ${a.startsWith('near ') ? a : `in ${a}`}` : 'A point on the map', k: 'The middle of the map when added', x, z }; } })).render();
   }
   private renderReadings() {
