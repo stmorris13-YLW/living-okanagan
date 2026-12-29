@@ -518,7 +518,11 @@ def settle(base, ov_, rd_, x0, n0, allow, deep=None):
         for g in on: v, at, ix = f(v, at, ix, g)
         out = Mesh(); out.add(v, at, ix); return out
     laid = (lambda v, at, ix, g: lay.laid(v, at, ix, g, allow)) if deep is None else lambda v, at, ix, g: lay.eased(v, at, ix, g, deep, DECKED[near_ends(x0, n0)])
-    top = one(ov_, laid, on); return one(base, lay.parted, on[:1]), top, top if rd_ is ov_ else one(rd_, laid, on)
+    top = one(ov_, laid, on); only = None
+    if deep is not None:      # the ground is parted only where something lies on it: that is a third of what it costs everywhere
+        only = np.zeros(g.fold.shape, bool)
+        for M in {id(M): M for M in (ov_, rd_) if M.n}.values(): only |= lay.cells(np.concatenate(M.v)[np.concatenate(M.i).reshape(-1, 3)], on[0])
+    return one(base, lambda v, at, ix, g: lay.parted(v, at, ix, g, only), on[:1]), top, top if rd_ is ov_ else one(rd_, laid, on)
 def ground_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; bx = box(x0, n0, x0 + TILE, n0 + TILE)
     if not bx.intersects(LIMIT): return None

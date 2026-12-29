@@ -48,6 +48,7 @@ def test_the_rim_of_a_tile_is_split_the_other_way():
     """the ground's own squares at a tile's edge may be cut along the other diagonal: parted() first, or a street put on the ground as drawn lies under them"""
     j, i = np.unravel_index(G.fold.argmax(), G.fold.shape); x, n = i * C, j * C; e = np.array([[x, n], [x + C, n], [x + C, n + C], [x, n + C]]); b = np.column_stack([e, G.smooth(e[:, 0], e[:, 1]), np.zeros(4)]); t = np.array([[0, 1, 2], [0, 2, 3]]); other = t if lay.off(b[t], G).max() > .1 else np.array([[0, 1, 3], [1, 2, 3]])
     m = b[:, :2].mean(0); q = m + np.array([[-3, -3], [3, -3], [3, 3], [-3, 3]]); s = np.column_stack([q, G.smooth(q[:, 0], q[:, 1]), np.zeros(4)]); c = np.zeros((4, 4), 'u1'); S = lay.eased(s, c, t, G, .6)[0]; B, _, I = lay.parted(b, c, other, G)
+    m = lay.cells(s[t], G); assert m.sum() == 1 and m[j, i] and len(lay.parted(b, c, other, G, m)[2]) == len(I) and len(lay.parted(b, c, other, G, ~m)[2]) == 2, 'parted where nothing lies, or not where something does'
     assert lay.off(b[other], G).max() > .1 and lay.off(B[I], G).max() < .01 and abs(S[:, 2] - G.drawn(S[:, 0], S[:, 1])).max() < .05
 def test_flat_ground_costs_nothing():
     f = lay.Ground(np.full((12, 12), 400.), 0., 0., C); v, a, i = STREETS; v = v.copy(); v[:, 2] = 400; V, A, I = lay.laid(v, a, i, f, .25); assert len(I) == len(i) and np.allclose(V[I], v[i])
