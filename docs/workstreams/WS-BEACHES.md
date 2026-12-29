@@ -6,7 +6,7 @@
 | Kind | transition |
 | Status | checkpointed, paused; about a third done |
 | In short | main first; must coordinate shared files |
-| On main | none |
+| On main | what is done of it (pull request 8) |
 | Session | "Beaches build" (was "Living Okanagan governance transition checkpoint"), `session_01VtiR9P4Y66v3XbyYfC1pzF`. Verified session: idle, nothing unpushed |
 | Branch | `claude/practical-allen-jpphmr` |
 | Worktree | the session's own container (not checked since the push) |

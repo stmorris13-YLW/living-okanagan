@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Task | Join finished branches on one branch, and build and publish the map. First round, complete: Beaches (`ad89b25`), Gyro Beach (`3332b34`) and Rutland (`c38f5e0`), live since 25 December 2026 (pull request 8, map `35b1cece0c`). Second round: North End's surveyed ground (`148bcb1`), which the user agreed to on 25 December 2026 |
-| Status | ready for validation; the map is on `tiles`, and the pull request is a draft for the user to merge |
-| In short | ready for validation; its map is on `tiles`, the user merges |
-| On main | none |
+| Status | complete |
+| In short | complete: the map on surveyed ground was released, and newer maps have followed it |
+| On main | all of it (pull requests 3, 8, 17 and 19) |
 | Branch | `claude/next-release` |
 | Owner | the session "Midtown build" |
 | Owns | none |
@@ -18,4 +18,4 @@
 | Against main | the first round is all on main. The second: the merge of `148bcb1` (`951cfee`), `df2d226`, `be53bc2`, the merge of main (`08cadcd`) and the release commit. Nothing behind |
 | Depends on | nothing. The user chose the survey for the beaches and said yes to this release on 25 December 2026 |
 | Tests | with main in (`08cadcd`): types; Kelowna 492 passed, 2 skipped; Boston 441, Seattle 430, Toronto 445 passed; the bake's own tests. On `be53bc2`: page builds of Kelowna and Boston. Two full bakes of the released code gave the same map (`0f9517d669`, 93.5 MB packed, 84.6 before); the second bears another version, `9c6c84167c`, because the workers finish in another order: the tile list and 36 far tiles hold the same things in another order. Streets more than 6 cm under the drawn ground: 29.0 % before, 2.3 % now. A simulated phone, slowed six times: as fast as before; not tried on a real one |
-| Next action | the user merges the draft by hand; then see that the live site has the map. After it, before more neighbourhoods: the packed map nears the 100 MB that GitHub takes (gzip would make it 79 MB) |
+| Next action | none. The packed map is 83.2 MB since the release of WS-SILVERSTAR. Closed on 29 December 2026 by WS-HARDENING, to which the user left the judgement |

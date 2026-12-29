@@ -12,10 +12,11 @@ def test_fade():
     f = terrain.fade(np.linspace(0, terrain.FADE, 50)); assert (np.diff(f) <= 0).all()
 
 def ground(survey):
-    real, terrain.survey = terrain.survey, survey
+    """Kettle Valley and the towns of Kelowna. The land round Vernon has its own tests, in test_terrain.py"""
+    real, land, terrain.survey, terrain.LAND = terrain.survey, terrain.LAND, survey, lambda *a: []
     try:
         with tempfile.TemporaryDirectory() as d: return terrain.GROUND(d, X0, N1), len(os.listdir(os.path.join(d, 'misc')))
-    finally: terrain.survey = real
+    finally: terrain.survey, terrain.LAND = real, land
 
 def test_ground_is_laid_where_it_belongs():
     plane = lambda lon, lat: 500 + (lon + 119.5) * 900 + (lat - 49.79) * 1200          # a slope: smoothing leaves it as it was

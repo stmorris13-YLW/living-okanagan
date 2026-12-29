@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Task | The skill `/living-ok-build`: one feature from request to pushed branch, within these rules |
-| Status | ready for validation |
-| In short | ready for validation |
-| On main | none |
+| Status | complete |
+| In short | complete: /living-ok-build is on main |
+| On main | all of it (pull request 4) |
 | Branch | `claude/hopeful-planck-x7n0hj` |
 | Owner | the session "Living-ok-build project skill" |
 | Owns | none |
@@ -17,4 +17,4 @@
 | Modifies | `.claude/skills/living-ok-build/` `tests/living-ok-build-skill.test.ts` |
 | Depends on | WS-PRODUCT, for the work queue it reads |
 | Tests | in the handover of its branch |
-| Next action | the first live trial, with Q001 |
+| Next action | none. Its first live trial was to be Q001. That is complete, but no trial is recorded. Closed on 29 December 2026 by WS-HARDENING, to which the user left the judgement |

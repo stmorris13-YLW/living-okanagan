@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Task | Kelowna's buildings at their surveyed heights, from the City's 2021 building survey, outside the neighbourhoods that have them already |
-| Status | ready for validation: on main and live |
-| In short | ready for validation: live since 25 December 2026 |
+| Status | complete |
+| In short | complete: the surveyed heights are on main and live |
 | On main | all of it (pull requests 23, 25 and 26) |
 | Branch | `claude/kelowna-heights` |
 | Owner | the session that made the coverage audit |
@@ -17,4 +17,4 @@
 | Modifies | `cities/kelowna/bake/more.py` (two lines) `cities/kelowna/bake/test_kettle.py` (what `more.py` adds) `cities/kelowna/tiles.env` (the release) `docs/KELOWNA.md` `docs/WORKTREE-REGISTER.md` (this entry) |
 | Depends on | nothing |
 | Tests | types; all tests and the page build for Kelowna, Boston and Seattle; the bake's own tests. A full bake of `63a8892` gave the map `5ebcb33b98`, 93.6 MB packed (93.5 before), on `tiles` since `cb579e8`, downloaded again and its checksum checked: 25,537 buildings change height, 10 towers come, the canal at Oyama is drawn, and some 30 ground tiles differ by a few points, as they do in a bake of main without the heights on the same machine. With it installed: Kelowna's tests (496 passed, 2 skipped) and the page build. Looked at by day, at night, in summer, in snow and at a phone's size, at a dozen places. Not on a real phone |
-| Next action | the user looks at the heights on the live site, and says whether the task is complete |
+| Next action | none. Whether the user has looked at the heights on the live site is not recorded: what they find wrong there is new work. Closed on 29 December 2026 by WS-HARDENING, to which the user left the judgement |
