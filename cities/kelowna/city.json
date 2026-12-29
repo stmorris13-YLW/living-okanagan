@@ -64,6 +64,7 @@
   ],
   "units": "metric",
   "look": "natural",
+  "share": true,
   "transit": [
     {
       "id": "bct",

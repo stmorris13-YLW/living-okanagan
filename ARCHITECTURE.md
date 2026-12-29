@@ -71,6 +71,12 @@ and a picture, which the server relays (`/city/tours/audio/...`, `/city/tours/im
 foot of the screen runs one (`web/src/live/tours.ts`). Boston's come from `cities/boston/bake/tours.py`, which needs a free National
 Park Service key at bake time only.
 
+**Links.** The address bar shows the camera (`#x,z,dist,az,tilt`). The Share button makes a longer address that also has the layers that
+differ from the map's own choice, the light, the season or weather preview, and the lasting name of what is open (`idOf` in
+`web/src/ui/search.ts`). `web/src/ui/link.ts` writes and reads it, strictly, since anyone can write one; `web/src/ui/share.ts` opens one.
+A link's layers stand for the visit and are never saved as the visitor's own (`lendLayers` in `web/src/live/layers.ts`). What moves on, such
+as a bus, is not put in a link, and the page says so. Every city opens links; the button shows where `city.json` has `"share": true`.
+
 **The city in a year.** A city may bake, for each vertex of its building tiles, the year its building was built: `years/meta.json`
 and `years/<kind>/<tx>_<ty>.bin` (runs of count and year). The building shader throws away a vertex whose year is later than the
 one shown (`uYear`), in the picture and in the shadows alike; a tile without years always shows. The tiles are not changed, and

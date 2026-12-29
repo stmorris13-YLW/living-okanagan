@@ -12,7 +12,7 @@ export interface Thing {
   /** found by these words too: how much each counts beside the name */ also?: [string, number][];
   /** the name its source gives it, for what has no lasting place: a camera, a tour, an event */ key?: string;
   /** it comes and goes: a bus, a flight */ moving?: boolean;
-  open: () => void;
+  /** `stay`: the card alone, and the view left as it is */ open: (stay?: boolean) => void;
 }
 export interface Hit { t: Thing; score: number; off: number }
 export interface Found { hits: Hit[]; /** set when nothing has the words as typed: the words these are for */ as?: string; /** the number of a house was left out */ number?: boolean }

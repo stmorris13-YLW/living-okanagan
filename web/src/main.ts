@@ -12,7 +12,7 @@ import { Weather } from './engine/weather.ts';
 import { Live } from './live/store.ts';
 import { Fleet } from './live/fleet.ts';
 import { World } from './live/world.ts';
-import { addLayer, layer, layerOfEntity, without } from './live/layers.ts';
+import { addLayer, layer, layerOfEntity, lendLayers, without } from './live/layers.ts';
 import { setRecords } from './live/trust.ts';
 import { byDay, Golf } from './live/golf.ts';
 import { App, VIEWS, type Poi } from './ui/app.ts';
@@ -34,6 +34,8 @@ import { at10m, metOf, nearest, windAt, type Met } from './live/field.ts';
 import { WindLayer } from './live/wind.ts';
 import { tint, WarmthLayer } from './live/warmth.ts';
 import { Chips } from './ui/chips.ts';
+import { readLink, viewText } from './ui/link.ts';
+import { Share } from './ui/share.ts';
 import { RadarLoop } from './live/radar.ts';
 import { Burned } from './live/burned.ts';
 const SQUARES = CITY.labels?.squares ? new RegExp(CITY.labels.squares) : null;
@@ -55,8 +57,8 @@ try { en = new Engine(canvas, !!sess('force')); } catch (e) { fallback(e instanc
 en.setQuality(sess('lost') ? 'mini' : pref('quality', 'auto')); en.post.dof = pref('dof', true) ? 1 : 0; U.uPlain.value = pref('plain', false) ? 1 : 0;
 // first view: the city's own choice, with a wider one for a phone if it gives one
 const OPENING = isPhone() ? CITY.view.openPhone ?? CITY.view.open : CITY.view.open, OPEN_FROM = { dist: OPENING.dist * 1.22, az: OPENING.az - 16, tilt: OPENING.tilt + 5 };
-// shareable camera in the URL hash
-const hash = /^#([-\d.]+),([-\d.]+),([\d.]+),([-\d.]+),([\d.]+)/.exec(location.hash); en.rig.snap(hash ? { x: +hash[1], z: +hash[2], dist: +hash[3], az: +hash[4], tilt: +hash[5] } : { ...OPENING, ...OPEN_FROM });
+// a link (ui/link.ts): its view and its layers from the start, the rest once the page is up
+const link = readLink(location.hash); en.rig.snap(link ? link.view : { ...OPENING, ...OPEN_FROM }); if (link?.layers) lendLayers(link.layers);
 try { await en.city.init((s, k) => prog(s === 'terrain' ? 'Raising the land' : s, 0.12 + 0.36 * k)); } catch (e) { prog('The city files could not be loaded. Retrying shortly.', 0.06); setTimeout(() => location.reload(), 12000); throw e; }
 prog('Finding everyone', 0.5);
 const live = new Live(), fleet = new Fleet(en), world = new World(en, live, fleet), weather = new Weather(en), labels = new Labels(en), clock = new Clock(live, fleet, world); world.time = () => clock.now();
@@ -96,20 +98,21 @@ const golf = new Golf(en, { now: () => clock.now(), hour: () => clock.lightHour(
 const rinks = new Rinks(en, () => clock.now(), () => ['spring', 'summer', 'autumn'].includes(clock.preview ?? '')); if (CITY.rinks?.length) en.onFrame.push((dt) => rinks.update(dt));
 const outdoors = new Outdoors(en, () => (clock.env('tide') as any)?.levelMsl), outdoorsFile = outdoors.load(); en.onFrame.push((dt) => outdoors.update(dt, world.selected));
 const future = new Future(en.scene); void future.load().then((any) => { if (any && app.wantsFuture()) void future.show(true); });
-const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); void tours.load().then((any) => { if (any) app.arrived(); });
+const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); const toursFile = tours.load(); void toursFile.then((any) => { if (any) app.arrived(); });
 const past = new PastMaps(en.scene, (x, z) => en.city.height(x, z), () => ({ x: en.rig.pose.x, z: en.rig.pose.z, mpp: en.mpp })); void past.load(); setInterval(() => { if (past.current) past.update(); }, 400);
 const overlays = new Overlays(en.scene, (x, z) => en.city.height(x, z)); void overlays.load().then((any) => { if (any) overlays.sync(); });
 /** what the weather is thought to be at the height looked at, where that is well above the city's own station; not from so far out that no one hill is looked at */
 let aloft: { z: number; tempC?: number; snowM?: number; at?: number } | null = null;
 /** what the stations nearest to where you look say, for the line under the title; not from so far out that no one place is looked at */
 let nearby: { tempC?: number; place?: string; windMps?: number; windDir?: number; text?: string; at?: number } | null = null;
-const app = new App(en, live, fleet, world, clock, { built: (x, z) => en.city.pick(new THREE.Ray(new THREE.Vector3(x, 9000, z), new THREE.Vector3(0, -1, 0))), aloft: () => aloft, nearby: () => nearby, mets: () => (en.city.exact ? mets : mets.filter((m) => m.id.startsWith('mountain-snow:') || live.entities.get(m.id)?.alt != null)), warmScale: () => (warm.on ? warm.scale : null), tint, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
+const builtAt = (x: number, z: number) => en.city.pick(new THREE.Ray(new THREE.Vector3(x, 9000, z), new THREE.Vector3(0, -1, 0)));
+const app = new App(en, live, fleet, world, clock, { built: builtAt, aloft: () => aloft, nearby: () => nearby, share: () => void share.send(), mets: () => (en.city.exact ? mets : mets.filter((m) => m.id.startsWith('mountain-snow:') || live.entities.get(m.id)?.alt != null)), warmScale: () => (warm.on ? warm.scale : null), tint, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
 // a large map begins on coarse heights: what has been placed by them is placed again once the exact ones are here (what waits for those asks for them itself)
 if (!en.city.exact) for (const f of [() => { metsDirty = true; wind.again(); warm.again(); burned.again(); }, () => world.invalidate(), () => { drawHood(hood); tours.draw(); past.again(); overlays.again(); }, () => app.refreshPanel(true)]) en.city.whenExact(f);
 fetch('/api/sources', { priority: 'low' }).then((r) => r.json()).then((l) => { app.setNames(l); setRecords(l); }).catch(() => {});
 // the city's own landmarks have one card, whatever stands there and however it is opened
 const marks = (CITY.landmarks ?? []).map((m): Poi => ({ n: m.name, k: m.kind, x: m.at[0], z: -m.at[1], w: 1, card: () => landmarkCard(m, rinks.state(m.name)) })); app.poi = [...marks];
-namesOf(fetch('/city/places.json?v=' + en.city.version, { priority: 'low' })).then((d) => {
+const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priority: 'low' })).then((d) => {
   const inside = (p: { x: number; y: number }) => inBounds(toLat(-p.y), toLon(p.x)); d.places = d.places.filter(inside); d.poi = d.poi.filter(inside);   // no labels past the edge of the map
   const port = CITY.airport, L: Place[] = [], K: Record<string, string> = { museum: 'Museum', attraction: 'Attraction', theatre: 'Theater', library: 'Library', university: 'University', college: 'College', hospital: 'Hospital', stadium: 'Stadium', park: 'Park', station: 'Station', lighthouse: 'Lighthouse', peak: 'Hill', bay: 'Water', monument: 'Monument', memorial: 'Memorial', fort: 'Fort', aerodrome: 'Airport', terminal: 'Airport terminal', place_of_worship: 'Place of worship', hotel: 'Hotel', artwork: 'Public art', townhall: 'City or town hall', courthouse: 'Courthouse' };
   app.poi = d.poi.map((p: any): Poi => ({ n: p.n, k: K[p.k.split('=')[1]] ?? p.k.split('=')[1].replace(/_/g, ' ').replace(/^./, (c: string) => c.toUpperCase()), x: p.x, z: -p.y, w: p.w, from: MAP, also: p.k === 'aeroway=aerodrome' && port && Math.hypot(toX(port.lon) - p.x, toZ(port.lat) + p.y) < 3000 ? port.iata : undefined })); const { rest, kinds } = once<{ n: string; k: string; x: number; y: number }>(d.places, en.city.meta.hoods); app.hoodKinds = kinds; for (const p of rest) app.poi.push({ n: p.n, k: settled(p.k), x: p.x, z: -p.y, w: p.k === 'city' || p.k === 'town' ? 2 : 1, from: MAP, sort: 'area' }); app.streets = d.streets.map((s: any) => [s[0], s[1], -s[2]]); app.towns = d.places.filter((p: any) => p.k !== 'locality').map((p: any) => ({ n: p.n, x: p.x, z: -p.y, far: p.k === 'city' ? 4 : p.k === 'town' ? 2 : p.k === 'village' ? 1.3 : 1 }));
@@ -143,6 +146,7 @@ namesOf(fetch('/city/places.json?v=' + en.city.version, { priority: 'low' })).th
 }).catch(() => {});
 live.onEntity.push((e) => { if (clock.isLive) fleet.set(e); }); live.onDrop.push((id) => { if (clock.isLive) fleet.drop(id); }); live.onEnv.push((k) => { if (k === 'radar') radar(); });
 fleet.show = (t) => { const l = layerOfEntity(t.e); return !l || l.on || t.e.id === fleet.selected; };
+const share = new Share(app, { en, live, clock, tours, built: builtAt, named: Promise.all([placed, skiFile, outdoorsFile, golfFile, toursFile]).then(() => new Promise((r) => setTimeout(r))) }); if (link) share.open(link);
 live.start(); void fleet.load().then(() => { if (fleet.tracksFile && (CITY.transit ?? []).some((f) => f.rails?.wire)) { const w = new Wire(en, fleet.tracksFile); en.onFrame.push(() => w.update()); } return fleet.prefill(); }).catch(() => {});
 
 // -------------------------------------------------------------- the world follows the data
@@ -174,13 +178,13 @@ function sky(dt: number) {
   // representative traffic volume: typical curve by hour, pulled toward observed road speeds when a feed provides them
   const hr = hourIn(clock.now()), i = Math.floor(hr), base = TRAFFIC[i % 24] + (TRAFFIC[(i + 1) % 24] - TRAFFIC[i % 24]) * (hr - i), dow = new Date(clock.now()).getDay(); typical += (base * (dow === 0 || dow === 6 ? 0.78 : 1) - typical) * k; let obs = 0, n = 0; for (const e of live.entities.values()) if (e.kind === 'roadsegment' && typeof e.props.ratio === 'number') { obs += e.props.ratio as number; n++; } U.uTraffic.value = n > 5 ? typical * 0.5 + (1.15 - obs / n) * 0.6 : typical; U.uTrafficOn.value = layer('traffic').on ? 1 : 0; U.uXray.value += (fleet.xray - U.uXray.value) * (1 - Math.exp(-dt * 4)); weather.update(dt, w);
 }
-en.onFrame.push((dt, now) => { clock.tick(dt); if (clock.isLive !== wasLive) { wasLive = clock.isLive; radar(); } readMets(now); sky(dt); fleet.update(now, dt, live.skew); world.update(dt); wind.update(dt, en.night); warm.update(dt); burned.update(dt); loop.update(dt); chips.update(world.shown, en.rig.pose.az, canvas.clientWidth, canvas.clientHeight, clock.isLive && !clock.preview && en.mpp < 60, world.selected); labels.update(); app.tick(now); if ((en.city.loadedOnce || (now > 6500 && en.city.stats().tiles >= 45)) && !boot.classList.contains('out')) openUp(7); else if (!boot.classList.contains('out')) prog(live.connected ? 'Building the city' : 'Finding everyone', 0.5 + 0.5 * Math.min(1, en.city.stats().tiles / 70)); if (now - skyT > 1500) { skyT = now; const p = en.rig.goal, n = `#${p.x.toFixed(0)},${p.z.toFixed(0)},${p.dist.toFixed(0)},${(((p.az % 360) + 360) % 360).toFixed(0)},${p.tilt.toFixed(0)}`; if (n !== location.hash && !app.ambient && boot.classList.contains('out')) history.replaceState(null, '', n); } });
+en.onFrame.push((dt, now) => { clock.tick(dt); if (clock.isLive !== wasLive) { wasLive = clock.isLive; radar(); } readMets(now); sky(dt); fleet.update(now, dt, live.skew); world.update(dt); wind.update(dt, en.night); warm.update(dt); burned.update(dt); loop.update(dt); chips.update(world.shown, en.rig.pose.az, canvas.clientWidth, canvas.clientHeight, clock.isLive && !clock.preview && en.mpp < 60, world.selected); labels.update(); app.tick(now); if ((en.city.loadedOnce || (now > 6500 && en.city.stats().tiles >= 45)) && !boot.classList.contains('out')) openUp(7); else if (!boot.classList.contains('out')) prog(live.connected ? 'Building the city' : 'Finding everyone', 0.5 + 0.5 * Math.min(1, en.city.stats().tiles / 70)); if (now - skyT > 1500) { skyT = now; const n = viewText(en.rig.goal); if (n !== location.hash && !share.keeps(n) && !app.ambient && boot.classList.contains('out')) history.replaceState(null, '', n); } });
 // Dismissing the loading screen and landing the opening view are one step. When tiles are slow, the 15 s
 // fallback used to drop the screen alone, leaving the camera at its pulled-back start and the welcome unshown.
 function openUp(flySeconds: number) {
   boot.classList.add('out'); setTimeout(() => boot.remove(), 1400);
-  if (!hash) en.rig.flyTo(OPENING, flySeconds);
-  setTimeout(() => app.welcome(), CITY.text?.notice ? 0 : hash ? 2500 : 5200);
+  if (!link) en.rig.flyTo(OPENING, flySeconds);
+  setTimeout(() => app.welcome(), CITY.text?.notice ? 0 : link ? 2500 : 5200);
 }
 setTimeout(() => { if (!boot.classList.contains('out')) openUp(2.5); }, 15000);
 
@@ -194,4 +198,4 @@ canvas.addEventListener('click', (e) => { if (!en.rig.wasDrag) app.tap(e.clientX
 const choose = (e: MouseEvent) => { const [x, y] = at(e), m = world.pick(x, y), covers = app.covers; if (covers) app.close(); if (m?.spot) { const c = outdoors.card(m.id); app.select(c && { t: 'place', poi: c }); return; } if (m) { app.select({ t: m.ev ? 'event' : 'entity', id: m.id }); return; } const t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); return; } if (covers) return; const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, b = ray ? en.city.pick(ray) : null, f = ray ? future.pick(ray) : null; let n: Poi | null; if (f && (!b || f.dist <= ray!.origin.distanceTo(b.point))) app.select({ t: 'building', name: f.m.n, x: (f.m.b[0] + f.m.b[2]) / 2, z: (f.m.b[1] + f.m.b[3]) / 2, top: f.m.b[5], base: f.m.b[4], kick: f.m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: f.m.p } }); else if (b) app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); else if ((n = named(x, y))) app.select({ t: 'place', poi: n }); else { const g = layer('golf')?.on && en.mpp < 14 ? en.city.ground(en.rig.ray(e.clientX, e.clientY)) : null, l = g ? golf.hit(g.x, g.z) : null, p = l ? app.poi.find((q) => q.card && q.x === l.x && q.z === l.z) : null; if (p) { app.select({ t: 'place', poi: p }); return; } const w = en.mpp < 60 ? en.city.ground(en.rig.ray(e.clientX, e.clientY)) : null, c = w ? outdoors.trailAt(w.x, w.z, Math.max(4, en.mpp * 9)) : null; app.select(c && { t: 'place', poi: c }); } };
 canvas.addEventListener('dblclick', (e) => { const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }); });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
-en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors };
+en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, share };

@@ -64,15 +64,27 @@ export const layerOfEvent = (e: CityEvent) => choose(vMap.get(e.kind), e.source)
 /** Drop the layers for something this city has not got. */
 export function without(what: NonNullable<Layer['only']>) { for (let i = LAYERS.length - 1; i >= 0; i--) if (LAYERS[i].only === what) LAYERS.splice(i, 1); }
 const KEY = 'lb.layers';
+/** the map's own choice for each layer, before the visitor's */
+const first = new Map(LAYERS.map((l) => [l.id, l.on]));
 // The wind was on at first until 26 December 2026, and a change to any layer saves them all: an "on" from before then is seldom a choice, so it is forgotten, once.
 try { if (!localStorage.getItem('lb.windOff')) { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (s.wind) { delete s.wind; localStorage.setItem(KEY, JSON.stringify(s)); } localStorage.setItem('lb.windOff', '1'); } } catch { /* private mode */ }
 try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if ('rail' in s) { s.subway ??= s.rail; s.lightrail ??= s.rail; } /* the old combined layer, before subway and light rail were split */ for (const l of LAYERS) if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ }
 export const layer = (id: string) => LAYERS.find((l) => l.id === id)!;
 /** A layer that arrives after start (a baked overlay): placed before the last group, with the choice the visitor saved for it. */
-export function addLayer(l: Layer) { if (LAYERS.some((x) => x.id === l.id)) return; try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ } const i = LAYERS.findIndex((x) => x.group === 'World'); LAYERS.splice(i < 0 ? LAYERS.length : i, 0, l); }
+export function addLayer(l: Layer) { if (LAYERS.some((x) => x.id === l.id)) return; first.set(l.id, l.on); try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ } if (link) lend(l); const i = LAYERS.findIndex((x) => x.group === 'World'); LAYERS.splice(i < 0 ? LAYERS.length : i, 0, l); }
 const saved = (): Record<string, unknown> => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } catch { return {}; } };
 /** Keeps what was chosen for layers that are not here now: some come later in a visit, and in some visits not at all. */
-export const saveLayers = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...saved(), ...Object.fromEntries(LAYERS.map((l) => [l.id, l.on])) })); } catch { /* private mode */ } };
+export const saveLayers = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...saved(), ...Object.fromEntries(LAYERS.map((l) => [l.id, chosen(l)])) })); } catch { /* private mode */ } };
+
+// A link shows the layers of whoever sent it. They stand in place of the visitor's own for this visit and are never saved as theirs,
+// but for a layer the visitor has switched since: that is a choice.
+let link: Map<string, boolean> | null = null; const own = new Map<string, boolean>(), sent = (l: Layer) => link!.get(l.id) ?? first.get(l.id) ?? l.on;
+const lend = (l: Layer) => { own.set(l.id, l.on); l.on = sent(l); };
+const chosen = (l: Layer) => { if (!own.has(l.id)) return l.on; if (l.on === sent(l)) return own.get(l.id)!; own.delete(l.id); return l.on; };
+/** Show a link's layers: those that differ from the map's own choice, on or off. Null gives the visitor's back. */
+export function lendLayers(m: Map<string, boolean> | null) { if (link) for (const l of LAYERS) l.on = chosen(l); own.clear(); link = m; if (m) LAYERS.forEach(lend); }
+/** The layers that are not as the map itself has them, for a link. */
+export const changedLayers = () => new Map(LAYERS.filter((l) => l.on !== first.get(l.id)).map((l) => [l.id, l.on]));
 
 /** Which thing in a layer to follow next: a random one first, then each in turn (ids sorted), carrying on from where the
  *  last one would sit if it has since gone. */

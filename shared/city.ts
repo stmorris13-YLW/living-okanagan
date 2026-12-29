@@ -95,6 +95,8 @@ export interface City {
   rinks?: { name: string; at: [number, number]; size: [number, number]; bearing: number; season: [string, string]; hours: [number, number]; plan?: string; link?: string }[];
   /** "natural": the ground and the buildings in the colours they have from the air, rather than those of a map */
   look?: 'natural';
+  /** true puts a Share button with the tools, and names the page after what is open (web/src/ui/share.ts). Links open in every city. */
+  share?: boolean;
   /** The city's own instruments, each read from an https address that answers with JSON: see Device below and docs/IOT.md. Shown by a feed named `devices`, which needs a source record of that name. */
   devices?: Device[];
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;
