@@ -55,7 +55,7 @@ export function stations(list: F[], held: Map<string, [number, number][]>, now: 
     const drop = list2.find((r) => r.name === 'Warmer than a day ago' && r.value < 0); if (drop) { drop.name = 'Colder than a day ago'; drop.value = -drop.value; }
     const who = String(p['data_pvdr-value'] ?? ''), farm = who === 'BC-MAF';
     out.push({
-      id: 'weather-stations:' + id, kind: 'sensor', source: 'weather-stations', basis: 'observed', label: NAMES[id] ?? String(p['stn_nam-value']).replace(/\s+/g, ' ').trim(), lat, lon, ...(Number.isFinite(z) ? { alt: Math.round(z) } : {}), t, expires: now + OLD,
+      id: 'weather-stations:' + id, kind: 'sensor', source: 'weather-stations', basis: 'observed', label: NAMES[id] ?? String(p['stn_nam-value']).replace(/\s+/g, ' ').trim(), lat, lon, ...(Number.isFinite(z) ? { alt: Math.round(z) } : {}), t, expires: t + OLD,
       props: {
         readings: list2, ...(w?.deg !== undefined ? { 'Wind from the': from(w.deg) } : {}),
         // for the wind drawn over the map and the weather of each place (web/src/live/field.ts)

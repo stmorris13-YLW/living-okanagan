@@ -1,0 +1,23 @@
+# Asks the live site twice a day whether it and its feeds are well (tools/dev/site.mjs, docs/PERFORMANCE.md). It fails, and GitHub writes to
+# whoever last changed its hours, only when the site is NOT WELL; a single silent feed is told in the log. It costs nothing and changes nothing.
+# Not oftener: each call wakes the site's sleeping free plan. To stop it: Actions > site > ... > Disable workflow.
+name: site
+on:
+  schedule:
+    - cron: '17 15 * * *'   # 07:17 in Kelowna in winter, 08:17 in summer
+    - cron: '43 2 * * *'    # 18:43 in winter, 19:43 in summer
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site
+  cancel-in-progress: true
+jobs:
+  site:
+    if: github.repository == 'stmorris13-YLW/living-okanagan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - name: Is the site well?
+        run: node tools/dev/site.mjs https://living-okanagan.onrender.com --only-ill

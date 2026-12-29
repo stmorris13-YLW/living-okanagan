@@ -9,15 +9,15 @@ const pack = (s: string) => deflateRawSync(s, { level: 6, finishFlush: constants
 interface Client { res: ServerResponse; gz: boolean; key: string }
 
 export class Streams {
-  private clients = new Set<Client>(); private perKey = new Map<string, number>(); private snap: { gz: Buffer; raw: string } | null = null;
+  private clients = new Set<Client>(); private perKey = new Map<string, number>(); private snap: { gz: Buffer; raw: string; t: number } | null = null;
   sent = 0; peak = 0;
   constructor(private store: Store, private max: number, private maxPerKey: number) {
     store.onDelta((d) => { this.snap = null; if (this.clients.size) this.broadcast(`event: d\ndata: ${JSON.stringify(d)}\n\n`); });
     setInterval(() => this.broadcast(`event: t\ndata: ${Date.now()}\n\n`), 15000).unref();
   }
   get size() { return this.clients.size; }
-  /** Shared by the stream and /api/snapshot; rebuilt at most once per change. */
-  snapshot() { if (!this.snap) { this.store.flush(); const raw = JSON.stringify(this.store.snapshot()); this.snap = { raw, gz: pack(`retry: 3000\nevent: s\ndata: ${raw}\n\n`) }; } return this.snap; }
+  /** Shared by the stream and /api/snapshot; rebuilt at most once per change, and every few seconds without one: the page sets its clock, and so every age it shows, by the time in it. */
+  snapshot() { if (!this.snap || Date.now() - this.snap.t > 5000) { this.store.flush(); const raw = JSON.stringify(this.store.snapshot()); this.snap = { t: Date.now(), raw, gz: pack(`retry: 3000\nevent: s\ndata: ${raw}\n\n`) }; } return this.snap; }
   private broadcast(msg: string) { let z: Buffer | null = null; for (const c of this.clients) this.write(c, c.gz ? (z ??= pack(msg)) : msg); }
   private write(c: Client, b: Buffer | string) {
     // a viewer that cannot keep up is dropped; it reconnects to a fresh snapshot

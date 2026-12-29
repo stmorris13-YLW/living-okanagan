@@ -16,6 +16,7 @@ export const sunEl = (t: number) => look(sunVec(t), t, LAT, LON).el;
 const FAMOUS: Record<number, string> = { 25544: 'International Space Station', 48274: 'Tiangong space station', 20580: 'Hubble Space Telescope' };
 /** CelesTrak: fetched at most every 6 h (their limit is one download per 2 h per group); positions are propagated locally. */
 const elements = (group: string, copy?: string) => copy ? `${copy.replace(/\/+$/, '')}/${group}.json` : `https://celestrak.org/NORAD/elements/gp.php?GROUP=${group}&FORMAT=json`;
+const GOOD = 5 * 864e5; // stale elements are not worth drawing
 let sats: { el: Elements; at: (t: number) => Vec }[] = [], satsAt = 0, passes: CityEvent[] = [], passesAt = 0;
 
 const celestrak = defineAdapter({
@@ -26,21 +27,27 @@ const celestrak = defineAdapter({
   async poll(ctx) {
     const now = Date.now();
     if (!sats.length || now - satsAt > 6 * 3600e3) {
-      let raw = ctx.cacheGet<any[]>('gp');
-      if (!raw) {
-        raw = [];
-        for (const g of ['stations', 'visual']) raw.push(...await ctx.json(elements(g, ctx.secret('SATELLITES_URL')), { timeoutMs: 40000 }));
-        ctx.cacheSet('gp', raw, 6 * 3600e3);
+      try {
+        let raw = ctx.cacheGet<any[]>('gp'), fresh = false;
+        if (!raw) {
+          raw = []; fresh = true;
+          for (const g of ['stations', 'visual']) raw.push(...await ctx.json(elements(g, ctx.secret('SATELLITES_URL')), { timeoutMs: 40000 }));
+        }
+        const seen = new Set<number>(), list: typeof sats = [];
+        for (const o of raw) {
+          const el = fromOmm(o); if (seen.has(el.id) || !(now - el.epoch <= GOOD) || 2 * Math.PI / el.n >= 225) continue;
+          // of the station complex keep one object each, not every docked module
+          if (/POISK|NAUKA|WENTIAN|MENGTIAN|PROGRESS|SOYUZ-MS|DRAGON|SHENZHOU|TIANZHOU|CYGNUS|HTV/.test(el.name)) continue;
+          seen.add(el.id); list.push({ el, at: sgp4(el) });
+        }
+        if (!list.length) throw new Error('no fresh orbital elements');
+        if (fresh) ctx.cacheSet('gp', raw, 6 * 3600e3);
+        sats = list; satsAt = now; passesAt = 0;
+      } catch (e) {
+        // the orbits held are good for days: a failed download keeps them, and is tried again in an hour
+        sats = sats.filter((s) => now - s.el.epoch <= GOOD); if (!sats.length) throw e;
+        satsAt = now - 5 * 3600e3; ctx.log(`no new orbits (${String((e as Error)?.message ?? e).slice(0, 120)}); going on with those of ${new Date(Math.max(...sats.map((s) => s.el.epoch))).toISOString().slice(0, 16)}Z`);
       }
-      const seen = new Set<number>(), list: typeof sats = [];
-      for (const o of raw) {
-        const el = fromOmm(o); if (seen.has(el.id) || now - el.epoch > 5 * 864e5 || 2 * Math.PI / el.n >= 225) continue; // stale elements are not worth drawing
-        // of the station complex keep one object each, not every docked module
-        if (/POISK|NAUKA|WENTIAN|MENGTIAN|PROGRESS|SOYUZ-MS|DRAGON|SHENZHOU|TIANZHOU|CYGNUS|HTV/.test(el.name)) continue;
-        seen.add(el.id); list.push({ el, at: sgp4(el) });
-      }
-      if (!list.length) throw new Error('no fresh orbital elements');
-      sats = list; satsAt = now; passesAt = 0;
     }
     const dark = sunEl(now) < -6, out: Entity[] = []; let litUp = 0;
     for (const { el, at } of sats) {
@@ -162,6 +169,7 @@ const neo = defineAdapter({
   intervalMs: 6 * 3600e3,
   async poll(ctx) {
     const d = await ctx.json('https://ssd-api.jpl.nasa.gov/cad.api?date-min=now&date-max=%2B14&dist-max=0.05&sort=date'), ix = (n: string) => d.fields.indexOf(n), LD = 0.00256955529, now = Date.now(), ev: CityEvent[] = [];
+    if (!Array.isArray(d.data) && +d.count !== 0) throw new Error('close approaches: no list'); // with none coming it says 0 and leaves the list out
     for (const r of d.data ?? []) {
       const m = /^(\d{4})-(\w{3})-(\d\d) (\d\d):(\d\d)/.exec(r[ix('cd')]); if (!m) continue;
       const t = Date.UTC(+m[1], ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(m[2]), +m[3], +m[4], +m[5]) - 69e3, au = +r[ix('dist')], h = +r[ix('h')], lo = Math.round((1329e3 / Math.sqrt(0.25)) * 10 ** (-h / 5)), hi = Math.round((1329e3 / Math.sqrt(0.05)) * 10 ** (-h / 5));

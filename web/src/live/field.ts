@@ -8,14 +8,14 @@ import { curve, type Curve } from './snow.ts';
  * trusted (`sure`, 0 to 1): it falls away with the distance to the nearest station and with the height above it, and
  * what is drawn fades out with it. A hill nobody measures is left blank, not guessed at.
  */
-export interface Met { id: string; name: string; x: number; z: number; /** metres above the sea */ y: number; /** °C */ c?: number; /** wind in m/s as measured */ mps?: number; /** where it comes from, degrees */ deg?: number; /** metres above the ground it was measured at */ h?: number }
+export interface Met { id: string; name: string; x: number; z: number; /** metres above the sea */ y: number; /** °C */ c?: number; /** wind in m/s as measured */ mps?: number; /** where it comes from, degrees */ deg?: number; /** metres above the ground it was measured at */ h?: number; /** when it was read */ at?: number }
 
 /** The stations among what is on the map. `ground` is the height of the land, for a station that does not give its own. */
 export function metOf(list: Iterable<Entity>, ground: (x: number, z: number) => number, now = Infinity): Met[] {
   const out: Met[] = [];
   for (const e of list) {
     const m = e.kind === 'sensor' ? (e.props.met as Partial<Met> | undefined) : undefined; if (!m || typeof m !== 'object' || (e.expires && e.expires < now)) continue; const x = toX(e.lon), z = toZ(e.lat), num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
-    const c = num(m.c), mps = num(m.mps); if (c === undefined && mps === undefined) continue; out.push({ id: e.id, name: e.label, x, z, y: e.alt ?? ground(x, z), c, mps, deg: num(m.deg), h: num(m.h) });
+    const c = num(m.c), mps = num(m.mps); if (c === undefined && mps === undefined) continue; out.push({ id: e.id, name: e.label, x, z, y: e.alt ?? ground(x, z), c, mps, deg: num(m.deg), h: num(m.h), at: e.t });
   }
   return out;
 }

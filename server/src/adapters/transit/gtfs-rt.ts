@@ -1,4 +1,4 @@
-import { defineAdapter } from '../../core/adapter.ts';
+import { defineAdapter, OldAnswer } from '../../core/adapter.ts';
 import { inBounds, type Entity, type EntityKind } from '../../../../shared/model.ts';
 import { CITY, type Rails } from '../../../../shared/city.ts';
 import { gtfsNames, headsignFor, nearStopName, routeKey, statusName, stopsMatch, tripEnds, vehiclePositions, type GtfsRoute, type Headsign, type StopPlace } from './_gtfs.ts';
@@ -39,7 +39,9 @@ export default (CITY.transit ?? []).map((f) => {
     intervalMs: 15e3,
     staleAfterMs: 120e3,
     async poll(ctx) {
-      const url = f.key ? withKey(f.vehicles, ctx.secret(f.key) ?? '') : f.vehicles, d = vehiclePositions(await ctx.buffer(url, { timeoutMs: 12e3 })), now = Date.now();
+      const url = f.key ? withKey(f.vehicles, ctx.secret(f.key) ?? '') : f.vehicles, raw = await ctx.buffer(url, { timeoutMs: 12e3 }), now = Date.now();
+      // with nobody on the road the feed still says so and when; no bytes at all is a failure
+      if (!raw.length) throw new Error('an empty answer in place of the vehicle positions'); const d = vehiclePositions(raw);
       if (f.gtfs && (!routes || now - routes.at > 24 * 3600e3)) {
         // a failed download keeps yesterday's names and is tried again in an hour; big agencies ship zips over the 30 MB default (TTC: 52 MB)
         // several timetables (an agency and its sister service) merge into one table of routes
@@ -66,6 +68,9 @@ export default (CITY.transit ?? []).map((f) => {
           },
         });
       }
+      // a feed whose own hour is old, or that gives none, and whose buses all stand still in time is a fault. One with no bus in it may only be a quiet night, and one
+      // that is written now with old positions tells of parked buses
+      const last = Math.max(d.t ?? 0, ...d.vehicles.map((v) => v.t ?? d.t ?? now)); if (!out.length && d.vehicles.length && now - last > 10 * 60e3) throw new OldAnswer(`the vehicle positions are ${Math.round((now - last) / 60e3)} minutes old`);
       ctx.setEntities(out);
     },
   });

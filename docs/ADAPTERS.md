@@ -37,7 +37,7 @@ For a sensor of your own that answers with JSON, no adapter is needed: [IOT.md](
 
 ## Records that drive the scene
 
-`ctx.env(name, value, t)` publishes one: `weather` (the city's), `skies` (`[{ name, lat, lon, text, cloud, wx, rainMmH, snowMmH, visibilityM }]`, the sky over
+`ctx.env(name, value, t, basis, expires)` publishes one, and withdraws it at `expires` unless a newer one came; count that from the reading, not from the poll: `weather` (the city's), `skies` (`[{ name, lat, lon, text, cloud, wx, rainMmH, snowMmH, visibilityM }]`, the sky over
 several places: the nearest to where a visitor looks is used), `tide` (`{ levelMsl }`, how high the water stands), `snow`, and
 `radar`: `{ url, bounds: { west, south, east, north }, provider, attribution }`, a transparent picture of rain in degrees (EPSG:4326). With
 `frames: [{ t, url }]`, oldest first, it plays as a loop with a slider; `kind`, `units` and `scale: [[from, colour], …]` fill in its key. The

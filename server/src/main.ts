@@ -184,6 +184,9 @@ async function api(req: IncomingMessage, res: ServerResponse, u: URL) {
 const cachedBody = (k: string, ttl: number, fn: () => Promise<Buffer>) => cached('body:' + k, ttl, fn);
 const body = (res: ServerResponse, b: Buffer, cache: string) => { res.writeHead(200, { ...SECURITY, 'content-type': 'application/json', 'content-encoding': 'gzip', 'content-length': String(b.length), 'cache-control': cache }); res.end(b); };
 
+/** A provider that is busy or broken for a moment may have the thing in the next one: that is a failure, never "there is none", which is kept for hours. */
+const settled = (r: Response) => { if (r.status === 408 || r.status === 429 || r.status >= 500) throw new Error('upstream ' + r.status); return r; };
+
 /** Image relay for radar frames and cameras. Only URLs that live data already references are allowed. */
 /**
  * Maps of earlier years stay where their makers serve them. The list a city bakes (past/maps.json) says which exist; this
@@ -197,7 +200,7 @@ async function past(res: ServerResponse, rel: string) {
   if (!m || !map || +m[2] < map.z[0] || +m[2] > map.z[1] || +m[3] >= 2 ** +m[2] || +m[4] >= 2 ** +m[2]) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
   try {
     const out = await relay.run(async () => {
-      const r = await fetch(map.url.replace('{z}', m[2]).replace('{x}', m[3]).replace('{y}', m[4]), { signal: AbortSignal.timeout(15000), headers: { 'user-agent': userAgent() }, redirect: 'error' });
+      const r = settled(await fetch(map.url.replace('{z}', m[2]).replace('{x}', m[3]).replace('{y}', m[4]), { signal: AbortSignal.timeout(15000), headers: { 'user-agent': userAgent() }, redirect: 'error' }));
       if (!r.ok) return null; const b = Buffer.from(await r.arrayBuffer());
       // some tile services label every answer as plain bytes, so the picture is known by how it starts
       const type = b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : ''; return type && b.length <= 3e6 ? { type, b } : null;
@@ -217,7 +220,7 @@ async function tourMedia(res: ServerResponse, rel: string) {
   if (!m || !url || !/^https:\/\//.test(url)) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
   try {
     const out = await relay.run(async () => {
-      const r = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { 'user-agent': userAgent() }, redirect: 'follow' }); if (!r.ok) return null; const b = Buffer.from(await r.arrayBuffer());
+      const r = settled(await fetch(url, { signal: AbortSignal.timeout(30000), headers: { 'user-agent': userAgent() }, redirect: 'follow' })); if (!r.ok) return null; const b = Buffer.from(await r.arrayBuffer());
       const type = m[1] === 'img' ? (b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : '') : (b.subarray(0, 3).toString('latin1') === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) ? 'audio/mpeg' : '');
       return type && b.length <= (m[1] === 'img' ? 8e6 : 30e6) ? { type, b } : null;
     });
@@ -235,7 +238,7 @@ async function wiki(req: IncomingMessage, res: ServerResponse, rel: string) {
   if (!wikiList) { try { wikiList = new Map(Object.entries(JSON.parse(readFileSync(join(tilesDir(), 'r/wiki.json'), 'utf8')))); } catch { wikiList = new Map(); } }
   const m = /^city\/wiki\/(Q\d{1,12})\.(json|jpg)$/.exec(rel), it = m && wikiList.get(m[1]);
   if (!m || !it) { res.writeHead(404, { 'cache-control': 'public, max-age=3600' }).end(); return; }
-  const [title, file] = it, get = (u: string) => fetch(u, { signal: AbortSignal.timeout(15000), headers: { 'user-agent': userAgent(), accept: 'application/json' }, redirect: 'follow' });
+  const [title, file] = it, get = async (u: string) => settled(await fetch(u, { signal: AbortSignal.timeout(15000), headers: { 'user-agent': userAgent(), accept: 'application/json' }, redirect: 'follow' }));
   try {
     if (m[2] === 'jpg') {
       if (!file) { res.writeHead(404, { 'cache-control': 'public, max-age=86400' }).end(); return; }
