@@ -13,7 +13,8 @@ export class Clock {
   now() { return this.isLive ? this.live.now() : this.pt; }
   env<T = any>(k: string): T | undefined { return this.isLive ? this.live.get(k) : (this.pastEnv.get(k) ?? undefined); }
   weather(): any { return this.env('weather'); }
-  lightTime() { const n = this.now(); return this.lightOffset == null ? n : n + (this.lightOffset - hourIn(n)) * 3600e3; }
+  /** the light of another day of the year, [month, day], together with an hour: a December sun says nothing of a July afternoon */ day: [number, number] | null = null;
+  lightTime() { const now = this.now(); if (this.lightOffset == null) return now; const n = this.day ? Date.UTC(new Date(now).getUTCFullYear(), this.day[0] - 1, this.day[1], 19) : now; return n + (this.lightOffset - hourIn(n)) * 3600e3; }
   lightHour() { return this.lightOffset ?? hourIn(this.now()); }
   setLight(h: number | null) { this.lightOffset = h; this.fire(); }
   async refreshRange() { try { this.range = await (await fetch('/api/history/range')).json(); } catch { /* keep the last */ } }

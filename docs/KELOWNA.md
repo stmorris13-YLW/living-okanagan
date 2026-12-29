@@ -15,6 +15,7 @@ What someone needs to know to keep it running or change it. How a city is put to
 | The city | [`cities/kelowna/`](../cities/kelowna): words and credits in `city.json`, each neighbourhood's views and landmark cards in `places/`, feeds in `adapters/`, map scripts in `bake/` |
 | The loading screen | `cities/kelowna/boot.svg` |
 | Tours, past wildfires and city pipes | `cities/kelowna/static/city/`, small files that are served beside the map and change with a commit |
+| Play parks | what stands in each is kept by hand, with its sources, in `cities/kelowna/play.json`. After a change run `python3 cities/kelowna/bake/play.py`, which measures shade, slope and distances and writes `static/city/play.json`. It needs no new tiles |
 | The baked map | one file on the `tiles` branch, 94 MB until its packing was changed and about 83 MB with SilverStar,, named with its checksum in `cities/kelowna/tiles.env`. GitHub takes no file over 100 MB |
 
 `npm run build`, `npm test` and `npm run registry` work on Boston unless `CITY=kelowna` is in front of them.
