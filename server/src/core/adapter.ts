@@ -68,6 +68,9 @@ export class HttpError extends Error {
   }
 }
 
+/** The source answers, but with old news. It is a failure, and is asked again within a minute: there is nothing to spare it, and the news may come back at any time. */
+export class OldAnswer extends Error {}
+
 // ---- helpers adapters share --------------------------------------------------------------
 
 export const MPS_PER_KNOT = 0.514444;

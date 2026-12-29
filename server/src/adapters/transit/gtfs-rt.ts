@@ -1,4 +1,4 @@
-import { defineAdapter } from '../../core/adapter.ts';
+import { defineAdapter, OldAnswer } from '../../core/adapter.ts';
 import { inBounds, type Entity, type EntityKind } from '../../../../shared/model.ts';
 import { CITY, type Rails } from '../../../../shared/city.ts';
 import { gtfsNames, headsignFor, nearStopName, routeKey, statusName, stopsMatch, tripEnds, vehiclePositions, type GtfsRoute, type Headsign, type StopPlace } from './_gtfs.ts';
@@ -68,7 +68,8 @@ export default (CITY.transit ?? []).map((f) => {
           },
         });
       }
-      if (!out.length && d.t && now - d.t > 10 * 60e3) throw new Error(`the vehicle positions are ${Math.round((now - d.t) / 60e3)} minutes old`);
+      // buses that all stand still in time are a fault. A feed with none in it may only be a quiet night, whatever its hour says
+      if (!out.length && d.vehicles.length && d.t && now - d.t > 10 * 60e3) throw new OldAnswer(`the vehicle positions are ${Math.round((now - d.t) / 60e3)} minutes old`);
       ctx.setEntities(out);
     },
   });

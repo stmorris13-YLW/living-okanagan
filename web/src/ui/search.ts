@@ -45,29 +45,35 @@ const order = (l: Hit[]) => l.sort((a, b) => b.score - a.score || a.off - b.off 
 /** The short names of a thing, as search takes them: `short` is the city's list, "KGH" to the name it stands for. */
 export const shortFor = (n: string, short: Record<string, string> = {}): [string, number][] => Object.entries(short).filter(([, full]) => full === n).map(([s]) => [s, 0.9]);
 
+/** Whether an area is a First Nations reserve, which the map names with its number. Until the communities have been asked the map says no more of them than it did
+ *  (docs/GEOGRAPHIC-PROGRAMME.md, First Nations): search finds one by its name as written, and finds nothing else by it. */
+export const isReserve = (area: string) => / \d+[A-Z]?$/.test(area);
+
 // ------------------------------------------------------------ the search
-interface Row { t: Thing; f: string; also: [string, number][]; k: string; area?: string }
-/** Beside the name: a name written in one word or two, a word written another way, a word of the name that is also what the thing is ("gyro beach" is the beach before its washrooms), and what is found by its kind alone, or by where it is: less than anything in a name. */
-const JOINED = 0.6, OTHERWISE = 0.75, SAID = 1.6, KIND = 0.1, AREA = 0.05, SMALL = new Set(['the', 'a', 'of', 'and', 'at', 'in', 'on', 'to', 'by']);
+interface Row { t: Thing; /** a First Nations reserve, or named after the one it is in */ res: boolean; f: string; also: [string, number][]; k: string; area?: string }
+/** The whole name as typed comes before anything else. Beside it: a name written in one word or two, a word written another way, a word of the name that is also what the thing is ("gyro beach" is the beach before its washrooms), and what is found by its kind alone, or by where it is: less than anything in a name. */
+const WHOLE = 16, JOINED = 0.6, OTHERWISE = 0.75, SAID = 1.6, KIND = 0.1, AREA = 0.05, SMALL = new Set(['the', 'a', 'of', 'and', 'at', 'in', 'on', 'to', 'by']);
 export class Search {
-  private rows: Row[] = []; private vocab = new Map<string, number>(); private seen = new Map<string, string>(); private hoods = '';
+  private rows: Row[] = []; private vocab = new Map<string, number>(); private seen = new Map<string, string>(); private hoods = ''; private reserves: string[] = [];
   /** the neighbourhood, or the nearest one, that a point is in: asked for only when it is needed */
   constructor(private area: (x: number, z: number) => string | null = () => null) {}
   get size() { return this.rows.length; }
   /** Learn what stands still. `hoods`: the names of the areas, so that one can be typed after a name. */
-  learn(l: Thing[], hoods: string[] = []) { this.vocab.clear(); this.rows = l.map((t) => this.row(t)); for (const r of this.rows) for (const x of words(r.f.slice(1))) this.vocab.set(x, (this.vocab.get(x) ?? 0) + 1); this.hoods = edge(hoods.map(fold).join(' ')); }
+  learn(l: Thing[], hoods: string[] = []) { this.vocab.clear(); this.reserves = hoods.filter(isReserve); this.rows = l.map((t) => this.row(t)); for (const r of this.rows) if (!r.res) for (const x of words(r.f.slice(1))) this.vocab.set(x, (this.vocab.get(x) ?? 0) + 1); this.hoods = edge(hoods.filter((n) => !isReserve(n)).map(fold).join(' ')); }
   /** a name that was read before is not read again: the feeds have the same ones at every key */
   private read(s: string) { let f = this.seen.get(s); if (f === undefined) { if (this.seen.size > 2e4) this.seen.clear(); this.seen.set(s, (f = fold(s))); } return f; }
-  private row(t: Thing, read = fold): Row { return { t, f: edge(read(t.n)), also: (t.also ?? []).filter(([s]) => s).map(([s, w]) => [edge(read(s)), w]), k: edge(read(t.k)) }; }
+  private row(t: Thing, read = fold): Row { return { t, res: t.sort === 'area' ? isReserve(t.n) : this.reserves.some((n) => t.n.includes(n)), f: edge(read(t.n)), also: (t.also ?? []).filter(([s]) => s).map(([s, w]) => [edge(read(s)), w]), k: edge(read(t.k)) }; }
+  /** where a thing is, as a word of the query may say it: not by a reserve's name */
+  private place(t: Thing) { const a = this.area(t.x, t.z); return edge(a && !isReserve(a) ? fold(a) : ''); }
   /** The best first; of those that fit alike the nearest to `at`. `live`: what the feeds have now. */
   find(text: string, live: Thing[] = [], at = { x: 0, z: 0 }): Found {
     const q = fold(text); if (!q) return { hits: [] }; const rows = [...this.rows, ...live.map((t) => this.row(t, (s) => this.read(s)))];
-    let hits = this.scan(ways(q), rows, at); if (hits.length) return { hits };
-    if (words(q).length > 1 && (hits = this.scan(ways(q), rows, at, true)).length) return { hits };
-    for (const as of this.mend(q, live)) { hits = this.scan([as], rows, at); if (hits.length) return { hits, as }; }
+    const free = rows.filter((r) => !r.res); let hits = this.scan(ways(q), rows, at); if (hits.length) return { hits };
+    if (words(q).length > 1 && (hits = this.scan(ways(q), free, at, true)).length) return { hits };
+    const { as: likely, by } = this.mend(q, live), some = by.length > 1 ? this.sift(free, by, 0) : free; for (const as of likely) { hits = this.scan([as], some, at); if (hits.length) return { hits, as }; }
     const m = /^\d+[a-z]? (.+)$/.exec(q); if (m) { hits = this.scan(ways(m[1]), rows, at).filter((h) => h.t.sort === 'street' && h.score > KIND); if (hits.length) return { hits, number: true }; }
     // one word too many: "wac bennett bridge" is two things, neither called that
-    const l = words(q).filter((x) => !SMALL.has(x)); if (l.length > 2 && l.length < 7) { const best = new Map<Thing, Hit>(); for (const x of l) for (const h of this.scan([l.filter((y) => y !== x).join(' ')], rows, at)) if (h.score > KIND * 2 && h.score > (best.get(h.t)?.score ?? 0)) best.set(h.t, h); hits = order([...best.values()]); if (hits.length) return { hits, as: q }; }
+    const l = words(q).filter((x) => !SMALL.has(x)); if (l.length > 2 && l.length < 7) { const best = new Map<Thing, Hit>(), few = this.sift(free, l.map((x) => [x]), 1); for (const x of l) for (const h of this.scan([l.filter((y) => y !== x).join(' ')], few, at)) if (h.score > KIND * 2 && h.score > (best.get(h.t)?.score ?? 0)) best.set(h.t, h); hits = order([...best.values()]); if (hits.length) return { hits, as: q }; }
     return { hits: [] };
   }
   /** `where`: whether a word may be that of the place it is in, "main street penticton"; asked for only when nothing else has them all */
@@ -75,9 +81,10 @@ export class Search {
     const Q = ways.map((q, i) => ({ q: edge(q), l: words(q).map(edge), k: words(q).map((x) => (x.length > 2 ? edge(one(x)) : '?')), w: i ? OTHERWISE : 1 })), tight = ways[0].replaceAll(' ', ''), hits: Hit[] = [];
     for (const r of rows) {
       let s = 0;
-      if (where) for (const { l, k, w } of Q) { const left = l.filter((x, i) => !r.f.includes(x) && !r.k.includes(k[i])); if (left.length && l.some((x) => x.length > 3 && !left.includes(x)) && starts(left, this.hoods) && starts(left, (r.area ??= edge(fold(this.area(r.t.x, r.t.z) ?? ''))))) s = Math.max(s, w * AREA); }
+      if (r.res) s = fit(Q[0].q, Q[0].l, r.f, true);   // by its name as it is written, as it always was, and in no other way
+      else if (where) for (const { l, k, w } of Q) { const left = l.filter((x, i) => !r.f.includes(x) && !r.k.includes(k[i])); if (left.length && l.some((x) => x.length > 3 && !left.includes(x)) && starts(left, this.hoods) && starts(left, (r.area ??= this.place(r.t)))) s = Math.max(s, w * AREA); }
       else {
-        for (const { q, l, k, w } of Q) { const f = fit(q, l, r.f, w === 1); if (f) s = Math.max(s, w * f * (f < 7 && l.length > 1 && k.some((x) => r.k.includes(x)) ? SAID : 1)); for (const [g, v] of r.also) s = Math.max(s, w * v * fit(q, l, g, w === 1)); }
+        for (const { q, l, k, w } of Q) { const f = fit(q, l, r.f, w === 1); if (f) s = Math.max(s, f === 7 && w === 1 ? WHOLE : w * f * (f < 7 && l.length > 1 && k.some((x) => r.k.includes(x)) ? SAID : 1)); for (const [g, v] of r.also) s = Math.max(s, w * v * fit(q, l, g, w === 1)); }
         if (!s && tight.length > 4 && r.f.charCodeAt(1) === tight.charCodeAt(0)) { const f = r.f.replaceAll(' ', ''); if (f.startsWith(tight)) s = JOINED * (f === tight ? 7 : 3); }   // "bigwhite", "peach land"
         if (!s) for (const { l, k, w } of Q) if (l.every((x, i) => r.f.includes(x) || r.k.includes(k[i]))) s = Math.max(s, w * KIND);   // "wineries", "knox trail"
         if (!s && tight.length > 4 && r.k.charCodeAt(1) === tight.charCodeAt(0) && r.k.replaceAll(' ', '').startsWith(one(tight))) s = KIND;   // "chairlifts"
@@ -86,20 +93,24 @@ export class Search {
     }
     return order(hits);
   }
-  /** What a misspelt query may have meant, the likeliest first: words of the names here that are a slip away, or two for a long one. */
-  private mend(q: string, live: Thing[]): string[] {
+  /** The rows that a query can find at all, before many like it are tried one by one: those with one of the words of each place in it (`by`), but for `miss` places, or beginning with one written together with the next. */
+  private sift(rows: Row[], by: string[][], miss: number): Row[] {
+    const B = by.map((l) => l.map((x) => [x, one(x)])), first = by.slice(0, miss + 1).flat();
+    return rows.filter((r) => { let m = 0; for (const l of B) if (!l.some(([x, y]) => r.f.includes(x) || r.k.includes(y) || r.also.some(([g]) => g.includes(x))) && ++m > miss) return first.some((x) => r.f.charCodeAt(1) === x.charCodeAt(0) && r.f.replaceAll(' ', '').startsWith(x)); return true; });
+  }
+  /** What a misspelt query may have meant, the likeliest first, and the words tried in each place (`by`): words of the names here that are a slip away, or two for a long one. */
+  private mend(q: string, live: Thing[]): { as: string[]; by: string[][] } {
     const all = q.split(' '), V = new Map(this.vocab); for (const t of live) for (const x of this.read(t.n).split(' ')) V.set(x, (V.get(x) ?? 0) + 1);
     const near = all.map((x): [string, number, number][] => {
       if (/^\d/.test(x) || x.length < (all.length > 1 ? 3 : 4)) return [[x, 0, 0]]; const most = x.length > 7 ? 2 : 1, l: [string, number, number][] = []; let known = false;
       for (const [v, n] of V) { if (v.startsWith(x)) { known = true; continue; } if (x.length < 6 && v[0] !== x[0]) continue; let d = slips(x, v, most); if (d > most && x.length > 4 && v.length > x.length) d = slips(x, v.slice(0, x.length), most) + 0.5; if (d <= most) l.push([v, d, n]); }
       l.sort((a, b) => a[1] - b[1] || b[2] - a[2]); return [...(known ? [[x, 0, 0] as [string, number, number]] : []), ...l.slice(0, 5)];
     });
-    return near.some((l) => !l.length) ? [] : product(near, 60).map((l) => ({ s: l.map((x) => x[0]).join(' '), d: l.reduce((a, x) => a + x[1], 0) })).filter((x) => x.s !== q).sort((a, b) => a.d - b.d).slice(0, 12).map((x) => x.s);
+    return near.some((l) => !l.length) ? { as: [], by: [] } : { by: near.map((l) => l.map((x) => x[0])), as: product(near, 60).map((l) => ({ s: l.map((x) => x[0]).join(' '), d: l.reduce((a, x) => a + x[1], 0) })).filter((x) => x.s !== q).sort((a, b) => a.d - b.d).slice(0, 12).map((x) => x.s) };
   }
 }
-/** The area to tell beside a thing. Streets have always told theirs. For anything else a First Nations reserve, which the map names with its number, is not told: the
- *  map says no more of them than it did until the communities have been asked (docs/GEOGRAPHIC-PROGRAMME.md, First Nations). */
-export const mayTell = (t: Pick<Thing, 'sort'>, area: string | null) => t.sort === 'street' || !area || !/ \d+[A-Z]?$/.test(area);
+/** The area to tell beside a thing. Streets have always told theirs; for anything else a reserve is not told. */
+export const mayTell = (t: Pick<Thing, 'sort'>, area: string | null) => t.sort === 'street' || !area || !isReserve(area);
 /** What to show of what was found: a thing once, and of one name only a few. `where` tells apart those that share a name. */
 export function shown(hits: Hit[], most: number, where: (t: Thing) => string | null = () => null): { rows: { t: Thing; s: string }[]; more: boolean } {
   const names = new Map<string, number>(), done = new Set<string>(), rows: { t: Thing; s: string }[] = [], many = new Map<string, number>(), key = (t: Thing) => fold(t.n), twin = (t: Thing) => (t.sort === 'area' ? 'area ' : '') + key(t);

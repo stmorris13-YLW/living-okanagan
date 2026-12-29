@@ -92,7 +92,7 @@ export class Store {
 
   setEnv(r: EnvReading) {
     const p = this.envs.get(r.key);
-    if (p && p.t === r.t && JSON.stringify(p.value) === JSON.stringify(r.value)) return;
+    if (p && p.t === r.t && JSON.stringify(p.value) === JSON.stringify(r.value)) { p.expires = r.expires; return; }
     this.envs.set(r.key, r); this.envDirty.add(r.key);
   }
 

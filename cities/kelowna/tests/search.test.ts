@@ -23,8 +23,14 @@ function things(): Thing[] {
 const asked = readFileSync(new URL('docs/SEARCH-QUERIES.md', root), 'utf8').split('\n').map((l) => /^\| \d+ \| `(.+?)` \|[^|]*\| (nothing|\*\*(.+?)\*\*)/.exec(l)).filter((m) => m !== null).map((m) => [m[1], m[3] ?? ''] as const);
 
 it('at least thirty searches are written down', () => { expect(asked.length).toBeGreaterThanOrEqual(30); expect(asked.some(([, n]) => !n)).toBe(true); });
+/** the neighbourhood a point is in, from the outlines of the map (y is north) */
+const outlines: { n: string; r: number[][] }[] = here ? read(MAP + 'meta.json').hoods.filter((h: any) => h.r) : [];
+const within = (x: number, z: number) => outlines.find(({ r }) => { let is = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > -z !== r[j][1] > -z && x < ((r[j][0] - r[i][0]) * (-z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) is = !is; return is; })?.n ?? null;
 describe.skipIf(!here)('on the map that is installed', () => {
-  const l = here ? things() : [], s = new Search(); s.learn(l, here ? read(MAP + 'meta.json').hoods.map((h: any) => h.n) : []);
+  const l = here ? things() : [], s = new Search(within); s.learn(l, here ? read(MAP + 'meta.json').hoods.map((h: any) => h.n) : []);
   it.each(asked)('%s', (q, n) => { const got = shown(s.find(q).hits, 3).rows.map((r) => fold(r.t.n)); if (n) expect(got).toContain(fold(n)); else expect(got).toEqual([]); });
+  // the names that end in a number are First Nations reserves: search finds them as it always did, and nothing by way of them
+  it.each(['park tsinstikeptum 9', 'golf course tsinstikeptum', 'winery tsinstikeptum 10', 'drive tsinstikeptum 9', 'tsinstikptum', 'park penticton 1', 'road okanagan 1'])('"%s" finds no more than with a word that means nothing', (q) => { const got = s.find(q).hits.map((h) => h.t.n), none = s.find(q.replace(/\S+(?= 1$)|tsin\S+/, 'qqzzqq')).hits.map((h) => h.t.n); expect(got.filter((n) => !none.includes(n) && !/okanagan|penticton/i.test(n))).toEqual([]); });
+  it('puts a whole name first, whatever else begins with it', () => { const seen = new Set<string>(), wrong: string[] = []; for (const t of l) { const f = fold(t.n); if (!f || seen.has(f) || seen.size > 1500) continue; seen.add(f); const [h] = s.find(t.n).hits; if (h && fold(h.t.n) !== f && ![...(h.t.also ?? [])].some(([a]) => fold(a) === f)) wrong.push(`${t.n} → ${h.t.n}`); } expect(wrong).toEqual([]); }, 60e3);
   it('every thing is found again by its lasting name', () => { const ids = new Map(l.map((t) => [idOf(t), t])); for (const id of [...ids.keys()].filter((_, i) => i % 40 === 0)) { const t = byId(id, l); expect([id, t && idOf(t)]).toEqual([id, id]); } });
 });

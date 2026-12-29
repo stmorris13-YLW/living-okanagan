@@ -75,7 +75,7 @@ The short names people use are a list in `cities/kelowna/city.json` (`text.short
 5. Capitals, accents, apostrophes and full stops do not matter. "St", "Ave", "Hwy" and "Mt" are the same as the words in full.
 6. When no name has all the words, the last may be the neighbourhood: "main street penticton". When that finds nothing, the nearest spellings are offered, and the page says that nothing has the name as typed.
 
-Under each name stands what it is. A street, and anything that shares its name with something else, also says where it is. Where that would be a First Nations reserve, only streets say so, as they did before: the map shows no more of the reserves' names until [the communities have been asked](GEOGRAPHIC-PROGRAMME.md#first-nations).
+Under each name stands what it is. A street, and anything that shares its name with something else, also says where it is. Where that would be a First Nations reserve, only streets say so, as they did before: the map shows no more of the reserves' names until [the communities have been asked](GEOGRAPHIC-PROGRAMME.md#first-nations). For the same reason a reserve is found by its name as it is written, as before, and nothing is found by way of it: not "park" or "drive" with a reserve's name, not a reserve by its kind or by a slip.
 
 ## What is found, and what is not
 

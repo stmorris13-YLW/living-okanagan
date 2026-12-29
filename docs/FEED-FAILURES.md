@@ -43,7 +43,7 @@ half an answer), except the timetable and the satellites, tried with no connecti
 
 | Source | Asked every | Time allowed | Called stale after | Kept | Then the visitor sees |
 |---|---|---|---|---|---|
-| City buses: Kelowna, Vernon, South Okanagan (`E/transit/gtfs-rt.ts:38`) | 15 s | 12 s | 2 min | 90 s (`:63`) | no buses. Positions over 10 minutes old are left out, and if that is all there is, it is a failure (`:71`) |
+| City buses: Kelowna, Vernon, South Okanagan (`E/transit/gtfs-rt.ts:38`) | 15 s | 12 s | 2 min | 90 s (`:63`) | no buses. Positions over 10 minutes old are left out, and if that is all there is, it is a failure, asked again within a minute. A feed with no bus in it is taken for a quiet night, however old its hour |
 | Bus timetable, for names (`gtfs-rt.ts:46`) | 24 h | 60 s | – | yesterday's; tried again in an hour | without one, buses carry their number only |
 | Road events, DriveBC (`K/roads/drivebc.ts`) | 3 min | 20 s | 20 min | 30 min from the last answer (`:42`) | no closures or works |
 | Highway cameras (`K/roads/cams.ts`) | 5 min | 20 s | 60 min | 3 h from the newest picture (`:31`) | no cameras. Fewer than 100 in the list counts as wrong (`:42`) |

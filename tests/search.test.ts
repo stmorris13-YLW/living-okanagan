@@ -18,6 +18,7 @@ describe('finding', () => {
   it('puts the whole name before its beginning, that before a later word, and that before the inside of one', () => {
     expect(names(over([T('Gladstone'), T('Red Stone'), T('Stone Park'), T('Stone')])('stone'))).toEqual(['Stone', 'Stone Park', 'Red Stone', 'Gladstone']);
     expect(names(over([st('Hill Road'), T('Hill Road Bakery', 'Shop', { w: 1.4 })])('hill road'))[0]).toBe('Hill Road');
+    expect(names(over([T('Long Beach Park', 'Beach', { w: 1.8 }), T('Long Beach', 'Bay')])('long beach'))).toEqual(['Long Beach', 'Long Beach Park']);
   });
   it('takes the nearest first where names fit alike', () => { const f = over([st('Main Street', 900), st('Main Street', 100), st('Main Street', 500)]); expect(f('main street').hits.map((h) => h.t.x)).toEqual([100, 500, 900]); expect(f('main street', [], { x: 1000, z: 0 }).hits[0].t.x).toBe(900); });
   it('knows a short word from a long one, in the name or in what is typed', () => {
@@ -41,6 +42,13 @@ describe('finding', () => {
   it('finds nothing in nonsense', () => { const f = over([T('Fenway Park'), st('Main Street'), T('Zoo')]); for (const q of ['', '  ', '?!', 'qwertyuiop', 'zzzz', 'xk', 'blorf quizzle snarp', '12345']) expect([q, names(f(q))]).toEqual([q, []]); });
   it('gives the street of an address, and says the number is not known', () => { const f = over([st('Water Street'), T('Water Street Bakery', 'Shop')])('1435 water st'); expect(names(f)).toEqual(['Water Street']); expect(f.number).toBe(true); });
   it('finds what the feeds have now among the rest', () => { const f = over([T('Route Cafe')]), bus = T('39 to Forest Hills', 'Bus', { sort: 'live', key: 'x:1', moving: true, also: [['route 39', 0.9]] }); expect(names(f('route 39', [bus]))).toEqual(['39 to Forest Hills']); expect(names(f('bus', [bus]))).toEqual(['39 to Forest Hills']); expect(names(f('route 39'))).toEqual([]); });
+});
+
+describe('a First Nations reserve', () => {
+  const at: Record<number, string> = { 1: 'Mission 5', 2: 'East End', 3: 'near Mission 5' }, res = T('Mission 5', 'Neighbourhood', { sort: 'area', w: 1.8 }), l = [res, T('East End', 'Neighbourhood', { sort: 'area', w: 1.8 }), T('Oak Park', 'Park', { x: 1 }), st('Elm Drive', 1), st('Ash Drive', 3), T('Elm Park', 'Park', { x: 2 })], f = over(l, (x) => at[x] ?? null, ['Mission 5', 'East End']);
+  it('is found by its name as it is written', () => { for (const q of ['mission', 'Mission 5', 'issio', '5 mission']) expect([q, names(f(q))]).toEqual([q, ['Mission 5']]); });
+  it('leads to nothing that lies in it', () => { for (const q of ['park mission 5', 'park mission', 'drive mission 5', 'elm drive mission 5', 'ash drive mission']) expect([q, names(f(q)).includes('Oak Park') || names(f(q)).includes('Mission 5')]).toEqual([q, false]); expect(names(f('drive mission 5'))).toEqual([]); expect(names(f('elm park east end'))).toEqual(['Elm Park']); });
+  it('is not found by its kind, by a slip, in one word or with a word too many', () => { expect(names(f('neighbourhood'))).toEqual(['East End']); for (const q of ['misison', 'mission5', 'mission 5 xyzzy']) expect([q, names(f(q))]).toEqual([q, []]); });
 });
 
 describe('the list', () => {

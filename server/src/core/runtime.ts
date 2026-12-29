@@ -1,5 +1,5 @@
 import type { EnvReading, SourceHealth } from '../../../shared/model.ts';
-import { HttpError, scrubKeys, type Adapter, type AdapterContext } from './adapter.ts';
+import { HttpError, OldAnswer, scrubKeys, type Adapter, type AdapterContext } from './adapter.ts';
 import type { Db } from './db.ts';
 import { Http } from './http.ts';
 import type { Store } from './store.ts';
@@ -84,7 +84,7 @@ export class Runner {
       h.state = h.lastSuccess && Date.now() - h.lastSuccess < this.staleAfter ? 'stale' : 'error';
       // start from at most a minute so a slow daily source recovers from a blip long before tomorrow
       const base = Math.min(Math.min(Math.max(a.intervalMs, 5000), 60e3) * 2 ** Math.min(h.failures, 8), Math.max(Math.min(a.intervalMs, 3 * 3600e3), 15 * 60e3));
-      wait = Math.max(base * (0.8 + Math.random() * 0.4), e instanceof HttpError ? Math.min(e.retryAfterMs ?? 0, LONGEST) : 0);
+      if (e instanceof OldAnswer) wait = Math.max(a.intervalMs, 60e3); else wait = Math.max(base * (0.8 + Math.random() * 0.4), e instanceof HttpError ? Math.min(e.retryAfterMs ?? 0, LONGEST) : 0);
       if (!this.abort.signal.aborted && (h.failures & (h.failures - 1)) === 0) console.warn(`[${a.id}] ${h.error} (failure ${h.failures}, retry in ${Math.round(wait / 1000)}s)`);
     }
     h.latencyMs = Math.round(this.http.lastLatency) || undefined;

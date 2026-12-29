@@ -68,6 +68,9 @@ describe('a source that answers, but not as it should', () => {
     net(CASES[0].good, NOW); const f = await feed(CASES[0].file, 'transit-bct'); await f.poll(); f.later(20 * MIN); await f.poll();
     expect(f.s.entities.size).toBe(0); expect(f.r.health).toMatchObject({ failures: 1 }); expect(f.r.health.error).toMatch(/positions are 2\d minutes old/);
   });
+  it('takes a feed with no bus in it for a quiet night, even when its hour is old', async () => {
+    const quiet = Buffer.from(SENT.bct, 'base64').subarray(0, 15); net((u) => (/vehicleupdates/.test(u) ? { bytes: quiet } : 503), NOW); const f = await feed(CASES[0].file, 'transit-bct'); f.later(5 * H); await f.poll(); expect(f.r.health).toMatchObject({ state: 'ok', failures: 0 });
+  });
   it('does not call it a fault when no bus is out: the feed says so, and when', async () => {
     const quiet = Buffer.from(SENT.bct, 'base64').subarray(0, 15); net((u) => (/vehicleupdates/.test(u) ? { bytes: quiet } : 503), NOW); const f = await feed(CASES[0].file, 'transit-bct'); await f.poll(); expect(f.r.health.state).toBe('ok'); expect(f.s.entities.size).toBe(0);
   });
