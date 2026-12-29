@@ -6,7 +6,8 @@ needs no new tiles (web/src/live/outdoors.ts draws it).
 
 It reads Overture Maps (as overture_layers.py does) and keeps the rows it downloads in .geo/<CITY>/overture/rows; --fresh gets the newest
 release. What the map cannot know (which listings are shops, what a place calls itself) a city may say in cities/<CITY>/outdoors.json:
-see docs/NEW_CITY.md. Coordinates here are local metres, x east and n north; the file's units are given where each part is made."""
+see docs/NEW_CITY.md. Places from other lists (a province's campsites, schools) stand in cities/<CITY>/listed.json, made by a script of the
+city's own; they are put in at every run. --listed puts in only those, and leaves the rest of outdoors.json as it is. Coordinates here are local metres, x east and n north; the file's units are given where each part is made."""
 import collections, json, math, os, pickle, re, sys, unicodedata, numpy as np, shapely, shapely.ops
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon
@@ -322,7 +323,29 @@ def former(rows, inside, say):
     names = {n for s in say for k in ('closed', 'call') for n in s.get(k, ())}
     return sorted({(name(r), round(r['at'][0]), round(r['at'][1])) for r in rows if name(r) in names and inside(r['at'])})
 
+def listed(V, L):
+    """the visits with what cities/<CITY>/listed.json has. L's places: {k, n, x, y, s the list it is from, c, u, t, a, g 1 where the place is that of its address}.
+    One the map has as well (the same page, or the same name within 600 m) gets the list's pitches and note, marked b; the others are put in, marked s. Done twice it comes to the same"""
+    out = [{k: v for k, v in o.items() if not ('b' in o and k in 'bct')} for o in V if 's' not in o]; bare = lambda n: re.sub(r'(recreation|rec|camp)(site|ground)$|the', '', flat(n))
+    for q in L.get('places', ()):
+        same = next((o for o in out if o['k'] == q['k'] and 's' not in o and (q.get('u') and o.get('u') == q['u'] or bare(o['n']) == bare(q['n']) and math.hypot(o['x'] - q['x'], o['y'] - q['y']) < 600)), None)
+        if same is None: out.append(dict(q))
+        elif q.get('s') and (q.get('c') or q.get('t')): same.update({k: q[k] for k in ('c', 't') if q.get(k)}, b=q['s'])
+    return sorted(out, key=lambda o: (o['k'], o['n'].lower() or '~', o['x'], o['y']))
+
 # ------------------------------------------------------------------ the file
+def write(f, out):
+    row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
+    with open(f, 'w', encoding='utf8') as o:   # a line to each thing, so that a change to the file can be read
+        o.write('{' + ',\n'.join(f'{row(k)}:' + ('[\n' + ',\n'.join(map(row, v)) + ']' if isinstance(v, list) else '{\n' + ',\n'.join(f'{row(a)}:{row(b)}' for a, b in v.items()) + '}' if isinstance(v, dict) else row(v)) for k, v in out.items()) + '}\n')
+
+def with_listed(out, d):
+    """what is to be written, with the places of cities/<CITY>/listed.json"""
+    p = os.path.join(d, 'listed.json')
+    if not os.path.exists(p): return out
+    L = json.load(open(p, encoding='utf8')); was = {tuple(q) for q in L.get('former', ())}
+    return dict(out, visits=listed(out['visits'], L), former=sorted({tuple(q) for q in out['former']} | was), lists={k: [*v, L['read']] for k, v in L['from'].items()}, **({'fires': L['fires']} if 'fires' in L else {}))
+
 TYPES = [('base', 'land_use'), ('base', 'infrastructure'), ('base', 'water'), ('transportation', 'segment'), ('places', 'place')]
 def rows(fresh=False):
     """the rows of Overture this needs, downloaded once: (release, {type: rows})"""
@@ -338,6 +361,8 @@ def rows(fresh=False):
 
 def main():
     from geo import CITY, CITY_DIR, LAKE_NAMES, N, E, S, W, fwd, to_local
+    if '--listed' in sys.argv:
+        f = os.path.join(CITY_DIR, 'static', 'city', 'outdoors.json'); o = with_listed(json.load(open(f, encoding='utf8')), CITY_DIR); write(f, o); return print(f, 'visits', dict(collections.Counter(q['k'] for q in o['visits'])))
     rel, R = rows('--fresh' in sys.argv); p = os.path.join(CITY_DIR, 'outdoors.json'); say = json.load(open(p, encoding='utf8')) if os.path.exists(p) else {}
     limit = shapely.box(*(float(v) for v in fwd(W, S)), *(float(v) for v in fwd(E, N)))
     geo = lambda r: (lambda g: g if g.is_valid else g.buffer(0))(to_local(shapely.from_wkb(r['geometry'])))
@@ -391,9 +416,7 @@ def main():
     V = visits(spots, camps, R['place'], lambda q: limit.contains(Point(q)), [q for q in parks if q[1] and not VAGUE.match(q[1])], [(geo(r), name(r)) for r in R['water'] if name(r) and r['class'] in ('lake', 'reservoir')], say.get('visits'), {flat(CITY['name']), *map(flat, CITY.get('region', '').split())})
     out = dict(note=FILE_NOTE, v=rel, courts=[c for _, c in C], masts=[m for _, v in told for m in v.get('masts', ())], grounds=play, trails=T, marinas=sorted(H, key=lambda h: -h['b']), former=former(R['place'], lambda q: limit.contains(Point(q)), [say.get(k, {}) for k in ('makers', 'marinas', 'visits')]), tiles={f'{a}_{b}': {k: v for k, v in t.items() if v} for (a, b), t in sorted(tiles.items())}, makers=P, visits=V)
     f = os.path.join(CITY_DIR, 'static', 'city', 'outdoors.json'); os.makedirs(os.path.dirname(f), exist_ok=True)
-    row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
-    with open(f, 'w', encoding='utf8') as o:   # a line to each thing, so that a change to the file can be read
-        o.write('{' + ',\n'.join(f'{row(k)}:' + ('[\n' + ',\n'.join(map(row, v)) + ']' if isinstance(v, list) else '{\n' + ',\n'.join(f'{row(a)}:{row(b)}' for a, b in v.items()) + '}' if isinstance(v, dict) else row(v)) for k, v in out.items()) + '}\n')
+    write(f, with_listed(out, CITY_DIR))
     print(f'{f}: {os.path.getsize(f) / 1024:.0f} kB from Overture {rel}: courts', dict(collections.Counter(c[0] for _, c in C)), 'in', len(play), 'places; trails', len(T), f"{sum(q['m'] for q in T) / 1000:.0f} km; docks", sum(len(t['d']) for t in tiles.values()), 'berths', len(berths), 'marinas', len(H), '; makers', dict(collections.Counter(q['k'] for q in P)), '; visits', dict(collections.Counter(q['k'] for q in V)))
 
 if __name__ == '__main__': main()

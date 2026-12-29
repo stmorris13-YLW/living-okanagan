@@ -1,0 +1,141 @@
+"""Places that the Province of British Columbia lists and the map does not have, or knows less of: how many pitches a recreation site has and
+whether it was closed, the recreation sites that are missing, and the public libraries, community halls and schools. Run by hand:
+
+  CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/listed.py [--cached]     then     … tools/bake/outdoors.py --listed
+
+It writes cities/kelowna/listed.json, which is kept with the code; tools/bake/outdoors.py puts what is in it into outdoors.json, now and
+at every later run. --cached reads the lists downloaded before (.geo/kelowna/listed). Coordinates are local metres, x east, n north.
+
+Never read: who runs a recreation site, and their telephone numbers (the fields OPERATOR_*), which can be a person's own.
+Nothing on a reserve is added (docs/PRODUCT-BACKLOG.md, PD-13): the outlines are used for that alone and are not kept.
+The Province finds its points from addresses, and some are wrong by hundreds of metres: where the map has the place, its spot is used."""
+import glob, datetime, json, os, re, sys, urllib.parse, urllib.request
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools', 'bake'))
+
+WFS = 'https://openmaps.gov.bc.ca/geo/pub/wfs?'
+#            the Province's layer, its geometry, the fields asked for
+LISTS = {
+    'rec': ('WHSE_FOREST_TENURE.FTEN_REC_SITE_POINTS_SVW', 'GEOMETRY', 'FOREST_FILE_ID,PROJECT_NAME,NUM_CAMP_SITES,CLOSURE_DESCRIPTION'),
+    'schools': ('WHSE_IMAGERY_AND_BASE_MAPS.GSR_SCHOOLS_K_TO_12_SVW', 'SHAPE', 'OCCUPANT_NAME,SCHOOL_CATEGORY,FACILITY_TYPE,PHYSICAL_ADDRESS,WEBSITE_URL,DATE_UPDATED'),
+    'libraries': ('WHSE_IMAGERY_AND_BASE_MAPS.GSR_OCCUPANTS_OGL_SVW', 'SHAPE', 'OCCUPANT_NAME,OCCUPANT_TYPE_DESCRIPTION,PHYSICAL_ADDRESS,WEBSITE_URL,DATE_UPDATED'),
+    'halls': ('WHSE_IMAGERY_AND_BASE_MAPS.GSR_CIVIC_FACILITIES_SV', 'SHAPE', 'FACILITY_NAME,CIVIC_FACILITY_TYPE,PHYSICAL_ADDRESS,DATE_UPDATED'),
+    'reserves': ('WHSE_ADMIN_BOUNDARIES.CLAB_INDIAN_RESERVES', 'GEOMETRY', 'ENGLISH_NAME'),
+}
+FROM = {
+    'rec': ['Recreation Sites and Trails BC', 'https://catalogue.data.gov.bc.ca/dataset/recreation-sites-subset-information-purposes-only'],
+    'schools': ['Schools of BC, Province of British Columbia', 'https://catalogue.data.gov.bc.ca/dataset/bc-schools-k-12-with-francophone-indicators'],
+    'libraries': ['Public libraries of BC, Province of British Columbia', 'https://catalogue.data.gov.bc.ca/dataset/bc-public-libraries-systems-branches-and-locations'],
+    'halls': ['Civic facilities of BC, Province of British Columbia', 'https://catalogue.data.gov.bc.ca/dataset/civic-facilities'],
+    # the pages that the places in MORE were read on
+    'westkelowna': ['City of West Kelowna, on the opening of its City Hall and library', 'https://www.westkelownacity.ca/news/posts/city-orl-wfn-and-and-service-providers-celebrate-opening-of-city-halllibrary-building/'],
+    'rdco': ['Regional District of Central Okanagan, its community halls', 'https://www.rdco.com/en/parks-recreation-and-culture/community-halls.aspx'],
+    'sd67': ['School District 67, on its school in Summerland', 'https://educationnewscanada.com/article/education/level/k12/3/1225744/school-district-no-67-announces-completion-of-new-child-care-centre-at-summerland-elementary-school.html'],
+}
+
+FIRES = 'https://www2.gov.bc.ca/gov/content/safety/wildfire-status/prevention/fire-bans-and-restrictions'   # linked to from every campground, and never told: it changes by the day
+
+# ---------------------------------------------------------------- what the lists have wrong, by hand, each with where that was read
+LEAVE = {   # not put on the map, though a list has it: why, and the page that says so
+    'Oyama Branch': ('the library closed on 29 October 2021', 'https://www.lakecountry.bc.ca/node/357'),
+    'Westbank Branch': ('moved in 2024 into the City Hall: added below under its new address', 'https://www.westkelownacity.ca/news/posts/city-orl-wfn-and-and-service-providers-celebrate-opening-of-city-halllibrary-building/'),
+    "En'owkin Centre": ('on reserve land', None), 'South Okanagan Events Centre': ('an arena, and on the map as one', None),
+    'Unisus Senior School': ('on the grounds of the junior school, and named with it', None),
+    'Caetani Cultural Centre': ('a house of artists, no community hall', None), 'Ellison Heritage School Community Centre': ('not to be hired until the end of 2027, says the Regional District', 'https://www.rdco.com/en/parks-recreation-and-culture/community-halls.aspx'),
+}
+MORE = [   # open, and in no list; map: what the map calls it
+    dict(k='library', s='westkelowna', n='West Kelowna Library', a='3731 Old Okanagan Hwy, West Kelowna', u='https://www.orl.bc.ca/hours-locations/westbank', map='Westbank Library'),
+    dict(k='hall', s='rdco', n='Killiney Beach Community Hall', a='516 Udell Rd', map='Killiney Beach Community Hall'),
+    dict(k='school', s='sd67', n='Summerland Elementary School', map='Summerland Middle School'),   # the middle school until 2025
+]
+CARDS = [   # names of the base map that a card of cities/kelowna/places tells better: a slip of the pen, or a name that more than one town has
+    ('Cenotaph Park', 'Cenotaph Park, Vernon'), ('Chevalier Park', 'Chevallier Park'), ('Julia St. Kinsmen Park', 'Julia Street Park'), ('Kiawanis Park', 'Kiwanis Park, Penticton'), ('Kinsmen Park', 'Kinsmen Park, Summerland'),
+    ('Memorial Park', 'Memorial Park, Summerland'), ('Okanangan Lake Park', 'Okanagan Lake Park'), ('Pioneer Park', 'Pioneer Park, Vernon'), ('Rotary Park', 'Rotary Park, Penticton'), ('Swim Bay Beach', 'Swim Bay'), ('Turner St. Park', 'Turner Street Park'), ('Whistler Park', 'Silver Star Foothills Community Park')]
+FORMER = {   # names the base map still has: why it is one no more
+    'Whitevale Elementary School': 'closed in 2006', "Giant's Head Elementary School": 'closed in 2025, its pupils at Summerland Elementary', 'Summerland Middle School': 'an elementary school since 2025',
+    'Anne Mclymont Primary': 'one school, Anne McClymont Elementary, in the list', 'Anne Mclymont Elementary': 'spelt McClymont', 'Okanagan Adventist Academy': 'the list has Okanagan Christian School at its address', 'Studio9 Independent School of the Arts': 'the list has Kelowna Arts Academy at its address', 'Springvalley Elementary and Middle School': 'two schools',
+}
+ASIDE = {'Secondaire de Penticton': 'Entre-lacs'}   # the list gives both the same address, and the point of another school to the first
+CALL = {
+    'A S Matheson Elementary': 'A.S. Matheson Elementary', 'B X Elementary': 'BX Elementary', 'Entre-lacs': 'École Entre-lacs', 'Secondaire de Penticton': 'École secondaire de Penticton', 'Unisus Junior School': 'Unisus Junior and Senior School',
+    # what a place is called, where the list's own word would tell nobody which it is
+    'Vernon Branch': 'Vernon Library', 'Lumby Branch': 'Lumby Library', 'Lake Country Branch': 'Lake Country Library', 'UBC Okanagan Branch': 'Okanagan Library', 'Kelowna Branch': 'Kelowna Downtown Library', 'Rutland Branch': 'Kelowna Rutland Library',
+    'Mission Branch': 'Kelowna Mission Library', 'Naramata Branch': 'Naramata Library', 'Summerland Branch': 'Summerland Library', 'Peachland Branch': 'Peachland Library',
+    'Oyama Coummunity Club': 'Oyama Community Club', 'Mable Lake Community Hall': 'Shuswap Falls Community Hall', 'Whitevalley Community Centre': 'White Valley Community Centre', 'Westbank Lions Community Hall/Westside Youth Centre': 'Westbank Lions Community Centre',
+    'McCULLOCH RESERVOIR': 'McCulloch Reservoir', 'Goat Mtn. Lake': 'Goat Mountain Lake', 'Copper Kettle Lk': 'Copper Kettle Lake', 'Kettle Canyon / Kettle Bench': 'Kettle Canyon', 'Clark - Maloney Lakes': 'Clark and Maloney Lakes', 'Joan - Cleo Lake': 'Joan and Cleo Lake',
+}
+ADDRESS = {'Vernon Library': '2800 30th Ave, Vernon'}   # the list has the building before 2012: https://orl.bc.ca/hours-locations/vernon
+
+def fetch(k, box, d):
+    t, geom, fields = LISTS[k]; q = dict(service='WFS', version='2.0.0', request='GetFeature', typeName=f'pub:{t}', outputFormat='application/json', srsName='EPSG:4326', propertyName=f'{geom},{fields}', CQL_FILTER=f"BBOX({geom},{','.join(f'{v:.5f}' for v in box)},'EPSG:4326')")
+    f = os.path.join(d, k + '.json')
+    if '--cached' not in sys.argv or not os.path.exists(f):
+        with urllib.request.urlopen(urllib.request.Request(WFS + urllib.parse.urlencode(q), headers={'User-Agent': 'open-data-client/1.0'}), timeout=120) as r: b = r.read()
+        json.loads(b); os.makedirs(d, exist_ok=True); open(f, 'wb').write(b)
+    return json.load(open(f, encoding='utf8'))['features'], datetime.date.fromtimestamp(os.path.getmtime(f)).isoformat()
+
+LEVEL = frozenset({'elementary', 'middle', 'secondary', 'regional', 'high', 'branch', 'library'})   # may be left out of a name, but not be another
+
+def words(n):
+    """the words of a name that tell it from another: "École K.L.O. Middle School" is klo middle"""
+    import unicodedata
+    t = ''.join(c for c in unicodedata.normalize('NFKD', n.lower()) if not unicodedata.combining(c)).replace("'", '').replace('\u2019', ''); t = re.sub(r'\b([a-z])\b[. ]*(?=[a-z]\b)', r'\1', re.sub(r'\.', ' ', t))
+    t = re.sub(r'\b([a-z]) (?=[a-z]\b)', r'\1', t); return frozenset(re.findall(r'[a-z0-9]+', t)) - {'school', 'ecole', 'senior', 'the', 'st', 'street', 'saint', 'catholic', 'of', 'and', 'de', 'la', 'l', 'lanse', 'traditional'}
+
+def address(a):
+    """'9885 Hwy 97, Lake Country, BC' without the province; a post box is no place"""
+    a = re.sub(r',?\s*(BC|British Columbia)$', '', (a or '').strip()).strip(' ,'); a = re.sub(r'\bAvenue\b', 'Ave', re.sub(r'\bStreet\b', 'St', re.sub(r'\bRoad\b', 'Rd', a))); return '' if re.match(r'(P\.?O\.? )?Box|General Delivery|$', a, re.I) or not re.match(r'[\d#]', a) else a
+
+def spot(n, at, have, reach):
+    """(where the map has a place of this name, its name there), the nearest within reach; or (at, None)"""
+    w = words(n); l = sorted((at.distance(p), m, p) for m, p in have if (v := words(m)) and (v == w or w ^ v <= LEVEL and w & v - LEVEL and len(w & LEVEL) < 2 and len(v & LEVEL) < 2 and not (w & LEVEL and v & LEVEL))); return (l[0][2], l[0][1]) if l and l[0][0] < reach else (at, None)
+
+def build(got, day, have, inside, reserve):
+    """the places of cities/kelowna/listed.json, and what was left out and why. got: {list: [(properties, point)]}; have: {kind: [(name, point)]} of the map"""
+    out, left = [], []
+    def put(k, s, n, p, why=None, **more):
+        why = why or (None if inside(p) else 'outside the map') or ('on reserve land' if reserve(p) else None)
+        if why: left.append([s, n, why])
+        else: out.append(dict(k=k, n=n, x=round(p.x), y=round(p.y), s=s, **{a: b for a, b in more.items() if b}))
+    # recreation sites with somewhere to camp. A closure is told with the day it was read, never as if it were so now
+    for q, p in got['rec']:
+        n = CALL.get(q['PROJECT_NAME'], q['PROJECT_NAME']).strip(); c = q['NUM_CAMP_SITES'] or 0; t = (q['CLOSURE_DESCRIPTION'] or '').strip()
+        why = 'nowhere to camp: a cabin, a ski area or a parking place' if not c else None; m = re.search(r'closed for (the winter season|wildfire recovery)', t); assert not t or m, t
+        put('campground', 'rec', f'{n} Recreation Site', p, why, c=c, u=f"https://www.sitesandtrailsbc.ca/resource/{q['FOREST_FILE_ID']}", t=t and f"Listed as closed for {'the winter' if 'winter' in m[1] else 'recovery from a wildfire'} on {datetime.date.fromisoformat(day['rec']):%-d %B %Y}")
+    # schools with pupils in a building of their own: not the courses taken from home, nor those for adults
+    for q, p in got['schools']:
+        n = re.sub(r'\s+', ' ', q['OCCUPANT_NAME']).strip(); why = None if q['FACILITY_TYPE'] == 'Standard School' else f"no school of its own building: {q['FACILITY_TYPE'].lower()}"
+        if n in ASIDE: p = next(q for m, q in got['schools'] if m['OCCUPANT_NAME'] == ASIDE[n]); p = type(p)(p.x + 40, p.y)
+        at, m = spot(n, p, have['school'], 2500); put('school' if q['SCHOOL_CATEGORY'].startswith('Public') else 'independent', 'schools', m or CALL.get(n, n), at, why or LEAVE.get(n, [None])[0], a=address(q['PHYSICAL_ADDRESS']), u=q['WEBSITE_URL'] or '', g=0 if m else 1)
+    for q, p in got['libraries']:
+        if q['OCCUPANT_TYPE_DESCRIPTION'] != 'Public Library Locations': continue
+        o = q['OCCUPANT_NAME']; n = CALL.get(o, o); at, m = spot(n, p, have['library'], 1500); put('library', 'libraries', n, at, LEAVE.get(o, [None])[0], a=ADDRESS.get(n) or address(q['PHYSICAL_ADDRESS']), u=q['WEBSITE_URL'] or '', g=0 if m else 1)
+    for q, p in got['halls']:
+        if q['CIVIC_FACILITY_TYPE'] != 'COMMUNITYHALL': continue
+        o = q['FACILITY_NAME']; n = CALL.get(o, o); at, m = spot(n, p, have['hall'], 1500); put('hall', 'halls', n, at, LEAVE.get(o, [None])[0], a=address(q['PHYSICAL_ADDRESS']), g=0 if m else 1)
+    for q in MORE:
+        p = next((p for m, p in have[q['k']] if m == q['map']), None); assert p is not None, q['n']; put(q['k'], q['s'], q['n'], p, a=q.get('a'), u=q.get('u'))
+    for i, o in enumerate(out):   # two under one roof: a mark each, side by side
+        while any(abs(o['x'] - p['x']) + abs(o['y'] - p['y']) < 25 for p in out[:i]): o['x'] += 30
+    return sorted(out, key=lambda o: (o['k'], o['n'].lower())), sorted(left, key=lambda l: (l[0] or '', l[1]))
+
+def main():
+    import shapely, outdoors
+    from geo import CITY_DIR, ROOT, N, E, S, W, fwd, to_local
+    from overture_layers import name
+    d = os.path.join(ROOT, '.geo', 'kelowna', 'listed'); got, day = {}, {}
+    for k in LISTS: l, day[k] = fetch(k, (W, S, E, N), d); got[k] = [(f['properties'], to_local(shapely.from_geojson(json.dumps(f['geometry'])))) for f in l if f['geometry']]
+    limit = shapely.box(*(float(v) for v in fwd(W, S)), *(float(v) for v in fwd(E, N))); land = shapely.union_all([g.buffer(0) for _, g in got.pop('reserves')]); shapely.prepare(land)
+    _, R = outdoors.rows(); place = lambda r: to_local(shapely.from_wkb(r['geometry'])); sure = lambda r: (r.get('confidence') or 0) >= .3 and r.get('operating_status') in (None, 'open')
+    have = {'school': [(name(r), place(r).representative_point()) for r in R['land_use'] if r['class'] == 'school' and name(r)],
+            'library': [(name(r), place(r)) for r in R['place'] if r.get('basic_category') == 'library' and sure(r)],
+            'hall': [(name(r), place(r)) for r in R['place'] if re.search(r'\b(hall|community (centre|club))\b', name(r), re.I) and sure(r)]}
+    out, left = build(got, day, have, limit.contains, land.intersects)
+    at = {m['name']: m['at'] for f in glob.glob(os.path.join(CITY_DIR, 'places', '*.json')) for m in json.load(open(f, encoding='utf8')).get('landmarks', ())}
+    row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
+    with open(os.path.join(CITY_DIR, 'listed.json'), 'w', encoding='utf8') as o:
+        o.write('{"note":"made by cities/kelowna/bake/listed.py",\n"read":' + row(max(day.values())) + ',\n"from":' + row(FROM) + ',\n"fires":' + row(FIRES) + ',\n"places":[\n' + ',\n'.join(map(row, out)) + '],\n"former":[\n' + ',\n'.join(row(q) for q in sorted([[m, round(p.x), round(p.y)] for m, p in have['school'] if m in FORMER] + [[m, *at[c]] for m, c in CARDS])) + '],\n"left":[\n' + ',\n'.join(map(row, left)) + ']}\n')
+    import collections; print(collections.Counter(o['k'] for o in out), len(left), 'left out'); return out, left
+
+if __name__ == '__main__':
+    out, left = main()
+    for l in left: print('left', l)

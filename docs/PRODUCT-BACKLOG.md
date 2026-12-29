@@ -891,9 +891,9 @@ Accepted when:
 | Scope | Watershed boundaries, the creeks in each, and the path of water from a chosen point to the lake. |
 | Not included | Flood prediction (MAP-038), water licences. |
 | What exists today | Creeks and 25 gauges are on the map. No watersheds. |
-| Depends on | Hard: none. Soft: MAP-003, MAP-012. Shared: SI-03, SI-04, SI-09. Data: watershed boundaries: not tested |
-| Data | Provincial watershed boundaries and stream network: leads, not tested. |
-| Technical | Areas as overlays need an extension of the overlay format. Flow paths from terrain alone are estimates. |
+| Depends on | Hard: none. Soft: MAP-003, MAP-012. Shared: SI-03, SI-04, SI-09. Data: watershed boundaries: tested, open |
+| Data | The Province's Freshwater Atlas: 401 named watersheds and 27,753 stretches of stream touch the map, under its open licence ([the assessment](WATERSHEDS-ASSESSMENT.md)). |
+| Technical | Outlines fit the overlays as they are; filled areas need an extension of the format. The path of water can be followed along the atlas's streams: only the stretch to the first stream is an estimate. |
 | Existing work | WS-MISSION and WS-NORTHEND are changing creek beds and creek water. |
 | To look at | Whole valley and one creek from source to mouth. |
 
@@ -940,8 +940,8 @@ Accepted when:
 | Scope | Long records of temperature, precipitation and snow at stations in the valley, against normal. |
 | Not included | Projections of future climate (MAP-048), attribution of single events. |
 | What exists today | Water gauges have a usual range from 30 years. Weather has no history beyond what the server has recorded. |
-| Depends on | Hard: none. Soft: MAP-026, MAP-051. Data: climate archive: not tested |
-| Data | Environment Canada's climate archive is a lead for this use; not tested. Stations move and close, so records have breaks. |
+| Depends on | Hard: none. Soft: MAP-026, MAP-051. Data: climate archive: tested, terms already in use |
+| Data | Environment Canada's climate archive has daily records of Kelowna, Vernon, Penticton and Summerland since 1899 to 1907, each joined from three to five stations; a homogenised series ends in 2020 ([the assessment](CLIMATE-ASSESSMENT.md)). |
 | Technical | Baked files made by a script like `usual.mjs`; no large tables in the page. |
 | Existing work | None known. |
 | To look at | A long and a short record; phone. |

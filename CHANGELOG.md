@@ -4,6 +4,16 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Parks, camping, libraries and cycling routes (29 December 2026)
+
+- **114 more parks have a card**: those of Peachland, Summerland, Penticton and Vernon, and the regional parks of the Central Okanagan. Each says what is there where its owner publishes it, who looks after it, and links to them.
+- **Peachland, Summerland, Naramata and Lumby can be explored**: 24 cards of museums, old buildings, a steam railway, gardens, galleries and trails.
+- **105 places to camp**, 22 more than before. Cards tell the number of pitches, and a closure with the day it was listed. A button leads to the fire bans of the day; the map itself never says whether fires are allowed.
+- **Libraries, community halls and schools** have marks of their own, each kind with its own sign, to be switched on under Layers.
+- **Kelowna's cycling routes by kind**: painted lanes, separated lanes and shared paths are three layers, from the City's list. Other towns publish none that can be used.
+- **Two studies**: which [records of watersheds and streams](docs/WATERSHEDS-ASSESSMENT.md) and of [the climate since 1899](docs/CLIMATE-ASSESSMENT.md) are open, and what could be built from them.
+- **Engine, for any city:** `listed.json` gives the map places from lists of your own ([how](docs/NEW_CITY.md)).
+
 ### Streets where they meet (29 December 2026)
 
 - **Lamp light runs on through a junction at night.** Each street had pools of light of its own, which broke off at hard edges where two streets cross.

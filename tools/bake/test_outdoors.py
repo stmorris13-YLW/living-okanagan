@@ -83,4 +83,15 @@ class Makers(unittest.TestCase):
     def test_only_a_place_s_own_page(self):
         self.assertEqual(o.own_page('Hill Winery', 'http://www.HillWinery.ca/?utm=1'), 'https://www.hillwinery.ca'); self.assertEqual(o.own_page('Hill Winery', 'https://www.news.ca/hill'), ''); self.assertEqual(o.own_page('Hill Winery', 'https://linktr.ee/hillwinery'), 'https://linktr.ee/hillwinery'); self.assertEqual(o.own_page('Kelowna Winery', 'https://kelownanews.com', {'kelowna'}), '')
 
+class Listed(unittest.TestCase):
+    L = dict(places=[dict(k='campground', n='Blue Lake Recreation Site', x=100, y=0, s='rec', c=5, t='Listed as closed for the winter on 1 May 2026', u='https://x/REC1'), dict(k='campground', n='Red Lake Recreation Site', x=5000, y=0, s='rec', c=2, u='https://x/REC2'), dict(k='school', n='Hill School', x=0, y=0, s='ed')])
+    V = [dict(k='campground', n='Blue Lake Rec Site', x=0, y=0), dict(k='campground', n='Red Lake Campsite', x=0, y=9000, c=40), dict(k='library', n='Hill School', x=0, y=0)]
+    def test_fills_what_the_map_has_and_adds_the_rest(self):
+        got = o.listed(self.V, self.L); at = {(q['k'], q['n']): q for q in got}; self.assertEqual(len(got), 5)
+        self.assertEqual(at['campground', 'Blue Lake Rec Site'], dict(k='campground', n='Blue Lake Rec Site', x=0, y=0, c=5, t='Listed as closed for the winter on 1 May 2026', b='rec'))   # the map's name and place, the list's pitches and note
+        self.assertEqual(at['campground', 'Red Lake Recreation Site']['s'], 'rec'); self.assertEqual(at['campground', 'Red Lake Campsite'], self.V[1]); self.assertEqual(at['library', 'Hill School'], self.V[2])   # the same name far off, or of another kind, is another place
+    def test_twice_comes_to_the_same_and_forgets_what_the_list_dropped(self):
+        got = o.listed(self.V, self.L); self.assertEqual(o.listed(got, self.L), got); self.assertEqual(o.listed(got, {}), sorted(self.V, key=lambda q: (q['k'], q['n'].lower())))
+        open_ = dict(places=[{k: v for k, v in self.L['places'][0].items() if k != 't'}]); self.assertNotIn('t', next(q for q in o.listed(got, open_) if q['n'] == 'Blue Lake Rec Site'))
+
 if __name__ == '__main__': unittest.main()
