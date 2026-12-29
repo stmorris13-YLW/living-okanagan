@@ -7,11 +7,13 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 ### Search, parks and feeds that fail (29 December 2026)
 
 - **Search finds everything on the map that has a name**: lakes, creeks and guided tours too, and things by kind, such as "wineries". It
-  understands misspellings, short forms such as "Hwy", and a town after a name: "main street penticton".
+  understands misspellings, short forms such as "Hwy", and a town after a name: "main street penticton". UBCO, KGH, VJH, PRH and RCA lead to what they stand for.
 - **44 parks of Lake Country and Coldstream have a card**, with what is there, its hours where they are published, who looks after it, and a
   link to the district.
 - **Old readings go by themselves.** The weather, the radar, lightning and the highway cameras are taken off when no newer ones come. An error
   sent in place of the road closures or the aircraft no longer wipes them.
+- **The weather line says how old it is** once its reading is over an hour and a half old, and the page says so when weather warnings cannot be
+  reached, with a link to Environment Canada. An empty map no longer looks like "no warnings" then.
 - **Your choice of layers is kept** when you change one before all have loaded, and one file that fails to load no longer takes the wineries,
   courts and marinas with it.
 - **A neighbourhood you pick says who drew its outline**: this map did, from where the houses stand. It is not an official boundary.

@@ -35,6 +35,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q024 | Places and official boundaries: which exist, on what terms | MAP-059 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of official place names and boundaries, with nothing about reserves; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q025 | Parks of Lake Country and Coldstream | MAP-017 | implementation | in_progress | authorised by the user, 29 December 2026: MAP-017 for Lake Country and Coldstream, as cards of parks with who looks after each and a link, from the source found in Q008; no new outlines, no map release; branch `claude/sharp-fermat-eyaz83` | soft: Q008 |
 | Q026 | Two faults of the layers: lost choices, vanishing marks | MAP-057 | implementation | in_progress | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` | Q006 |
+| Q027 | The age of the weather, and warnings out of reach | MAP-055 | implementation | in_progress | authorised by the user, 29 December 2026: the age of the weather line, no hill figure from old snow stations, and a line when weather warnings cannot be reached; branch `claude/sharp-fermat-eyaz83` | Q006, Q020 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -575,6 +576,24 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | a test for each fault failed before and passes after; with every file loading, the marks, the names and what can be searched are the same as before |
 | Handover | the tests, what was compared |
+
+### Q027
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-055, the first part of [what the page should do](FEED-FAILURES.md#the-page) |
+| Objective | No old weather figure without its age, and no empty map that looks like "no warnings" |
+| Outcome | the weather line gives its age after 90 minutes; no figure from snow stations silent for 12 hours; a line with a link when warnings have been out of reach for two hours |
+| Priority | P1 |
+| Depends on | Q006, which held the page's files, and Q020. Decision: none |
+| Workstreams | none other |
+| Before starting | Q006 and Q020 are on the branch |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no condition is open |
+| Authorisation | authorised by the user, 29 December 2026: the age of the weather line, no hill figure from old snow stations, and a line when weather warnings cannot be reached; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | each of the three was seen on the page, at desktop and phone size, and goes away when the feed is back; other cities look as before |
+| Handover | the tests, the pictures |
 
 ## Conflicts found, for the user to settle
 

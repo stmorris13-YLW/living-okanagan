@@ -26,6 +26,7 @@ import { GRADE, Ski, liftKind } from './live/ski.ts';
 import { Outdoors } from './live/outdoors.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
+import { newest, oldest, OLD_SNOW } from './ui/age.ts';
 import { cardFor, landmarkCard, MAP, namesOf, once, settled } from './ui/place.ts';
 import { attributionEl } from './ui/attribution.ts';
 import { at10m, metOf, nearest, windAt, type Met } from './live/field.ts';
@@ -65,7 +66,7 @@ let mets: Met[] = [], metsDirty = true, metsAt = 0; live.onStatic.push(() => (me
 function readMets(now: number) {
   if (!metsDirty && now - metsAt < 60e3) return; metsDirty = false; metsAt = now; mets = metOf(live.entities.values(), (x, z) => en.city.height(x, z), live.now());
   // the hills' stations as the snow curve knows them, off the map as well as on it
-  for (const s of (live.get('snow') as SnowEnv | undefined)?.stations ?? []) { const x = toX(s.lon), z = toZ(s.lat); if (s.tempC != null && !mets.some((m) => Math.hypot(m.x - x, m.z - z) < 300)) mets.push({ id: 'mountain-snow:' + s.id, name: s.name, x, z, y: s.z, c: s.tempC }); }
+  for (const s of (live.get('snow') as SnowEnv | undefined)?.stations ?? []) { const x = toX(s.lon), z = toZ(s.lat); if (s.tempC != null && !(s.at && live.now() - s.at > OLD_SNOW) && !mets.some((m) => Math.hypot(m.x - x, m.z - z) < 300)) mets.push({ id: 'mountain-snow:' + s.id, name: s.name, x, z, y: s.z, c: s.tempC, at: s.at }); }
   wind.set(mets); warm.set(mets);
   if (wind.any) addLayer({ id: 'wind', name: 'Wind over the ground', group: 'Harbor & sky', on: false, icon: 'wind', color: '#9ab7cc', far: 99, note: 'estimate', drawn: true });
   if (warm.any) addLayer({ id: 'warmth', name: 'Air temperature on the land', group: 'Harbor & sky', on: false, icon: 'thermo', color: '#eb6834', far: 99, note: 'estimate', drawn: true });
@@ -98,9 +99,9 @@ const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); void tours.lo
 const past = new PastMaps(en.scene, (x, z) => en.city.height(x, z), () => ({ x: en.rig.pose.x, z: en.rig.pose.z, mpp: en.mpp })); void past.load(); setInterval(() => { if (past.current) past.update(); }, 400);
 const overlays = new Overlays(en.scene, (x, z) => en.city.height(x, z)); void overlays.load().then((any) => { if (any) overlays.sync(); });
 /** what the weather is thought to be at the height looked at, where that is well above the city's own station; not from so far out that no one hill is looked at */
-let aloft: { z: number; tempC?: number; snowM?: number } | null = null;
+let aloft: { z: number; tempC?: number; snowM?: number; at?: number } | null = null;
 /** what the stations nearest to where you look say, for the line under the title; not from so far out that no one place is looked at */
-let nearby: { tempC?: number; place?: string; windMps?: number; windDir?: number; text?: string } | null = null;
+let nearby: { tempC?: number; place?: string; windMps?: number; windDir?: number; text?: string; at?: number } | null = null;
 const app = new App(en, live, fleet, world, clock, { built: (x, z) => en.city.pick(new THREE.Ray(new THREE.Vector3(x, 9000, z), new THREE.Vector3(0, -1, 0))), aloft: () => aloft, nearby: () => nearby, mets: () => mets, warmScale: () => (warm.on ? warm.scale : null), tint, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
 fetch('/api/sources', { priority: 'low' }).then((r) => r.json()).then((l) => app.setNames(l)).catch(() => {});
 // the city's own landmarks have one card, whatever stands there and however it is opened
@@ -150,10 +151,10 @@ let typical = 0.5; const TRAFFIC = [0.10, 0.06, 0.05, 0.05, 0.08, 0.2, 0.46, 0.7
 let skyT = 0, wasLive = true;
 /** the city's one weather, with the sky and the wind of the place looked at laid over it where those are measured */
 function localWeather(base: any): any {
-  const F = en.rig.focus, y = en.city.height(F.x, F.z), close = !clock.preview && en.rig.pose.dist < 45000; nearby = null; if (!close) return base; const w = { ...base };
-  const skies: any[] = (clock.env('skies') as any[]) ?? []; if (skies.length > 1) { const d = (s: any) => Math.hypot(toX(s.lon) - F.x, toZ(s.lat) - F.z), s = skies.reduce((a, b) => (d(b) < d(a) ? b : a)); for (const k of ['wx', 'cloud', 'rainMmH', 'snowMmH', 'precipMmH', 'visibilityM', 'text']) w[k] = s[k]; }
+  const F = en.rig.focus, y = en.city.height(F.x, F.z), close = !clock.preview && en.rig.pose.dist < 45000; nearby = null; if (!close) return base; const w = { ...base }; let said = clock.isLive ? live.env.get('weather')?.t : undefined;
+  const skies: any[] = (clock.env('skies') as any[]) ?? []; if (skies.length > 1) { const d = (s: any) => Math.hypot(toX(s.lon) - F.x, toZ(s.lat) - F.z), s = skies.reduce((a, b) => (d(b) < d(a) ? b : a)); for (const k of ['wx', 'cloud', 'rainMmH', 'snowMmH', 'precipMmH', 'visibilityM', 'text']) w[k] = s[k]; said = s.t; }
   if (!clock.isLive) return w; const a = windAt(mets, F.x, F.z, y); if (a.sure > 0.25) { w.windMps = Math.hypot(a.u, a.v); w.windDir = ((Math.atan2(-a.u, a.v) * 180) / Math.PI + 360) % 360; }
-  const c = nearest(mets, F.x, F.z, y, 'c'), v = nearest(mets.filter((m) => at10m(1, m.h) === 1), F.x, F.z, y, 'mps', 14000); if (c) nearby = { tempC: c.c, place: c.name, text: w.text, windMps: v?.mps, windDir: v?.deg }; return w;
+  const c = nearest(mets, F.x, F.z, y, 'c'), v = nearest(mets.filter((m) => at10m(1, m.h) === 1), F.x, F.z, y, 'mps', 14000); if (c) nearby = { tempC: c.c, place: c.name, text: w.text, windMps: v?.mps, windDir: v?.deg, at: oldest([c.at, w.text ? said : undefined, (v?.mps ?? 0) > 2.7 ? v!.at : undefined]) }; return w;
 }
 function sky(dt: number) {
   const w: any = { ...localWeather(clock.weather() ?? {}), ...(clock.preview ? PREV[clock.preview] : {}) }, f: any = clock.env('forecast'), t = clock.lightTime(), k = 1 - Math.exp(-dt * 1.2); const ph = phenology(t), recent = (f?.historyDays ?? []).slice(-5).reduce((s: number, d: any) => s + (d.snowMm ?? d.snow ?? 0), 0); 
@@ -161,7 +162,8 @@ function sky(dt: number) {
   const mountain: SnowEnv | null = clock.preview ? null : ((clock.env('snow') as any) ?? null), z0 = w.stationM ?? CITY.airport?.groundM ?? U.uSnowY.value.x, here = en.city.height(en.rig.focus.x, en.rig.focus.z), warm = temps(w.tempC != null ? [z0, w.tempC] : null, mountain), tHere = warm ? warm(Math.max(here, z0)) : (w.tempC ?? 5);
   const falling = (w.precipMmH ?? 0) > 0 || (w.snowMmH ?? 0) > 0 || w.wx === 'snow' || w.wx === 'rain', snowingLow = (w.snowMmH ?? 0) > 0 || w.wx === 'snow', snowing = snowingLow || (falling && here > z0 + 150 && tHere < 0.5);
   const lying = Math.max(w.snowDepthM ?? 0, snowingLow && (w.tempC ?? 5) < 1 ? 0.006 : 0, (w.snowDepthM ?? 0) > 0 ? Math.min(0.02, recent / 1000) : 0), depth: Curve = clock.preview === 'snow' ? (z) => 0.15 + Math.max(0, z - z0) * 0.0009 : clock.preview ? () => 0 : depths([z0, lying], mountain), frost = curve((clock.preview === 'snow' ? [[z0, 60], [z0 + 1000, 500]] : clock.preview ? [] : mountain?.frost ?? []) as [number, number][]);
-  aloft = mountain?.stations?.length && here > z0 + 200 && !en.rig.follow && en.rig.pose.dist < 40000 ? { z: here, tempC: warm ? tHere : undefined, snowM: depth(here) } : null;
+  const read = newest(mountain?.stations), gone = read != null && clock.now() - read > OLD_SNOW;   // too old for a figure; what is drawn stays
+  aloft = mountain?.stations?.length && here > z0 + 200 && !en.rig.follow && en.rig.pose.dist < 40000 ? { z: here, tempC: warm && !gone ? tHere : undefined, snowM: gone ? undefined : depth(here), at: read } : null;
   if (en.city.top) { const y0 = Math.max(en.city.base, CITY.lake?.level ?? 0), step = Math.max(20, (en.city.top - y0) / (SLOTS - 1)), ez = 1 - Math.exp(-dt * 1.2); U.uSnowY.value.set(y0, step); for (let i = 0; i < SLOTS; i++) { cur.snow[i] += (depth(y0 + step * i) - cur.snow[i]) * ez; cur.frost[i] += (Math.max(0, frost?.(y0 + step * i) ?? 0) - cur.frost[i]) * ez; } U.uSnowAt.value.set(cur.snow); U.uFrost.value.set(cur.frost); }
   const pr = w.precipMmH ?? 0, wet = snowing ? 0.25 : Math.min(1, pr > 0 ? 0.55 + pr * 0.15 : w.wx === 'rain' || w.wx === 'thunder' ? 0.5 : 0);
   cur.wet += (wet - cur.wet) * (wet > cur.wet ? k : k * 0.15); cur.cloud += ((w.cloud ?? 0.3) - cur.cloud) * k; cur.vis += ((w.visibilityM ?? 16000) - cur.vis) * k; const season = clock.preview === 'spring' ? { leaf: 0.7, autumn: 0, spring: 1, grass: 0.9 } : clock.preview === 'summer' ? { leaf: 1, autumn: 0, spring: 0, grass: 1 } : clock.preview === 'autumn' ? { leaf: 0.95, autumn: 1, spring: 0, grass: 0.8 } : clock.preview === 'snow' ? { leaf: 0, autumn: 1, spring: 0, grass: 0.2 } : ph;

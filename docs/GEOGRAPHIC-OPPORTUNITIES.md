@@ -178,7 +178,7 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Value to visitors | Medium: names help to find one's way |
 | Gap today | Medium: names are there, boundaries are not |
 | Visual impact | Low: a line and a label |
-| Data: availability and confidence | High for municipalities, regional districts and electoral areas: open, terms read on 29 December 2026 ([PLACES-AND-BOUNDARIES.md](PLACES-AND-BOUNDARIES.md)). BC Geographical Names is "Access Only"; the Gazetteer is open |
+| Data: availability and confidence | High: municipalities, regional districts and electoral areas are open, terms read on 29 December 2026 ([PLACES-AND-BOUNDARIES.md](PLACES-AND-BOUNDARIES.md)). BC Geographical Names is "Access Only"; the Gazetteer is open |
 | Complexity | Medium: many places use the outlines |
 | Reuse | High: the audit, search and cards all use it |
 | Suggested priority | Later |

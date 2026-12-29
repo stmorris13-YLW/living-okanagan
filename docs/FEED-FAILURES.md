@@ -7,15 +7,15 @@ when it is too old. One broken feed does not touch the others. The review found 
 feeds are put right, each with a test that failed first. What the page itself should do better is listed under
 [The page](#the-page): nothing in `web/` was changed.
 
-**What you have to decide**
+**Decided by the user on 29 December 2026**
 
-| Question | Recommended |
-|---|---|
-| Is three hours the right age at which the weather is withdrawn? It is the limit the feed already had for refusing an old observation; it now also ends one that is not renewed. The sky then goes back to a plain one, without a figure | Yes. The airport reports every hour, so three hours is three reports missed |
-| When the weather warnings have been out of reach for 2 hours, an empty map looks like "no warnings". What should it say? | "Weather warnings can't be reached", with the time of the last answer and a link to Environment Canada's own page |
-| May the weather line give the age of its reading, and the hill figure go once the newest snow station is over 12 hours old (numbers 1 and 2 under [The page](#the-page))? | Yes, after the search is finished: both are small |
-
-**Decided by the user on 29 December 2026**: the light at the foot of the page turns amber as soon as one feed that a visible layer needs has stopped, and names it (numbers 4 and 5). Building it needs a yes of its own.
+- The weather is withdrawn when its reading is three hours old, as built. The airport reports every hour, so that is three reports missed.
+- **Built** ([Q027](WORK-QUEUE.md#q027)): when the weather warnings have been out of reach for two hours, or could not be reached at all since the server started, the page
+  says "Weather warnings can't be reached", with the time of the last answer and a link to Environment Canada.
+- **Built** (Q027): the weather line says how old it is once that is over 90 minutes (number 1 under [The page](#the-page)). Up on the hills it gives no figure for
+  snow or warmth once the newest snow station is over 12 hours old (number 2).
+- The light at the foot of the page turns amber as soon as one feed that a visible layer needs has stopped, and names it (numbers 4 and 5). Building it needs a yes
+  of its own.
 
 **How this was found.** *Tried*: run in a test or on a server of its own, with answers made to fail. *Read*: from the code, at the line
 given. Real answers of nine sources were saved once, on 29 December 2026, and shortened. No provider is asked in any test.
@@ -112,7 +112,7 @@ itself.
 
 ## The page
 
-Nothing here is changed. All of it is in files another item holds. Seen on 29 December 2026 at 960 by 600, in the evening:
+Written before anything was changed in the page. Numbers 1 and 2, and what is said of the weather warnings, are built since (Q027). Seen on 29 December 2026 at 960 by 600, in the evening:
 
 - **All feeds off.** The map, its places and the tour's offer work. "Nothing notable right now", "0 sources live", no weather line. The clock was 18 minutes slow (put right, see above).
 - **Gauges and weather broken**, on a server of its own whose clock was set to 21:59, with other feeds answering. Many more were cut off there too, as nothing was asked of a provider: 5 live, 16 failing.
@@ -129,7 +129,7 @@ Nothing here is changed. All of it is in files another item holds. Seen on 29 De
 | 6 | Data sources reckons "14 min" ago by the visitor's own clock, everything else by the server's. A wrong clock at home gives wrong ages there | `app.ts:398` | use `this.clock` or `live.now()` as the cards do |
 | 7 | A radar picture that fails to load is tried again only when the feed speaks next, up to 6 minutes later | `web/src/live/radar.ts:38` | try once more after 20 seconds |
 
-"No failure leaves an old figure without its age" is therefore met by the server, and not yet by the page: 1, 2 and 3 are what is missing.
+"No failure leaves an old figure without its age" is therefore met by the server, and by the page but for number 3.
 
 ## Left as it is
 
@@ -144,10 +144,10 @@ Nothing here is changed. All of it is in files another item holds. Seen on 29 De
 
 Each is small, and each needs a yes of its own.
 
-1. Page, numbers 1 and 2: the age in the weather line. Files `web/src/ui/app.ts`, `web/src/main.ts`. Shared interface: none by number; it reads `EnvReading`.
+1. **Built (Q027).** Page, numbers 1 and 2: the age in the weather line. Files `web/src/ui/app.ts`, `web/src/main.ts`. Shared interface: none by number; it reads `EnvReading`.
 2. Page, numbers 4 and 5: say which source is down. File `web/src/ui/app.ts`. Belongs with MAP-050, which sets how freshness is shown.
 3. Page, numbers 3, 6 and 7. Files `web/src/ui/chips.ts`, `web/src/ui/readings.ts`, `web/src/ui/app.ts`, `web/src/live/radar.ts`.
-4. Decide what the map says when the weather warnings have been unreachable for 2 hours. An empty map then looks like "no warnings". Files `K/env/alerts.ts`, `web/src/ui/app.ts`.
+4. **Built (Q027).** Decide what the map says when the weather warnings have been unreachable for 2 hours. An empty map then looks like "no warnings". Files `K/env/alerts.ts`, `web/src/ui/app.ts`.
 5. Give the model weather an end, and the `air` rule a look at the age. Files `server/src/adapters/env/weather.ts`, `cities/kelowna/rules.ts`.
 6. Say in `docs/ADAPTERS.md` that `ctx.env` takes an end, and that an end is counted from the reading. That file only.
 7. Go through Boston's feeds in the same way. Files `cities/boston/adapters/`, `cities/boston/tests/`.

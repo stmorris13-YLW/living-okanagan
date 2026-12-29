@@ -42,6 +42,9 @@ export function slips(a: string, b: string, most: number): number {
 /** the best first, and of those that fit alike the nearest */
 const order = (l: Hit[]) => l.sort((a, b) => b.score - a.score || a.off - b.off || 0), words = (q: string) => q.split(' ');
 
+/** The short names of a thing, as search takes them: `short` is the city's list, "KGH" to the name it stands for. */
+export const shortFor = (n: string, short: Record<string, string> = {}): [string, number][] => Object.entries(short).filter(([, full]) => full === n).map(([s]) => [s, 0.9]);
+
 // ------------------------------------------------------------ the search
 interface Row { t: Thing; f: string; also: [string, number][]; k: string; area?: string }
 /** Beside the name: a name written in one word or two, a word written another way, a word of the name that is also what the thing is ("gyro beach" is the beach before its washrooms), and what is found by its kind alone, or by where it is: less than anything in a name. */

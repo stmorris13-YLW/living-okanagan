@@ -106,6 +106,8 @@
   "text": {
     "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, the City of Vernon, the City of Penticton, Westbank First Nation, the Okanagan Indian Band, the Penticton Indian Band or any data provider. Provided as is, with no warranty of any kind. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
     "searchHint": "A street, winery, ski run or bus",
+    "short": {"UBCO": "The University of British Columbia Okanagan", "KGH": "Kelowna General Hospital", "VJH": "Vernon Jubilee Hospital", "PRH": "Penticton Regional Hospital", "RCA": "Rotary Centre for the Arts"},
+    "warnings": {"source": "weather-alerts", "name": "Environment Canada", "url": "https://weather.gc.ca/en/location/index.html?coords=49.887,-119.496"},
     "outline": {
       "says": "Drawn by this map from where the houses stand. Not an official boundary.",
       "not": ["Capri Landmark", "Midtown", "Downtown Kelowna", "Pandosy Village", "Tsinstikeptum 9", "Tsinstikeptum 10", "Okanagan 1", "Penticton 1"]

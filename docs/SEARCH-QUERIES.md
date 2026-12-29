@@ -47,6 +47,8 @@ What each "finds" is what the page showed on 29 December 2026, looking from the 
 | 35 | `qwertyuiop` | nonsense | nothing | *nothing, and says so* |
 | 36 | `zzzz` | nonsense | nothing | *nothing, and says so* |
 | 37 | `costco` | a shop: not on the map | nothing | *nothing, and says so* |
+| 38 | `ubco` | what people call the university | **The University of British Columbia Okanagan** · university | 1. The University of British Columbia Okanagan (University); 2. UBCO Downtown (Under construction) |
+| 39 | `kgh` | what people call the hospital | **Kelowna General Hospital** · hospital | 1. Kelowna General Hospital (Hospital) |
 
 These need the live feeds. The page was given one reading of the live site, taken on 29 December 2026 about 02:34 UTC. What a bus or a flight search finds changes by the minute, so no test holds these.
 
@@ -61,6 +63,8 @@ These need the live feeds. The page was given one reading of the live site, take
 | `snow station` | a kind | a snow station | 1. McCulloch snow station (Snow stations); 2. Beaverdell snow station (Snow stations); 3. Whiterocks Mountain snow station (Snow stations) |
 | `air quality` | a kind | an air quality station | 1. Air quality, Central Okanagan (Air quality); 2. Air quality, North Okanagan (Air quality) |
 | `air canada` | a flight | a flight, if one is up | 1. Air Canada 297 (Aircraft) |
+
+The short names people use are a list in `cities/kelowna/city.json` (`text.short`): UBCO, KGH, VJH, PRH and RCA. The airport's code comes with the airport.
 
 ## How it chooses
 

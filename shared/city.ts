@@ -121,6 +121,8 @@ export interface City {
     /** what the picture shown with a shared link (static/media/social.jpg, 1200 by 630) is of */
     picture?: string;
     searchHint?: string;
+    /** short names people use, and the thing each stands for, as the map has it: "KGH" */ short?: Record<string, string>;
+    /** the feed of weather warnings, by id, whose silence has to be said, and where the warnings themselves are */ warnings?: { source: string; name: string; url: string };
     /** said of a neighbourhood's outline while it is picked, but for those in `not`, whose outline has another maker */ outline?: { says: string; not: string[] };
     /** where building shapes come from, inside the core model and outside it */
     buildingCore?: string; buildingRest?: string;
@@ -278,6 +280,9 @@ export function check(c: any, id: string): City {
   if (c.lake !== undefined && !(Array.isArray(c.lake?.names) && c.lake.names.length && c.lake.names.every((n: unknown) => typeof n === 'string' && n) && num(c.lake.level, -500, 2000))) bad('"lake" needs its "names" and its "level" in metres above sea level');
   const no = c.text?.notice;
   if (no !== undefined && !(typeof no === 'string' && no.trim())) bad('"text.notice" is a sentence or two of text');
+  const sh = c.text?.short, wa = c.text?.warnings;
+  if (sh !== undefined && !(sh && typeof sh === 'object' && !Array.isArray(sh) && Object.values(sh).every((x) => typeof x === 'string' && x))) bad('"text.short" is { short name: name on the map }');
+  if (wa !== undefined && !(wa && typeof wa.source === 'string' && typeof wa.name === 'string' && web(wa.url))) bad('"text.warnings" is { source, name, url }');
   const at = c.text?.attribution;
   if (at !== undefined && !(Array.isArray(at) && at.every((x: unknown) => (typeof x === 'string' && x) || (Array.isArray(x) && typeof x[0] === 'string' && x[0] && web(x[1]))))) bad('"text.attribution" is a list of strings and [text, https address] pairs');
   for (const f of c.transit ?? []) {
