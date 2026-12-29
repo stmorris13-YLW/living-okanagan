@@ -1,8 +1,10 @@
 import { CITY } from '../../../shared/city.ts';
 import { toX, toZ } from '../../../shared/geo.ts';
+import { asOfWords } from '../../../shared/known.ts';
 import type { CityEvent, Entity, SourceRecord } from '../../../shared/model.ts';
 import { altitude, LOCALE, METRIC, snowDepth, speed, temp } from '../../../shared/units.ts';
 import { bare, CALM, figure, LIMITS, reading, readAt, SNOW, snowOf, SNOW_REACH, speaks, stations, WIND_REACH, type Figure, type Measure, type Near, type Spot, type Station } from '../live/conditions.ts';
+import { beside, dayOf, type Climate } from '../live/climate.ts';
 import { at10m, type Met } from '../live/field.ts';
 import { layerOfEntity } from '../live/layers.ts';
 import type { SnowEnv } from '../live/snow.ts';
@@ -97,7 +99,7 @@ export class Conditions {
   }
 
   // ------------------------------------------------------------ the valley
-  private valley(): Node[] { return [this.watch(), this.glance(), ...this.groups(), h('p', { class: 'credits end', 'data-k': 'end' }, 'As they arrive, and not checked here. ', h('a', { href: '/api/sensors', target: '_blank', rel: 'noopener' }, 'All of it as open data'), CITY.repo ? [' · ', h('a', { href: CITY.repo.replace(/\/+$/, '') + '/blob/main/docs/IOT.md', target: '_blank', rel: 'noopener noreferrer' }, 'Add your own')] : null)]; }
+  private valley(): Node[] { return [this.watch(), this.glance(), ...this.years(), ...this.groups(), h('p', { class: 'credits end', 'data-k': 'end' }, 'As they arrive, and not checked here. ', h('a', { href: '/api/sensors', target: '_blank', rel: 'noopener' }, 'All of it as open data'), CITY.repo ? [' · ', h('a', { href: CITY.repo.replace(/\/+$/, '') + '/blob/main/docs/IOT.md', target: '_blank', rel: 'noopener noreferrer' }, 'Add your own')] : null)]; }
   private page = (name: string, url: unknown, of: string) => (safeUrl(url) ? h('a', { class: 'off', href: safeUrl(url), target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${name}: the official page, ${of}` }, name) : null);
   /** Alerts, fires, lightning and roads. "None" is said only while the source answers. What a source itself holds for minor waits behind a button. */
   private watch() {
@@ -130,6 +132,18 @@ export class Conditions {
       put(`g:${g.of}:${g.what ?? ''}`, g.name, e, !e ? undefined : g.what === 'c' ? (typeof m?.c === 'number' ? minus(temp(m.c)) : undefined) : g.what === 'wind' ? (typeof m?.mps === 'number' ? windWords(m.mps, m.deg) : undefined) : g.what === 'snow' ? (d === undefined ? undefined : valueOf('snow', d)) : r ? firstOf(e) : undefined, source, g.what === 'snow' && e?.alt ? `${altitude(e.alt)} above the sea` : !g.what ? use : null, e && (g.what === 'snow' ? readAt(e, SNOW) : g.what ? e.t : readAt(e)));
     }
     return h('section', { class: 'rds', 'data-k': 'glance' }, h('h3', {}, 'At a glance'), ...out);
+  }
+
+  /** The day in other years, town by town, and the air now where a station speaks for the middle of the town. Its file is fetched when the panel is first opened. */
+  private climate: Climate | null = null; private asked = 0;
+  private years(): Node[] {
+    const U = CITY.conditions?.usual, C = this.climate, now = this.o.live.now(); if (!U) return [];
+    if (!C) { if (Date.now() - this.asked > 60e3) { this.asked = Date.now(); void fetch(`/city/${U.file}`).then((r) => (r.ok ? r.json() : null)).then((c: Climate | null) => { this.climate = c; if (c && this.body.isConnected) this.draw(); }, () => {}); } return []; }
+    const by = stations(this.o.live, this.o.mets(), (x, z) => this.o.height(x, z) ?? 0), i = dayOf(now), t = (c: number) => minus(temp(c)), rec = sourceRecords().find((r) => r.id === U.source), rows = Object.entries(U.towns).flatMap(([n, [lat, lon]]) => {
+      const d = C.towns[n]?.days[i]; if (!d) return []; const [high, low, highest, hy, lowest, ly, of] = d, x = toX(lon), z = toZ(lat), y = this.o.height(x, z), one = speaks('temp', { x, z, y }, by.temp)?.st, odd = one && beside(one.v, d);
+      return [h('div', { class: 'near rd', 'data-k': 'y:' + n }, h('span', {}, n, h('small', {}, `Highest on this date ${t(highest)} in ${hy}, lowest ${t(lowest)} in ${ly}, of ${of} years measured`), one ? h('small', {}, `Now ${t(one.v)} at ${one.name}${odd ? `, ${odd}` : ''}`) : null), h('em', {}, high === null || low === null ? 'Not known' : `${t(high)} / ${t(low)}`))];
+    });
+    return rows.length ? [h('section', { class: 'rds', 'data-k': 'years' }, h('h3', {}, 'This day in other years'), h('p', { class: 'story' }, `The usual high and low, from ${C.usual[0]} to ${C.usual[1]}, and the records.`), ...this.some('years', rows, 2), h('p', { class: 'credits', 'data-k': 'years-from' }, basisMark('historical'), ` read ${asOfWords(C.read)}, `, safeUrl(C.source[1]) ? h('a', { href: safeUrl(C.source[1]), target: '_blank', rel: 'noopener noreferrer' }, rec ? shortName(rec.provider) : C.source[0]) : C.source[0], '. Each town\'s record is joined from several stations.'))] : [];
   }
 
   /** All instruments, by what they measure. A group stays when its source has gone quiet, and says so. */

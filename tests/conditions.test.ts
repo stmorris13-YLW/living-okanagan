@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { CITY, cityFiles, type City } from '../shared/city.ts';
-import { toLat, toLon } from '../shared/geo.ts';
+import { toLat, toLon, toX, toZ } from '../shared/geo.ts';
 import type { CityEvent, Entity, SourceHealth, SourceRecord } from '../shared/model.ts';
 import { METRIC } from '../shared/units.ts';
 import { figure, LIMITS, speaks, stations, STEADY, WIND_REACH, type Measure, type Spot, type Station } from '../web/src/live/conditions.ts';
@@ -181,6 +181,15 @@ describe.runIf(CITY.conditions)('the panel', () => {
   it('goes on after a press whose end nobody told', () => { const l = world([airport()]), q = panel(l), cond = drawer.all().find((e) => e.className === 'cond')!, tick = vi.spyOn(Date, 'now'); let t = Date.now(); tick.mockImplementation(() => t); cond.on.pointerdown({}); l.entities.clear(); t += 6000; vi.advanceTimersByTime(1000); expect(q.text()).not.toContain('Silent since'); t += 6000; vi.advanceTimersByTime(1000); tick.mockRestore(); expect(q.text()).toContain('Silent since you came: Kelowna Airport'); });
   it('answers alike for whatever it does not offer', () => { const q = panel(world([])); q.press('Places side'); const inp = drawer.all().find((e) => e.nodeName === 'INPUT' && e.map['aria-label']?.startsWith('Add a place'))!; inp.value = 'Somewhere 9'; inp.on.input({}); expect(q.text()).toContain('Nothing to compare by that name.'); expect(q.text()).not.toContain('Somewhere'); });
   it('has a group for what a city measures besides', () => { const q = panel(world([{ ...sensor('my-buoy:1', 'A buoy', 0, 0, 342, { readings: [{ name: 'Waves', value: 0.3, unit: 'm' }] }), kind: 'buoy' }, sensor('weather-stations:hum', 'A hygrometer', 0, 0, 342, { readings: [{ name: 'Humidity', value: 40, unit: '%' }] })])); expect(q.row('g:buoys').textContent).toMatch(/1 reporting.*A buoyWaves.*0.3 m/); expect(q.row('g:other').textContent).toMatch(/Other instruments1 reporting.*A hygrometerHumidity.*40 %/); });
+  it('puts the day beside other years, and says when the air is out of the ordinary', async () => {
+    const days = Array.from({ length: 366 }, () => [0.2, -5.4, 9.8, 2011, -34.8, 1990, 125]), file = { source: ['Weather office', 'https://weather.example/'], read: '2026-12-29', usual: [1991, 2020], towns: { Kelowna: { since: 1899, to: '2026-12-28', days } } };
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(file))); const [lat, lon] = CITY.conditions!.usual!.towns.Kelowna, at = (c: number) => { const e = sensor('weather-stations:1123939', 'Kelowna Airport', 0, 0, 430, { readings: [{ name: 'Air', value: c, unit: '°C' }], met: { c, h: 10 } }); return { ...e, lat, lon }; };
+    for (const [c, say] of [[-3, ''], [4, ', above the usual high'], [11, ', higher than any on this date'], [-9, ', below the usual low'], [-36, ', lower than any on this date']] as const) {
+      const l = world([at(c)]), q = panel(l, { mets: () => [{ id: 'weather-stations:1123939', name: 'Kelowna Airport', x: toX(lon), z: toZ(lat), y: 430, c, at: NOW } as Met] }); expect(q.row('years')).toBeUndefined(); await vi.waitFor(() => expect(q.row('y:Kelowna')).toBeTruthy());
+      expect(q.row('y:Kelowna').textContent).toBe(`KelownaHighest on this date 10° in 2011, lowest −35° in 1990, of 125 years measuredNow ${String(c).replace('-', '−')}° at Kelowna Airport${say}0° / −5°`); expect(q.row('years-from').textContent).toMatch(/Historical read 29 December 2026.*joined from several stations/);
+    }
+    const q = panel(world([])); await vi.waitFor(() => expect(q.row('y:Kelowna')).toBeTruthy()); expect(q.row('y:Kelowna').textContent).not.toContain('Now'); vi.stubGlobal('fetch', async () => new Response('', { status: 404 })); const none = panel(world([])); await Promise.resolve(); expect(none.row('years')).toBeUndefined(); expect(none.row('glance')).toBeTruthy();
+  });
   it('names no time while the clock has not got there', () => { const q = panel(world([]), { then: () => 0 }); expect(q.text()).toContain('The map shows another time. What'); });
   it('keeps up by the clock where ticks come late, and names what fell silent since', () => {
     const l = world([airport()]), q = panel(l), tick = vi.spyOn(Date, 'now'); let t = Date.now(); tick.mockImplementation(() => t); vi.advanceTimersByTime(1000); l.entities.clear(); t += 6000; vi.advanceTimersByTime(1000); tick.mockRestore(); expect(q.text()).toContain('Silent since you came: Kelowna Airport');

@@ -1154,10 +1154,10 @@
   "pricing": "free",
   "observedLatency": null,
   "class": "static",
-  "status": "verified",
-  "shows": [],
-  "basis": "recorded",
-  "asOf": "2026-12-29",
+  "status": "baked",
+  "shows": ["weatherstations"],
+  "basis": "historical",
+  "asOf": "1899/2026",
   "credit": "Contains information licensed under the Data Services End-use Licence of Environment and Climate Change Canada",
   "id": "eccc-climate-days",
   "name": "The usual and the record of each day",
@@ -1173,7 +1173,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200: the temperatures of all 1,464 days (366 in four towns) agree with the service's own list, but for one that was taken from the list"
   },
-  "limitations": "A file only: nothing on the page shows it yet. Each town's record is joined from several stations over a century.",
+  "limitations": "Shown in Conditions, as the day in other years. Each town's record is joined from several stations over a century, so it tells of a day and not of how the climate changed.",
   "adapter": "cities/kelowna/bake/climate.mjs"
  }
 ]

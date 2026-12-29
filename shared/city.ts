@@ -108,8 +108,9 @@ export interface City {
    * The Instruments panel as a summary of present conditions, with places side by side (web/src/ui/conditions.ts); without it, the plain list.
    * `watch`: the feeds of what may be going on, by id; what to say while they have nothing out; and the official page, as [name, address].
    * `glance`: the instruments told of first, by id. `what` is "c" or "wind" for a weather station and "snow" for a snow station; left out, its first reading.
+   * `usual`: the day in other years: its file under static/city (web/src/live/climate.ts), the record of its source, and the middle of each town in it, as [latitude, longitude].
    */
-  conditions?: { watch: { source: string; name: string; none: string; page: [string, string] }[]; glance: { name: string; of: string; what?: 'c' | 'wind' | 'snow' }[] };
+  conditions?: { watch: { source: string; name: string; none: string; page: [string, string] }[]; glance: { name: string; of: string; what?: 'c' | 'wind' | 'snow' }[]; usual?: { file: string; source: string; towns: Record<string, [number, number]> } };
   /** true shows a compass, a scale and Back to the view before a flight (web/src/ui/compass.ts, back.ts) */
   compass?: boolean;
   /**

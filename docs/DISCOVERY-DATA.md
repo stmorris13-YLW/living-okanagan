@@ -199,7 +199,7 @@ Left out:
 
 ## MAP-019 — Hiking and walking network
 
-**On the map now.** 354 named trails, 1,321 km (table above), and 13 markers on the rail trail in Kelowna. The base data holds many more paths: 2,654 km of path, of which about half have a name.
+**On the map now** (before the district's, below). 354 named trails, 1,321 km (table above), and 13 markers on the rail trail in Kelowna. The base data holds many more paths: 2,654 km of path, of which about half have a name.
 
 **Sources tested**
 
