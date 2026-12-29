@@ -3,7 +3,8 @@
 The map Living Okanagan draws, as one file. `tools/get-city.sh` on `main` downloads the one named in `cities/kelowna/tiles.env`
 and checks it.
 
-- `living-kelowna-city-07fdad0216.tar.gz`: the North End up close, with its streets, buildings, roofs and trees (29 December 2026). Compressed
+- `living-kelowna-city-7036c27004.tar.gz`: the North End up close, with its streets, buildings, roofs and trees, and bus lines at their whole length (29 December 2026). Compressed
+- `living-kelowna-city-07fdad0216.tar.gz`: the same without the whole bus lines. Never used by the site (29 December 2026). Compressed
 - `living-kelowna-city-c71a60c715.tar.gz`: the one before it. The ground round Vernon from the laser survey, from Ellison Landing to Lavington and Kedleston, with its lakes' docks level (29 December 2026). Compressed
 - `living-kelowna-city-8b7dcfbd47.tar.gz`: the one before it. The map 9 km further north, with SilverStar; West Kelowna's five models, its orchard and Telemark's clearings, and five places there up close (26 December 2026). Compressed
 - `living-kelowna-city-8031b8fa79.tar`: the one before it, with three landmarks of Penticton as models: the PENTICTON sign, the S.S. Sicamous and the Peach (25 December 2026)
