@@ -209,7 +209,7 @@ Both belong to E02 — Geographic completeness. They stand here so that the numb
 | Value and outcome | Anyone can type what they are looking for and get there. One search finds places, streets, facilities, instruments, cameras and events, and says what each result is. |
 | Scope | One index for everything that can be found; results grouped or labelled by kind; ranking that puts well-known and nearby things first; a sensible answer when nothing is found; the same behaviour by keyboard and touch. |
 | Not included | Address-level geocoding, routing and directions, free-form questions, and sending what people type to an outside service. |
-| What exists today | Search (key `/`) finds everything on the map that has a name: places, streets, areas, water, trails, runs and lifts, tours, live vehicles and events; also by kind ("wineries"), with a misspelling, or with a town after the name. [What it finds, and what it leaves out](SEARCH-QUERIES.md). Built on the branch of [WS-BATCH](workstreams/WS-BATCH.md). |
+| What exists today | Search (key `/`) finds everything on the map that has a name: places, streets, areas, water, trails, runs and lifts, tours, live vehicles and events; also by kind ("wineries"), with a misspelling, or with a town after the name. [What it finds, and what it leaves out](SEARCH-QUERIES.md). Built by [WS-BATCH](workstreams/WS-BATCH.md), live since 29 December 2026. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-057. Shared: SI-01, SI-02 |
 | Data | Uses what the map already holds. No new source. Closed or renamed places need a list that somebody keeps. |
 | Technical | Extend `renderSearch()` in `web/src/ui/app.ts` and the `Poi` shape; no second index. Each result needs an identifier that stays the same between map releases, which MAP-007 relies on. |
@@ -390,7 +390,7 @@ Accepted when:
 | What exists today | The page works on phones: a phone opening view, lighter quality tiers, panels at the foot. A card is short and opens, and the tour bar stays together. No systematic test on real devices has been recorded. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003. Shared: SI-01 |
 | Data | None. Needs real devices, or a person who has them. |
-| Technical | The [list of faults](PHONE-FAULTS.md) is of emulated phones, with steps in order; a real phone has still to be tried. 9.0 MB is fetched to begin with (29 December 2026), 7.0 MB of it the heights of the land. |
+| Technical | The [list of faults](PHONE-FAULTS.md) is of emulated phones, with steps in order; a real phone has still to be tried. 9.0 MB was fetched before anything was shown, 7.0 MB of it the heights of the land; since 29 December 2026 those come after the first view (Q032). |
 | Existing work | WS-GOLF changed the phone layout of cards and the tour bar in `style.css`. |
 | To look at | Real iOS and Android phones where possible; otherwise emulation, and say so. |
 
@@ -615,7 +615,7 @@ Accepted when:
 | Value and outcome | Residents and visitors see which land is protected, by whom, and what can be done there. |
 | Scope | City, regional and provincial parks, protected and conservation areas across the valley, with manager, rules in brief and an official link. |
 | Not included | Trail detail (MAP-019), camping (MAP-023), live closures unless a feed is verified. |
-| What exists today | Parks are drawn and named from OpenStreetMap. Neighbourhood workstreams give cards to parks in their areas. 44 parks of Lake Country and Coldstream have a card that names who looks after them (Q025, on the branch of [WS-BATCH](workstreams/WS-BATCH.md)). No layer of protected areas. |
+| What exists today | Parks are drawn and named from OpenStreetMap. Neighbourhood workstreams give cards to parks in their areas. 44 parks of Lake Country and Coldstream have a card that names who looks after them (Q025, by [WS-BATCH](workstreams/WS-BATCH.md), live). No layer of protected areas. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-03, SI-08. Data: official park boundaries: the Province's answered, terms not read; others not tested |
 | Data | [The report of Q008](DISCOVERY-DATA.md): the Province's open list of local and regional parks covers the region, and names who manages each. Park boundaries in OpenStreetMap and Overture, in use. |
 | Technical | A layer on the MAP-002 foundation and cards in the shared form. One park has one card, whichever workstream wrote it. |
@@ -1040,7 +1040,7 @@ Accepted when:
 | Depends on | Hard: none. Soft: MAP-002, MAP-020, MAP-035, MAP-036. Shared: SI-03. Data: intercity services: no source verified |
 | Data | BC Transit, DriveBC and OpenStreetMap, in use. Intercity buses: no usable source, and [the assessment](TRANSPORT-NETWORK.md) says why. The user decided on 29 December 2026 to leave them as a gap that is named. |
 | Technical | A combination of layers that exist, on the MAP-002 foundation. |
-| Existing work | Q023: [what can be shown together](TRANSPORT-NETWORK.md). It found bus lines cut off at the edge of the map; put right on the branch of [WS-BATCH](workstreams/WS-BATCH.md), on the map only with a release. |
+| Existing work | Q023: [what can be shown together](TRANSPORT-NETWORK.md). It found bus lines cut off at the edge of the map; put right by [WS-BATCH](workstreams/WS-BATCH.md), on the map only with a release. |
 | To look at | Valley view with all modes; legible at a glance. |
 
 Accepted when:
@@ -1531,7 +1531,7 @@ Accepted when:
 | Value and outcome | Slowdowns and failures are noticed before visitors complain. |
 | Scope | A repeatable performance run on fixed views, results kept over time, and a simple check that the live site and its feeds are well. |
 | Not included | Tracking individual visitors; paid monitoring services without the user's yes. |
-| What exists today | Ten fixed views measured and compared by one command, results kept in git, and a check of a site and its feeds: [how heavy the map is](PERFORMANCE.md), built on the branch of [WS-BATCH](workstreams/WS-BATCH.md). Run by hand. Smoothness has not been measured: that needs a computer with a graphics card. GitHub's checks measure no speed. |
+| What exists today | Ten fixed views measured and compared by one command, results kept in git, and a check of a site and its feeds: [how heavy the map is](PERFORMANCE.md), built by [WS-BATCH](workstreams/WS-BATCH.md). The views are run by hand, the check twice a day by GitHub. Smoothness has not been measured: that needs a computer with a graphics card. GitHub's checks measure no speed. |
 | Depends on | Hard: none. Soft: none |
 | Data | None. |
 | Technical | Runs without a graphics card measure loading and draw calls, not real frame rate; say which. |
@@ -1556,7 +1556,7 @@ Accepted when:
 | Value and outcome | When a source fails, the rest of the map works and the visitor knows. |
 | Scope | A review of every feed and on-demand request for failure, delay and bad data; the message shown; tests with saved failures. |
 | Not included | New sources; paid fallbacks. |
-| What exists today | Feeds are isolated, back off, keep the last good result and expire, counted from the reading. Every feed was tried with eight kinds of bad answer: [what happens when a feed fails](FEED-FAILURES.md). Built on the branch of [WS-BATCH](workstreams/WS-BATCH.md). The page still shows some figures without their age. |
+| What exists today | Feeds are isolated, back off, keep the last good result and expire, counted from the reading. Every feed was tried with eight kinds of bad answer: [what happens when a feed fails](FEED-FAILURES.md). Built by [WS-BATCH](workstreams/WS-BATCH.md), live since 29 December 2026. The page still shows some figures without their age. |
 | Depends on | Hard: none. Soft: MAP-050, MAP-054 |
 | Data | Saved responses, including broken ones. |
 | Technical | Adapter tests in the style of `cities/kelowna/tests/`. No contact with providers in tests. |
@@ -1610,7 +1610,7 @@ Accepted when:
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-01, SI-03 |
 | Data | None. |
 | Technical | The engine names no place, and other cities use it. Any change has to be possible in small steps, each leaving every city as it was. |
-| Existing work | Q003, and Q028 for two faults it found, built on the branch of [WS-BATCH](workstreams/WS-BATCH.md). |
+| Existing work | Q003, and Q028 for two faults it found, built by [WS-BATCH](workstreams/WS-BATCH.md) and live. |
 | To look at | None for the assessment. Later: identical pictures before and after each step. |
 
 Accepted when:
@@ -1662,7 +1662,7 @@ Accepted when:
 | Depends on | Hard: none. Soft: MAP-010, MAP-049. Shared: SI-06, SI-08. Data: terms of the Province's boundary sets: not read; municipal neighbourhood outlines: not tested. Decisions: PD-13 |
 | Data | Municipalities, regional districts and electoral areas of the Province of BC: open, [terms read on 29 December 2026](PLACES-AND-BOUNDARIES.md). BC Geographical Names itself is "Access Only"; the Gazetteer is open. West Kelowna's outlines are not to be used, the user decided. |
 | Technical | `areas.geojson` feeds the bake, the lights, the close-up settings and the audit. Changing an outline needs a map release and changes the audit's grades. A new area needs its region in the same commit. |
-| Existing work | Q024: [the assessment](PLACES-AND-BOUNDARIES.md). A picked neighbourhood says that this map drew its outline, on the branch of [WS-BATCH](workstreams/WS-BATCH.md). The audit (WS-COVERAGE) measures by the present outlines. |
+| Existing work | Q024: [the assessment](PLACES-AND-BOUNDARIES.md). A picked neighbourhood says that this map drew its outline ([WS-BATCH](workstreams/WS-BATCH.md), live). The audit (WS-COVERAGE) measures by the present outlines. |
 | To look at | Names at three heights; an outline beside its official one; a place on a border. |
 
 Accepted when:

@@ -13,12 +13,12 @@ size, touch and name. Nothing is said of smoothness, because the page was drawn 
   3. **The first visit fetches 9.0 MB, and 7.0 MB of it is one file** that has to come before anything is shown: about 9 seconds at 8 Mbit/s, about 44 at 1.4 Mbit/s.
   4. **Almost nothing is big enough for a finger.** Of about 360 buttons, switches and sliders measured, rows of lists among them, about 350 are under 44 px one way or the other. The card of a place is the exception, and shows it can be done.
 - **The covered map has a one-line cause.** The phone rule that keeps a panel to about half the screen is there, and an older rule for computers overrides it.
-- **Built since, not live yet:** [most of it](#what-was-built).
+- **Built since, and live since 29 December 2026:** [most of it](#what-was-built).
 - **What would help most:** five minutes with [your own phone](#what-only-a-real-phone-can-show).
 
 ## What was built
 
-The user said yes to steps 1 to 3, the list of keys and the first half of step 7 on 29 December 2026. They are on the branch `claude/sharp-fermat-eyaz83` and **not live**. Everything below this part tells of the page as it was before.
+The user said yes to steps 1 to 3, the list of keys and the first half of step 7 on 29 December 2026. They are live since that day, 05:32 UTC (pull request 50). Everything below this part tells of the page as it was before.
 
 **Mended:** faults 1, 2, 3, 10 and 15 to 27. Links inside a sentence, and the credit line, stay small on purpose.
 
@@ -47,8 +47,8 @@ a double tap lost where the card opens under the finger. These are mended too, a
 
 | No. | Question | Recommendation |
 |---|---|---|
-| 1 | Will you do the [five-minute check](#what-only-a-real-phone-can-show) on your own phone? | **Yes, once this branch is live**, so that it is spent on what is new |
-| 2 | Shall coarse heights be shown first, with the full file coming after? | **Settled: yes**, by the user on 29 December 2026, and [built on a branch](#coarse-heights-first-as-built). No map release is needed: the small file is made from the whole one where the site is built |
+| 1 | Will you do the [five-minute check](#what-only-a-real-phone-can-show) on your own phone? | **Yes, now**: all that was built is live |
+| 2 | Shall coarse heights be shown first, with the full file coming after? | **Settled: yes**, by the user on 29 December 2026, and [live since that day](#coarse-heights-first-as-built). No map release is needed: the small file is made from the whole one where the site is built |
 
 **Checked again** on the branch `claude/sharp-fermat-eyaz83`, 29 December 2026, by someone other than the writer, on an emulated screen of 390 x 780: Layers, Places and About each leave 10% of the map and have no close button; the list of keys in Settings is
 missing on a phone and thrown over the settings at 1200 x 760. The search there is already the new one, [see below](#for-the-search-work-q006).
@@ -249,7 +249,7 @@ The times are the size divided by the speed, not measured.
 
 ## Coarse heights first, as built
 
-Built on 29 December 2026 (Q032), on the branch only. What differs from the plan: **no map release is needed**, because the small
+Built on 29 December 2026 (Q032), and live since that day, 06:41 UTC at the latest (pull request 51). What differs from the plan: **no map release is needed**, because the small
 file is made from the map's own heights when the map is installed (`tools/get-city.sh`), or by the server when it starts, in about a second. Any other city whose map is as large gets it too.
 
 First visit, on a window of phone size in Chromium, the whole page through one slowed line:
@@ -269,7 +269,7 @@ First visit, on a window of phone size in Chromium, the whole page through one s
 
 ## For the search work (Q006)
 
-These are of the old search. In the new one, on the branch `claude/sharp-fermat-eyaz83`, the box is 16 px and "waterfront" gives Waterfront Park first. The keyboard still needs a real phone.
+These are of the old search. In the new one, live since 29 December 2026, the box is 16 px and "waterfront" gives Waterfront Park first. The keyboard still needs a real phone.
 
 - **The box to type in is 14 px** (`style.css:22`). Safari on the iPhone enlarges the page when a box under 16 px is pressed, and does not go back. The project knows this: the signup box is set to 16 px for it (`style.css:53`). Same for the
   box in Data sources. Not tested here.
@@ -296,7 +296,7 @@ Five minutes on your own phone at the live site. Please note its model, and for 
 
 ## Steps, in order
 
-Each needs a yes of its own. Steps 1 to 5 touch the page's shared files (SI-01), which the branch of Q006 holds until it is merged. None of steps 1 to 6 needs a map release.
+Each needs a yes of its own. Steps 1 to 5 touch the page's shared files (SI-01), which Q006 held until it was merged. None of steps 1 to 6 needs a map release.
 
 | Step | What | Mends | Files | Shared | Size |
 |---|---|---|---|---|---|
@@ -306,7 +306,7 @@ Each needs a yes of its own. Steps 1 to 5 touch the page's shared files (SI-01),
 | 4 | Room for the notch, 16 px in every box, height counted without the browser's bars | 28, zoom on typing | `web/src/style.css` | SI-01 | S |
 | 5 | The stray ends: Settings' list, the tour bar over its card, the words of a stop had back, "Click", Saved nearer the top, stronger grey, the chart's scale | 7, 8, 9, 11, 13, 19, 25, 26 | `web/src/ui/app.ts`, `web/src/style.css`, `web/src/ui/readings.ts` | SI-01 | S |
 | 6 | The map under a finger: pinch about the fingers, more room round a pin, the floating box kept clear of panels | 4, 5, 21, 27 | `web/src/engine/camera.ts`, `web/src/live/world.ts`, `web/src/ui/legend.ts` | SI-03 | M |
-| 7 | A moving line while the heights come (live); then coarse heights first and the full ones after ([built](#coarse-heights-first-as-built), not live) | the 9 MB | `web/src/main.ts`, `web/src/engine/tiles.ts`, `server/src/core/coarse.ts` | SI-01, SI-04, SI-06 | S, then L |
+| 7 | A moving line while the heights come (live); then coarse heights first and the full ones after ([built](#coarse-heights-first-as-built), live) | the 9 MB | `web/src/main.ts`, `web/src/engine/tiles.ts`, `server/src/core/coarse.ts` | SI-01, SI-04, SI-06 | S, then L |
 
 Notes for whoever builds:
 

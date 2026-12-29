@@ -11,13 +11,13 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Queue ID | Work | Backlog | Mode | State | Authorisation | Waits for |
 |---|---|---|---|---|---|---|
 | Q001 | Regional map coverage audit | MAP-010 | research | complete | authorised by the user, 25 December 2026: grade all 111 areas and the land between them on the released map `living-kelowna-city-35b1cece0c.tar`, as a report and a script that can be run again; branch `claude/coverage-audit`; no application file changes | nothing |
-| Q002 | Data provenance, freshness and observed/estimated framework | MAP-049, MAP-050, MAP-051 | assessment | review | authorised by the user, 29 December 2026: the assessment of data sources, freshness and observed or estimated; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing but the yes, for the assessment |
-| Q003 | Reusable layer architecture assessment | MAP-057 | assessment | review | authorised by the user, 29 December 2026: the assessment of the shared layer structure; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing but the yes; better after Q002 |
+| Q002 | Data provenance, freshness and observed/estimated framework | MAP-049, MAP-050, MAP-051 | assessment | complete | authorised by the user, 29 December 2026: the assessment of data sources, freshness and observed or estimated; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q003 | Reusable layer architecture assessment | MAP-057 | assessment | complete | authorised by the user, 29 December 2026: the assessment of the shared layer structure; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q004 | Universal layer management | MAP-002 | implementation | proposed | not authorised | Q002, Q003 |
 | Q005 | Universal identify and information panels | MAP-003 | implementation | proposed | not authorised | Q002, Q003 |
-| Q006 | Universal map search | MAP-001 | implementation | review | authorised by the user, 29 December 2026: build the map search, with the shared interface files taken over for it; the test searches are drafted by the agent for the user to check; no merge and no map release; branch `claude/sharp-fermat-eyaz83` | nothing but the yes; better after Q003 |
+| Q006 | Universal map search | MAP-001 | implementation | complete | authorised by the user, 29 December 2026: build the map search, with the shared interface files taken over for it; the test searches are drafted by the agent for the user to check; no merge and no map release; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q007 | Environmental dashboard and comparison | MAP-026, MAP-027 | implementation | proposed | not authorised | Q002, Q005 |
-| Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | review | authorised by the user, 29 December 2026: the research report on data for the nine discovery items; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | better after Q001 |
+| Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | complete | authorised by the user, 29 December 2026: the research report on data for the nine discovery items; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
 | Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
 | Q011 | Penticton's three models: the sign, the ship and the Peach | MAP-011 | implementation | complete | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` | nothing |
@@ -27,16 +27,16 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q015 | Vernon's fifteen cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 26 December 2026: fifteen cards and three views of Vernon in `cities/kelowna/places/vernon.json`, without models and without a map release; branch `claude/vernon-landmarks` | nothing |
 | Q016 | The map 9 km further north, with SilverStar built like Big White | MAP-011, MAP-022 | implementation | complete | authorised by the user, 26 December 2026: the map's north edge moved about 9 km for SilverStar, built like Big White, beginning with the size of the packed map; on a branch, the map release a yes of its own; branch `claude/silverstar` | nothing |
 | Q017 | Governance hardening: rules and records checked against the repository, for any agent | none: how work is done, not the map | implementation | complete | authorised by the user, 29 December 2026: audit the governance and harden it (GOV-01 to GOV-07 and the build skill): reconciliation, GitHub enforcement, merge policy, validation by risk, handovers, branch lifecycle, compliance checks; on an isolated branch, without a merge, a release, a deleted branch or a change to a decision; branch `claude/nifty-cray-dmrtlf` | nothing |
-| Q019 | Performance monitoring: ten fixed views, one command | MAP-054 | implementation | review | authorised by the user, 29 December 2026: build one command that measures ten fixed views, keeps the results and flags slowdowns; no paid service, no tracking of visitors, no merge. The same day: the limits as proposed, and a free GitHub workflow that checks the site twice a day; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q020 | What happens when a data feed fails | MAP-055 | implementation | review | authorised by the user, 29 December 2026: review every feed for failure, delay and bad data, with a table and tests, and put right what is wrong in the server and the feeds; server, feeds and tests only, page changes are written up and not made; no merge; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q021 | Phone use: a list of faults | MAP-008 | assessment | review | authorised by the user, 29 December 2026: the assessment of the map on a phone, on emulated phones only; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q022 | Shorelines and lake levels: what is wrong, and which sources exist | MAP-014 | assessment | review | authorised by the user, 29 December 2026: the assessment of shorelines and lake levels; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q023 | Regional transport network: what can be shown together | MAP-034 | assessment | review | authorised by the user, 29 December 2026: the assessment of the regional transport network; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q024 | Places and official boundaries: which exist, on what terms | MAP-059 | assessment | review | authorised by the user, 29 December 2026: the assessment of official place names and boundaries, with nothing about reserves; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q025 | Parks of Lake Country and Coldstream | MAP-017 | implementation | review | authorised by the user, 29 December 2026: MAP-017 for Lake Country and Coldstream, as cards of parks with who looks after each and a link, from the source found in Q008; no new outlines, no map release; branch `claude/sharp-fermat-eyaz83` | soft: Q008 |
+| Q019 | Performance monitoring: ten fixed views, one command | MAP-054 | implementation | complete | authorised by the user, 29 December 2026: build one command that measures ten fixed views, keeps the results and flags slowdowns; no paid service, no tracking of visitors, no merge. The same day: the limits as proposed, and a free GitHub workflow that checks the site twice a day; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q020 | What happens when a data feed fails | MAP-055 | implementation | complete | authorised by the user, 29 December 2026: review every feed for failure, delay and bad data, with a table and tests, and put right what is wrong in the server and the feeds; server, feeds and tests only, page changes are written up and not made; no merge; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q021 | Phone use: a list of faults | MAP-008 | assessment | complete | authorised by the user, 29 December 2026: the assessment of the map on a phone, on emulated phones only; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q022 | Shorelines and lake levels: what is wrong, and which sources exist | MAP-014 | assessment | complete | authorised by the user, 29 December 2026: the assessment of shorelines and lake levels; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q023 | Regional transport network: what can be shown together | MAP-034 | assessment | complete | authorised by the user, 29 December 2026: the assessment of the regional transport network; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q024 | Places and official boundaries: which exist, on what terms | MAP-059 | assessment | complete | authorised by the user, 29 December 2026: the assessment of official place names and boundaries, with nothing about reserves; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q025 | Parks of Lake Country and Coldstream | MAP-017 | implementation | complete | authorised by the user, 29 December 2026: MAP-017 for Lake Country and Coldstream, as cards of parks with who looks after each and a link, from the source found in Q008; no new outlines, no map release; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q026 | The ground round Vernon from the laser survey | MAP-058 | implementation | complete | authorised by the user, 29 December 2026: the ground around Vernon built from the federal laser survey and tested, with pictures before and after and the new size of the map; the same day also the map release that shows it; branch `claude/vernon-ground` |
-| Q027 | The age of the weather, and warnings out of reach | MAP-055 | implementation | review | authorised by the user, 29 December 2026: the age of the weather line, no hill figure from old snow stations, and a line when weather warnings cannot be reached; branch `claude/sharp-fermat-eyaz83` | Q006, Q020 |
-| Q028 | Two faults of the layers: lost choices, vanishing marks | MAP-057 | implementation | review | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` | Q006 |
+| Q027 | The age of the weather, and warnings out of reach | MAP-055 | implementation | complete | authorised by the user, 29 December 2026: the age of the weather line, no hill figure from old snow stations, and a line when weather warnings cannot be reached; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q028 | Two faults of the layers: lost choices, vanishing marks | MAP-057 | implementation | complete | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q029 | The phone: panels, places in sight, room for a finger | MAP-008 | implementation | review | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` | Q021, Q006 |
 | Q030 | The first visit: a line that moves, and a trial of coarse heights | MAP-008 | implementation | review | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` | Q021 |
 | Q032 | The first visit: coarse heights first, the full ones after | MAP-008 | implementation | review | authorised by the user, 29 December 2026: coarse heights shown first and the full ones after, built on the branch, then a pull request to main without merging; no map release; branch `claude/sharp-fermat-eyaz83` | Q030 |
@@ -151,11 +151,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | WS-GOLF wrote "representative" marks and card sources in `place.ts`; the framework takes them in and does not replace them. The protocol already asks that observed, inferred, estimated and simulated stay apart |
 | Before starting | read `shared/model.ts`, `web/src/ui/place.ts`, the registry and `docs/ADAPTERS.md` on main |
 | Mode | assessment |
-| State | review |
-| Readiness | the assessment has no open condition. Building waits for its result. Where it touches cards, not at the same time as Q004, Q005 or Q006 |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: the assessment of data sources, freshness and observed or estimated; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | the three vocabularies in use are compared and one is proposed; every layer on main is listed with its source, basis and age, or "not known"; each proposed step names the files it touches |
 | Handover | the assessment, the list of layers, the decisions the user has to make |
+| Result | accepted by the user on 29 December 2026, on main since that day (pull request 50): [the assessment](DATA-TRUST.md). What it proposes is not authorised by this. The rules it settles are the user's of the same day; building them needs a yes of its own |
 
 ### Q003
 
@@ -170,11 +171,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | Reads the files that WS-GOLF, WS-COURTS, WS-NORTHEND, WS-MISSION, WS-MIDTOWN and WS-BEACHES changed. Changes none |
 | Before starting | fetch, and assess main as it then is: six workstreams came together there on 25 December |
 | Mode | assessment |
-| State | review |
-| Readiness | no open condition for the assessment; better after Q002 |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: the assessment of the shared layer structure; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | the criteria of MAP-057 are met and no application file has changed |
 | Handover | the assessment, whether the rule for the shared files fits, the steps with the risk of each, and what the user has to decide before Q004 |
+| Result | accepted by the user on 29 December 2026, on main since that day (pull request 50): [the assessment](LAYER-ARCHITECTURE.md). What it proposes is not authorised by this. Its questions L1 to L3 are open. Q004 and Q005 need a yes of their own |
 
 ### Q004
 
@@ -224,11 +226,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | SI-01: WS-COURTS and WS-GOLF have both improved search already; the result is on main. Not at the same time as Q004 or Q005 |
 | Before starting | take over [the shared files](#who-holds-the-shared-files); agree the list of test queries with the user |
 | Mode | implementation |
-| State | review |
-| Readiness | no hard dependency or decision is open. The list of test queries is still to be agreed. It could come before Q004 and Q005 if Q003 takes long |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: build the map search, with the shared interface files taken over for it; the test searches are drafted by the agent for the user to check; no merge and no map release; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | the criteria of MAP-001 are met |
 | Handover | as the protocol asks, with the queries and their results, and what an identifier looks like (MAP-007 needs it) |
+| Result | on main and live since 29 December 2026 (pull request 50), accepted by the user that day: search finds everything on the map that has a name, and things by kind, with misspellings and short forms; [what it finds](SEARCH-QUERIES.md) |
 
 ### Q007
 
@@ -261,11 +264,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | **the largest overlap in the queue**: courts, trails, docks, makers of drink, camps and markets (WS-COURTS), beaches (WS-BEACHES), golf (WS-GOLF), the Rail Trail. This is a report about data. It builds nothing and proposes no second version |
 | Before starting | read `outdoors.json` and its commit messages; read `cities/kelowna/registry/trails.json` on the Rail Trail branch |
 | Mode | research |
-| State | review |
-| Readiness | no open condition for the report itself; better after Q001 |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: the research report on data for the nine discovery items; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | every item has: existing work, sources tested with their terms and the date, coverage by community, gaps, and an answer to "build, wait or drop". No application file has changed |
 | Handover | the report, sources tested and not reachable, and what each item needs before it can be `ready` |
+| Result | accepted by the user on 29 December 2026, on main since that day (pull request 50): [the report](DISCOVERY-DATA.md). What it proposes is not authorised by this |
 
 ### Q009
 
@@ -450,11 +454,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | none known. `tools/dev/perf.mjs`, `soak.mjs` and `loadtest.mjs` exist and are extended, not doubled |
 | Before starting | read the tools in `tools/dev/` |
 | Mode | implementation |
-| State | review |
-| Readiness | no hard dependency is open |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: build one command that measures ten fixed views, keeps the results and flags slowdowns; no paid service, no tracking of visitors, no merge. The same day: the limits as proposed, and a free GitHub workflow that checks the site twice a day; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | the criteria of MAP-054 are met |
 | Handover | [PERFORMANCE.md](PERFORMANCE.md): how to run it, what the machine it ran on can and cannot measure, the first results |
+| Result | on main and live since 29 December 2026 (pull request 50), accepted by the user that day: ten fixed views measured by one command, and a check of the running site twice a day; [what was measured](PERFORMANCE.md). Not measured on a graphics card yet |
 
 ### Q020
 
@@ -468,11 +473,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | Q006 holds the page's shared files meanwhile, so changes to the page are proposed only |
 | Before starting | read `docs/ADAPTERS.md` and `server/src/` |
 | Mode | implementation |
-| State | review |
-| Readiness | no hard dependency is open |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: review every feed for failure, delay and bad data, with a table and tests, and put right what is wrong in the server and the feeds; server, feeds and tests only, page changes are written up and not made; no merge; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | the criteria of MAP-055 are met, but for what needs a change to the page, which is listed |
 | Handover | the table, the tests, and the changes to the page that are proposed |
+| Result | on main and live since 29 December 2026 (pull request 50), accepted by the user that day: every feed tried with eight kinds of bad answer, and the faults put right; [the table](FEED-FAILURES.md) |
 
 ### Q021
 
@@ -486,11 +492,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | Q006 is changing the search on the page meanwhile: the assessment is of main at `d8f419b` |
 | Before starting | fetch; the released map |
 | Mode | assessment |
-| State | review |
-| Readiness | no hard dependency is open |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: the assessment of the map on a phone, on emulated phones only; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | every main task is tried on emulated phones and the faults are listed with pictures or measurements; what only a real device can show is named; no application file has changed |
 | Handover | [PHONE-FAULTS.md](PHONE-FAULTS.md): the list, the measurements, the steps proposed with the files each touches |
+| Result | accepted by the user on 29 December 2026, on main since that day (pull request 50): [the assessment](PHONE-FAULTS.md). What it proposes is not authorised by this. Q029, Q030 and Q032 built part of it. A real phone has still to be tried |
 
 ### Q022
 
@@ -504,11 +511,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | WS-VERNONGROUND is changing the ground round Vernon, and WS-NORTHEND has four commits outside main: read, not changed |
 | Before starting | fetch; read `web/src/engine/water.ts`, `web/src/live/docks.ts`, `tools/bake/beach.py` |
 | Mode | assessment |
-| State | review |
-| Readiness | no hard dependency is open |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: the assessment of shorelines and lake levels; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | every named lake has its drawn level, a published one or "not found", with source, terms and date; no application file has changed |
 | Handover | the table of lakes, sources tested, steps with the shared interfaces each needs |
+| Result | accepted by the user on 29 December 2026, on main since that day (pull request 50): [the assessment](LAKES-ASSESSMENT.md). What it proposes is not authorised by this |
 
 ### Q023
 
@@ -522,11 +530,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | none known |
 | Before starting | fetch; the sources in the registries |
 | Mode | assessment |
-| State | review |
-| Readiness | no hard dependency is open |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: the assessment of the regional transport network; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | each mode says whether it is live, scheduled or mapped, with its source, terms and gaps; no application file has changed |
 | Handover | the table of modes, sources tested, steps |
+| Result | accepted by the user on 29 December 2026, on main since that day (pull request 50): [the assessment](TRANSPORT-NETWORK.md). What it proposes is not authorised by this. Its mended bus lines are on main, and on the map from the next release |
 
 ### Q024
 
@@ -540,11 +549,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | WS-GEOGRAPHY has the table of areas, WS-COVERAGE measures by the outlines: read, not changed |
 | Before starting | fetch; read PD-13 and [the rule](GEOGRAPHIC-PROGRAMME.md#first-nations) |
 | Mode | assessment |
-| State | review |
-| Readiness | no hard dependency is open |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: the assessment of official place names and boundaries, with nothing about reserves; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | every area but reserves has its official name or "none found"; the terms of each set were read and quoted, with the date; nothing is said or proposed about reserves; no application file has changed |
 | Handover | the table, the terms, the steps |
+| Result | accepted by the user on 29 December 2026, on main since that day (pull request 50): [the assessment](PLACES-AND-BOUNDARIES.md). What it proposes is not authorised by this. The ten municipal borders wait for the First Nations concerned (PD-13) |
 
 ### Q025
 
@@ -558,11 +568,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | WS-VERNONGROUND changes the ground at Coldstream, not the cards |
 | Before starting | fetch; read [the source and its terms](DISCOVERY-DATA.md) |
 | Mode | implementation |
-| State | review |
-| Readiness | the licence of the Province's list was read; the districts' pages can be opened |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: MAP-017 for Lake Country and Coldstream, as cards of parks with who looks after each and a link, from the source found in Q008; no new outlines, no map release; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | every card names who looks after the park and links to a page that opens; no private, future or undeveloped area has one; no park is marked twice; the credits name the source |
 | Handover | the cards, what was left out and why, the rest of MAP-017 |
+| Result | on main and live since 29 December 2026 (pull request 50), accepted by the user that day: 44 cards, in `cities/kelowna/places/lakecountry.json` and `coldstream.json`. The rest of MAP-017 is not begun |
 
 ### Q026
 
@@ -595,11 +606,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | none other |
 | Before starting | Q006 and Q020 are on the branch |
 | Mode | implementation |
-| State | review |
-| Readiness | no condition is open |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: the age of the weather line, no hill figure from old snow stations, and a line when weather warnings cannot be reached; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | each of the three was seen on the page, at desktop and phone size, and goes away when the feed is back; other cities look as before |
 | Handover | the tests, the pictures |
+| Result | on main and live since 29 December 2026 (pull request 50), accepted by the user that day: the weather line says how old it is, and the page says when the warnings cannot be reached |
 
 ### Q028
 
@@ -613,11 +625,12 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | none other |
 | Before starting | Q006 is on the branch; read [the two faults](LAYER-ARCHITECTURE.md#two-faults-found-on-the-way) |
 | Mode | implementation |
-| State | review |
-| Readiness | Q006 is on the same branch |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | a test for each fault failed before and passes after; with every file loading, the marks, the names and what can be searched are the same as before |
 | Handover | the tests, what was compared |
+| Result | on main and live since 29 December 2026 (pull request 50), accepted by the user that day: a visitor's choice of layers is kept, and marks stay when the file of names does not come |
 
 It was number 26 until that number reached main with the ground round Vernon; the commit messages of 29 December 2026 still call it that.
 
