@@ -356,7 +356,7 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | MAP-013 | Building records: no source verified; reuse terms unknown |
 | MAP-014 | Lake depths: only scanned maps, open but not opened yet ([LAKES-ASSESSMENT.md](LAKES-ASSESSMENT.md#sources-tested)) |
 | MAP-015 | Forest inventory beyond what is in use: not tested |
-| MAP-016 | Geology: not tested |
+| MAP-016 | Bedrock and faults: tested, open. Young sediments: none that is open and tested |
 | MAP-017 | Names and managers: the Province's open list, terms read ([DISCOVERY-DATA.md](DISCOVERY-DATA.md)). Outlines of protected areas: see there (OPP-003) |
 | MAP-018 | Beach facts outside Kelowna: not collected |
 | MAP-019 | Official trail data: not tested |
@@ -367,12 +367,12 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | MAP-024 | Crops by field: not tested |
 | MAP-025 | Event listings: no feed verified |
 | MAP-028 | Watershed boundaries and streams: tested, open ([WATERSHEDS-ASSESSMENT.md](WATERSHEDS-ASSESSMENT.md#sources)) |
-| MAP-029 | Water quality: no source verified |
+| MAP-029 | Water quality: the Province's places tested, open; the results not fetched |
 | MAP-030 | Climate archive: tested, terms already in use ([CLIMATE-ASSESSMENT.md](CLIMATE-ASSESSMENT.md#sources)) |
 | MAP-031 | Satellite measures of regrowth: not tested |
 | MAP-033 | Dates of blossom, leaf and snow by height: no source verified |
 | MAP-034 | Intercity services: no source verified |
-| MAP-036 | City street works: no source verified |
+| MAP-036 | City street works: no town publishes them as open data |
 | MAP-037 | Utilities other than Kelowna's water and drains: not tested, some likely withheld |
 | MAP-038 | Floodplain maps: age, licence and coverage unknown |
 | MAP-039 | Permits and projects: no source verified |

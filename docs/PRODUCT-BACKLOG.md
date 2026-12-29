@@ -606,8 +606,8 @@ Accepted when:
 | Scope | Named natural features with short explanations; an optional geology layer. |
 | Not included | Mineral claims, hazard ratings, locations of sensitive or sacred sites. |
 | What exists today | Names of 36 peaks and 29 lakes. No geology. |
-| Depends on | Hard: none. Soft: MAP-003, MAP-049. Shared: SI-02, SI-03, SI-05. Data: geology: not tested. Decisions: PD-09 |
-| Data | Provincial and federal geological maps are leads; none has been tested, nor its licence read. |
+| Depends on | Hard: none. Soft: MAP-003, MAP-049. Shared: SI-02, SI-03, SI-05. Data: bedrock geology: tested, open. Decisions: PD-09 |
+| Data | The Province's bedrock map (63 areas) and faults (79 lines) are open and tested. What the ice left has no source that is both open and tested. [The assessment](GEOLOGY-ASSESSMENT.md). |
 | Technical | Fits the overlay format (`o/<id>.json`) if areas are supported; today it holds lines and dots. |
 | Existing work | WS-NORTHEND describes Knox Mountain; WS-MISSION describes Scenic Canyon. |
 | To look at | Layer with its legend over terrain; five feature cards. |
@@ -929,8 +929,8 @@ Accepted when:
 | Scope | Published water quality and temperature by place and date, invasive species information, and what each measure means. |
 | Not included | Advice on whether to swim or drink; our own quality index. |
 | What exists today | Lake level and gauges only. |
-| Depends on | Hard: MAP-050. Soft: MAP-014, MAP-028. Shared: SI-09. Data: water quality: no source verified |
-| Data | **No water-quality source has been verified for this region.** The first task is to find one, read its terms and see how often it is updated. |
+| Depends on | Hard: MAP-050. Soft: MAP-014, MAP-028. Shared: SI-09. Data: water quality: places tested, open; results not tested |
+| Data | The Province publishes its samples under its open licence: 143 places in lakes and ponds were counted, eight with long records. The results were not fetched, as their host is not open here. [The assessment](WATER-QUALITY-ASSESSMENT.md). |
 | Technical | Samples are occasional. They must be shown with their date and never as "now". |
 | Existing work | WS-BEACHES for beach cards. |
 | To look at | Card with an old and a recent sample. |
@@ -1100,8 +1100,8 @@ Accepted when:
 | Scope | Road class, lanes, bridges, intersections, planned works and cameras as something to explore. |
 | Not included | Navigation, live speeds without a source, collision data on individuals. |
 | What exists today | Roads with lanes, DriveBC events, 18 highway cameras. No road information on click. |
-| Depends on | Hard: MAP-003. Soft: MAP-002. Shared: SI-03. Data: city street works: no source verified |
-| Data | OpenStreetMap and DriveBC, in use. City street works: DriveBC does not cover them, and no source is verified. |
+| Depends on | Hard: MAP-003. Soft: MAP-002. Shared: SI-03. Data: city street works: none open |
+| Data | OpenStreetMap and DriveBC, in use. City street works: DriveBC does not cover them, and no town publishes them as open data. [The assessment](STREET-WORKS-ASSESSMENT.md). |
 | Technical | Roads are painted ground and cannot be selected today; needs the picking work of MAP-003. |
 | Existing work | WS-MIDTOWN (highway lanes, medians) and WS-PANDOSY (junctions). |
 | To look at | A highway interchange and a residential street. |
@@ -1520,7 +1520,7 @@ Accepted when:
 | Value and outcome | The map stays smooth and quick to open as it grows. |
 | Scope | Limits for frame time, memory, first load and traffic by device class; the work needed to keep to them. |
 | Not included | Changing the renderer; lower quality for everyone. |
-| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. No written limits. The released map is one file of 77 MB, and a visit begins with 9.0 MB. |
+| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. The released map is one file of 77 MB, and a visit begins with 9.7 to 10.1 MB, of which 7.0 are the full heights. [What a visit weighs](PERFORMANCE.md#what-a-visit-weighs) proposes limits, and a test holds the city's own lists to them. |
 | Depends on | Hard: none. Soft: MAP-054, MAP-057. Shared: SI-10. Decisions: PD-10 |
 | Data | Measurements from MAP-054, on the released map. |
 | Technical | Measure first how the release of 25 December changed things: it added ground, trees, courts and cards at once, and its own notes put opening the map and flying downtown on a phone at about 10.5 MB instead of 9.2. |
