@@ -29,7 +29,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q017 | Governance hardening: rules and records checked against the repository, for any agent | none: how work is done, not the map | implementation | review | authorised by the user, 29 December 2026: audit the governance and harden it (GOV-01 to GOV-07 and the build skill): reconciliation, GitHub enforcement, merge policy, validation by risk, handovers, branch lifecycle, compliance checks; on an isolated branch, without a merge, a release, a deleted branch or a change to a decision; branch `claude/nifty-cray-dmrtlf` | the user's merge, by hand |
 | Q019 | Performance monitoring: ten fixed views, one command | MAP-054 | implementation | in_progress | authorised by the user, 29 December 2026: build one command that measures ten fixed views, keeps the results and flags slowdowns; no paid service, no tracking of visitors, no merge; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q020 | What happens when a data feed fails | MAP-055 | implementation | in_progress | authorised by the user, 29 December 2026: review every feed for failure, delay and bad data, with a table and tests, and put right what is wrong in the server and the feeds; server, feeds and tests only, page changes are written up and not made; no merge; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q021 | Phone use: a list of faults | MAP-008 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of the map on a phone, on emulated phones only; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q021 | Phone use: a list of faults | MAP-008 | assessment | review | authorised by the user, 29 December 2026: the assessment of the map on a phone, on emulated phones only; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q022 | Shorelines and lake levels: what is wrong, and which sources exist | MAP-014 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of shorelines and lake levels; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q023 | Regional transport network: what can be shown together | MAP-034 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of the regional transport network; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q024 | Places and official boundaries: which exist, on what terms | MAP-059 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of official place names and boundaries, with nothing about reserves; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
@@ -481,11 +481,11 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | Q006 is changing the search on the page meanwhile: the assessment is of main at `d8f419b` |
 | Before starting | fetch; the released map |
 | Mode | assessment |
-| State | in_progress |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the assessment of the map on a phone, on emulated phones only; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | every main task is tried on emulated phones and the faults are listed with pictures or measurements; what only a real device can show is named; no application file has changed |
-| Handover | the list, the measurements, the steps proposed with the files each touches |
+| Handover | [PHONE-FAULTS.md](PHONE-FAULTS.md): the list, the measurements, the steps proposed with the files each touches |
 
 ### Q022
 

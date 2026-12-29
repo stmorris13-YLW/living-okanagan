@@ -24,7 +24,7 @@ What someone needs to know to keep it running or change it. How a city is put to
 - The free plan sleeps after 15 minutes without visitors, and the next one waits up to a minute. The US$7 a month plan
   (`0.5c-512mb`) stays awake.
 - It includes 5 GB of traffic a month (as of December 2026). After that Render charges US$0.15 a GB, or suspends the site when
-  there is no payment method. A visitor's browser fetches about 8 MB to begin with (4 MB when the map was Kelowna
+  there is no payment method. A visitor's browser fetches about 9 MB to begin with (4 MB when the map was Kelowna
   alone), and more as they look around.
 - `TRUST_PROXY` has to be `cloudflare`. Render sits behind Cloudflare, and with `proxy` the limits count Render's own machines
   instead of visitors.

@@ -390,7 +390,7 @@ Accepted when:
 | What exists today | The page works on phones: a phone opening view, lighter quality tiers, panels at the foot. A card is short and opens, and the tour bar stays together. No systematic test on real devices has been recorded. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003. Shared: SI-01 |
 | Data | None. Needs real devices, or a person who has them. |
-| Technical | Begin with a list of faults seen on real phones, then fix in order. About 8 MB is fetched to begin with. |
+| Technical | The [list of faults](PHONE-FAULTS.md) is of emulated phones, with steps in order; a real phone has still to be tried. 9.0 MB is fetched to begin with (29 December 2026), 7.0 MB of it the heights of the land. |
 | Existing work | WS-GOLF changed the phone layout of cards and the tour bar in `style.css`. |
 | To look at | Real iOS and Android phones where possible; otherwise emulation, and say so. |
 
@@ -1506,7 +1506,7 @@ Accepted when:
 | Value and outcome | The map stays smooth and quick to open as it grows. |
 | Scope | Limits for frame time, memory, first load and traffic by device class; the work needed to keep to them. |
 | Not included | Changing the renderer; lower quality for everyone. |
-| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. No written limits. The released map is one file of 77 MB, and a visit begins with about 8 MB. |
+| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. No written limits. The released map is one file of 77 MB, and a visit begins with 9.0 MB. |
 | Depends on | Hard: none. Soft: MAP-054, MAP-057. Shared: SI-10. Decisions: PD-10 |
 | Data | Measurements from MAP-054, on the released map. |
 | Technical | Measure first how the release of 25 December changed things: it added ground, trees, courts and cards at once, and its own notes put opening the map and flying downtown on a phone at about 10.5 MB instead of 9.2. |
