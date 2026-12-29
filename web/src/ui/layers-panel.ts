@@ -22,7 +22,7 @@ type Line = { l: Layer; box: HTMLInputElement; row: HTMLElement; known: HTMLElem
 export class LayersPanel {
   private lines: Line[] = []; private sums: [HTMLElement, Layer[]][] = []; private q = ''; private quietOpen = false; private undo: { back: () => boolean; /** the list as it was left */ now: Map<string, boolean>; said: string } | null = null;
   /** groups the visitor has opened or closed, and layers whose sources are shown, for as long as the page is open */ private set = new Map<string, boolean>(); private more = new Set<string>();
-  private input = h('input', { type: 'search', placeholder: 'Find a layer or a source', 'aria-label': 'Find a layer or a source', value: '', oninput: () => { this.q = this.input.value; this.fill(); this.tell(); } });
+  private input = h('input', { type: 'search', placeholder: 'Find a layer or a source', 'aria-label': 'Find a layer or a source', value: '', oninput: () => { this.q = this.input.value; this.fill(); this.tell(); this.o.drawer.scrollTop = 0; } });
   private head = h('button', { onclick: () => { const any = LAYERS.some((l) => l.on); this.choose(new Map(LAYERS.map((l) => [l.id, !any])), any ? 'All layers off.' : 'All layers on.'); } });
   private chips = h('div', { class: 'chips presets', role: 'group', 'aria-label': 'Show the layers for' }); private said = h('span', { role: 'status' }); private back = h('button', { class: 'lk', hidden: true, onclick: () => this.goBack() }, 'Undo'); private list = h('div');
   constructor(private o: Around) { if (CITY.layers) setInterval(() => { if (this.input.isConnected) this.tick(); }, 5000); }
@@ -39,7 +39,7 @@ export class LayersPanel {
   // ------------------------------------------------------------ choosing
   private preset(p: Preset) { const m = asks(p); this.choose(m, () => `${p.name}: ${LAYERS.filter((l) => l.on).length} layers on.`); }
   private choose(m: ReturnType<typeof asks>, said: string | (() => string)) { const back = chooseLayers(m); this.o.changed(); this.undo = { back, now: new Map(LAYERS.map((l) => [l.id, l.on])), said: typeof said === 'string' ? said : said() }; this.sync(); this.tell(); }
-  private goBack() { const ok = this.undo?.back(); this.undo = null; if (ok) this.o.changed(); this.sync(); this.said.textContent = ok ? 'As it was before.' : ''; this.head.focus({ preventScroll: true }); }
+  private goBack() { const ok = this.undo?.back(); this.undo = null; if (ok) this.o.changed(); this.sync(); this.tell(); if (ok) this.said.textContent = 'As it was before.'; this.head.focus({ preventScroll: true }); }
   private tell() { const n = this.lines.length; this.said.textContent = this.q.trim() ? (n ? `${n} ${n === 1 ? 'layer' : 'layers'} found` : 'No layer or source by that name') : (this.undo?.said ?? ''); this.back.hidden = !this.undo || !!this.q.trim(); }
 
   // ------------------------------------------------------------ the list
@@ -71,9 +71,9 @@ export class LayersPanel {
   private tick() { if (this.shapeOf(this.counts()) !== this.shape && !this.list.contains(document.activeElement)) this.fill(); else this.sync(); }
   /** Everything that can have changed, in the rows that are there: nothing is made anew, so the keyboard stays where it is. */
   private sync() {
-    const m = this.counts(), now = this.o.live.now(), put = (e: HTMLElement, kids: Node[]) => { const w = h('div', {}, ...kids); if (w.innerHTML !== e.innerHTML) e.replaceChildren(...w.childNodes); };
+    const m = this.counts(), now = this.o.live.now(), /* a space between, for who listens */ put = (e: HTMLElement, kids: Node[]) => { const w = h('div', {}, ...kids.flatMap((k, i) => (i ? [' ', k] : [k]))); if (w.innerHTML !== e.innerHTML) e.replaceChildren(...w.childNodes); };
     if (this.undo && !holds(this.undo.now)) { this.undo = null; this.tell(); }
-    this.head.textContent = LAYERS.some((l) => l.on) ? 'Clear' : 'All'; this.head.setAttribute('aria-label', this.head.textContent === 'All' ? 'All layers on' : 'All layers off');
+    this.head.textContent = LAYERS.some((l) => l.on) ? 'Clear' : 'All'; this.head.setAttribute('aria-label', this.head.textContent === 'All' ? 'All layers on' : 'Clear all layers');
     presets().forEach((p, i) => { const b = this.chips.children[i], on = holds(asks(p)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     for (const [e, ls] of this.sums) e.textContent = `${ls.filter((l) => l.on).length} of ${ls.length} on`;
     for (const r of this.lines) {

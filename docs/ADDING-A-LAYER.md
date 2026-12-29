@@ -33,7 +33,7 @@ Whichever it is, **record the source and its licence first**, in `cities/<id>/re
 | `web/src/live/world.ts`, `ICONS` | only for a new icon |
 
 The **first row in the table that fits gets the thing**. So a row for certain feeds stands before the general one: "Weather stations" before "Weather & environment sensors". The table is shared by all cities, so a new row appears in each of them; where
-nothing fills it, it is folded away under "with nothing to show now". If only the name is wrong for your city, change no code: `text.layers` and `text.layerNotes` in `city.json` rename a row of the table (not one that is added after start).
+nothing fills it, it is folded away under "with nothing to show now". If only the name is wrong for your city, change no code: `text.layers` and `text.layerNotes` in `city.json` rename a row, one that is added after start too.
 
 Examples: `cities/kelowna/adapters/env/water.ts` for "Lakes, rivers & creeks", and `server/src/adapters/science/sky.ts` for satellites, which needed no page file at all.
 
@@ -79,14 +79,32 @@ Seldom: golf, skiing and burned land have one, and nothing in the backlog clearl
 |---|---|
 | `id` | short, lower case, for good: see below |
 | `name` | what a visitor would call it |
-| `group` | one of those in `layers.ts` |
+| `group` | one of those in `layers.ts`; for an overlay also one the city names itself. See [the panel](#the-panel) |
 | `on` | on at first only if a newcomer should see it. Overlays and pictures on the land are off |
 | `far` | up to how many metres a pixel its marks are drawn: 1.5 is a few streets, 99 is always |
 | `note` | how it is known, if it is not observed: "simulated", "estimate", "timetable", "historical" |
 
-Its place in the table is its place in the panel. Rows added after start go before the group "World", in the order their files arrive, so that order can differ between two visits.
+In a city that names no groups, its place in the table is its place in the panel. Rows added after start go before "Internet & radio", in the order their files arrive, so that order can differ between two visits. A city with groups has its own order, always the same.
 
 **Its source, basis and age do not go in the row**: the table is shared, and the same layer has another source in each city. They stand with each live thing, and in the source record.
+
+## The panel
+
+`web/src/ui/layers-panel.ts` knows no layer by name, and **a new layer needs no change there**. What it needs, so that it is found and says what it is:
+
+| For | Do |
+|---|---|
+| source, basis and age under its name | a source record that names the layer's id in `shows`, with `basis`, and `asOf` or `fresh` or `asked`: [ADAPTERS.md](ADAPTERS.md#what-a-record-says-for-the-map). Without one the panel says "not known", and in Kelowna a test fails |
+| its place | its id in one of the `groups` under `layers` in `city.json`. Forgotten, it stands in the group its row names, at the end: nothing is lost |
+| not counting as empty | `drawn: true` for what the page draws itself, or a count `n`. Otherwise it is folded away until a feed fills it |
+| a preset, if it belongs in one | its id in `on` of one of the `presets` there. A preset switches off all it does not name, but for those in `keep` |
+
+`layers` in `city.json` (its type is in `shared/city.ts`) is what turns this panel on. Boston, Seattle and Toronto have none and keep the plain list; so does a new city until it sets it.
+
+**`hide`** is for rows of the table that a feed would fill and the city has no feed for, such as a subway. A hidden row is off and in no list, link or preset, and what a visitor saved for it is left as it was.
+**When you add a feed that fills a hidden layer, take its id out of `hide` and put it in a group**: until then its things are not drawn. In Kelowna a test says so. What is only empty today is not hidden but folded away.
+
+To switch many layers at once, use `chooseLayers()` in `layers.ts`: it saves through `saveLayers()`, keeps a shared link's layers apart from the visitor's own, and gives back a function that undoes it.
 
 ## Ids are never changed
 
@@ -106,7 +124,7 @@ The number in a mark's id, such as `maker:12`, is not such a name. It is the pla
 
 ## Before you hand over
 
-1. **The list.** `npx vitest run tests/layers.test.ts` holds the ids, names, groups, order and first state in every city, in `cities/<id>/tests/layers.txt`. It fails for your new layer, as it should. Then
+1. **The list.** `npx vitest run tests/layers.test.ts` holds the ids, names, groups, order, first state and hidden rows in every city, in `cities/<id>/tests/layers.txt`. `tests/layer-list.test.ts` sees that `city.json` names only layers that exist. It fails for your new layer, as it should. Then
    `npx vitest run tests/layers.test.ts -u` writes the lists again. **Read what git shows**: only your own lines should have changed. If you called `addLayer()` in another file, the test says so; add it there.
 2. **What the page has.** Build, start your copy, and compare it with the numbers from before your change:
 
