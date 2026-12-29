@@ -19,7 +19,7 @@
 | Depends on | WS-PLAY, for `cities/kelowna/places/rutland.json`: its pull request 75 changes the lines of two of the playgrounds, beside the third |
 | Tests | types clean; Kelowna 1345 passed, 2 skipped; the Kelowna build passes. No shared code changed, so Boston was not run. After that only documents changed. In a browser, lowest quality: the four cards at 1300x850, one of them at 390x844. Not tried: a real phone |
 | Next action | the user says whether a pull request is opened now or after that of WS-PLAY |
-| Stopped at | `c7f14c9` |
+| Stopped at | `ab94090` |
 | Done | the Kelowna Curling Club, and City Park's water park, playground and Hot Sands Beach, name a page |
 | Not done | the five in Rutland: three have a page and wait for WS-PLAY, two need a person to open one. Downtown: Island Stage, the Laurel Packinghouse, City Hall |
 | Reviewed | by an agent that built none of it, 29 December 2026: the four held against their pages, none contradicted. Wording in LANDMARK-SOURCES.md that said more than the pages do was put right by the builder |
