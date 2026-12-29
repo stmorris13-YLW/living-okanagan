@@ -20,7 +20,7 @@
 | Depends on | nothing |
 | Tests | with main at `5a6204a` and its map `c71a60c715` in: types; Kelowna 945 passed, 2 skipped; Boston 693 passed, 6 skipped; Seattle 682 passed, 5 skipped; Toronto 697 passed, 3 skipped; the builds of Kelowna, Boston and Seattle; all 24 test files of the bake with `CITY=kelowna`. Seen on screen, without live feeds, in Chromium only: small and large iPhone and Android, imitated, both ways up, a tablet, and a computer. The ten views on the new map: no counted number more than 3 % from the first results; kept. **Not tried: a real phone, Safari**, live buses on a phone, other cities on screen. `cities/kelowna/audit/test_audit.py` fails, as it did before this work |
 | Next action | the user reads the pull request and merges it by hand: it changes a workflow, so the label does not merge it |
-| Stopped at | the pull request to main, opened on the user's yes of 29 December 2026 |
+| Stopped at | `8887c37`; after it, these records and the pull request to main, opened on the user's yes of 29 December 2026 |
 | Done | all ten items, and Q025, Q027, Q028, Q029 and Q030; main is in, as the user agreed |
 | Not done | what the documents propose and the user has not said yes to |
 | Reviewed | by agents that did not build it, 29 December 2026: the shared code up to `ba8b22f` (five findings, one of them against the rule on First Nations reserves, put right in `0497848`); what came after, up to `c7e10e3` (seven findings, put right in `69ab9eb`); the phone and the loading line, up to `366e498` (twelve findings, put right in `efad97e` and `26dd194`). `26dd194` (seven findings, put right in the commit after the merge of main; the checker's trials were run again by the builder) |
