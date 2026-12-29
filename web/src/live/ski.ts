@@ -69,7 +69,7 @@ export class Ski {
     if (!this.en.city.meta?.ski) return null;
     try { const r = await fetch('/city/ski.json?v=' + this.en.city.version, { priority: 'low' }); if (!r.ok) return null; this.file = await r.json(); } catch { return null; }
     const of = <T>(l: T[], at: (v: T) => [number, number]) => { const m = new Map<SkiHill | null, T[]>(); for (const v of l) { const k = hillOf(...at(v)); m.set(k, [...(m.get(k) ?? []), v]); } return m; };
-    const lifts = of(this.file.lifts, (l) => [l.p[0][0], l.p[0][1]]), runs = of(this.file.runs, (r) => [r.p[0], r.p[1]]); for (const k of new Set([...lifts.keys(), ...runs.keys()])) this.build(lifts.get(k) ?? [], runs.get(k) ?? [], k); return this.file;
+    const lifts = of(this.file.lifts, (l) => [l.p[0][0], l.p[0][1]]), runs = of(this.file.runs, (r) => [r.p[0], r.p[1]]); for (const k of new Set([...lifts.keys(), ...runs.keys()])) this.en.city.whenExact(() => this.build(lifts.get(k) ?? [], runs.get(k) ?? [], k)); return this.file;
   }
   private build(lifts: Lift[], trails: Run[], hill: SkiHill | null) {
     const group = new THREE.Group(), lines = new THREE.Group(), rigs: Rig[] = [], mid = new THREE.Vector3(); let reach = 0; group.visible = lines.visible = false;

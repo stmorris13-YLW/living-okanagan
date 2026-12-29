@@ -14,6 +14,7 @@ import { loadEnv } from './core/env.ts';
 import { cityHelper, loadAdapters, loadRegistry, loadRules, ROOT, tilesCity, tilesDir } from './core/load.ts';
 import type { AdapterContext } from './core/adapter.ts';
 import { CITY, csp } from '../../shared/city.ts';
+import { COARSE, coarse } from './core/coarse.ts';
 import { Runner } from './core/runtime.ts';
 import { Store } from './core/store.ts';
 import { userAgent } from './core/http.ts';
@@ -112,6 +113,7 @@ function file(req: IncomingMessage, res: ServerResponse, u: URL) {
     if (st.size <= 400e3) { let b = tiles.get(p); if (b) { res.end(b); return; } const slot = p; readFile(slot).then((x) => { tiles.set(slot, x); res.end(x); }, () => res.destroy()); return; }
     pipe(createReadStream(p), res); return;
   }
+  if (rel === `city/${COARSE}`) return void coarse(tilesDir()).then((b) => { if (!b) { res.writeHead(404, { ...SECURITY, 'content-type': 'text/plain', 'cache-control': 'public, max-age=60' }).end('not found'); return; } res.writeHead(200, { ...SECURITY, 'content-type': 'application/octet-stream', 'content-encoding': 'gzip', 'content-length': String(b.length), 'cache-control': u.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600' }); res.end(req.method === 'HEAD' ? undefined : b); });
   res.writeHead(404, { ...SECURITY, 'content-type': 'text/plain', 'cache-control': city ? 'public, max-age=60' : 'no-store' }).end('not found');
 }
 function pipe(s: ReturnType<typeof createReadStream>, res: ServerResponse) { s.on('error', () => res.destroy()); res.on('close', () => s.destroy()); s.pipe(res); }
@@ -295,7 +297,7 @@ const server = createServer({ keepAliveTimeout: 65000, headersTimeout: 15000, re
 server.maxConnections = +(process.env.MAX_CONNECTIONS ?? 2000); server.on('clientError', (_e, sock) => { if (sock.writable) sock.end('HTTP/1.1 400 Bad Request\r\nconnection: close\r\n\r\n'); });
 // own the port before polling: a second copy must never query every source twice
 server.on('error', (e) => { console.error('cannot serve:', e); process.exit(1); });
-server.listen(PORT, HOST, () => { console.log(`${CITY.title} server on http://localhost:${PORT}`); startPolling(); });
+server.listen(PORT, HOST, () => { console.log(`${CITY.title} server on http://localhost:${PORT}`); startPolling(); void coarse(tilesDir()); });
 
 process.on('unhandledRejection', (e) => console.error('unhandled', e));
 let faults = 0; setInterval(() => { faults = 0; }, 60000).unref();

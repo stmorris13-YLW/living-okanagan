@@ -58,7 +58,8 @@ export class Outdoors {
     const visits = (l: string) => (f.visits ?? []).filter((v) => VISIT[v.k]?.[0] === l).length;
     add('markets', 'Farmers markets', 'City life', 'basket', '#5a8f3c', 9, visits('markets')); add('arenas', 'Arenas & curling', 'City life', 'skate', '#4a78a8', 9, visits('arenas')); add('skateparks', 'Skateparks & bike tracks', 'City life', 'board', '#7a6a9c', 5, visits('skateparks'));
     add('camps', 'Campgrounds', 'Nature', 'tent', '#3f7a5a', 12, visits('camps')); add('discgolf', 'Disc golf', 'Nature', 'disc', '#a8763a', 7, visits('discgolf')); add('dogparks', 'Dog parks', 'Nature', 'paw', '#8f6b4a', 4, visits('dogparks'));
-    const s = this.en.scene; this.courts = new Courts(f.courts, h, f.masts); this.trails = new Trails(f.trails, h); this.docks = new Docks(this.en, f.tiles); s.add(this.courts.group, this.trails.group, this.docks.group); return f;
+    const s = this.en.scene; this.docks = new Docks(this.en, f.tiles); s.add(this.docks.group);
+    this.en.city.whenExact(() => { this.trails = new Trails(f.trails, h); s.add(this.trails.group); }); this.en.city.whenExact(() => { this.courts = new Courts(f.courts, h, f.masts); s.add(this.courts.group); }); return f;
   }
   /** what stands on the map as a mark that can be pressed */
   spots(): Spot[] {
@@ -94,7 +95,8 @@ export class Outdoors {
   }
   private where(g: { n?: string; x: number; y: number }) { return g.n || hoodAt(this.en.city.meta.hoods, g.x, g.y) || CITY.name; }
   private title(g: Ground) { const k = Object.keys(g.k); return g.n || (k.length === 1 ? sportWords(k[0], g.k[k[0]]) : 'Courts and playing fields'); }
-  private stands(x: number, n: number): [string, string] { const y = this.en.city.height(x, -n), l = CITY.lake?.level; return ['Elevation', l !== undefined && y - l > 3 ? `${tall(y)} above the sea, ${tall(y - l)} above the lake` : `${tall(y)} above the sea`]; }
+  /** no figure is told while the heights are still the coarse ones */
+  private stands(x: number, n: number): [string, string | null] { if (!this.en.city.exact) return ['Elevation', null]; const y = this.en.city.height(x, -n), l = CITY.lake?.level; return ['Elevation', l !== undefined && y - l > 3 ? `${tall(y)} above the sea, ${tall(y - l)} above the lake` : `${tall(y)} above the sea`]; }
   maker(i: number): Poi {
     const m = this.file!.makers[i]; return { id: `maker:${i}`, n: m.n, k: MAKER[m.k][1], x: m.x, z: -m.y, w: 1, card: () => ({ dist: 900, site: m.u, open: 'Opening hours, and whether it takes visitors, are not known here: ask before you go.', rows: [['Address', m.a], this.stands(m.x, m.y)], from: this.source.slice(1) }) };
   }
@@ -111,7 +113,7 @@ export class Outdoors {
   }
   trail(i: number): Poi {
     const t = this.file!.trails[i], at = namesAt(t), [x, n] = at[at.length >> 1]; let ends: [number, number] | undefined;   // the ground is read along the whole of it once, not each time an open card is drawn again
-    return { id: `trail:${i}`, n: t.n, k: t.k === 'cycle' ? 'Cycling and walking path' : 'Trail', x, z: -n, w: 0.5 * rankOf(t.m), card: () => { const [lo, hi] = (ends ??= heights(t, (a, b) => this.en.city.height(a, b))); return { dist: Math.min(9000, Math.max(1500, t.m * 0.5)), open: 'Closures and conditions are not known here.', rows: [['Length on this map', far(t.m)], ['Not open', t.x && `${far(pathsOf(t, t.x).reduce((s, p) => s + long(p), 0))} of it, dashed here`], ['Surface', paved(t.h)], ['Lowest point', `${tall(lo)} above the sea`], ['Highest point', `${tall(hi)} above the sea`]], drawn: 'All the ways mapped under this name are counted.', from: this.source }; } };
+    return { id: `trail:${i}`, n: t.n, k: t.k === 'cycle' ? 'Cycling and walking path' : 'Trail', x, z: -n, w: 0.5 * rankOf(t.m), card: () => { if (this.en.city.exact) ends ??= heights(t, (a, b) => this.en.city.height(a, b)); return { dist: Math.min(9000, Math.max(1500, t.m * 0.5)), open: 'Closures and conditions are not known here.', rows: [['Length on this map', far(t.m)], ['Not open', t.x && `${far(pathsOf(t, t.x).reduce((s, p) => s + long(p), 0))} of it, dashed here`], ['Surface', paved(t.h)], ['Lowest point', ends ? `${tall(ends[0])} above the sea` : null], ['Highest point', ends ? `${tall(ends[1])} above the sea` : null]], drawn: 'All the ways mapped under this name are counted.', from: this.source }; } };
   }
   /** the place of a mark, with its card */
   card(id: string): Poi | null { const [k, i] = id.split(':'), n = +i; return this.own.get(id) ?? (!this.file ? null : k === 'maker' ? this.maker(n) : k === 'marina' ? this.marina(n) : k === 'visit' ? this.visit(n) : k === 'ground' ? this.ground(n) : k === 'trail' ? this.trail(n) : null); }
@@ -119,6 +121,6 @@ export class Outdoors {
   trailAt(x: number, z: number, near: number): Poi | null { if (!this.trails || !layer('trails')?.on) return null; const i = nearestTrail(this.trails.list, x, z, near); return i < 0 ? null : { ...this.card(`trail:${i}`)!, x, z }; }
   /** picked: the mark whose card is open */
   update(dt: number, picked: string | null) {
-    if (!this.file) return; const cam = this.en.rig.cam.position, d = this.en.rig.pose.dist; this.trails!.selected = picked?.startsWith('trail:') ? +picked.slice(6) : -1; this.trails!.update(!!layer('trails')?.on, dt); this.courts!.update(!!layer('courts')?.on, cam, d); this.docks!.update(!!layer('docks')?.on, cam, dt);
+    if (!this.file) return; const cam = this.en.rig.cam.position, d = this.en.rig.pose.dist; if (this.trails) { this.trails.selected = picked?.startsWith('trail:') ? +picked.slice(6) : -1; this.trails.update(!!layer('trails')?.on, dt); } this.courts?.update(!!layer('courts')?.on, cam, d); this.docks!.update(!!layer('docks')?.on, cam, dt);
   }
 }

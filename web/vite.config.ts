@@ -3,6 +3,7 @@ import { cpSync, createReadStream, existsSync, readFileSync, statSync } from 'no
 import { join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CITY, ENGINE, tagHead } from '../shared/city.ts';
+import { COARSE, coarse } from '../server/src/core/coarse.ts';
 const root = fileURLToPath(new URL('.', import.meta.url)), repo = join(root, '..');
 const cityDir = join(repo, 'cities', CITY.id), cityStatic = join(cityDir, 'static'), out = join(root, '../dist');
 const tiles = join(process.env.TILES_DIR ? resolve(repo, process.env.TILES_DIR) : join(root, 'public'), 'city');
@@ -31,6 +32,7 @@ const city: Plugin = {
       const z = p + '.gz', own = normalize(join(cityStatic, 'city', rel)); if (!existsSync(z) && !existsSync(p) && own.startsWith(cityStatic) && existsSync(own)) p = own;   // small ones the city keeps with its code
       if (existsSync(z)) { res.setHeader('content-encoding', 'gzip'); res.setHeader('content-type', 'application/octet-stream'); createReadStream(z).pipe(res); }
       else if (existsSync(p) && p.includes('.')) { res.setHeader('content-type', p.endsWith('.json') ? 'application/json' : 'application/octet-stream'); createReadStream(p).pipe(res); }
+      else if (rel === `/${COARSE}`) void coarse(tiles).then((b) => { if (b) { res.setHeader('content-encoding', 'gzip'); res.setHeader('content-type', 'application/octet-stream'); } else res.statusCode = 404; res.end(b ?? undefined); });
       else { res.statusCode = 404; res.end(); }
     });
     // the city's own pictures and film

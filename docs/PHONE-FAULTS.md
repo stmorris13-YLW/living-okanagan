@@ -48,7 +48,7 @@ a double tap lost where the card opens under the finger. These are mended too, a
 | No. | Question | Recommendation |
 |---|---|---|
 | 1 | Will you do the [five-minute check](#what-only-a-real-phone-can-show) on your own phone? | **Yes, once this branch is live**, so that it is spent on what is new |
-| 2 | Shall coarse heights be shown first, with the full file coming after? | **Yes, with every fourth height.** On a slow connection the wait drops by about half a minute, and it can hardly be seen ([the trial](#the-trial-of-coarse-heights)). It needs new code and a map release: take the next one that is made anyway |
+| 2 | Shall coarse heights be shown first, with the full file coming after? | **Settled: yes**, by the user on 29 December 2026, and [built on a branch](#coarse-heights-first-as-built). No map release is needed: the small file is made from the whole one where the site is built |
 
 **Checked again** on the branch `claude/sharp-fermat-eyaz83`, 29 December 2026, by someone other than the writer, on an emulated screen of 390 x 780: Layers, Places and About each leave 10% of the map and have no close button; the list of keys in Settings is
 missing on a phone and thrown over the settings at 1200 x 760. The search there is already the new one, [see below](#for-the-search-work-q006).
@@ -247,6 +247,26 @@ The times are the size divided by the speed, not measured.
 - **Packing the full file better is not enough.** It would be 6.2 MB without any loss, and 4.6 MB in quarter metres.
 - **Recommendation: build it with every fourth height**, tested on the branch first, and let the small file travel with the next map release that is made anyway.
 
+## Coarse heights first, as built
+
+Built on 29 December 2026 (Q032), on the branch only. What differs from the plan: **no map release is needed**, because the small
+file is made from the map's own heights when the map is installed (`tools/get-city.sh`), or by the server when it starts, in about a second. Any other city whose map is as large gets it too.
+
+First visit, on a window of phone size in Chromium, the whole page through one slowed line:
+
+| Seconds until | 8 Mbit/s, before | after | 1.6 Mbit/s, before | after |
+|---|---|---|---|---|
+| the land is up and the page can be used | 10.8 | 3.9 | 42.9 | 10.7 |
+| the first view is complete | 13.7 | 6.8 | 47.2 | 14.5 |
+| the full heights are in, with trails, courts, pins and lifts | 11.6 | 15.9 | 46.4 | 52.6 |
+
+- **Until the full heights are in**, slopes are shaded softer, small gullies are missing, and the lines of trails and lifts, the marks on courts, golf flags and rinks
+  are not there yet. They would stand wrong, so they wait. Cards leave out heights above the sea. On a slow line this lasts about 40 seconds, and then the shading sharpens in one step.
+- **After that the map is the same as before**: the height of every tree, trail, court, flag and mark was compared in five places, and none differed.
+- **The step itself** held the page up for 23 ms at most, in a browser without a graphics card. The time a phone's own graphics chip takes to receive the heights was not measured, and no real phone was tried.
+- If the full file does not come, the page asks again after 5, 10, 20 seconds and so on, and the map stays usable on the coarse one.
+- It costs 0.6 MB more for each first visit.
+
 ## For the search work (Q006)
 
 These are of the old search. In the new one, on the branch `claude/sharp-fermat-eyaz83`, the box is 16 px and "waterfront" gives Waterfront Park first. The keyboard still needs a real phone.
@@ -286,7 +306,7 @@ Each needs a yes of its own. Steps 1 to 5 touch the page's shared files (SI-01),
 | 4 | Room for the notch, 16 px in every box, height counted without the browser's bars | 28, zoom on typing | `web/src/style.css` | SI-01 | S |
 | 5 | The stray ends: Settings' list, the tour bar over its card, the words of a stop had back, "Click", Saved nearer the top, stronger grey, the chart's scale | 7, 8, 9, 11, 13, 19, 25, 26 | `web/src/ui/app.ts`, `web/src/style.css`, `web/src/ui/readings.ts` | SI-01 | S |
 | 6 | The map under a finger: pinch about the fingers, more room round a pin, the floating box kept clear of panels | 4, 5, 21, 27 | `web/src/engine/camera.ts`, `web/src/live/world.ts`, `web/src/ui/legend.ts` | SI-03 | M |
-| 7 | A moving line while the heights come; then a coarse height file first and the full one after | the 9 MB | `web/src/main.ts`, `web/src/engine/tiles.ts`; the second half also `tools/bake/bake.py` | SI-01, SI-04, SI-06, and **a map release** | S, then L |
+| 7 | A moving line while the heights come (live); then coarse heights first and the full ones after ([built](#coarse-heights-first-as-built), not live) | the 9 MB | `web/src/main.ts`, `web/src/engine/tiles.ts`, `server/src/core/coarse.ts` | SI-01, SI-04, SI-06 | S, then L |
 
 Notes for whoever builds:
 

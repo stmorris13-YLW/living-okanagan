@@ -37,6 +37,8 @@ export class Burned {
     // some of the oldest fires are kept as a circle about a rough place, and a few circles lie half in a lake: water is left clear
     const m = (this.lakes = document.createElement('canvas')), w = (m.width = W >> 1), h = (m.height = this.cv.height >> 1), c = m.getContext('2d')!, d = c.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (this.wet(b.x + ((i + 0.5) / w) * b.z, b.y + ((j + 0.5) / h) * b.w)) d.data[(j * w + i) * 4 + 3] = 255; c.putImageData(d, 0, 0);
   }
+  /** the lakes are found by their height: again, on heights that are better known now */
+  again() { if (!this.tex) return; if (U.uWarm.value === this.tex) { U.uWarm.value = null; if (!this.on) U.uWarmOn.value = 0; } this.tex.dispose(); this.tex = null; this.drawn = 0; }
   show(year: number) { const f = this.file; if (f) this.year = Math.max(f.from, Math.min(f.to, Math.round(year))); }
   play() { const f = this.file; if (!f) return; if (this.playing) { this.playing = false; return; } if (this.year >= f.to) this.year = f.from; this.playing = true; this.wait = MS * 3; }
   update(dt: number) {

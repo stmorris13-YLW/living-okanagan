@@ -33,6 +33,8 @@ export class WindLayer {
     this.mesh = new THREE.Mesh(this.geo, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 47; this.mesh.visible = false; en.scene.add(this.mesh);
   }
   /** the stations, whenever they change */
+  /** worked out again, on heights that are better known now: call before `set` */
+  again() { this.key = ''; }
   set(l: Met[]) { const w = l.filter((m) => m.mps !== undefined), k = w.map((m) => `${m.id}${m.mps},${m.deg}`).join('|'); if (k === this.key) return; this.key = k; this.list = w; this.lines.clear(); this.at = ''; }
   get any() { return this.list.length > 2; }
   update(dt: number, night: number) {

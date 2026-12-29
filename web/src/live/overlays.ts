@@ -24,6 +24,9 @@ export class Overlays {
     } catch { return false; }
   }
 
+  /** All of it again, on heights that are better known now. */
+  again() { for (const [k, o] of this.objs) if (o !== 'loading') { this.scene.remove(o); o.traverse((q) => { const m = q as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); }); this.objs.delete(k); } this.sync(); }
+
   /** Show what is switched on, fetching each the first time. */
   sync() {
     for (const l of LAYERS) {

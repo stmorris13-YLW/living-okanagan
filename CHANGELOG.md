@@ -4,6 +4,12 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### A quicker first visit (built 29 December 2026, not live yet)
+
+- **The map is there in half the time or less.** It begins on coarse heights and takes the full ones once the first view is there. On a slow
+  connection (1.6 Mbit/s) the first view comes after 15 seconds instead of 47. Until the full heights are in, hills are shaded softer, trails and
+  lifts are not drawn, and cards leave out heights above the sea.
+
 ### Search, parks and feeds that fail (29 December 2026)
 
 - **Search finds everything on the map that has a name**: lakes, creeks and guided tours too, and things by kind, such as "wineries". It

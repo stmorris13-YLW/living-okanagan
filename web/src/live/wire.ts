@@ -32,7 +32,7 @@ export class Wire {
   constructor(private en: Engine, private net: TracksFile) { this.group.visible = false; en.scene.add(this.group); }
   update() {
     const near = this.en.mpp < WIRE.near;
-    if (near && !this.built && this.en.city.heightData) this.build();
+    if (near && !this.built && this.en.city.heightData && this.en.city.exact) this.build();
     this.group.visible = near && this.built;
   }
   private build() {
