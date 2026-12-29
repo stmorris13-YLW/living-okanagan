@@ -20,6 +20,13 @@ class Ground:
         return i, j, u - i, v - j, s.G[j, i], s.G[j, i + 1], s.G[j + 1, i], s.G[j + 1, i + 1]
     def smooth(s, x, n): i, j, a, b, sw, se, nw, ne = s.at(x, n); return (sw * (1 - a) + se * a) * (1 - b) + (nw * (1 - a) + ne * a) * b      # what things are put on
     def drawn(s, x, n): i, j, a, b, sw, se, nw, ne = s.at(x, n); return np.where(a + b < 1, sw + (se - sw) * a + (nw - sw) * b, ne + (nw - ne) * (1 - a) + (se - ne) * (1 - b))      # what is seen
+    def clear(s, x, n):
+        """on this ground, and not on the edge of a cell that is drawn some other way"""
+        ok = s.holds(x, n)
+        if s.but is not None:
+            for e in (-.01, .01):
+                for f in (-.01, .01): i, j = s.at(x + e, n + f)[:2]; ok = ok & ~s.but[j, i]
+        return ok
     def holds(s, x, n): h, w = s.G.shape; return (x >= s.x0) & (n >= s.n0) & (x <= s.x0 + (w - 1) * s.c) & (n <= s.n0 + (h - 1) * s.c)
 
 def plan(t): return ((t[:, 1, 0] - t[:, 0, 0]) * (t[:, 2, 1] - t[:, 0, 1]) - (t[:, 1, 1] - t[:, 0, 1]) * (t[:, 2, 0] - t[:, 0, 0])) / 2
@@ -56,7 +63,18 @@ def laid(v, a, i, g, allow):
     """a tile's overlay on the drawn ground, nowhere further under it than `allow` metres, nor further over it than RISE. A street is drawn level from side to side, so on a
     slope it has no corner on the ground at all: whatever is in the overlay is taken to belong on it"""
     t = v[i]; hit = flat(t, g); low, high = strays(t[hit], g); hit[hit] = (low > allow) | (high > min(allow, RISE)); return once(*cut(v, a, i, g, hit))
-def parted(v, a, i, g):
-    """the ground itself: a piece of a square, where a shore or another cover cuts through it, bends where the whole square does"""
+def eased(v, a, i, g, deep, ends=None):
+    """the same with a lighter hand, for the hills, where laid() would double a tile: every corner is put on the ground as it is drawn, which costs next to nothing,
+    and only what still lies deeper under it than `deep` metres is cut. The ground's own odd pieces have to be parted() for it, as for laid(). ends: x, n and reach
+    of each end of a bridge: a deck is level from side to side, and a corner that meets it is not brought down from it"""
+    v = v.copy(); on = g.clear(v[:, 0], v[:, 1]); z = g.drawn(v[on, 0], v[on, 1])
+    if ends is not None and len(ends): z = np.where((np.hypot(v[on, 0, None] - ends[:, 0], v[on, 1, None] - ends[:, 1]) < ends[:, 2]).any(1), np.maximum(z, v[on, 2]), z)
+    v[on, 2] = z; t = v[i]; hit = flat(t, g); hit[hit] = strays(t[hit], g)[0] > deep; return once(*cut(v, a, i, g, hit))
+def cells(t, g):
+    """the squares of the ground that these triangles lie on, by row and column"""
+    m = np.zeros(g.fold.shape, bool); p = np.einsum('pk,tkd->tpd', WITHIN, t[:, :, :2]).reshape(-1, 2); i, j = g.at(*p[g.holds(p[:, 0], p[:, 1])].T)[:2]; m[j, i] = True; return m
+def parted(v, a, i, g, only=None):
+    """the ground itself: a piece of a square, where a shore or another cover cuts through it, bends where the whole square does. only: the squares worth it (cells()), or all"""
     t = v[i]; hit = flat(t, g) & (np.abs(t[..., 2] - g.smooth(t[..., 0], t[..., 1])).max(1) < ON); m = t.mean(1); x, n = (m[:, 0] - g.x0) / g.c, (m[:, 1] - g.n0) / g.c; h, w = g.fold.shape; hit &= g.fold[np.clip(n.astype(int), 0, h - 1), np.clip(x.astype(int), 0, w - 1)] > FOLD
+    if only is not None: hit &= only[np.clip(n.astype(int), 0, h - 1), np.clip(x.astype(int), 0, w - 1)]
     hit[hit] = off(t[hit], g) > 1 / 16; return cut(v, a, i, g, hit)
