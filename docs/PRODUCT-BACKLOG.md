@@ -1,9 +1,9 @@
 # Product backlog
 
-The 59 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
+The 60 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
 
 **An entry here is not permission to build it.** Work starts only when its row in the [work queue](WORK-QUEUE.md) says `authorised`. The numbers `MAP-001` to `MAP-057` and the epics are permanent: they
-are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes. MAP-058 and MAP-059 came that way on 25 December 2026.
+are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes. MAP-058 and MAP-059 came that way on 25 December 2026, MAP-060 on 29 December.
 
 ## What is written where
 
@@ -78,6 +78,7 @@ row and its own yes, as the [programme](GEOGRAPHIC-PROGRAMME.md#how-regional-wor
 | MAP-046, MAP-048 | to be decided with the item | one trial area |
 | MAP-058 | every community the laser survey covers: 107 of the 111 areas | one region's communities at a time (OPP-001) |
 | MAP-059 | all regions | one list for the whole map; then one publisher's outlines at a time (OPP-002) |
+| MAP-060 | all regions | the capability once, with about 30 of the best-known places of all regions; then one region's places at a time |
 
 ## Index
 
@@ -195,6 +196,14 @@ Both belong to E02 — Geographic completeness. They stand here so that the numb
 |---|---|---|---|---|---|
 | [MAP-058](#map-058--surveyed-ground-for-the-whole-region) | Surveyed ground for the whole region | P1 | L | assessment first | proposed |
 | [MAP-059](#map-059--places-and-their-official-boundaries) | Places and their official boundaries | P1 | M | assessment first | proposed |
+
+### Added on 29 December 2026
+
+It belongs to E03 — Regional discovery.
+
+| ID | Enhancement | Priority | Effort | Suitability | Status |
+|---|---|---|---|---|---|
+| [MAP-060](#map-060--photographs-of-places) | Photographs of places | P1 | M | assessment first | proposed |
 
 ## Items
 
@@ -1672,3 +1681,30 @@ Accepted when:
 - The terms of every set used are recorded before release
 - No reserve, name or outline of a First Nation was added or changed without that community's answer
 - Search, cards, lights and the audit work with the changed outlines
+
+### MAP-060 — Photographs of places
+
+| Field | Value |
+|---|---|
+| Epic | E03 — Regional discovery |
+| Priority and effort | P1, M |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | A visitor who has never been here sees what a place really looks like, and can decide whether to go. The model shows where it is; a photograph shows why. |
+| Scope | One openly licensed photograph on the card of a place, with its maker, licence, year where known, and a link to its page. The best-known places of every region first: beaches, viewpoints, trails, museums, wineries. It loads only when a card is opened. |
+| Not included | Photographs of streets, which the [vision](PRODUCT-VISION.md#in-scope-and-not) leaves out; visitors' own pictures; pictures in which a person can be recognised or that point at a private home; galleries; pictures from tourism or business sites without a licence; places on reserve land before their communities have answered (PD-13); the texts of cards (MAP-022); old photographs (MAP-041); pictures made for tours (MAP-047). |
+| What exists today | No card of a place has a photograph: 371 landmarks in `cities/kelowna/places/`, none with a picture. Photographs come only with live things, such as the highway cameras. The engine can already show a picture from Wikimedia Commons with its maker and licence, but only for buildings in the records of a map, and this map has no such list. Read from the code of `0fece56`, and four cards were opened on the live site, on 29 December 2026. |
+| Depends on | Hard: none. Soft: MAP-003, MAP-022, MAP-049. Shared: SI-02, SI-08. Data: photographs: a search found them, licences not read file by file |
+| Data | Wikimedia Commons, a lead: on 29 December 2026 a web search found categories for Knox Mountain Park, the Myra Canyon trestles, Mission Hill Winery, the SS Sicamous and the Kettle Valley Steam Railway. The licence differs from file to file, so each is read on its own page. How many of the places have a usable picture is not known. |
+| Technical | Extend `wiki()` in `server/src/main.ts`, which fetches a picture 640 px wide and its credit, and the card in `web/src/ui/place.ts`; no second card. The list of files belongs with the places, so that no map release is needed. The server must fetch only what is on that list. Measure what a picture adds to the 5 GB of traffic a month that the host includes. |
+| Existing work | None. WS-TEN holds `place.ts` and `app.ts` until its work is on main: build on its card, afterwards. |
+| To look at | A card with an upright, a wide and a missing picture; on a phone, where the picture must not push the name and the buttons out of sight; a winter day with a summer picture. |
+
+Accepted when:
+
+- The user has seen the first list of about 30 places with their pictures, and agreed it
+- Every picture shows its maker and licence, links to its page, and has a description for those who cannot see it
+- Each picture was checked by eye to show the place it stands for, and its year is given or "not known"
+- Nothing is fetched before a card is opened, and a picture that fails leaves the card whole
+- A place without a usable picture has the card it has today
+- Every region has pictures, or the gap is stated
