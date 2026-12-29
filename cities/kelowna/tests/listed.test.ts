@@ -46,3 +46,12 @@ it.runIf(existsSync(map))('a school of the list has no second name beside it on 
   const o = new Outdoors({} as any); o.file = O; const poi = (JSON.parse(readFileSync(map, 'utf8')) as { poi: { n: string; k: string; x: number; y: number }[] }).poi.filter((p) => /school|library/.test(p.k) && !o.replaces({ n: p.n, x: p.x, z: -p.y }));
   expect(poi.filter((p) => V.some((v) => /school|independent|library/.test(v.k) && off(v, p) < 60)).map((p) => p.n).sort()).toEqual(['Central Programs and Services', 'UBC Okanagan Innovation Library']);   // each in the same building as another, and no other name for it
 });
+
+describe('the trails of the regional district', () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')), own = read('../trails.json'), T = read('../static/city/outdoors.json').trails as { n: string; m: number; l?: number; o?: string; s?: string; h?: number; p: number[][] }[];
+  it('are in the file of the page, each once, with the length their owner gives', () => {
+    expect(new Set(T.map((t) => t.n)).size).toBe(T.length); expect(own.trails.length).toBeGreaterThan(20);
+    for (const q of own.trails) { const t = T.find((t) => t.n === q.n)!; expect(t, q.n).toBeTruthy(); expect(t.l).toBe(q.l); expect(t.o).toBe('rdco-trails'); if (q.s) { expect(t.h, `${q.n}: nobody says what it is paved with`).toBeUndefined(); expect(t.p.length).toBeGreaterThan(0); if (t.l) expect(Math.abs(t.l - t.m) / t.m, q.n).toBeLessThan(0.1); } }
+  });
+  it('leave out what is closed or named in nsyilxcən', () => expect(own.trails.some((q: { n: string }) => /[‘’ə]|Summit Loop|Black Bear/.test(q.n))).toBe(false));
+});

@@ -47,6 +47,7 @@ export const LAYERS: Layer[] = [
   { id: 'weatherstations', name: 'Weather stations', group: 'Nature', on: true, kinds: ['sensor'], icon: 'sensor', color: '#5b87b5', far: 75, sources: /^(weather-stations|devices)$/ },
   { id: 'waterlevels', name: 'Lakes, rivers & creeks', group: 'Nature', on: true, kinds: ['gauge'], icon: 'drop', color: '#3f8fa8', far: 60, sources: /^river-gauges$/ },
   { id: 'airquality', name: 'Air quality', group: 'Nature', on: true, kinds: ['sensor'], icon: 'cloud', color: '#5f9a7a', far: 75, sources: /^air-quality-health$/ },
+  { id: 'parknotices', name: 'Park notices', group: 'Nature', on: true, events: ['park-notice'], icon: 'alert', color: '#8a9a3c', far: 60 },
   { id: 'wildlife', name: 'Wildlife sightings', group: 'Nature', on: false, kinds: ['wildlife'], events: ['wildlife'], icon: 'bird', color: '#5f8f4d', far: 12 },
   { id: 'air-sensors', name: 'Weather & environment sensors', group: 'Nature', on: false, kinds: ['sensor'], events: ['water-quality', 'air-quality', 'earthquake'], icon: 'sensor', color: '#5f9a9a', far: 24, notSources: /count/ },
   { id: 'infra', name: 'Internet & radio', group: 'World', on: false, kinds: ['radio', 'satellite', 'place', 'other'], events: ['other'], icon: 'sensor', color: '#7a6fb0', far: 24, sources: /./ },

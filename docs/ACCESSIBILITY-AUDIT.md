@@ -36,6 +36,8 @@ Rated by who is stopped: **high**, someone cannot go on or is misled; **middle**
 | 10 | The page has no main region | A screen reader cannot jump to the content, and much lies outside any region | advice | low | `<main>` round the stage |
 | 11 | The camera flies even when less motion is asked for | The interface and the radar respect the setting. The engine's camera does not ask for it: flights to a place, tours and ambient mode move as for everyone | 2.3.3, advice (AAA) | middle | jump instead of flying. Ambient mode is only ever started by hand |
 
+**Added on 29 December 2026:** the marks of the bus stops and the creeks (1,814 cards, Q062 and Q065) are not in the search, so a keyboard cannot reach their cards. It belongs to number 7, rated middle. A shared link does not carry these cards either; the page says so when the link is made.
+
 ## The order we suggest
 
 1. **1, 2, 3, 6 and 10 together**, a small change, first of all: they open the page to a keyboard and a screen reader.

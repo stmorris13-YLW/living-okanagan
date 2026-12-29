@@ -94,18 +94,19 @@
       { "name": "Air quality, Central Okanagan", "of": "air-quality-health:JAFUV" },
       { "name": "Okanagan Lake", "of": "river-gauges:08NM083" },
       { "name": "Snow, Mission Creek station", "of": "mountain-snow:2F05P", "what": "snow" }
-    ]
+    ],
+    "usual": { "file": "climate.json", "source": "eccc-climate-days", "towns": { "Kelowna": [49.8863, -119.4966], "Vernon": [50.2671, -119.272], "Penticton": [49.4991, -119.5937], "Summerland": [49.6006, -119.6778] } }
   },
   "layers": {
     "groups": [
-      { "name": "Getting around", "ids": ["bus", "air", "sea", "traffic", "roads", "construction", "cameras"] },
+      { "name": "Getting around", "ids": ["bus", "busstops", "air", "sea", "traffic", "roads", "construction", "cameras"] },
       { "name": "Cycling", "ids": ["o:cycletracks", "o:bikelanes", "o:sharedpaths"] },
       { "name": "Between the towns", "ids": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday", "o:net-railtrails", "o:net-airports"] },
       { "name": "Weather & sky", "ids": ["weatheralerts", "weatherstations", "radar", "clouds", "wind", "warmth", "airquality", "sky", "infra"] },
-      { "name": "Lakes & creeks", "ids": ["waterlevels", "docks", "o:watersheds", "o:divides"] },
+      { "name": "Lakes & creeks", "ids": ["waterlevels", "docks", "creeks", "o:watersheds", "o:divides"] },
       { "name": "Snow & skiing", "ids": ["snowstations", "lifts", "runs"] },
       { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
-      { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps"] },
+      { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps", "parknotices"] },
       { "name": "City life", "ids": ["libraries", "halls", "schools"] },
       { "name": "Nature", "ids": ["trees", "wildlife", "burned", "air-sensors"] },
       { "name": "Under the ground", "ids": ["o:watermains", "o:sewers", "o:stormdrains"] }
@@ -305,7 +306,7 @@
         "Data Source: Environment and Climate Change Canada",
         "https://github.com/ECCC-MSC/open-data/blob/master/docs/licence/readme_en.md"
       ],
-      ", with observational data provided by NAV CANADA and by the BC Ministry of Agriculture and Food, all rights reserved. Radar and lightning: Environment and Climate Change Canada. Lakes, rivers and creeks: Water Survey of Canada. Sky and Earth: CelesTrak, NASA JPL, USGS. Wildlife: ",
+      ", with observational data provided by NAV CANADA and by the BC Ministry of Agriculture and Food, all rights reserved. The day in other years: contains information licensed under the Data Services End-use Licence of Environment and Climate Change Canada. Radar and lightning: Environment and Climate Change Canada. Lakes, rivers and creeks: Water Survey of Canada. Sky and Earth: CelesTrak, NASA JPL, USGS. Wildlife: ",
       [
         "iNaturalist",
         "https://www.inaturalist.org/"

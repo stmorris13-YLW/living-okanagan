@@ -608,8 +608,8 @@ Accepted when:
 | Scope | Named natural features with short explanations; an optional geology layer. |
 | Not included | Mineral claims, hazard ratings, locations of sensitive or sacred sites. |
 | What exists today | Names of 36 peaks and 29 lakes. No geology. |
-| Depends on | Hard: none. Soft: MAP-003, MAP-049. Shared: SI-02, SI-03, SI-05. Data: geology: not tested. Decisions: PD-09 |
-| Data | Provincial and federal geological maps are leads; none has been tested, nor its licence read. |
+| Depends on | Hard: none. Soft: MAP-003, MAP-049. Shared: SI-02, SI-03, SI-05. Data: bedrock geology: tested, open. Decisions: PD-09 |
+| Data | The Province's bedrock map (63 areas) and faults (79 lines) are open and tested. What the ice left has no source that is both open and tested. [The assessment](GEOLOGY-ASSESSMENT.md). |
 | Technical | Fits the overlay format (`o/<id>.json`) if areas are supported; today it holds lines and dots. |
 | Existing work | WS-NORTHEND describes Knox Mountain; WS-MISSION describes Scenic Canyon. |
 | To look at | Layer with its legend over terrain; five feature cards. |
@@ -681,7 +681,7 @@ Accepted when:
 | Value and outcome | People choose a walk by length, climb and surface, and see where it goes. |
 | Scope | A connected network of hiking and walking trails, with length, climb, surface and managing body, and a profile for each. |
 | Not included | Turn-by-turn navigation, conditions reports by visitors, difficulty ratings of our own making. |
-| What exists today | Paths are drawn, and 354 named trails have marks and cards. [What data there is](DISCOVERY-DATA.md) says which lengths are published: the Central Okanagan district lists its own trails, elsewhere it waits. |
+| What exists today | Paths are drawn, and 370 named trails have marks and cards. 24 say the length that their owner gives, all of the Central Okanagan district; [elsewhere it waits](DISCOVERY-DATA.md). |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-012. Shared: SI-04, SI-07, SI-12. Data: official trail data: not tested |
 | Data | OpenStreetMap by way of Overture, in use. Official trail data of the authorities: leads, not tested. Unofficial trails exist in the map data and need a rule. |
 | Technical | Starts from `outdoors.json` and `web/src/live/trails.ts`. Length and climb are computed from the ground heights. |
@@ -906,7 +906,7 @@ Accepted when:
 | Value and outcome | People see where the water of a place comes from and where it goes. |
 | Scope | Watershed boundaries, the creeks in each, and the path of water from a chosen point to the lake. |
 | Not included | Flood prediction (MAP-038), water licences. |
-| What exists today | Creeks and 25 gauges are on the map. Two layers show the watersheds of 68 creeks and the divides between the rivers. [The assessment](WATERSHEDS-ASSESSMENT.md) has the next steps. |
+| What exists today | Creeks and 25 gauges are on the map. Two layers show the watersheds of 68 creeks and the divides between the rivers, and 266 creeks have a card that says where their water goes. [The assessment](WATERSHEDS-ASSESSMENT.md) has the next steps. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-012. Shared: SI-03, SI-04, SI-09. Data: watershed boundaries: tested, open |
 | Data | The Province's Freshwater Atlas: 401 named watersheds and 27,753 stretches of stream touch the map, under its open licence ([the assessment](WATERSHEDS-ASSESSMENT.md)). |
 | Technical | Outlines fit the overlays as they are; filled areas need an extension of the format. The path of water can be followed along the atlas's streams: only the stretch to the first stream is an estimate. |
@@ -931,8 +931,8 @@ Accepted when:
 | Scope | Published water quality and temperature by place and date, invasive species information, and what each measure means. |
 | Not included | Advice on whether to swim or drink; our own quality index. |
 | What exists today | Lake level and gauges only. |
-| Depends on | Hard: MAP-050. Soft: MAP-014, MAP-028. Shared: SI-09. Data: water quality: no source verified |
-| Data | **No water-quality source has been verified for this region.** The first task is to find one, read its terms and see how often it is updated. |
+| Depends on | Hard: MAP-050. Soft: MAP-014, MAP-028. Shared: SI-09. Data: water quality: places tested, open; results not tested |
+| Data | The Province publishes its samples under its open licence: 143 places in lakes and ponds were counted, eight with long records. The results were not fetched, as their host is not open here. [The assessment](WATER-QUALITY-ASSESSMENT.md). |
 | Technical | Samples are occasional. They must be shown with their date and never as "now". |
 | Existing work | WS-BEACHES for beach cards. |
 | To look at | Card with an old and a recent sample. |
@@ -955,7 +955,7 @@ Accepted when:
 | Value and outcome | People see how this year compares with the past, here. |
 | Scope | Long records of temperature, precipitation and snow at stations in the valley, against normal. |
 | Not included | Projections of future climate (MAP-048), attribution of single events. |
-| What exists today | Water gauges have a usual range from 30 years. The usual and the record of each day are kept as a file for four towns, and nothing on the page shows them yet. [The assessment](CLIMATE-ASSESSMENT.md). |
+| What exists today | Water gauges have a usual range from 30 years. The panel Conditions gives the usual and the record of the day for four towns, beside the air now. [The assessment](CLIMATE-ASSESSMENT.md). |
 | Depends on | Hard: none. Soft: MAP-026, MAP-051. Data: climate archive: tested, terms already in use |
 | Data | Environment Canada's climate archive has daily records of Kelowna, Vernon, Penticton and Summerland since 1899 to 1907, each joined from three to five stations; a homogenised series ends in 2020 ([the assessment](CLIMATE-ASSESSMENT.md)). |
 | Technical | Baked files made by a script like `usual.mjs`; no large tables in the page. |
@@ -1076,7 +1076,7 @@ Accepted when:
 | Value and outcome | Residents see where buses go, how often, and which areas they do not serve. |
 | Scope | Routes, stops and frequency from the published timetable; walking distance to stops. |
 | Not included | Trip planning; judging the operator's performance. |
-| What exists today | Buses are live on their routes. Routes and stops are not a layer to explore. [How often the buses come, and for how many homes](BUS-SERVICE.md), is measured. |
+| What exists today | Buses are live on their routes. A layer shows 1,548 stops, with what leaves from each on a weekday, a Friday, a Saturday and a Sunday. [How often the buses come, and for how many homes](BUS-SERVICE.md), is measured. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-051. Shared: SI-03 |
 | Data | BC Transit timetable files, in use for route lines. The operator must be named, and its marks not used. |
 | Technical | Frequency worked out when baking. Three systems share route numbers and must be kept apart. |
@@ -1102,8 +1102,8 @@ Accepted when:
 | Scope | Road class, lanes, bridges, intersections, planned works and cameras as something to explore. |
 | Not included | Navigation, live speeds without a source, collision data on individuals. |
 | What exists today | Roads with lanes, DriveBC events, 18 highway cameras. No road information on click. |
-| Depends on | Hard: MAP-003. Soft: MAP-002. Shared: SI-03. Data: city street works: no source verified |
-| Data | OpenStreetMap and DriveBC, in use. City street works: DriveBC does not cover them, and no source is verified. |
+| Depends on | Hard: MAP-003. Soft: MAP-002. Shared: SI-03. Data: city street works: none open |
+| Data | OpenStreetMap and DriveBC, in use. City street works: DriveBC does not cover them, and no town publishes them as open data. [The assessment](STREET-WORKS-ASSESSMENT.md). |
 | Technical | Roads are painted ground and cannot be selected today; needs the picking work of MAP-003. |
 | Existing work | WS-MIDTOWN (highway lanes, medians) and WS-PANDOSY (junctions). |
 | To look at | A highway interchange and a residential street. |
@@ -1522,7 +1522,7 @@ Accepted when:
 | Value and outcome | The map stays smooth and quick to open as it grows. |
 | Scope | Limits for frame time, memory, first load and traffic by device class; the work needed to keep to them. |
 | Not included | Changing the renderer; lower quality for everyone. |
-| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. No written limits. The released map is one file of 77 MB, and a visit begins with 9.0 MB. |
+| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. The released map is one file of 77 MB, and a visit begins with 9.7 to 10.1 MB, of which 7.0 are the full heights. [What a visit weighs](PERFORMANCE.md#what-a-visit-weighs) proposes limits, and a test holds the city's own lists to them. |
 | Depends on | Hard: none. Soft: MAP-054, MAP-057. Shared: SI-10. Decisions: PD-10 |
 | Data | Measurements from MAP-054, on the released map. |
 | Technical | Measure first how the release of 25 December changed things: it added ground, trees, courts and cards at once, and its own notes put opening the map and flying downtown on a phone at about 10.5 MB instead of 9.2. |
