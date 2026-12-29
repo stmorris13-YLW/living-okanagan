@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 
 const at = new URL('../places/', import.meta.url);
 /** How many still name none, by file. Lower a number when sources are found; never raise one. */
-const WITHOUT: Record<string, number> = { beaches: 22, pandosy: 20, mission: 12, downtown: 6, kettle: 5, rutland: 5, waterfront: 0, northend: 1 };
+const WITHOUT: Record<string, number> = { beaches: 22, pandosy: 20, mission: 12, downtown: 3, kettle: 5, rutland: 5, waterfront: 0, northend: 0 };
 
 it('no more landmarks are without a source than before', () => {
   for (const f of readdirSync(at)) {
