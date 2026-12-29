@@ -7,7 +7,7 @@ Local metres, x east and n north; plain arrays in and out, so it is tested apart
 import numpy as np, shapely
 
 FOLD, LEAST, ON, RISE = .1, .02, .05, .1      # how deep a square must be folded for the ground's own odd pieces to be parted there; the least piece kept, m2; how near height() a corner lies that was put on the ground; how far a piece may float, whatever a city allows, for a pavement in the air hides the street beside it
-SEAM, SPAN, BESIDE = 1 / 16, 2, .07      # how far, at least and at most, a corner lies off an edge that runs past it, up or down, for the edge to be given that corner; how near the edge it has to be in plan
+SEAM, SPAN, BESIDE = 1 / 16, 4, .07      # how far, at least and at most, a corner lies off an edge that runs past it, up or down, for the edge to be given that corner; how near the edge it has to be in plan
 _n = 8; WITHIN = np.array([(a, b, _n - a - b) for a in range(_n + 1) for b in range(_n + 1 - a)]) / _n      # where a triangle is compared with the ground
 
 class Ground:
