@@ -8,6 +8,7 @@ import { toX, toZ } from '../../../shared/geo.ts';
 import { buildingMaterial, depthMaterial } from './buildings.ts';
 import { waterMaterial, shore } from './water.ts';
 import { decodeHeight, type Sections } from './codec.ts';
+import { download } from './download.ts';
 import { Finer, type FineMeta } from './finer.ts';
 import { plant, type Wood } from './canopy.ts';
 import { shallowsMaterial } from './shallows.ts';
@@ -56,11 +57,12 @@ export class City {
     if (!this.workers.length) for (let i = 0; i < Math.min(3, Math.max(1, (navigator.hardwareConcurrency || 4) - 1)); i++) { const w = new Worker(new URL('./tile.worker.ts', import.meta.url), { type: 'module' }); w.onmessage = (e) => { const j = this.jobs.get(e.data.id); this.jobs.delete(e.data.id); if (e.data.error) j?.no(e.data.error); else j?.ok(e.data); }; this.workers.push(w); }
     return new Promise((ok, no) => { const id = ++this.jid; this.jobs.set(id, { ok, no }); this.workers[id % this.workers.length].postMessage({ id, url: new URL(url, location.href).href }); });
   }
-  async init(onProgress: (s: string) => void) {
+  /** `onProgress` is told what is being fetched, and for the largest file how much of it is here, 0 to 1 */
+  async init(onProgress: (s: string, k: number) => void) {
     this.meta = await (await fetch('/city/meta.json', { cache: 'no-cache' })).json(); this.version = this.meta.v ?? this.meta.built;
     for (const [k, v] of Object.entries(this.meta.tiles)) this.have[k] = new Set(v.map(([x, y]) => `${x}_${y}`));
-    onProgress('terrain');
-    const m = this.meta, h = decodeHeight(await (await fetch('/city/height.bin?v=' + this.version)).arrayBuffer(), m.gw, m.gh);
+    onProgress('terrain', 0);
+    const m = this.meta, h = decodeHeight(await download(await fetch('/city/height.bin?v=' + this.version), m.gw * m.gh * 2, (k) => onProgress('terrain', k)), m.gw, m.gh);
     // the texture counts from the base too. Half floats round a mountain to the nearest metre, which shows as terraces, so whole floats where the GPU can filter them
     const B = (this.base = m.base ?? 0), F = this.floatTex; this.heightData = new Float32Array(h.length); const tex = F ? new Float32Array(m.gw * m.gh) : new Uint16Array(m.gw * m.gh);
     for (let r = 0; r < m.gh; r++) for (let c = 0; c < m.gw; c++) { const v = h[r * m.gw + c] / 16; this.heightData[r * m.gw + c] = v + B; tex[(m.gh - 1 - r) * m.gw + c] = F ? v : THREE.DataUtils.toHalfFloat(v); }
