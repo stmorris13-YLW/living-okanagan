@@ -206,7 +206,7 @@ MAP-060 and MAP-062 belong to E03 — Regional discovery, MAP-061 to E01 — Map
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-060](#map-060--photographs-of-places) | Photographs of places | P1 | M | assessment first | proposed |
-| [MAP-061](#map-061--where-am-i) | Where am I | P1 | M | autonomous | proposed |
+| [MAP-061](#map-061--where-am-i) | Where am I | P1 | M | autonomous | in_progress |
 | [MAP-062](#map-062--places-to-eat-and-stay) | Places to eat and stay | P1 | L | assessment first | proposed |
 | [MAP-063](#map-063--postcard-of-a-view) | Postcard of a view | P2 | M | autonomous | proposed |
 
@@ -1720,7 +1720,7 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | Someone standing in the valley sees where they are on the map, and what is around them. |
 | Scope | A button that asks for the visitor's position once it is pressed, shows it with how exact it is, flies there, and lists the nearest places with their distance in a straight line. Switched off as easily as on. |

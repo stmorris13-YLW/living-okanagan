@@ -58,6 +58,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q047 | Climate history: which records there are, and what can be built | MAP-030 | assessment | complete | authorised by the user, 29 December 2026: the assessment of long weather records in the valley; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
 | Q048 | Peachland and Summerland recognisable: their cards | MAP-022 | implementation | complete | authorised by the user, 29 December 2026: about ten places each for Peachland and Summerland, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
 | Q049 | Naramata and Lumby recognisable: their cards | MAP-022 | implementation | complete | authorised by the user, 29 December 2026: up to ten places each for Naramata and Lumby, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q060 | Where am I: the visitor's own position on the map | MAP-061 | implementation | in_progress | authorised by the user, 29 December 2026: MAP-061, "Where am I", the first of MAP-060 to MAP-063 to be built; no merge, no pull request, no map release; branch `claude/inspiring-ramanujan-7ibtg3` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -1053,6 +1054,24 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Accepted when | each place is one to visit; each fact has a source that is named; each stands where a source puts it; none is on the map twice |
 | Handover | the entry of WS-DISCOVERY |
 | Result | on main and live since 29 December 2026 (pull request 58), accepted by the user that day. What was left out, and why, is in [DISCOVERY-DATA.md](DISCOVERY-DATA.md) |
+
+### Q060
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-061 |
+| Objective | Someone standing in the valley sees where they are on the map, and what is around them |
+| Outcome | a button that shows the visitor's own position, how exact it is, and the nearest places; the position stays in the page |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | WS-LOCATE. WS-PLAY and WS-DISCOVERY have open branches, in other files or other lines |
+| Before starting | fetch; read what it builds on |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: MAP-061, "Where am I", the first of MAP-060 to MAP-063 to be built; no merge, no pull request, no map release; branch `claude/inspiring-ramanujan-7ibtg3` |
+| Accepted when | the criteria of MAP-061 are met. The trial on a real iPhone and a real Android phone needs the user |
+| Handover | the entry of WS-LOCATE |
 
 ## Conflicts found, for the user to settle
 
