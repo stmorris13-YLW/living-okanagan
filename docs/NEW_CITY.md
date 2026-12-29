@@ -43,7 +43,7 @@ Then check what it guessed:
 - **`lakes`.** Other lakes whose level you know: `{ "names": ["Wood Lake"], "level": 391.6, "basis": "surveyed", "source": "...", "date": "2018" }`, with
   `basis` one of `gauge`, `surveyed` and `estimated`. Lakes that are joined share an entry. Any other lake lies half a metre under the ground
   at its edge, so where that ground is wrong the lake is too. Beside a lake in this list the banks reach down
-  into the water however steep they are, and those over 4 m high are drawn as rock. Bake again after changing it, and see that the ground beside it fits.
+  into the water however steep they are, and those over 4 m high are drawn as bare stone. Bake again after changing it, and see that the ground beside it fits.
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.

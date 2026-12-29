@@ -8,7 +8,7 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 
 - **Kalamalka and Wood Lakes lie at one level**, 391.6 m, as the laser survey of 2018 found them. They are one water, joined by the canal at Oyama, and stood 2.1 m apart.
   The ground at Oyama, Woodsdale and most of Winfield comes from the survey too, where it was up to 4 m too high.
-- **The banks of both lakes reach the water**, also under cliffs, where water used to show beneath and above them. High banks are bare rock.
+- **The banks of both lakes reach the water**, also under cliffs, where water used to show beneath and above them. High banks are bare stone.
 - **The canal at Oyama opens fully into Wood Lake**: a wall no longer stands across half of its mouth.
 - **Engine, for any city:** `lakes` in `city.json` gives a lake its level, with the source it was read in. `around` in `lidar_land` takes in the land round a lake.
 

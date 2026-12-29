@@ -4,7 +4,8 @@ Plain numbers in and out, so it is tested apart from bake.py."""
 import numpy as np, shapely
 
 UNDER = 2.      # metres the wall goes on below the lake
-CLIFF = 4.      # metres over the lake from which a bank is bare rock, and not a wall somebody built
+CLIFF = 4.      # metres over the lake from which a bank is bare stone, and not a wall somebody built
+STONE = 'deckside'      # the page knows only walls, piers and the sides of bridges as upright: 'rock' is ground to it, and snow would cover the cliff
 
 def beside(a, b, lakes, reach):
     """the level of the lake that each edge a to b of a shore lies beside, at most `reach` metres off; nan for an edge beside none. lakes: [(shape, level)]"""
@@ -13,7 +14,7 @@ def beside(a, b, lakes, reach):
     return out
 
 def cliff(za, zb, level):
-    """which edges stand so high over their lake that they are drawn as rock"""
+    """which edges stand so high over their lake that they are drawn as bare stone"""
     return np.fmax(za, zb) - np.where(np.isnan(level), np.inf, level) > CLIFF
 
 def foot(z, level, depth):

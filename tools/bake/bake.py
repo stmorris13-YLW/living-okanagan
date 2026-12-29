@@ -454,7 +454,7 @@ def bent(a, b, also=None, cell=None):
         t = np.unique(np.clip(t, 0, 1)); t = t[np.r_[True, np.diff(t) > 1e-6]]; t[-1] = 1.0; w = p + (q - p) * t[:, None]; A.append(w[:-1]); B.append(w[1:])
     return np.concatenate(A), np.concatenate(B)
 def skirt_edges(mesh, g, bx, hf, depth, mat, lakes=(), reach=.5, cell=None):
-    """a wall under the edges of g, `depth` metres deep. Beside `lakes`, (shape, level), its top follows the ground, its foot is under the water, and a high one is rock (banks.py)"""
+    """a wall under the edges of g, `depth` metres deep. Beside `lakes`, (shape, level), its top follows the ground, its foot is under the water, and a high one is bare stone (banks.py)"""
     x0, n0, x1, n1 = bx.bounds
     for p in polys(g):
         for r in [p.exterior] + list(p.interiors):
@@ -469,7 +469,7 @@ def skirt_edges(mesh, g, bx, hf, depth, mat, lakes=(), reach=.5, cell=None):
             else: a, b = bent(a, b) if RUNS else (a, b); at = np.full(len(a), np.nan)
             za, zb = hf(a[:, 0], a[:, 1]), hf(b[:, 0], b[:, 1]); n = len(a); V = np.empty((4 * n, 4)); V[:, 3] = 0
             V[0::4] = np.column_stack([a, za, 0 * za]); V[1::4] = np.column_stack([b, zb, 0 * zb]); V[2::4] = np.column_stack([a, banks.foot(za, at, depth), 0 * za]); V[3::4] = np.column_stack([b, banks.foot(zb, at, depth), 0 * zb])
-            o = np.arange(n) * 4; M = np.tile([mat, 128, 0, 0], (4 * n, 1)); M[np.repeat(banks.cliff(za, zb, at), 4), 0] = MAT['rock']; mesh.add(V, M, np.column_stack([o, o + 2, o + 1, o + 1, o + 2, o + 3]))
+            o = np.arange(n) * 4; M = np.tile([mat, 128, 0, 0], (4 * n, 1)); M[np.repeat(banks.cliff(za, zb, at), 4), 0] = MAT[banks.STONE]; mesh.add(V, M, np.column_stack([o, o + 2, o + 1, o + 1, o + 2, o + 3]))
 
 def known_lakes(wt):
     """the pieces of water in a tile whose level the city knows, each with that level"""
