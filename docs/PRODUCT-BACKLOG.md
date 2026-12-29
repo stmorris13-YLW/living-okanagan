@@ -210,7 +210,7 @@ MAP-060 and MAP-062 belong to E03 — Regional discovery, MAP-061 to E01 — Map
 | [MAP-061](#map-061--where-am-i) | Where am I | P1 | M | autonomous | in_progress |
 | [MAP-062](#map-062--places-to-eat-and-stay) | Places to eat and stay | P1 | L | assessment first | proposed |
 | [MAP-063](#map-063--postcard-of-a-view) | Postcard of a view | P2 | M | autonomous | proposed |
-| [MAP-064](#map-064--a-source-for-every-landmark) | A source for every landmark | P2 | M | autonomous | proposed |
+| [MAP-064](#map-064--a-source-for-every-landmark) | A source for every landmark | P2 | M | autonomous | in_progress |
 
 ## Items
 
@@ -1803,7 +1803,7 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | Whoever opens the card of a landmark learns where its facts come from, and can read on there. |
 | Scope | For each of the 81 landmarks in the city's own list that name no page: find one that its owner, the City, a museum or another first-hand publisher keeps, open it, hold the card against it, and name it on the card. What the page contradicts is put right. Downtown and its waterfront first, then one neighbourhood at a time. |
@@ -1812,7 +1812,7 @@ Accepted when:
 | Depends on | Hard: none. Soft: MAP-049, MAP-051. Shared: SI-08 |
 | Data | The pages of the City, the Regional District, the school district, Okanagan College, museums and the buildings' own. None was looked for yet. Their terms are to be read: facts only, in the map's own words. |
 | Technical | One line for each landmark in its neighbourhood's file, and no code. A card names one page for the place; that a shape or a height comes from the City's survey is said in its text, as now. Some facts came from someone who knows the park, and are to stay said that way. |
-| Existing work | WS-LEFTOVERS has the cards say "source and date not known" in place of "one or more of 7 sources": on its branch, not on main. The files of beaches and Pandosy are to be settled with WS-BEACHES and WS-PANDOSY first. |
+| Existing work | Q070: ten of the 16 downtown and on its waterfront name their page, six are on a list ([LANDMARK-SOURCES.md](LANDMARK-SOURCES.md)). WS-LEFTOVERS has the cards say "source and date not known" in place of "one or more of 7 sources", on main. The files of beaches and Pandosy are to be settled with WS-BEACHES and WS-PANDOSY first. |
 | To look at | A few of the cards on a phone and on a desktop, and every link opened by hand. |
 
 Accepted when:

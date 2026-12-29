@@ -12,6 +12,7 @@
   "roofs": ["Pandosy Village", "North End"],
   "plain": ["Pandosy Village"],
   "lay": [0.10, [-6000, -14000, 14000, 15000]],
+  "ease": 0.6,
   "lidar": ["Kettle Valley"],
   "lidar_ground": ["Downtown Kelowna", "Pandosy Village", "Capri Landmark", "Midtown", "Rutland", "Lower Mission"],
   "lidar_land": [{"areas": ["Downtown Vernon", "Alexis Park", "Amblands", "BX Creek Estates", "Bella Vista", "Bella Vista West", "Blue Jay", "Coldstream", "East Hill", "Foothills", "Harwood", "Kedleston", "Lavington", "Middleton Mountain", "Mission Hill", "North Vernon", "Okanagan Landing", "Polson", "Roxborough by the Creek", "The Cliffs", "The Terraces", "West Vernon", "Adventure Bay", "Beachcomber Bay", "Predator Ridge", "The Commonage", "Ellison Landing", "Oyama", "Woodsdale"], "around": [["Kalamalka Lake", "Wood Lake"], 800], "join": 5000, "round": 800, "reserves": [[11326, 39987], [17398, 50369], [14429, 51324]]}],

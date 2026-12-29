@@ -45,7 +45,7 @@ export class Future {
       // A float for each vertex, though a byte would hold it: a lone byte per vertex is a layout some graphics layers
       // convert again on every frame, and that once cost more than drawing the whole rest of the city.
       g.setAttribute('st', new THREE.BufferAttribute(new Float32Array(b, 12 + nv * 12 + ni * 4, nv), 1));
-      this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide })); this.mesh.frustumCulled = false; this.mesh.visible = this.on; this.scene.add(this.mesh);
+      this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 7; /* as buildings: after what is laid on the ground (engine/onground.ts) */ this.mesh.visible = this.on; this.scene.add(this.mesh);
     } catch { this.on = false; }
   }
 

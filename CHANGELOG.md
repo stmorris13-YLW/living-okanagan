@@ -9,6 +9,11 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Ellison and Kekuli Bay** no longer show season, sites with booking and the booking link. They wait until the Okanagan Indian Band has been spoken with, as their parks do.
 - **What a first visit may weigh is settled**: [the limits](docs/PERFORMANCE.md#limits), 10.5 MB in all.
 
+### Sources for landmarks downtown (29 December 2026)
+
+- **Ten landmarks downtown and on its waterfront name a source.** For four parks it is the City's open data. Six more wait for a page that a person has to open.
+- **UBCO Downtown's card says that its 11 floors are our own estimate**, and that 43 storeys are planned.
+
 ### A steadier wildfire feed (29 December 2026)
 
 - **The wildfire feed gets over a refusal.** The Province's map server turns a good question down now and then. It is asked again within seconds, not
@@ -78,12 +83,26 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Two studies**: which [records of watersheds and streams](docs/WATERSHEDS-ASSESSMENT.md) and of [the climate since 1899](docs/CLIMATE-ASSESSMENT.md) are open, and what could be built from them.
 - **Engine, for any city:** `listed.json` gives the map places from lists of your own ([how](docs/NEW_CITY.md)).
 
+### Roads in the hills (29 December 2026, with the map `70b27e68ab`)
+
+- **Roads outside Kelowna lie on the hillside, not under it.** Their corners were not on the ground as the map draws it, and about 7% of the road there lay
+  more than 66 cm under it. The corners are on it now, and what is still deeper than 60 cm is cut to follow it: in the 485 squares measured, none is left.
+- **Engine, for any city:** `ease` in `bake.json`. Without it a map is made as before.
+
+### Streets that sank into the hillside (29 December 2026)
+
+- **Streets, pavements and lawns are whole on slopes.** They take their height at their corners only, and between them the ground folded up through:
+  as pale triangles on a street in Glenmore, and over whole stretches of steep road outside Kelowna, where about 30% of the road lay more than 5 cm under it.
+  The page now holds them against the ground as if they lay a little higher: some 70 cm at the closest zoom, 2 m from 700 m away and more. Nothing moves on screen, and hills hide what is behind them as before.
+- **Still under the ground** in a close view: what lies deeper than that, about 3% of the road outside Kelowna and next to none in it. That needs the map itself to be cut finer there.
+- **Engine, for any city:** no new map is needed. What stands on the ground has to be drawn after the streets: planned buildings, and overhead wires with their poles, now are.
+
 ### Streets where they meet (29 December 2026)
 
 - **Lamp light runs on through a junction at night.** Each street had pools of light of its own, which broke off at hard edges where two streets cross.
   The pools now belong to the place. Crossings and stop lines are lit too; they were darker than the road.
 - **No pavement lies across a road any more** at the edges of the map's squares. The page draws the streets of every square after the pavements of all of them.
-- **Lines stop where streets meet, in every neighbourhood** and not only in those drawn in detail. This shows from the next map release that has it.
+- **Lines stop where streets meet, in every neighbourhood** and not only in those drawn in detail. This shows with the map `70b27e68ab`.
 - **Engine, for any city:** the first two need no new map. The third is for a map whose streets are split where they meet, as Overture's are; OpenStreetMap's mostly run through.
 
 ### Kalamalka and Wood Lakes (29 December 2026, with the map `0358e5ae8e`)
