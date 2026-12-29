@@ -18,9 +18,9 @@
 | Agreed shared files | none |
 | Modifies | `shared/city.ts` `cities/kelowna/city.json` `web/src/ui/app.ts` `tests/attribution.test.ts` `docs/NEW_CITY.md` `CHANGELOG.md` |
 | Depends on | nothing. `claude/inspiring-ramanujan-7ibtg3` and `claude/ten-leftovers` change other lines of the same files |
-| Tests | on the commit that holds this text: typecheck; `CITY=kelowna npm test` and `npm test` (Boston) pass, 1,174 and 876; both builds. About looked at in a browser at the size of a computer and a phone, by day. Not run: a real phone |
+| Tests | on `c3cc6ce`: typecheck; `CITY=kelowna npm test` and `npm test` (Boston) pass, 1,174 and 876; both builds. About looked at in a browser at the size of a computer and a phone, by day. Not run: a real phone |
 | Next action | someone other than its builder looks at it; then the user says whether to open a pull request |
-| Stopped at | the commit that holds this text |
+| Stopped at | `c3cc6ce` |
 | Done | a land acknowledgement near the top of About, in Kelowna's `city.json`. The words are the common ones here: the Regional District of Central Okanagan has "traditional, ancestral, and unceded" and "syilx / Okanagan people" in the foot of www.rdco.com (read 29 December 2026) |
 | Not done | none |
 | Reviewed | nobody but its builder |
