@@ -18,9 +18,9 @@
 | Agreed shared files | none |
 | Modifies | `web/src/main.ts` `web/src/ui/app.ts` `web/src/ui/share.ts` `web/src/style.css` `server/src/main.ts` `shared/city.ts` `cities/kelowna/city.json` `docs/PRODUCT-BACKLOG.md` `docs/WORK-QUEUE.md` `CHANGELOG.md` `README.md` `ARCHITECTURE.md` |
 | Depends on | nothing. WS-PLAY and WS-DISCOVERY change other lines of `city.json`, the change log and the queue |
-| Tests | On `3a528de`, joined with main: types, `CITY=kelowna npm test` (1249 passed), `npm test` for Boston (897 passed), Seattle's tests, and the three builds. Looked at on screen in a browser without a graphics card and with a simulated position: phone upright by day, phone on its side, computer by night; permission refused, outside the map, a rough position, walking on, the dot tapped, a search begun meanwhile, and pressed at a place the address already had. Not looked at: a real phone, summer and winter, Boston's page |
+| Tests | On `4e0addc`, joined with main: types, `CITY=kelowna npm test` (1250 passed), `npm test` for Boston (898 passed), Seattle's tests, and the three builds. Looked at on screen in a browser without a graphics card and with a simulated position: phone upright by day, phone on its side, computer by night; permission refused, outside the map, a rough position, walking on, the dot tapped, a search begun meanwhile, and pressed at a place the address already had. Not looked at: a real phone, summer and winter, Boston's page |
 | Next action | the user merges the pull request, then tries it on a real iPhone and a real Android phone on the live site |
-| Stopped at | `3a528de` |
+| Stopped at | `4e0addc` |
 | Done | the button, the dot and its ring, the list of what is near, the refusals, the header, the address and the links |
 | Not done | the trial on a real iPhone and a real Android phone, which needs the user |
 | Reviewed | an agent that did not build it read the code. It found six defects: two ways the position could still reach a link or the address, an old time in the list, a late answer that closed what had been begun, a dot that stopped gestures, and a button that switched off from far out. All six are put right, with tests; it has not read them again |
