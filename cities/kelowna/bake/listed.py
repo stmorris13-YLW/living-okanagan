@@ -57,7 +57,14 @@ CAMPS = {   # the campgrounds of BC Parks on the map: the name there, the park's
 THERE = {'Showers': 'showers', 'Pit or flush toilets': 'toilets', 'Playground': 'a playground', 'Boat launch': 'a boat launch', 'Sani-station': 'a sani-station'}   # campfires and drinking water are left out: whether one may be lit, and whether the water must be boiled, changes with the day
 CARDS = [   # names of the base map that a card of cities/kelowna/places tells better: a slip of the pen, or a name that more than one town has
     ('Cenotaph Park', 'Cenotaph Park, Vernon'), ('Chevalier Park', 'Chevallier Park'), ('Julia St. Kinsmen Park', 'Julia Street Park'), ('Kiawanis Park', 'Kiwanis Park, Penticton'), ('Kinsmen Park', 'Kinsmen Park, Summerland'),
-    ('Memorial Park', 'Memorial Park, Summerland'), ('Okanangan Lake Park', 'Okanagan Lake Park'), ('Pioneer Park', 'Pioneer Park, Vernon'), ('Rotary Park', 'Rotary Park, Penticton'), ('Swim Bay Beach', 'Swim Bay'), ('Turner St. Park', 'Turner Street Park'), ('Whistler Park', 'Silver Star Foothills Community Park')]
+    ('Memorial Park', 'Memorial Park, Summerland'), ('Okanangan Lake Park', 'Okanagan Lake Park'), ('Pioneer Park', 'Pioneer Park, Vernon'), ('Rotary Park', 'Rotary Park, Penticton'), ('Swim Bay Beach', 'Swim Bay'), ('Turner St. Park', 'Turner Street Park'),
+    ('Downtown Marina Kelowna', 'Downtown Marina'), ('Kelowna Downtown Marina', 'Downtown Marina'), ('Lakeview Wading Pool', 'Lakeview Pool'), ('The Laurel Packing House', 'Laurel Packinghouse'), ('W.A.C. Bennett Memorial Clock Tower', 'W.A.C. Bennett Clock Tower'), ('Whistler Park', 'Silver Star Foothills Community Park')]
+TWICE = [   # names the base map has a second time, spelt wrong, beside the right one
+    ['Litte White Mountain', 11997, -21040],   # Little White Mountain in the Province's names, https://catalogue.data.gov.bc.ca/dataset/bc-geographical-names
+]
+SAID = {   # names of parks and places in outdoors.json, as the owner writes them
+    'Kiawanis Park': 'Kiwanis Park', 'Bouleau Lake Rec Site': 'Bouleau Lake Recreation Site', 'Flyfish Lake # 2 Recreation Site': 'Flyfish Lake #2 Recreation Site', 'Anne Mclymont Primary': 'Anne McClymont Elementary',
+}
 FORMER = {   # names the base map still has: why it is one no more
     'Whitevale Elementary School': 'closed in 2006', "Giant's Head Elementary School": 'closed in 2025, its pupils at Summerland Elementary', 'Summerland Middle School': 'an elementary school since 2025',
     'Anne Mclymont Primary': 'one school, Anne McClymont Elementary, in the list', 'Anne Mclymont Elementary': 'spelt McClymont', 'Okanagan Adventist Academy': 'the list has Okanagan Christian School at its address', 'Studio9 Independent School of the Arts': 'the list has Kelowna Arts Academy at its address', 'Springvalley Elementary and Middle School': 'two schools',
@@ -164,7 +171,7 @@ def main():
     at = {m['name']: m['at'] for f in glob.glob(os.path.join(CITY_DIR, 'places', '*.json')) for m in json.load(open(f, encoding='utf8')).get('landmarks', ())}
     row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
     with open(os.path.join(CITY_DIR, 'listed.json'), 'w', encoding='utf8') as o:
-        o.write('{"note":"made by cities/kelowna/bake/listed.py",\n"read":' + row(max(day.values())) + ',\n"from":' + row(FROM) + ',\n"fires":' + row(FIRES) + ',\n"places":[\n' + ',\n'.join(map(row, out)) + '],\n"former":[\n' + ',\n'.join(row(q) for q in sorted([[m, round(p.x), round(p.y)] for m, p in have['school'] if m in FORMER] + [[m, *at[c]] for m, c in CARDS])) + '],\n"left":[\n' + ',\n'.join(map(row, left)) + ']}\n')
+        o.write('{"note":"made by cities/kelowna/bake/listed.py",\n"read":' + row(max(day.values())) + ',\n"from":' + row(FROM) + ',\n"fires":' + row(FIRES) + ',\n"places":[\n' + ',\n'.join(map(row, out)) + '],\n"former":[\n' + ',\n'.join(row(q) for q in sorted([[m, round(p.x), round(p.y)] for m, p in have['school'] if m in FORMER] + [[m, *at[c]] for m, c in CARDS] + TWICE)) + '],\n"said":' + row(SAID) + ',\n"left":[\n' + ',\n'.join(map(row, left)) + ']}\n')
     import collections; print(collections.Counter(o['k'] for o in out), len(left), 'left out'); return out, left
 
 if __name__ == '__main__':

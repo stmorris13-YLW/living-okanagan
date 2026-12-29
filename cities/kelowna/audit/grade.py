@@ -7,9 +7,8 @@ A to E, by rules written out below and in the report. "?" is what could not be g
 import csv, io, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPORT = os.path.join(HERE, '../../../docs/COVERAGE-AUDIT.md')
 
-# What is being built on branches that are not on main. Written by hand from the branches themselves on 25 December 2026
-UNDER_WAY = {'branch': 'claude/magical-brahmagupta-rc30dv', 'at': '1847d27', 'who': 'WS-NORTHEND',
-             'what': {'North End': ['Heights', 'Close-up', 'Outlines', 'Trees', 'Ground'], **{n: ['Ground'] for n in ('Downtown Kelowna', 'Pandosy Village', 'Capri Landmark', 'Midtown', 'Rutland', 'Lower Mission')}}}
+# What is being built on branches that are not on main, {area: [aspects]}. Written by hand from the branches themselves; none on 29 December 2026, when the map measured had all of them
+UNDER_WAY = {'what': {}}
 
 def step(v, cuts):
     """the letter of a number, by the least it takes for an A, a B, a C and a D"""

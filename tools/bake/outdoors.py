@@ -348,7 +348,8 @@ def with_listed(out, d):
     p = os.path.join(d, 'listed.json')
     if not os.path.exists(p): return out
     L = json.load(open(p, encoding='utf8')); was = {tuple(q) for q in L.get('former', ())}
-    return dict(out, visits=listed(out['visits'], L), former=sorted({tuple(q) for q in out['former']} | was), lists={k: [*v, L['read']] for k, v in L['from'].items()}, **({'fires': L['fires']} if 'fires' in L else {}))
+    said = lambda l: [dict(o, n=L.get('said', {}).get(o['n'], o['n'])) for o in l]   # names the map has wrong
+    return dict(out, visits=listed(said(out['visits']), L), grounds=said(out['grounds']), former=sorted({tuple(q) for q in out['former']} | was), lists={k: [*v, L['read']] for k, v in L['from'].items()}, **({'fires': L['fires']} if 'fires' in L else {}))
 
 TYPES = [('base', 'land_use'), ('base', 'infrastructure'), ('base', 'water'), ('transportation', 'segment'), ('places', 'place')]
 def rows(fresh=False):

@@ -1,5 +1,5 @@
 {
- "v": "8b42c1c309",
+ "v": "3f97fcb537",
  "overlays": [
   {
    "id": "watermains",
@@ -39,6 +39,20 @@
    "color": "#9a6ad6",
    "group": "Streets",
    "note": "107 km, 43 of it not paved; Kelowna only"
+  },
+  {
+   "id": "watersheds",
+   "name": "Watersheds of the creeks",
+   "color": "#2f9c95",
+   "group": "Nature",
+   "note": "the land that drains into each of 68 creeks of the Okanagan"
+  },
+  {
+   "id": "divides",
+   "name": "Divides between the rivers",
+   "color": "#e0567a",
+   "group": "Nature",
+   "note": "where the water parts for the Okanagan, the Shuswap, the Kettle and their neighbours"
   }
  ]
 }
