@@ -21,8 +21,13 @@ All read on 29 December 2026. Okanagan Family Fun is a local guide by a mother w
 | City Park Water Park | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/city-park-water-park/), page of 6 September 2025 | a water park at 1600 Abbott Street |
 | City Park playground | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/kelowna-city-park/), page of 10 May 2026 | a playground in the park |
 | Hot Sands Beach | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/kelowna-city-park/), page of 10 May 2026 | the beach under this name, in City Park |
+| Ben Lee Waterpark | [Okanagan Family Fun](https://okanaganfamilyfun.com/the-best-water-parks-splash-pads-and-spray-parks-in-the-okanagan/), its list of water parks | a water park at 900 Houghton Road, improved in 2026. Not on it: the day, 2 May 2026, and what is new, which are on a page of the City that was not opened |
+| Ben Lee Park playground | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/ben-lee-park/), page of 6 September 2025 | an accessible playground with an accessible swing. It does not speak of a wheelchair |
+| Rutland Centennial Park playground | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/rutland-centennial-park/), page of 9 May 2026 | an accessible playground with a green and red tractor as its main attraction. Not on it: the orchard theme, and the year 2016 |
 
 The cards of the four parks lead to the front page of the open data, as the others that name it do; there one looks for "Park". The list was read from [the City's map server](https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Planning_and_other/MapServer/14).
+
+On the map the playgrounds have the cards of the play parks, which name more sources, from `cities/kelowna/play.json`. For Rutland Centennial Park these include KelownaNow of 29 June 2016 and a page of the City; WS-PLAY read them, not this workstream.
 
 ## Not named yet
 
@@ -35,12 +40,5 @@ The City's site and that of the Kelowna Museums turn automated reading down, so 
 | Roxby Square | <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/roxby-square> | that it was reopened in June 2015, and its lit metal trees. The City's open data has the name and the address, 250 Highway 33 W, and nothing on these |
 | Rutland Centennial Hall | <https://www.rutlandparksociety.com/> | that the Rutland Park Society runs it, and what is held there. The site first asks for a check that stops automated reading |
 | Kelowna City Hall | none found | a page of the City that names the building |
-
-Three in Rutland have a page that was read, and wait for WS-PLAY, whose open pull request changes their lines or those beside them:
-
-| Landmark | Page | What to settle |
-|---|---|---|
-| Ben Lee Waterpark, Ben Lee Park playground | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/ben-lee-park/), page of 6 September 2025 | it bears out the water park, the playground and its accessible swing. It is older than the new features of the water park, names none of them, and does not speak of a wheelchair |
-| Rutland Centennial Park playground | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/rutland-centennial-park/), page of 9 May 2026 | it bears out an accessible playground with a tractor as its main attraction; not the orchard theme, nor 2016 |
 
 The other 59 are not looked for yet: beaches 22, Pandosy 20, Mission 12, Kettle Valley 5.

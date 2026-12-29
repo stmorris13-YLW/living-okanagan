@@ -1463,7 +1463,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | a page named on each card for which one was opened, and a list of the others with where to look; the same for three left over from Q070 |
 | Priority | P2 |
 | Depends on | Q070 |
-| Workstreams | WS-RUTLANDSOURCES. WS-PLAY changes `cities/kelowna/places/rutland.json`: that file waits for it |
+| Workstreams | WS-RUTLANDSOURCES, then WS-RUTLANDPLAYSOURCES for the three play areas, which waited for WS-PLAY |
 | Before starting | fetch; look at the branches that change `cities/kelowna/places/` |
 | Mode | implementation |
 | State | review |
