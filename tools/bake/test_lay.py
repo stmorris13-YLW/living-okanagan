@@ -47,17 +47,35 @@ def cracks(V, A, I, g=G):
         d = q - p; l = np.hypot(*d[:2]); s = ((P - p)[:, :2] @ d[:2]) / l ** 2; f = (s * l > .2) & ((1 - s) * l > .2) & (np.abs((P - p)[:, 0] * d[1] - (P - p)[:, 1] * d[0]) / l < .06); out += np.abs(P[f, 2] - p[2] - s[f] * d[2]).tolist()
     return np.array(out)
 def test_no_cracks_between_a_piece_that_is_cut_and_one_that_is_not():
-    v, a, i = strip(20, 30, 330, 290); v = v.copy(); m = (v[0::2, :2] + v[1::2, :2]) / 2; v[0::2, 2] = v[1::2, 2] = G.smooth(m[:, 0], m[:, 1]); sew = lay.sewn
-    for f, k in ((lay.eased, .3), (lay.laid, .1)):
+    one = strip(20, 30, 330, 290); one[0][0::2, 2] = one[0][1::2, 2] = G.smooth(*(one[0][0::2, :2] + one[0][1::2, :2]).T / 2); sew = lay.sewn
+    for f, k, (v, a, i) in ((lay.eased, .3, one), (lay.laid, .25, STREETS)):
         lay.sewn = lambda v, a, i, *_: (v, a, i)
         try: old = f(v, a, i, G, k)
         finally: lay.sewn = sew
-        V, A, I = new = f(v, a, i, G, k); assert cracks(*new).max() < .1 and (cracks(*old).max() > .2 or f is lay.laid) and len(old[2]) <= len(I) < len(old[2]) * 1.5, (cracks(*old).max(), cracks(*new).max(), len(old[2]), len(I))
+        V, A, I = new = f(v, a, i, G, k); assert cracks(*new).max() < .1 and cracks(*old).max() > .2 and len(old[2]) <= len(I) < len(old[2]) * 1.5, (cracks(*old).max(), cracks(*new).max(), len(old[2]), len(I))
         assert abs(np.abs(lay.plan(V[I])).sum() / np.abs(lay.plan(v[i])).sum() - 1) < 1e-3 and (np.sign(lay.plan(V[I])) == np.sign(lay.plan(v[i]))[0]).all()
-        u = np.array([310, 260]) / np.hypot(310, 260); d = V[:, :2] - [20, 30]; assert abs(V[:, 3] - d @ u * 4).max() < .4 and abs(A[:, 1] - (d @ np.array([u[1], -u[0]]) / 8 + .5) * 255).max() < 3, 'the markings are bent'
-def test_a_bridge_is_not_sewn_to_the_street_below():
-    e = np.array([[100., 100], [120, 100], [120, 110], [110, 100], [115, 90], [105, 90]]); v = np.column_stack([e, G.drawn(e[:, 0], e[:, 1]), np.zeros(6)]); v[:3, 2] += 6; a = np.zeros((6, 4), 'u1'); i = np.array([[0, 1, 2], [3, 4, 5]])
-    assert len(lay.sewn(v, a, i, G, .05)[2]) == 2; v[:3, 2] -= 6; V, A, I = lay.sewn(v, a, i, G, .05); assert len(I) == (3 if abs(v[3, 2] - (v[0, 2] + v[1, 2]) / 2) > lay.SEAM else 2)
+        m = A[:, 0] == 9; V, A = V[m], A[m]; u = np.array([310, 260]) / np.hypot(310, 260); d = V[:, :2] - [20, 30]; assert abs(V[:, 3] - d @ u * 4).max() < .4 and abs(A[:, 1] - (d @ np.array([u[1], -u[0]]) / 8 + .5) * 255).max() < 3, 'the markings are bent'
+def beside(h=(0, 0, 0, 0, 0, 0), mats=(9, 9), g=None, x=C, n=C):
+    """two triangles either side of a line, the second with a corner half way along the first one's edge, over a hollow a metre deep; h: how far each corner stands over the ground"""
+    if g is None: Z = np.full((5, 5), 400.); Z[:, 1] = 399.; g = lay.Ground(Z, 0., 0., C)
+    e = np.array([[x - 20, n], [x + 20, n], [x, n + 15], [x, n], [x + 9, n - 9], [x - 9, n - 9]]); v = np.column_stack([e, g.drawn(e[:, 0], e[:, 1]) + h, np.r_[0, 160, 80, 7, 7, 7]]); a = np.zeros((6, 4), 'u1'); a[:3, 0], a[3:, 0] = mats; return v, a, np.array([[0, 1, 2], [3, 4, 5]]), g
+def test_what_is_sewn_and_what_is_not():
+    v, a, i, g = beside(); V, A, I = lay.sewn(v, a, i, g, .05); assert v[0, 2] - v[3, 2] > .5 and len(I) == 3 and cracks(V, A, I).max() < 1e-6 and I[2].tolist() == [3, 4, 5] and V[I[:2]][..., 3].tolist() == [[0, 80, 80], [80, 160, 80]], 'not sewn, out of order, or its markings are bent'
+    for name, k in {'another material': dict(mats=(9, 11)), 'one end in the air': dict(h=(0, .5, 0, 0, 0, 0)), 'the other end': dict(h=(.5, 0, 0, 0, 0, 0)), 'the corner in the air': dict(h=(0, 0, 0, .3, .3, .3)), 'a bridge over it': dict(h=(6, 6, 6, 0, 0, 0))}.items(): v, a, i, g = beside(**k); assert len(lay.sewn(v, a, i, g, .05)[2]) == 2, name
+    Z = np.full((5, 5), 400.); Z[:, 1] = 390; v, a, i, g = beside(g=lay.Ground(Z, 0., 0., C)); assert len(lay.sewn(v, a, i, g, .05)[2]) == 2, 'a span over a deep hollow is pulled down into it'
+    v, a, i, g = beside(); but = np.zeros((4, 4), bool); but[:2, :2] = True; assert len(lay.sewn(v, a, i, lay.Ground(g.G, 0., 0., C, but), .05)[2]) == 2, 'a beach was touched'
+    v = np.array([[40., 40, 400, 0], [41, 40, 400, 0], [40.5, 40.0625, 400, 0], [40.5, 40, 400.5, 0], [41, 39, 400, 0], [40, 39, 400, 0]]); f = lay.Ground(np.full((5, 5), 400.), 0., 0., C); assert len(lay.sewn(v, a, i, f, 1)[2]) == 2, 'a sliver is split'; v[2, 1] = 41; assert len(lay.sewn(v, a, i, f, 1)[2]) == 3
+def test_an_edge_takes_every_corner_that_lies_along_it():
+    x = np.linspace(40, 72, 9); v = np.vstack([[40, 40, 400, 0], [72, 40, 400, 0], [56, 60, 400, 0], np.column_stack([x, 0 * x + 40, 400 + np.sin(x / 6), x]), [56, 20, 400, 0]]); v[[3, 11], 2] = 400; a = np.zeros((13, 4), 'u1'); i = np.array([[0, 1, 2]] + [[k + 1, k, 12] for k in range(3, 11)])
+    V, A, I = lay.sewn(v, a, i, lay.Ground(np.full((5, 5), 400.), 0., 0., C), 2); assert cracks(v, a, i).max() > .5 and cracks(V, A, I).max() <= lay.SEAM and 12 <= len(I) <= 16
+def test_the_end_of_a_bridge_is_not_pulled_down():
+    v, a, i, g = beside(h=(1, 1, 1, 0, 0, 0)); V, _, I = lay.eased(v, a, i, g, 9., np.array([[C, C + 18, 30.]])); assert len(I) == 2 and np.allclose(V[I[0], 2], v[:3, 2]), V[I[0]]
+def test_no_cracks_on_a_steep_slope():
+    """a corner is rounded to 1/16 m, which on a steep slope takes it a few centimetres off the ground: it is sewn all the same"""
+    r = np.random.default_rng(2); worst = []
+    for _ in range(12):
+        Z = np.round((np.arange(12) * C * 1.2 + r.normal(0, 2, (12, 12))) * 16) / 16 + 400; g = lay.Ground(Z, 0., 0., C); p = r.uniform(20, 120, 2); q = r.uniform(200, 320, 2); v, a, i = strip(*p, *q); v[:, 2] = g.smooth(v[:, 0], v[:, 1]); worst.append(cracks(*lay.eased(v, a, i, g, .6)).max())
+    assert max(worst) < .1, worst
 def test_a_street_stays_up_where_it_meets_a_bridge():
     v, a, i = STREETS; v = v.copy(); v[:4, 2] += [1.5, 1.5, 0, 0]; e = np.array([[20., 30., 9.]]); V = lay.eased(v, a, i, G, 9., e)[0]; d = V[:, 2] - G.drawn(V[:, 0], V[:, 1]); near = np.hypot(V[:, 0] - 20, V[:, 1] - 30) < 9
     assert near.sum() == 2 and d[near].min() > .5 and abs(d[~near]).max() < 1e-9; assert abs(lay.eased(v, a, i, G, 9., e[:0])[0][:, 2] - lay.eased(v, a, i, G, 9.)[0][:, 2]).max() == 0

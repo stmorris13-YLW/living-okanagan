@@ -7,7 +7,7 @@ Local metres, x east and n north; plain arrays in and out, so it is tested apart
 import numpy as np, shapely
 
 FOLD, LEAST, ON, RISE = .1, .02, .05, .1      # how deep a square must be folded for the ground's own odd pieces to be parted there; the least piece kept, m2; how near height() a corner lies that was put on the ground; how far a piece may float, whatever a city allows, for a pavement in the air hides the street beside it
-SEAM, BESIDE = 1 / 16, .07      # how far a corner lies off an edge that runs past it, up or down, for the edge to be given that corner; how near the edge it has to be in plan
+SEAM, SPAN, BESIDE = 1 / 16, 2, .07      # how far, at least and at most, a corner lies off an edge that runs past it, up or down, for the edge to be given that corner; how near the edge it has to be in plan
 _n = 8; WITHIN = np.array([(a, b, _n - a - b) for a in range(_n + 1) for b in range(_n + 1 - a)]) / _n      # where a triangle is compared with the ground
 
 class Ground:
@@ -63,10 +63,11 @@ def cut(v, a, i, g, hit):
 def sewn(v, a, i, g, near):
     """a piece that is cut bends along its edges, and the piece beside it, left whole, does not: between the two there is a crack, and what lies under the street shows
     through as a hairline. So where a corner lies along another's edge and off it by more than SEAM, that edge is given the same corner, and its triangle is split there.
-    Only among the triangles of one material, and only where corner and edge lie within `near` metres of the drawn ground: a bridge is not tied to the street below it"""
+    Only among the triangles of one material, only where the corner and both ends of the edge lie within `near` metres of the drawn ground, and by no more than SPAN: a bridge
+    is not tied to the street below it"""
     for _ in range(64):
         P, first, inv = np.unique(np.round(v[i.ravel()][:, :3] * 16).astype('i8'), axis=0, return_index=True, return_inverse=True); c = inv.reshape(-1, 3); P = P / 16; m = a[i[:, 0], 0].astype('i8'); area = plan(P[c]); ok = np.abs(area) > LEAST
-        on = g.clear(P[:, 0], P[:, 1]); on[on] = np.abs(P[on, 2] - g.drawn(P[on, 0], P[on, 1])) < near
+        U = v[i.ravel()[first]]; on = g.clear(U[:, 0], U[:, 1]); on[on] = np.abs(U[on, 2] - g.drawn(U[on, 0], U[on, 1])) < near      # as it was before rounding, which on a steep slope is a few centimetres
         # the edges that only one triangle has, and the corners at their ends
         T = np.tile(np.arange(len(i)), 3); K = np.repeat(np.arange(3), len(i)); A, B = c[T, K], c[T, (K + 1) % 3]; f = ok[T] & (A != B); T, K, A, B = T[f], K[f], A[f], B[f]
         _, u, n = np.unique(np.column_stack([m[T], np.minimum(A, B), np.maximum(A, B)]), axis=0, return_index=True, return_counts=True); u = u[(n == 1)]; u = u[on[A[u]] & on[B[u]]]; T, K, A, B = T[u], K[u], A[u], B[u]
@@ -74,7 +75,7 @@ def sewn(v, a, i, g, near):
         at = np.unique(np.concatenate([np.column_stack([m[T], A]), np.column_stack([m[T], B])]), axis=0); j, e = shapely.STRtree(shapely.linestrings(P[np.column_stack([A, B])][:, :, :2])).query(shapely.points(P[at[:, 1], :2]), predicate='dwithin', distance=BESIDE)
         f = at[j, 0] == m[T[e]]; j, e = at[j[f], 1], e[f]; p, q, r = P[A[e]], P[B[e]], P[j]; d = q - p; l2 = (d[:, :2] ** 2).sum(1); s = ((r - p)[:, :2] * d[:, :2]).sum(1) / np.maximum(l2, 1e-9); l = np.sqrt(l2); gap = np.abs(r[:, 2] - p[:, 2] - s * d[:, 2])
         # both halves have to be real triangles, turned as the whole one was
-        w = P[c[T[e], (K[e] + 2) % 3]]; h1, h2 = plan(np.stack([p, r, w], 1)), plan(np.stack([r, q, w], 1)); z = np.sign(area[T[e]]); f = (gap > SEAM) & (s * l > 2 * BESIDE) & ((1 - s) * l > 2 * BESIDE) & (h1 * z > LEAST) & (h2 * z > LEAST)
+        w = P[c[T[e], (K[e] + 2) % 3]]; h1, h2 = plan(np.stack([p, r, w], 1)), plan(np.stack([r, q, w], 1)); z = np.sign(area[T[e]]); f = (gap > SEAM) & (gap < SPAN) & (s * l > 2 * BESIDE) & ((1 - s) * l > 2 * BESIDE) & (h1 * z > LEAST) & (h2 * z > LEAST)
         if not f.any(): break
         j, e, s, gap = j[f], e[f], s[f], gap[f]; o = np.lexsort((-gap, T[e])); o = o[np.r_[True, np.diff(T[e][o]) > 0]]; j, e, s = j[o], e[o], s[o]; t, k = T[e], K[e]      # one a triangle at a time
         x, y, w = i[t, k], i[t, (k + 1) % 3], i[t, (k + 2) % 3]; new = len(v) + np.arange(len(t)); s = s[:, None]; nv = v[x] * (1 - s) + v[y] * s; nv[:, :3] = v[i.ravel()[first[j]], :3]
