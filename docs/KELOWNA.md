@@ -24,7 +24,7 @@ What someone needs to know to keep it running or change it. How a city is put to
 - The free plan sleeps after 15 minutes without visitors, and the next one waits up to a minute. The US$7 a month plan
   (`0.5c-512mb`) stays awake.
 - It includes 5 GB of traffic a month (as of December 2026). After that Render charges US$0.15 a GB, or suspends the site when
-  there is no payment method. A visitor's browser fetches about 8 MB to begin with (4 MB when the map was Kelowna
+  there is no payment method. A visitor's browser fetches about 9 MB to begin with (4 MB when the map was Kelowna
   alone), and more as they look around.
 - `TRUST_PROXY` has to be `cloudflare`. Render sits behind Cloudflare, and with `proxy` the limits count Render's own machines
   instead of visitors.
@@ -120,7 +120,8 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
 - **The orchard stations' wind** is measured at 1.5 m, where it is lighter. The numbers shown are as measured. For drawing the wind they are raised to
   10 m by the usual formula for open farmland, and only stations at 10 m are compared in City activity.
 - **The lake** follows its gauge at Kelowna (`adapters/env/water.ts`), and stands at 342 m when the gauge is silent. Skaha Lake is really 4 m lower;
-  it is drawn as part of the same lake, because the engine has one lake level and lower ground would be under it.
+  it is drawn as part of the same lake, because the engine has one lake level and lower ground would be under it. How far
+  each lake is out, and what to do: [LAKES-ASSESSMENT.md](LAKES-ASSESSMENT.md).
 - **What is usual for water** is the middle half of each month's averages over the last 30 years, for the 19 gauges with at least ten years of
   them, in `adapters/env/_usual.json`. `node cities/kelowna/bake/usual.mjs` makes it again; once every few years is enough.
 - **City activity** is written by `rules.ts`. In the cold, a creek that reads more is said to be perhaps icing over, not rising.

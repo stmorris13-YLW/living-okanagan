@@ -87,7 +87,7 @@ Search, navigation, layer management, identification, saved locations, measureme
 
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
-| [MAP-001](#map-001--universal-map-search) | Universal map search | P0 | L | autonomous | proposed |
+| [MAP-001](#map-001--universal-map-search) | Universal map search | P0 | L | autonomous | in_progress |
 | [MAP-002](#map-002--central-layer-management-interface) | Central layer management interface | P0 | L | assessment first | proposed |
 | [MAP-003](#map-003--universal-identify-and-information-panels) | Universal identify and information panels | P0 | L | assessment first | proposed |
 | [MAP-004](#map-004--camera-presets-and-navigation) | Camera presets and navigation | P1 | M | autonomous | proposed |
@@ -182,8 +182,8 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 | [MAP-051](#map-051--observed-versus-estimated-visual-language) | Observed versus estimated visual language | P0 | M | assessment first | proposed |
 | [MAP-052](#map-052--data-coverage-and-confidence-indicators) | Data coverage and confidence indicators | P1 | L | assessment first | proposed |
 | [MAP-053](#map-053--layer-loading-and-rendering-optimisation) | Layer loading and rendering optimisation | P1 | L | assessment first | proposed |
-| [MAP-054](#map-054--map-performance-monitoring) | Map performance monitoring | P1 | M | autonomous | proposed |
-| [MAP-055](#map-055--graceful-external-data-failure-handling) | Graceful external data failure handling | P1 | M | autonomous | proposed |
+| [MAP-054](#map-054--map-performance-monitoring) | Map performance monitoring | P1 | M | autonomous | in_progress |
+| [MAP-055](#map-055--graceful-external-data-failure-handling) | Graceful external data failure handling | P1 | M | autonomous | in_progress |
 | [MAP-056](#map-056--accessibility-and-keyboard-navigation) | Accessibility and keyboard navigation | P2 | L | assessment first | proposed |
 | [MAP-057](#map-057--reusable-regional-layer-architecture) | Reusable regional layer architecture | P0 | L | assessment first | proposed |
 
@@ -204,16 +204,16 @@ Both belong to E02 — Geographic completeness. They stand here so that the numb
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P0, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | Anyone can type what they are looking for and get there. One search finds places, streets, facilities, instruments, cameras and events, and says what each result is. |
 | Scope | One index for everything that can be found; results grouped or labelled by kind; ranking that puts well-known and nearby things first; a sensible answer when nothing is found; the same behaviour by keyboard and touch. |
 | Not included | Address-level geocoding, routing and directions, free-form questions, and sending what people type to an outside service. |
-| What exists today | Search exists (key `/`): places, streets, live vehicles and events, city landmarks, peaks, lifts and runs, without needing accents. Words may come in any order, and a place can have other names. |
+| What exists today | Search (key `/`) finds everything on the map that has a name: places, streets, areas, water, trails, runs and lifts, tours, live vehicles and events; also by kind ("wineries"), with a misspelling, or with a town after the name. [What it finds, and what it leaves out](SEARCH-QUERIES.md). Built on the branch of [WS-BATCH](workstreams/WS-BATCH.md). |
 | Depends on | Hard: none. Soft: MAP-003, MAP-057. Shared: SI-01, SI-02 |
 | Data | Uses what the map already holds. No new source. Closed or renamed places need a list that somebody keeps. |
 | Technical | Extend `renderSearch()` in `web/src/ui/app.ts` and the `Poi` shape; no second index. Each result needs an identifier that stays the same between map releases, which MAP-007 relies on. |
-| Existing work | WS-COURTS and WS-GOLF both changed search; the two are together on main. Build on that. |
+| Existing work | Q006. WS-COURTS and WS-GOLF both changed search before it; the two are together on main. |
 | To look at | Results list on a phone and a desktop; a query with no result; two places with one name; selecting a result flies there and opens its card. |
 
 Accepted when:
@@ -316,7 +316,7 @@ Accepted when:
 | Depends on | Hard: none. Soft: MAP-001, MAP-007. Shared: SI-01 |
 | Data | Only the visitor's own browser storage. Nothing personal leaves the device. |
 | Technical | Extends `renderViews()`. Existing saved views must keep working. Saved places need the stable identifiers of MAP-001. |
-| Existing work | None known. |
+| Existing work | Q006 gives each thing that search finds a name that lasts (`idOf`, `byId` and `lasts` in `web/src/ui/search.ts`). |
 | To look at | Empty list, long list, and the list on a phone. |
 
 Accepted when:
@@ -366,7 +366,7 @@ Accepted when:
 | Depends on | Hard: MAP-001. Soft: MAP-002. Shared: SI-01 |
 | Data | None. |
 | Technical | The present form of the address must keep working. Features need identifiers that survive a map release (MAP-001, MAP-057). |
-| Existing work | Touches `main.ts`, which WS-GOLF and WS-COURTS changed. |
+| Existing work | Q006 gives each thing that search finds a name that lasts, which a link can carry: `idOf` and `byId` in `web/src/ui/search.ts`. Touches `main.ts`. |
 | To look at | Open shared links on a phone and a desktop. |
 
 Accepted when:
@@ -390,7 +390,7 @@ Accepted when:
 | What exists today | The page works on phones: a phone opening view, lighter quality tiers, panels at the foot. A card is short and opens, and the tour bar stays together. No systematic test on real devices has been recorded. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003. Shared: SI-01 |
 | Data | None. Needs real devices, or a person who has them. |
-| Technical | Begin with a list of faults seen on real phones, then fix in order. About 8 MB is fetched to begin with. |
+| Technical | The [list of faults](PHONE-FAULTS.md) is of emulated phones, with steps in order; a real phone has still to be tried. 9.0 MB is fetched to begin with (29 December 2026), 7.0 MB of it the heights of the land. |
 | Existing work | WS-GOLF changed the phone layout of cards and the tour bar in `style.css`. |
 | To look at | Real iOS and Android phones where possible; otherwise emulation, and say so. |
 
@@ -541,9 +541,9 @@ Accepted when:
 | Value and outcome | The lakes, which the region is known for, look and behave as they do. |
 | Scope | Shores of all lakes in the map, each at its own level; depth where it is published; shoreline types; islands, points and creek mouths. |
 | Not included | Beaches, washrooms and launches (WS-BEACHES); docks and marinas (WS-COURTS); swimming advice. |
-| What exists today | Okanagan Lake follows its gauge. Skaha Lake is drawn as part of the same lake although it is about 4 m lower. Depth is only an estimate from the distance to shore. |
+| What exists today | Okanagan Lake follows its gauge. Skaha Lake is drawn as part of the same lake, about 3.4 m too high. Wood and Kalamalka Lakes, one water, are drawn 1.5 m apart, and of 150 lakes surveyed by laser 113 are more than 1 m out: [the assessment](LAKES-ASSESSMENT.md). Depth is only an estimate from the distance to shore. |
 | Depends on | Hard: none. Soft: MAP-010. Shared: SI-04, SI-05, SI-09. Data: lake depths: no source verified |
-| Data | Lake level from the Water Survey of Canada, in use. A source and licence for lake depths is not verified. |
+| Data | Lake level from the Water Survey of Canada, in use. Levels of 158 waters: the federal laser survey. Depth: scanned maps under the open licence of the Province, not opened yet ([sources](LAKES-ASSESSMENT.md#sources-tested)). |
 | Technical | One lake level for the whole engine today. WS-COURTS and WS-BEACHES each need a level for each lake; that has to be one function, agreed before this starts. |
 | Existing work | WS-BEACHES (shores, shallows), WS-COURTS (docks, lake level) and WS-MISSION (creek mouths, streams) are all at work here. **Assessment only until they are merged.** |
 | To look at | Low, usual and high water; Skaha, Kalamalka and Wood lakes; winter ice on small lakes. |
@@ -615,9 +615,9 @@ Accepted when:
 | Value and outcome | Residents and visitors see which land is protected, by whom, and what can be done there. |
 | Scope | City, regional and provincial parks, protected and conservation areas across the valley, with manager, rules in brief and an official link. |
 | Not included | Trail detail (MAP-019), camping (MAP-023), live closures unless a feed is verified. |
-| What exists today | Parks are drawn and named from OpenStreetMap. Neighbourhood workstreams give cards to parks in their areas. No layer of protected areas, and no manager. |
+| What exists today | Parks are drawn and named from OpenStreetMap. Neighbourhood workstreams give cards to parks in their areas. 44 parks of Lake Country and Coldstream have a card that names who looks after them (Q025, on the branch of [WS-BATCH](workstreams/WS-BATCH.md)). No layer of protected areas. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-03, SI-08. Data: official park boundaries: the Province's answered, terms not read; others not tested |
-| Data | Park boundaries in OpenStreetMap and Overture, in use. The Province's boundaries were fetched on 25 December 2026 (25 parks and reserves on the map); their terms were not read. Those of regional districts and municipalities: leads, not tested. |
+| Data | [The report of Q008](DISCOVERY-DATA.md): the Province's open list of local and regional parks covers the region, and names who manages each. Park boundaries in OpenStreetMap and Overture, in use. |
 | Technical | A layer on the MAP-002 foundation and cards in the shared form. One park has one card, whichever workstream wrote it. |
 | Existing work | WS-MISSION (regional park), WS-NORTHEND (Knox Mountain), WS-BEACHES (beach parks), WS-PANDOSY (Gyro). Cards made there are kept. |
 | To look at | Valley view with all parks; a card for each kind. |
@@ -694,7 +694,7 @@ Accepted when:
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-019. Shared: SI-03, SI-07, SI-12. Data: municipal cycling networks: not tested |
 | Data | OpenStreetMap, in use. Municipal cycling network data is a lead, not tested. |
 | Technical | Uses the same line format as MAP-019; do not make a second. |
-| Existing work | **`claude/nice-newton-yh9198`** holds the Okanagan Rail Trail: its line, checked against the City's kilometre markers, and a tour of nine stops. WS-COURTS and `claude/rutland` hold bike tracks. |
+| Existing work | The Okanagan Rail Trail is on main: its line, checked against the City's kilometre markers, and a tour of nine stops. WS-COURTS and Rutland hold bike tracks, on main too. |
 | To look at | City, valley and a corridor view. |
 
 Accepted when:
@@ -1038,9 +1038,9 @@ Accepted when:
 | Not included | Trip planning; live detail that belongs to MAP-035 and MAP-036. |
 | What exists today | Live buses in three systems, aircraft, highway conditions, streets. No overview of the network. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-020, MAP-035, MAP-036. Shared: SI-03. Data: intercity services: no source verified |
-| Data | BC Transit, DriveBC and OpenStreetMap, in use. Intercity services: no source verified. |
+| Data | BC Transit, DriveBC and OpenStreetMap, in use. Intercity buses: no usable source, and [the assessment](TRANSPORT-NETWORK.md) says why. The user decided on 29 December 2026 to leave them as a gap that is named. |
 | Technical | A combination of layers that exist, on the MAP-002 foundation. |
-| Existing work | WS-MIDTOWN draws Highway 97 in detail. No conflict in purpose. |
+| Existing work | Q023: [what can be shown together](TRANSPORT-NETWORK.md). It found bus lines cut off at the edge of the map; put right on the branch of [WS-BATCH](workstreams/WS-BATCH.md), on the map only with a release. |
 | To look at | Valley view with all modes; legible at a glance. |
 
 Accepted when:
@@ -1409,7 +1409,7 @@ Accepted when:
 | Depends on | Hard: none. Soft: none. Shared: SI-08, SI-11 |
 | Data | The registry, `DATA_SOURCES.md`, `city.json` credits. |
 | Technical | Extend `SourceRecord` in `shared/model.ts` and the registry; no second catalogue. `DATA_SOURCES.md` is generated and not edited by hand. |
-| Existing work | WS-GOLF and others add records to `sources.json`. Card sources (`From` in `place.ts`) are WS-GOLF's form for the same idea: join them. |
+| Existing work | Q002: [the assessment](DATA-TRUST.md), with the order of building. WS-GOLF and others add records to `sources.json`. Card sources (`From` in `place.ts`) are WS-GOLF's form for the same idea: join them. |
 | To look at | The source shown for one feed, one baked layer and one overlay. |
 
 Accepted when:
@@ -1435,7 +1435,7 @@ Accepted when:
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-11 |
 | Data | `/api/sources`; dates of baked sources need to be collected. |
 | Technical | Extends the status line and cards. A baked date belongs in the source record. |
-| Existing work | None active on the server side. |
+| Existing work | Q002: [the assessment](DATA-TRUST.md). Q020 lets the values of a feed end by themselves. The user decided on 29 December 2026 that the status light turns amber as soon as one feed that a visible layer needs has stopped, and names it. |
 | To look at | A healthy map and one with two failed feeds. |
 
 Accepted when:
@@ -1456,11 +1456,11 @@ Accepted when:
 | Value and outcome | Nobody mistakes a guess for a measurement. |
 | Scope | One vocabulary and one look for observed, estimated, scheduled, historical, simulated and representative, on cards, layers, legends and the map itself. |
 | Not included | New data; changing what is estimated. |
-| What exists today | The model has five kinds of basis, and cards name them. Layers carry free-text notes. A place's card says "representative" or "partly representative" beside its kind. On the map surface itself nothing marks an estimate. |
+| What exists today | Five vocabularies side by side ([the count](DATA-TRUST.md)): the model's basis, "representative" on cards, the certainty of City activity's remarks, the class of a source, and the free notes of layers. On the map surface itself nothing marks an estimate. |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-02, SI-11 |
 | Data | None. |
 | Technical | Join two vocabularies: `Basis` in `shared/model.ts` and `shape` in `place.ts`. The certainty of notices (observed, correlation, inferred) is a third. |
-| Existing work | WS-GOLF wrote the "representative" marks, and a test that holds every landmark to them. |
+| Existing work | Q002: [the assessment](DATA-TRUST.md). The user chose the words on 29 December 2026: observed, recorded, estimated, scheduled, historical, simulated. WS-GOLF wrote the "representative" marks, and a test that holds every landmark to them. |
 | To look at | All kinds side by side, day and night, on a phone. |
 
 Accepted when:
@@ -1506,7 +1506,7 @@ Accepted when:
 | Value and outcome | The map stays smooth and quick to open as it grows. |
 | Scope | Limits for frame time, memory, first load and traffic by device class; the work needed to keep to them. |
 | Not included | Changing the renderer; lower quality for everyone. |
-| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. No written limits. The released map is one file of 77 MB, and a visit begins with about 8 MB. |
+| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. No written limits. The released map is one file of 77 MB, and a visit begins with 9.0 MB. |
 | Depends on | Hard: none. Soft: MAP-054, MAP-057. Shared: SI-10. Decisions: PD-10 |
 | Data | Measurements from MAP-054, on the released map. |
 | Technical | Measure first how the release of 25 December changed things: it added ground, trees, courts and cards at once, and its own notes put opening the map and flying downtown on a phone at about 10.5 MB instead of 9.2. |
@@ -1526,12 +1526,12 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | Slowdowns and failures are noticed before visitors complain. |
 | Scope | A repeatable performance run on fixed views, results kept over time, and a simple check that the live site and its feeds are well. |
 | Not included | Tracking individual visitors; paid monitoring services without the user's yes. |
-| What exists today | `tools/dev/perf.mjs`, `soak.mjs` and `loadtest.mjs` exist and are run by hand. `/api/health` exists. No results are kept. GitHub's checks run on pull requests and on main (types, tests, build), and measure no speed. |
+| What exists today | Ten fixed views measured and compared by one command, results kept in git, and a check of a site and its feeds: [how heavy the map is](PERFORMANCE.md), built on the branch of [WS-BATCH](workstreams/WS-BATCH.md). Run by hand. Smoothness has not been measured: that needs a computer with a graphics card. GitHub's checks measure no speed. |
 | Depends on | Hard: none. Soft: none |
 | Data | None. |
 | Technical | Runs without a graphics card measure loading and draw calls, not real frame rate; say which. |
@@ -1551,16 +1551,16 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | When a source fails, the rest of the map works and the visitor knows. |
 | Scope | A review of every feed and on-demand request for failure, delay and bad data; the message shown; tests with saved failures. |
 | Not included | New sources; paid fallbacks. |
-| What exists today | Strong: feeds are isolated, back off, keep the last good result and expire; the page survives a stopped server. Behaviour of the page for each kind of failure has not been reviewed as a whole. |
+| What exists today | Feeds are isolated, back off, keep the last good result and expire, counted from the reading. Every feed was tried with eight kinds of bad answer: [what happens when a feed fails](FEED-FAILURES.md). Built on the branch of [WS-BATCH](workstreams/WS-BATCH.md). The page still shows some figures without their age. |
 | Depends on | Hard: none. Soft: MAP-050, MAP-054 |
 | Data | Saved responses, including broken ones. |
 | Technical | Adapter tests in the style of `cities/kelowna/tests/`. No contact with providers in tests. |
-| Existing work | None known. |
+| Existing work | Q020. What the page should do is listed under [The page](FEED-FAILURES.md#the-page). |
 | To look at | Map with all feeds off, and with one broken. |
 
 Accepted when:
@@ -1606,11 +1606,11 @@ Accepted when:
 | Value and outcome | New layers are added quickly, look and behave alike, and do not cause conflicts between workstreams. |
 | Scope | **Assessment first (Q003).** How a layer declares its data, source, basis, drawing, picking, card, search entries and legend, once. Then only the changes the user approves. |
 | Not included | A rewrite; changing the renderer; moving finished workstreams onto a new pattern without need. |
-| What exists today | Several patterns side by side: feed layers in `layers.ts`, baked overlays, burned land, golf, and the outdoors marks, each with its own drawing and picking. All are wired up in `main.ts`, which is where branches conflict. |
+| What exists today | [The assessment](LAYER-ARCHITECTURE.md): three ways that work well carry 55 of 65 layers, and no new architecture is needed. Branches conflicted in `main.ts` three times in 116 merges, not since 25 December 2026. |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-01, SI-03 |
 | Data | None. |
 | Technical | The engine names no place, and other cities use it. Any change has to be possible in small steps, each leaving every city as it was. |
-| Existing work | Touches files every feature workstream has used. No open branch changes the app shell or the layer list (25 December); look again before building. |
+| Existing work | Q003, and Q028 for two faults it found, built on the branch of [WS-BATCH](workstreams/WS-BATCH.md). |
 | To look at | None for the assessment. Later: identical pictures before and after each step. |
 
 Accepted when:
@@ -1660,9 +1660,9 @@ Accepted when:
 | Not included | Drawing a border nobody publishes; property lines; the borders of First Nations' territories; anything about reserves before their communities have been consulted (PD-13). |
 | What exists today | 111 areas in `areas.geojson`: four outlines from the City of Kelowna, two from OpenStreetMap, the rest worked out from where houses stand. Their municipality, kind and official name were looked up for [the table of areas](GEOGRAPHIC-PROGRAMME.md#the-areas). |
 | Depends on | Hard: none. Soft: MAP-010, MAP-049. Shared: SI-06, SI-08. Data: terms of the Province's boundary sets: not read; municipal neighbourhood outlines: not tested. Decisions: PD-13 |
-| Data | Municipalities, regional districts, electoral areas and geographical names of the Province of BC: fetched on 25 December 2026, terms not read. Outlines of West Kelowna, Vernon and Penticton: leads. |
+| Data | Municipalities, regional districts and electoral areas of the Province of BC: open, [terms read on 29 December 2026](PLACES-AND-BOUNDARIES.md). BC Geographical Names itself is "Access Only"; the Gazetteer is open. West Kelowna's outlines are not to be used, the user decided. |
 | Technical | `areas.geojson` feeds the bake, the lights, the close-up settings and the audit. Changing an outline needs a map release and changes the audit's grades. A new area needs its region in the same commit. |
-| Existing work | None. The audit (WS-COVERAGE) measures by the present outlines. |
+| Existing work | Q024: [the assessment](PLACES-AND-BOUNDARIES.md). A picked neighbourhood says that this map drew its outline, on the branch of [WS-BATCH](workstreams/WS-BATCH.md). The audit (WS-COVERAGE) measures by the present outlines. |
 | To look at | Names at three heights; an outline beside its official one; a place on a border. |
 
 Accepted when:

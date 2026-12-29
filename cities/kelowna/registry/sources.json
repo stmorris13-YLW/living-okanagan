@@ -87,7 +87,7 @@
   "coverage": "Highways 97, 97A, 97C, 6 and 33; not city streets",
   "rateLimit": "not published; polled every 3 min",
   "updateFrequency": "minutes for incidents; twice a day for winter road conditions",
-  "license": "Open Government Licence – British Columbia (as reported; re-read before going public)",
+  "license": "Open Government Licence - British Columbia (https://catalogue.data.gov.bc.ca/dataset/open511-drivebc-api, read 2026-12-29)",
   "tested": {
    "at": "2026-12-23",
    "result": "HTTP 200, 3 events in the bounds: compact snow and slippery sections on the highways"
@@ -135,7 +135,7 @@
   "coverage": "The map, Vernon to Penticton, and about 40 km around it",
   "rateLimit": "not published; polled every 15 min",
   "updateFrequency": "several times a day in fire season",
-  "license": "Open Government Licence – British Columbia (as reported; re-read before going public)",
+  "license": "Open Government Licence - British Columbia (https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-locations-current, read 2026-12-29)",
   "tested": {
    "at": "2026-12-23",
    "result": "HTTP 200; 96 fires of 2026 in the wider area, all out, so none shown; 21 perimeters"
@@ -279,7 +279,7 @@
   "coverage": "Ten stations from 807 to 1,870 m on and around the map; six stand on it. Beaverdell, on a cold valley floor, is shown but not used to estimate the hills",
   "rateLimit": "not published; polled every 30 min",
   "updateFrequency": "hourly",
-  "license": "Open Government Licence – British Columbia (linked from the dataset's record on open.canada.ca, read 2026-12-23; re-read before going public)",
+  "license": "Open Government Licence – British Columbia (https://catalogue.data.gov.bc.ca/dataset/automated-snow-weather-station-locations, read 2026-12-29)",
   "tested": {
    "at": "2026-12-23",
    "result": "HTTP 200: 75 cm at Mission Creek (1,780 m), 60 cm at Whiterocks Mountain (1,800 m), 18 cm at Oyama Lake (1,360 m)"
@@ -615,5 +615,28 @@
    "result": "each page opened; docs/WESTSIDE-LANDMARKS.md names them"
   },
   "limitations": "Where sources differ, the card leaves the point out. The list says where they do."
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "id": "local-parks",
+  "name": "Parks of Lake Country and Coldstream",
+  "provider": "Province of British Columbia, from the districts' own lists",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/local-and-regional-greenspaces",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/ows (WFS, WHSE_BASEMAPPING.GBA_LOCAL_REG_GREENSPACES_SP)",
+  "dataType": "Names and places of parks; what is in each and its hours were read on the page of the district that looks after it",
+  "coverage": "Lake Country and Coldstream: 44 parks. The list has 189 areas there",
+  "rateLimit": "not published; read once",
+  "updateFrequency": "as needed, says its record; Lake Country's part in 2026, Coldstream's in 2017",
+  "license": "Open Government Licence - British Columbia; Lake Country's part also names the Open Government License – District of Lake Country and the Open Government Licence – Regional District of Central Okanagan",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200: 49 areas in Coldstream and 140 in Lake Country. 27 park pages of Lake Country, the parks page of Coldstream with its list and its parks plan of 2016 (appendix of 2020), and the directory of the regional district were opened"
+  },
+  "limitations": "Left out: private, undeveloped and future areas, schools, green strips, trail corridors, beach accesses, and Pixton Beach Park, which the two sources put 650 m apart. Hours, dogs and courts change: each card links to the district's page. The card of a park is a point, not its outline."
  }
 ]

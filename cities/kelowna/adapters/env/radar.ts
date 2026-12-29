@@ -39,7 +39,7 @@ const radar = defineAdapter({
     const c = ctx.getEnv('weather')?.value as { tempC?: number } | undefined, kind = (c?.tempC ?? 5) <= 1 ? 'snow' : 'rain';
     const t = newest(await ctx.text(`${GEO}&request=GetCapabilities&layer=${LAYER[kind].id}`)); if (!t) throw new Error('no time in the radar layer’s description');
     if (Date.now() - t > 90 * 60e3) throw new Error(`the radar is ${Math.round((Date.now() - t) / 60e3)} minutes old`);
-    ctx.env('radar', frames(kind, t), t);
+    ctx.env('radar', frames(kind, t), t, 'observed', t + 90 * 60e3);
   },
 });
 
@@ -69,7 +69,7 @@ const lightning = defineAdapter({
     if (Date.now() - t > 60 * 60e3) throw new Error(`the lightning grid is ${Math.round((Date.now() - t) / 60e3)} minutes old`);
     const l = strikes(painted(await ctx.buffer(`${STRIKES}&request=GetMap&format=image/png&transparent=true&time=${iso(t)}`))), n = l[0];
     // the sky over the map flickers only for lightning near enough to be seen from it
-    ctx.env('lightning', { active: !!n && n.km < 60, cells: l.length, nearestKm: n ? Math.round(n.km) : undefined, bearing: n ? Math.round(bearing(CENTER.lat, CENTER.lon, n.lat, n.lon)) : undefined, window: '10 minutes ending at t' }, t);
+    ctx.env('lightning', { active: !!n && n.km < 60, cells: l.length, nearestKm: n ? Math.round(n.km) : undefined, bearing: n ? Math.round(bearing(CENTER.lat, CENTER.lon, n.lat, n.lon)) : undefined, window: '10 minutes ending at t' }, t, 'observed', t + 60 * 60e3);
     ctx.setEvents(lightningEvents(l, t));
   },
 });

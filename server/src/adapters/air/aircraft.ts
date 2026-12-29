@@ -19,13 +19,19 @@ const log = new RunwayLog();
 const cleared = new Map<string, number>();
 const typeTitle = (s: string) => s.replace(/(?<![\w-])([A-Z])([A-Z]{2,})(?![\w-])/g, (_, a, b) => a + b.toLowerCase()).replace(/\b(Airbus A)-(\d)/, '$1$2');
 
+/** The aircraft in an answer. One without a list, or minutes old, is no answer: an empty sky would be drawn, or planes hung in it. */
+function heard(d: any, t: number): { list: Ac[]; now: number } {
+  const list = d?.aircraft ?? d?.ac, now = ts(d?.now) ?? t; if (!Array.isArray(list)) throw new Error('aircraft: no list in the answer');
+  if (t - now > 5 * 60e3) throw new Error(`the aircraft positions are ${Math.round((t - now) / 60e3)} minutes old`); return { list, now };
+}
+
 async function snapshot(ctx: AdapterContext): Promise<{ list: Ac[]; now: number; via: 'adsb.fi' | 'adsb.lol' } | undefined> {
   const prefer = ctx.secret('AIRCRAFT_PROVIDER'), t = Date.now();
   if (prefer !== 'adsb.lol' && t >= st.fiAfter) {
     try {
-      const d = await ctx.json<any>(FI, { timeoutMs: 8000 });
+      const got = heard(await ctx.json<any>(FI, { timeoutMs: 8000 }), t);
       st.fiFails = 0; st.fiError = undefined;
-      return { list: d.aircraft ?? d.ac ?? [], now: ts(d.now) ?? t, via: 'adsb.fi' };
+      return { ...got, via: 'adsb.fi' };
     } catch (e) {
       // errors count toward adsb.fi's limit, so step back well below one request a second
       st.fiError = e; st.fiFails++;
@@ -35,9 +41,9 @@ async function snapshot(ctx: AdapterContext): Promise<{ list: Ac[]; now: number;
   if (t >= st.lolAfter) {
     const key = ctx.secret('ADSB_LOL_API_KEY');
     st.lolAfter = t + (key ? LOL_EVERY.keyed : LOL_EVERY.keyless);
-    const d = await ctx.json<any>(LOL, { timeoutMs: 25e3, headers: key ? { 'x-api-key': key } : {} });
+    const got = heard(await ctx.json<any>(LOL, { timeoutMs: 25e3, headers: key ? { 'x-api-key': key } : {} }), t);
     st.lolAt = Date.now();
-    return { list: d.ac ?? d.aircraft ?? [], now: ts(d.now) ?? t, via: 'adsb.lol' };
+    return { ...got, via: 'adsb.lol' };
   }
   // Between budgeted fallback polls there is nothing new to say; past that, admit the outage.
   if (t - st.lolAt < 200e3) return undefined;

@@ -18,7 +18,7 @@ export interface PlaceCard {
   /** how far off to look at it from, in metres */ dist?: number;
 }
 /** A place that can be searched for and opened. */
-export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi }
+export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** the sort of thing it is, for a name that lasts, where it is no plain place: see idOf in search.ts */ sort?: 'area' | 'run' | 'lift'; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi }
 /** What a tour says at one of its stops. */
 export interface Telling { text: string; next?: string | null; /** address, description, credit */ img?: [string, string, string] | null; /** a page to read */ more?: string | null; credit?: string; /** the last stop */ end?: boolean; /** a live thing told with it, by id */ live?: string; /** the tour has recordings */ said?: boolean }
 
@@ -78,6 +78,10 @@ export function both(a: PlaceCard, b: PlaceCard): PlaceCard {
 export const HOOD = METRIC ? 'Neighbourhood' : 'Neighborhood';
 type Named = { n: string; k: string; x: number; y: number };
 /** what the map calls a settlement, in a word for a card */
+/** The base map's names, or none: the city's own places, trails, golf courses and ski runs are listed with them and must not wait for a file that failed. */
+export const namesOf = async (r: Promise<Response>): Promise<{ places: any[]; poi: any[]; streets: any[] }> => {
+  const d = await r.then((a) => (a.ok ? a.json() : null)).catch(() => null), l = (v: unknown) => (Array.isArray(v) ? v : []); return { places: l(d?.places), poi: l(d?.poi), streets: l(d?.streets) };
+};
 export const settled = (k: string) => (k === 'neighbourhood' ? HOOD : k[0].toUpperCase() + k.slice(1));
 /** The settlements that are not also one of the city's neighbourhoods, which search has already; and what a neighbourhood is when it is a town or a village of its own. */
 export function once<T extends Named>(places: T[], hoods: { n: string; x: number; y: number }[], near = 3000): { rest: T[]; kinds: Map<string, string> } {

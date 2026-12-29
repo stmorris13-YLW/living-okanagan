@@ -28,7 +28,7 @@ export function cams(list: any[], now: number): Entity[] {
   return [...spots.values()].map((l): Entity => {
     l.sort((a, b) => a.view.heading - b.view.heading); const { cam, view } = l[0], [lon, lat] = cam.location.coordinates, { label, where } = words(cam.name, cam.caption), partner = /in cooperation with ([^.]+)/.exec(cam.credit ?? '')?.[1];
     return {
-      id: 'drivebc-webcams:' + Math.min(...l.map((x) => x.cam.id)), kind: 'camera', source: 'drivebc-webcams', basis: 'observed', label, lat, lon, heading: view.heading < 0 ? undefined : view.heading, t: Math.max(...l.map((x) => x.view.t)),
+      id: 'drivebc-webcams:' + Math.min(...l.map((x) => x.cam.id)), kind: 'camera', source: 'drivebc-webcams', basis: 'observed', label, lat, lon, heading: view.heading < 0 ? undefined : view.heading, t: Math.max(...l.map((x) => x.view.t)), expires: Math.max(...l.map((x) => x.view.t)) + OLD,
       props: { image: view.image, views: l.map((x) => x.view), attribution: CREDIT + (partner ? `, with ${partner}` : ''), Where: where, Elevation: `${cam.elevation} m`, 'New picture': `about every ${Math.max(1, Math.round((cam.update_period_mean || 900) / 60))} min`, url: `https://www.drivebc.ca/cameras/${cam.id}` },
     };
   });

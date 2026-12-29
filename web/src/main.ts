@@ -26,7 +26,8 @@ import { GRADE, Ski, liftKind } from './live/ski.ts';
 import { Outdoors } from './live/outdoors.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
-import { cardFor, landmarkCard, MAP, once, settled } from './ui/place.ts';
+import { newest, oldest, OLD_SNOW } from './ui/age.ts';
+import { cardFor, landmarkCard, MAP, namesOf, once, settled } from './ui/place.ts';
 import { attributionEl } from './ui/attribution.ts';
 import { at10m, metOf, nearest, windAt, type Met } from './live/field.ts';
 import { WindLayer } from './live/wind.ts';
@@ -37,7 +38,7 @@ import { Burned } from './live/burned.ts';
 const SQUARES = CITY.labels?.squares ? new RegExp(CITY.labels.squares) : null;
 
 const boot = document.querySelector('.boot') as HTMLElement, ink = boot.querySelector('.ink') as SVGPathElement;
-const prog = (s: string, k: number) => { boot.querySelector('p')!.textContent = s; ink.style.strokeDashoffset = String(1 - Math.min(1, k)); };
+const prog = (s: string, k: number) => { const p = boot.querySelector('p')!; if (p.textContent !== s) p.textContent = s; ink.style.strokeDashoffset = String(1 - Math.min(1, k)); };
 prog('Laying out the streets', 0.06);
 /** Shown when the city cannot run here: the film, and a way to try anyway. */
 function fallback(why: string, retry: boolean): never {
@@ -55,7 +56,7 @@ en.setQuality(sess('lost') ? 'mini' : pref('quality', 'auto')); en.post.dof = pr
 const OPENING = isPhone() ? CITY.view.openPhone ?? CITY.view.open : CITY.view.open, OPEN_FROM = { dist: OPENING.dist * 1.22, az: OPENING.az - 16, tilt: OPENING.tilt + 5 };
 // shareable camera in the URL hash
 const hash = /^#([-\d.]+),([-\d.]+),([\d.]+),([-\d.]+),([\d.]+)/.exec(location.hash); en.rig.snap(hash ? { x: +hash[1], z: +hash[2], dist: +hash[3], az: +hash[4], tilt: +hash[5] } : { ...OPENING, ...OPEN_FROM });
-try { await en.city.init((s) => prog(s === 'terrain' ? 'Raising the land' : s, 0.3)); } catch (e) { prog('The city files could not be loaded. Retrying shortly.', 0.06); setTimeout(() => location.reload(), 12000); throw e; }
+try { await en.city.init((s, k) => prog(s === 'terrain' ? 'Raising the land' : s, 0.12 + 0.36 * k)); } catch (e) { prog('The city files could not be loaded. Retrying shortly.', 0.06); setTimeout(() => location.reload(), 12000); throw e; }
 prog('Finding everyone', 0.5);
 const live = new Live(), fleet = new Fleet(en), world = new World(en, live, fleet), weather = new Weather(en), labels = new Labels(en), clock = new Clock(live, fleet, world); world.time = () => clock.now();
 document.body.insertBefore(labels.el, document.getElementById('ui')); labels.on = pref('labels', true);
@@ -65,7 +66,7 @@ let mets: Met[] = [], metsDirty = true, metsAt = 0; live.onStatic.push(() => (me
 function readMets(now: number) {
   if (!metsDirty && now - metsAt < 60e3) return; metsDirty = false; metsAt = now; mets = metOf(live.entities.values(), (x, z) => en.city.height(x, z), live.now());
   // the hills' stations as the snow curve knows them, off the map as well as on it
-  for (const s of (live.get('snow') as SnowEnv | undefined)?.stations ?? []) { const x = toX(s.lon), z = toZ(s.lat); if (s.tempC != null && !mets.some((m) => Math.hypot(m.x - x, m.z - z) < 300)) mets.push({ id: 'mountain-snow:' + s.id, name: s.name, x, z, y: s.z, c: s.tempC }); }
+  for (const s of (live.get('snow') as SnowEnv | undefined)?.stations ?? []) { const x = toX(s.lon), z = toZ(s.lat); if (s.tempC != null && !(s.at && live.now() - s.at > OLD_SNOW) && !mets.some((m) => Math.hypot(m.x - x, m.z - z) < 300)) mets.push({ id: 'mountain-snow:' + s.id, name: s.name, x, z, y: s.z, c: s.tempC, at: s.at }); }
   wind.set(mets); warm.set(mets);
   if (wind.any) addLayer({ id: 'wind', name: 'Wind over the ground', group: 'Harbor & sky', on: false, icon: 'wind', color: '#9ab7cc', far: 99, note: 'estimate', drawn: true });
   if (warm.any) addLayer({ id: 'warmth', name: 'Air temperature on the land', group: 'Harbor & sky', on: false, icon: 'thermo', color: '#eb6834', far: 99, note: 'estimate', drawn: true });
@@ -94,21 +95,21 @@ const golf = new Golf(en, { now: () => clock.now(), hour: () => clock.lightHour(
 const rinks = new Rinks(en, () => clock.now(), () => ['spring', 'summer', 'autumn'].includes(clock.preview ?? '')); if (CITY.rinks?.length) en.onFrame.push((dt) => rinks.update(dt));
 const outdoors = new Outdoors(en, () => (clock.env('tide') as any)?.levelMsl), outdoorsFile = outdoors.load(); en.onFrame.push((dt) => outdoors.update(dt, world.selected));
 const future = new Future(en.scene); void future.load().then((any) => { if (any && app.wantsFuture()) void future.show(true); });
-const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); void tours.load();
+const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); void tours.load().then((any) => { if (any) app.arrived(); });
 const past = new PastMaps(en.scene, (x, z) => en.city.height(x, z), () => ({ x: en.rig.pose.x, z: en.rig.pose.z, mpp: en.mpp })); void past.load(); setInterval(() => { if (past.current) past.update(); }, 400);
 const overlays = new Overlays(en.scene, (x, z) => en.city.height(x, z)); void overlays.load().then((any) => { if (any) overlays.sync(); });
 /** what the weather is thought to be at the height looked at, where that is well above the city's own station; not from so far out that no one hill is looked at */
-let aloft: { z: number; tempC?: number; snowM?: number } | null = null;
+let aloft: { z: number; tempC?: number; snowM?: number; at?: number } | null = null;
 /** what the stations nearest to where you look say, for the line under the title; not from so far out that no one place is looked at */
-let nearby: { tempC?: number; place?: string; windMps?: number; windDir?: number; text?: string } | null = null;
+let nearby: { tempC?: number; place?: string; windMps?: number; windDir?: number; text?: string; at?: number } | null = null;
 const app = new App(en, live, fleet, world, clock, { built: (x, z) => en.city.pick(new THREE.Ray(new THREE.Vector3(x, 9000, z), new THREE.Vector3(0, -1, 0))), aloft: () => aloft, nearby: () => nearby, mets: () => mets, warmScale: () => (warm.on ? warm.scale : null), tint, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
 fetch('/api/sources', { priority: 'low' }).then((r) => r.json()).then((l) => app.setNames(l)).catch(() => {});
 // the city's own landmarks have one card, whatever stands there and however it is opened
 const marks = (CITY.landmarks ?? []).map((m): Poi => ({ n: m.name, k: m.kind, x: m.at[0], z: -m.at[1], w: 1, card: () => landmarkCard(m, rinks.state(m.name)) })); app.poi = [...marks];
-fetch('/city/places.json?v=' + en.city.version, { priority: 'low' }).then((r) => r.json()).then((d) => {
+namesOf(fetch('/city/places.json?v=' + en.city.version, { priority: 'low' })).then((d) => {
   const inside = (p: { x: number; y: number }) => inBounds(toLat(-p.y), toLon(p.x)); d.places = d.places.filter(inside); d.poi = d.poi.filter(inside);   // no labels past the edge of the map
-  const L: Place[] = [], K: Record<string, string> = { museum: 'Museum', attraction: 'Attraction', theatre: 'Theater', library: 'Library', university: 'University', college: 'College', hospital: 'Hospital', stadium: 'Stadium', park: 'Park', station: 'Station', lighthouse: 'Lighthouse', peak: 'Hill', bay: 'Water', monument: 'Monument', memorial: 'Memorial', fort: 'Fort', aerodrome: 'Airport', terminal: 'Airport terminal', place_of_worship: 'Place of worship', hotel: 'Hotel', artwork: 'Public art', townhall: 'City or town hall', courthouse: 'Courthouse' };
-  app.poi = d.poi.map((p: any): Poi => ({ n: p.n, k: K[p.k.split('=')[1]] ?? p.k.split('=')[1].replace(/_/g, ' ').replace(/^./, (c: string) => c.toUpperCase()), x: p.x, z: -p.y, w: p.w, from: MAP })); const { rest, kinds } = once<{ n: string; k: string; x: number; y: number }>(d.places, en.city.meta.hoods); app.hoodKinds = kinds; for (const p of rest) app.poi.push({ n: p.n, k: settled(p.k), x: p.x, z: -p.y, w: p.k === 'city' || p.k === 'town' ? 2 : 1, from: MAP }); app.streets = d.streets.map((s: any) => [s[0], s[1], -s[2]]);
+  const port = CITY.airport, L: Place[] = [], K: Record<string, string> = { museum: 'Museum', attraction: 'Attraction', theatre: 'Theater', library: 'Library', university: 'University', college: 'College', hospital: 'Hospital', stadium: 'Stadium', park: 'Park', station: 'Station', lighthouse: 'Lighthouse', peak: 'Hill', bay: 'Water', monument: 'Monument', memorial: 'Memorial', fort: 'Fort', aerodrome: 'Airport', terminal: 'Airport terminal', place_of_worship: 'Place of worship', hotel: 'Hotel', artwork: 'Public art', townhall: 'City or town hall', courthouse: 'Courthouse' };
+  app.poi = d.poi.map((p: any): Poi => ({ n: p.n, k: K[p.k.split('=')[1]] ?? p.k.split('=')[1].replace(/_/g, ' ').replace(/^./, (c: string) => c.toUpperCase()), x: p.x, z: -p.y, w: p.w, from: MAP, also: p.k === 'aeroway=aerodrome' && port && Math.hypot(toX(port.lon) - p.x, toZ(port.lat) + p.y) < 3000 ? port.iata : undefined })); const { rest, kinds } = once<{ n: string; k: string; x: number; y: number }>(d.places, en.city.meta.hoods); app.hoodKinds = kinds; for (const p of rest) app.poi.push({ n: p.n, k: settled(p.k), x: p.x, z: -p.y, w: p.k === 'city' || p.k === 'town' ? 2 : 1, from: MAP, sort: 'area' }); app.streets = d.streets.map((s: any) => [s[0], s[1], -s[2]]); app.towns = d.places.filter((p: any) => p.k !== 'locality').map((p: any) => ({ n: p.n, x: p.x, z: -p.y, far: p.k === 'city' ? 4 : p.k === 'town' ? 2 : p.k === 'village' ? 1.3 : 1 }));
   const towns = new Set(d.places.filter((p: any) => p.k === 'city' || p.k === 'town').map((p: any) => p.n));   // an area with its town's name gives way where the town's label begins
   for (const q of en.city.meta.hoods) L.push({ n: q.n, x: q.x, z: -q.y, rank: 20 - Math.min(9, q.a / 1.2e6), cls: 'hood', lo: 0.9, hi: towns.has(q.n) ? 3 : 13, pad: 20 });
   const names = new Set(en.city.meta.hoods.map((q) => q.n)); for (const p of d.places) { if (p.n === CITY.name) L.push({ n: CITY.name, x: p.x, z: -p.y, rank: 0, cls: 'city', lo: 13, hi: 400 }); else if (p.k === 'city' || p.k === 'town') L.push({ n: p.n, x: p.x, z: -p.y, rank: p.k === 'city' ? 4 : 8, cls: p.k === 'city' ? 'city' : 'town', lo: 3, hi: p.k === 'city' ? 90 : 46 }); else if (p.k === 'island' || p.k === 'islet') L.push({ n: p.n, x: p.x, z: -p.y, rank: 26, cls: 'isl', lo: 0.6, hi: 11 }); else if (!names.has(p.n) && (p.k !== 'square' || SQUARES?.test(p.n)) && ['suburb', 'neighbourhood', 'village', 'quarter', 'square'].includes(p.k)) L.push({ n: p.n, x: p.x, z: -p.y, rank: p.k === 'suburb' ? 24 : 34, cls: 'sub', lo: 0.6, hi: p.k === 'suburb' ? 9 : 4.2 }); }
@@ -118,23 +119,24 @@ fetch('/city/places.json?v=' + en.city.version, { priority: 'low' }).then((r) =>
   for (const m of CITY.landmarks ?? []) { L.push({ n: m.name, x: m.at[0], z: -m.at[1], rank: 28, cls: 'mark', lo: 0, hi: m.km ?? 2.5, pad: 10 }); app.poi = app.poi.filter((p) => p.n !== m.name || Math.hypot(p.x - m.at[0], p.z + m.at[1]) > 200); } app.poi.push(...marks);
   const top = d.poi.filter((p: any) => p.w && /museum|attraction|stadium|university|library|monument|lighthouse|theatre|park|fort|ship|castle|terminal|zoo|aquarium|college/.test(p.k)).sort((a: any, b: any) => b.a - a.a); const seen = new Set<string>(); let i = 0; for (const p of top) { if (seen.has(p.n) || p.n.length > 34) continue; seen.add(p.n); L.push({ n: p.n, x: p.x, z: -p.y, rank: 40 + i++ * 0.01, cls: 'mark', lo: 0, hi: p.a > 60000 ? 4 : p.a > 6000 ? 2.2 : 1.1, pad: 14 }); if (i > 1400) break; }
   void skiFile.then((f) => {
-    if (!f) return; const once = new Set<string>();
+    if (!f) return; const once = new Map<string, number[][]>();
     layer('lifts').n = f.lifts.filter((l) => l.n).length; layer('runs').n = new Set(f.runs.map((r) => r.n).filter(Boolean)).size;
-    for (const l of f.lifts) if (l.n) { const m = l.p[l.p.length >> 1]; L.push({ n: l.n, x: m[0], z: -m[1], rank: 30, cls: 'lift', lo: 0, hi: 7, when: () => !!layer('lifts')?.on }); app.poi.push({ n: l.n, k: liftKind(l), x: m[0], z: -m[1], w: 1 }); }
-    for (const r of f.runs) { if (!r.n || once.has(r.n)) continue; once.add(r.n); const i = Math.floor(r.p.length / 4) * 2, x = r.p[i], z = -r.p[i + 1]; if (!r.g) L.push({ n: r.n, x, z, rank: 44 + r.d * 0.1, cls: 'run r' + r.d, lo: 0, hi: 3.4, when: () => !!layer('runs')?.on }); app.poi.push({ n: r.n, k: `Ski run, ${GRADE[r.d] ?? ''}${r.g ? ', gladed' : ''}${r.l ? ', lit at night' : ''}`, x, z, w: 0 }); }
-    labels.set(L);
+    for (const l of f.lifts) if (l.n) { const m = l.p[l.p.length >> 1]; L.push({ n: l.n, x: m[0], z: -m[1], rank: 30, cls: 'lift', lo: 0, hi: 7, when: () => !!layer('lifts')?.on }); app.poi.push({ n: l.n, k: liftKind(l), x: m[0], z: -m[1], w: 1, sort: 'lift' }); }
+    for (const r of f.runs) { if (!r.n) continue; const i = Math.floor(r.p.length / 4) * 2, x = r.p[i], z = -r.p[i + 1], had = once.get(r.n) ?? []; if (had.some(([a, b]) => Math.hypot(a - x, b - z) < 8000)) continue; once.set(r.n, [...had, [x, z]]);   // two hills may each have a run of one name
+      if (!r.g) L.push({ n: r.n, x, z, rank: 44 + r.d * 0.1, cls: 'run r' + r.d, lo: 0, hi: 3.4, when: () => !!layer('runs')?.on }); app.poi.push({ n: r.n, k: `Ski run, ${GRADE[r.d] ?? ''}${r.g ? ', gladed' : ''}${r.l ? ', lit at night' : ''}`, x, z, w: 0, sort: 'run' }); }
+    labels.set(L); app.arrived();
   });
   void outdoorsFile.then((f) => {
     if (!f) return; outdoors.join(marks); app.poi = app.poi.filter((p) => p.card || !outdoors.replaces(p)); app.poi.push(...outdoors.poi());   // the same place, with more to say
-    L.push(...outdoors.names().filter((q) => !L.some((p) => p.n === q.n && p.cls === 'mark' && Math.hypot(p.x - q.x, p.z - q.z) < 400))); world.spots = outdoors.spots(); world.invalidate(); labels.set(L);
+    L.push(...outdoors.names().filter((q) => !L.some((p) => p.n === q.n && p.cls === 'mark' && Math.hypot(p.x - q.x, p.z - q.z) < 400))); world.spots = outdoors.spots(); world.invalidate(); labels.set(L); app.arrived();
   });
   void golfFile.then((f) => {
     if (!f) return; app.poi = app.poi.filter((p) => p.k !== 'Golf course'); layer('golf').n = f.length;
     const P = f.map((l): Poi => ({ n: l.n, k: l.kind, x: l.x, z: l.z, w: 1, also: 'golf course', card: () => golf.card(l) })); app.poi.push(...P);
     f.forEach((l) => L.push({ n: l.n, x: l.x, z: l.z, rank: 21 - Math.min(3, (l.c?.a ?? 0) / 50), cls: 'golf', lo: 0, hi: (l.c?.a ?? 0) > 60 ? 15 : (l.c?.a ?? 0) > 30 ? 11 : 6, when: () => !!layer('golf')?.on }));
-    app.lists.push({ title: 'Golf', items: f.map((l, i) => [P[i], l.f?.closed ? 'closed' : l.f?.parts ? `${l.f.parts.reduce((s, q) => s + (q.holes ?? 0), 0)} holes` : [l.f?.holes ? `${l.f.holes} holes` : l.f?.k?.toLowerCase(), l.f?.par ? `par ${String(l.f.par).split(',')[0]}` : ''].filter(Boolean).join(', ')]) }); labels.set(L);
+    app.lists.push({ title: 'Golf', items: f.map((l, i) => [P[i], l.f?.closed ? 'closed' : l.f?.parts ? `${l.f.parts.reduce((s, q) => s + (q.holes ?? 0), 0)} holes` : [l.f?.holes ? `${l.f.holes} holes` : l.f?.k?.toLowerCase(), l.f?.par ? `par ${String(l.f.par).split(',')[0]}` : ''].filter(Boolean).join(', ')]) }); labels.set(L); app.arrived();
   });
-  for (const s of d.streets) if (s[0].length < 26) L.push({ n: s[0], x: s[1], z: -s[2], rank: 70, cls: 'st', lo: 0, hi: 0.75 }); labels.set(L);
+  for (const s of d.streets) if (s[0].length < 26) L.push({ n: s[0], x: s[1], z: -s[2], rank: 70, cls: 'st', lo: 0, hi: 0.75 }); labels.set(L); app.arrived();
 }).catch(() => {});
 live.onEntity.push((e) => { if (clock.isLive) fleet.set(e); }); live.onDrop.push((id) => { if (clock.isLive) fleet.drop(id); }); live.onEnv.push((k) => { if (k === 'radar') radar(); });
 fleet.show = (t) => { const l = layerOfEntity(t.e); return !l || l.on || t.e.id === fleet.selected; };
@@ -149,10 +151,10 @@ let typical = 0.5; const TRAFFIC = [0.10, 0.06, 0.05, 0.05, 0.08, 0.2, 0.46, 0.7
 let skyT = 0, wasLive = true;
 /** the city's one weather, with the sky and the wind of the place looked at laid over it where those are measured */
 function localWeather(base: any): any {
-  const F = en.rig.focus, y = en.city.height(F.x, F.z), close = !clock.preview && en.rig.pose.dist < 45000; nearby = null; if (!close) return base; const w = { ...base };
-  const skies: any[] = (clock.env('skies') as any[]) ?? []; if (skies.length > 1) { const d = (s: any) => Math.hypot(toX(s.lon) - F.x, toZ(s.lat) - F.z), s = skies.reduce((a, b) => (d(b) < d(a) ? b : a)); for (const k of ['wx', 'cloud', 'rainMmH', 'snowMmH', 'precipMmH', 'visibilityM', 'text']) w[k] = s[k]; }
+  const F = en.rig.focus, y = en.city.height(F.x, F.z), close = !clock.preview && en.rig.pose.dist < 45000; nearby = null; if (!close) return base; const w = { ...base }; let said = clock.isLive ? live.env.get('weather')?.t : undefined;
+  const skies: any[] = (clock.env('skies') as any[]) ?? []; if (skies.length > 1) { const d = (s: any) => Math.hypot(toX(s.lon) - F.x, toZ(s.lat) - F.z), s = skies.reduce((a, b) => (d(b) < d(a) ? b : a)); for (const k of ['wx', 'cloud', 'rainMmH', 'snowMmH', 'precipMmH', 'visibilityM', 'text']) w[k] = s[k]; said = s.t; }
   if (!clock.isLive) return w; const a = windAt(mets, F.x, F.z, y); if (a.sure > 0.25) { w.windMps = Math.hypot(a.u, a.v); w.windDir = ((Math.atan2(-a.u, a.v) * 180) / Math.PI + 360) % 360; }
-  const c = nearest(mets, F.x, F.z, y, 'c'), v = nearest(mets.filter((m) => at10m(1, m.h) === 1), F.x, F.z, y, 'mps', 14000); if (c) nearby = { tempC: c.c, place: c.name, text: w.text, windMps: v?.mps, windDir: v?.deg }; return w;
+  const c = nearest(mets, F.x, F.z, y, 'c'), v = nearest(mets.filter((m) => at10m(1, m.h) === 1), F.x, F.z, y, 'mps', 14000); if (c) nearby = { tempC: c.c, place: c.name, text: w.text, windMps: v?.mps, windDir: v?.deg, at: oldest([c.at, w.text ? said : undefined, (v?.mps ?? 0) > 2.7 ? v!.at : undefined]) }; return w;
 }
 function sky(dt: number) {
   const w: any = { ...localWeather(clock.weather() ?? {}), ...(clock.preview ? PREV[clock.preview] : {}) }, f: any = clock.env('forecast'), t = clock.lightTime(), k = 1 - Math.exp(-dt * 1.2); const ph = phenology(t), recent = (f?.historyDays ?? []).slice(-5).reduce((s: number, d: any) => s + (d.snowMm ?? d.snow ?? 0), 0); 
@@ -160,7 +162,8 @@ function sky(dt: number) {
   const mountain: SnowEnv | null = clock.preview ? null : ((clock.env('snow') as any) ?? null), z0 = w.stationM ?? CITY.airport?.groundM ?? U.uSnowY.value.x, here = en.city.height(en.rig.focus.x, en.rig.focus.z), warm = temps(w.tempC != null ? [z0, w.tempC] : null, mountain), tHere = warm ? warm(Math.max(here, z0)) : (w.tempC ?? 5);
   const falling = (w.precipMmH ?? 0) > 0 || (w.snowMmH ?? 0) > 0 || w.wx === 'snow' || w.wx === 'rain', snowingLow = (w.snowMmH ?? 0) > 0 || w.wx === 'snow', snowing = snowingLow || (falling && here > z0 + 150 && tHere < 0.5);
   const lying = Math.max(w.snowDepthM ?? 0, snowingLow && (w.tempC ?? 5) < 1 ? 0.006 : 0, (w.snowDepthM ?? 0) > 0 ? Math.min(0.02, recent / 1000) : 0), depth: Curve = clock.preview === 'snow' ? (z) => 0.15 + Math.max(0, z - z0) * 0.0009 : clock.preview ? () => 0 : depths([z0, lying], mountain), frost = curve((clock.preview === 'snow' ? [[z0, 60], [z0 + 1000, 500]] : clock.preview ? [] : mountain?.frost ?? []) as [number, number][]);
-  aloft = mountain?.stations?.length && here > z0 + 200 && !en.rig.follow && en.rig.pose.dist < 40000 ? { z: here, tempC: warm ? tHere : undefined, snowM: depth(here) } : null;
+  const read = newest(mountain?.stations), gone = read != null && clock.now() - read > OLD_SNOW;   // too old for a figure; what is drawn stays
+  aloft = mountain?.stations?.length && here > z0 + 200 && !en.rig.follow && en.rig.pose.dist < 40000 ? { z: here, tempC: warm && !gone ? tHere : undefined, snowM: gone ? undefined : depth(here), at: read } : null;
   if (en.city.top) { const y0 = Math.max(en.city.base, CITY.lake?.level ?? 0), step = Math.max(20, (en.city.top - y0) / (SLOTS - 1)), ez = 1 - Math.exp(-dt * 1.2); U.uSnowY.value.set(y0, step); for (let i = 0; i < SLOTS; i++) { cur.snow[i] += (depth(y0 + step * i) - cur.snow[i]) * ez; cur.frost[i] += (Math.max(0, frost?.(y0 + step * i) ?? 0) - cur.frost[i]) * ez; } U.uSnowAt.value.set(cur.snow); U.uFrost.value.set(cur.frost); }
   const pr = w.precipMmH ?? 0, wet = snowing ? 0.25 : Math.min(1, pr > 0 ? 0.55 + pr * 0.15 : w.wx === 'rain' || w.wx === 'thunder' ? 0.5 : 0);
   cur.wet += (wet - cur.wet) * (wet > cur.wet ? k : k * 0.15); cur.cloud += ((w.cloud ?? 0.3) - cur.cloud) * k; cur.vis += ((w.visibilityM ?? 16000) - cur.vis) * k; const season = clock.preview === 'spring' ? { leaf: 0.7, autumn: 0, spring: 1, grass: 0.9 } : clock.preview === 'summer' ? { leaf: 1, autumn: 0, spring: 0, grass: 1 } : clock.preview === 'autumn' ? { leaf: 0.95, autumn: 1, spring: 0, grass: 0.8 } : clock.preview === 'snow' ? { leaf: 0, autumn: 1, spring: 0, grass: 0.2 } : ph;
@@ -184,7 +187,8 @@ canvas.addEventListener('pointermove', (e) => { if (e.buttons || performance.now
 /** The place with a card whose name is written under the pointer, or near it: a finger is given more room. Names are the last thing asked about, after whatever stands there. */
 const told = (p: Place) => cardFor(app.poi, p.n, p.x, p.z), named = (x: number, y: number) => { const p = labels.at(x, y, matchMedia('(pointer: coarse)').matches ? 15 : 5, (q) => !!told(q)); return p && told(p); };
 canvas.addEventListener('pointermove', (e) => { if (!e.buttons) canvas.classList.toggle('named', !!named(...at(e))); });
-canvas.addEventListener('click', (e) => { if (en.rig.wasDrag) return; const [x, y] = at(e), m = world.pick(x, y); if (m?.spot) { const c = outdoors.card(m.id); app.select(c && { t: 'place', poi: c }); return; } if (m) { app.select({ t: m.ev ? 'event' : 'entity', id: m.id }); return; } const t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); return; } const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, b = ray ? en.city.pick(ray) : null, f = ray ? future.pick(ray) : null; let n: Poi | null; if (f && (!b || f.dist <= ray!.origin.distanceTo(b.point))) app.select({ t: 'building', name: f.m.n, x: (f.m.b[0] + f.m.b[2]) / 2, z: (f.m.b[1] + f.m.b[3]) / 2, top: f.m.b[5], base: f.m.b[4], kick: f.m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: f.m.p } }); else if (b) app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); else if ((n = named(x, y))) app.select({ t: 'place', poi: n }); else { const g = layer('golf')?.on && en.mpp < 14 ? en.city.ground(en.rig.ray(e.clientX, e.clientY)) : null, l = g ? golf.hit(g.x, g.z) : null, p = l ? app.poi.find((q) => q.card && q.x === l.x && q.z === l.z) : null; if (p) { app.select({ t: 'place', poi: p }); return; } const w = en.mpp < 60 ? en.city.ground(en.rig.ray(e.clientX, e.clientY)) : null, c = w ? outdoors.trailAt(w.x, w.z, Math.max(4, en.mpp * 9)) : null; app.select(c && { t: 'place', poi: c }); } });
+canvas.addEventListener('click', (e) => { if (!en.rig.wasDrag) app.tap(e.clientX, e.clientY, en.city.ground(en.rig.ray(e.clientX, e.clientY)), () => choose(e)); });
+const choose = (e: MouseEvent) => { const [x, y] = at(e), m = world.pick(x, y), covers = app.covers; if (covers) app.close(); if (m?.spot) { const c = outdoors.card(m.id); app.select(c && { t: 'place', poi: c }); return; } if (m) { app.select({ t: m.ev ? 'event' : 'entity', id: m.id }); return; } const t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); return; } if (covers) return; const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, b = ray ? en.city.pick(ray) : null, f = ray ? future.pick(ray) : null; let n: Poi | null; if (f && (!b || f.dist <= ray!.origin.distanceTo(b.point))) app.select({ t: 'building', name: f.m.n, x: (f.m.b[0] + f.m.b[2]) / 2, z: (f.m.b[1] + f.m.b[3]) / 2, top: f.m.b[5], base: f.m.b[4], kick: f.m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: f.m.p } }); else if (b) app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); else if ((n = named(x, y))) app.select({ t: 'place', poi: n }); else { const g = layer('golf')?.on && en.mpp < 14 ? en.city.ground(en.rig.ray(e.clientX, e.clientY)) : null, l = g ? golf.hit(g.x, g.z) : null, p = l ? app.poi.find((q) => q.card && q.x === l.x && q.z === l.z) : null; if (p) { app.select({ t: 'place', poi: p }); return; } const w = en.mpp < 60 ? en.city.ground(en.rig.ray(e.clientX, e.clientY)) : null, c = w ? outdoors.trailAt(w.x, w.z, Math.max(4, en.mpp * 9)) : null; app.select(c && { t: 'place', poi: c }); } };
 canvas.addEventListener('dblclick', (e) => { const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }); });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
 en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors };

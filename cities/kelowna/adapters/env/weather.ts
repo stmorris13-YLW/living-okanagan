@@ -12,6 +12,8 @@ import { defineAdapter } from '../../../../server/src/core/adapter.ts';
  */
 const API = 'https://api.weather.gc.ca/collections/', page = (id: string) => `${API}citypageweather-realtime/items/${id}?f=json`, PAGE = page('bc-48'), SOUTH = page('bc-84');
 const SNOW = API + 'swob-realtime/items?f=json&tc_id-value=VKU&limit=1&sortby=-date_tm-value&properties=date_tm-value,snw_dpth,snw_dpth-qa';
+/** an observation older than this is not the weather now: it is refused when read, and withdrawn when no newer one comes */
+const OLD = 3 * 3600e3;
 type Wx = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'sleet' | 'thunder';
 
 const CLOUD: [RegExp, number][] = [[/^mostly cloudy/, 0.8], [/^partly cloudy|mix of sun/, 0.45], [/^(mainly|mostly) (sunny|clear)/, 0.2], [/^(sunny|clear)/, 0.03], [/^cloudy|overcast/, 1], [/fog|mist|haze|smoke/, 0.6], [/ice crystals|drifting|blowing/, 0.5]];
@@ -37,7 +39,7 @@ const r = (v: number | undefined, n = 1) => (v === undefined ? undefined : Math.
 
 export function weather(page: any, snow: any, now: number): { t: number; value: Record<string, unknown> } {
   const c = page?.properties?.currentConditions, t = Date.parse(c?.timestamp?.en ?? '');
-  if (!Number.isFinite(t) || now - t > 3 * 3600e3) throw new Error('no recent observation from Kelowna Airport');
+  if (!Number.isFinite(t) || now - t > OLD) throw new Error('no recent observation from Kelowna Airport');
   const kmh = c.wind?.speed?.value?.en === 'calm' ? 0 : num(c.wind?.speed), tempC = num(c.temperature), words = String(c.condition?.en ?? ''), kPa = num(c.pressure), gust = num(c.wind?.gust);
   const s = snow?.features?.[0]?.properties, fresh = s && now - Date.parse(s['date_tm-value']) < 6 * 3600e3 && s['snw_dpth-qa'] === 100 && typeof s.snw_dpth === 'number';
   const out = {
@@ -52,7 +54,7 @@ export function weather(page: any, snow: any, now: number): { t: number; value: 
 /** The sky over one airport as its page has it, for the part of the map it stands for. Nothing where the page is old or has no words for it. */
 export function skyOver(p: any, name: string, lat: number, lon: number, now: number) {
   const c = p?.properties?.currentConditions, t = Date.parse(c?.timestamp?.en ?? ''), words = String(c?.condition?.en ?? '').trim(), s = sky(words);
-  return !Number.isFinite(t) || now - t > 3 * 3600e3 || s.cloud === undefined ? undefined : { name, lat, lon, t, text: words, visibilityM: sight(words), ...s };
+  return !Number.isFinite(t) || now - t > OLD || s.cloud === undefined ? undefined : { name, lat, lon, t, text: words, visibilityM: sight(words), ...s };
 }
 
 export default defineAdapter({
@@ -63,8 +65,8 @@ export default defineAdapter({
     const [here, snow, south] = await Promise.allSettled([ctx.json<any>(PAGE), ctx.json<any>(SNOW), ctx.json<any>(SOUTH)]), now = Date.now();
     if (here.status === 'rejected') throw here.reason;
     const w = weather(here.value, snow.status === 'fulfilled' ? snow.value : undefined, now);
-    ctx.env('weather', w.value, w.t, 'observed');
+    ctx.env('weather', w.value, w.t, 'observed', w.t + OLD);
     const skies = [skyOver(here.value, 'Kelowna Airport', 49.9572, -119.378, now), south.status === 'fulfilled' ? skyOver(south.value, 'Penticton Airport', 49.4626, -119.602, now) : undefined].filter((x) => x !== undefined);
-    ctx.env('skies', skies, Math.max(w.t, ...skies.map((x) => x.t)), 'observed');
+    ctx.env('skies', skies, Math.max(w.t, ...skies.map((x) => x.t)), 'observed', Math.min(w.t, ...skies.map((x) => x.t)) + OLD);
   },
 });

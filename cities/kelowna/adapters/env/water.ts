@@ -57,7 +57,7 @@ export function gauges(held: Map<string, Series>, now: number, usual: Record<str
     const change = was ? v - (was[col]! + zero) : undefined, name = flows ? 'Flow' : zero ? 'Level above the sea' : 'Level on the gauge';
     const t: Trace | undefined = trace(have.map((x) => [x[0], x[col]! + zero]), name, unit, now, flows ? 3 : 2);
     out.push({
-      id: 'river-gauges:' + g.id, kind: 'gauge', source: 'river-gauges', basis: 'observed', label: g.name, lat: g.lat, lon: g.lon, t: last[0], expires: now + OLD,
+      id: 'river-gauges:' + g.id, kind: 'gauge', source: 'river-gauges', basis: 'observed', label: g.name, lat: g.lat, lon: g.lon, t: last[0], expires: last[0] + OLD,
       props: {
         readings: [{ name, value: show(v), unit }, ...(change === undefined ? [] : [{ name: 'Change in a day', value: flows ? flow(Math.abs(change)) * Math.sign(change) || 0 : Math.round(change * 1000) / 10 || 0, unit: flows ? 'm³/s' : 'cm' }])],
         // a level on a gauge of its own means nothing by itself, so nothing is written beside it on the map
