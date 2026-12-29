@@ -102,6 +102,8 @@ another container is not known yet; the limits leave room for it.
 **After the batch of 29 December 2026** (search, feeds, parks, weather), all ten views were measured in one go on `c6656d6`, in the same container: the same number of files, draw calls, triangles and shapes in every view, 2 % more of the
 page's own code, and under 1 % more memory.
 
+**On the new map** (`c71a60c715`, with Vernon's surveyed ground), measured on `26dd194` and kept as the run to compare with from now on: in no view is any number that is judged here more than 3 % away from the first results. The two times moved by up to 13 %.
+
 **Does it flag?** With trees drawn a third further out, on purpose, Knox Mountain came out 8 % up in files, 9 % in draw calls and 12 % in triangles, and the
 run ended with 1.
 
