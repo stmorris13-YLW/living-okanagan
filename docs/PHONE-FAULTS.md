@@ -14,7 +14,7 @@ size, touch and name. Nothing is said of smoothness, because the page was drawn 
   4. **Almost nothing is big enough for a finger.** Of about 360 buttons, switches and sliders measured, rows of lists among them, about 350 are under 44 px one way or the other. The card of a place is the exception, and shows it can be done.
 - **The covered map has a one-line cause.** The phone rule that keeps a panel to about half the screen is there, and an older rule for computers overrides it.
 - **Built since, and live since 29 December 2026:** [most of it](#what-was-built).
-- **What would help most:** five minutes with [your own phone](#what-only-a-real-phone-can-show).
+- **Tried on a real phone** by the user on 29 December 2026, on the live site: "Phone works". They were asked to tap a moving bus twice, tap a building near the bottom edge and turn the phone with a card open. Which phone and browser is not written down.
 
 ## What was built
 
@@ -41,13 +41,13 @@ The user said yes to steps 1 to 3, the list of keys and the first half of step 7
 Measured in Chromium with the same devices, live feeds off; the bus was a made-up one. In every case tried the place asked for was seen beside its card: a card and a
 tour's stop, on the small iPhone and the Android both ways up, and on the large iPhone on its side.
 A second person's check found eleven faults more in the first version, among them a double tap that lost its bus and a list of keys run into one line on phones. They are mended and were tried again. A second check found six more, among them a map thrown back to a place tapped long before, and
-a double tap lost where the card opens under the finger. These are mended too, and the checker's own trials were run again. **Not tried on a real phone.**
+a double tap lost where the card opens under the finger. These are mended too, and the checker's own trials were run again. The user tried it on their own phone afterwards, and it works.
 
 ## What you have to decide
 
 | No. | Question | Recommendation |
 |---|---|---|
-| 1 | Will you do the [five-minute check](#what-only-a-real-phone-can-show) on your own phone? | **Yes, now**: all that was built is live |
+| 1 | Will you do the [five-minute check](#what-only-a-real-phone-can-show) on your own phone? | **Settled**: the user tried the three points that mattered most on 29 December 2026, and they work. The rest of the list is there for whenever it is wanted |
 | 2 | Shall coarse heights be shown first, with the full file coming after? | **Settled: yes**, by the user on 29 December 2026, and [live since that day](#coarse-heights-first-as-built). No map release is needed: the small file is made from the whole one where the site is built |
 
 **Checked again** on the branch `claude/sharp-fermat-eyaz83`, 29 December 2026, by someone other than the writer, on an emulated screen of 390 x 780: Layers, Places and About each leave 10% of the map and have no close button; the list of keys in Settings is
@@ -263,7 +263,7 @@ First visit, on a window of phone size in Chromium, the whole page through one s
 - **Until the full heights are in**, slopes are shaded softer, small gullies are missing, and the lines of trails and lifts, the marks on courts, golf flags and rinks
   are not there yet. They would stand wrong, so they wait. Cards leave out heights above the sea. On a slow line this lasts about 40 seconds, and then the shading sharpens in one step.
 - **After that the map is the same as before**: the height of every tree, trail, court, flag and mark was compared in five places, and none differed.
-- **The step itself** held the page up for 23 ms at most, in a browser without a graphics card. The time a phone's own graphics chip takes to receive the heights was not measured, and no real phone was tried.
+- **The step itself** held the page up for 23 ms at most, in a browser without a graphics card. The time a phone's own graphics chip takes to receive the heights was not measured.
 - If the full file does not come, the page asks again after 5, 10, 20 seconds and so on, and the map stays usable on the coarse one.
 - It costs 0.6 MB more for each first visit.
 

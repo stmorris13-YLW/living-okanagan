@@ -37,9 +37,9 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q026 | The ground round Vernon from the laser survey | MAP-058 | implementation | complete | authorised by the user, 29 December 2026: the ground around Vernon built from the federal laser survey and tested, with pictures before and after and the new size of the map; the same day also the map release that shows it; branch `claude/vernon-ground` |
 | Q027 | The age of the weather, and warnings out of reach | MAP-055 | implementation | complete | authorised by the user, 29 December 2026: the age of the weather line, no hill figure from old snow stations, and a line when weather warnings cannot be reached; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q028 | Two faults of the layers: lost choices, vanishing marks | MAP-057 | implementation | complete | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q029 | The phone: panels, places in sight, room for a finger | MAP-008 | implementation | review | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` | Q021, Q006 |
-| Q030 | The first visit: a line that moves, and a trial of coarse heights | MAP-008 | implementation | review | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` | Q021 |
-| Q032 | The first visit: coarse heights first, the full ones after | MAP-008 | implementation | review | authorised by the user, 29 December 2026: coarse heights shown first and the full ones after, built on the branch, then a pull request to main without merging; no map release; branch `claude/sharp-fermat-eyaz83` | Q030 |
+| Q029 | The phone: panels, places in sight, room for a finger | MAP-008 | implementation | complete | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q030 | The first visit: a line that moves, and a trial of coarse heights | MAP-008 | implementation | complete | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q032 | The first visit: coarse heights first, the full ones after | MAP-008 | implementation | complete | authorised by the user, 29 December 2026: coarse heights shown first and the full ones after, built on the branch, then a pull request to main without merging; no map release; branch `claude/sharp-fermat-eyaz83` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -497,7 +497,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 29 December 2026: the assessment of the map on a phone, on emulated phones only; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | every main task is tried on emulated phones and the faults are listed with pictures or measurements; what only a real device can show is named; no application file has changed |
 | Handover | [PHONE-FAULTS.md](PHONE-FAULTS.md): the list, the measurements, the steps proposed with the files each touches |
-| Result | accepted by the user on 29 December 2026, on main since that day (pull request 50): [the assessment](PHONE-FAULTS.md). What it proposes is not authorised by this. Q029, Q030 and Q032 built part of it. A real phone has still to be tried |
+| Result | accepted by the user on 29 December 2026, on main since that day (pull request 50): [the assessment](PHONE-FAULTS.md). What it proposes is not authorised by this. Q029, Q030 and Q032 built part of it, and the user tried that on their own phone the same day |
 
 ### Q022
 
@@ -646,11 +646,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-COURTS has changed `app.ts`, `main.ts` and `style.css` on its branch |
 | Before starting | Q006 is on the same branch |
 | Mode | implementation |
-| State | review |
-| Readiness | no condition is open |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | the three emulated phones are measured again both ways up: a panel upright takes no more than half the screen, the place is in sight beside its card, no control but links in text is under 44 px; a computer looks as before |
 | Handover | the measurements before and after, the pictures |
+| Result | on main and live since 29 December 2026 (pull request 50). The user tried it on their own phone and accepted it that day: [what was built](PHONE-FAULTS.md#what-was-built) |
 
 ### Q030
 
@@ -664,11 +665,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | none other |
 | Before starting | read `web/src/engine/tiles.ts` |
 | Mode | implementation |
-| State | review |
-| Readiness | no condition is open |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | on a slowed connection the line moves as the file comes; hills, shores and towns are compared in pictures; nothing of the map file, its format or its release has changed |
 | Handover | the pictures, the sizes, a recommendation |
+| Result | on main and live since 29 December 2026 (pull request 50): the line moves with the download, and [the trial](PHONE-FAULTS.md#the-trial-of-coarse-heights) led to Q032. The user tried it on their own phone and accepted it that day |
 
 ### Q032
 
@@ -682,11 +684,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-COURTS has changed `web/src/engine/tiles.ts` and `web/src/main.ts` on its branch, WS-BEACHES the first |
 | Before starting | read `web/src/engine/tiles.ts`, and everything that asks it for a height |
 | Mode | implementation |
-| State | review |
-| Readiness | no condition is open |
+| State | complete |
+| Readiness | every condition is met |
 | Authorisation | authorised by the user, 29 December 2026: coarse heights shown first and the full ones after, built on the branch, then a pull request to main without merging; no map release; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | on a slowed connection the first view comes measurably sooner; once the full heights are in, every view and every placed thing is the same as without this; no card tells a height before the full ones are in; a city or a host without the small file works as before |
-| Handover | [as built](PHONE-FAULTS.md#coarse-heights-first-as-built): the times before and after, and what is different until the full heights are in. Not tried: a real phone |
+| Handover | [as built](PHONE-FAULTS.md#coarse-heights-first-as-built): the times before and after, and what is different until the full heights are in |
+| Result | on main and live since 29 December 2026 (pull request 51): on a phone-sized window the first view comes after 6.6 seconds instead of 13.7 at 8 Mbit/s, and 14.3 instead of 47.2 at 1.6. The user tried it on their own phone and accepted it that day |
 
 ## Conflicts found, for the user to settle
 
