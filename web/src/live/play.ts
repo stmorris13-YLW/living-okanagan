@@ -105,7 +105,7 @@ export class PlayParks {
     const f = this.file; if (!f) return []; const n = (p: Playground) => p.gear?.filter((g) => g.k !== 'bench' && g.k !== 'table').length ?? 0;
     return f.parks.map((p, i) => ({ p, i })).sort((a, b) => n(b.p) - n(a.p) || a.p.n.localeCompare(b.p.n, LOCALE)).map(({ p, i }) => [this.own.get(i) ?? this.place(i), n(p) ? `${n(p)} kinds of equipment` : 'equipment not listed']);
   }
-  private sources(p: Playground): From { const f = this.file!; return [...(p.from ?? []).map((k): [string, string] => f.sources[k]).filter(Boolean), ['City of Kelowna, list of parks', 'https://opendata.kelowna.ca/'], [`${MAP[1][0]} (${f.map.slice(0, 7)})`, MAP[1][1]!], MAP[0], ['Natural Resources Canada, laser survey', 'https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b']]; }
+  private sources(p: Playground): From { const f = this.file!; const of = (...k: string[]) => k.map((q) => f.sources[q]).filter(Boolean); return [...of(...(p.from ?? []), 'layer'), [`${MAP[1][0]} (${f.map.slice(0, 7)})`, MAP[1][1]!], MAP[0], ...of('laser')]; }
   private tell(i: number): PlaceCard {
     const f = this.file!, p = f.parks[i], m = p.m, has = p.facts ?? {}, near = (k: 'toilets' | 'parking', what: string) => has[what] ?? (m[k] !== undefined ? `The nearest on the map ${about(m[k]!)} off` : 'Not known here');
     const gear = (p.gear ?? []).filter((g) => f.kinds[g.k]).map((g) => gearRow(g, f.kinds[g.k])), day = new Date(f.read + 'T12:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
