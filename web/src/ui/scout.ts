@@ -12,7 +12,7 @@ type Light = 10 | 13 | 16 | null;
 /** the piece before or after this one, round and round; -1 is the whole playground */
 export const step = (at: number, by: number, n: number) => ((((at + 1 + by) % (n + 1)) + n + 1) % (n + 1)) - 1;
 /** what a letter opens on the page, which is not to be seen meanwhile; the letters that move the map are left alone */
-const SHUT = new Set([...'/?litpmhunb']);
+const SHUT = new Set([...'/?litpmhunby']);
 /** How far off a thing `size` metres across fills the picture, for this lens and shape of window. */
 export const fit = (size: number, fov: number, aspect: number) => size / 2 / Math.tan((fov * Math.PI) / 360) / Math.min(1, aspect);
 
