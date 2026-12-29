@@ -3,6 +3,7 @@
 
 id                   at first  group              name                                comes with
 bus                  on        Getting around     Buses & shuttles
+busstops             off       Getting around     Bus stops                           outdoors.json
 air                  on        Getting around     Aircraft
 sea                  on        Getting around     Ferries & vessels
 traffic              on        Getting around     Ambient traffic
@@ -31,6 +32,7 @@ sky                  on        Weather & sky      Sky & satellites
 infra                off       Weather & sky      Internet & radio
 waterlevels          on        Lakes & creeks     Lakes, rivers & creeks
 docks                on        Lakes & creeks     Docks & marinas                     outdoors.json
+creeks               off       Lakes & creeks     Creeks, and where they go           outdoors.json
 o:watersheds         off       Lakes & creeks     Watersheds of the creeks            o/meta.json
 o:divides            off       Lakes & creeks     Divides between the rivers          o/meta.json
 snowstations         on        Snow & skiing      Snow stations
@@ -49,6 +51,7 @@ dogparks             on        Outdoors & sport   Dog parks                     
 skateparks           on        Outdoors & sport   Skateparks & bike tracks            outdoors.json
 arenas               on        Outdoors & sport   Arenas & curling                    outdoors.json
 camps                on        Outdoors & sport   Campgrounds                         outdoors.json
+parknotices          on        Outdoors & sport   Park notices
 libraries            on        City life          Libraries                           outdoors.json
 halls                on        City life          Community halls                     outdoors.json
 schools              on        City life          Schools                             outdoors.json

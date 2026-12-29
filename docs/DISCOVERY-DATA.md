@@ -199,7 +199,7 @@ Left out:
 
 ## MAP-019 — Hiking and walking network
 
-**On the map now.** 354 named trails, 1,321 km (table above), and 13 markers on the rail trail in Kelowna. The base data holds many more paths: 2,654 km of path, of which about half have a name.
+**On the map now** (before the district's, below). 354 named trails, 1,321 km (table above), and 13 markers on the rail trail in Kelowna. The base data holds many more paths: 2,654 km of path, of which about half have a name.
 
 **Sources tested**
 
@@ -251,6 +251,10 @@ about 10 km, the railway through Myra-Bellevue 12 km. They must be read by a per
 **Answer: ready for the regional parks of the Central Okanagan. Wait elsewhere.** The first step is small and needs no map release: the district's named trails with length, difficulty, marks and whether they are open, in place of
 our own lines and names inside those parks. It must be read again in spring, as trails close. One trail's name there, and half of one park's, are in nsyilxcən and stay out until the user says otherwise (PD-13). It changes
 `outdoors.json` and `tools/bake/outdoors.py` (SI-07).
+
+**Built on 29 December 2026** ([Q063](WORK-QUEUE.md#q063)): nine trails of the map say the length, the difficulty and the marks that the district gives, and 16 trails that the map had not are put in with the district's own line, from
+`cities/kelowna/bake/district.py`. Left out: what is closed (three), on reserve land (one), named in nsyilxcən (one), shorter than 400 m, and the trails of Rose Valley and others on whose ground the map has riders' names, which wait for
+decision 1. The map has 370 named trails now.
 
 **Before the rest can be ready:** decision 1, and the lists of the other districts and towns.
 

@@ -311,6 +311,36 @@
   "adapter": "cities/kelowna/adapters/env/alerts.ts"
  },
  {
+  "category": "nature",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "near-real-time",
+  "status": "integrated",
+  "shows": [
+   "parknotices"
+  ],
+  "basis": "observed",
+  "asked": 120,
+  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "id": "bc-parks-notices",
+  "name": "Notices of BC Parks",
+  "provider": "BC Parks, Province of British Columbia",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-parks-data-api-access",
+  "endpoint": "https://bcparks.api.gov.bc.ca/api/public-advisories",
+  "dataType": "JSON",
+  "coverage": "the provincial parks that have a card",
+  "rateLimit": "not published; one request every 30 min",
+  "updateFrequency": "as issued",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200: 20 notices for the parks on the map"
+  },
+  "limitations": "Some notices are years old and still in force by the service: each has its date. Standing rules are left out, and everything about campfires. Never a source for safety decisions: each links to the page of the park.",
+  "adapter": "cities/kelowna/adapters/env/parks.ts"
+ },
+ {
   "category": "weather",
   "auth": "none",
   "pricing": "free",
@@ -799,7 +829,7 @@
   "observedLatency": null,
   "class": "static",
   "status": "baked",
-  "shows": ["o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday"],
+  "shows": ["busstops", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday"],
   "basis": "scheduled",
   "asOf": "2026-12-27",
   "credit": "BC Transit is the source of the data",
@@ -1124,10 +1154,38 @@
   "pricing": "free",
   "observedLatency": null,
   "class": "static",
-  "status": "verified",
-  "shows": [],
+  "status": "baked",
+  "shows": ["creeks"],
   "basis": "recorded",
   "asOf": "2026-12-29",
+  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "id": "bc-freshwater-atlas-streams",
+  "name": "Creeks, and the way of their water",
+  "provider": "GeoBC, Province of British Columbia (Freshwater Atlas)",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-stream-network",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=pub:WHSE_BASEMAPPING.FWA_STREAM_NETWORKS_SP",
+  "dataType": "GeoJSON, lines with a code that names the stream each runs into",
+  "coverage": "the whole map: 266 named creeks",
+  "rateLimit": "5 requests by hand, about once a year",
+  "updateFrequency": "seldom",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200: 26,756 stretches, 1,754 lakes and 393 named watersheds; followed from ten places, the water ends in the right lakes and rivers"
+  },
+  "limitations": "It says where a stream runs, not whether there is water in it. Pipes, ditches and water that is taken out are not in it. Creeks with more than a fifth of their length on reserves, and those that seem to be named in nsyilxcən, are left out. A creek that only touches a reserve is on the map, with its mark at least 30 m outside. Beyond the edge of the map only rivers are named.",
+  "adapter": "cities/kelowna/bake/creeks.py"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": ["weatherstations"],
+  "basis": "historical",
+  "asOf": "1899/2026",
   "credit": "Contains information licensed under the Data Services End-use Licence of Environment and Climate Change Canada",
   "id": "eccc-climate-days",
   "name": "The usual and the record of each day",
@@ -1143,7 +1201,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200: the temperatures of all 1,464 days (366 in four towns) agree with the service's own list, but for one that was taken from the list"
   },
-  "limitations": "A file only: nothing on the page shows it yet. Each town's record is joined from several stations over a century.",
+  "limitations": "Shown in Conditions, as the day in other years. Each town's record is joined from several stations over a century, so it tells of a day and not of how the climate changed.",
   "adapter": "cities/kelowna/bake/climate.mjs"
  }
 ]
