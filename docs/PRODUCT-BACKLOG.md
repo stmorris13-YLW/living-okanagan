@@ -904,7 +904,7 @@ Accepted when:
 | Value and outcome | People see where the water of a place comes from and where it goes. |
 | Scope | Watershed boundaries, the creeks in each, and the path of water from a chosen point to the lake. |
 | Not included | Flood prediction (MAP-038), water licences. |
-| What exists today | Creeks and 25 gauges are on the map. Two layers show the watersheds of 68 creeks and the divides between the rivers. [The assessment](WATERSHEDS-ASSESSMENT.md) has the next steps. |
+| What exists today | Creeks and 25 gauges are on the map. Two layers show the watersheds of 68 creeks and the divides between the rivers, and 274 creeks have a card that says where their water goes. [The assessment](WATERSHEDS-ASSESSMENT.md) has the next steps. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-012. Shared: SI-03, SI-04, SI-09. Data: watershed boundaries: tested, open |
 | Data | The Province's Freshwater Atlas: 401 named watersheds and 27,753 stretches of stream touch the map, under its open licence ([the assessment](WATERSHEDS-ASSESSMENT.md)). |
 | Technical | Outlines fit the overlays as they are; filled areas need an extension of the format. The path of water can be followed along the atlas's streams: only the stretch to the first stream is an estimate. |
@@ -953,7 +953,7 @@ Accepted when:
 | Value and outcome | People see how this year compares with the past, here. |
 | Scope | Long records of temperature, precipitation and snow at stations in the valley, against normal. |
 | Not included | Projections of future climate (MAP-048), attribution of single events. |
-| What exists today | Water gauges have a usual range from 30 years. The usual and the record of each day are kept as a file for four towns, and nothing on the page shows them yet. [The assessment](CLIMATE-ASSESSMENT.md). |
+| What exists today | Water gauges have a usual range from 30 years. The panel Conditions gives the usual and the record of the day for four towns, beside the air now. [The assessment](CLIMATE-ASSESSMENT.md). |
 | Depends on | Hard: none. Soft: MAP-026, MAP-051. Data: climate archive: tested, terms already in use |
 | Data | Environment Canada's climate archive has daily records of Kelowna, Vernon, Penticton and Summerland since 1899 to 1907, each joined from three to five stations; a homogenised series ends in 2020 ([the assessment](CLIMATE-ASSESSMENT.md)). |
 | Technical | Baked files made by a script like `usual.mjs`; no large tables in the page. |

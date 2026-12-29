@@ -31,6 +31,7 @@ export const size = (s: Stop) => { const n = s[4][0]?.[3] ?? 0; return n >= 48 ?
 
 export class Stops {
   file: StopsFile | null = null; private asked = false;
+  get count() { return this.file?.stops.length ?? 0; }
   /** fetched once; after a failure it is asked for again the next time the layer is switched on */
   async load(done: () => void) { if (this.asked) return; this.asked = true; try { const r = await fetch('/city/stops.json'); if (!r.ok) throw r.status; this.file = (await r.json()) as StopsFile; done(); } catch { this.file = null; } }
   off() { if (!this.file) this.asked = false; }

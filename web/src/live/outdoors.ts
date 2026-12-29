@@ -8,6 +8,7 @@ import { dayKey, plainText } from '../ui/dom.ts';
 import { both, MAP, type From, type Poi } from '../ui/place.ts';
 import { addLayer, layer, type Layer } from './layers.ts';
 import { heights, long, namesAt, nearestTrail, pathsOf, rankOf, Trails, type Trail } from './trails.ts';
+import { CREEKS, Creeks } from './creeks.ts';
 import { STOPS, Stops } from './stops.ts';
 import type { Spot } from './world.ts';
 
@@ -49,7 +50,7 @@ export const paved = (h: number) => (h > 0.9 ? 'Paved' : h > 0.55 ? 'Mostly pave
 export const bareName = (n: string) => plainText(n).replace(/&/g, 'and').replace(/\b(ltd|inc|co|company|limited|corp)\b\.?/g, '').replace(/\s+/g, ' ').trim();
 
 export class Outdoors {
-  /** the bus stops, which come when they are asked for; `found` is told when there are more marks */ stops = new Stops(); found: () => void = () => {};
+  /** marks that come when their layer is asked for, by the first word of their ids; `found` is told when there are more */ private later = { stop: { layer: STOPS, of: new Stops() }, creek: { layer: CREEKS, of: new Creeks() } }; found: () => void = () => {};
   file: OutdoorsFile | null = null; trails: Trails | null = null; private courts: Courts | null = null; private docks: Docks | null = null; private source: From = MAP;
   constructor(private en: Engine, /** the water of the big lake now, in words with its age and who says so, where a gauge gives it */ private lake: () => string | undefined = () => undefined) {}
   async load(): Promise<OutdoorsFile | null> {
@@ -63,14 +64,15 @@ export class Outdoors {
     add('markets', 'Farmers markets', 'City life', 'basket', '#5a8f3c', 9, visits('markets')); add('arenas', 'Arenas & curling', 'City life', 'skate', '#4a78a8', 9, visits('arenas')); add('skateparks', 'Skateparks & bike tracks', 'City life', 'board', '#7a6a9c', 5, visits('skateparks'));
     add('camps', 'Campgrounds', 'Nature', 'tent', '#3f7a5a', 12, visits('camps')); add('discgolf', 'Disc golf', 'Nature', 'disc', '#a8763a', 7, visits('discgolf')); add('dogparks', 'Dog parks', 'Nature', 'paw', '#8f6b4a', 4, visits('dogparks'));
     add('libraries', 'Libraries', 'City life', 'book', '#5b6fa8', 9, visits('libraries')); add('halls', 'Community halls', 'City life', 'venue', '#8a5f7a', 8, visits('halls')); add('schools', 'Schools', 'City life', 'flag', '#4f7f8a', 2.6, visits('schools'));
-    if (CITY.layers?.groups?.some((g) => g.ids.includes(STOPS))) add(STOPS, 'Bus stops', 'Moving', 'bus', '#b8862a', 9, undefined, 'scheduled; larger where a bus comes more often', false);
+    const has = (l: string) => CITY.layers?.groups?.some((g) => g.ids.includes(l)); if (has(STOPS)) add(STOPS, 'Bus stops', 'Moving', 'bus', '#b8862a', 9, undefined, 'scheduled; larger where a bus comes more often', false);
+    if (has(CREEKS)) add(CREEKS, 'Creeks, and where they go', 'Nature', 'drop', '#2f7fa0', 60, undefined, 'larger where more land drains into it', false);
     const s = this.en.scene; this.docks = new Docks(this.en, f.tiles); s.add(this.docks.group);
     this.en.city.whenExact(() => { this.trails = new Trails(f.trails, h); s.add(this.trails.group); }); this.en.city.whenExact(() => { this.courts = new Courts(f.courts, h, f.masts); s.add(this.courts.group); }); return f;
   }
   /** what stands on the map as a mark that can be pressed */
   spots(): Spot[] {
     const f = this.file; if (!f) return [];
-    return [...this.stops.spots(), ...f.makers.map((m, i) => ({ id: `maker:${i}`, n: m.n, x: m.x, z: -m.y, layer: MAKER[m.k][0] })), ...f.marinas.map((m, i) => ({ id: `marina:${i}`, n: m.n, x: m.x, z: -m.y, layer: 'docks' })), ...(f.visits ?? []).map((v, i) => ({ id: `visit:${i}`, n: this.called(v), x: v.x, z: -v.y, layer: VISIT[v.k][0] })), ...f.grounds.flatMap((g, i) => (isPublic(g) ? [{ id: `ground:${i}`, n: this.title(g), x: g.x, z: -g.y, layer: 'courts', size: 7.5 }] : []))];
+    return [...Object.values(this.later).flatMap((l) => l.of.spots()), ...f.makers.map((m, i) => ({ id: `maker:${i}`, n: m.n, x: m.x, z: -m.y, layer: MAKER[m.k][0] })), ...f.marinas.map((m, i) => ({ id: `marina:${i}`, n: m.n, x: m.x, z: -m.y, layer: 'docks' })), ...(f.visits ?? []).map((v, i) => ({ id: `visit:${i}`, n: this.called(v), x: v.x, z: -v.y, layer: VISIT[v.k][0] })), ...f.grounds.flatMap((g, i) => (isPublic(g) ? [{ id: `ground:${i}`, n: this.title(g), x: g.x, z: -g.y, layer: 'courts', size: 7.5 }] : []))];
   }
   names(): Place[] {
     const f = this.file; if (!f) return []; const on = (id: string) => () => !!layer(id)?.on, L: Place[] = [], en = this.en, under = (p: Place): Place => Object.defineProperty(p, 'pad', { enumerable: true, get: () => -16 * en.mpp });   // a name goes a few pixels below its mark, however far off
@@ -129,12 +131,12 @@ export class Outdoors {
     return { id: `trail:${i}`, n: t.n, k: t.k === 'cycle' ? 'Cycling and walking path' : 'Trail', x, z: -n, w: 0.5 * rankOf(t.m), layers: ['trails'], card: () => { if (this.en.city.exact) ends ??= heights(t, (a, b) => this.en.city.height(a, b)); return { dist: Math.min(9000, Math.max(1500, t.m * 0.5)), open: 'Closures and conditions are not known here.', rows: [['Length, as its owner lists it', t.l && far(t.l)], ['Length on this map', t.s ? null : far(t.m)], ['In', t.w && t.w !== t.n ? t.w : null], ['Rated', t.d && `${t.d}, by its owner`], ['Marks', t.c], ['Not open', t.x && `${far(pathsOf(t, t.x).reduce((s, p) => s + long(p), 0))} of it, dashed here`], ['Surface', t.h === undefined ? null : paved(t.h)], ['Lowest point', ends ? `${tall(ends[0])} above the sea` : null], ['Highest point', ends ? `${tall(ends[1])} above the sea` : null]], drawn: t.s ? undefined : 'All the ways mapped under this name are counted.', from: [...(t.s ? [] : this.source), ...(t.o ? this.list(t.o) : [])] }; } };
   }
   /** the place of a mark, with its card */
-  card(id: string): Poi | null { const [k, i] = id.split(':'), n = +i; if (k === 'stop') return this.stops.card(n); return this.own.get(id) ?? (!this.file ? null : k === 'maker' ? this.maker(n) : k === 'marina' ? this.marina(n) : k === 'visit' ? this.visit(n) : k === 'ground' ? this.ground(n) : k === 'trail' ? this.trail(n) : null); }
+  card(id: string): Poi | null { const [k, i] = id.split(':'), n = +i; if (k === 'stop' || k === 'creek') return this.later[k].of.card(n); return this.own.get(id) ?? (!this.file ? null : k === 'maker' ? this.maker(n) : k === 'marina' ? this.marina(n) : k === 'visit' ? this.visit(n) : k === 'ground' ? this.ground(n) : k === 'trail' ? this.trail(n) : null); }
   /** the trail under the pointer, there; near: how many metres off still counts */
   trailAt(x: number, z: number, near: number): Poi | null { if (!this.trails || !layer('trails')?.on) return null; const i = nearestTrail(this.trails.list, x, z, near); return i < 0 ? null : { ...this.card(`trail:${i}`)!, x, z }; }
   /** picked: the mark whose card is open */
   update(dt: number, picked: string | null) {
-    if (!this.file) return; if (layer(STOPS)?.on) void this.stops.load(() => { layer(STOPS).n = this.stops.file!.stops.length; this.found(); }); else this.stops.off();
+    if (!this.file) return; for (const { layer: id, of } of Object.values(this.later)) if (layer(id)?.on) void of.load(() => { layer(id).n = of.count; this.found(); }); else of.off();
     const cam = this.en.rig.cam.position, d = this.en.rig.pose.dist; if (this.trails) { this.trails.selected = picked?.startsWith('trail:') ? +picked.slice(6) : -1; this.trails.update(!!layer('trails')?.on, dt); } this.courts?.update(!!layer('courts')?.on, cam, d); this.docks!.update(!!layer('docks')?.on, cam, dt);
   }
 }

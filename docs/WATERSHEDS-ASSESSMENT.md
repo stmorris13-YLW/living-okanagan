@@ -86,6 +86,9 @@ Each needs a yes of its own. None needs a map release.
    **Built on 29 December 2026 ([Q051](WORK-QUEUE.md#q051))**, as two layers: the watersheds of 68 creeks, and the divides between 6 groups of rivers. 63% of the length of the creeks' outlines, and 72% of the divides, lies higher
    than the drawn ground 250 m to both sides; with the same lines moved 400 m aside, far less does. At the ten longest outlines, eight lie on a crest, one on a valley floor where the divide is flat, and one on a slope.
 2. **"Where does this water go?"** A table of streams with what each runs into, baked by the same script; an answer on the card of a point, with the path drawn. It touches `web/src/live/overlays.ts` or a new file beside it, and the server if the path is followed there. The stretch to the first stream is marked estimated. Done when the twelve points above end as they do here.
+   **Built in part on 29 December 2026 ([Q065](WORK-QUEUE.md#q065))**, for creeks and not yet for any point of the ground: a layer of 274 named creeks, each with a card that says which creeks, lakes and rivers its water passes and how much land
+   drains into it. `cities/kelowna/bake/creeks.py` follows the streams as described here, and writes nothing unless ten places of the map still end where they should. Left out: 69 whose mouth is off the map or that end in the ground, 39 on reserve
+   land or at the edge, and 11 that seem to be named in nsyilxcən or run into such a creek (Equesis, Naswhito, Quilpituk, Skulaow, Isintok): those wait for a word with the communities. An answer for any point needs the streams themselves, about 600 kB.
 3. **Names of the watershed on a creek's or a gauge's card**: which creek it belongs to, and how large its watershed is. It touches `web/src/live/water.ts` or its neighbour.
 4. **Filled areas**, if the outlines alone do not read well. It extends the format of the overlays (SI-03), which other items need too.
 
