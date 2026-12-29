@@ -19,7 +19,7 @@
 | Depends on | nothing |
 | Tests | types clean; Kelowna 1377 passed, 2 skipped; the Kelowna build passes. No shared code changed, so Boston was not run. In a browser, lowest quality, at 1300x850: all 35 cards show their link; one card at 390x844, that of OpenStreetMap. Not tried: a real phone |
 | Next action | the user says whether a pull request is to be opened |
-| Stopped at | `7709cd1` |
+| Stopped at | `3b99460` |
 | Done | 35 landmarks name a page; the cards of the Mission Creek Greenway, Bertram Creek Beach and the Gyro Beach zipline are corrected |
 | Not done | 24 of the 59: see [LANDMARK-SOURCES.md](../LANDMARK-SOURCES.md) |
 | Reviewed | an agent that built none of it opened every page and list again, 29 December 2026: no wrong link, no contradiction; four wordings in the record put right after it |
