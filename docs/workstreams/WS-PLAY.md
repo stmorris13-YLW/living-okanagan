@@ -18,6 +18,14 @@
 | Modifies | `web/src/main.ts` `web/src/live/world.ts` `web/src/ui/pick.ts` `web/src/ui/clock.ts` `web/src/engine/camera.ts` `web/src/engine/engine.ts` `web/src/engine/post.ts` `web/src/engine/tiles.ts` `web/src/engine/trees.ts` `cities/kelowna/city.json`. Still to come: `cities/kelowna/registry/sources.json` `cities/kelowna/places/rutland.json` `cities/kelowna/tests/layers.txt` `CHANGELOG.md` |
 | Depends on | nothing |
 | Next action | main is merged in when the user agrees (21 commits behind, over the limit of 15). Until then only tests and the files owned here. Then the source records, builds, review by another |
+| Tests | on `0b11f49`, without the newer main: types clean; Kelowna's suite and Boston's pass; the 27 Python test files pass. Builds not run. Looked at in a container without a graphics card, at the lowest quality: all 13 drawn playgrounds from close by at 960x600, one at 390x780, one on a winter night, and leaving the look round. Not tried: a real phone |
+| Stopped at | `0b11f49` |
+| Done | 38 play parks as a layer with cards, 15 of them with a list of what stands there; 13 of those drawn piece by piece and to be looked round from close by (Quilchena and Gyro Beach keep the model of the map); shade, slope and distances measured; tests |
+| Not done | main merged in (waits for the user); the source record in `cities/kelowna/registry/sources.json`, without which the card says "Source, basis and date not known"; the text on this playground in `cities/kelowna/places/rutland.json`; `CHANGELOG.md` and the docs; the builds; lists for the other 23 parks |
+| Reviewed | no: shared code and data, so somebody other than the builder has to |
+| Defects | the one found was put right: `637774e` had a preset among the groups of layers in `city.json`, which broke the list of layers |
+| Decisions | the user's: whether main is merged into this branch. The agent's own: where a piece stands, its colours and its look are representative, and the page says so; five outlines are plain shapes, because the map has none; old houses in Burne Park are left out, because the City's park covers them (an inference); kelowna.ca refuses automated reading, and that was not got round |
+| Ready to integrate | no |
 
 ## Overlap with WS-DISCOVERY (`claude/keen-heisenberg-age7ve`, `3552d7e`)
 
