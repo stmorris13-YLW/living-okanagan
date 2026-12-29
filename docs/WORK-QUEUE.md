@@ -27,7 +27,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q015 | Vernon's fifteen cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 26 December 2026: fifteen cards and three views of Vernon in `cities/kelowna/places/vernon.json`, without models and without a map release; branch `claude/vernon-landmarks` | nothing |
 | Q016 | The map 9 km further north, with SilverStar built like Big White | MAP-011, MAP-022 | implementation | complete | authorised by the user, 26 December 2026: the map's north edge moved about 9 km for SilverStar, built like Big White, beginning with the size of the packed map; on a branch, the map release a yes of its own; branch `claude/silverstar` | nothing |
 | Q017 | Governance hardening: rules and records checked against the repository, for any agent | none: how work is done, not the map | implementation | complete | authorised by the user, 29 December 2026: audit the governance and harden it (GOV-01 to GOV-07 and the build skill): reconciliation, GitHub enforcement, merge policy, validation by risk, handovers, branch lifecycle, compliance checks; on an isolated branch, without a merge, a release, a deleted branch or a change to a decision; branch `claude/nifty-cray-dmrtlf` | nothing |
-| Q019 | Performance monitoring: ten fixed views, one command | MAP-054 | implementation | review | authorised by the user, 29 December 2026: build one command that measures ten fixed views, keeps the results and flags slowdowns; no paid service, no tracking of visitors, no merge; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q019 | Performance monitoring: ten fixed views, one command | MAP-054 | implementation | review | authorised by the user, 29 December 2026: build one command that measures ten fixed views, keeps the results and flags slowdowns; no paid service, no tracking of visitors, no merge. The same day: the limits as proposed, and a free GitHub workflow that checks the site twice a day; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q020 | What happens when a data feed fails | MAP-055 | implementation | review | authorised by the user, 29 December 2026: review every feed for failure, delay and bad data, with a table and tests, and put right what is wrong in the server and the feeds; server, feeds and tests only, page changes are written up and not made; no merge; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q021 | Phone use: a list of faults | MAP-008 | assessment | review | authorised by the user, 29 December 2026: the assessment of the map on a phone, on emulated phones only; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q022 | Shorelines and lake levels: what is wrong, and which sources exist | MAP-014 | assessment | review | authorised by the user, 29 December 2026: the assessment of shorelines and lake levels; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
@@ -37,6 +37,8 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q026 | The ground round Vernon from the laser survey | MAP-058 | implementation | review | authorised by the user, 29 December 2026: the ground around Vernon built from the federal laser survey and tested, with pictures before and after and the new size of the map; on a branch only, no map release and nothing live without a separate yes; branch `claude/vernon-ground` |
 | Q027 | The age of the weather, and warnings out of reach | MAP-055 | implementation | review | authorised by the user, 29 December 2026: the age of the weather line, no hill figure from old snow stations, and a line when weather warnings cannot be reached; branch `claude/sharp-fermat-eyaz83` | Q006, Q020 |
 | Q028 | Two faults of the layers: lost choices, vanishing marks | MAP-057 | implementation | review | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` | Q006 |
+| Q029 | The phone: panels, places in sight, room for a finger | MAP-008 | implementation | in_progress | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` | Q021, Q006 |
+| Q030 | The first visit: a line that moves, and a trial of coarse heights | MAP-008 | implementation | in_progress | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` | Q021 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -449,7 +451,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Mode | implementation |
 | State | review |
 | Readiness | no hard dependency is open |
-| Authorisation | authorised by the user, 29 December 2026: build one command that measures ten fixed views, keeps the results and flags slowdowns; no paid service, no tracking of visitors, no merge; branch `claude/sharp-fermat-eyaz83` |
+| Authorisation | authorised by the user, 29 December 2026: build one command that measures ten fixed views, keeps the results and flags slowdowns; no paid service, no tracking of visitors, no merge. The same day: the limits as proposed, and a free GitHub workflow that checks the site twice a day; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | the criteria of MAP-054 are met |
 | Handover | [PERFORMANCE.md](PERFORMANCE.md): how to run it, what the machine it ran on can and cannot measure, the first results |
 
@@ -617,6 +619,42 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Handover | the tests, what was compared |
 
 It was number 26 until that number reached main with the ground round Vernon; the commit messages of 29 December 2026 still call it that.
+
+### Q029
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-008, steps 1 to 3 of [the phone assessment](PHONE-FAULTS.md#steps-in-order) |
+| Objective | On a phone a panel leaves the map in sight, a card never hides its place, and everything can be pressed with a finger |
+| Outcome | panels of about half the screen with a close button; a place in the middle of the map that is left, also in tours and when following a bus; controls of 44 px; the list of keys in Settings where it belongs |
+| Priority | P1 |
+| Depends on | Q021, and Q006, which holds the page's files. Decision: none |
+| Workstreams | WS-COURTS has changed `app.ts`, `main.ts` and `style.css` on its branch |
+| Before starting | Q006 is on the same branch |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no condition is open |
+| Authorisation | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | the three emulated phones are measured again both ways up: half the map or more is left beside a panel upright, the place is in sight beside its card, no control but links in text is under 44 px; a computer looks as before |
+| Handover | the measurements before and after, the pictures |
+
+### Q030
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-008, step 7 of [the phone assessment](PHONE-FAULTS.md#steps-in-order) |
+| Objective | A first visit on a slow connection does not look stuck, and it is known whether it can be made shorter |
+| Outcome | the line on the loading picture follows the download; pictures of the map with coarse heights beside the full ones, with sizes and times |
+| Priority | P1 |
+| Depends on | Q021. Decision: whether the coarse file is worth a map release, after the pictures |
+| Workstreams | none other |
+| Before starting | read `web/src/engine/tiles.ts` |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no condition is open |
+| Authorisation | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | on a slowed connection the line moves as the file comes; hills, shores and towns are compared in pictures; nothing of the map file, its format or its release has changed |
+| Handover | the pictures, the sizes, a recommendation |
 
 ## Conflicts found, for the user to settle
 

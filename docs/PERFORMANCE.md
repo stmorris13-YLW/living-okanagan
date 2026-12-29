@@ -12,8 +12,8 @@ CITY=kelowna node tools/dev/perf.mjs views            # measure, and compare wit
 CITY=kelowna node tools/dev/perf.mjs views --keep     # the same, and keep it for next time
 ```
 
-It ends with **0** when nothing got worse, **1** when something did, and **2** when it could not be told: the measuring failed, or a view was
-left out, or the two runs are of different kinds. The first run of a kind ends with 0, and says that there is nothing to compare it with.
+It ends with **0** when nothing got worse, **1** when something did, and **2** when it could not be told: the measuring failed, or a view
+that was asked for could not be compared, or the two runs are of different kinds. With `--only`, only those views are judged. The first run of a kind ends with 0, and says that there is nothing to compare it with.
 
 More, when needed:
 
@@ -46,7 +46,7 @@ to be kept for that.
 | time of a frame | the time between two pictures; 16.7 ms is 60 a second | 20 % and 1.5 ms, with a graphics card only |
 
 A change has to pass both the share and the size, so that a small number may move without an alarm. The limits are in `LIMITS` in
-`tools/dev/perf-judge.mjs`. They are a proposal, not yet approved (question 1 [below](#what-you-have-to-decide)): the counted ones are well clear of the spread below, and the two times are a guess,
+`tools/dev/perf-judge.mjs`. The user approved them for now on 29 December 2026: the counted ones are well clear of the spread below, and the two times are a guess,
 because nobody has run this on a machine with a graphics card yet.
 
 So that two runs see the same, the day, the hour and the quality are fixed, and the page is told that the server is away. **Buses, aircraft,
@@ -75,7 +75,7 @@ whole runs are kept, and only with `--keep`: one after each map release, and one
 goes where `--out` says; `data/` is ignored by git and a good place.
 
 A run is compared with the newest kept one of its kind. If it is also worse than the first of that kind, that is printed too, for a slow
-creep that no single step gives away.
+creep that no single step gives away. It does not change the number the run ends with.
 
 ## The first results
 
@@ -111,7 +111,7 @@ run ended with 1.
 node tools/dev/site.mjs https://living-okanagan.onrender.com
 ```
 
-It asks `/api/health` and `/api/sources`, once each, and puts no load on the site.
+It asks `/api/health` and `/api/sources`, once each, and puts no load on the site. When the site was asleep it waits a good minute for the feeds to answer, and asks again.
 
 | It says | Ends with | When |
 |---|---|---|
@@ -124,13 +124,14 @@ It asks `/api/health` and `/api/sources`, once each, and puts no load on the sit
 The live site sleeps after 15 minutes without visitors, and this check wakes it, which uses up the free hours of its plan. A few times a day
 does no harm; every few minutes would keep it awake for good.
 
+**By itself, twice a day.** `.github/workflows/site.yml` runs the same check, once it is on main, and fails only when the site is NOT WELL; GitHub then writes to whoever last changed its hours. To stop it: Actions,
+site, the three dots, Disable workflow. The user agreed to it on 29 December 2026.
+
 ## What you have to decide
 
 | No. | Question | Recommendation |
 |---|---|---|
-| 1 | Are the limits right: 5 % for what is counted, 10 % for textures and memory? | **Yes, for now.** Two runs of one state came out the same, and a change of 8 % on purpose was caught |
-| 2 | Should the site be checked by itself? | **Yes, twice a day**, by a free GitHub workflow that fails, and so writes to you, only when the site is NOT WELL. It would wake the sleeping site twice a day. It is a new workflow and needs a yes of its own |
-| 3 | Will the ten views be run once on a computer with a graphics card? | **Yes, once, after the next release.** Only that shows how smooth the map is |
+| 1 | Will the ten views be run once on a computer with a graphics card? | **Yes, once, after this branch is live.** Only that shows how smooth the map is |
 
 ## The other tools
 

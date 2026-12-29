@@ -68,8 +68,9 @@ export default (CITY.transit ?? []).map((f) => {
           },
         });
       }
-      // buses that all stand still in time are a fault. A feed with none in it may only be a quiet night, whatever its hour says
-      if (!out.length && d.vehicles.length && d.t && now - d.t > 10 * 60e3) throw new OldAnswer(`the vehicle positions are ${Math.round((now - d.t) / 60e3)} minutes old`);
+      // a feed whose own hour is old, or that gives none, and whose buses all stand still in time is a fault. One with no bus in it may only be a quiet night, and one
+      // that is written now with old positions tells of parked buses
+      const last = Math.max(d.t ?? 0, ...d.vehicles.map((v) => v.t ?? d.t ?? now)); if (!out.length && d.vehicles.length && now - last > 10 * 60e3) throw new OldAnswer(`the vehicle positions are ${Math.round((now - last) / 60e3)} minutes old`);
       ctx.setEntities(out);
     },
   });

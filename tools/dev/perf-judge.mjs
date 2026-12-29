@@ -61,6 +61,8 @@ export function spread(runs) {
   } return out;
 }
 
+/** seconds a server has after its start before it is asked how its feeds are: a sleeping site is woken by the question itself */
+export const WAKING = 75;
 const span = (ms) => (ms < 90e3 ? `${Math.round(ms / 1e3)} s` : ms < 5400e3 ? `${Math.round(ms / 60e3)} min` : `${Math.round(ms / 3600e3)} h`);
 /**
  * A site and its feeds, from what /api/health and /api/sources answered. `ill`: visitors see something broken. `look`: a feed is silent
@@ -70,7 +72,7 @@ export function site(health, sources, now) {
   const ill = [], look = [], notes = [], feeds = (Array.isArray(sources) ? sources : []).filter((s) => s.health);
   if (typeof health?.uptimeS !== 'number') return { state: 'ill', ill: ['/api/health did not answer as this project\'s server does'], look, notes };
   if (!Array.isArray(sources)) ill.push('/api/sources did not give its list');
-  if (!health.sources?.total) ill.push('no feed is switched on'); else if (!health.ok) ill.push('no feed works');
+  if (!health.sources?.total) ill.push('no feed is switched on'); else if (!health.ok) (health.uptimeS < WAKING ? look : ill).push(health.uptimeS < WAKING ? 'the server has only just started, and no feed has answered yet' : 'no feed works');
   const on = feeds.filter((s) => s.health.state !== 'dormant'), young = health.uptimeS < 900, silent = [];
   for (const s of on) {
     const h = s.health, last = h.lastSuccess ?? s.lastSuccess, age = last ? now - last : null, said = last ? `last answer ${span(age)} ago` : 'no answer yet', due = Math.max(3 * h.intervalMs, 1800e3);

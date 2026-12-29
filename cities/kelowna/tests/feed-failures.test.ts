@@ -71,6 +71,10 @@ describe('a source that answers, but not as it should', () => {
   it('takes a feed with no bus in it for a quiet night, even when its hour is old', async () => {
     const quiet = Buffer.from(SENT.bct, 'base64').subarray(0, 15); net((u) => (/vehicleupdates/.test(u) ? { bytes: quiet } : 503), NOW); const f = await feed(CASES[0].file, 'transit-bct'); f.later(5 * H); await f.poll(); expect(f.r.health).toMatchObject({ state: 'ok', failures: 0 });
   });
+  it('takes old positions in a feed that is written now for parked buses', async () => {
+    const now = Buffer.from(SENT.bct, 'base64'), hour = (t: number) => { let s = Math.round(t / 1000); for (let i = 10; i < 15; i++) { now[i] = (s % 128) | (i < 14 ? 128 : 0); s = Math.floor(s / 128); } }; expect(now[9]).toBe(0x18);   // the header's hour, five bytes
+    hour(NOW + 5 * H); net((u) => (/vehicleupdates/.test(u) ? { bytes: now } : 503), NOW); const f = await feed(CASES[0].file, 'transit-bct'); f.later(5 * H); await f.poll(); expect(f.r.health).toMatchObject({ state: 'ok', failures: 0 }); expect(f.s.entities.size).toBe(0);
+  });
   it('does not call it a fault when no bus is out: the feed says so, and when', async () => {
     const quiet = Buffer.from(SENT.bct, 'base64').subarray(0, 15); net((u) => (/vehicleupdates/.test(u) ? { bytes: quiet } : 503), NOW); const f = await feed(CASES[0].file, 'transit-bct'); await f.poll(); expect(f.r.health.state).toBe('ok'); expect(f.s.entities.size).toBe(0);
   });

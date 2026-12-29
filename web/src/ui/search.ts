@@ -59,10 +59,10 @@ export class Search {
   constructor(private area: (x: number, z: number) => string | null = () => null) {}
   get size() { return this.rows.length; }
   /** Learn what stands still. `hoods`: the names of the areas, so that one can be typed after a name. */
-  learn(l: Thing[], hoods: string[] = []) { this.vocab.clear(); this.reserves = hoods.filter(isReserve); this.rows = l.map((t) => this.row(t)); for (const r of this.rows) if (!r.res) for (const x of words(r.f.slice(1))) this.vocab.set(x, (this.vocab.get(x) ?? 0) + 1); this.hoods = edge(hoods.filter((n) => !isReserve(n)).map(fold).join(' ')); }
+  learn(l: Thing[], hoods: string[] = []) { this.vocab.clear(); this.reserves = hoods.filter(isReserve).map((n) => edge(fold(n)) + ' '); this.rows = l.map((t) => this.row(t)); for (const r of this.rows) if (!r.res) for (const x of words(r.f.slice(1))) this.vocab.set(x, (this.vocab.get(x) ?? 0) + 1); this.hoods = edge(hoods.filter((n) => !isReserve(n)).map(fold).join(' ')); }
   /** a name that was read before is not read again: the feeds have the same ones at every key */
   private read(s: string) { let f = this.seen.get(s); if (f === undefined) { if (this.seen.size > 2e4) this.seen.clear(); this.seen.set(s, (f = fold(s))); } return f; }
-  private row(t: Thing, read = fold): Row { return { t, res: t.sort === 'area' ? isReserve(t.n) : this.reserves.some((n) => t.n.includes(n)), f: edge(read(t.n)), also: (t.also ?? []).filter(([s]) => s).map(([s, w]) => [edge(read(s)), w]), k: edge(read(t.k)) }; }
+  private row(t: Thing, read = fold): Row { return { t, res: t.sort === 'area' ? isReserve(t.n) : this.reserves.some((n) => (edge(read(t.n)) + ' ').includes(n)), f: edge(read(t.n)), also: (t.also ?? []).filter(([s]) => s).map(([s, w]) => [edge(read(s)), w]), k: edge(read(t.k)) }; }
   /** where a thing is, as a word of the query may say it: not by a reserve's name */
   private place(t: Thing) { const a = this.area(t.x, t.z); return edge(a && !isReserve(a) ? fold(a) : ''); }
   /** The best first; of those that fit alike the nearest to `at`. `live`: what the feeds have now. */

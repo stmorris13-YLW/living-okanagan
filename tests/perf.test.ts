@@ -56,6 +56,7 @@ describe('a site and its feeds', () => {
   });
   it('does not cry wolf: a missed turn, a slow feed, a server that has just started', () => {
     expect(state(all({ state: 'stale', lastSuccess: NOW - 600e3 }))).toBe('well'); expect(state(all({ intervalMs: 6 * 3600e3, lastSuccess: NOW - 8 * 3600e3 }))).toBe('well'); expect(state(all({ state: 'starting', lastSuccess: undefined }), { ...health, uptimeS: 60 })).toBe('well');
+    const woken = all({ state: 'starting', lastSuccess: undefined }), asleep = { ok: false, sources: { ok: 0, total: 5 } }; expect(state(woken, { ...asleep, uptimeS: 4 })).toBe('look'); expect(state(woken, { ...asleep, uptimeS: 300 })).toBe('ill');   // a site that the question itself woke is not ill yet
   });
   it('is ill when nothing works, when many feeds are silent at once, or when the answer is not one', () => {
     expect(state(all(), { ...health, ok: false })).toBe('ill'); expect(state([feed('a', { state: 'error' }), feed('b', { state: 'error' }), feed('c'), feed('d')])).toBe('ill'); expect(state(null)).toBe('ill'); expect(state([], {})).toBe('ill'); expect(state([], null)).toBe('ill');
