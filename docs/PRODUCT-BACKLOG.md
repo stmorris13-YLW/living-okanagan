@@ -781,7 +781,7 @@ Accepted when:
 | Value and outcome | Visitors and residents find where to camp, launch, fish and ski. |
 | Scope | Campgrounds, recreation sites, launches and ski areas with operator, season and booking link. |
 | Not included | Booking, availability, fishing regulations beyond a link. |
-| What exists today | Big White is drawn with lifts and runs. Campgrounds from the map data have marks, with private member camps left out. The six provincial campgrounds say when they open, what is there and where to book. |
+| What exists today | Big White is drawn with lifts and runs. Campgrounds from the map data have marks, with private member camps left out. Four of the six provincial campgrounds say when they open, what is there and where to book; Ellison and Kekuli Bay have a plain mark until the user has spoken with the Okanagan Indian Band. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-017. Shared: SI-02, SI-07. Data: provincial recreation sites: answered, terms not read; campgrounds: not tested |
 | Data | OpenStreetMap and Overture, in use. The Province's recreation sites were fetched on 25 December 2026 (137 outlines on the map); their terms were not read. Provincial campgrounds: a lead, not tested. |
 | Technical | Another kind in the outdoors data. |
@@ -1522,7 +1522,7 @@ Accepted when:
 | Value and outcome | The map stays smooth and quick to open as it grows. |
 | Scope | Limits for frame time, memory, first load and traffic by device class; the work needed to keep to them. |
 | Not included | Changing the renderer; lower quality for everyone. |
-| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. The released map is one file of 77 MB, and a visit begins with 9.7 to 10.1 MB, of which 7.0 are the full heights. [What a visit weighs](PERFORMANCE.md#what-a-visit-weighs) proposes limits, and a test holds the city's own lists to them. |
+| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. The released map is one file of 77 MB, and a visit begins with 9.7 to 10.1 MB, of which 7.0 are the full heights. [What a visit weighs](PERFORMANCE.md#limits) has the limits that the user agreed to on 29 December 2026, and a test holds the city's own lists to them. |
 | Depends on | Hard: none. Soft: MAP-054, MAP-057. Shared: SI-10. Decisions: PD-10 |
 | Data | Measurements from MAP-054, on the released map. |
 | Technical | Measure first how the release of 25 December changed things: it added ground, trees, courts and cards at once, and its own notes put opening the map and flying downtown on a phone at about 10.5 MB instead of 9.2. |

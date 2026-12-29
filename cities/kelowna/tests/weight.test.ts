@@ -1,5 +1,5 @@
 // What a visit weighs (docs/PERFORMANCE.md): the city's own lists, compressed as they are sent. A file that outgrows its limit is made smaller, split, or fetched only when it is asked for;
-// or the user agrees to a higher limit. The limits are proposals until then. The land and the squares of the map come from the map release, and are measured by hand.
+// or the user agrees to a higher limit. The user agreed to these on 29 December 2026. The land and the squares of the map come from the map release, and are measured by hand.
 import { readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { expect, it } from 'vitest';
