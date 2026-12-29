@@ -34,10 +34,10 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 
 | Role | Who |
 |---|---|
-| Integration owner | `WS-SILVERSTAR`, for one release, which the user approved on 26 December 2026: SilverStar, Vernon's cards (`claude/vernon-landmarks`) and West Kelowna (`claude/westside-landmarks`), joined on `claude/silverstar`. No other branch without the user's word. WS-RELEASE had the role before. Merging to main stays with the user, on GitHub |
-| Map-release owner | `WS-SILVERSTAR`, for that same release, until the user names another. It is the session that had the role as WS-PENTICTON. Each release still needs the user's yes, and only the user merges it to main |
+| Integration owner | nobody, since 29 December 2026. WS-SILVERSTAR had it last, for the release of 26 December, which is done. The user names the next one when there is something to join. Merging to main stays with the user, on GitHub |
+| Map-release owner | nobody, since 29 December 2026. WS-SILVERSTAR had it last, for that same release. The user names the next one for one release at a time. Each release still needs the user's yes, and only the user merges it to main |
 
-To give a role to a workstream, put its ID here in backticks.
+To give a role to a workstream, put its ID here in backticks. With nobody in it, write the word without backticks: the hooks then let no session join branches or change the released map.
 
 Where a role says that the user merges to main, they press Merge, or add the label `merge-approved` themselves: the workflow `auto-merge` then does it once the checks pass, except what it leaves to be merged by hand (the
 user's decision, 25 December 2026; the label since their request of 29 December). See "Integration" in the protocol.
@@ -116,12 +116,15 @@ What did not agree, or could not be explained:
 
 ## Decisions waiting for the user
 
-1. **Who decides what**: the roles above, and the questions still open in [INTEGRATION.md](INTEGRATION.md#what-has-happened-since).
-2. **Protection** of `main` and `tiles` on GitHub, which is off (looked up on 29 December 2026). The settings are ready to import: [DEPLOY.md](DEPLOY.md#protecting-main-and-tiles).
-3. **Both roles** are still with WS-SILVERSTAR, for a release that is done. Name the next one when there is a release, or write `nobody`.
-4. **Which finished tasks are finished**: every workstream whose commits are all on main, and which does not say "complete". `npm run governance` lists them.
+1. **What is left open** in [INTEGRATION.md](INTEGRATION.md#what-has-happened-since).
+2. **Whether the paused workstreams go on**: WS-NORTHEND, with four commits that main lacks, WS-BEACHES, WS-COURTS, WS-KETTLE, WS-MIDTOWN, WS-MISSION and WS-PANDOSY. Each says in its entry what is left.
+3. **WS-GOLF**: a look at golf on the live map, which its entry still asks for.
+
+WS-GOVERNANCE stays open although its work is on main, because it is the owner of the rules and hooks. Complete, it would own nothing, and any session could change them without asking.
 
 The rest of what waits is in the audit, which is always newer than this page.
+
+Settled on 29 December 2026: the protection of `main` and `tiles`, which the user switched on; both roles, held by nobody until the next release; which finished tasks are finished, where the user left the judgement to WS-HARDENING and each entry says so.
 
 Settled: the numbers, by the release of 25 December.
 

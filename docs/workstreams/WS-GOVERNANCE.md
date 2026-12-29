@@ -17,4 +17,4 @@
 | Interfaces | the layout of this file, which the hooks read |
 | Tests | types; tests and builds for Boston, Kelowna and Seattle; the bake's own tests; a full Kelowna bake, not looked at on screen: all pass (24 December 2026). The hooks ran in one live Claude Code session on this branch (24 December): the start report appeared, a build was stopped, a checkpoint dry run passed. Pushing to main, an unregistered branch and a real checkpoint commit were tried only by calling the hook |
 | Depends on | nothing |
-| Next action | the user reviews the pull request |
+| Next action | none of its own: the pull request is merged. It stays open as the owner of the rules and hooks, until the user names another |

@@ -72,9 +72,9 @@ sources are restored from disk so a restart neither blanks the city nor re-polls
 
 ## Protecting main and tiles
 
-For living-okanagan, whose live site is built from `main`. The settings are GitHub's own and only the owner can switch them on; until then nothing on GitHub stops a direct push to `main`. `npm run governance` says whether they are on.
+For living-okanagan, whose live site is built from `main`. The owner switched both on, on 29 December 2026. The settings are GitHub's own and only the owner changes them; `npm run governance` says whether they are still on.
 
-They are ready in `.github/rulesets/`, for GitHub to import: on the repository's page, **Settings > Rules > Rulesets > New ruleset > Import a ruleset**, pick the file, look it over, **Create**. Once for each file.
+They are kept in `.github/rulesets/`. To put them on again, or on another repository, GitHub imports them: on the repository's page, **Settings > Rules > Rulesets > New ruleset > Import a ruleset**, pick the file, look it over, **Create**. Once for each file.
 
 | File | What it does | What it is for |
 |---|---|---|
