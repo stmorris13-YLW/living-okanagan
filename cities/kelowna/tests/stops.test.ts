@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { byId, idOf, Search, shown, type Thing } from '../../../web/src/ui/search.ts';
-import { byDay, often, size, Stops, type StopsFile } from '../../../web/src/live/stops.ts';
+import { byDay, NEAR, NEAREST, often, rides, size, Stops, type StopsFile } from '../../../web/src/live/stops.ts';
 
 const F = JSON.parse(readFileSync(new URL('../static/city/stops.json', import.meta.url), 'utf8')) as StopsFile, at = (sys: number, name: RegExp, route: string) => F.stops.filter((s) => s[0] === sys && name.test(s[1])).flatMap((s) => s[4].filter((l) => l[0] === route).map((l) => l[2]));
 
@@ -15,6 +15,24 @@ describe('the bus stops of the valley', () => {
     expect(F.systems.map((s) => s.n)).toEqual(['Kelowna Regional', 'Vernon Regional', 'South Okanagan-Similkameen']); expect(F.stops.length).toBeGreaterThan(1400);
     for (const s of F.systems) { expect(s.from < F.days[0] && F.days[3] <= s.to).toBe(true); expect(s.u).toMatch(/^https:\/\/www\.bctransit\.com\//); }
     for (const [sys, n, x, y, lines, ends] of F.stops) { expect(F.systems[sys], n).toBeTruthy(); expect(Math.abs(x) < 80e3 && Math.abs(y) < 80e3).toBe(true); expect(lines.length).toBeGreaterThan(0); for (let i = 0; i < 4; i++) expect(!!ends[i], `${n} ${i}`).toBe(lines.some((l) => l[2][i] > 0)); }
+  });
+  it('tells a place its nearest stop, and one with far more buses if that is near too', () => {
+    const S = new Stops(); expect(S.near(0, 0)).toBeNull(); S.file = { ...F, land: [] }; let two = 0, none = 0; expect(S.near(0, 90e3)).toBeNull();
+    for (let x = -20e3; x < 20e3; x += 370) for (let y = -10e3; y < 10e3; y += 410) {
+      const b = S.near(x, -y, '2026-12-30'), d = F.stops.map((s) => Math.hypot(s[2] - x, s[3] - y)), m = Math.min(...d); if (!b) { none++; expect(m).toBeGreaterThan(NEAREST); continue; }
+      expect(b.stops[0].m).toBeCloseTo(m, 6); expect(b.title).toBe(m <= NEAR ? 'Near a bus' : 'Nearest bus stop'); expect(b.from.every(([n, u]) => /BC Transit \(timetable read \d{4}-\d\d-\d\d\)$/.test(n) && /^https:/.test(u!))).toBe(true);
+      const n = (at: { n: string; x: number; z: number }) => F.stops.find((s) => s[1] === at.n && s[2] === at.x && s[3] === -at.z)![4][0][3]; if (b.stops[1]) { two++; expect(b.stops[1].m).toBeLessThanOrEqual(NEAR); expect(n(b.stops[1].at)).toBeGreaterThanOrEqual(2 * n(b.stops[0].at)); }
+    }
+    expect(two).toBeGreaterThan(20); expect(none).toBeGreaterThan(1000);
+    const q = F.stops.find((s) => s[1] === 'Queensway Exchange Bay C')!; expect(S.near(q[2], -q[3], '2026-12-30')!.stops[0]).toMatchObject({ m: 0, say: expect.stringMatching(/by route 1, Monday to Thursday from 7:00 to 19:00/) }); expect(S.near(q[2], -q[3], '2027-06-01')!.stops[0].say).toBe('The timetable read here ended on 24 April 2027.');
+  });
+  it('says nothing of the bus on reserve land, in the towns too', () => {
+    const S = new Stops(); S.file = F; expect(F.land.length).toBeGreaterThan(3); let n = 0; const b = JSON.parse(readFileSync(new URL('../static/city/stops.json', import.meta.url), 'utf8')) as StopsFile; const T = new Stops(); T.file = { ...b, land: [] };
+    for (const p of F.land) for (let i = 0; i < p.length; i += 2) for (const [dx, dy] of [[40, 0], [-40, 0], [0, 40], [0, -40]]) if (T.near(p[i] + dx, -(p[i + 1] + dy)) && !S.near(p[i] + dx, -(p[i + 1] + dy))) n++; expect(n).toBeGreaterThan(20);
+  });
+  it('says nothing of the bus where a place has no one point', () => {
+    for (const k of ['Winery', 'Public school', 'Hill park', 'Mountain park', 'Trailhead', 'Park by the lake', 'Lake and regional park']) expect(rides({ k }), k).toBe(k !== 'Lake and regional park'); for (const k of ['Hill', 'Mountain', 'Extinct volcano', 'Water', 'Street', 'Trail, 1.1 km', 'Trail along the creeks', 'Ecological reserve', 'Motor race, each May', 'Wineries along Boucherie Road']) expect(rides({ k }), k).toBe(false);
+    expect(rides({ k: 'Bus stop', sort: 'stop' })).toBe(false); expect(rides({ k: 'Neighbourhood', sort: 'area' })).toBe(false); expect(rides({ k: 'x', id: 'trail:4' })).toBe(false);
   });
   it('says days that are alike once', () => { expect(byDay(['71', '71', '43', '33'])).toBe('71 Mon to Fri, 43 Sat, 33 Sun'); expect(byDay(['5', '5', '5', '5'])).toBe('5 every day'); expect(byDay(['5', '7', 'none', 'none'])).toBe('5 Mon to Thu, 7 Fri, none Sat to Sun'); });
   it('says how often the best route comes, and never adds two up', () => {

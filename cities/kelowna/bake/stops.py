@@ -5,7 +5,8 @@
 --week is the Monday of an ordinary week, without holidays. Monday to Thursday are counted as one where they are alike; where a route runs on some of them only, its days are named. Friday is told apart, because more buses run on its evening. The way a stop is counted
 is that of docs/BUS-SERVICE.md (cities/kelowna/audit/buses.py): each trip where one can get on, not where it ends. "Often" is the best single route in one direction from 7:00 to 19:00.
 Many routes run at the two peaks only: where the longest wait is more than half as long again as an even one, that wait is kept too, and the card tells it instead of "about every".
-Stops on reserve land are left out (docs/PRODUCT-BACKLOG.md, PD-13): the communities are consulted first. How many is printed, and stands in the file."""
+Stops on reserve land are left out (docs/PRODUCT-BACKLOG.md, PD-13): the communities are consulted first. How many is printed, and stands in the file.
+So do the outlines of that land where a stop is within a kilometre ("land"), never drawn: the card of a place there does not say what bus is near."""
 import collections, csv, datetime, io, json, os, re, sys, urllib.request, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', '..', 'tools', 'bake')]
 SYSTEMS = [('47', 'Kelowna Regional', 'kelowna'), ('14', 'Vernon Regional', 'vernon'), ('15', 'South Okanagan-Similkameen', 'south-okanagan-similkameen')]
@@ -63,6 +64,14 @@ def lines(ways, heads):
     L.sort(key=lambda l: (-l[3], -sum(l[2]), int(re.sub(r'\D', '', l[0]) or 0))); every = [sorted(t for d in week.values() for t in d)] + [sorted(t for d in ways.values() for t in d[i]) for i in (4, 5, 6)]
     return L, [[d[0], d[-1]] if d else 0 for d in every]
 
+def quiet(land, points, near=1000, room=12):
+    """the outlines of land where a point is within `near` metres, a little wide and in few corners, as [x, y, x, y, ...]: nothing of the land is outside them"""
+    import shapely
+    at = shapely.multipoints(points); parts = [g for g in shapely.get_parts(land) if g.distance(at) <= near]
+    if not parts: return []
+    wide = shapely.simplify(shapely.union_all([shapely.buffer(g, room * 2) for g in parts]), room)
+    out = [[round(v) for c in shapely.get_coordinates(g.exterior)[:-1] for v in c] for g in shapely.get_parts(wide)]; whole = shapely.union_all([shapely.make_valid(shapely.Polygon([(p[i], p[i + 1]) for i in range(0, len(p), 2)])) for p in out]); assert whole.covers(shapely.union_all(parts)), 'an outline is too narrow'; return out
+
 def main(week='20270111', fresh=False):
     import shapely
     from geo import CITY_DIR, ROOT, to_local, N, E, S, W
@@ -84,9 +93,9 @@ def main(week='20270111', fresh=False):
             if land.intersects(q): left['on reserve land'] += 1; continue
             L, ends = lines(out[s['stop_id']], to[s['stop_id']]); stops.append([i, said(s['stop_name']), round(q.x), round(q.y), L, ends, number(s)])
     assert len({(s[0], s[6]) for s in stops}) == len(stops), 'two stops of one system have one number'     # where two systems use one stop it has the same number in both, and a card for each
-    stops.sort(key=lambda s: (s[0], s[1], s[2])); row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
+    stops.sort(key=lambda s: (s[0], s[1], s[2])); row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False); outlines = quiet(land, [s[2:4] for s in stops])
     with open(os.path.join(CITY_DIR, 'static', 'city', 'stops.json'), 'w', encoding='utf8') as o:
-        o.write('{"note":"made by cities/kelowna/bake/stops.py",\n"read":' + row(min(read)) + ',\n"days":' + row([iso(days[i]) for i in SHOWN]) + ',\n"reserve":' + str(left['on reserve land']) + ',\n"systems":' + row(systems) + ',\n"stops":[\n' + ',\n'.join(map(row, stops)) + ']}\n')
+        o.write('{"note":"made by cities/kelowna/bake/stops.py",\n"read":' + row(min(read)) + ',\n"days":' + row([iso(days[i]) for i in SHOWN]) + ',\n"reserve":' + str(left['on reserve land']) + ',\n"land":' + row(outlines) + ',\n"systems":' + row(systems) + ',\n"stops":[\n' + ',\n'.join(map(row, stops)) + ']}\n')
     print(len(stops), 'stops', dict(collections.Counter(s[0] for s in stops)), 'left out', dict(left)); return stops
 
 if __name__ == '__main__': main(sys.argv[sys.argv.index('--week') + 1] if '--week' in sys.argv else '20270111', '--fresh' in sys.argv)

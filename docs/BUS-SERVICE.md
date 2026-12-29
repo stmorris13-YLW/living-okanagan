@@ -76,7 +76,11 @@ BC Transit must be named as the source, and its marks not used. The terms are in
 
 **Built on 29 December 2026** (Q061, Q062): the file, `cities/kelowna/static/city/stops.json`, made by `cities/kelowna/bake/stops.py`, and the layer "Bus stops", off until it is asked for. Of the stops of the three systems, 1,548 are on it: 198 lie off the map, 20 have no
 bus in an ordinary week, and 13 on reserve land are left out until the communities have been consulted (PD-13). A mark is larger where a bus comes more often, in place of a colour, which not everybody can tell apart. Friday is counted apart, and a route that runs on some of Monday to Thursday only names its days. The ten stops above are held by
-`cities/kelowna/tests/stops.test.ts`. When a timetable ends the card says so; then run `stops.py --fresh`, with `--week` and the Monday of an ordinary week. Step 3 waits: it changes the cards of all places, on which another workstream is at work.
+`cities/kelowna/tests/stops.test.ts`. When a timetable ends the card says so; then run `stops.py --fresh`, with `--week` and the Monday of an ordinary week.
+
+**Step 3, built on 29 December 2026** (Q076): the card of a place that stands at one point has a part "Near a bus": the nearest stop of the map, how far it is in a straight line, and how often its best route comes; and a second stop where
+one within 400 m has a bus at least twice as often. Of 2,500 places, about 1,000 are within 400 m of a stop, and 300 more within a kilometre, where the part is called "Nearest bus stop". Farther than that nothing is said. Mountains, lakes, trails, streets and
+neighbourhoods have no such part, since the distance from their middle would tell nothing. The stops are fetched when the first such card opens. On reserve land no card has it, for the reason in PD-13: the file holds the outlines of that land where a stop is near, and they are never drawn.
 
 ## Not done
 

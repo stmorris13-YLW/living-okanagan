@@ -26,4 +26,7 @@ assert stops.number({'stop_id': '103079', 'stop_code': '103079'}) == '103079'
 for bad in ({'stop_id': '103079', 'stop_code': '7'}, {'stop_id': 'x', 'stop_code': 'x'}):
     try: stops.number(bad); raise SystemExit('a number that will not last went through')
     except AssertionError: pass
+import shapely
+two = shapely.union_all([shapely.box(0, 0, 500, 300), shapely.Point(9000, 0).buffer(400)]); got = stops.quiet(two, [[1200, 100]]); assert len(got) == 1 and len(got[0]) <= 24, got      # the near one alone, in few corners
+assert min(got[0]) < 0 and stops.quiet(two, [[5000, 5000]]) == []
 print('ok')
