@@ -20,7 +20,7 @@
 | Depends on | nothing. WS-DISCOVERY changes other lines of the same two documents |
 | Tests | `tests/product-backlog.test.ts` and `cities/kelowna/tests/geographic-programme.test.ts` pass (21 tests). Documents only, so nothing else was run, as `npm run governance -- risk` says |
 | Next action | the user merges the pull request, or says what to change; then which of the four gets a row in the queue |
-| Stopped at | `0c52487` |
+| Stopped at | `83c9416` |
 | Done | MAP-060 to MAP-063 in the backlog, with their dependencies; the ranked list of ten was given to the user in the session |
 | Not done | none |
 | Reviewed | nobody but its builder |
