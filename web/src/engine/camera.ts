@@ -21,7 +21,7 @@ export class CameraRig {
   goal: Pose = { ...this.pose };
   focus = new THREE.Vector3(); private focusY = 10;
   follow: (() => THREE.Vector3 | null) | null = null;
-  onUser: (() => void) | null = null; onFollowLost: (() => void) | null = null;
+  onUser: (() => void) | null = null; onFollowLost: (() => void) | null = null; /** the page sent the map elsewhere, not the visitor's hand */ onSent: (() => void) | null = null;
   private fly: { a: Pose; b: Pose; t: number; T: number; hop: number } | null = null;
   private ptr = new Map<number, { x: number; y: number }>(); private mode: 'pan' | 'rot' | null = null; private grab: THREE.Vector3 | null = null; private pinch = 0; private pinchAng = 0; private vel = { x: 0, z: 0 }; private moved = 0;
   /** how far the middle of the picture lies from that of the screen, in its pixels: now, and where it is going */ private off = { x: 0, y: 0 }; private to = { x: 0, y: 0 };
@@ -55,9 +55,9 @@ export class CameraRig {
   private rayGround(cx: number, cy: number) { return this.groundAt(this.ray(cx, cy), new THREE.Vector3()); }
   flyTo(p: Partial<Pose>, T?: number) {
     const a = { ...this.pose }, b = { ...this.goal, ...p }; b.az = a.az + ((((b.az - a.az) % 360) + 540) % 360) - 180; const d = Math.hypot(b.x - a.x, b.z - a.z), hop = Math.max(0, d * 1.1 - Math.max(a.dist, b.dist)) * 0.8;
-    this.follow = null; this.fly = { a, b, t: 0, T: T ?? clamp(0.9 + Math.log10(1 + d / 400) * 0.9, 0.9, 4), hop }; this.goal = { ...b };
+    this.follow = null; this.fly = { a, b, t: 0, T: T ?? clamp(0.9 + Math.log10(1 + d / 400) * 0.9, 0.9, 4), hop }; this.goal = { ...b }; this.onSent?.();
   }
-  startFollow(fn: () => THREE.Vector3 | null) { this.follow = fn; this.fly = null; this.followBlend = 0; }
+  startFollow(fn: () => THREE.Vector3 | null) { this.follow = fn; this.fly = null; this.followBlend = 0; this.onSent?.(); }
   snap(p: Partial<Pose>) { Object.assign(this.pose, p); Object.assign(this.goal, p); this.fly = null; }
   /** Moves the middle of the picture on the screen: right and down, in its pixels. */
   shift(x: number, y: number) { this.to = { x, y }; }

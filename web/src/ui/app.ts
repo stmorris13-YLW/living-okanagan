@@ -30,6 +30,8 @@ import type { Burned } from '../live/burned.ts';
 import { BurnedKey, RadarKey } from './keys.ts';
 import { told, unreached } from './age.ts';
 import { apart, idOf, mayTell, Search, shortFor, shown, type Thing } from './search.ts';
+/** as long as the second tap of a double tap may take, in ms */
+const TWICE = 450;
 const TEXT = CITY.text ?? {};
 /** The signup belongs to the city's own address: a copy published somewhere else does not show it. */
 const AT_HOME = (() => { if (!CITY.home) return true; try { return [new URL(CITY.home).hostname, 'localhost', '127.0.0.1'].includes(location.hostname); } catch { return false; } })();
@@ -55,7 +57,7 @@ export class App {
     this.panel.setAttribute('aria-labelledby', 'panel-name'); for (const e of [this.bar, this.panel, this.drawer]) this.dock.observe(e); addEventListener('resize', () => this.stand()); this.feedEl.hidden = !this.feedOpen; live.onObs.push(() => this.renderFeed()); live.onEvents.push((a, snap) => { this.renderFeed(); if (!snap && this.notify) this.pushNotes(a); }); live.onState.push(() => this.renderStatus()); setInterval(() => { this.renderStatus(); this.renderFeed(); if (this.open === 'sources' || this.open === 'places') return; }, 15000); setInterval(() => this.renderMast(), 1000); clock.onChange.push(() => { this.renderMast(); this.renderBar(); if (this.open === 'time') this.renderTime(); }); live.onEnv.push(() => this.renderMast());
     en.rig.onFollowLost = () => this.refreshPanel(true); addEventListener('keydown', (e) => this.key(e)); let idle: any; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); if (this.ambient) idle = setTimeout(() => document.body.classList.add('idle'), 3500); }; addEventListener('pointermove', wake); addEventListener('keydown', wake); addEventListener('pointerdown', wake);
     document.addEventListener('visibilitychange', () => (document.hidden ? this.watch.pause() : this.watch.resume())); addEventListener('pagehide', () => this.watch.pause());
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && this.ambient) this.setAmbient(false); }); en.rig.onUser = () => { if (this.still) this.still = 'left'; if (this.ambient) this.cineHold = performance.now() + 25000; }; this.renderMast(); this.renderBar(); this.renderStatus();
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && this.ambient) this.setAmbient(false); }); en.rig.onSent = () => { if (this.still || this.tapped) { this.free(); this.centre(); } }; en.rig.onUser = () => { if (this.still) this.still = 'left'; if (this.ambient) this.cineHold = performance.now() + 25000; }; this.renderMast(); this.renderBar(); this.renderStatus();
   }
   private cineHold = 0; private opts: DisplayOptions;
   say(s: string) { this.toast.textContent = s; this.toast.classList.add('on'); clearTimeout((this.toast as any).t); (this.toast as any).t = setTimeout(() => this.toast.classList.remove('on'), 2800); }
@@ -103,11 +105,16 @@ export class App {
     const back = this.panel.contains(document.activeElement) ? this.back : null; this.back = s ? back : null; if (this.offer) { if (s) this.offer.remove(); else this.root.append(this.offer); }
     const e = s?.t === 'entity' ? this.live.entities.get(s.id) ?? this.fleet.tracks.get(s.id)?.e : undefined;
     this.watch.start(e ? { id: e.id, kind: e.kind, label: e.label, layer: layerOfEntity(e)?.name ?? '' } : null, how);
-    this.sel = s; this.fleet.selected = s?.t === 'entity' ? s.id : null; this.world.selected = s?.t === 'entity' || s?.t === 'event' ? s.id : s?.t === 'place' ? s.poi.id ?? null : null; this.world.invalidate(); this.lastPanel = ''; if (!s) { this.panel.hidden = true; this.still = ''; back?.focus({ preventScroll: true }); if (this.en.rig.follow) this.en.rig.follow = null; return; } this.still = this.tapping ? 'ask' : ''; if (this.tapping) this.tapped = this.tapping; const p = this.where(s); if (fly && s.t === 'entity' && this.fleet.tracks.has(s.id) && MOVING.has(this.fleet.tracks.get(s.id)!.kind)) { this.follow(); } /* a moving thing is followed from the start, at its height, not flown to the ground under it */ else if (fly && p) { const d = this.en.rig.goal.dist; this.en.rig.flyTo({ x: p[0], z: p[1], dist: (s.t === 'place' && s.poi.card?.().dist) || Math.min(d, s.t === 'entity' && MOVING.has((this.live.entities.get(s.id)?.kind ?? 'other') as any) ? 1800 : 2600) }); if (s.t === 'entity' && this.fleet.tracks.has(s.id)) setTimeout(() => this.follow(), 60); } this.refreshPanel(true); this.centre();
+    this.sel = s; this.fleet.selected = s?.t === 'entity' ? s.id : null; this.world.selected = s?.t === 'entity' || s?.t === 'event' ? s.id : s?.t === 'place' ? s.poi.id ?? null : null; this.world.invalidate(); this.lastPanel = ''; if (!s) { this.panel.hidden = true; if (!this.tapping) this.free(); back?.focus({ preventScroll: true }); if (this.en.rig.follow) this.en.rig.follow = null; return; } if (this.tapping) this.still = 'ask'; else this.free(); const p = this.where(s); if (fly && s.t === 'entity' && this.fleet.tracks.has(s.id) && MOVING.has(this.fleet.tracks.get(s.id)!.kind)) { this.follow(); } /* a moving thing is followed from the start, at its height, not flown to the ground under it */ else if (fly && p) { const d = this.en.rig.goal.dist; this.en.rig.flyTo({ x: p[0], z: p[1], dist: (s.t === 'place' && s.poi.card?.().dist) || Math.min(d, s.t === 'entity' && MOVING.has((this.live.entities.get(s.id)?.kind ?? 'other') as any) ? 1800 : 2600) }); if (s.t === 'entity' && this.fleet.tracks.has(s.id)) setTimeout(() => this.follow(), 60); } this.refreshPanel(true); this.centre();
   }
-  /** Choosing something by a tap on the map. The picture stays still, so that the second tap of two finds the same thing under the finger, and moves only if the card came to lie over what was tapped. */
-  tap(x: number, y: number, ground: { x: number; z: number } | null, choose: () => void) { this.tapping = { x, y, ground, t: performance.now(), shift: this.en.rig.shifted }; try { choose(); } finally { this.tapping = null; } }
-  private tapping: { x: number; y: number; ground: { x: number; z: number } | null; t: number; shift: [number, number] } | null = null; private tapped = this.tapping; private still: '' | /* the card may still cover it */ 'ask' | /* the visitor has moved the map since */ 'left' = ''; private stillT: any;
+  /** Choosing something by a tap on the map. For the time of a double tap the picture stays still and the card lets a finger through, so that the second tap finds the same thing. After it the picture moves only if the card came to lie over what was tapped. */
+  tap(x: number, y: number, ground: { x: number; z: number } | null, choose: () => void) {
+    this.free(); this.tapped = { x, y, ground, t: performance.now(), w: innerWidth, drawer: this.covers, shift: this.en.rig.shifted }; this.root.classList.add('tapped'); clearTimeout(this.stillT); this.stillT = setTimeout(() => { this.root.classList.remove('tapped'); this.centre(); }, TWICE + 10);
+    this.tapping = true; try { choose(); } finally { this.tapping = false; }
+  }
+  private tapping = false; private tapped: { x: number; y: number; ground: { x: number; z: number } | null; t: number; w: number; /* a panel was open, and goes */ drawer: boolean; shift: [number, number] } | null = null; private still: '' | /* the card may still cover it */ 'ask' | /* the visitor has moved the map since */ 'left' = ''; private stillT: any;
+  /** The map is on its way elsewhere, or something else was chosen: where the finger was no longer counts. */
+  private free() { this.still = ''; this.tapped = null; this.root.classList.remove('tapped'); }
   private where(s: Sel): [number, number] | null { if (s.t === 'entity') { const t = this.fleet.tracks.get(s.id); if (t) return [t.x, t.z]; const e = this.live.entities.get(s.id); return e ? [toX(e.lon), toZ(e.lat)] : null; } if (s.t === 'event') { const e = this.live.events.get(s.id); if (!e) return null; const v = e.props.venue ? this.world.venues.get(String(e.props.venue)) : null; return e.lat != null ? [toX(e.lon!), toZ(e.lat)] : v ? [toX(v.lon), toZ(v.lat)] : null; } if (s.t === 'obs') { const o = this.live.obs.get(s.id) ?? this.clock.pastObs.find((x) => x.id === s.id); return o?.lat != null ? [toX(o.lon!), toZ(o.lat)] : null; } return s.t === 'place' ? [s.poi.x, s.poi.z] : [s.x, s.z]; }
   // ---- ride along: the camera sits low behind a vehicle and turns as it turns, until the visitor takes the camera back
   private riding: string | null = null; private rideTimer: ReturnType<typeof setInterval> | null = null; private rideOpened = false;
@@ -115,7 +122,7 @@ export class App {
     if (this.sel?.t !== 'entity') return; const id = this.sel.id, rig = this.en.rig, t0 = this.fleet.tracks.get(id); if (!t0) return;
     // high enough to see over the roofs beside a street; a plane or a ferry has open air and wants more room
     const air = t0.kind === 'aircraft' || t0.kind === 'helicopter', sea = t0.kind === 'ferry' || t0.kind === 'vessel';
-    this.still = ''; rig.startFollow(() => this.fleet.pos(id)); rig.goal.dist = air ? 420 : sea ? 260 : 240; rig.goal.tilt = air ? 18 : sea ? 24 : 38; this.riding = id; this.watch.ride();
+    this.free(); rig.startFollow(() => this.fleet.pos(id)); rig.goal.dist = air ? 420 : sea ? 260 : 240; rig.goal.tilt = air ? 18 : sea ? 24 : 38; this.riding = id; this.watch.ride();
     if (!this.rideTimer) { this.en.r.domElement.addEventListener('pointerdown', () => { this.riding = null; }); this.rideTimer = setInterval(() => {
       const t = this.riding ? this.fleet.tracks.get(this.riding) : null; if (!t || !rig.follow) { if (this.riding) { this.riding = null; this.refreshPanel(true); } if (this.rideOpened) { this.rideOpened = false; this.underground(false); } return; }
       rig.goal.az = rig.pose.az + ((((t.hd - rig.pose.az) % 360) + 540) % 360) - 180;         // the short way round
@@ -124,7 +131,7 @@ export class App {
     }, 120); }
     this.refreshPanel(true); this.centre();
   }
-  follow() { if (this.sel?.t !== 'entity') return; const id = this.sel.id; this.still = ''; this.en.rig.startFollow(() => this.fleet.pos(id)); this.en.rig.goal.dist = followDist(this.fleet.tracks.get(id)?.kind ?? '', this.en.rig.goal.dist); this.refreshPanel(true); this.centre(); }
+  follow() { if (this.sel?.t !== 'entity') return; const id = this.sel.id; this.free(); this.en.rig.startFollow(() => this.fleet.pos(id)); this.en.rig.goal.dist = followDist(this.fleet.tracks.get(id)?.kind ?? '', this.en.rig.goal.dist); this.refreshPanel(true); this.centre(); }
   /** The floating legend beside the vehicle being followed (web/src/ui/legend.ts). */
   private floating = new Legend(document.body);
   private legendFor(): void {
@@ -160,11 +167,12 @@ export class App {
   private dock = new ResizeObserver(() => this.stand()); private stand() { const b = document.getElementById('tourbar') ?? (this.bar.hidden ? null : this.bar); const tall = b?.getBoundingClientRect().height ?? 0; document.body.style.setProperty('--dock', tall ? `${Math.ceil(tall) + 8}px` : '0px'); this.centre(); }
   /** On a phone the middle of the map is that of what a panel leaves of it, so that a place is seen beside its card, in a tour and when following a bus too. */
   private centre() {
-    const rig = this.en.rig, e = !small() ? null : !this.drawer.hidden ? this.drawer : !this.panel.hidden ? this.panel : null, r = e?.getBoundingClientRect(), W = innerWidth, H = innerHeight; if (!r?.width) { rig.shift(0, 0); return; }
-    const [x0, x1, y0, y1] = H <= 430 && W > 560 ? [0, r.left, 0, H] : e === this.drawer ? [0, W, r.bottom, H] : [0, W, 62, r.top], t = this.tapped;
+    const rig = this.en.rig, t = this.tapped; if (t && performance.now() < t.t + TWICE) return; /* tap() asks again */
+    const e = !small() ? null : !this.drawer.hidden ? this.drawer : !this.panel.hidden ? this.panel : null, r = e?.getBoundingClientRect(), W = innerWidth, H = innerHeight; if (!r?.width) { rig.shift(0, 0); return; }
+    const [x0, x1, y0, y1] = H <= 430 && W > 560 ? [0, r.left, 0, H] : e === this.drawer ? [0, W, r.bottom, H] : [0, W, 62, r.top];
     if (this.still && t && e === this.panel) {
-      const wait = t.t + 450 - performance.now(), hidden = t.x > x1 - 16 || t.y > y1 - 16; if (wait <= 0 && this.still === 'ask' && hidden) { const s = this.sel, at = s && s.t !== 'place' ? this.where(s) : null, g = at ? { x: at[0], z: at[1] } : t.ground; this.still = ''; if (g) rig.flyTo(g); }
-      else { rig.shift(...t.shift); clearTimeout(this.stillT); if (wait > 0) this.stillT = setTimeout(() => this.centre(), wait + 10); return; }
+      const stale = t.drawer || t.w !== W, hidden = t.x > x1 - 16 || t.y > y1 - 16, ask = this.still === 'ask'; if (!stale && !(ask && hidden)) { rig.shift(...t.shift); return; }
+      const s = this.sel, at = s && s.t !== 'place' ? this.where(s) : null, g = at ? { x: at[0], z: at[1] } : t.ground; this.free(); if (ask && g) rig.flyTo({ x: g.x, z: g.z });
     }
     rig.shift((x0 + x1 - W) / 2, (y0 + y1 - H) / 2);
   }

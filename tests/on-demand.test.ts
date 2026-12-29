@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -9,7 +10,8 @@ import { cityId } from '../shared/city.ts';
  * What the server fetches only when a visitor asks: camera and radar pictures, old maps, a tour's recordings, words from
  * Wikipedia. The real server, with all feeds off, in front of providers that are down, silent or wrong (docs/FEED-FAILURES.md).
  */
-const PORT = 8901, BASE = `http://127.0.0.1:${PORT}`, ROOT = join(import.meta.dirname, '..'), work = mkdtempSync(join(tmpdir(), 'lo-ondemand-')), ANSWERS = join(work, 'answers.json');
+/** a free one, so that the tests of two cities can run side by side */
+const PORT = await new Promise<number>((ok) => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address() as AddressInfo; s.close(() => ok(port)); }); }),  BASE = `http://127.0.0.1:${PORT}`, ROOT = join(import.meta.dirname, '..'), work = mkdtempSync(join(tmpdir(), 'lo-ondemand-')), ANSWERS = join(work, 'answers.json');
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).toString('base64'), JPG = Buffer.from([0xff, 0xd8, 0xff]).toString('base64');
 const say = (a: Record<string, { status?: number; body?: string; b64?: string; type?: string; silent?: true }>) => writeFileSync(ANSWERS, JSON.stringify(a));
 const get = async (p: string) => { const r = await fetch(BASE + p); return { status: r.status, keep: r.headers.get('cache-control') ?? '', type: r.headers.get('content-type') ?? '', text: await r.text() }; };

@@ -7,9 +7,9 @@ const args = process.argv.slice(2), url = (args.find((a) => !a.startsWith('--'))
 const get = async (p, ms) => { const t = performance.now(), r = await fetch(url + p, { signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${p} answered ${r.status}`); return { d: await r.json(), ms: Math.round(performance.now() - t) }; };
 let health, sources, end;
 try {
-  health = await get('/api/health', 20000).catch(async () => { await new Promise((r) => setTimeout(r, 5000)); return get('/api/health', 60000); }); if (health.d?.uptimeS < WAKING) { await new Promise((r) => setTimeout(r, (WAKING + 5 - health.d.uptimeS) * 1000)); health = await get('/api/health', 30000); }
+  health = await get('/api/health', 20000).catch(async () => { await new Promise((r) => setTimeout(r, 5000)); return get('/api/health', 60000); }); for (let i = 0; i < 2 && health.d?.uptimeS < WAKING; i++) { await new Promise((r) => setTimeout(r, (WAKING + 5 - health.d.uptimeS) * 1000)); health = await get('/api/health', 30000); }
   sources = await get('/api/sources', 30000).catch(() => null); } catch (e) { end = { state: 'ill', ill: [`no answer: ${e.cause?.code ?? e.message}`], look: [], notes: [] }; }
-end ??= site(health.d, sources?.d, Date.now());
+end ??= site(health.d, sources?.d, Date.now(), true);
 if (args.includes('--json')) console.log(JSON.stringify({ url, at: new Date().toISOString(), ...end, health: health?.d ?? null, ms: health?.ms ?? null }));
 else {
   const h = health?.d; console.log(`${url}: ${{ well: 'well', look: 'works, but look at this', ill: 'NOT WELL' }[end.state]}`); for (const l of [...end.ill, ...end.look]) console.log(`  ! ${l}`); for (const l of end.notes) console.log(`    ${l}`);

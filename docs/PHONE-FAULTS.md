@@ -40,7 +40,8 @@ The user said yes to steps 1 to 3, the list of keys and the first half of step 7
 
 Measured in Chromium with the same devices, live feeds off; the bus was a made-up one. In every case tried the place asked for was seen beside its card: a card and a
 tour's stop, on the small iPhone and the Android both ways up, and on the large iPhone on its side.
-A second person's check found eleven faults more in the first version, among them a double tap that lost its bus and a list of keys run into one line on phones. They are mended and were tried again. **Not tried on a real phone.**
+A second person's check found eleven faults more in the first version, among them a double tap that lost its bus and a list of keys run into one line on phones. They are mended and were tried again. A second check found six more, among them a map thrown back to a place tapped long before, and
+a double tap lost where the card opens under the finger. These are mended too, and the checker's own trials were run again. **Not tried on a real phone.**
 
 ## What you have to decide
 
