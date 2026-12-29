@@ -12,7 +12,7 @@
 | On main | the four backlog items (pull request 63) |
 | Kind | new |
 | Queue item | `Q060` |
-| Authorisation | the user, 29 December 2026: "List 10, rank by impact and add the most impactful to the backlog". The same day: "Open the pr to put 060 on main. I also like where am I. I love places to eat and stay. I love the postcard aspect", read as a yes to the pull request and to those three as proposed items. Documents only. Not: building any of them, the merge. Later that day, asked which of the four to build first: "Where am I. 63 merged", read as a yes to building MAP-061 on this branch. Not: a pull request for it, a merge, a map release |
+| Authorisation | the user, 29 December 2026: "List 10, rank by impact and add the most impactful to the backlog". The same day: "Open the pr to put 060 on main. I also like where am I. I love places to eat and stay. I love the postcard aspect", read as a yes to the pull request and to those three as proposed items. Documents only. Not: building any of them, the merge. Later that day, asked which of the four to build first: "Where am I. 63 merged", read as a yes to building MAP-061 on this branch. Then "Yes" to bringing main into this branch, putting right the two clashes and opening the pull request. Not: its merge, a map release |
 | Session | `session_01VtiR9PexHZnDzoTLEkEjzD` |
 | Worktree | the session's own container |
 | Agreed shared files | none |

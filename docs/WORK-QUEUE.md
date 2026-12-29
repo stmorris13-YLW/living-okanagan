@@ -58,6 +58,16 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q047 | Climate history: which records there are, and what can be built | MAP-030 | assessment | complete | authorised by the user, 29 December 2026: the assessment of long weather records in the valley; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
 | Q048 | Peachland and Summerland recognisable: their cards | MAP-022 | implementation | complete | authorised by the user, 29 December 2026: about ten places each for Peachland and Summerland, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
 | Q049 | Naramata and Lumby recognisable: their cards | MAP-022 | implementation | complete | authorised by the user, 29 December 2026: up to ten places each for Naramata and Lumby, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q050 | BC Parks campgrounds: season, sites and where to book | MAP-023 | implementation | review | authorised by the user, 29 December 2026: season dates, sites, facilities and a booking link on their cards, from the open BC Parks data service; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q040 |
+| Q051 | Watershed outlines as a layer | MAP-028 | implementation | review | authorised by the user, 29 December 2026: the outlines of the watersheds that drain into the lakes, step 1 of the assessment; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q046 |
+| Q052 | The usual and the record of each day, as data | MAP-030 | implementation | review | authorised by the user, 29 December 2026: the usual high and low (1991 to 2020) and the records for each day in four towns, step 1 of the assessment; a file, nothing on the page; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q047 |
+| Q053 | The coverage audit knows SilverStar | MAP-010 | implementation | review | authorised by the user, 29 December 2026: the audit run again on the present map, with the area SilverStar; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q054 | Wrong names of parks and fields put right | MAP-021 | implementation | review | authorised by the user, 29 December 2026: names that the owner writes otherwise, such as Kiwanis Park in Penticton; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q044 |
+| Q055 | Recreation centres and public pools | MAP-021 | implementation | review | authorised by the user, 29 December 2026: recreation centres and pools of the towns, each read by hand on a page of its owner; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q041 |
+| Q056 | Trails: which lengths are published, and by whom | MAP-019 | assessment | review | authorised by the user, 29 December 2026: the published trails of the regional district and of BC Parks, compared with those on the map; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q057 | Keyboard and screen reader: an audit | MAP-056 | assessment | review | authorised by the user, 29 December 2026: the audit of keyboard reach, names of controls, contrast and reduced motion; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q058 | Buses: where they go and how often | MAP-035 | assessment | review | authorised by the user, 29 December 2026: what the published timetable gives for frequency and reach; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q059 | BC Parks notices as they are given | MAP-023 | implementation | authorised | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q050, and WS-TEN on main |
 | Q060 | Where am I: the visitor's own position on the map | MAP-061 | implementation | review | authorised by the user, 29 December 2026: MAP-061, "Where am I", the first of MAP-060 to MAP-063 to be built; no merge, no pull request, no map release; branch `claude/inspiring-ramanujan-7ibtg3` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
@@ -1054,6 +1064,186 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Accepted when | each place is one to visit; each fact has a source that is named; each stands where a source puts it; none is on the map twice |
 | Handover | the entry of WS-DISCOVERY |
 | Result | on main and live since 29 December 2026 (pull request 58), accepted by the user that day. What was left out, and why, is in [DISCOVERY-DATA.md](DISCOVERY-DATA.md) |
+
+### Q050
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-023 |
+| Objective | The six provincial campgrounds tell when they open and where to book |
+| Outcome | `cities/kelowna/listed.json` and the card of a campground |
+| Priority | P2 |
+| Depends on | Q040 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Before starting | fetch; look at the branch of WS-TEN |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: season dates, sites, facilities and a booking link on their cards, from the open BC Parks data service; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | season and sites match BC Parks for all six; the card says which season comes next; the booking link opens the page of BC Parks; fires are never stated |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q051
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-028 |
+| Objective | People see which land drains into which creek |
+| Outcome | `cities/kelowna/static/city/o/watersheds.json` |
+| Priority | P2 |
+| Depends on | Q046 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Before starting | fetch; look at the branch of WS-TEN |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the outlines of the watersheds that drain into the lakes, step 1 of the assessment; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | the outlines lie on the ridges of the drawn ground at ten places |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q052
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-030 |
+| Objective | What this day is usually like can be told |
+| Outcome | one file of the city, and the script that makes it |
+| Priority | P2 |
+| Depends on | Q047 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Before starting | fetch; look at the branch of WS-TEN |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the usual high and low (1991 to 2020) and the records for each day in four towns, step 1 of the assessment; a file, nothing on the page; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | ten dates match the source |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q053
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-010 |
+| Objective | The audit and its test hold for the map as it is |
+| Outcome | `cities/kelowna/audit/` and the report |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Before starting | fetch; look at the branch of WS-TEN |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the audit run again on the present map, with the area SilverStar; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | its test passes; what changed since the last run is told |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q054
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-021 |
+| Objective | No place is called by a slip of the pen |
+| Outcome | `cities/kelowna/static/city/outdoors.json` |
+| Priority | P2 |
+| Depends on | Q044 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Before starting | fetch; look at the branch of WS-TEN |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: names that the owner writes otherwise, such as Kiwanis Park in Penticton; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each name changed has a page of the owner; no other name changes |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q055
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-021 |
+| Objective | Where to swim and exercise is on the map |
+| Outcome | `cities/kelowna/places/pools.json`: cards, since each was read by hand |
+| Priority | P2 |
+| Depends on | Q041 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Before starting | fetch; look at the branch of WS-TEN |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: recreation centres and pools of the towns, each read by hand on a page of its owner; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each is open to the public by its owner's page; none is on the map twice |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q056
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-019 |
+| Objective | It is known which trails can be told with an official length |
+| Outcome | `docs/DISCOVERY-DATA.md` |
+| Priority | P2 |
+| Depends on | Q008 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Before starting | fetch; look at the branch of WS-TEN |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the published trails of the regional district and of BC Parks, compared with those on the map; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | ten trails are compared with a published length |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q057
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-056 |
+| Objective | It is known who cannot use the map, and what to mend first |
+| Outcome | [docs/ACCESSIBILITY-AUDIT.md](ACCESSIBILITY-AUDIT.md) |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Before starting | fetch; look at the branch of WS-TEN |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the audit of keyboard reach, names of controls, contrast and reduced motion; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each fault has the way to see it again, and an order to mend them in |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q058
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-035 |
+| Objective | It is known what the timetable can tell |
+| Outcome | [docs/BUS-SERVICE.md](BUS-SERVICE.md) |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Before starting | fetch; look at the branch of WS-TEN |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: what the published timetable gives for frequency and reach; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | the figures for ten stops match the timetable |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q059
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-023 |
+| Objective | A closed trail or a boil water notice shows on the day |
+| Outcome | an adapter and a layer |
+| Priority | P2 |
+| Depends on | Q050, and WS-TEN on main |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Before starting | fetch; look at the branch of WS-TEN |
+| Mode | implementation |
+| State | authorised |
+| Readiness | waits: the list of layers and the kinds of event are being changed by WS-TEN |
+| Authorisation | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each notice links to its park; an ended one goes away |
+| Handover | the entry of WS-DISCOVERY |
 
 ### Q060
 

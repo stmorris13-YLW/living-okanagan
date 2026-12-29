@@ -11,6 +11,16 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Your position stays in the page.** Nothing is asked before you press. It is not stored, sent, or put in the page's address or a link you share.
 - **Engine, for any city:** `locate` in `city.json` turns it on. Without it the page may not ask for a position at all.
 
+### Campgrounds, pools and watersheds (29 December 2026)
+
+- **Provincial campgrounds say when they open**, how many sites there are, what is there, and lead to where one books. From BC Parks, with the day it was read.
+- **Six recreation centres and public pools have a card**, in Vernon, Lavington, Summerland and Penticton. Each links to its owner's page.
+- **Watersheds**: a layer with the land that drains into each of 68 creeks, and one with the divides between the rivers.
+- **Wrong or doubled names of some parks and fields** are put right.
+- **Three studies**: [how often the buses come, and for how many homes](docs/BUS-SERVICE.md), [who cannot use the map by keyboard or screen reader](docs/ACCESSIBILITY-AUDIT.md), and which lengths of trails are published
+  ([MAP-019](docs/DISCOVERY-DATA.md)). The [coverage audit](docs/COVERAGE-AUDIT.md) was measured again, with SilverStar.
+- **The usual and the record of each day** since about 1900, for four towns, as data only: nothing shows it yet.
+
 ### Where it comes from, conditions now, and links that remember (29 December 2026)
 
 - **Layers says where each layer comes from**, how it is known and how old it is. It has a filter, presets with Undo, and groups of the valley's own.

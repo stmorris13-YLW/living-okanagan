@@ -139,12 +139,12 @@ export const idOf = (t: Pick<Thing, 'n' | 'sort' | 'x' | 'z' | 'key'>) => (t.key
 export const lasts = (t: Pick<Thing, 'sort' | 'moving'>) => !t.moving && t.sort !== 'event';
 /** how far a thing may have moved between two releases of the map and still be the same, in metres; and one that is of another sort now */
 const REACH = 2000, OTHER = 500;
-/** The thing an identifier means on the map as it is now: the nearest of its name about where it was. Null when there is none any more. */
+/** The thing an identifier means on the map as it is now: the one it was made of, or the nearest of its name about where it was. Null when there is none any more. */
 export function byId<T extends Pick<Thing, 'n' | 'sort' | 'x' | 'z' | 'key'>>(id: string, l: Iterable<T>): T | null {
   const m = /^(\w+):(.+)@(-?[\d.]+),(-?[\d.]+)$/.exec(id); let best: T | null = null, d = Infinity;
   for (const t of l) {
     if (t.key !== undefined) { if (id === `${t.sort}:${t.key}`) return t; continue; } if (!m) continue;
-    const same = t.sort === m[1], off = Math.hypot(t.x - toX(+m[4]), t.z - toZ(+m[3])); if (off > (same ? REACH : OTHER)) continue; const q = off + (same ? 0 : REACH); if (q < d && fold(t.n).replaceAll(' ', '-') === m[2]) { d = q; best = t; }
+    const same = t.sort === m[1], off = Math.hypot(t.x - toX(+m[4]), t.z - toZ(+m[3])); if (off > (same ? REACH : OTHER)) continue; const q = off + (same ? 0 : REACH); if ((q < d || off < 200) && fold(t.n).replaceAll(' ', '-') === m[2]) { if (idOf(t) === id) return t; if (q < d) { d = q; best = t; } }   // of two close together, the rounded place can be nearer to the other
   }
   return best;
 }
