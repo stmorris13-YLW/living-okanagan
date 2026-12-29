@@ -48,7 +48,7 @@ a double tap lost where the card opens under the finger. These are mended too, a
 | No. | Question | Recommendation |
 |---|---|---|
 | 1 | Will you do the [five-minute check](#what-only-a-real-phone-can-show) on your own phone? | **Yes, once this branch is live**, so that it is spent on what is new |
-| 2 | Shall coarse heights be shown first, with the full file coming after? | **Settled: yes**, by the user on 29 December 2026, and [built on a branch](#coarse-heights-first-as-built). No map release is needed: the server makes the small file from the whole one |
+| 2 | Shall coarse heights be shown first, with the full file coming after? | **Settled: yes**, by the user on 29 December 2026, and [built on a branch](#coarse-heights-first-as-built). No map release is needed: the small file is made from the whole one where the site is built |
 
 **Checked again** on the branch `claude/sharp-fermat-eyaz83`, 29 December 2026, by someone other than the writer, on an emulated screen of 390 x 780: Layers, Places and About each leave 10% of the map and have no close button; the list of keys in Settings is
 missing on a phone and thrown over the settings at 1200 x 760. The search there is already the new one, [see below](#for-the-search-work-q006).
@@ -249,8 +249,8 @@ The times are the size divided by the speed, not measured.
 
 ## Coarse heights first, as built
 
-Built on 29 December 2026 (Q031), on the branch only. What differs from the plan: **no map release is needed**, because the server thins the
-heights itself when it starts, in about a second. Any other city whose map is as large gets it too.
+Built on 29 December 2026 (Q031), on the branch only. What differs from the plan: **no map release is needed**, because the small
+file is made from the map's own heights when the map is installed (`tools/get-city.sh`), or by the server when it starts, in about a second. Any other city whose map is as large gets it too.
 
 First visit, on a window of phone size in Chromium, the whole page through one slowed line:
 
@@ -263,7 +263,7 @@ First visit, on a window of phone size in Chromium, the whole page through one s
 - **Until the full heights are in**, slopes are shaded softer, small gullies are missing, and the lines of trails and lifts, the marks on courts, golf flags and rinks
   are not there yet. They would stand wrong, so they wait. Cards leave out heights above the sea. On a slow line this lasts about 40 seconds, and then the shading sharpens in one step.
 - **After that the map is the same as before**: the height of every tree, trail, court, flag and mark was compared in five places, and none differed.
-- **The step itself** held the page up for 23 ms at most, in a browser without a graphics card. The time a phone's own graphics chip takes to receive the heights was not measured.
+- **The step itself** held the page up for 23 ms at most, in a browser without a graphics card. The time a phone's own graphics chip takes to receive the heights was not measured, and no real phone was tried.
 - If the full file does not come, the page asks again after 5, 10, 20 seconds and so on, and the map stays usable on the coarse one.
 - It costs 0.6 MB more for each first visit.
 
