@@ -4,13 +4,6 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
-### The North End up close (29 December 2026)
-
-- **Kelowna's North End is drawn up close**, as downtown is: its streets from kerb to kerb with lamps, parking and crossings, its buildings at the
-  heights the City surveyed, with roofs shaped from the laser survey, and the trees where they stand there and on Knox Mountain.
-- **Ball diamonds face the right way.** Home plate is in its own corner on 26 more fields of the valley and at Elks Stadium.
-- **Bus lines keep their whole length.** 20 of the 40 routes had lost part of theirs, route 90 half of it.
-
 ### Search, parks and feeds that fail (29 December 2026)
 
 - **Search finds everything on the map that has a name**: lakes, creeks and guided tours too, and things by kind, such as "wineries". It
@@ -30,6 +23,13 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Settings shows its list of keys and gestures again.** It had been thrown across the map, and was missing on phones.
 - **Bus lines** are no longer cut into pieces at the edge of the map. This shows from the next map release on.
 - **Engine, for any city:** `ctx.env` takes a time at which a value ends; `text.outline` in `city.json` is the sentence about outlines.
+
+### The North End up close (29 December 2026)
+
+- **Kelowna's North End is drawn up close**, as downtown is: its streets from kerb to kerb with lamps, parking and crossings, its buildings at the
+  heights the City surveyed, with roofs shaped from the laser survey, and the trees where they stand there and on Knox Mountain.
+- **Ball diamonds face the right way.** Home plate is in its own corner on 26 more fields of the valley and at Elks Stadium.
+- **Bus lines keep their whole length.** 20 of the 40 routes had lost part of theirs, route 90 half of it.
 
 ### The ground round Vernon (29 December 2026)
 
