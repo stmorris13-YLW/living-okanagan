@@ -26,6 +26,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q014 | Vernon recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` | nothing |
 | Q015 | Vernon's fifteen cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 26 December 2026: fifteen cards and three views of Vernon in `cities/kelowna/places/vernon.json`, without models and without a map release; branch `claude/vernon-landmarks` | the user's merge |
 | Q016 | The map 9 km further north, with SilverStar built like Big White | MAP-011, MAP-022 | implementation | complete | authorised by the user, 26 December 2026: the map's north edge moved about 9 km for SilverStar, built like Big White, beginning with the size of the packed map; on a branch, the map release a yes of its own; branch `claude/silverstar` | the release needs the user's yes |
+| Q017 | The ground round Vernon from the laser survey | MAP-058 | implementation | in_progress | authorised by the user, 29 December 2026: the ground around Vernon built from the federal laser survey and tested, with pictures before and after and the new size of the map; on a branch only, no map release and nothing live without a separate yes; branch `claude/vernon-ground` |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -404,6 +405,24 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Accepted when | SilverStar has everything that Big White has, and is looked at by day, at night, in winter and at a phone's size; Big White's lifts keep their own season and hours; the lake's shores look right in Kelowna and Penticton; no reserve gains a name or a card; the packed map is under 100 MB; the tests and the build pass, Boston's too; the user merges the release by hand |
 | Handover | pictures of SilverStar beside the same of Big White, and the size of the packed map |
 | Result | [what came of it](VERNON-LANDMARKS.md#a-taller-map-for-silverstar-and-okeefe-ranch): the map `8b7dcfbd47`, 83.2 MB packed, baked from `f1a080e` with West Kelowna's models and ground (Q013), live since 26 December 2026 (pull request 42) and accepted by the user that day. SilverStar has its village, 10 lifts with moving chairs, the runs by difficulty and lit at night, forest and snow, three views and a card. Harris 3 and Otter Lake 2 lie inside the new edge too, besides the two reserves that were known; none has a name or a card there |
+
+### Q017
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-058 |
+| Objective | The audit found the ground round Vernon 5 to 8 m too high, so that shores and hillsides are too steep: OPP-001, begun in REG-01, where it is furthest out |
+| Outcome | the neighbourhoods round Vernon that the survey covers, and the land between them, standing on ground from the federal laser survey, with streets, buildings, trees and lakes laid on it again |
+| Priority | P1 |
+| Depends on | nothing for the branch. A map release for the site |
+| Workstreams | WS-VERNONGROUND. `terrain.py` is WS-RELEASE's and WS-NORTHEND's work, which is finished or paused, and is extended, not changed |
+| Before starting | fetch; read `cities/kelowna/bake/terrain.py`; measure how far out the ground is, and where that ends |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | every condition is met. Lumby has no survey. The ground of the reserves stays as it is until their communities have been consulted (PD-13) |
+| Authorisation | authorised by the user, 29 December 2026: the ground around Vernon built from the federal laser survey and tested, with pictures before and after and the new size of the map; on a branch only, no map release and nothing live without a separate yes; branch `claude/vernon-ground` |
+| Accepted when | the error against the survey is given before and after at places named beforehand; streets, buildings, trees and water stand on the ground without gaps or steps at the edges; nothing changes away from it; the size of the packed map is known and under 100 MB; the tests and the build pass; the user has seen the pictures |
+| Handover | pictures before and after, the errors, the size |
 
 ## Conflicts found, for the user to settle
 
