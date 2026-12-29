@@ -15,9 +15,11 @@ Each statement is **measured** (by us, on that date), **read** (in the code, wit
 - **The bus lines in the released map are incomplete.** 26 of 101 route directions have less than 80% of their line. Of route 90 towards Kelowna, 10% is there. The cause is known. They must not be used for a view of the network as they are.
 - **Intercity buses and airport shuttles are the largest gap.** They exist, but we found no data file and could not open their terms.
 
-### What the user has to decide
+### What the user decided
 
-| | Question | Recommendation |
+The user agreed to all three recommendations on 29 December 2026.
+
+| | Question | Recommendation, agreed |
 |---|---|---|
 | 1 | Build the overview now from data files alone (steps 1 and 2), or together with the drawing that keeps lines apart (step 4)? | together, once Q003 is settled. In the trial the buses hid Highway 97 nearly everywhere, so the quick version would mislead |
 | 2 | Mend the bus lines in the next map release (step 3)? | yes. It is a small fix, live buses steer by the same lines, and route 90 to Kelowna has only 10% of its line |
@@ -205,7 +207,7 @@ This is judgement, from those pictures.
    Buses must come from the timetable files, not from `shapes.json`, with the three systems apart. The lines age with the timetable: Kelowna's ends on 24 April 2027.
 2. **One way in (S).** A short tour, "How the valley connects": the valley view, then the airport, the bridge and the weekend gap, each switching on its layers. The last stop names what is not shown.
    Files: `cities/kelowna/static/city/tours/tours.json`, `cities/kelowna/tests/eyes.test.ts` (it counts the tours). Interface: SI-12. No code. After step 1.
-3. **Mend the bus lines (S, and a map release).** Join the pieces of a line again after the cut, and keep the three systems apart.
+3. **Mend the bus lines (S, and a map release).** *Written and tested on 29 December 2026, on the branch `claude/sharp-fermat-eyaz83` (`tools/bake/cut.py`): with the same timetable files, all 101 directions are whole, 1,421 km of 1,421. Visitors see it after the next map release. The three systems still share numbers in the file.* Join the pieces of a line again after the cut, and keep the three systems apart.
    Files: `tools/bake/shapes.py` with a test, `web/src/live/fleet.ts`, which looks lines up by number. Interface: SI-06; Boston and the other cities use the same code. By the release's owner. Can be done at any time, and does not hold up steps 1 and 2.
 4. **Make it legible (M).** Side by side, dashes, thickness, a fixed order, names, a key. Files: `web/src/live/overlays.ts`, `web/src/live/layers.ts`, `web/src/ui/legend.ts`. Interface: SI-03. After Q003 has said how layers should declare themselves, so that it is not done twice.
    To look at: the valley by day and night, in summer and winter, and on a phone.

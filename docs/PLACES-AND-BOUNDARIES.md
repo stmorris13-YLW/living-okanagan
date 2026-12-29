@@ -18,11 +18,11 @@ The result of [Q024](WORK-QUEUE.md#q024) ([MAP-059](PRODUCT-BACKLOG.md#map-059--
 
 | | Question | Suggested |
 |---|---|---|
-| 1 | Are the Province's terms accepted for borders and names, once someone has opened the four records named [below](#the-terms)? | yes |
-| 2 | Should the map show official borders at all, and which: municipalities only, or electoral areas as well? | municipalities first, as a layer that is off until chosen |
-| 3 | Should a neighbourhood's outline say in words that this map worked it out? | yes, before any border is drawn |
-| 4 | May seven outlines that lie mostly outside the municipality they seem to belong to stay as they are? | yes, once their cards say where they are |
-| 5 | Does the user accept West Kelowna's terms, indemnity included? | read them first |
+| 1 | Are the Province's terms accepted for borders and names? The records were opened later on 29 December 2026: see [below](#the-terms) | **yes, said the user on 29 December 2026** |
+| 2 | Should the map show official borders at all, and which: municipalities only, or electoral areas as well? | **the user, 29 December 2026: the ten municipalities, in a layer that starts off**; not before the First Nations concerned have been consulted, where a border touches a reserve |
+| 3 | Should a neighbourhood's outline say in words that this map worked it out? | **yes, said the user on 29 December 2026**: "Drawn by this map from where the houses stand. Not an official boundary." |
+| 4 | May seven outlines that lie mostly outside the municipality they seem to belong to stay as they are? | **yes for now, said the user on 29 December 2026**. Lumby and the airport are worth mending in the next map release |
+| 5 | Does the user accept West Kelowna's terms, indemnity included? | **no, not for now, said the user on 29 December 2026**: its data is not used |
 
 ## The places
 
@@ -183,10 +183,10 @@ Thompson-Nicola (areas L and M) and Columbia Shuswap (area D) reach the map's ed
 
 | Set | Publisher | What came back on 29 December 2026 | Fit for use |
 |---|---|---|---|
-| Municipalities, `WHSE_LEGAL_ADMIN_BOUNDARIES.ABMS_MUNICIPALITIES_SP` | Province of BC | ten on the map | yes, once its record is seen |
+| Municipalities, `WHSE_LEGAL_ADMIN_BOUNDARIES.ABMS_MUNICIPALITIES_SP` | Province of BC | ten on the map | yes: open licence |
 | Regional districts, `ABMS_REGIONAL_DISTRICTS_SP` | the same | four with areas of ours, two at the edges | the same |
 | Electoral areas, `ABMS_ELECTORAL_AREAS_SP` | the same | ten with areas of ours, three at the edges | the same |
-| Geographical names, `GNS_GEOGRAPHICAL_NAMES_SP` | the same | names with **a point each, no outline** | the same, for names only |
+| Geographical names, `GNS_GEOGRAPHICAL_NAMES_SP` | the same | names with **a point each, no outline** | **no: "Access Only"**. The same names are in the BC Gazetteer, under the open licence |
 | City Boundary, `OpenData_Planning_and_other/MapServer/6` | City of Kelowna | one outline | not needed: the Province's is newer |
 | 2040 OCP Urban Centre, `OpenData_2040OCP/MapServer/2` | City of Kelowna | five centres | four are in use |
 | 2040 OCP Village Centres, layer 19 there | City of Kelowna | seven small centres, 3 to 40 hectares each | no: they are not neighbourhoods |
@@ -198,7 +198,7 @@ Thompson-Nicola (areas L and M) and Columbia Shuswap (area D) reach the map's ed
 
 ### The terms
 
-**Province of BC: Open Government Licence - British Columbia, version 2.0.** Its page at `www2.gov.bc.ca` was **not opened**: this session's network refuses it. The text was read on 29 December 2026 in [a copy kept by the ScanCode project](https://github.com/aboutcode-org/scancode-toolkit/blob/develop/src/licensedcode/data/licenses/can-ogl-british-columbia-2.0.LICENSE). The sentences that decide:
+**Province of BC: Open Government Licence - British Columbia, version 2.0.** [Its page](https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc) says "Last updated on April 11, 2025"; opened on 29 December 2026, once the user had let this session reach it. The sentences that decide:
 
 > The Information Provider grants you a worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes, subject to the terms below.
 
@@ -208,14 +208,18 @@ Thompson-Nicola (areas L and M) and Columbia Shuswap (area D) reach the map's ed
 
 It asks for the credit "Contains information licensed under the Open Government Licence – British Columbia" and, where possible, a link. The map's credits have both already (`cities/kelowna/city.json`). The third sentence bears on this item: the map may say "the Province's border", and may not look like an official map of borders.
 
-**Whether each set's record names that licence** is the gap. The Province's own guide says that the other choice is "Access Only", where "reproduction or distribution is not permitted without written permission" ([bcgov/data-publication](https://github.com/bcgov/data-publication/blob/master/pages/dps_licences.md), opened 29 December 2026). The map service itself says "AccessConstraints: NONE" (its GetCapabilities, the same day), which is no licence.
+**Whether each set's record names that licence** decides. The Province's [copyright page](https://www2.gov.bc.ca/gov/content?id=1AAACC9C65754E4D89A118B875E0FBDA) says of everything in its catalogue: "either a license agreement (as specified in the BC Data Catalogue) will apply or the materials are 'access only' and reproduction is not permitted without written permission". All records were opened on 29 December 2026:
 
-| Set | Its record | What was seen of the licence |
+| Set | Its record | Licence it names |
 |---|---|---|
-| Electoral areas | [open.canada.ca](https://open.canada.ca/data/en/dataset/81940c47-a534-47e0-94d0-947c96a59de4) | not opened; a search result says "Open Government Licence - British Columbia" |
-| Regional districts | [open.canada.ca](https://open.canada.ca/data/en/dataset/d1aff64e-dbfe-45a6-af97-582b7f6418b9) | the same |
-| Municipalities | [open.canada.ca](https://open.canada.ca/data/en/dataset/e3c3c580-996a-4668-8bc5-6aa7c7dc4932) | not opened; two searches did not show it |
-| Geographical names | `catalogue.data.gov.bc.ca` | not opened; the BC Gazetteer, drawn from the same names, has that licence by a search result. **The map credits this set already**, for peaks and lakes |
+| Municipalities | [catalogue](https://catalogue.data.gov.bc.ca/dataset/municipalities-legally-defined-administrative-areas-of-bc) | Open Government Licence - British Columbia |
+| Regional districts | [catalogue](https://catalogue.data.gov.bc.ca/dataset/regional-districts-legally-defined-administrative-areas-of-bc) | the same |
+| Electoral areas | [catalogue](https://catalogue.data.gov.bc.ca/dataset/electoral-areas-legally-defined-administrative-areas-of-bc) | the same |
+| BC Geographical Names, the set used for the table above | [catalogue](https://catalogue.data.gov.bc.ca/dataset/bc-geographical-names) | **"Access Only"** |
+| BC Gazetteer, a table of the same names made from the same database | [catalogue](https://catalogue.data.gov.bc.ca/dataset/bc-gazetteer), file of 12 August 2026 | Open Government Licence - British Columbia |
+
+**So names come from the Gazetteer, never from the map service.** All 42 official names above are in it, with the same kind (compared by a script, 29 December 2026). It has no numbers for the entries, so the numbers above stay in this document and do not go into the map.
+The map credits "BC Geographical Names" for its peaks and lakes under the open licence (`cities/kelowna/city.json`). That credit names the wrong set. Of the 77 names under `labels` there, 73 are in the Gazetteer, inside the map; Knox Mountain, Middleton Mountain, Kathleen Lake and Blair Pond are not. Pointing the credit at the Gazetteer is a small change with a yes of its own.
 
 The record of the electoral areas says, by the search, that a border is drawn from its written description in the letters patent, and that where the two differ "the metes and bounds description will prevail". So even the official line is a drawing, and the layer should say so.
 
@@ -329,7 +333,7 @@ Each needs a yes of its own. None is begun.
 
 | | Step | Files and shared interfaces | Release | The user decides |
 |---|---|---|---|---|
-| 1 | **Settle the terms**: open the four records and Kelowna's licence from another network, write down licence, address and date. Ask the City whether Urban Centre is under it | this file; `registry/sources.json` (SI-11). Meets MAP-049 | no | question 1. An agent writes to nobody |
+| 1 | **Settle the terms**: done for the Province on 29 December 2026. Still open: the City of Kelowna's licence text, and whether Urban Centre is under it. Point the credit for names at the Gazetteer | `cities/kelowna/city.json` (SI-08), `registry/sources.json` (SI-11). Meets MAP-049 | no | the credit. An agent writes to nobody |
 | 2 | **The gazetteer**: the table above as data, with its test. Nothing shows yet | new `cities/kelowna/gazetteer.json`, new test (beside SI-08) | no | the yes |
 | 3 | **Say it in words**: the picked neighbourhood says that its outline is worked out, with official name, kind and municipality; the line becomes broken; Coldstream is no hamlet | `web/src/main.ts`, `web/src/ui/app.ts` (SI-01), `web/src/ui/place.ts` (SI-02), `shared/city.ts` | no | question 3 and the wording |
 | 4 | **Municipal borders as a layer**, off until chosen, with date and credit | new `bake/borders.mjs`, new `static/city/borders.json`; `web/src/live/layers.ts`, `overlays.ts` (SI-03); `sources.json` (SI-11); `city.json` credits (SI-08) | no | question 2, after step 1 and with what is left to PD-13 settled |
@@ -340,7 +344,7 @@ Steps 2 and 3 are worth doing even if no border is ever drawn. They end the one 
 
 ## What was not done
 
-- Not opened: the Province's licence page and the catalogue's records, the City of Kelowna's licence, any site of West Kelowna, Vernon or Penticton, and the regional districts' own pages.
+- Not opened: the City of Kelowna's licence, any site of West Kelowna, Vernon or Penticton, and the regional districts' own pages.
 - Not looked at on screen: how names and outlines look today. What is said about the page was read in the code.
 - Not compared: the shapes of single neighbourhoods with the cities' own, since none could be had.
 - Not computed: how many lamps, streets or grades a changed outline would move. That needs a bake.
