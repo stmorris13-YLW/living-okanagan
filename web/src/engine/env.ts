@@ -71,7 +71,7 @@ vec3 fog(vec3 c, vec3 wp, vec3 cam){
   return mix(c,uFogCol,clamp(f,0.,1.));
 }
 vec3 terrainN(vec2 xz,float k){
-  vec2 uv=(xz-uHeightBox.xy)/uHeightBox.zw, e=1./vec2(textureSize(uHeight,0));
+  vec2 uv=(xz-uHeightBox.xy)/uHeightBox.zw, e=1./vec2(textureSize(uHeight,0)); if(e.x*uHeightBox.z>100.) e*=.5;   // to the next height on either side; on the coarse ones half as far, which is as sharp as they can be without edges
   float l=texture(uHeight,uv-vec2(e.x,0.)).r,r=texture(uHeight,uv+vec2(e.x,0.)).r,d=texture(uHeight,uv-vec2(0.,e.y)).r,t=texture(uHeight,uv+vec2(0.,e.y)).r;
   return normalize(vec3((l-r)*k,2.*e.x*uHeightBox.z,(d-t)*k));
 }
