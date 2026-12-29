@@ -87,3 +87,4 @@ body.hide-ui .floatlegend{display:none}
 .key input[type=range]{width:100%;accent-color:var(--acc);margin:5px 0 3px;min-width:0}.key.wide .kl input{flex:1;margin:0}.key p{color:var(--ink);font-size:12.500px;margin:5px 0 7px;min-height:18px}.key .kr{display:grid;grid-template-columns:1fr auto;gap:3px 0;margin-top:3px}.key .kr i{grid-column:1/-1;height:7px;border-radius:4px}.key .kr b{font-weight:400}.key small{display:block;margin-top:4px;font-size:10.500px;color:var(--faint)}
 .ways{margin:2px 0 9px}.stoplive{margin:10px 0 4px;padding-top:9px;border-top:1px solid var(--line)}.stoplive h3{font-size:12.500px;font-weight:550;margin:0 0 4px}
 @media(min-width:761px) and (max-width:1180px){body:has(.key.wide:not([hidden])) .feedbox{visibility:hidden}}
+.res .lk{color:var(--acc);padding:9px 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-width:760px){.d-search input{font-size:16px}}

@@ -28,6 +28,7 @@ import type { Met } from '../live/field.ts';
 import type { RadarLoop } from '../live/radar.ts';
 import type { Burned } from '../live/burned.ts';
 import { BurnedKey, RadarKey } from './keys.ts';
+import { apart, idOf, mayTell, Search, shown, type Thing } from './search.ts';
 const TEXT = CITY.text ?? {};
 /** The signup belongs to the city's own address: a copy published somewhere else does not show it. */
 const AT_HOME = (() => { if (!CITY.home) return true; try { return [new URL(CITY.home).hostname, 'localhost', '127.0.0.1'].includes(location.hostname); } catch { return false; } })();
@@ -276,14 +277,45 @@ export class App {
     const w = LAYERS.find((l) => l.id === 'warmth'), y = this.drawer.scrollTop, find = (id: string) => this.live.entities.get(id), go = (id: string) => { const m = this.hooks.mets?.().find((x) => x.id === id); if (find(id)) { const l = layerOfEntity(find(id)!); if (l && !l.on) { l.on = true; this.layerChange(); } if (innerWidth <= 760) this.close(); this.select({ t: 'entity', id }, true); } else if (m) this.fly(toLon(m.x), toLat(m.z)); };
     this.drawer.replaceChildren(...readingsPanel({ list: instruments(this.live.entities.values()), mets: this.hooks.mets?.() ?? [], warm: !!w?.on, setWarm: (on) => { if (w) { w.on = on; this.layerChange(); this.renderInstruments(); } }, go, all: this.allRows, again: () => this.renderReadings(), repo: CITY.repo })); this.drawer.scrollTop = y;
   }
+  /** what search has read of all that stands still; read again when more of it has come */
+  private search = new Search((x, z) => this.whereabouts(x, z)); private known = false; /** the settlements, and how far each one's name carries */ towns: { n: string; x: number; z: number; far: number }[] = []; private searchAgain: (() => void) | null = null;
+  /** more to find has come: places, trails, golf courses, tours */
+  arrived() { this.known = false; if (this.open === 'search') this.searchAgain?.(); }
+  /** the neighbourhood a point is in, or the nearest settlement */
+  private whereabouts(x: number, z: number, not = '', /** a ski run is told by the village at the foot of its hill */ hill = false): string | null {
+    const q = this.hoodAt(x, z); if (q && q !== not) return q; let b = '', bd = 25e3; if (hill) for (const d of this.hoods) { const m = Math.hypot(d.x - x, d.y + z); if (m < Math.min(bd, 5000)) { bd = m; b = d.n; } } if (b) return b;
+    for (const t of this.towns) { const d = Math.hypot(t.x - x, t.z - z) / t.far; if (d < bd && t.n !== not) { bd = d; b = t.n; } } return b && `near ${b}`;
+  }
+  /** All that stands still and has a name. */
+  private things(): Thing[] {
+    const at = (p: Poi): Thing => ({ n: p.n, k: p.k, sort: p.sort ?? ((p.of ?? p).id?.startsWith('trail:') ? 'trail' : 'place'), x: p.x, z: p.z, w: 1 + p.w * 0.4, also: p.also ? [[p.also, 0.8]] : undefined, open: () => this.goTo(p) }), l = this.poi.map(at), tell = new Map(l.map((t, i) => [t, (this.poi[i].card || this.poi[i].of ? 10 : 0) + this.poi[i].w]));
+    const wet = new Map<string, Thing>(); for (const [n, x, z, hi] of CITY.labels?.water ?? []) if (!wet.has(n)) wet.set(n, { ...at({ n, k: 'Water', x, z, w: 1, card: () => ({ lies: true, dist: Math.min(16000, Math.max(2600, hi * 400)) }) }), sort: 'water' });
+    return [...apart(l.filter((t) => t.sort === 'place'), (t) => tell.get(t)!, (t) => (/^(Hill|Mountain)$/.test(t.k) ? 1000 : 300)), ...l.filter((t) => t.sort !== 'place'), ...wet.values(),
+      ...this.streets.map(([n, x, z]): Thing => ({ n, k: 'Street', sort: 'street', x, z, w: 0.8, open: () => this.goTo({ n, k: 'Street', x, z, w: 0, from: MAP }) })),
+      ...this.hoods.map((d): Thing => ({ n: d.n, k: this.hoodKinds.get(d.n) ?? HOOD, sort: 'area', x: d.x, z: -d.y, w: 1.8, open: () => this.explore(d.n) })),
+      ...(this.hooks.tours?.tours ?? []).map((t): Thing => ({ n: t.title, k: 'Guided tour', sort: 'tour', key: t.id, x: t.stops[0].x, z: t.stops[0].z, w: 1, open: () => this.tour(t.id, 0) }))];
+  }
+  /** What the feeds have now, under the names they are known by. */
+  private lively(): Thing[] {
+    const cap = (s: string) => s[0].toUpperCase() + s.slice(1), l: Thing[] = [];
+    for (const e of this.live.entities.values()) {
+      const p = e.props as any, mv = MOVING.has(e.kind), n = mv && e.kind !== 'aircraft' && e.kind !== 'vessel' ? `${['Red', 'Orange', 'Blue'].includes(p.route) ? p.route + ' Line' : /^Green/.test(p.route ?? '') ? 'Green Line ' + p.route.slice(-1) : e.label}${p.to ? ' to ' + p.to : ''}` : e.label;
+      l.push({ n, k: mv ? kindName(e.kind) ?? cap(e.kind) : layerOfEntity(e)?.name ?? cap(e.kind), s: p.typeName ?? (!mv ? undefined : p.stop && !/^\d+$/.test(p.stop) ? `near ${p.stop}` : p.next ? `next stop ${p.next}` : undefined), sort: 'live', key: e.id, moving: mv, x: toX(e.lon), z: toZ(e.lat), w: mv ? 0.95 : e.kind === 'station' ? 1.3 : e.kind === 'venue' ? 1.5 : 1, also: [[String(p.callsign ?? ''), 1], [String(p.typeName ?? ''), 0.7], [mv && p.route ? `route ${p.route}` : '', 0.9], [e.kind, 0.03]], open: () => this.select({ t: 'entity', id: e.id }, true, 'search') });
+    }
+    for (const e of this.live.events.values()) l.push({ n: e.title, k: layerOfEvent(e)?.name ?? 'Event', get s() { return [e.place, e.start ? fWhen(e.start) : ''].filter(Boolean).join(' · '); }, sort: 'event', key: e.id, x: e.lon != null ? toX(e.lon) : Infinity, z: e.lat != null ? toZ(e.lat) : Infinity, w: 0.85, also: [[e.place ?? '', 0.6]], open: () => this.select({ t: 'event', id: e.id }, true) });
+    return l;
+  }
   private renderSearch() {
-    const inp = h('input', { type: 'search', placeholder: 'A place, route, flight, vessel or event', 'aria-label': 'Search', autocomplete: 'off', spellcheck: false }), out = h('ul', { class: 'res' }); let first: (() => void) | null = null; const run = () => {
-      const q = plainText(inp.value.trim()), hits: { n: string; s: string; w: number; f: () => void }[] = []; if (q.length < 1) { out.replaceChildren(h('li', { class: 'hint' }, TEXT.searchHint ?? 'Try a street, a place, a flight or a route.')); first = null; return; } const spaced = (s: string) => ' ' + s.replace(/[^\p{L}\p{N}']+/gu, ' '), words = spaced(q).split(' ').filter(Boolean), sc = (s: string) => { const t = plainText(s); return t === q ? 5 : t.startsWith(q) ? 3 : t.includes(' ' + q) ? 2 : t.includes(q) ? 1 : words.length > 1 && words.every((w) => spaced(t).includes(' ' + w)) ? 0.2 : 0; };   // every word, in any order, comes after whatever holds them as typed
-      for (const e of this.live.entities.values()) { const p = e.props as any, mv = MOVING.has(e.kind), nm = mv && e.kind !== 'aircraft' && e.kind !== 'vessel' ? `${['Red', 'Orange', 'Blue'].includes(p.route) ? p.route + ' Line' : /^Green/.test(p.route ?? '') ? 'Green Line ' + p.route.slice(-1) : e.label}${p.to ? ' to ' + p.to : ''}` : e.label, w = Math.max(sc(nm), sc(String(p.callsign ?? '')), sc(String(p.typeName ?? '')) * 0.7, e.kind === 'station' ? sc(e.label) * 1.3 : 0, e.kind === 'venue' ? sc(e.label) * 1.5 : 0); if (w > 0) hits.push({ n: nm, s: p.typeName ?? (mv ? (p.stop ? `near ${p.stop}` : e.kind) : (layerOfEntity(e)?.name ?? e.kind)), w: w * (mv ? 0.95 : 1), f: () => this.select({ t: 'entity', id: e.id }, true, 'search') }); }
-      for (const e of this.live.events.values()) { const w = Math.max(sc(e.title), sc(e.place ?? '') * 0.6); if (w > 0) hits.push({ n: e.title, s: [e.place, e.start ? fWhen(e.start) : ''].filter(Boolean).join(' · '), w: w * 0.85, f: () => this.select({ t: 'event', id: e.id }, true) }); }
-      for (const p of this.poi) { const w = Math.max(sc(p.n), p.also ? sc(p.also) * 0.8 : 0); if (w > 0) hits.push({ n: p.n, s: p.k, w: w * (1 + p.w * 0.4), f: () => this.goTo(p) }); } for (const s of this.streets) { const w = sc(s[0]); if (w > 0) hits.push({ n: s[0], s: this.hoodAt(s[1], s[2]) ?? 'Street', w: w * 0.8, f: () => { this.select({ t: 'place', poi: { n: s[0], k: 'Street', x: s[1], z: s[2], w: 0, from: MAP } }, true); } }); } for (const d of this.hoods) { const w = sc(d.n); if (w > 0) hits.push({ n: d.n, s: this.hoodKinds.get(d.n) ?? HOOD, w: w * 1.8, f: () => this.explore(d.n) }); }
-      const seen = new Map<string, number>(); hits.sort((a, b) => b.w - a.w); const l = hits.filter((x) => { const k = x.n + x.s, n = seen.get(x.n) ?? 0; seen.set(x.n, n + 1); return n < 2 && !seen.has('#' + k) && seen.set('#' + k, 1); }).slice(0, 14); first = l[0]?.f ?? null; out.replaceChildren(...l.map((x) => h('li', {}, h('button', { onclick: () => { this.close(); x.f(); } }, h('span', {}, x.n), h('em', {}, x.s))))); if (!l.length) out.append(h('li', { class: 'hint' }, 'No match.'));
-    }; inp.addEventListener('input', run); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && first) { const f = first; this.close(); f(); } if (e.key === 'ArrowDown') { e.preventDefault(); out.querySelector('button')?.focus(); } }); this.drawer.replaceChildren(inp, out); run(); inp.focus();
+    const inp = h('input', { type: 'search', placeholder: 'A place, route, flight, vessel or event', 'aria-label': 'Search', autocomplete: 'off', spellcheck: false, enterkeyhint: 'go' }), out = h('ul', { class: 'res', 'aria-label': 'Results' }), say = h('p', { class: 'hint', role: 'status' }), hint = TEXT.searchHint ?? 'Try a street, a place, a flight or a route.'; let first: Thing | null = null, room = 14;
+    const go = (t: Thing) => { this.close(); t.open(); }, run = () => {
+      const typed = inp.value.trim(), now = this.en.rig.goal; if (!this.known) { this.known = true; this.search.learn(this.things(), this.hoods.map((d) => d.n)); }
+      const f = this.search.find(typed, typed ? this.lively() : [], now), l = shown(f.hits, room, (t) => (mayTell(t, this.hoodAt(t.x, t.z)) ? this.whereabouts(t.x, t.z, t.n, t.sort === 'run' || t.sort === 'lift') : null)); first = l.rows[0]?.t ?? null;
+      say.className = f.as || f.number || !first ? 'hint' : 'hint sr'; say.textContent = !typed ? hint : !first ? `Nothing here is called “${typed}”.` : f.as ? `Nothing here is called “${typed}”. The nearest to it:` : f.number ? 'House numbers are not known here. The street:' : `${l.rows.length}${l.more ? ' or more' : ''} found`;
+      out.replaceChildren(...l.rows.map(({ t, s }) => h('li', {}, h('button', { 'data-id': idOf(t), onclick: () => go(t) }, h('span', {}, t.n), h('em', {}, s)))), ...(l.more ? [h('li', {}, h('button', { class: 'lk', onclick: () => { const n = room; room += 40; run(); out.querySelectorAll('button')[n]?.focus(); } }, 'Show more'))] : []), ...(typed && !first ? [h('li', { class: 'hint' }, hint)] : []));
+    };
+    inp.addEventListener('input', () => { room = 14; run(); this.drawer.scrollTop = 0; }); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && first) go(first); if (e.key === 'ArrowDown') { e.preventDefault(); out.querySelector('button')?.focus(); } });
+    out.addEventListener('keydown', (e) => { const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); const l = [...out.querySelectorAll('button')], i = l.indexOf(document.activeElement as HTMLButtonElement) + d; if (i < 0) inp.focus(); else l[i]?.focus(); });
+    this.searchAgain = () => { if (!out.contains(document.activeElement)) run(); }; this.drawer.replaceChildren(inp, say, out); run(); inp.focus();
   }
   // ------------------------------------------------------------ places
   private renderPlaces() { this.renderViews(); this.drawer.prepend(...this.tourList()); this.renderLists(); }
