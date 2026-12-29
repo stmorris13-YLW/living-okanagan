@@ -94,4 +94,14 @@ class Listed(unittest.TestCase):
         got = o.listed(self.V, self.L); self.assertEqual(o.listed(got, self.L), got); self.assertEqual(o.listed(got, {}), sorted(self.V, key=lambda q: (q['k'], q['n'].lower())))
         open_ = dict(places=[{k: v for k, v in self.L['places'][0].items() if k != 't'}]); self.assertNotIn('t', next(q for q in o.listed(got, open_) if q['n'] == 'Blue Lake Rec Site'))
 
+class Owned(unittest.TestCase):
+    T = [dict(n='Rim', m=1950, k='path', h=0, p=[[0, 0, 5, 5]]), dict(n='Creek', m=1000, k='path', h=0, p=[[0, 0, 5, 5]])]
+    L = [dict(n='Creek', o='district', l=990, w='Bay Park', d='easy'), dict(n='Loop', m=1500, k='path', s='district', o='district', l=1490, p=[[0, 0, 9, 9]])]
+    def test_facts_and_new_ones(self):
+        got = o.owned(self.T, self.L); self.assertEqual([t['n'] for t in got], ['Rim', 'Loop', 'Creek']); self.assertEqual((got[2]['l'], got[2]['m'], got[2]['w']), (990, 1000, 'Bay Park')); self.assertNotIn('l', got[0]); self.assertNotIn('l', self.T[1])
+        self.assertEqual(o.owned(got, self.L), got); self.assertEqual(o.owned(got, []), self.T)
+    def test_a_name_that_does_not_fit_stops_it(self):
+        with self.assertRaises(AssertionError): o.owned(self.T, [dict(n='Gone', l=5)])
+        with self.assertRaises(AssertionError): o.owned(self.T, [dict(n='Rim', s='district', m=5, p=[])])
+
 if __name__ == '__main__': unittest.main()

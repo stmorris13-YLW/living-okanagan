@@ -252,6 +252,10 @@ about 10 km, the railway through Myra-Bellevue 12 km. They must be read by a per
 our own lines and names inside those parks. It must be read again in spring, as trails close. One trail's name there, and half of one park's, are in nsyilxcən and stay out until the user says otherwise (PD-13). It changes
 `outdoors.json` and `tools/bake/outdoors.py` (SI-07).
 
+**Built on 29 December 2026** ([Q063](WORK-QUEUE.md#q063)): ten trails of the map say the length, the difficulty and the marks that the district gives, and 16 trails that the map had not are put in with the district's own line, from
+`cities/kelowna/bake/district.py`. Left out: what is closed (three), on reserve land (one), named in nsyilxcən (one), shorter than 400 m, and the trails of Rose Valley and others on whose ground the map has riders' names, which wait for
+decision 1. The map has 370 named trails now.
+
 **Before the rest can be ready:** decision 1, and the lists of the other districts and towns.
 
 ## MAP-020 — Cycling and active transportation

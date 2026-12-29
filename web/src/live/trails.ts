@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { COMMON_FRAG, COMMON_VERT, U } from '../engine/env.ts';
 
 /** Named trails as lines laid on the land: solid where most of the way is paved, dashed where it is not, and short red dashes where it is not open; a few pixels wide from any distance. */
-export interface Trail { n: string; /** metres of it on this map */ m: number; k: 'path' | 'cycle' | 'track'; /** share paved */ h: number; /** lines: x, n, then steps, in units of 2 m */ p: number[][]; /** lines of it that are not open, in the same form; they count in m */ x?: number[][] }
+export interface Trail { n: string; /** metres of it on this map */ m: number; k: 'path' | 'cycle' | 'track'; /** share paved; none where nobody says */ h?: number; /** the list of its owner, and what that says: its length in metres, its park, how hard, the colour of its marks */ o?: string; l?: number; w?: string; d?: string; c?: string; /** the list its line is from */ s?: string; /** lines: x, n, then steps, in units of 2 m */ p: number[][]; /** lines of it that are not open, in the same form; they count in m */ x?: number[][] }
 type Height = (x: number, z: number) => number;
 /** its lines in metres: those that are open, or of what is not (t.x) */
 export function pathsOf(t: Trail, of = t.p): [number, number][][] { return of.map((q) => { const out: [number, number][] = [[q[0] * 2, q[1] * 2]]; for (let i = 2, x = q[0], n = q[1]; i + 1 < q.length; i += 2) out.push([(x += q[i]) * 2, (n += q[i + 1]) * 2]); return out; }); }
@@ -45,7 +45,7 @@ export class Trails {
     const P: number[] = [], D: number[] = [], W: number[] = [], I: number[] = [];
     for (const { t, p, s: s0, shut } of parts) {
       const q: [number, number][] = [p[0]]; for (let i = 1; i < p.length; i++) { const [ax, an] = p[i - 1], [bx, bn] = p[i], k = Math.max(1, Math.ceil(Math.hypot(bx - ax, bn - an) / 18)); for (let j = 1; j <= k; j++) q.push([ax + ((bx - ax) * j) / k, an + ((bn - an) * j) / k]); }
-      const tr = this.list[t], hard = shut ? 2 : tr.h >= 0.5 ? 1 : 0, r = rankOf(tr.m); let s = s0;
+      const tr = this.list[t], hard = shut ? 2 : (tr.h ?? 0) >= 0.5 ? 1 : 0, r = rankOf(tr.m); let s = s0;
       for (let i = 0; i < q.length; i++) { const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = q[i][0], z = -q[i][1], y = this.height(x, z) + 1; if (i) s += Math.hypot(x - q[i - 1][0], z + q[i - 1][1]); for (const e of [-1, 1]) { P.push(x, y, z); D.push((b[0] - a[0]) / l, -(b[1] - a[1]) / l, e, r); W.push(s, hard, t); } if (i) { const o = P.length / 3 - 4; I.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); } }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('dir', new THREE.Float32BufferAttribute(D, 4)); g.setAttribute('way', new THREE.Float32BufferAttribute(W, 3)); g.setIndex(I); g.computeBoundingSphere(); const m = new THREE.Mesh(g, this.mat); m.renderOrder = 12; this.group.add(m);

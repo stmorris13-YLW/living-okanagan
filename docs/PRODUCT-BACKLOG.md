@@ -679,7 +679,7 @@ Accepted when:
 | Value and outcome | People choose a walk by length, climb and surface, and see where it goes. |
 | Scope | A connected network of hiking and walking trails, with length, climb, surface and managing body, and a profile for each. |
 | Not included | Turn-by-turn navigation, conditions reports by visitors, difficulty ratings of our own making. |
-| What exists today | Paths are drawn, and 354 named trails have marks and cards. [What data there is](DISCOVERY-DATA.md) says which lengths are published: the Central Okanagan district lists its own trails, elsewhere it waits. |
+| What exists today | Paths are drawn, and 370 named trails have marks and cards. 25 say the length that their owner gives, all of the Central Okanagan district; [elsewhere it waits](DISCOVERY-DATA.md). |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-012. Shared: SI-04, SI-07, SI-12. Data: official trail data: not tested |
 | Data | OpenStreetMap by way of Overture, in use. Official trail data of the authorities: leads, not tested. Unofficial trails exist in the map data and need a rule. |
 | Technical | Starts from `outdoors.json` and `web/src/live/trails.ts`. Length and climb are computed from the ground heights. |

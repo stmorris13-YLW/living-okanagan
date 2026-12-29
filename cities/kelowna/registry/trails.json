@@ -26,5 +26,33 @@
   },
   "limitations": "The corridor is the railway's, and does not say where the trail is open. That comes from what the City announced in August 2026: 2.6 km south from Beaver Lake Road was not, and its ends are measured along the line, not surveyed.",
   "adapter": "cities/kelowna/bake/railtrail.py"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": ["trails"],
+  "basis": "recorded",
+  "asOf": null,
+  "credit": "the Open Government Licence – Regional District of Central Okanagan",
+  "id": "rdco-trails",
+  "name": "Designated trails of the regional district",
+  "provider": "Regional District of Central Okanagan",
+  "docs": "https://www.rdcogis.com/arcgis/rest/services/DataDownload/RDCO_Parks_Data_Download/MapServer/15",
+  "endpoint": "https://www.rdcogis.com/arcgis/rest/services/DataDownload/RDCO_Parks_Data_Download/MapServer/15/query",
+  "dataType": "ArcGIS REST, 117 lines with name, park, length, difficulty, colour of the marks and whether they are open",
+  "coverage": "regional parks and greenways of the Central Okanagan",
+  "rateLimit": "1 request by hand, in spring and autumn",
+  "updateFrequency": "not published; baked by hand",
+  "license": "Open Government Licence - Regional District of Central Okanagan; the user accepted its terms on 25 December 2026",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200: 117 pieces, 94 km; for 50 of the 70 with a name and a length, the line is within 5% of the length"
+  },
+  "limitations": "Lengths of ten trails of the map and 16 trails that it had not. What is closed, on reserve land or named in nsyilxcən is left out, and so are trails that OpenStreetMap has under riders' names. No date is published: closures since the day it was read are not known.",
+  "adapter": "cities/kelowna/bake/district.py"
  }
 ]
