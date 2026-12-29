@@ -40,6 +40,8 @@ Rated by who is stopped: **high**, someone cannot go on or is misled; **middle**
 
 **Mended on 29 December 2026 (Q073):** 1, 2, 3, 6 and 10. The first notice is a dialog that the browser itself keeps the keyboard in; Escape does not answer it. A panel gives the keyboard to its name when it opens and back to its button when it closes, also after "I agree", and a panel that is drawn again leaves the keyboard where it was. The buttons say whether their panel is open. The search field has the same ring as everything else. The stage is the page's main region, and the compass and the scale are in a region of their own. Walked again with the Tab key and axe-core on a computer (1200 × 800) and a phone (390 × 844): neither finds any of the five.
 
+**Mended on 29 December 2026 (Q074):** 5. The faint text went from 40% to 58%, in the green picture mode too. Every line of text in every panel and on cards of six kinds was measured against the pixels really behind it, by day, by night and over snow, on a computer and a phone: 607 and 337 kinds of text, none under what it needs, the faint text 4.5 at its lowest (over snow). The credits, the name of the site and the feed lie on the open map, not on a panel, and failed over snow (2.0 for the credits): the shade behind them is stronger now. A layer with nothing in it is no longer shown at half strength; its count says so.
+
 ## The order we suggest
 
 1. **1, 2, 3, 6 and 10 together**, a small change, first of all: they open the page to a keyboard and a screen reader.

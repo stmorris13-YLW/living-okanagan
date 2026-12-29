@@ -19,10 +19,10 @@
 | Modifies | `cities/kelowna/bake/stops.py` `cities/kelowna/bake/test_stops.py` `cities/kelowna/static/city/stops.json` `cities/kelowna/tests/creeks.test.ts` `cities/kelowna/tests/search.test.ts` `cities/kelowna/tests/stops.test.ts` `cities/kelowna/tests/weight.test.ts` `docs/ACCESSIBILITY-AUDIT.md` `docs/SEARCH-QUERIES.md` `docs/WORK-QUEUE.md` `web/index.html` `web/src/live/creeks.ts` `web/src/live/late.ts` `web/src/live/outdoors.ts` `web/src/live/stops.ts` `web/src/main.ts` `web/src/style.css` `web/src/ui/app.ts` `web/src/ui/place.ts` `web/src/ui/search.ts` `web/src/ui/share.ts` |
 | Depends on | nothing |
 | Tests | after each item the tests it touches; the full run comes at the end |
-| Next action | Q074 |
-| Stopped at | `30eddb5` |
-| Done | Q072: bus stops and creeks in search and in links; a stop is known by its system and number, a creek by its name and place; the lists (54 and 6 kB) come with the first letter typed, the layer, or a link; Q073 (the first notice is a dialog; panels take the keyboard and give it back; open state, ring, regions) |
-| Not done | Q074, Q075, Q076, Q077, Q078, Q079, Q080, Q081 |
+| Next action | Q075 |
+| Stopped at | `dd6066a` |
+| Done | Q072: bus stops and creeks in search and in links; a stop is known by its system and number, a creek by its name and place; the lists (54 and 6 kB) come with the first letter typed, the layer, or a link; Q073 (the first notice is a dialog; panels take the keyboard and give it back; open state, ring, regions); Q074 (faint text at 58%, the credits and the masthead readable over snow) |
+| Not done | Q075, Q076, Q077, Q078, Q079, Q080, Q081 |
 | Reviewed | none yet |
 | Defects | none known |
 | Decisions | none |
