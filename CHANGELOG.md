@@ -14,6 +14,16 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
   ([MAP-019](docs/DISCOVERY-DATA.md)). The [coverage audit](docs/COVERAGE-AUDIT.md) was measured again, with SilverStar.
 - **The usual and the record of each day** since about 1900, for four towns, as data only: nothing shows it yet.
 
+### Bus stops, park notices and creeks (29 December 2026)
+
+- **Bus stops**: a layer of 1,548 stops of the three bus systems. A card says which routes leave there, how often, and when the first and the last bus goes. The mark is larger where a bus comes more often.
+- **Notices of BC Parks** for the provincial parks on the map, read every half hour: closures, access and works, each with its date and a link. Fire bans stay on the official page, as before.
+- **Trails of the Central Okanagan**: ten say the length, difficulty and marks that the regional district gives, and 16 trails are new.
+- **Creeks, and where they go**: a layer of 274 creeks. A card says which creeks, lakes and rivers the water passes, down to the Columbia or the Fraser.
+- **This day in other years**, in Conditions: the usual high and low of the day and its records since about 1900, in four towns, beside the air now.
+- **Four studies**: which sources there are for [the rocks](docs/GEOLOGY-ASSESSMENT.md), for [street works](docs/STREET-WORKS-ASSESSMENT.md) and for [the water of the lakes](docs/WATER-QUALITY-ASSESSMENT.md), and
+  [what a visit weighs](docs/PERFORMANCE.md#what-a-visit-weighs), with proposed limits and a test that holds the city's own lists to them.
+
 ### Where it comes from, conditions now, and links that remember (29 December 2026)
 
 - **Layers says where each layer comes from**, how it is known and how old it is. It has a filter, presets with Undo, and groups of the valley's own.

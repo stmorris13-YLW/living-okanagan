@@ -1,6 +1,6 @@
 {
 "all": {
- "map": "c71a60c715",
+ "map": "0358e5ae8e",
  "rows": [
   {"id":"bus","name":"Buses & shuttles","group":"Getting around","on":true},
   {"id":"air","name":"Aircraft","group":"Getting around","on":true},
@@ -21,6 +21,7 @@
   {"id":"weatherstations","name":"Weather stations","group":"Weather & sky","on":true},
   {"id":"waterlevels","name":"Lakes, rivers & creeks","group":"Lakes & creeks","on":true},
   {"id":"airquality","name":"Air quality","group":"Weather & sky","on":true},
+  {"id":"parknotices","name":"Park notices","group":"Outdoors & sport","on":true},
   {"id":"wildlife","name":"Wildlife sightings","group":"Nature","on":false},
   {"id":"air-sensors","name":"Weather & environment sensors","group":"Nature","on":false},
   {"id":"burned","name":"Land that has burned","group":"Nature","on":false},
@@ -30,13 +31,18 @@
   {"id":"cideries","name":"Cideries","group":"Food & drink","on":true,"n":15},
   {"id":"distilleries","name":"Distilleries","group":"Food & drink","on":true,"n":10},
   {"id":"courts","name":"Courts & playing fields","group":"Outdoors & sport","on":true,"n":500},
-  {"id":"trails","name":"Walking & cycling trails","group":"Outdoors & sport","on":true,"n":354},
+  {"id":"trails","name":"Walking & cycling trails","group":"Outdoors & sport","on":true,"n":370},
   {"id":"markets","name":"Farmers markets","group":"Food & drink","on":true,"n":7},
   {"id":"arenas","name":"Arenas & curling","group":"Outdoors & sport","on":true,"n":19},
   {"id":"skateparks","name":"Skateparks & bike tracks","group":"Outdoors & sport","on":true,"n":16},
-  {"id":"camps","name":"Campgrounds","group":"Outdoors & sport","on":true,"n":83},
+  {"id":"camps","name":"Campgrounds","group":"Outdoors & sport","on":true,"n":105},
   {"id":"discgolf","name":"Disc golf","group":"Outdoors & sport","on":true,"n":4},
   {"id":"dogparks","name":"Dog parks","group":"Outdoors & sport","on":true,"n":19},
+  {"id":"libraries","name":"Libraries","group":"City life","on":true,"n":12},
+  {"id":"halls","name":"Community halls","group":"City life","on":true,"n":9},
+  {"id":"schools","name":"Schools","group":"City life","on":true,"n":100},
+  {"id":"busstops","name":"Bus stops","group":"Getting around","on":false},
+  {"id":"creeks","name":"Creeks, and where they go","group":"Lakes & creeks","on":false},
   {"id":"o:watermains","name":"Water mains","group":"Under the ground","on":false},
   {"id":"o:sewers","name":"Sewers","group":"Under the ground","on":false},
   {"id":"o:stormdrains","name":"Storm drains","group":"Under the ground","on":false},
@@ -48,12 +54,17 @@
   {"id":"o:net-bus-no-sunday","name":"No bus on a Sunday","group":"Between the towns","on":false},
   {"id":"o:net-railtrails","name":"Rail trails","group":"Between the towns","on":false},
   {"id":"o:net-airports","name":"Airports","group":"Between the towns","on":false},
+  {"id":"o:bikelanes","name":"Cycling: painted lanes","group":"Cycling","on":false},
+  {"id":"o:cycletracks","name":"Cycling: lanes apart from traffic","group":"Cycling","on":false},
+  {"id":"o:sharedpaths","name":"Cycling: paths shared with walkers","group":"Cycling","on":false},
+  {"id":"o:watersheds","name":"Watersheds of the creeks","group":"Lakes & creeks","on":false},
+  {"id":"o:divides","name":"Divides between the rivers","group":"Lakes & creeks","on":false},
   {"id":"infra","name":"Internet & radio","group":"Weather & sky","on":false}
  ],
- "marks": {"all":504,"by":{"arenas":19,"breweries":33,"camps":83,"cideries":15,"courts":164,"discgolf":4,"distilleries":10,"docks":16,"dogparks":19,"markets":7,"skateparks":16,"wineries":118}},
- "names": {"all":7325,"by":{"city":4,"golf":33,"hood":112,"lift":26,"mark":583,"peak":37,"run":226,"st":5892,"sub":5,"town":3,"trail":364,"water":40}},
- "places": {"all":2342,"cards":1223},
- "search": {"all":8421,"by":{"area":128,"lift":26,"place":1645,"run":254,"street":5978,"tour":4,"trail":354,"water":32}}
+ "marks": {"all":647,"by":{"arenas":19,"breweries":33,"camps":105,"cideries":15,"courts":164,"discgolf":4,"distilleries":10,"docks":16,"dogparks":19,"halls":9,"libraries":12,"markets":7,"schools":100,"skateparks":16,"wineries":118}},
+ "names": {"all":7621,"by":{"city":4,"golf":33,"hood":112,"lift":26,"mark":864,"peak":37,"run":226,"st":5892,"sub":5,"town":3,"trail":379,"water":40}},
+ "places": {"all":2492,"cards":1519},
+ "search": {"all":8572,"by":{"area":128,"lift":26,"place":1780,"run":254,"street":5978,"tour":4,"trail":370,"water":32}}
 },
 "without places.json": {
  "map": "c71a60c715",
