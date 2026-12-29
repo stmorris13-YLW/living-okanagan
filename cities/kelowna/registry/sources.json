@@ -791,5 +791,94 @@
   },
   "limitations": "Used for where a park is, how large it is and what kind it is. What is in a park comes from its owner's page, where that could be read.",
   "adapter": "cities/kelowna/places/"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": [
+   "camps"
+  ],
+  "basis": "recorded",
+  "asOf": "2026-12-29",
+  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "id": "bc-parks-camping",
+  "name": "Provincial campgrounds: seasons, sites, services and booking",
+  "provider": "BC Parks, Province of British Columbia",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-parks-data-api-access",
+  "endpoint": "https://bcparks.api.gov.bc.ca/api/park-operation-sub-areas",
+  "dataType": "JSON",
+  "coverage": "the provincial parks inside the map",
+  "rateLimit": "a few requests by hand, about once a year",
+  "updateFrequency": "through the year, by BC Parks",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200"
+  },
+  "limitations": "Dates are as listed on the day it was read, for the season past and the next. What it says of campfires and drinking water is not shown: both change with the day.",
+  "adapter": "cities/kelowna/bake/listed.py"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": [
+   "o:watersheds",
+   "o:divides"
+  ],
+  "basis": "recorded",
+  "asOf": "2026-12-29",
+  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "id": "bc-freshwater-atlas-watersheds",
+  "name": "Watershed outlines",
+  "provider": "GeoBC, Province of British Columbia (Freshwater Atlas)",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-named-watersheds",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=pub:WHSE_BASEMAPPING.FWA_NAMED_WATERSHEDS_POLY",
+  "dataType": "GeoJSON, areas",
+  "coverage": "the whole map",
+  "rateLimit": "a few requests by hand, seldom",
+  "updateFrequency": "seldom",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200: 68 creeks that run straight into the Okanagan's lakes and river, and 6 groups of rivers"
+  },
+  "limitations": "Drawn from maps at 1:20,000 and thinned to 20 m: near a flat divide the line may lie to one side of it. It says nothing of how much water flows.",
+  "adapter": "cities/kelowna/bake/watersheds.mjs"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": [],
+  "basis": "measured",
+  "asOf": "2026-12-29",
+  "credit": "Contains information licensed under the Data Services End-use Licence of Environment and Climate Change Canada",
+  "id": "eccc-climate-days",
+  "name": "The usual and the record of each day",
+  "provider": "Environment and Climate Change Canada",
+  "docs": "https://api.weather.gc.ca/collections/climate-daily",
+  "endpoint": "https://api.weather.gc.ca/collections/climate-daily/items",
+  "dataType": "JSON",
+  "coverage": "Kelowna, Vernon, Penticton and Summerland",
+  "rateLimit": "some hundred requests by hand, about once a year",
+  "updateFrequency": "daily",
+  "license": "Environment and Climate Change Canada Data Services End-use Licence 2.1.1, https://github.com/ECCC-MSC/open-data/blob/master/docs/licence/readme_en.md (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200: the records of all 366 days agree with the service's own list, but for one that was taken from the list"
+  },
+  "limitations": "A file only: nothing on the page shows it yet. Each town's record is joined from several stations over a century.",
+  "adapter": "cities/kelowna/bake/climate.mjs"
  }
 ]

@@ -1,0 +1,61 @@
+# Keyboard and screen reader: who cannot use the map, and what to mend first
+
+An audit for MAP-056, Q057 in the [work queue](WORK-QUEUE.md), made on 29 December 2026 on `main` at `0fece56`. Nothing of the page was changed for it.
+
+The page was also run as it is on `WS-TEN`'s branch (`claude/determined-johnson-ipa6h7` at `01b44c1`), which rebuilds the layers panel and more. **Every finding below was there too**, except that the instruments panel
+has gone and with it finding 9. The mending touches the same files (`app.ts`, `style.css`, `main.ts`), so it comes after that branch is on `main`.
+
+## In short
+
+- **Much already works.** Every button has a name. Search, layers, cards and the camera all work from the keyboard, and search finds courts, webcams and gauges as well as places. A search with no result is announced. The interface stands still for those who ask for less motion. At a width of
+  320 pixels, which is a page enlarged four times, nothing runs off the side.
+- **The first screen is the worst one.** The notice covers the map, but a keyboard starts behind it, on links that cannot be seen to matter, and a screen reader is not told that a question is waiting.
+- **The place is lost each time a panel opens or closes.** Someone who cannot see the screen must begin again from the top.
+- **The faintest text is too faint everywhere**, at 3.2 to 3.5 to 1 where 4.5 is asked. One value in the style sheet mends most of it.
+- **Five small repairs would clear every fault of the first level.** None needs a map release.
+
+## The standard
+
+WCAG 2.2, levels A and AA. The backlog suggests it and nobody has decided it. **Our recommendation: aim for it**, and say so on the page only when the list below is done and a person who uses a screen reader has tried the page.
+
+## Findings
+
+Rated by who is stopped: **high**, someone cannot go on or is misled; **middle**, it costs them much; **low**, it is a nuisance.
+
+| # | Finding | How it shows | WCAG | Rating | Mending |
+|---|---|---|---|---|---|
+| 1 | The first notice is not a dialog | It has no role, takes no focus and does not hold it. The first Tab goes to "Living World" in the foot of the page, then to the tools behind the veil. "I agree" was not among the first eight stops | 2.4.3 A, 4.1.2 A | **high** | `role="dialog"`, `aria-modal`, a name; focus on it when it opens; what is behind made `inert` |
+| 2 | The focus is lost when a panel opens or closes | After Enter on "Layers" the focus is on nothing, and the next Tab goes to "Places", not into the panel. After Escape, or after "I agree", it is on nothing again | 2.4.3 A | **high** | focus the panel's heading when it opens; give the focus back to the button when it closes. Cards of places already take the focus |
+| 3 | A tool does not say whether its panel is open | The buttons in the rail have no `aria-expanded` | 4.1.2 A | middle | add it, with `aria-controls` |
+| 4 | Single letters are commands and cannot be switched off | `L`, `P`, `I`, `T`, `M`, `H`, `U`, `N`, `/` and `?` act wherever the focus is, outside a text field. A person who speaks to the computer sets them off by talking | 2.1.4 A | middle | a switch in Settings, "Keyboard shortcuts" |
+| 5 | The faint text is too faint | Times, sources, the names of rows and of switches: 3.5 to 1 at night, 3.4 over green land, 3.2 over snow. The other text is well above 4.5 in all three | 1.4.3 AA | middle | `--faint` in `style.css` from 40% to about 55% |
+| 6 | No ring round the search field | It shows its focus by the colour of a hairline alone | 2.4.7 AA | low | the ring that everything else has |
+| 7 | Nobody can ask what is in view | Search finds places, courts, webcams and gauges by name, and the layers panel follows buses and aircraft. But one must know what to ask for: the scene has a name, "Live three-dimensional map of Kelowna", and nothing that says what is on it | 1.1.1 A | middle | a panel "What is near here", from the list that `/api/near` already gives. It is the list form of the map that MAP-056 asks for |
+| 8 | Three buttons are read out differently from what they show | "Buses & shuttles", "Aircraft" and one more: the number they show is missing from the name | 2.5.3 A | low | put the number in the name |
+| 9 | One link is 23 pixels high instead of 24 | the last line of the instruments | 2.5.8 AA | low | one pixel; gone with `WS-TEN` |
+| 10 | The page has no main region | A screen reader cannot jump to the content, and much lies outside any region | advice | low | `<main>` round the stage |
+| 11 | The camera flies even when less motion is asked for | The interface and the radar respect the setting. The engine's camera does not ask for it: flights to a place, tours and ambient mode move as for everyone | 2.3.3, advice (AAA) | middle | jump instead of flying. Ambient mode is only ever started by hand |
+
+## The order we suggest
+
+1. **1, 2, 3, 6 and 10 together**, a small change, first of all: they open the page to a keyboard and a screen reader.
+2. **5**, one value, with a look at every panel by day, by night and over snow.
+3. **4, 8 and 11**, small.
+4. **7**, medium, as its own item.
+
+## How it was tested
+
+- `axe-core` 4.14.1 on ten states of the page: the notice, the map, search with results, layers, places, instruments, time of day, about, settings, and the card of a place; on a desktop (1200 × 800) and on a phone (390 × 844).
+- A walk with the Tab key through the start, the map, the search, the layers and a card, noting what has the focus, whether its ring shows, and where Escape leaves it.
+- Contrast worked out from the colours in `style.css`, over a dark night, green land by day and snow. `axe-core` cannot judge text over a drawn scene and says so.
+
+`tools/dev/access.mjs` does the first two again, against a page that is running. It brings no new dependency; it is told where `axe-core` is:
+
+    AXE=/path/to/axe.min.js node tools/dev/access.mjs [http://localhost:5173] [phone]
+
+## Not done
+
+- **No screen reader was used**, and no person who depends on one was asked. Only that shows whether the page makes sense read aloud. It should come before anybody calls the page accessible.
+- Tours, playback and the wildfire slider were not walked through.
+- The names drawn on the scene itself have a shadow, and their contrast was not measured.
+- Voice control and switch devices.

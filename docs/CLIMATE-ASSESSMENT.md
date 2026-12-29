@@ -111,6 +111,8 @@ The service broke off several connections while this was made. It takes about 10
 Each needs a yes of its own. None needs a map release.
 
 1. **The usual and the record of each day**, for the four towns. A script `cities/kelowna/bake/climate.mjs`, in the manner of `usual.mjs`, writes one small file: for each town and day of the year, the usual high and low (1991 to 2020, over the 15 days around), the highest and lowest with their years, and the count of years. About 1,464 rows, by judgement under 60 kB. Done when ten dates match the source.
+   **Built on 29 December 2026 ([Q052](WORK-QUEUE.md#q052)):** `cities/kelowna/static/city/climate.json`, 52 kB. The records of all 1,464 days were compared with the service's own list. One differed (Penticton, 12 May) and
+   was taken from the list. Nothing on the page shows the file yet: that is the next step.
 2. **"Today against the usual"** on the weather card, with the years written out. It touches the weather panel, which another workstream may hold.
 3. **The four homogenised lines**, year by year, with a card that says what "homogenised" means. Done when the first, the last and three other years match the source.
 4. **The record as a list by station**, with years and holes, so that everyone can see what a figure rests on. The two tables above are its content.
