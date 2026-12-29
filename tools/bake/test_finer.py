@@ -49,6 +49,12 @@ def test_a_shore_bends_with_the_ground():
     assert (A[0] == a[0]).all() and (A[-1] == a[2]).all() and (B[-1] == b[2]).all() and len(A) == 6 + 5 + 1, len(A)
     at = np.vstack([A[1:6], A[7:11]]) / 31.25; assert (abs(at - np.round(at)).min(1) < 1e-9).all()                       # cut on the lines of the grid, and nowhere else
     n = np.hypot(*(B - A).T); assert np.allclose([n[:6].sum(), n[6:11].sum()], np.hypot(*(b - a)[:2].T)) and np.allclose(A[1:6], B[:5]) and np.allclose(A[7:11], B[6:10])      # end to end
+def test_a_shore_beside_a_known_lake_bends_too():
+    import ast, math; from scipy import ndimage; src = open(__file__.rsplit('/', 1)[0] + '/bake.py').read(); f = [n for n in ast.parse(src).body if getattr(n, 'name', '') == 'bent']
+    g = dict(np=np, math=math, ndimage=ndimage, RUNS=[], N_END=400, GX0=0, GN0=0, CELL=31.25); exec(compile(ast.Module(f, []), 'bake.py', 'exec'), g)
+    a, b = np.array([[5., 10.], [5., 200.]]), np.array([[110., 10.], [110., 200.]]); by = np.array([True, False]); assert len(g['bent'](a, b)[0]) == 2      # no creek, no lake: left whole
+    A, B = g['bent'](a, b, by); assert len(A) == 5 and np.allclose(A[1:4, 0], [31.25, 62.5, 93.75]) and (A[4] == a[1]).all() and (B[4] == b[1]).all()
+    assert np.allclose(g['bent'](a, b, by, 50.)[0][1:3, 0], [50, 100])      # a coarser grid, for the land far away
 def test_nothing_takes_the_name_of_a_function():
     # bake.py is one long script: a list that is called what a function is called breaks the tiles that need the function, and only those
     import ast; body = ast.parse(open(__file__.rsplit('/', 1)[0] + '/bake.py').read()).body; defs = {f.name for f in body if isinstance(f, ast.FunctionDef)}

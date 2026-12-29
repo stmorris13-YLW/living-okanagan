@@ -21,6 +21,9 @@ S, W, N, E = (CITY['bounds'][k] for k in ('south', 'west', 'north', 'east'))
 # the lake the city stands on, baked as its sea (city.json "lake")
 LAKE = CITY.get('lake') or {}
 LAKE_NAMES, LAKE_LEVEL = set(LAKE.get('names', [])), LAKE.get('level')
+# the level of the other lakes that city.json "lakes" knows, each from its source; None for one that is not there
+_LEVELS = {n: float(q['level']) for q in CITY.get('lakes', []) for n in q['names']}
+def lake_level(name): return _LEVELS.get(name)
 TILE = 1000
 def fwd(lon, lat): return (np.asarray(lon) - LON0) * M_LON, (np.asarray(lat) - LAT0) * M_LAT
 def inv(x, n): return np.asarray(x) / M_LON + LON0, np.asarray(n) / M_LAT + LAT0

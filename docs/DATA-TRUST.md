@@ -222,7 +222,7 @@ file is touched, and one test can see both ends. The 24 layers that nothing fill
 
 ### Credits
 
-The credits in About are written by hand in `city.json`. Compared with the registry by script and by eye, two did not agree with what the record says the terms ask for. **Both were put right on 29 December 2026, on this branch, at the user's word:**
+The credits in About are written by hand in `city.json`. Compared with the registry by script and by eye, two did not agree with what the record says the terms ask for. **Both were put right on 29 December 2026, at the user's word:**
 
 - **Open Waters AIS** was not named. Its [licence page](https://openwaters.io/ais/faq/license/) and [terms](https://openwaters.io/terms/) were read that day. Use without earning is free, a website without advertising included; the credit has to be shown wherever its data is. The credit is now there in the words the page prescribes. No vessel had been received here.
 - **Copernicus Sentinel**: the credits said "(2026)", the record of the PENTICTON sign asks for "2025-2026". They now say that.
