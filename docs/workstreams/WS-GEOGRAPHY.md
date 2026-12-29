@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Task | The geographic programme: the map's 111 areas in regional programmes, one way to assess them, a register of opportunities for each region, and their place in the backlog and the queue. Planning only. Also Q009, the list of Penticton's landmarks: a document, on this branch because its queue row is here |
-| Status | active |
-| In short | the audit's grades are in the regions; Q009's list is agreed. Documents only |
-| On main | none |
+| Status | complete |
+| In short | complete: the regions, their grades and the opportunities, on main |
+| On main | all of it (pull request 24) |
 | Branch | `claude/geographic-programme` |
 | Owner | the session "Geographic programme framework for Living Okanagan" |
 | Owns | none |
@@ -20,4 +20,4 @@
 | Depends on | nothing |
 | Tests | passed on 25 December 2026: types; Kelowna 501 (4 skipped); Boston 441 (6 skipped); production build. The new test was seen to fail on six deliberate mistakes. All of it was run again after `2855900` was merged in: Kelowna 505, Boston 444. Nothing was looked at in the browser: nothing drawn has changed |
 | Can resume | yes |
-| Next action | pull request 24, which the user said on 25 December 2026 may go to main. The cards of Penticton (Q010) are WS-PENTICTON's. The user asks the First Nations themselves (PD-13) |
+| Next action | none here. The cards of Penticton (Q010) are done, by WS-PENTICTON. The user asks the First Nations themselves (PD-13). Closed on 29 December 2026 by WS-HARDENING, to which the user left the judgement |
