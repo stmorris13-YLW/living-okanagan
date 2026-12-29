@@ -19,7 +19,7 @@
 | Depends on | nothing. WS-DISCOVERY's branch also adds to `docs/WORK-QUEUE.md`, `docs/PRODUCT-BACKLOG.md` and `CHANGELOG.md`: both sides are kept |
 | Tests | types clean; Kelowna 1263 passed, 2 skipped; the Kelowna build passes. No shared code changed, so Boston was not run. In a browser at 1300x850, lowest quality: the cards of all ten and of the Laurel Packinghouse; three of them at 390x844. The last changes of wording, to the cards of UBCO Downtown and the Downtown Marina, came after that look. Not tried: a real phone |
 | Next action | the user says whether a pull request is to be opened, and opens the pages on the list of those not named yet |
-| Stopped at | `343f190` |
+| Stopped at | `5463e96` |
 | Done | ten of the 16 name their page |
 | Not done | six, whose pages a person has to open: see [LANDMARK-SOURCES.md](../LANDMARK-SOURCES.md) |
 | Reviewed | by an agent that built none of it, 29 December 2026: the ten held against their pages, none contradicted. Three sentences that said more than the pages do were put right by the builder |
