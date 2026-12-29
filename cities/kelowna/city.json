@@ -211,6 +211,8 @@
       ],
       "; parks of Lake Country and Coldstream: ",
       ["Local and Regional Greenspaces", "https://catalogue.data.gov.bc.ca/dataset/local-and-regional-greenspaces"],
+      "; provincial parks: ",
+      ["BC Parks, Ecological Reserves, and Protected Areas", "https://catalogue.data.gov.bc.ca/dataset/bc-parks-ecological-reserves-and-protected-areas"],
       ". Contains information licensed under the ",
       [
         "Open Government Licence – British Columbia",

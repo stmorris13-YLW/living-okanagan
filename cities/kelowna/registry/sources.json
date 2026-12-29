@@ -736,5 +736,28 @@
    "result": "HTTP 200: 49 areas in Coldstream and 140 in Lake Country. 27 park pages of Lake Country, the parks page of Coldstream with its list and its parks plan of 2016 (appendix of 2020), and the directory of the regional district were opened"
   },
   "limitations": "Left out: private, undeveloped and future areas, schools, green strips, trail corridors, beach accesses, and Pixton Beach Park, which the two sources put 650 m apart. Hours, dogs and courts change: each card links to the district's page. The card of a park is a point, not its outline."
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "id": "provincial-parks",
+  "name": "Provincial parks, ecological reserves and protected areas",
+  "provider": "BC Parks, Province of British Columbia",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-parks-ecological-reserves-and-protected-areas",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/wfs (WHSE_TANTALIS.TA_PARK_ECORES_PA_SVW)",
+  "dataType": "Kind, area and year of each, and that BC Parks looks after it",
+  "coverage": "22 of the 25 inside the map",
+  "rateLimit": "not published; read once",
+  "updateFrequency": "not stated in what was read",
+  "license": "Open Government Licence - British Columbia",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200 for the list and its catalogue record, which names BC Parks as its publisher. The mark of each card was checked to lie inside the official outline"
+  },
+  "limitations": "Three have no card yet: Ellison, Kekuli Bay and Campbell-Brown (docs/DISCOVERY-DATA.md says why). BC Parks' own pages could not be opened from here: the links were found by a web search and were not tested, and the cards give no rules. Who runs a campground for BC Parks is not known here. Names and marks are those already on the map, from OpenStreetMap, but those of Kickininee and Sun-Oka Beach, which stood in the water, were moved to the shore; a mark is not an entrance."
  }
 ]
