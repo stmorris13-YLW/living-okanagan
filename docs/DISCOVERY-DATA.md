@@ -9,7 +9,7 @@ Sources were tested on 29 December 2026. The map data is the copy in the reposit
 1. **The provincial parks are already right.** All 25 inside the map are drawn, and named. Their outlines agree with the Province's. What they lack is who manages them, a link and a card. OPP-003 says the official outlines are missing: for provincial parks that is no longer so.
 2. **One source nobody had tested answers most of parks and beaches.** The Province keeps a list of local and regional parks, collected from the municipalities. 791 of its areas count here. It gives a name, a kind, the municipality and usually a web page. 120 of them are places where the public reaches the water.
 3. **Cycling is well recorded in Kelowna only.** The City's list tells painted lanes, separated lanes and shared paths apart. For the other towns no usable list could be opened.
-4. **Trails are the hardest item.** The Province's trail lines are mostly permits, some of them for snowmobiles or motorcycles, and nearly half are retired. They cannot simply be drawn as trails.
+4. **Trails are the hardest item**, but for the regional parks of the Central Okanagan, where the district publishes names and lengths. The Province's trail lines are mostly permits, some of them for snowmobiles or motorcycles, and nearly half are retired. They cannot simply be drawn as trails.
 5. **There is no usable record of what grows in each field**, and no event listing whose terms were found.
 
 ## The nine answers
@@ -20,7 +20,7 @@ Sources were tested on 29 December 2026. The map data is the copy in the reposit
 |---|---|---|
 | MAP-017 parks | **Build, first** | an official list with links covers the eight larger towns; Lumby and most rural areas are thin |
 | MAP-018 beaches | **Build, after MAP-017** | public access to the water is listed for every lakeside community, thinly for Vernon |
-| MAP-019 trails | **Wait** | needs a rule for unofficial trails, and published lengths to check against |
+| MAP-019 trails | **Ready for the regional parks of the Central Okanagan, wait elsewhere** | the district publishes 57 named trails with their length; elsewhere it needs a rule for unofficial trails |
 | MAP-020 cycling | **Build for Kelowna; wait elsewhere** | one good city list; other towns' painted lanes are unknown |
 | MAP-021 facilities | **Build, small** | the Province's open lists name what is missing |
 | MAP-022 points of interest | **Build as names and links; stories wait** | Peachland, Summerland and Lumby have no card; stories need decision PD-09 |
@@ -147,7 +147,7 @@ The guide describes the local list like this: its boundaries "were sourced from 
 
 **Built on 29 December 2026 ([Q025](WORK-QUEUE.md#q025)): Lake Country and Coldstream, 44 parks.** The web addresses in the Province's list lead to a district's general page. Lake Country has a page for almost every park, which its cards use; Coldstream has one page for all. Pixton Beach Park was left out, because the two sources put it 650 m apart. So was Memorial Park in Lake Country: a card for a park of that name elsewhere is there already, and the map calls this one War Monument Park. For the other towns, look for such pages first: they say more than the list does.
 
-**Built on 29 December 2026 ([Q037](WORK-QUEUE.md#q037)): 22 of the 25 provincial parks, reserves and protected areas.** Kind, area and year come from the Province's open list, which BC Parks publishes. BC Parks' own pages could not be opened from here: the links were found by a web search, and the cards give no rules. Names are those the map had already. **Three wait for the user's word (PD-13)**: Ellison Park, held back [since the list for Vernon](VERNON-LANDMARKS.md#land-that-was-a-reserve), and Kekuli Bay Park and the Campbell-Brown reserve, which lie in the same strip between the two lakes. Whether that history touches them was not found out.
+**Built on 29 December 2026 ([Q037](WORK-QUEUE.md#q037)): 22 of the 25 provincial parks, reserves and protected areas.** Kind, area and year come from the Province's open list, which BC Parks publishes. BC Parks' own pages could not be opened from here: the links were found by a web search, and the cards give no rules. Names are those the map had already. **Three have no card until the user has spoken with the Okanagan Indian Band (their decision, 29 December 2026; PD-13)**: Ellison Park, held back [since the list for Vernon](VERNON-LANDMARKS.md#land-that-was-a-reserve), and Kekuli Bay Park and the Campbell-Brown reserve, which lie in the same strip between the two lakes. Whether that history touches them was not found out.
 
 **Before it can be ready:** a list of what stays off (private and future areas), and the links to provincial parks taken from BC Parks' own pages.
 
@@ -191,7 +191,7 @@ About half of the drawn beaches (77) touch a park or access in the local list. F
 Left out:
 
 - **Airport Beach**: the list calls it private.
-- **Sudbury Beach**: the list calls it local, but its area does not agree with the Province's other outlines (PD-13). It needs an answer from the user first.
+- **Sudbury Beach**: the list calls it local, but its area does not agree with the Province's other outlines (PD-13). **No card**, the user decided on 29 December 2026, until the community has been consulted.
 - **Marina Way Lookout**: water access, but no beach.
 - **The sand and the fenced dog beach in Okanagan Lake Park**: drawn on the map, but the list names only the park.
 
@@ -216,11 +216,43 @@ Only 25% of the length of the Province's active projects lies near a trail we na
 
 **By community.** Kelowna and West Kelowna have most of the trails inside towns, 56 each. Lumby has one, Coldstream four, Peachland six. How complete that is could not be measured: no other town's trail list could be opened.
 
-**Published, not opened:** a search result quotes the Central Okanagan district with "over 86 km of designated trails" in its regional parks.
+**Official lengths, found on 29 December 2026 ([Q056](WORK-QUEUE.md#q056)).** The Regional District of Central Okanagan publishes its trails as open map data: `Designated Trails`, layer 15 of
+`https://www.rdcogis.com/arcgis/rest/services/DataDownload/RDCO_Parks_Data_Download/MapServer`. 117 pieces, 94 km, in 19 parks and greenways. Most have a name, a length, a difficulty and the colour of their marks, and all
+say whether they are open. The user accepted the district's terms on 25 December 2026.
 
-**Answer: wait.** Naming more trails now would present permits and unofficial paths as an official network.
+- **The lengths hold.** The district's own lines are within 5% of its stated length for 50 of the 70 pieces that have both a name and a length. The rest are mostly short: a few metres are then more than 5%.
+- **65 trails and service roads have a name there, 57 of them with a length. We name 15**, and they are the long ones: 38 of the 89 km.
+- **We name other things on the same ground.** In Rose Valley the district has Bitterroot Loop, Forest Loop and Yellow Bell Loop. The map has "Grant's Grind", "WooHoo" and "Swamp Donkey" on much of the same land: riders'
+  names from OpenStreetMap. That is decision 1 in a real place.
 
-**Before it can be ready:** decision 1; published lengths for ten trails; the regional districts' lists and terms. The user accepted the Central Okanagan district's terms on 25 December 2026, so its trails are the place to begin.
+Trails of the same name, ours against the district's:
+
+| Trail | On the map | The district says | Apart |
+|---|---|---|---|
+| Ephemeral Pond, Black Mountain | 1,937 m | 1,935 m | 0% |
+| Flume Trail, Black Mountain | 1,487 m | 1,500 m | 1% |
+| Coyote Trail, Black Mountain | 1,968 m | 1,945 m | 1% |
+| Big Sagebrush, Goats Peak | 1,272 m | 1,300 m, its longer piece | 2% |
+| Mountain Goat, Goats Peak | 1,397 m | 1,360 m | 3% |
+| Grassland Trail, Black Mountain | 2,727 m | 2,650 m | 3% |
+| Mission Creek Greenway | 18,200 m | 16,847 m, three parts | 8% |
+| Sutherland Hills | 1,440 m | 1,318 m | 9% |
+| Trepanier Creek Greenway | 4,430 m | 3,857 m | 15% |
+| Ridge Trail, Black Mountain | 1,225 m | 990 m | 24% |
+
+**Six of ten agree within 5%.** MAP-019 asks for all ten. The other four are not measured wrongly: our line runs further than the part the district looks after. So a card should give the district's length for the district's
+trail, and not a length measured on ours.
+
+**BC Parks** publishes no list of trails. The descriptions of its parks (its open data service, read the same day) name a length for some, each in a sentence: Trepanier Park 11 km, Brent Mountain about 5 km and Shatford Creek
+about 10 km, the railway through Myra-Bellevue 12 km. They must be read by a person, one by one.
+
+**Not found:** lists of the North Okanagan and Okanagan-Similkameen districts and of the towns. The first two have sites that this work could not reach.
+
+**Answer: ready for the regional parks of the Central Okanagan. Wait elsewhere.** The first step is small and needs no map release: the district's named trails with length, difficulty, marks and whether they are open, in place of
+our own lines and names inside those parks. It must be read again in spring, as trails close. One trail's name there, and half of one park's, are in nsyilxcən and stay out until the user says otherwise (PD-13). It changes
+`outdoors.json` and `tools/bake/outdoors.py` (SI-07).
+
+**Before the rest can be ready:** decision 1, and the lists of the other districts and towns.
 
 ## MAP-020 — Cycling and active transportation
 

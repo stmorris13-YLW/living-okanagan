@@ -32,6 +32,13 @@ describe('the notice', () => {
   });
 });
 
+describe('the land acknowledgement', () => {
+  it('is optional, and is words when a city has one', () => {
+    for (const text of [{}, { land: 'On the territory of its people.' }]) expect(() => check({ ...minimal(), text }, 'toronto')).not.toThrow();
+    for (const land of ['', ' ', 5, ['a']]) expect(() => check({ ...minimal(), text: { land } }, 'toronto')).toThrow(/land/);
+  });
+});
+
 function minimal() {
   return JSON.parse(readFileSync(new URL('../cities/toronto/city.json', import.meta.url), 'utf8'));
 }

@@ -159,7 +159,7 @@ def fetch():
 def main():
     import pickle, pyarrow.parquet as pq
     t0 = time.time(); say = lambda *a: print(f'[{time.time() - t0:5.1f}]', *a, flush=True)
-    if not PIN['CITY_FILE'].endswith(f"-{META['v']}.tar") or META.get('city') != CITY_ID: raise SystemExit(f"the installed map is {META.get('city')} {META['v']}, not {PIN['CITY_FILE']}: run CITY={CITY_ID} sh tools/get-city.sh")
+    if f"-{META['v']}.tar" not in PIN['CITY_FILE'] or META.get('city') != CITY_ID: raise SystemExit(f"the installed map is {META.get('city')} {META['v']}, not {PIN['CITY_FILE']}: run CITY={CITY_ID} sh tools/get-city.sh")
     R = sources.everything(); L = pickle.load(open(f'{sources.G}/osm/layers.pkl', 'rb')); A = frame(); names = SHARED['names']; nu = len(names) + 1; say('areas', len(A))
     M = {n: {} for n in names}
     def put(key, v, digits=0):

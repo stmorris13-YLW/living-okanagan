@@ -18,7 +18,7 @@ Words used here: **tested** means that the data was fetched and counted for this
 | Question | Suggested answer |
 |---|---|
 | Outlines first, or the path of water first? | Outlines: they need one script and no change to the page |
-| Which outlines? The atlas has 401 named watersheds that touch the map, one inside the other | The 69 whose creek runs straight into the Okanagan River or its lakes, without the Similkameen, which is far larger than the map. Then the Shuswap and the Kettle as two more |
+| Which outlines? The atlas has 401 named watersheds that touch the map, one inside the other | The 68 whose creek runs straight into the Okanagan River or its lakes, without the Similkameen, which is far larger than the map. Then the Shuswap and the Kettle as two more |
 | Show the watersheds that supply drinking water? 36 of them touch the map | Later, and with their date: they were set up in 1995 and 1996, and some communities have changed their source since |
 | In town, where drains carry the water: say "not known", or follow the City's drains? | Say that drains carry it. The City's drains could be followed in Kelowna alone, and that is an item of its own |
 
@@ -72,7 +72,7 @@ The lakes and the creeks are the atlas's own names, found by its numbers and cod
 
 | What | Kept to within | Size | Compressed |
 |---|---|---|---|
-| 69 outlines | 20 m | 199 kB | 85 kB |
+| 68 outlines, as built | 20 m | 89 kB | 39 kB |
 | All 401 | 30 m | 1,332 kB | 576 kB |
 | All streams | 15 m | 1,577 kB | 600 kB |
 
@@ -83,6 +83,8 @@ All streams are too many for a phone that only wants one path. Judgement: the se
 Each needs a yes of its own. None needs a map release.
 
 1. **Outlines as an overlay.** A script `cities/kelowna/bake/watersheds.mjs`, a file `cities/kelowna/static/city/o/watersheds.json`, a line in `o/meta.json` and a source record. Done when the outlines lie on the ridges of the drawn ground at ten places.
+   **Built on 29 December 2026 ([Q051](WORK-QUEUE.md#q051))**, as two layers: the watersheds of 68 creeks, and the divides between 6 groups of rivers. 63% of the length of the creeks' outlines, and 72% of the divides, lies higher
+   than the drawn ground 250 m to both sides; with the same lines moved 400 m aside, far less does. At the ten longest outlines, eight lie on a crest, one on a valley floor where the divide is flat, and one on a slope.
 2. **"Where does this water go?"** A table of streams with what each runs into, baked by the same script; an answer on the card of a point, with the path drawn. It touches `web/src/live/overlays.ts` or a new file beside it, and the server if the path is followed there. The stretch to the first stream is marked estimated. Done when the twelve points above end as they do here.
 3. **Names of the watershed on a creek's or a gauge's card**: which creek it belongs to, and how large its watershed is. It touches `web/src/live/water.ts` or its neighbour.
 4. **Filled areas**, if the outlines alone do not read well. It extends the format of the overlays (SI-03), which other items need too.
