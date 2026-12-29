@@ -5,7 +5,6 @@ import type { Engine } from '../engine/engine.ts';
 import type { Live } from '../live/store.ts';
 import type { Fleet, Track } from '../live/fleet.ts';
 import type { World } from '../live/world.ts';
-import { iconPath } from '../live/world.ts';
 import { followDist, Legend, legendRows } from './legend.ts';
 import { kindName, LAYERS, layer, layerOfEntity, layerOfEvent, nextToFollow, saveLayers, type Layer } from '../live/layers.ts';
 import { airSpeed, altitude, areaSqFt, boatSpeed, height, LOCALE, METRIC, snowDepth, speed, temp } from '../../../shared/units.ts';
@@ -28,6 +27,7 @@ import type { Met } from '../live/field.ts';
 import type { RadarLoop } from '../live/radar.ts';
 import type { Burned } from '../live/burned.ts';
 import { BurnedKey, RadarKey } from './keys.ts';
+import { LayersPanel } from './layers-panel.ts';
 import { told, unreached } from './age.ts';
 import { titled } from './link.ts';
 import { MapNav } from './compass.ts';
@@ -301,7 +301,6 @@ export class App {
     this.lastFollowed.set(l.id, id); if (!l.on) { l.on = true; this.layerChange(); this.renderLayers(); }
     this.select({ t: 'entity', id }, true, 'random');
   }
-  private quietOpen = false;
   // ---- a camera's own view: which of its pictures is shown, and the model seen from the same place
   private view = { id: '', i: 0 }; private looking = ''; private viewOf(id: string) { return this.view.id === id ? this.view.i : 0; }
   /** Stand where a camera stands and look where it looks, so that the picture and the model can be compared. */
@@ -309,8 +308,8 @@ export class App {
     this.looking = e.id; const x = toX(e.lon), z = toZ(e.lat), a = (heading * Math.PI) / 180, far = 360, fx = x + Math.sin(a) * far, fz = z - Math.cos(a) * far, y = (u: number, v: number) => Math.max(this.en.city.height(u, v), CITY.lake?.level ?? 0);
     const tilt = (Math.asin(Math.max(-0.1, Math.min(0.5, (y(x, z) + 42 - y(fx, fz)) / far))) * 180) / Math.PI; this.en.rig.flyTo({ x: fx, z: fz, dist: far, az: heading, tilt });
   }
-  private renderLayers() { const quiet = (l: Layer) => !(cnt.get(l.id) ?? l.n) && !l.drawn && !l.overlay && !['traffic', 'clouds', 'radar', 'trees'].includes(l.id); const gs = [...new Set(LAYERS.map((l) => l.group))]; const cnt = new Map<string, number>(); for (const e of this.live.entities.values()) { const l = layerOfEntity(e); if (l) cnt.set(l.id, (cnt.get(l.id) ?? 0) + 1); } for (const e of this.live.events.values()) { const l = layerOfEvent(e); if (l) cnt.set(l.id, (cnt.get(l.id) ?? 0) + 1); }
-    this.drawer.replaceChildren(h('div', { class: 'dh' }, h('h2', {}, 'Layers'), h('button', { onclick: () => { const any = LAYERS.some((l) => l.on); for (const l of LAYERS) l.on = !any; this.layerChange(); this.renderLayers(); } }, LAYERS.some((l) => l.on) ? 'Clear' : 'All')), ...[...gs, ''].map((g) => { const ls = LAYERS.filter((l) => (g ? l.group === g && !quiet(l) : quiet(l))); if (!ls.length) return null; const rows = ls.map((l) => { const c = cnt.get(l.id) ?? l.n ?? 0, dis = quiet(l); return h('label', { class: 'ly' + (dis ? ' none' : '') }, h('input', { type: 'checkbox', checked: l.on, onchange: (e: Event) => { l.on = (e.target as HTMLInputElement).checked; this.layerChange(); } }), l.overlay ? h('i', { class: 'sw', style: `--c:${l.color}` }) : svg(iconPath(l.icon), 17), h('span', {}, l.name, l.note ? h('em', {}, l.note) : null), this.count(l, c)); }); return g ? h('fieldset', {}, h('legend', {}, g), ...rows) : h('details', { class: 'quietly', open: this.quietOpen, ontoggle: (e: Event) => { this.quietOpen = (e.target as HTMLDetailsElement).open; } }, h('summary', {}, `${rows.length} with nothing to show now`), h('fieldset', {}, ...rows)); }).filter((x) => !!x), h('fieldset', {}, h('legend', {}, 'View'), this.sw('Underground', !!this.fleet.xray, (v) => this.underground(v)), this.sw('Names', this.labelsOn(), (v) => this.setLabels(v)), this.sw('Trails', this.fleet.trails, (v) => (this.fleet.trails = v)), this.sw('Plain model', !!get('plain', false), (v) => { put('plain', v); this.hooks.plain(v); }))); }
+  private layersPanel: LayersPanel | null = null;
+  private renderLayers() { (this.layersPanel ??= new LayersPanel({ live: this.live, drawer: this.drawer, changed: () => this.layerChange(), count: (l, c) => this.count(l, c), view: () => [this.sw('Underground', !!this.fleet.xray, (v) => this.underground(v)), this.sw('Names', this.labelsOn(), (v) => this.setLabels(v)), this.sw('Trails', this.fleet.trails, (v) => (this.fleet.trails = v)), this.sw('Plain model', !!get('plain', false), (v) => { put('plain', v); this.hooks.plain(v); })] })).render(); }
   labelsOn: () => boolean = () => true; setLabels: (v: boolean) => void = () => {}; /** the layers were changed from outside */ layersShown() { this.layerChange(); if (this.open === 'layers') this.renderLayers(); } private layerChange() { saveLayers(); this.world.invalidate(); this.hooks.radar(); this.hooks.overlays?.(); this.renderFeed(); }
   private sw(name: string, v: boolean, fn: (v: boolean) => void) { return h('label', { class: 'ly' }, h('input', { type: 'checkbox', checked: v, onchange: (e: Event) => fn((e.target as HTMLInputElement).checked) }), h('i'), h('span', {}, name), h('b')); }
   private allRows = new Set<string>();

@@ -39,8 +39,8 @@ describe('a layer', () => {
     expect(ageWords(trustOf('bus', live([well('a', { newestObservation: NOW - 5 * MIN }), well('b', { newestObservation: NOW - 3 * H })]), R), NOW)).toBe('The b: stopped, last read 3 h ago, and 1 more');
   });
   it('without a record takes the sources of what is in it now, or has none', () => {
-    const l = live([well('feed')], [{ source: 'feed', kind: 'subway', basis: 'observed' }]); expect(trustOf('subway', l, [rec('feed', {})])).toMatchObject({ basis: ['observed'], state: 'current', sources: [{ id: 'feed' }] });
-    const none = trustOf('subway', live(), [rec('feed', {})]); expect(none).toEqual({ id: 'subway', sources: [], basis: [], ill: [] }); expect(ageWords(none, NOW)).toBe('');
+    const l = live([well('feed')], [{ source: 'feed', kind: 'aircraft', basis: 'observed' }]); expect(trustOf('air', l, [rec('feed', {})])).toMatchObject({ basis: ['observed'], state: 'current', sources: [{ id: 'feed' }] });
+    const none = trustOf('air', live(), [rec('feed', {})]); expect(none).toEqual({ id: 'air', sources: [], basis: [], ill: [] }); expect(ageWords(none, NOW)).toBe('');
   });
   it('uses the records the page was given', () => { expect(trustOf('trees', live()).sources).toEqual([]); setRecords(R); expect(trustOf('trees', live()).sources).toHaveLength(3); setRecords([]); });
 });

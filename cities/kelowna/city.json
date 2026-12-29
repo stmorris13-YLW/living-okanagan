@@ -66,6 +66,29 @@
   "look": "natural",
   "share": true,
   "compass": true,
+  "layers": {
+    "groups": [
+      { "name": "Getting around", "ids": ["bus", "air", "sea", "traffic", "roads", "construction", "cameras"] },
+      { "name": "Between the towns", "ids": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday", "o:net-railtrails", "o:net-airports"] },
+      { "name": "Weather & sky", "ids": ["weatheralerts", "weatherstations", "radar", "clouds", "wind", "warmth", "airquality", "sky", "infra"] },
+      { "name": "Lakes & creeks", "ids": ["waterlevels", "docks"] },
+      { "name": "Snow & skiing", "ids": ["snowstations", "lifts", "runs"] },
+      { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
+      { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps"] },
+      { "name": "Nature", "ids": ["trees", "wildlife", "burned", "air-sensors"] },
+      { "name": "Under the ground", "ids": ["o:watermains", "o:sewers", "o:stormdrains"] }
+    ],
+    "hide": ["subway", "lightrail", "commuter", "stations", "transitalerts", "groundwater", "buoys", "marine", "speed", "bikes", "ev", "crashes", "counters", "sports", "stage", "culture", "community", "venues", "art", "311", "dev", "meetings", "outages", "safety"],
+    "presets": [
+      { "name": "Getting around", "on": ["bus", "air", "sea", "roads", "construction", "cameras"] },
+      { "name": "Winter", "on": ["snowstations", "lifts", "runs", "roads", "cameras", "weatherstations"] },
+      { "name": "Weather", "on": ["weatherstations", "radar", "wind", "airquality", "waterlevels", "snowstations"] },
+      { "name": "A day out", "on": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps", "docks", "markets"] },
+      { "name": "Food & drink", "on": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
+      { "name": "Between the towns", "on": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-railtrails", "o:net-airports"] }
+    ],
+    "keep": ["traffic", "clouds", "trees", "weatheralerts"]
+  },
   "transit": [
     {
       "id": "bct",
@@ -106,6 +129,7 @@
     }
   },
   "text": {
+    "layers": { "o:net-bus-kelowna": "Buses: Kelowna Regional", "o:net-bus-vernon": "Buses: Vernon Regional", "o:net-bus-south": "Buses: South Okanagan", "o:net-bus-sunday": "Buses on a Sunday", "o:net-bus-no-sunday": "No bus on a Sunday" },
     "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, the City of Vernon, the City of Penticton, Westbank First Nation, the Okanagan Indian Band, the Penticton Indian Band or any data provider. Provided as is, with no warranty of any kind. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
     "searchHint": "A street, winery, ski run or bus",
     "short": {"UBCO": "The University of British Columbia Okanagan", "KGH": "Kelowna General Hospital", "VJH": "Vernon Jubilee Hospital", "PRH": "Penticton Regional Hospital", "RCA": "Rotary Centre for the Arts"},

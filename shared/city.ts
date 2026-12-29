@@ -99,6 +99,12 @@ export interface City {
   share?: boolean;
   /** true shows a compass, a scale and Back to the view before a flight (web/src/ui/compass.ts, back.ts) */
   compass?: boolean;
+  /**
+   * The Layers panel: with this it shows source, basis and age, a filter and the presets (web/src/ui/layers-panel.ts); without it, the plain list.
+   * `groups` names the groups and what stands in each, in order; a layer in none keeps the group it came with. `hide` leaves out rows of the
+   * table in layers.ts that a feed would fill and this city has none for. A preset switches on its own layers and off the others, but for those in `keep`.
+   */
+  layers?: { groups?: { name: string; ids: string[] }[]; hide?: string[]; presets?: { name: string; on: string[] }[]; keep?: string[] };
   /** The city's own instruments, each read from an https address that answers with JSON: see Device below and docs/IOT.md. Shown by a feed named `devices`, which needs a source record of that name. */
   devices?: Device[];
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;

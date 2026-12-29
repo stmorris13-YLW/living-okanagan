@@ -30,7 +30,7 @@ async function listOf(city: string): Promise<string> {
   vi.resetModules(); vi.stubEnv('CITY', city); vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
   const file = (u: string) => new URL(`../cities/${city}/static${u.split('?')[0]}`, import.meta.url);
   vi.stubGlobal('fetch', async (u: string) => (existsSync(file(u)) ? new Response(readFileSync(file(u))) : new Response('', { status: 404 })));
-  const { LAYERS, addLayer } = await import('../web/src/live/layers.ts'), { Outdoors } = await import('../web/src/live/outdoors.ts'), { Overlays } = await import('../web/src/live/overlays.ts');
+  const { LAYERS, addLayer } = await import('../web/src/live/layers.ts'), { Outdoors } = await import('../web/src/live/outdoors.ts'), { Overlays } = await import('../web/src/live/overlays.ts'), { arranged } = await import('../web/src/live/layer-list.ts'), { CITY } = await import('../shared/city.ts'), { hidden } = await import('../web/src/live/layers.ts');
   const from = new Map(LAYERS.map((l) => [l.id, l.only ? `where the map has ${l.only}` : ''])), told = (what: string) => { for (const l of LAYERS) if (!from.has(l.id)) from.set(l.id, what); };
   const hand = (r: Row) => { addLayer({ ...r, icon: 'dot', color: '#fff', far: 99 } as any); told(WAITS[r.id] ?? 'main.ts'); }, rows = byHand(), scene = { add() {} };
   // on the page these come in the order they arrive; here always in this one
@@ -38,8 +38,9 @@ async function listOf(city: string): Promise<string> {
   await new Outdoors({ scene, city: { height: () => 0, whenExact() {} } } as any).load(); told('outdoors.json');
   await new Overlays(scene as any, () => 0).load(); told('o/meta.json');
   rows.filter((r) => r.id !== 'burned').forEach(hand);
-  const T = [['id', 'at first', 'group', 'name', 'comes with'], ...LAYERS.map((l) => [l.id, l.on ? 'on' : 'off', l.group, l.name, from.get(l.id)!])], w = [0, 1, 2, 3].map((i) => Math.max(...T.map((r) => r[i].length)));
-  return `# The Layers list of ${city}, held by tests/layers.test.ts, which also says how to bring it up to date. Ids are never changed.\n# Layers whose file comes with the tiles, and not with the code, are not here.\n\n${T.map((r) => r.map((c, i) => c.padEnd(w[i] ?? 0)).join('  ').trimEnd()).join('\n')}\n`;
+  const shown = CITY.layers ? arranged().flatMap((g) => g.layers) : LAYERS;   // a city with groups of its own has them in its own order
+  const T = [['id', 'at first', 'group', 'name', 'comes with'], ...shown.map((l) => [l.id, l.on ? 'on' : 'off', l.group, l.name, from.get(l.id)!])], w = [0, 1, 2, 3].map((i) => Math.max(...T.map((r) => r[i].length)));
+  return `# The Layers list of ${city}, held by tests/layers.test.ts, which also says how to bring it up to date. Ids are never changed.\n# Layers whose file comes with the tiles, and not with the code, are not here.\n\n${T.map((r) => r.map((c, i) => c.padEnd(w[i] ?? 0)).join('  ').trimEnd()).join('\n')}\n${hidden.length ? `\nnot in this city: ${hidden.map((l) => l.id).join(', ')}\n` : ''}`;
 }
 
 describe('the list of layers', () => {

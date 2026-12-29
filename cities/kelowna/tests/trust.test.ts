@@ -5,7 +5,7 @@ import { CITY_DIR, loadAdapters, loadRegistry, ROOT } from '../../../server/src/
 import { CITY } from '../../../shared/city.ts';
 import { asOfWords, BASES, GROUND, isAsOf } from '../../../shared/known.ts';
 import type { SourceRecord } from '../../../shared/model.ts';
-import { LAYERS, layerOfEntity, layerOfEvent } from '../../../web/src/live/layers.ts';
+import { hidden, LAYERS, layerOfEntity, layerOfEvent } from '../../../web/src/live/layers.ts';
 import { Outdoors } from '../../../web/src/live/outdoors.ts';
 import { Overlays } from '../../../web/src/live/overlays.ts';
 import { ageWords, trustOf } from '../../../web/src/live/trust.ts';
@@ -26,7 +26,7 @@ const drawn = [...[...first].filter((id) => !feedLayers.has(id)), ...added, ...b
 const exists = new Set([...first, ...drawn, ...Object.keys(GROUND)]);
 
 /** Which layers a feed's file can fill: the kinds written in it, put in a layer by the page's own code. */
-const KINDS = new Set(LAYERS.flatMap((l) => l.kinds ?? []) as string[]), EVENTS = new Set(LAYERS.flatMap((l) => l.events ?? []) as string[]);
+const KINDS = new Set([...LAYERS, ...hidden].flatMap((l) => l.kinds ?? []) as string[]), EVENTS = new Set([...LAYERS, ...hidden].flatMap((l) => l.events ?? []) as string[]);
 function fills(file: string, ids: string[]) {
   const words = new Set([...readFileSync(file, 'utf8').matchAll(/\bkind\b[^\n]*?[:=][^\n,;]*/g)].flatMap((m) => [...m[0].matchAll(/'([\w-]+)'/g)].map((x) => x[1])));
   return [...new Set(ids.flatMap((source) => [...words].flatMap((kind) => [KINDS.has(kind) && layerOfEntity({ kind, source } as any)?.id, EVENTS.has(kind) && layerOfEvent({ kind, source } as any)?.id])))].filter(Boolean) as string[];
@@ -43,6 +43,7 @@ describe('what the map shows names its source', () => {
     const ids = new Set(used.map((r) => r.id)); expect((await loadAdapters()).filter((a) => !a.requires?.length && ids.has(a.id) && !reg.find((r) => r.id === a.id)!.shows?.length).map((a) => a.id)).toEqual([]);
   });
   it('and no record names a layer that does not exist, or none at all', () => { expect(reg.flatMap((r) => (r.shows ?? []).filter((id) => !exists.has(id)).map((id) => `${r.id}: ${id}`))).toEqual([]); expect(used.filter((r) => !r.shows?.length).map((r) => r.id)).toEqual(['bc-municipalities']); });   // which is only counted with: in which town a bus stop stands
+  it('and nothing gives something to a layer the city says it has not got', () => { expect(hidden.length).toBeGreaterThan(20); expect(reg.flatMap((r) => (r.shows ?? []).filter((id) => hidden.some((l) => l.id === id)).map((id) => `${r.id}: ${id}`))).toEqual([]); });
   it('keeps the parts of the ground apart from the layers', () => expect(Object.keys(GROUND).filter((id) => first.has(id) || drawn.includes(id))).toEqual([]));
 });
 

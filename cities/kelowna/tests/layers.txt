@@ -1,77 +1,55 @@
 # The Layers list of kelowna, held by tests/layers.test.ts, which also says how to bring it up to date. Ids are never changed.
 # Layers whose file comes with the tiles, and not with the code, are not here.
 
-id                   at first  group           name                                   comes with
-subway               on        Moving          Subway
-lightrail            on        Moving          Light rail & trolleys
-commuter             on        Moving          Commuter rail & Amtrak
-bus                  on        Moving          Buses & shuttles
-air                  on        Moving          Aircraft
-sea                  on        Moving          Ferries & vessels
-traffic              on        Moving          Ambient traffic
-lifts                on        Moving          Ski lifts                              where the map has ski
-stations             on        Moving          Stations
-transitalerts        on        Moving          Transit alerts
-groundwater          off       Under the city  Groundwater wells
-buoys                on        Harbor & sky    Buoys, tides & currents
-marine               on        Harbor & sky    Notices to mariners
-sky                  on        Harbor & sky    Sky & satellites
-weatheralerts        on        Harbor & sky    Weather alerts
-clouds               on        Harbor & sky    Clouds
-radar                off       Harbor & sky    Precipitation radar
-cameras              on        Harbor & sky    Public webcams
-roads                on        Streets         Closures & incidents
-speed                on        Streets         Observed road speeds
-construction         off       Streets         Street work & construction
-bikes                on        Streets         Bike share docks
-ev                   off       Streets         EV charging & parking
-crashes              off       Streets         Past crashes
-counters             off       Streets         Bike & traffic counters
-sports               on        City life       Games & matches
-stage                on        City life       Concerts, theater & film
-culture              off       City life       Museums, talks & campus
-community            off       City life       Neighborhood events & markets
-venues               on        City life       Venues
-art                  off       City life       Public art
-311                  off       City life       311 requests
-dev                  off       City life       Development & permits
-meetings             off       City life       Public meetings
-outages              on        City life       Outages & water mains
-safety               off       City life       Published safety reports
-trees                on        Nature          Trees
-runs                 on        Nature          Ski runs                               where the map has ski
-golf                 on        Nature          Golf courses                           where the map has golf
-snowstations         on        Nature          Snow stations
-weatherstations      on        Nature          Weather stations
-waterlevels          on        Nature          Lakes, rivers & creeks
-airquality           on        Nature          Air quality
-wildlife             off       Nature          Wildlife sightings
-air-sensors          off       Nature          Weather & environment sensors
-burned               off       Nature          Land that has burned                   burned.json
-docks                on        Harbor & sky    Docks & marinas                        outdoors.json
-wineries             on        City life       Wineries                               outdoors.json
-breweries            on        City life       Breweries                              outdoors.json
-cideries             on        City life       Cideries                               outdoors.json
-distilleries         on        City life       Distilleries                           outdoors.json
-courts               on        City life       Courts & playing fields                outdoors.json
-trails               on        Nature          Walking & cycling trails               outdoors.json
-markets              on        City life       Farmers markets                        outdoors.json
-arenas               on        City life       Arenas & curling                       outdoors.json
-skateparks           on        City life       Skateparks & bike tracks               outdoors.json
-camps                on        Nature          Campgrounds                            outdoors.json
-discgolf             on        Nature          Disc golf                              outdoors.json
-dogparks             on        Nature          Dog parks                              outdoors.json
-o:watermains         off       Under the city  Water mains                            o/meta.json
-o:sewers             off       Under the city  Sewers                                 o/meta.json
-o:stormdrains        off       Under the city  Storm drains                           o/meta.json
-o:net-highways       off       Streets         Highways                               o/meta.json
-o:net-bus-kelowna    off       Streets         Buses between towns: Kelowna Regional  o/meta.json
-o:net-bus-vernon     off       Streets         Buses between towns: Vernon Regional   o/meta.json
-o:net-bus-south      off       Streets         Buses between towns: South Okanagan    o/meta.json
-o:net-bus-sunday     off       Streets         Buses between towns on a Sunday        o/meta.json
-o:net-bus-no-sunday  off       Streets         No bus between towns on a Sunday       o/meta.json
-o:net-railtrails     off       Streets         Rail trails                            o/meta.json
-o:net-airports       off       Streets         Airports                               o/meta.json
-wind                 off       Harbor & sky    Wind over the ground                   when stations report
-warmth               off       Harbor & sky    Air temperature on the land            when stations report
-infra                off       World           Internet & radio
+id                   at first  group              name                           comes with
+bus                  on        Getting around     Buses & shuttles
+air                  on        Getting around     Aircraft
+sea                  on        Getting around     Ferries & vessels
+traffic              on        Getting around     Ambient traffic
+roads                on        Getting around     Closures & incidents
+construction         off       Getting around     Street work & construction
+cameras              on        Getting around     Public webcams
+o:net-highways       off       Between the towns  Highways                       o/meta.json
+o:net-bus-kelowna    off       Between the towns  Buses: Kelowna Regional        o/meta.json
+o:net-bus-vernon     off       Between the towns  Buses: Vernon Regional         o/meta.json
+o:net-bus-south      off       Between the towns  Buses: South Okanagan          o/meta.json
+o:net-bus-sunday     off       Between the towns  Buses on a Sunday              o/meta.json
+o:net-bus-no-sunday  off       Between the towns  No bus on a Sunday             o/meta.json
+o:net-railtrails     off       Between the towns  Rail trails                    o/meta.json
+o:net-airports       off       Between the towns  Airports                       o/meta.json
+weatheralerts        on        Weather & sky      Weather alerts
+weatherstations      on        Weather & sky      Weather stations
+radar                off       Weather & sky      Precipitation radar
+clouds               on        Weather & sky      Clouds
+wind                 off       Weather & sky      Wind over the ground           when stations report
+warmth               off       Weather & sky      Air temperature on the land    when stations report
+airquality           on        Weather & sky      Air quality
+sky                  on        Weather & sky      Sky & satellites
+infra                off       Weather & sky      Internet & radio
+waterlevels          on        Lakes & creeks     Lakes, rivers & creeks
+docks                on        Lakes & creeks     Docks & marinas                outdoors.json
+snowstations         on        Snow & skiing      Snow stations
+lifts                on        Snow & skiing      Ski lifts                      where the map has ski
+runs                 on        Snow & skiing      Ski runs                       where the map has ski
+wineries             on        Food & drink       Wineries                       outdoors.json
+breweries            on        Food & drink       Breweries                      outdoors.json
+cideries             on        Food & drink       Cideries                       outdoors.json
+distilleries         on        Food & drink       Distilleries                   outdoors.json
+markets              on        Food & drink       Farmers markets                outdoors.json
+trails               on        Outdoors & sport   Walking & cycling trails       outdoors.json
+golf                 on        Outdoors & sport   Golf courses                   where the map has golf
+courts               on        Outdoors & sport   Courts & playing fields        outdoors.json
+discgolf             on        Outdoors & sport   Disc golf                      outdoors.json
+dogparks             on        Outdoors & sport   Dog parks                      outdoors.json
+skateparks           on        Outdoors & sport   Skateparks & bike tracks       outdoors.json
+arenas               on        Outdoors & sport   Arenas & curling               outdoors.json
+camps                on        Outdoors & sport   Campgrounds                    outdoors.json
+trees                on        Nature             Trees
+wildlife             off       Nature             Wildlife sightings
+burned               off       Nature             Land that has burned           burned.json
+air-sensors          off       Nature             Weather & environment sensors
+o:watermains         off       Under the ground   Water mains                    o/meta.json
+o:sewers             off       Under the ground   Sewers                         o/meta.json
+o:stormdrains        off       Under the ground   Storm drains                   o/meta.json
+
+not in this city: subway, lightrail, commuter, stations, transitalerts, groundwater, buoys, marine, speed, bikes, ev, crashes, counters, sports, stage, culture, community, venues, art, 311, dev, meetings, outages, safety

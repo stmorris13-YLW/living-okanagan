@@ -2,7 +2,7 @@ import { CITY } from '../../../shared/city.ts';
 import type { CityEvent, Entity, EntityKind, EventKind } from '../../../shared/model.ts';
 
 /** What can be switched on and off. Anything not listed here still exists in search and the feed. */
-export interface Layer { id: string; name: string; group: 'Moving' | 'Harbor & sky' | 'Streets' | 'City life' | 'Nature' | 'Under the city' | 'World'; on: boolean; /** a baked overlay this layer shows, see overlays.ts */ overlay?: string; kinds?: EntityKind[]; events?: EventKind[]; icon: string; color: string; /** hide glyphs beyond this metres/pixel */ far: number; note?: string; sources?: RegExp; notSources?: RegExp; /** listed only in a city that has this */ only?: 'ski' | 'golf'; /** drawn by the page itself, so there is nothing to count */ drawn?: true; /** how many there are, where they are neither things nor events from a feed */ n?: number }
+export interface Layer { id: string; name: string; /** as in the table, or as the city names it: city.json layers.groups */ group: string; on: boolean; /** a baked overlay this layer shows, see overlays.ts */ overlay?: string; kinds?: EntityKind[]; events?: EventKind[]; icon: string; color: string; /** hide glyphs beyond this metres/pixel */ far: number; note?: string; sources?: RegExp; notSources?: RegExp; /** listed only in a city that has this */ only?: 'ski' | 'golf'; /** drawn by the page itself, so there is nothing to count */ drawn?: true; /** how many there are, where they are neither things nor events from a feed */ n?: number }
 export const LAYERS: Layer[] = [
   { id: 'subway', name: 'Subway', group: 'Moving', on: true, kinds: ['subway'], icon: 'train', color: '#c9574d', far: 99 },
   { id: 'lightrail', name: 'Light rail & trolleys', group: 'Moving', on: true, kinds: ['lightrail'], icon: 'train', color: '#d1261d', far: 99 },
@@ -10,7 +10,7 @@ export const LAYERS: Layer[] = [
   { id: 'bus', name: 'Buses & shuttles', group: 'Moving', on: true, kinds: ['bus', 'silverline', 'shuttle'], icon: 'bus', color: '#e0a526', far: 99 },
   { id: 'air', name: 'Aircraft', group: 'Moving', on: true, kinds: ['aircraft', 'helicopter'], icon: 'plane', color: '#7d9db5', far: 99 },
   { id: 'sea', name: 'Ferries & vessels', group: 'Moving', on: true, kinds: ['ferry', 'vessel'], icon: 'boat', color: '#2f86a6', far: 99 },
-  { id: 'traffic', name: 'Ambient traffic', group: 'Moving', on: true, icon: 'car', color: '#8d8a86', far: 99, note: 'simulated' },
+  { id: 'traffic', name: 'Ambient traffic', group: 'Moving', on: true, icon: 'car', color: '#8d8a86', far: 99, note: 'simulated', drawn: true },
   { id: 'lifts', name: 'Ski lifts', group: 'Moving', on: true, icon: 'lift', color: '#b04a3f', far: 99, note: 'simulated', only: 'ski' },
   { id: 'stations', name: 'Stations', group: 'Moving', on: true, kinds: ['station'], icon: 'T', color: '#3a3f45', far: 5.5 },
   { id: 'transitalerts', name: 'Transit alerts', group: 'Moving', on: true, events: ['transit-alert', 'elevator-outage'], icon: 'alert', color: '#d98a2b', far: 4 },
@@ -19,8 +19,8 @@ export const LAYERS: Layer[] = [
   { id: 'marine', name: 'Notices to mariners', group: 'Harbor & sky', on: true, events: ['marine', 'port-call', 'bridge'], icon: 'anchor', color: '#4d6f8f', far: 7 },
   { id: 'sky', name: 'Sky & satellites', group: 'Harbor & sky', on: true, events: ['astronomy', 'satellite-pass', 'launch'], icon: 'star', color: '#8f86c9', far: 99 },
   { id: 'weatheralerts', name: 'Weather alerts', group: 'Harbor & sky', on: true, events: ['weather-alert', 'flood', 'lightning', 'emergency-alert'], icon: 'alert', color: '#c9574d', far: 99 },
-  { id: 'clouds', name: 'Clouds', group: 'Harbor & sky', on: true, icon: 'cloud', color: '#9aa7b3', far: 99 },
-  { id: 'radar', name: 'Precipitation radar', group: 'Harbor & sky', on: false, icon: 'cloud', color: '#5b93c9', far: 99 },
+  { id: 'clouds', name: 'Clouds', group: 'Harbor & sky', on: true, icon: 'cloud', color: '#9aa7b3', far: 99, drawn: true },
+  { id: 'radar', name: 'Precipitation radar', group: 'Harbor & sky', on: false, icon: 'cloud', color: '#5b93c9', far: 99, drawn: true },
   { id: 'cameras', name: 'Public webcams', group: 'Harbor & sky', on: true, kinds: ['camera'], icon: 'camera', color: '#4f5a63', far: 24 },
   { id: 'roads', name: 'Closures & incidents', group: 'Streets', on: true, events: ['traffic', 'road-closure', 'snow-emergency', 'flight-delay'], icon: 'cone', color: '#d9772b', far: 6 },
   { id: 'speed', name: 'Observed road speeds', group: 'Streets', on: true, kinds: ['roadsegment', 'sign'], icon: 'car', color: '#9a9a4d', far: 99 },
@@ -40,7 +40,7 @@ export const LAYERS: Layer[] = [
   { id: 'meetings', name: 'Public meetings', group: 'City life', on: false, events: ['public-meeting'], icon: 'gavel', color: '#6d6f7a', far: 8 },
   { id: 'outages', name: 'Outages & water mains', group: 'City life', on: true, events: ['power-outage', 'water-main', 'internet-outage'], icon: 'bolt', color: '#d98a2b', far: 14 },
   { id: 'safety', name: 'Published safety reports', group: 'City life', on: false, events: ['crime-report', 'fire-report'], icon: 'dot', color: '#7a7f88', far: 30, note: 'historical' },
-  { id: 'trees', name: 'Trees', group: 'Nature', on: true, icon: 'tree', color: '#4f7d45', far: 99 },
+  { id: 'trees', name: 'Trees', group: 'Nature', on: true, icon: 'tree', color: '#4f7d45', far: 99, drawn: true },
   { id: 'runs', name: 'Ski runs', group: 'Nature', on: true, icon: 'slope', color: '#2a74c9', far: 99, only: 'ski' },
   { id: 'golf', name: 'Golf courses', group: 'Nature', on: true, icon: 'golf', color: '#6fae52', far: 99, note: 'golfers simulated', only: 'golf' },
   { id: 'snowstations', name: 'Snow stations', group: 'Nature', on: true, kinds: ['sensor'], icon: 'flake', color: '#5f9fc4', far: 40, sources: /snow/ },
@@ -51,8 +51,9 @@ export const LAYERS: Layer[] = [
   { id: 'air-sensors', name: 'Weather & environment sensors', group: 'Nature', on: false, kinds: ['sensor'], events: ['water-quality', 'air-quality', 'earthquake'], icon: 'sensor', color: '#5f9a9a', far: 24, notSources: /count/ },
   { id: 'infra', name: 'Internet & radio', group: 'World', on: false, kinds: ['radio', 'satellite', 'place', 'other'], events: ['other'], icon: 'sensor', color: '#7a6fb0', far: 24, sources: /./ },
 ];
-// a city may call a layer by its own name: city.json text.layers, by layer id
-for (const l of LAYERS) { const n = CITY.text?.layers?.[l.id]; if (n) l.name = n; const k = CITY.text?.layerNotes?.[l.id]; if (k) l.note = k; }
+// a city may call a layer by its own name, and put it in a group of its own: city.json text.layers and layers.groups. One that no group names stays in the group it came with
+const place = (l: Layer) => { const n = CITY.text?.layers?.[l.id], k = CITY.text?.layerNotes?.[l.id], g = CITY.layers?.groups?.find((x) => x.ids.includes(l.id)); if (n) l.name = n; if (k) l.note = k; if (g) l.group = g.name; return l; };
+LAYERS.forEach(place);
 /** What a moving thing is called on its card. A city may use its own word: city.json text.kinds, by kind. */
 const KIND_WORDS: Record<string, string> = { subway: 'Subway', lightrail: 'Trolley', commuter: 'Commuter rail', bus: 'Bus', silverline: 'Silver Line', ferry: 'Ferry', shuttle: 'Shuttle', amtrak: 'Amtrak' };
 export const kindName = (kind: string): string | undefined => CITY.text?.kinds?.[kind] ?? KIND_WORDS[kind];
@@ -61,6 +62,9 @@ for (const l of LAYERS) { for (const k of l.kinds ?? []) eMap.set(k, [...(eMap.g
 const choose = (ls: Layer[] | undefined, src: string) => ls?.find((l) => (!l.sources || l.sources.test(src)) && (!l.notSources || !l.notSources.test(src)));
 export const layerOfEntity = (e: Entity) => choose(eMap.get(e.kind), e.source);
 export const layerOfEvent = (e: CityEvent) => choose(vMap.get(e.kind), e.source);
+/** What the city says it has not got (layers.hide): off, and out of the list, so it is neither saved nor put into a link, and what a visitor or a link says of it is left alone. */
+export const hidden: Layer[] = LAYERS.filter((l) => CITY.layers?.hide?.includes(l.id));
+for (const l of hidden) { l.on = false; LAYERS.splice(LAYERS.indexOf(l), 1); }
 /** Drop the layers for something this city has not got. */
 export function without(what: NonNullable<Layer['only']>) { for (let i = LAYERS.length - 1; i >= 0; i--) if (LAYERS[i].only === what) LAYERS.splice(i, 1); }
 const KEY = 'lb.layers';
@@ -70,11 +74,11 @@ const first = new Map(LAYERS.map((l) => [l.id, l.on]));
 try { if (!localStorage.getItem('lb.windOff')) { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (s.wind) { delete s.wind; localStorage.setItem(KEY, JSON.stringify(s)); } localStorage.setItem('lb.windOff', '1'); } } catch { /* private mode */ }
 try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if ('rail' in s) { s.subway ??= s.rail; s.lightrail ??= s.rail; } /* the old combined layer, before subway and light rail were split */ for (const l of LAYERS) if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ }
 export const layer = (id: string) => LAYERS.find((l) => l.id === id)!;
-/** A layer that arrives after start (a baked overlay): placed before the last group, with the choice the visitor saved for it. */
-export function addLayer(l: Layer) { if (LAYERS.some((x) => x.id === l.id)) return; first.set(l.id, l.on); try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ } if (link) lend(l); const i = LAYERS.findIndex((x) => x.group === 'World'); LAYERS.splice(i < 0 ? LAYERS.length : i, 0, l); }
+/** A layer that arrives after start (a baked overlay): placed before the last row, with the choice the visitor saved for it. */
+export function addLayer(l: Layer) { if (LAYERS.some((x) => x.id === l.id)) return; first.set(l.id, l.on); try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ } if (link) lend(l); const i = LAYERS.findIndex((x) => x.id === 'infra'); LAYERS.splice(i < 0 ? LAYERS.length : i, 0, place(l)); }
 const saved = (): Record<string, unknown> => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } catch { return {}; } };
-/** Keeps what was chosen for layers that are not here now: some come later in a visit, and in some visits not at all. */
-export const saveLayers = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...saved(), ...Object.fromEntries(LAYERS.map((l) => [l.id, chosen(l)])) })); } catch { /* private mode */ } };
+/** Keeps what was chosen for layers that are not here now: some come later in a visit, and in some visits not at all. `late` is a new choice for such ones; undefined forgets it. */
+export const saveLayers = (late: Record<string, boolean | undefined> = {}) => { try { localStorage.setItem(KEY, JSON.stringify({ ...saved(), ...late, ...Object.fromEntries(LAYERS.map((l) => [l.id, chosen(l)])) })); } catch { /* private mode */ } };
 
 // A link shows the layers of whoever sent it. They stand in place of the visitor's own for this visit and are never saved as theirs,
 // but for a layer the visitor has switched since: that is a choice.
@@ -83,6 +87,22 @@ const lend = (l: Layer) => { own.set(l.id, l.on); l.on = sent(l); };
 const chosen = (l: Layer) => { if (!own.has(l.id)) return l.on; if (l.on === sent(l)) return own.get(l.id)!; own.delete(l.id); return l.on; };
 /** Show a link's layers: those that differ from the map's own choice, on or off. Null gives the visitor's back. */
 export function lendLayers(m: Map<string, boolean> | null) { if (link) for (const l of LAYERS) l.on = chosen(l); own.clear(); link = m; if (m) LAYERS.forEach(lend); }
+/** The map's own choice for a layer; undefined for one that is not here. */
+export const firstOf = (id: string) => first.get(id);
+/**
+ * The visitor chooses for many layers at once: true, false, or undefined for the map's own choice of one that is not here yet. All of it is
+ * the visitor's own, in a visit that began with a link too, and is saved. What comes back undoes it, unless another link was opened since.
+ */
+export function chooseLayers(m: Map<string, boolean | undefined>): () => boolean {
+  const kept = saved(), at = link, sentWas = [...(link ?? [])], was = LAYERS.map((l) => [l, l.on, own.get(l.id)] as const), late: Record<string, boolean | undefined> = {};
+  for (const [id, v] of m) { const l = LAYERS.find((x) => x.id === id); if (l) { if (v !== undefined) { own.delete(id); l.on = v; } } else { late[id] = v; if (v === undefined) link?.delete(id); else link?.set(id, v); } }
+  saveLayers(late);
+  return () => {
+    if (link !== at) return false; if (link) { link.clear(); for (const [id, v] of sentWas) link.set(id, v); }
+    for (const [l, on, o] of was) { l.on = on; if (o === undefined) own.delete(l.id); else own.set(l.id, o); }
+    saveLayers(Object.fromEntries(Object.keys(late).map((id) => [id, kept[id] as boolean | undefined]))); return true;
+  };
+}
 /** The layers that are not as the map itself has them, for a link. */
 export const changedLayers = () => new Map(LAYERS.filter((l) => l.on !== first.get(l.id)).map((l) => [l.id, l.on]));
 
