@@ -1,7 +1,7 @@
 /** A thing on the map a visitor can select and follow: a vehicle, a station, a ship. */
 export interface Asset { id: string; kind: string; label: string; layer: string }
-/** how the visitor came to an asset: a layer's count (random), a click on the map, or search */
-export type How = 'random' | 'map' | 'search';
+/** how the visitor came to an asset: a layer's count (random), a click on the map, search, or a link that names it */
+export type How = 'random' | 'map' | 'search' | 'link';
 type Sent = Record<string, unknown> & { event: string };
 
 /**

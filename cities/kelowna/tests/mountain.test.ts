@@ -20,6 +20,11 @@ describe('snow on the hills', () => {
     expect(m.entities.map((e) => e.id)).toEqual(['mountain-snow:2F05P', 'mountain-snow:2F19P']); const e = m.entities[0]; expect(e).toMatchObject({ kind: 'sensor', basis: 'observed', label: 'Mission Creek snow station', alt: 1780 });
     expect(e.props.readings).toEqual([{ name: 'Snow on the ground', value: 75, unit: 'cm' }, { name: 'Change in 24 hours', value: -3, unit: 'cm' }, { name: 'Air', value: -9.9, unit: '°C' }, { name: 'Height', value: 1780, unit: 'm' }]);
   });
+  it('tells the age of depth and of air apart, when one of its sensors has fallen silent', () => {
+    const at = (h: number) => Date.parse('2026-12-23T00:00Z') + h * H, dead = SD.replace(/(2026-12-23 1[4-7]:00,\d+\.0),[\d.]+/g, '$1,'), a = mountain({ depth: dead, air: TA }, NOW), s = a.value.stations[0], e = a.entities[0], r = (n: string) => (e.props.readings as { name: string; t?: number }[]).find((q) => q.name === n)!;
+    expect([s.depthAt, s.airAt, s.at, e.t]).toEqual([at(13), at(17), at(17), at(17)]); expect([r('Snow on the ground').t, r('Air').t]).toEqual([at(13), undefined]);
+    const b = mountain({ depth: SD, air: TA.replace(/2026-12-23 17.*\n/, '') }, NOW), f = b.entities[0]; expect([b.value.stations[0].depthAt, b.value.stations[0].airAt, f.t]).toEqual([at(17), at(16), at(17)]); expect((f.props.readings as { name: string; t?: number }[]).map((q) => [q.name, q.t]).filter(([, t]) => t)).toEqual([['Air', at(16)]]);
+  });
   it('uses a station beyond the map for the hills but does not draw it', () => { const m = mountain({ depth: SD.replace('2F05P Mission Creek', '2E07P Grano Creek') }, NOW); expect(m.value.stations.map((s) => s.id)).toEqual(['2F19P', '2E07P']); expect(m.entities.map((e) => e.id)).toEqual(['mountain-snow:2F19P']); });
   it('shows a station on a cold valley floor, but leaves it out of the hills', () => { const m = mountain({ depth: SD.replace('2F05P Mission Creek', '2E08P Beaverdell'), air: TA.replace('2F05P Mission Creek', '2E08P Beaverdell') }, NOW); expect(m.value.stations.map((s) => s.id)).toEqual(['2F19P']); expect(m.entities.map((e) => e.id)).toEqual(['mountain-snow:2F19P', 'mountain-snow:2E08P']); });
   it('fails rather than guess when no station has reported lately', () => { expect(() => mountain({ depth: SD }, NOW + 3 * 24 * H)).toThrow('no recent reading'); });

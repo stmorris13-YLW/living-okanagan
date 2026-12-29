@@ -1,5 +1,6 @@
 {
   "order": 40,
+  "group": "Central Kelowna",
   "places": [
     ["Pandosy Village", {"x": 400, "z": 2740, "dist": 1050, "az": 330, "tilt": 34}],
     ["Pandosy Street shops", {"x": 375, "z": 2760, "dist": 330, "az": 40, "tilt": 28}]

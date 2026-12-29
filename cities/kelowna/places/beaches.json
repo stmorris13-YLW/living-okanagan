@@ -1,5 +1,6 @@
 {
   "order": 20,
+  "group": "Central Kelowna",
   "places": [
     ["Gyro Beach", {"x": 390, "z": 3600, "dist": 420, "az": 62, "tilt": 26}],
     ["Bertram Creek Beach", {"x": -4440, "z": 11165, "dist": 420, "az": 165, "tilt": 26}]

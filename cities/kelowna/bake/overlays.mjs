@@ -1,0 +1,28 @@
+/**
+ * What the scripts that make lines to lay over the city share (web/src/live/overlays.ts): pipes.mjs and network.mjs. Each knows
+ * only its own layers, so the list of them, o/meta.json, is read before it is written, and what somebody else made stays in it.
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join as path } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const HERE = process.env.OVERLAYS_DIR ?? fileURLToPath(new URL('../static/city/o/', import.meta.url));
+/** Lines [[x, n], ...] in whole metres that meet end to end are one line, without the points that a straight run can do without: fewer to send and to draw. */
+export function join(l) {
+  const key = (p) => p.join(), ends = new Map(), used = new Set(), out = []; l.forEach((p, i) => { for (const e of [p[0], p.at(-1)]) ends.set(key(e), [...(ends.get(key(e)) ?? []), i]); });
+  const grow = (run) => { for (;;) { const at = ends.get(key(run.at(-1))).filter((i) => !used.has(i)); if (at.length !== 1 || ends.get(key(run.at(-1))).length !== 2) return run; used.add(at[0]); const p = l[at[0]]; run.push(...(key(p[0]) === key(run.at(-1)) ? p : [...p].reverse()).slice(1)); } };
+  l.forEach((p, i) => { if (used.has(i)) return; used.add(i); out.push(grow(grow([...p]).reverse())); });
+  return out.map((p) => p.filter((q, i) => !i || key(q) !== key(p[i - 1]))).filter((p) => p.length > 1).map((p) => p.filter((q, i) => { if (!i || i === p.length - 1) return true; const [a, b] = [p[i - 1], p[i + 1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]); return !d || Math.abs((q[0] - a[0]) * (b[1] - a[1]) - (q[1] - a[1]) * (b[0] - a[0])) / d > 0.7; }));
+}
+export const long = (p) => p.slice(1).reduce((t, q, i) => t + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
+export const km = (l) => Math.round(l.reduce((t, p) => t + long(p), 0) / 1000);
+/** Writes the files of these layers and puts them in the list: each { id, name, color, note, group?, lines?, points? }, in its old place if it had one. */
+export function put(layers, dir = HERE) {
+  mkdirSync(dir, { recursive: true }); const list = path(dir, 'meta.json'), old = existsSync(list) ? JSON.parse(readFileSync(list, 'utf8')).overlays : [];
+  for (const { id, name, lines, points } of layers) { const text = JSON.stringify({ lines: lines?.map((p) => p.flat()), points: points?.flat() }) + '\n'; writeFileSync(path(dir, id + '.json'), text); console.log(name, lines ? `${lines.length} lines, ${km(lines)} km,` : `${points.length} points,`, `${Math.round(text.length / 1024)} kB`); }
+  const info = new Map([...old, ...layers].map(({ id, name, color, group, note }) => [id, { id, name, color, group, note }])), hash = createHash('sha256');
+  // the page asks for every file by the one version, so all of them count in it
+  for (const id of info.keys()) hash.update(readFileSync(path(dir, id + '.json')));
+  writeFileSync(list, JSON.stringify({ v: hash.digest('hex').slice(0, 10), overlays: [...info.values()] }, null, 1) + '\n');
+}

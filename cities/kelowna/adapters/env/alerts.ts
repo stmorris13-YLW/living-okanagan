@@ -6,7 +6,9 @@ import { CITY } from '../../../../shared/city.ts';
  * Environment Canada's weather alerts whose area touches the map: warnings, watches, advisories and statements, as issued.
  * One alert covers several forecast regions and highway passes, each published apart; they are shown as one, with its places.
  */
-const B = CITY.bounds, API = `https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=200&bbox=${B.west},${B.south},${B.east},${B.north}`, PAGE = `https://weather.gc.ca/en/location/index.html?coords=${CITY.center.lat.toFixed(3)},${CITY.center.lon.toFixed(3)}`;
+const B = CITY.bounds, API = `https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=200&bbox=${B.west},${B.south},${B.east},${B.north}`;
+/** the official page for a place: it shows the alerts that hold there */
+const page = (at: { lat: number; lon: number }) => `https://weather.gc.ca/en/location/index.html?coords=${at.lat.toFixed(3)},${at.lon.toFixed(3)}`;
 type Ring = number[][];
 interface F { id?: string; geometry?: { type: string; coordinates: any } | null; properties: Record<string, any> }
 const rings = (g: F['geometry']): Ring[] => (g?.type === 'Polygon' ? [g.coordinates[0]] : g?.type === 'MultiPolygon' ? g.coordinates.map((p: Ring[]) => p[0]) : []);
@@ -36,7 +38,7 @@ export function alerts(list: F[], now: number): CityEvent[] {
   return [...by.values()].map(({ f, at, places }) => {
     const p = f.properties, t = Math.min(time(p.publication_datetime) ?? now, now), end = time(p.event_end_datetime) ?? time(p.expiration_datetime), where = places.length > 3 ? `${places.slice(0, 3).join('; ')} and ${places.length - 3} more` : places.join('; ');
     // told apart by what it is and where it first applies, so an update to it replaces it
-    return { id: `weather-alerts:${p.alert_code}:${p.feature_id ?? places[0] ?? ''}`, kind: 'weather-alert', source: 'weather-alerts', basis: 'observed', title: up(String(p.alert_name_en)) + (places.length === 1 ? `: ${places[0]}` : ''), detail: plain(words(String(p.alert_text_en ?? '')), 700), ...at, place: where || undefined, t, start: t, end, severity: severity(p), url: PAGE, expires: Math.min(end ?? Infinity, now + 2 * 3600e3), props: { ...(p.risk_colour_en ? { colour: up(String(p.risk_colour_en)) } : {}), ...(p.impact_en ? { impact: up(String(p.impact_en)) } : {}), 'Issued by': 'Environment Canada' } } as CityEvent;
+    return { id: `weather-alerts:${p.alert_code}:${p.feature_id ?? places[0] ?? ''}`, kind: 'weather-alert', source: 'weather-alerts', basis: 'observed', title: up(String(p.alert_name_en)) + (places.length === 1 ? `: ${places[0]}` : ''), detail: plain(words(String(p.alert_text_en ?? '')), 700), ...at, place: where || undefined, t, start: t, end, severity: severity(p), url: page(at), expires: Math.min(end ?? Infinity, now + 2 * 3600e3), props: { ...(p.risk_colour_en ? { colour: up(String(p.risk_colour_en)) } : {}), ...(p.impact_en ? { impact: up(String(p.impact_en)) } : {}), 'Issued by': 'Environment Canada' } } as CityEvent;
   });
 }
 

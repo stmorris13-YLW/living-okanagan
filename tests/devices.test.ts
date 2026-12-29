@@ -29,7 +29,7 @@ describe('the example in docs/IOT.md', () => {
   it('is a device a city would start with, and a source record with every field', () => {
     const blocks = [...readFileSync(new URL('../docs/IOT.md', import.meta.url), 'utf8').matchAll(/```json\n([\s\S]*?)```/g)].map((m) => m[1]), { devices } = JSON.parse(`{${blocks[0]}}`), base = JSON.parse(readFileSync(new URL('../cities/seattle/city.json', import.meta.url), 'utf8'));
     expect(() => check({ ...base, devices: devices.map((d: Device) => ({ ...d, lat: 47.6, lon: -122.33 })) }, 'seattle')).not.toThrow(); expect(deviceEntity(devices[0], { observed: '2026-12-23T20:59:00Z', outside: { temp: 3, wind: 18, dir: 90 } }, NOW)?.props.met).toEqual({ c: 3, mps: 5, deg: 90, h: 14 });
-    const rec = JSON.parse(blocks[1]), like = JSON.parse(readFileSync(new URL('../registry/engine.json', import.meta.url), 'utf8')), one = (Array.isArray(like) ? like : like.sources).find((r: { status: string }) => r.status === 'integrated'); for (const k of Object.keys(one)) if (!['limitations', 'adapter', 'activation', 'notes', 'credential', 'attribution'].includes(k)) expect(rec).toHaveProperty(k);
+    const rec = JSON.parse(blocks[1]), like = JSON.parse(readFileSync(new URL('../registry/engine.json', import.meta.url), 'utf8')), one = (Array.isArray(like) ? like : like.sources).find((r: { status: string }) => r.status === 'integrated'); for (const k of Object.keys(one)) if (!['limitations', 'adapter', 'activation', 'notes', 'credential', 'attribution', /* optional, see docs/ADAPTERS.md */ 'shows', 'basis', 'asOf', 'fresh', 'asked', 'credit'].includes(k)) expect(rec).toHaveProperty(k);
   });
 });
 describe('/api/sensors', () => {

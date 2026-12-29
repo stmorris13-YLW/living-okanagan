@@ -77,6 +77,49 @@
   ],
   "units": "metric",
   "look": "natural",
+  "share": true,
+  "compass": true,
+  "cards": true,
+  "conditions": {
+    "watch": [
+      { "source": "weather-alerts", "name": "Weather alerts", "none": "None in force", "page": ["Environment Canada", "https://weather.gc.ca/en/location/index.html?coords=49.887,-119.496"] },
+      { "source": "wildfires-bc", "name": "Wildfires", "none": "None on the map or within about 40 km", "page": ["BC Wildfire Service", "https://wildfiresituation.nrs.gov.bc.ca/"] },
+      { "source": "eccc-lightning", "name": "Lightning", "none": "None counted on the map", "page": ["Environment Canada", "https://www.canada.ca/en/environment-climate-change/services/lightning/lightning-map.html"] },
+      { "source": "drivebc", "name": "Highways", "none": "Nothing reported", "page": ["DriveBC", "https://www.drivebc.ca/"] }
+    ],
+    "glance": [
+      { "name": "Air, Kelowna Airport", "of": "weather-stations:1123939", "what": "c" },
+      { "name": "Wind, Kelowna Airport", "of": "weather-stations:1123939", "what": "wind" },
+      { "name": "Air quality, Central Okanagan", "of": "air-quality-health:JAFUV" },
+      { "name": "Okanagan Lake", "of": "river-gauges:08NM083" },
+      { "name": "Snow, Mission Creek station", "of": "mountain-snow:2F05P", "what": "snow" }
+    ]
+  },
+  "layers": {
+    "groups": [
+      { "name": "Getting around", "ids": ["bus", "air", "sea", "traffic", "roads", "construction", "cameras"] },
+      { "name": "Cycling", "ids": ["o:cycletracks", "o:bikelanes", "o:sharedpaths"] },
+      { "name": "Between the towns", "ids": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday", "o:net-railtrails", "o:net-airports"] },
+      { "name": "Weather & sky", "ids": ["weatheralerts", "weatherstations", "radar", "clouds", "wind", "warmth", "airquality", "sky", "infra"] },
+      { "name": "Lakes & creeks", "ids": ["waterlevels", "docks"] },
+      { "name": "Snow & skiing", "ids": ["snowstations", "lifts", "runs"] },
+      { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
+      { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps"] },
+      { "name": "City life", "ids": ["libraries", "halls", "schools"] },
+      { "name": "Nature", "ids": ["trees", "wildlife", "burned", "air-sensors"] },
+      { "name": "Under the ground", "ids": ["o:watermains", "o:sewers", "o:stormdrains"] }
+    ],
+    "hide": ["subway", "lightrail", "commuter", "stations", "transitalerts", "groundwater", "buoys", "marine", "speed", "bikes", "ev", "crashes", "counters", "sports", "stage", "culture", "community", "venues", "art", "311", "dev", "meetings", "outages", "safety"],
+    "presets": [
+      { "name": "Getting around", "on": ["bus", "air", "sea", "roads", "construction", "cameras"] },
+      { "name": "Winter", "on": ["snowstations", "lifts", "runs", "roads", "cameras", "weatherstations"] },
+      { "name": "Weather", "on": ["weatherstations", "radar", "wind", "airquality", "waterlevels", "snowstations"] },
+      { "name": "A day out", "on": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps", "docks", "markets"] },
+      { "name": "Food & drink", "on": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
+      { "name": "Between the towns", "on": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-railtrails", "o:net-airports"] }
+    ],
+    "keep": ["traffic", "clouds", "trees", "weatheralerts"]
+  },
   "transit": [
     {
       "id": "bct",
@@ -117,6 +160,7 @@
     }
   },
   "text": {
+    "layers": { "o:net-bus-kelowna": "Buses: Kelowna Regional", "o:net-bus-vernon": "Buses: Vernon Regional", "o:net-bus-south": "Buses: South Okanagan", "o:net-bus-sunday": "Buses on a Sunday", "o:net-bus-no-sunday": "No bus on a Sunday" },
     "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, the City of Vernon, the City of Penticton, Westbank First Nation, the Okanagan Indian Band, the Penticton Indian Band or any data provider. Provided as is, with no warranty of any kind. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
     "searchHint": "A street, winery, ski run or bus",
     "short": {"UBCO": "The University of British Columbia Okanagan", "KGH": "Kelowna General Hospital", "VJH": "Vernon Jubilee Hospital", "PRH": "Penticton Regional Hospital", "RCA": "Rotary Centre for the Arts"},
@@ -158,12 +202,12 @@
         "Mapzen Terrain Tiles",
         "https://registry.opendata.aws/terrain-tiles/"
       ],
-      " and, in part, the laser survey in Natural Resources Canada's ",
+      ", which here are Natural Resources Canada's elevation model (CDEM), and in part the laser survey in its ",
       [
         "HRDEM Mosaic",
         "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b"
       ],
-      ", which contains information licensed under the ",
+      ": contains information licensed under the ",
       [
         "Open Government Licence – Canada",
         "https://open.canada.ca/en/open-government-licence-canada"
@@ -196,7 +240,7 @@
       ["Canopy Height Maps v2, Meta and World Resources Institute", "https://registry.opendata.aws/dataforgood-fb-forestsv2/"],
       " (",
       ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"],
-      "), from which we worked out single trees; their kinds are estimates. ",
+      "), source imagery © 2016 Vantor, from which we worked out single trees; their kinds are estimates. ",
       "Live buses and schedules: BC Transit is the source of the data (",
       [
         "terms",
@@ -222,14 +266,22 @@
         "BC Gazetteer",
         "https://catalogue.data.gov.bc.ca/dataset/bc-gazetteer"
       ],
-      "; recreation sites, schools, libraries, community halls, and the towns' parks: ",
+      "; recreation sites, schools, libraries, community halls, the towns' parks, and beaches of Penticton: ",
       ["Local and Regional Greenspaces", "https://catalogue.data.gov.bc.ca/dataset/local-and-regional-greenspaces"],
+      "; provincial parks: ",
+      ["BC Parks, Ecological Reserves, and Protected Areas", "https://catalogue.data.gov.bc.ca/dataset/bc-parks-ecological-reserves-and-protected-areas"],
+      "; highways: ",
+      ["Highway Profile", "https://catalogue.data.gov.bc.ca/dataset/ministry-of-transportation-mot-highway-profile"],
+      "; ",
+      ["BC Airports", "https://catalogue.data.gov.bc.ca/dataset/bc-airports"],
+      "; ",
+      ["municipal boundaries", "https://catalogue.data.gov.bc.ca/dataset/municipalities-legally-defined-administrative-areas-of-bc"],
       ". Contains information licensed under the ",
       [
         "Open Government Licence – British Columbia",
         "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
       ],
-      ", the Open Government License – District of Lake Country and the Open Government Licence – Regional District of Central Okanagan. ",
+      ", the Open Government License – District of Lake Country, the Open Government Licence – Regional District of Central Okanagan and the Open Government Licence – City of Penticton. ",
       "Aircraft: ",
       [
         "adsb.fi",
@@ -283,8 +335,8 @@
     "notice": "For interest only. Positions, roads, wildfires and weather shown here can be late, wrong or missing. Never use this while driving, and do not rely on it for navigation, travel, wildfire, emergency or safety decisions: use official sources, and call 911 in an emergency. By choosing I agree, you accept that you use it at your own risk and that, as far as the law allows, neither its maker nor the providers of its data, BC Transit included, are liable for any loss, damage or injury from using or relying on it."
   },
   "places": [
-    ["Both shores", {"x": -2500, "z": 1500, "dist": 17000, "az": 10, "tilt": 38}],
-    ["Whole valley", {"x": 6500, "z": 13500, "dist": 130000, "az": 10, "tilt": 27}]
+    ["Both shores", {"x": -2500, "z": 1500, "dist": 17000, "az": 10, "tilt": 38}, "The whole valley"],
+    ["Whole valley", {"x": 6500, "z": 13500, "dist": 130000, "az": 10, "tilt": 27}, "The whole valley"]
   ],
   "rinks": [
     {"name": "Stuart Park Ice Rink", "at": [-44.7, 137], "size": [58, 22.5], "bearing": 7.7, "season": ["2026-12-21", "2027-02-28"], "hours": [6, 23]}

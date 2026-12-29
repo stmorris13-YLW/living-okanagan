@@ -17,6 +17,16 @@ They also draw the scene:
 
 Between instruments all of this is an estimate and is marked so in Layers.
 
+## Present conditions, and places side by side
+
+A city with `conditions` in its `city.json` has these under **I** in place of the plain list. It asks for nothing new: the figures are those of the feeds the page has already.
+
+- **The valley**: what may be going on, a few instruments at a glance, then every station. Each figure has its basis, age and source, and leads to its instrument. What has stopped, by the limits of its source record, gives no figure anywhere in the panel: it is named, with when it was last read. So it is after hours without a connection too. A sensor that fell silent beside others that speak is told by its own time: a reading may have a `t` (epoch ms) where it is older than its instrument's newest.
+- **Places side by side**: a figure comes from the nearest station, if one is near enough. The limits, with the reason for each, are `LIMITS` (and for estimates `SURE`, `STEADY`, `WIND_REACH` and `SNOW_REACH`) in `web/src/live/conditions.ts`, and the panel tells them to the visitor. Where none is near enough, temperature, wind and snow are estimated between stations if these allow it, and look different; the air quality index never is. A wind is estimated only from two stations or more, at about that height, that blow much the same way. No snow is told for open water. Where a feed gives the place of an instrument only roughly, `props.place.rough` says how roughly in metres, and its distance is "about". What search marks as a reserve, is named after one or stands in one is not offered.
+- While the map shows another time, the panel gives no figures, only the way back to now.
+
+An instrument that its feed had dropped before the page was opened is known only if `glance` names it. One that measures something else than these has a group under the name of its layer, or "Other instruments".
+
 ## Add your own
 
 A sensor of yours, or your town's, needs no code: only an https address that answers with JSON. Two edits in `cities/<id>/`, then restart the

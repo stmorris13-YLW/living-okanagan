@@ -16,6 +16,11 @@
   "license": "adsb.fi: personal, non-commercial use, must cite and link adsb.fi. adsb.lol: ODbL 1.0",
   "class": "live",
   "status": "integrated",
+  "shows": ["air"],
+  "basis": "observed",
+  "fresh": {"late": 2, "stopped": 10},
+  "asked": 10,
+  "credit": "adsb.fi",
   "tested": {
    "at": "2026-11-30",
    "result": "(as run for Boston) HTTP 200 in 0.18-0.21 s, 66-68 aircraft shown. Runways inferred: arrivals 27, departures 33L, matching the ATIS at the time. Fallback to adsb.lol verified with AIRCRAFT_PROVIDER=adsb.lol (46 shown)."
@@ -40,6 +45,10 @@
   "license": "free, credit CelesTrak (as commonly published by the provider; terms not re-read in this test)",
   "class": "live",
   "status": "integrated",
+  "shows": ["sky", "infra"],
+  "basis": "estimated",
+  "fresh": {"late": 4320, "stopped": 7200},
+  "credit": "CelesTrak",
   "tested": {
    "at": "2026-11-30",
    "result": "(as run for Boston) HTTP 200; 159 objects tracked, 4 to 6 above 5 degrees, 7 pass events in 48 h. SGP4 matches the published 00005 test vectors to under 1 cm and NASA/JSC ISS state vectors to within 0.9 km up to 25 h after epoch"
@@ -64,6 +73,9 @@
   "license": "own computation",
   "class": "scheduled",
   "status": "integrated",
+  "shows": ["sky"],
+  "basis": "estimated",
+  "asked": 8,
   "tested": {
    "at": "2026-11-30",
    "result": "(as run for Boston) Moon phases within 1 min of published times for Nov and Dec 2026; solar eclipse magnitudes 0.70 (2017) and 0.93 (2024) reproduced for Boston"
@@ -88,6 +100,9 @@
   "license": "US Government work, public domain",
   "class": "scheduled",
   "status": "integrated",
+  "shows": ["sky"],
+  "basis": "estimated",
+  "asked": 1440,
   "tested": {
    "at": "2026-11-30",
    "result": "(as run for Boston) HTTP 200; 16 approaches, 1 worth mentioning"
@@ -112,6 +127,9 @@
   "license": "US Government work, public domain",
   "class": "live",
   "status": "integrated",
+  "shows": ["air-sensors"],
+  "basis": "historical",
+  "asked": 20,
   "tested": {
    "at": "2026-11-30",
    "result": "(as run for Boston) HTTP 200; 5 events including M2.5 Laconia NH (448 felt reports)"
@@ -136,6 +154,10 @@
   "license": "per observation, mostly CC BY-NC",
   "class": "near-real-time",
   "status": "integrated",
+  "shows": ["wildlife"],
+  "basis": "observed",
+  "asked": 60,
+  "credit": "iNaturalist",
   "tested": {
    "at": "2026-11-30",
    "result": "(as run for Boston) HTTP 200; 1011 observations in 48 h, 268 shown"
@@ -160,6 +182,8 @@
   "license": "eBird API terms",
   "class": "near-real-time",
   "status": "needs-key",
+  "shows": ["wildlife"],
+  "basis": "observed",
   "tested": {
    "at": "2026-11-30",
    "result": "(as run for Boston) HTTP 403 without a key; mapping untested"
@@ -185,6 +209,8 @@
   "license": "Service terms; no SLA; keys must stay server side, no direct browser connections",
   "class": "live",
   "status": "needs-key",
+  "shows": ["sea"],
+  "basis": "observed",
   "tested": {
    "at": "2026-11-30",
    "result": "(as run for Boston) Documentation read (200, 0.75 s). Adapter run against a local websocket server replaying documented message shapes: subscription, merge, class, dims and close handling correct. Not run against the live service: no key available."
@@ -210,6 +236,10 @@
   "license": "Free personal use, beta, no SLA. Volunteer-receiver data CC0, the aggregate ODbL; partner data credited per source: Open Waters AIS (openwaters.io/ais), AISHub (aishub.net), aisstream.io. Not for navigation",
   "class": "live",
   "status": "integrated",
+  "shows": ["sea"],
+  "basis": "observed",
+  "asked": 10,
+  "credit": "Contains information from the Open Waters AIS volunteer database, available under the Open Database License (ODbL) 1.0; data: AISHub contributors",
   "tested": {
    "at": "2026-12-01",
    "result": "(as run for Boston) HTTP 200, GeoJSON. Harbor box returned 116 objects: 75 vessels (20 under way), 40 aids to navigation and 1 base station, 90 of them from a local volunteer station. MBTA ferries present by name (Ava Pearl, John Keith, Lightning, Ruth E Hughes)."
@@ -235,6 +265,8 @@
   "license": "Member terms; for stations sharing a receiver",
   "class": "live",
   "status": "needs-key",
+  "shows": ["sea"],
+  "basis": "observed",
   "tested": {
    "at": "2026-11-30",
    "result": "(as run for Boston) HTTP 200 in 0.73 s, body {\"ERROR\":true,\"ERROR_MESSAGE\":\"Invalid username or password!\"} with username=x. Response mapping follows the published field table; live data not seen."

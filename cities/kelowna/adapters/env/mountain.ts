@@ -42,16 +42,18 @@ export function frost(days: number[]): number { let s = 0; for (const d of days)
 /** the mean of each day that has at least 18 of its hours */
 export function daily(r: [number, number][]): number[] { const d = new Map<number, number[]>(); for (const [t, v] of r) { const k = Math.floor(t / (24 * HOUR)); d.set(k, [...(d.get(k) ?? []), v]); } return [...d].sort((a, b) => a[0] - b[0]).filter(([, v]) => v.length >= 18).map(([, v]) => v.reduce((s, x) => s + x, 0) / v.length); }
 
+/** `at` and an entity's `t` are the newest of what a station said. Its sensors can fall silent one by one, so depth and air have a time of their own beside that; on an entity a reading has one (`t`) only where it is older than the entity's. */
 type Files = { depth: string; air?: string; water?: string; valley?: (number | null)[] };
-export function mountain(f: Files, now: number): { t: number; value: { stations: (Station & { depthM?: number; tempC?: number; at: number })[]; frost: [number, number][] }; entities: Entity[] } {
-  const ids = STATIONS.map((s) => s.id), D = columns(f.depth, ids), T = f.air ? columns(f.air, ids) : new Map(), W = f.water ? columns(f.water, ids) : new Map(), b = CITY.bounds, stations: (Station & { depthM?: number; tempC?: number; at: number })[] = [], entities: Entity[] = [], cold: [number, number][] = [];
+export function mountain(f: Files, now: number): { t: number; value: { stations: (Station & { depthM?: number; tempC?: number; at: number; depthAt?: number; airAt?: number })[]; frost: [number, number][] }; entities: Entity[] } {
+  const ids = STATIONS.map((s) => s.id), D = columns(f.depth, ids), T = f.air ? columns(f.air, ids) : new Map(), W = f.water ? columns(f.water, ids) : new Map(), b = CITY.bounds, stations: (Station & { depthM?: number; tempC?: number; at: number; depthAt?: number; airAt?: number })[] = [], entities: Entity[] = [], cold: [number, number][] = [];
   for (const s of STATIONS) {
     const air: [number, number][] = T.get(s.id) ?? [], d = steady(D.get(s.id), now), last = air.filter(([t]) => t <= now && t > now - 6 * HOUR).pop(), w = steady(W.get(s.id), now), before = d && steady(D.get(s.id), d.t - 24 * HOUR);
     const good = d && d.v > -5 && d.v < 800, days = daily(air); if (days.length > 5 && !s.alone) cold.push([s.z, frost(days)]); if (!good && !last) continue;
-    const t = Math.max(good ? d.t : 0, last?.[0] ?? 0), cm = good ? Math.max(0, Math.round(d.v)) : undefined; if (!s.alone) stations.push({ ...s, depthM: cm === undefined ? undefined : cm / 100, tempC: last?.[1], at: t });
+    const t = Math.max(good ? d.t : 0, last?.[0] ?? 0), cm = good ? Math.max(0, Math.round(d.v)) : undefined; if (!s.alone) stations.push({ ...s, depthM: cm === undefined ? undefined : cm / 100, tempC: last?.[1], at: t, ...(good ? { depthAt: d.t } : {}), ...(last ? { airAt: last[0] } : {}) });
+    const read = new Map([['Snow on the ground', d?.t], ['Change in 24 hours', d?.t], ['Water in the snow', w?.t], ['Air', last?.[0]]]);
     if (s.lat < b.south || s.lat > b.north || s.lon < b.west || s.lon > b.east) continue;
     entities.push({ id: 'mountain-snow:' + s.id, kind: 'sensor', source: 'mountain-snow', basis: 'observed', label: `${s.name} snow station`, lat: s.lat, lon: s.lon, alt: s.z, t, expires: Math.min(now + 6 * HOUR, t + 12 * HOUR), props: { readings: readings([
-      ['Snow on the ground', cm, 'cm'], ['Change in 24 hours', cm !== undefined && before ? Math.round(d!.v - before.v) : undefined, 'cm'], ['Water in the snow', w && w.v >= 0 ? w.v : undefined, 'mm'], ['Air', last?.[1], '°C'], ['Height', s.z, 'm']]), status: 'As it arrives, not yet checked by the Province' } });
+      ['Snow on the ground', cm, 'cm'], ['Change in 24 hours', cm !== undefined && before ? Math.round(d!.v - before.v) : undefined, 'cm'], ['Water in the snow', w && w.v >= 0 ? w.v : undefined, 'mm'], ['Air', last?.[1], '°C'], ['Height', s.z, 'm']]).map((r) => { const own = read.get(r.name); return own !== undefined && own < t ? { ...r, t: own } : r; }), status: 'As it arrives, not yet checked by the Province' } });
   }
   const v = (f.valley ?? []).filter((x): x is number => typeof x === 'number'); if (v.length > 5) cold.push([VALLEY_Z, frost(v)]);
   if (!stations.length) throw new Error('no recent reading from any snow station');

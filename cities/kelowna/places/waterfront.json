@@ -1,5 +1,6 @@
 {
   "order": 30,
+  "group": "Central Kelowna",
   "places": [
     ["Waterfront Park", {"x": -120, "z": -650, "dist": 850, "az": 70, "tilt": 30}]
   ],

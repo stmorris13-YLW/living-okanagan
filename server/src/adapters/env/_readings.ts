@@ -1,4 +1,4 @@
-export interface Reading { name: string; value: number; unit: string }
+export interface Reading { name: string; value: number; unit: string; /** when it was read (epoch ms), where that is earlier than the newest of its instrument */ t?: number }
 /** Display-ready readings: drops missing values, rounds to something a person would read. */
 export function readings(rows: [string, number | undefined | null, string][]): Reading[] {
   const out: Reading[] = [];

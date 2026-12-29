@@ -12,7 +12,7 @@ export interface Thing {
   /** found by these words too: how much each counts beside the name */ also?: [string, number][];
   /** the name its source gives it, for what has no lasting place: a camera, a tour, an event */ key?: string;
   /** it comes and goes: a bus, a flight */ moving?: boolean;
-  open: () => void;
+  /** `stay`: the card alone, and the view left as it is */ open: (stay?: boolean) => void;
 }
 export interface Hit { t: Thing; score: number; off: number }
 export interface Found { hits: Hit[]; /** set when nothing has the words as typed: the words these are for */ as?: string; /** the number of a house was left out */ number?: boolean }
@@ -65,6 +65,8 @@ export class Search {
   private row(t: Thing, read = fold): Row { return { t, res: t.sort === 'area' ? isReserve(t.n) : this.reserves.some((n) => (edge(read(t.n)) + ' ').includes(n)), f: edge(read(t.n)), also: (t.also ?? []).filter(([s]) => s).map(([s, w]) => [edge(read(s)), w]), k: edge(read(t.k)) }; }
   /** where a thing is, as a word of the query may say it: not by a reserve's name */
   private place(t: Thing) { const a = this.area(t.x, t.z); return edge(a && !isReserve(a) ? fold(a) : ''); }
+  /** Whether a thing may be set beside another: not a reserve, nor what is named after one or stands in one, whichever words found it. */
+  comparable(t: Thing) { const a = this.area(t.x, t.z); return t.sort !== 'tour' && !this.row(t).res && !(a && isReserve(a)); }
   /** The best first; of those that fit alike the nearest to `at`. `live`: what the feeds have now. */
   find(text: string, live: Thing[] = [], at = { x: 0, z: 0 }): Found {
     const q = fold(text); if (!q) return { hits: [] }; const rows = [...this.rows, ...live.map((t) => this.row(t, (s) => this.read(s)))];
