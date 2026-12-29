@@ -91,10 +91,10 @@ def slope(dtm, inside):
 
 def ring_of(p):
     """a plain outline for a playground that the map has not got: "round <along> <across>" or "box <along> <across> <bearing of the long side>" """
-    k, l, w, *t = p['ring'].split(); l, w, t = float(l), float(w), float(t[0]) if t else 0; x, n = p['at']
+    k, l, w, *t = p['ring'].split(); l, w, t = float(l), float(w), float(t[0]) if t else 90; x, n = p['at']
     if k == 'round': q = [(l * math.cos(a) * (1 + .07 * math.sin(3 * a)), w * math.sin(a) * (1 + .07 * math.cos(2 * a))) for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
     else: q = list(box(-l / 2, -w / 2, l / 2, w / 2).buffer(-4).buffer(4, quad_segs=4).exterior.coords)[:-1]
-    c, s = math.cos(math.radians(-t)), math.sin(math.radians(-t)); return Polygon([(x + a * c - b * s, n + a * s + b * c) for a, b in q])
+    c, s = math.cos(math.radians(90 - t)), math.sin(math.radians(90 - t)); return Polygon([(x + a * c - b * s, n + a * s + b * c) for a, b in q])
 
 def foot(x, n, turn, l, w, grow=0.):
     """the ground a piece takes up; turn: the bearing of its length"""

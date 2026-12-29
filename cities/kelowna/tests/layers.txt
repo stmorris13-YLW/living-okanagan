@@ -42,6 +42,7 @@ markets              on        Food & drink       Farmers markets               
 trails               on        Outdoors & sport   Walking & cycling trails            outdoors.json
 golf                 on        Outdoors & sport   Golf courses                        where the map has golf
 courts               on        Outdoors & sport   Courts & playing fields             outdoors.json
+play                 on        Outdoors & sport   Play parks                          play.json
 discgolf             on        Outdoors & sport   Disc golf                           outdoors.json
 dogparks             on        Outdoors & sport   Dog parks                           outdoors.json
 skateparks           on        Outdoors & sport   Skateparks & bike tracks            outdoors.json

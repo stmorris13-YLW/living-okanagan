@@ -103,7 +103,6 @@
       { "name": "Weather & sky", "ids": ["weatheralerts", "weatherstations", "radar", "clouds", "wind", "warmth", "airquality", "sky", "infra"] },
       { "name": "Lakes & creeks", "ids": ["waterlevels", "docks"] },
       { "name": "Snow & skiing", "ids": ["snowstations", "lifts", "runs"] },
-      { "name": "With the children", "on": ["play", "libraries", "trails", "skateparks", "arenas", "markets"] },
       { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
       { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "play", "discgolf", "dogparks", "skateparks", "arenas", "camps"] },
       { "name": "City life", "ids": ["libraries", "halls", "schools"] },
