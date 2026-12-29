@@ -1,0 +1,52 @@
+# The Layers list of boston, held by tests/layers.test.ts, which also says how to bring it up to date. Ids are never changed.
+# Layers whose file comes with the tiles, and not with the code, are not here.
+
+id               at first  group           name                           comes with
+subway           on        Moving          Subway
+lightrail        on        Moving          Light rail & trolleys
+commuter         on        Moving          Commuter rail & Amtrak
+bus              on        Moving          Buses & shuttles
+air              on        Moving          Aircraft
+sea              on        Moving          Ferries & vessels
+traffic          on        Moving          Ambient traffic
+lifts            on        Moving          Ski lifts                      where the map has ski
+stations         on        Moving          Stations
+transitalerts    on        Moving          Transit alerts
+groundwater      off       Under the city  Groundwater wells
+buoys            on        Harbor & sky    Buoys, tides & currents
+marine           on        Harbor & sky    Notices to mariners
+sky              on        Harbor & sky    Sky & satellites
+weatheralerts    on        Harbor & sky    Weather alerts
+clouds           on        Harbor & sky    Clouds
+radar            off       Harbor & sky    Precipitation radar
+cameras          on        Harbor & sky    Public webcams
+roads            on        Streets         Closures & incidents
+speed            on        Streets         Observed road speeds
+construction     off       Streets         Street work & construction
+bikes            on        Streets         Bluebikes docks
+ev               off       Streets         EV charging & parking
+crashes          off       Streets         Past crashes
+counters         off       Streets         Bike & traffic counters
+sports           on        City life       Games & matches
+stage            on        City life       Concerts, theater & film
+culture          off       City life       Museums, talks & campus
+community        off       City life       Neighborhood events & markets
+venues           on        City life       Venues
+art              off       City life       Public art
+311              off       City life       311 requests
+dev              off       City life       Development & permits
+meetings         off       City life       Public meetings
+outages          on        City life       Outages & water mains
+safety           off       City life       Published safety reports
+trees            on        Nature          Trees
+runs             on        Nature          Ski runs                       where the map has ski
+golf             on        Nature          Golf courses                   where the map has golf
+snowstations     on        Nature          Snow stations
+weatherstations  on        Nature          Weather stations
+waterlevels      on        Nature          Lakes, rivers & creeks
+airquality       on        Nature          Air quality
+wildlife         off       Nature          Wildlife sightings
+air-sensors      off       Nature          Weather & environment sensors
+wind             off       Harbor & sky    Wind over the ground           when stations report
+warmth           off       Harbor & sky    Air temperature on the land    when stations report
+infra            off       World           Internet & radio
