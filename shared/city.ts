@@ -5,6 +5,14 @@
  */
 export interface Pose { x: number; z: number; dist: number; az: number; tilt: number }
 export type RunwayPair = [a: string, alat: number, alon: number, b: string, blat: number, blon: number];
+/** A ski hill and when its lifts turn: see "ski" in City. */
+export interface SkiHill {
+  /** metres east and north of "center": which lifts are this hill's, where there are several hills */ at?: [number, number];
+  season: [string, string]; hours: [number, number]; /** other usual hours from a day on, where a hill changes them in its season */ then?: [string, [number, number]];
+  lifts?: Record<string, [number, number]>;
+  /** night skiing: the lifts that turn on until then, on which days of the week (0 is Sunday), and on which dates besides */ nights?: { until: number; lifts: string[]; days: number[]; also?: string[] };
+}
+
 export interface City {
   /** format of this file; the engine refuses one it does not know */
   v: 1;
@@ -76,8 +84,9 @@ export interface City {
    * When the ski lifts turn, for a place whose tiles have some. No lift company publishes which are running at this minute,
    * so the chairs go round by these hours and are marked simulated: first and last day of the season (YYYY-MM-DD), the usual
    * hours of the day (decimal, 9.25 is a quarter past nine), and the hours of lifts that keep their own, by name.
+   * A place with more than one ski hill has a list of them, each with "at", and a lift keeps the hours of the hill nearest to it.
    */
-  ski?: { season: [string, string]; hours: [number, number]; lifts?: Record<string, [number, number]> };
+  ski?: SkiHill | SkiHill[];
   /**
    * Outdoor ice rinks: where each lies (its middle in metres east and north, its length and width, and the bearing of its length
    * in degrees from north), the first and last day of its season, and its decimal hours, local time. The skaters are simulated from
@@ -99,7 +108,7 @@ export interface City {
    * out), found by search and by a press near the name, and told of on one card, which is also that of a building or a hand-built
    * model of the same name.
    */
-  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative'; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
+  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative'; /** it lies on the ground, as letters on a hillside do: its card gives no height */ lies?: true; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
   labels?: {
     /** names drawn on water and other open ground: [name, x, z, most kilometres of camera distance it shows at] */
     water?: [string, number, number, number][];
@@ -196,11 +205,39 @@ const HERE = import.meta.url;
 
 function read(): City {
   if (typeof __CITY__ !== 'undefined') return __CITY__;
+  const id = cityId(); return check(cityFiles(id), id);
+}
+
+/**
+ * A city's settings as its files have them, not yet checked: city.json and, joined to it, the views and landmarks of its parts,
+ * each in cities/<id>/places/<part>.json so that two parts can be worked on at once: { order, places, landmarks }. What is in
+ * city.json comes first, then the parts by their "order", and by name where that is the same. tools/bake/geo.py does the same.
+ */
+export function cityFiles(id: string): any {
   const p = (globalThis as any).process, fs = p?.getBuiltinModule?.('node:fs'), url = p?.getBuiltinModule?.('node:url');
   if (!fs || !url) throw new Error('The city file could not be read: this needs Node 20.19 or newer, or a Vite build.');
-  const id = cityId(), f = url.fileURLToPath(new URL(`../cities/${id}/city.json`, HERE));
+  const at = (f: string): string => url.fileURLToPath(new URL(`../cities/${id}/${f}`, HERE)), f = at('city.json');
   if (!fs.existsSync(f)) throw new Error(`No city "${id}": ${f} is missing. Set CITY to a folder under cities/.`);
-  return check(JSON.parse(fs.readFileSync(f, 'utf8')), id);
+  const load = (name: string) => { try { return JSON.parse(fs.readFileSync(at(name), 'utf8')); } catch (e) { throw new Error(`cities/${id}/${name}: ${(e as Error).message}`); } };
+  const names = fs.existsSync(at('places')) ? (fs.readdirSync(at('places')) as string[]).filter((n) => n.endsWith('.json')).sort() : [];
+  return withParts(load('city.json'), names.map((n) => [`cities/${id}/places/${n}`, load(`places/${n}`)]));
+}
+
+/** Join the parts, [file, what it holds] by name, to a city. */
+export function withParts(city: any, parts: [string, any][]): any {
+  const lists = ['places', 'landmarks'], from = new Map<string, string>(), out = { ...city };
+  for (const [f, q] of parts) {
+    const bad = (m: string): never => { throw new Error(`${f}: ${m}`); };
+    if (!q || typeof q !== 'object' || Array.isArray(q)) bad('must hold one JSON object');
+    for (const k of Object.keys(q)) if (k !== 'order' && !lists.includes(k)) bad(`"${k}" does not belong here: only "order", "places" and "landmarks" do`);
+    if (q.order !== undefined && typeof q.order !== 'number') bad('"order" is a number');
+    for (const k of lists) if (q[k] !== undefined && !Array.isArray(q[k])) bad(`"${k}" is a list`);
+  }
+  const all: [string, any][] = [['city.json', city], ...[...parts].sort(([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0))];
+  // a card is found by its name, so two of one name in two files would hide one
+  for (const [f, q] of all) for (const m of Array.isArray(q?.landmarks) ? q.landmarks : []) { const g = from.get(m?.name); if (g && g !== f) throw new Error(`${f}: the landmark "${m.name}" is in ${g} too`); from.set(m?.name, f); }
+  if (parts.length) for (const k of lists) { const l = all.flatMap(([, q]) => q[k] ?? []); if (l.length) out[k] = l; }
+  return out;
 }
 
 /** The folder under cities/ in use. */
@@ -260,7 +297,10 @@ export function check(c: any, id: string): City {
   }
   if (c.ships !== undefined && (typeof c.ships !== 'object' || Object.values(c.ships).some((v) => typeof v !== 'string'))) bad('"ships" maps a kind of ship to a model name, such as { "cargo": "bulk" }');
   const hrs = (v: unknown) => Array.isArray(v) && v.length === 2 && num(v[0], 0, 24) && num(v[1], 0, 24) && v[0] < v[1], day = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v));
-  if (c.ski !== undefined && !(Array.isArray(c.ski?.season) && c.ski.season.length === 2 && c.ski.season.every(day) && c.ski.season[0] < c.ski.season[1] && hrs(c.ski.hours) && Object.values(c.ski.lifts ?? {}).every(hrs))) bad('"ski" needs a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first; "lifts" gives hours by name');
+  const names = (v: unknown) => Array.isArray(v) && v.length > 0 && v.every((q) => typeof q === 'string' && q), hill = (s: any): boolean => Array.isArray(s?.season) && s.season.length === 2 && s.season.every(day) && s.season[0] < s.season[1] && hrs(s.hours) && Object.values(s.lifts ?? {}).every(hrs)
+    && (s.at === undefined || (Array.isArray(s.at) && s.at.length === 2 && s.at.every(Number.isFinite))) && (s.then === undefined || (Array.isArray(s.then) && s.then.length === 2 && day(s.then[0]) && hrs(s.then[1])))
+    && (s.nights === undefined || (num(s.nights?.until, 0, 24) && names(s.nights.lifts) && Array.isArray(s.nights.days) && s.nights.days.every((d: unknown) => Number.isInteger(d) && num(d, 0, 6)) && (s.nights.also ?? []).every(day)));
+  if (c.ski !== undefined && !(Array.isArray(c.ski) ? c.ski.length > 0 && c.ski.every((s: any) => hill(s) && s.at) : hill(c.ski))) bad('"ski" needs a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first; "lifts" gives hours by name, "then" other hours from a date on, "nights" the lifts, the hour and the days (0 is Sunday) of night skiing. Of several hills each needs "at"');
   if (c.landmarks !== undefined && !(Array.isArray(c.landmarks) && c.landmarks.every((m: any) => typeof m?.name === 'string' && m.name && typeof m.kind === 'string' && m.kind && Array.isArray(m.at) && m.at.length === 2 && m.at.every(Number.isFinite) && (m.km === undefined || m.km > 0) && (m.about === undefined || typeof m.about === 'string') && (m.drawn === undefined || typeof m.drawn === 'string') && (m.shape === undefined || m.shape === 'representative') && (m.link === undefined || (Array.isArray(m.link) && typeof m.link[0] === 'string' && web(m.link[1])))))) bad('"landmarks" is a list, each with a "name", a "kind" and its place "at" [metres east, metres north]; "km", "about", "link" [text, https address], "drawn" and "shape" ("representative") are optional');
   if (c.look !== undefined && c.look !== 'natural') bad('"look" is "natural", or left out');
   if (c.rinks !== undefined && !(Array.isArray(c.rinks) && c.rinks.every((r: any) => typeof r?.name === 'string' && r.name && [r.at, r.size].every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) && r.size[0] >= r.size[1] && r.size[1] > 4 && Number.isFinite(r.bearing) && Array.isArray(r.season) && r.season.length === 2 && r.season.every(day) && r.season[0] < r.season[1] && hrs(r.hours)))) bad('"rinks" is a list of rinks, each with a "name", its middle "at" [metres east, metres north], its "size" [length, width], the "bearing" of its length, a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first');

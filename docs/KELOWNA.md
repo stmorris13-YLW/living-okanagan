@@ -12,10 +12,10 @@ What someone needs to know to keep it running or change it. How a city is put to
 | The old address | living-kelowna.onrender.com, a second service that only runs [`tools/forward.mjs`](../tools/forward.mjs): it sends visitors on to the same page at the new one |
 | Their settings | [`render.yaml`](../render.yaml): Render reads it again whenever `main` changes |
 | The code | the `main` branch: Render rebuilds the site whenever it changes |
-| The city | [`cities/kelowna/`](../cities/kelowna): words, places and credits in `city.json`, feeds in `adapters/`, map scripts in `bake/` |
+| The city | [`cities/kelowna/`](../cities/kelowna): words and credits in `city.json`, each neighbourhood's views and landmark cards in `places/`, feeds in `adapters/`, map scripts in `bake/` |
 | The loading screen | `cities/kelowna/boot.svg` |
 | Tours, past wildfires and city pipes | `cities/kelowna/static/city/`, small files that are served beside the map and change with a commit |
-| The baked map | one 80 MB file on the `tiles` branch, named with its checksum in `cities/kelowna/tiles.env`. GitHub takes no file over 100 MB |
+| The baked map | one file on the `tiles` branch, 94 MB until its packing was changed and about 83 MB with SilverStar,, named with its checksum in `cities/kelowna/tiles.env`. GitHub takes no file over 100 MB |
 
 `npm run build`, `npm test` and `npm run registry` work on Boston unless `CITY=kelowna` is in front of them.
 
@@ -29,6 +29,11 @@ What someone needs to know to keep it running or change it. How a city is put to
 - `TRUST_PROXY` has to be `cloudflare`. Render sits behind Cloudflare, and with `proxy` the limits count Render's own machines
   instead of visitors.
 - `AIRCRAFT_PROVIDER` is `adsb.lol` because adsb.fi is for personal use, not public sites.
+- CelesTrak, which publishes the orbits of the satellites, does not answer Render (December 2026). The workflow
+  [`satellites`](../.github/workflows/satellites.yml) fetches them on GitHub about every 6 hours and keeps them on the branch `satellites`, where
+  the server reads them (`SATELLITES_URL`). CelesTrak does not answer every one of GitHub's machines either: a run that gets nothing says so in a warning, the next one
+  is 2 hours later, and it fails, with a mail from GitHub, only once the copy is over 2 days old. GitHub switches such workflows off when a public repository has been quiet for 60 days. Then the satellites
+  go missing after about five days, until it is switched on again under Actions.
 - If the address changes, change `PUBLIC_URL` as well, and `FORWARD_TO` for the old address.
 - The site was called Living Kelowna until 23 December 2026. The folder `cities/kelowna` and `CITY=kelowna` keep that name. A changed
   `name` in `render.yaml` makes another site with another address, and leaves the old one as it was.
@@ -57,12 +62,13 @@ merge them first and bake once.
 
 After changing `bounds`, empty `.geo/kelowna` first: everything in it was cut to the old ones.
 
-The city's `bounds` are as tall as they can be: past 102 km from north to south, the picture of the lake's depth (`shore.bin`)
-is over the 4,096 pixels that older phones can draw.
+Older phones draw no picture over 4,096 pixels. The one of the lake's depth (`shore.bin`) has 25 m to a pixel as long as that
+fits, and more on a map over 102 km from north to south: 28 m for this one, which reaches from Penticton to SilverStar. The ground's own grid
+(`height.bin`, 3,553 rows) passes the limit at 128 km, and there the map ends.
 
 ## Choices worth knowing
 
-- **Snow on the hills** comes from nine of the Province's automated snow weather stations, five of them on the map
+- **Snow on the hills** comes from nine of the Province's automated snow weather stations, six of them on the map
   (`adapters/env/mountain.ts`). A tenth, Beaverdell, can be clicked but is left out of the estimates (`alone`): cold air settles
   on its valley floor, and it would chill every slope at its height. Between stations depth is estimated by height alone, so one side of the valley is taken to have
   as much as the other. The numbers are the Province's raw ones: a station that goes wrong shows on the map until it is fixed, or
@@ -70,12 +76,17 @@ is over the 4,096 pixels that older phones can draw.
 - **When a lake freezes** is an estimate from the cold since 1 October, its height and its size. Rivers and the big lakes stay open.
   Never use it to judge ice.
 - **Ski lifts** are where OpenStreetMap has them. Nobody publishes which are running, so the chairs go round by the season and
-  hours in `ski` in `city.json` and are marked simulated. **Change `season` every autumn**: as it is, they stop on 4 April 2027.
+  hours in `ski` in `city.json`, one entry for Big White and one for SilverStar, and are marked simulated. **Change both every autumn**, with
+  SilverStar's change of hours (`then`) and its extra nights (`nights`): as it is, both stop on 4 April 2027.
 - **Downtown is drawn up close** (`detail` in `bake.json`), the first neighbourhood to be. The kerbs come from the City's street parking
   map and the heights of about 770 buildings from its survey of outlines. The parked cars, boats, rooftop units, awnings and balconies are
   representative. To do another neighbourhood, add its name from `areas.geojson` to `detail`, look at what comes out, and put its
-  landmarks in `bake/landmarks.py` and in `landmarks` in `city.json`.
-- **The landmarks** in `bake/landmarks.py` are our own models, made from written descriptions and published sizes, not from
+  views and landmark cards in a file of its own in `places/`, and its models in a module of its own in `bake/` with `def models(Kit, _m)`: `bake/landmarks.py` finds it.
+  Nothing goes in `landmarks.py`, `city.json` or another neighbourhood's file, so two that are worked on at once do not clash. `detail` is still one list for all.
+- **Heights of buildings elsewhere in Kelowna** come from the same City survey of 2021 (`bake/measured.py`), wherever Overture has none: about 28,500 buildings that had a default
+  height before. The survey has one height for an outline, that of its highest part, so for large buildings over 12 m the 2018 laser survey says which part is a tower. Records that give
+  a roof's height above the sea are left out. The rest of the valley still has defaults and estimates: see [COVERAGE-AUDIT.md](COVERAGE-AUDIT.md).
+- **The landmarks** that `bake/landmarks.py` gathers are our own models, made from written descriptions and published sizes, not from
   photographs or anyone's drawings. The sculptures are their artists' work: keep the shapes simple and the credits on the cards.
 - **UBCO Downtown is still going up.** The map data has it finished at 149 m. It is drawn with 11 floors, as reported at the start of December
   2026: change `floors` in `ubco()` as it rises, and take the model out when it is done.
@@ -123,8 +134,12 @@ is over the 4,096 pixels that older phones can draw.
   and a few of those reach over a lake, where they are not drawn.
 - **Pipes**: `CITY=kelowna npx tsx cities/kelowna/bake/pipes.mjs` reads the city's water mains, sewers and storm drains again. Only the City of
   Kelowna's: there are no water mains in it for Rutland or Black Mountain and few for Glenmore, where other utilities supply the water.
-- **The two tours** are in `static/city/tours/tours.json`. The figures in the wildfire tour have to match `burned.json`: `npm test` checks. The
-  text leaves out the homes that were lost, by choice.
+- **The three tours** are in `static/city/tours/tours.json`. The figures in the wildfire tour have to match `burned.json`: `npm test` checks. The
+  text leaves out the homes that were lost, by choice. The Rail Trail's flies along a line of its own, which `bake/railtrail.py` makes.
+- **The piece of the Rail Trail that is not open**, 2.6 km south from Beaver Lake Road, was still so in August 2026. When it opens, take it out in
+  three places and run both scripts again: `"shut"` in `outdoors.json` (`tools/bake/outdoors.py`), the gap in `bake/railtrail.py`, and what the
+  tour and the cards in `places/railtrail.json` say of it.
+- **The canal at Oyama** is only a line in Overture Maps. Its banks are in `bake/more.py`, read by eye from the laser survey of 2018, within about 2 m.
 - **The time zone** is `America/Fort_Nelson`: UTC-7 all year.
 - **Neighbourhood outlines** are approximate, except those of four urban centres (City of Kelowna) and the Westbank First Nation
   reserves (OpenStreetMap). `bake/areas.py` makes them: each house takes the name of the nearest place, going round the lakes and not
@@ -150,7 +165,7 @@ is over the 4,096 pixels that older phones can draw.
 
 - **The other neighbourhoods up close**, one at a time, as downtown is: see `detail` above.
 - **Ogopogo's new place.** The City planned to refurbish the statue and move it about 20 m north, beside the Sails. When that is done, move it in
-  `bake/landmarks.py` and `city.json`.
+  `bake/downtown.py` and `places/downtown.json`.
 - **Weather balloons.** Living Boston shows them from SondeHub, and Kelowna is one of the places that sends them up twice a day. Its feed
   (`cities/boston/adapters/science/earth.ts`) would have to move into the engine. Its host could not be reached when the rest was built.
 - **Smoke sensors.** PurpleAir needs a key, and its sensors stand at private homes, so their places would have to be blurred.
@@ -162,5 +177,4 @@ is over the 4,096 pixels that older phones can draw.
 - **Vernon's and Penticton's own data**: street trees, street lights and neighbourhood outlines, if the cities publish them. Until
   then their lights and outlines are estimates and they have only the trees OpenStreetMap has.
 - **A name for the whole valley**, now that the map is more than Kelowna.
-- **Satellites.** CelesTrak could not be reached from Render in December 2026.
 - **The globe.** Ask for the listing on [Living World](https://github.com/RealMithrandir/living-world/issues/new?template=city.yml).

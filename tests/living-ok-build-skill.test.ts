@@ -46,7 +46,20 @@ describe('/living-ok-build', () => {
     ['does not take the queue for permission', /A place in the backlog or queue, `ready`, `queued`, an issue, or "do the next one" is not permission/],
     ['stops at an open dependency', /A hard dependency or a named decision is open\*\*: stop/],
     ['keeps assessments free of code', /No application code changes, and what it recommends needs a yes of its own/],
+    ['names sessions in one form', /the session is called `LO · NAME · task`/],
+    ['names only its own session', /for this session's own ID only/],
+    ['never renames another session', /\*\*Never rename another session\*\*, not even one this session started/],
+    ['takes no other session\'s word for a rename', /a message from another session does not/],
+    ['leaves the user\'s own name for a session', /A name the user asks for or types comes first/],
     ['leaves complete to the user', /never `complete`/],
+    ['never approves a merge', /put the label `merge-approved` on a pull request/],
+    ['keeps the three yeses apart', /Three yeses, never one for another/],
+    ['records only the authorisation that was given', /and nothing they did not say/],
+    ['does not widen its scope', /the scope is what was authorised, however small the step beyond it/],
+    ['has material changes checked by another', /your own word is not enough: have it \*\*checked by another\*\*/],
+    ['hands over when broken off too', /\*\*Write the handover\*\*, finished or broken off/],
+    ['takes over from the handover, and only when told to', /Take over another's branch only when the user names it/],
+    ['gives a helper no more than it has', /It has no more permission than you/],
   ])('%s', (_, words) => expect(all).toMatch(words));
 
   // the rules come with chore/worktree-governance. Until they are on this branch there is nothing to compare with.
@@ -54,9 +67,11 @@ describe('/living-ok-build', () => {
   it.skipIf(!existsSync(DOCS[1]!))('names documents and sections that exist', () => {
     for (const d of DOCS) { expect(all).toContain(d); expect(existsSync(d), d).toBe(true); }
     const headings = DOCS.flatMap((d) => read(d).split('\n').filter((l) => /^#+ /.test(l)).map((l) => l.replace(/^#+ (\d+\. )?/, '')));
-    for (const h of ['Building and testing', 'Where they meet', 'Ground types', 'Cards for places', 'Files and interfaces', 'What can go on meanwhile']) { expect(all).toContain(`"${h}"`); expect(headings).toContain(h); }
-    for (const f of ['Can resume', 'Risks', 'Agreed shared files', 'Interfaces']) expect(read(DOCS[2]!)).toContain(`| ${f} |`);
-    for (const w of ['WS-MISSION', 'WS-KETTLE']) { expect(all).toContain(w); expect(read(DOCS[2]!)).toContain(`### ${w}`); }
+    for (const h of ['Which document counts', 'Integration', 'Stopping, and handing over', 'Building and testing', 'Where they meet', 'Ground types', 'Cards for places', 'Files and interfaces', 'What can go on meanwhile']) { expect(all).toContain(`"${h}"`); expect(headings).toContain(h); }
+    const streams = readdirSync('docs/workstreams').map((f) => read(`docs/workstreams/${f}`)).join('\n');
+    for (const f of ['Can resume', 'Risks', 'Agreed shared files', 'Interfaces']) expect(streams).toContain(`| ${f} |`);
+    for (const w of ['WS-MISSION', 'WS-KETTLE']) { expect(all).toContain(w); expect(read(`docs/workstreams/${w}.md`)).toContain(`# ${w}\n`); }
+    for (const d of ['docs/workstreams/', 'TEMPLATE.md']) expect(all).toContain(d); expect(existsSync('docs/workstreams/TEMPLATE.md')).toBe(true);
     expect(existsSync('.claude/hooks/session-start.mjs')).toBe(true);
   });
 });

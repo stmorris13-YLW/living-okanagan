@@ -1,10 +1,10 @@
 """Tests for roofs.py, on a made-up block. Run: CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/test_roofs.py"""
-import json, os, sys
+import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '../../../tools/bake'))
 import numpy as np, shapely
 from shapely.geometry import LineString, Point, box
 import roofs as R, trees
-from geo import inv, fwd
+from geo import city_files, inv, fwd
 
 X, N = 400.0, -2700.0       # where the block stands, metres from the centre of the map
 AREA = box(X - 50, N - 50, X + 250, N + 100)
@@ -78,7 +78,7 @@ def test_trees_stand_in_yards_only():
     assert not near(block(known=[TREES[0][:2]]), TREES[0])                             # one the City lists is not drawn twice
 
 def test_named_buildings_have_their_card():
-    marks = {m['name']: m for m in json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8'))['landmarks']}
+    marks = {m['name']: m for m in city_files(os.path.join(HERE, '..'))['landmarks']}
     for k, ll in R.NAMES.items():
         x, n = (float(v) for v in fwd(*ll)); assert k in marks and np.hypot(x - marks[k]['at'][0], n - marks[k]['at'][1]) < 120, k
 

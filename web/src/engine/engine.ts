@@ -4,7 +4,7 @@ import { City } from './tiles.ts';
 import { CameraRig } from './camera.ts';
 import { Post } from './post.ts';
 import { depthMaterial } from './buildings.ts';
-import { SETTINGS, TIERS, guessTier, type Tier } from './device.ts';
+import { FRAME, PROBE, SETTINGS, TIERS, displayRhythm, guessTier, isPhone, type Tier } from './device.ts';
 import { treeUniforms } from './trees.ts';
 import { MODES, MODE_FADE, type ModeId, type RenderMode } from './modes.ts';
 
@@ -37,7 +37,7 @@ export class Engine {
     addEventListener('resize', () => this.resize()); new ResizeObserver(() => this.resize()).observe(canvas.parentElement!);
   }
   private setShadow(n: number) { this.sRT?.dispose(); this.sRT = new THREE.WebGLRenderTarget(n, n, { depthBuffer: true }); const d = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; this.sRT.depthTexture = d; U.uShadowMap.value = d; U.uShadowTexel.value = 1 / n; /* allocate now: at night the shadow pass may never run, and an unallocated depth texture makes every draw invalid */ this.r.setRenderTarget(this.sRT); this.r.clear(); this.r.setRenderTarget(null); }
-  setQuality(q: Tier | 'auto') { this.auto = q === 'auto'; const g = q === 'auto' ? guessTier(this.gpu) : q; this.ceiling = 3; this.apply(g === 'software' ? 'mini' : g); }
+  setQuality(q: Tier | 'auto') { this.auto = q === 'auto'; const g = q === 'auto' ? guessTier(this.gpu) : q; this.phone = isPhone(); this.ceiling = this.phone ? TIERS.indexOf('low') : 3; this.apply(g === 'software' ? 'mini' : g); }
   private apply(t: Tier) { const c = SETTINGS[t]; this.tier = t; this.post.aoOn = c.ao; this.post.reflOn = c.refl; this.post.dofMax = c.dof; this.city.quality = c.city; this.city.budget = c.budget; treeUniforms.uA2C.value = c.samples ? 1 : 0; if (this.sRT?.width !== c.shadow) this.setShadow(c.shadow); this.scale = 1; this.slow = this.fast = 0; this.settle = performance.now() + 2500; this.sDirty = true; this.resize(); }
   /** overrides the tier's pixel budget, for stills */ pxBudget: number | null = null;
   /** The canvas always matches the display. The scene renders inside a pixel budget and is sharpened up to it. */
@@ -82,25 +82,35 @@ export class Engine {
   manual = false;
   start() {
     let last = performance.now(), acc = 0, n = 0; const loop = () => {
-      requestAnimationFrame(loop); if (document.hidden || this.manual) { last = performance.now(); acc = n = 0; return; } const now = performance.now(), raw = now - last; last = now; const dt = Math.min(0.1, raw / 1000); acc += raw; n++; if (acc > 500) { this.fps = (n * 1000) / acc; this.frameMs = acc / n; acc = 0; n = 0; this.adapt(now); } this.frame(dt, now);
+      requestAnimationFrame(loop); if (document.hidden || this.manual) { last = performance.now(); acc = n = 0; this.probe = null; return; } const now = performance.now(), raw = now - last; last = now;
+      if (this.probe) { this.probe.push(raw); if (this.probe.length >= PROBE) { this.rhythm = displayRhythm(this.probe); this.probe = null; } acc = n = 0; return; }
+      const dt = Math.min(0.1, raw / 1000); acc += raw; n++; if (acc > 500) { this.fps = (n * 1000) / acc; this.frameMs = acc / n; acc = 0; n = 0; this.adapt(now); } this.frame(dt, now);
     }; loop();
   }
   /**
    * Every half second. The target is the display's own rhythm: below ~50 fps a frame straddles two refreshes and motion judders,
    * so resolution gives way first, in small steps, and the sharpening pass hides most of it. A whole tier goes only when that is
    * not enough. After a calm spell it tries one step back up, and remembers for a while if that did not hold.
+   * A display held at 30 a second (a phone saving power) looks just like a machine that misses every other refresh, but there a smaller
+   * picture gains nothing. So before giving way at that pace it leaves a few frames undrawn and times the display alone. Where 30 is
+   * all there is, 30 is the target, and the tier stays where it is: that phone is saving power.
+   * A phone never climbs past `low`: the tiers above cost a computer's effects, which it may manage for a few seconds and then not, and
+   * their pixels are the same. Its resolution also gives way sooner, at three missed frames in half a second, for a finger feels them.
    */
+  private rhythm = FRAME; private probe: number[] | null = null; private probeAfter = 0; private phone = false;
   private cap = 1; private capUntil = 0; private raisedAt = 0; private dire = 0;
   private adapt(now: number) {
     if (!this.auto || now < this.settle || this.city.pending > 6) return; const c = SETTINGS[this.tier], i = TIERS.indexOf(this.tier);
-    if (this.frameMs > 20) { this.slow += this.frameMs > 45 ? 2 : 1; this.fast = 0; } else if (this.frameMs < 17.6) { this.fast++; this.slow = Math.max(0, this.slow - 1); } else { this.slow = Math.max(0, this.slow - 1); this.fast = 0; }
+    if (this.rhythm > FRAME && this.frameMs < 25) this.rhythm = FRAME; /* no longer held back */ const k = this.rhythm / FRAME;
+    if (this.frameMs > (this.phone ? 18.2 : 20) * k) { this.slow += this.frameMs > 45 ? 2 : 1; this.fast = 0; } else if (this.frameMs < 17.6 * k) { this.fast++; this.slow = Math.max(0, this.slow - 1); } else { this.slow = Math.max(0, this.slow - 1); this.fast = 0; }
     if (now > this.capUntil) this.cap = 1;
     if (this.slow >= 5) {
-      this.slow = 0; if (now - this.raisedAt < 9000) { this.cap = this.scale - 0.1; this.capUntil = now + 180e3; }
+      if (k === 1 && now > this.probeAfter && this.frameMs > 30 && this.frameMs < 37) { this.probe = []; this.probeAfter = now + 300e3; /* it shows as a short pause */ this.slow = 4; return; }
+      this.slow = 0; if (now - this.raisedAt < 9000) { this.cap = this.scale - 0.1; this.capUntil = now + (this.phone ? 900e3 : 180e3); }
       if (this.scale > c.minScale + 0.01) { this.scale = Math.max(c.minScale, this.scale - 0.1); this.settle = now + 1500; this.resize(); }
-      else if (i > 0 && this.frameMs > 36 && ++this.dire >= 3) { this.dire = 0; this.ceiling = i - 1; this.apply(TIERS[i - 1]); }
+      else if (i > 0 && this.frameMs > Math.max(36, 20 * k) && ++this.dire >= 3) { this.dire = 0; this.ceiling = i - 1; this.apply(TIERS[i - 1]); }
     } else if (this.fast >= 24) {
-      this.fast = 0; this.dire = 0; if (this.scale < Math.min(1, this.cap) - 0.01) { this.scale = Math.min(1, this.scale + 0.1); this.raisedAt = now; this.settle = now + 1500; this.resize(); } else if (this.scale >= 0.99 && i < this.ceiling) this.apply(TIERS[i + 1]);
+      this.fast = 0; this.dire = 0; if (this.scale < Math.min(1, this.cap) - 0.01) { this.scale = Math.min(1, this.scale + 0.1); this.raisedAt = now; this.settle = now + 1500; this.resize(); } else if (this.scale >= 0.99 && i < this.ceiling && k === 1) this.apply(TIERS[i + 1]);
     }
   }
 }

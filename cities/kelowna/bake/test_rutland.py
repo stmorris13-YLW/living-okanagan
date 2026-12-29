@@ -4,7 +4,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 import numpy as np, shapely
 from shapely.geometry import Polygon
 import landmarks as L, rutland as R
-CITY = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); MINE = R.models(L.Kit, L._m)
+from geo import city_files
+CITY = city_files(os.path.join(HERE, '..')); MINE = R.models(L.Kit, L._m)
 def at(m): return (m['lon'] - L.LON) * L.M_LON, (m['lat'] - L.LAT) * L.M_LAT
 def shape(m, g=0.0): return [(np.asarray(v, float), np.asarray(t).reshape(-1, 3), c) for v, t, _, c in m['pieces'](0.0, 0.0, g)]
 def volume(v, t): a = v[t] - v.mean(0); return np.einsum('ij,ij->i', a[:, 0], np.cross(a[:, 1], a[:, 2])).sum() / 6
@@ -49,6 +50,14 @@ def test_each_keeps_to_its_own_ground():
         ground = (Polygon(o) if isinstance(o, list) else o).buffer(slack, join_style='mitre'); m = next(m for m in MINE if m['name'] == name)
         for v, _, _ in shape(m):
             out = [tuple(p) for p in v[:, :2] if not ground.contains(shapely.Point(p))]; assert not out, (name, out[:3])
+
+def test_low_things_lie_on_whatever_ground_there_is():
+    """a track, a wet floor and a play area follow the ground: tipped, each stands over it as it would over level ground"""
+    hill = lambda x, n: 400 + np.asarray(x) * .08 - np.asarray(n) * .03 + np.sin(np.asarray(x) / 20)
+    for name in ('Kelowna BMX Club', 'Ben Lee Waterpark', 'Ben Lee Park playground'):
+        m = next(m for m in MINE if m['name'] == name); assert m['land']; g = float(hill(0, 0)); lie = m['pieces'](0.0, 0.0, g, hill); flat = m['pieces'](0.0, 0.0, 0.0)
+        a = np.concatenate([np.asarray(v)[:, 2] - hill(np.asarray(v)[:, 0], np.asarray(v)[:, 1]) for v, *_ in lie]); b = np.concatenate([np.asarray(v)[:, 2] for v, *_ in flat]); d = a - b
+        assert (d.min() > -.6 and d.max() < 1.1) if 'BMX' in name else abs(d).max() < 1e-6, (name, d.min(), d.max())      # the track is level from side to side, and so stands on the higher one
 
 def test_the_maps_own_blocks_make_way():
     """the outlines of these buildings as the map has them (metres from the model) leave nothing behind"""

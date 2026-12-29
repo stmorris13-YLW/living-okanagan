@@ -15,19 +15,21 @@ export const sunEl = (t: number) => look(sunVec(t), t, LAT, LON).el;
 
 const FAMOUS: Record<number, string> = { 25544: 'International Space Station', 48274: 'Tiangong space station', 20580: 'Hubble Space Telescope' };
 /** CelesTrak: fetched at most every 6 h (their limit is one download per 2 h per group); positions are propagated locally. */
+const elements = (group: string, copy?: string) => copy ? `${copy.replace(/\/+$/, '')}/${group}.json` : `https://celestrak.org/NORAD/elements/gp.php?GROUP=${group}&FORMAT=json`;
 let sats: { el: Elements; at: (t: number) => Vec }[] = [], satsAt = 0, passes: CityEvent[] = [], passesAt = 0;
 
 const celestrak = defineAdapter({
   id: 'celestrak',
   intervalMs: 30e3,
   staleAfterMs: 5 * 60e3,
+  optional: ['SATELLITES_URL'], // a copy of CelesTrak's lists, for a host that cannot reach it (.github/workflows/satellites.yml)
   async poll(ctx) {
     const now = Date.now();
     if (!sats.length || now - satsAt > 6 * 3600e3) {
       let raw = ctx.cacheGet<any[]>('gp');
       if (!raw) {
         raw = [];
-        for (const g of ['stations', 'visual']) raw.push(...await ctx.json(`https://celestrak.org/NORAD/elements/gp.php?GROUP=${g}&FORMAT=json`, { timeoutMs: 40000 }));
+        for (const g of ['stations', 'visual']) raw.push(...await ctx.json(elements(g, ctx.secret('SATELLITES_URL')), { timeoutMs: 40000 }));
         ctx.cacheSet('gp', raw, 6 * 3600e3);
       }
       const seen = new Set<number>(), list: typeof sats = [];

@@ -1,0 +1,26 @@
+[
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "id": "kelowna-rail-trail",
+  "name": "Rail corridor and the kilometre markers of the Okanagan Rail Trail",
+  "provider": "City of Kelowna",
+  "docs": "https://opendata.kelowna.ca/",
+  "endpoint": "https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Transportation/MapServer (4 and 10)",
+  "dataType": "ArcGIS REST, a line and 13 points",
+  "coverage": "Kelowna: the corridor to the edge of Lake Country, the markers from kilometre 38 to 50",
+  "rateLimit": "4 requests by hand, when the trail changes",
+  "updateFrequency": "not published; baked by hand",
+  "license": "Open Government Licence - Kelowna, https://apps.kelowna.ca/images/opendata/opengovernmentlicence.pdf",
+  "tested": {
+   "at": "2026-12-25",
+   "result": "HTTP 200: one line of 22 km and 13 markers; the trail's line in OpenStreetMap passes within 7 m of each"
+  },
+  "limitations": "The corridor is the railway's, and does not say where the trail is open. That comes from what the City announced in August 2026: 2.6 km south from Beaver Lake Road was not, and its ends are measured along the line, not surveyed.",
+  "adapter": "cities/kelowna/bake/railtrail.py"
+ }
+]

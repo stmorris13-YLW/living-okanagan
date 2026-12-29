@@ -3,6 +3,7 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '../../../tools/bake'))
 import numpy as np, shapely
 import areas as A, lamps, opendata, solids as S, trees as T
+from geo import city_files
 
 def test_species_groups():
     g = T.group
@@ -60,14 +61,21 @@ def test_places_fall_in_their_own_area():
     assert set(bake['dense']) | set(bake['lit']) | set(bake['detail']) | set(bake['roofs']) | set(bake['plain']) <= set(H), 'bake.json names an area that is not drawn'
     assert bake['plain'] == ['Pandosy Village']      # approved as the map alone draws it: the 2009 inventory has woods there on what are yards and shops now
 
-def test_landmarks_stand_where_they_say():
+def test_every_neighbourhoods_landmarks_are_found():
+    """landmarks.py names no module: one that is new is read because it is there"""
     import landmarks as L
-    city = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); c = city['center']; at = {m['name']: m for m in L.MODELS}
+    assert {'beachside', 'downtown', 'gyro', 'kettle', 'midtown', 'mission', 'northend', 'quilchena', 'rutland'} <= set(L.PARTS) and not {'kit', 'landmarks', 'roofs', 'terrain'} & set(L.PARTS)
+    src = open(os.path.join(HERE, 'landmarks.py'), encoding='utf8').read(); assert not [p for p in L.PARTS if f'import {p}' in src], 'a list here is where two neighbourhoods would clash'
+
+def test_landmarks_stand_where_they_say():
+    import landmarks as L, westside
+    city = city_files(os.path.join(HERE, '..')); c = city['center']; at = {m['name']: m for m in L.MODELS}
+    afloat = {'M.V. Pendozi', 'CNR Wharf'}; assert afloat <= set(at)      # these stand at the lake's own height, whatever the ground beside them
     assert len(at) == len(L.MODELS) and {'The Sails', 'Ogopogo', 'Bear', 'Stuart Park Ice Rink'} <= set(at)
     for m in L.MODELS:
         x, n = (m['lon'] - c['lon']) * 71863.334, (m['lat'] - c['lat']) * 111226.887; P = m['pieces'](x, n, 100.0); assert P, m['name']
         for V, t, _, tint in P: V = np.asarray(V); assert np.isfinite(V).all() and np.asarray(t).max() < len(V) and 0 <= tint < 256, m['name']
-        V = np.vstack([np.asarray(p[0]) for p in P]); assert V[:, 2].min() > 90 and 100.5 < V[:, 2].max() < 220, (m['name'], V[:, 2].min(), V[:, 2].max())
+        V = np.vstack([np.asarray(p[0]) for p in P]) - [0, 0, westside.LAKE - 100 if m['name'] in afloat else 0]; assert V[:, 2].min() > 90 and 100.5 < V[:, 2].max() < 220, (m['name'], V[:, 2].min(), V[:, 2].max())
     tops = lambda n: max(np.asarray(p[0])[:, 2].max() for p in at[n]['pieces'](0.0, 0.0, 0.0)); assert 11 < tops('The Sails') < 14 and 9 < tops('W.A.C. Bennett Clock Tower') < 13
 
 def test_mission_models_keep_to_their_ground():
@@ -79,7 +87,7 @@ def test_mission_models_keep_to_their_ground():
     for n in ('first', 'second', 'third'): assert 25 < np.ptp(V(f'Mission Creek Greenway {n} footbridge')[:, :2], axis=0).max() + 15 < 90, n
     # each has a card in the city's list that says its shape is ours
     import mission
-    city = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); cards = {c['name']: c.get('about', '') for c in city['landmarks']}
+    city = city_files(os.path.join(HERE, '..')); cards = {c['name']: c.get('about', '') for c in city['landmarks']}
     for m in mission.models(L.Kit, L._m): assert 'our own' in cards.get(m['name'], '') or 'representative' in cards.get(m['name'], ''), m['name']
 
 def test_stands_of_trees():
@@ -103,7 +111,7 @@ def test_live_games_leave_out_only_what_is_named():
 
 def test_north_end_models_have_cards_that_say_so():
     import landmarks as L, northend as N
-    city = json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8')); card = {m['name']: m for m in city['landmarks']}; made = N.models(L.Kit, L._m); assert len(made) == 3 and len(card) == len(city['landmarks'])
+    city = city_files(os.path.join(HERE, '..')); card = {m['name']: m for m in city['landmarks']}; made = N.models(L.Kit, L._m); assert len(made) == 3 and len(card) == len(city['landmarks'])
     for m in made:
         c = card[m['name']]; x, n = (m['lon'] - city['center']['lon']) * 71863.334, (m['lat'] - city['center']['lat']) * 111226.887
         assert np.hypot(x - c['at'][0], n - c['at'][1]) < 3 and 'representative' in c['about'], m['name']

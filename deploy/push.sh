@@ -13,7 +13,7 @@ git archive HEAD | ssh "$H" "mkdir -p $D && tar -xf - -C $D"
   | sort | uniq -u | grep -v -e '^$' -e '^\.env' -e '^web/public/city/' -e '^release/' -e '^data/' \
   | ssh "$H" "cd $D && n=0; while IFS= read -r f; do [ -f \"\$f\" ] || continue; rm -f -- \"\$f\"; rmdir -p -- \"\$(dirname -- \"\$f\")\" 2>/dev/null || true; n=\$((n+1)); done; [ \$n = 0 ] || echo \"removed \$n files that have moved or gone\""
 for f in .env .env.tunnel; do [ ! -f "$f" ] || scp -q "$f" "$H:$D/$f"; done; ssh "$H" "cd $D && chmod 600 .env .env.tunnel 2>/dev/null || true"
-if ! ssh "$H" "cd $D && [ -f web/public/city/meta.json ] && grep -q '\"v\":\"$(echo "$CITY_FILE" | sed 's/.*-\(.*\)\.tar/\1/')\"' web/public/city/meta.json"; then
+if ! ssh "$H" "cd $D && [ -f web/public/city/meta.json ] && grep -q '\"v\":\"$(echo "$CITY_FILE" | sed 's/.*-\(.*\)\.tar.*/\1/')\"' web/public/city/meta.json"; then
   echo "sending the city ($CITY_FILE)"; ssh "$H" "mkdir -p $D/release"; rsync -P "release/$CITY_FILE" "$H:$D/release/"; ssh "$H" "cd $D && sh tools/get-city.sh release/$CITY_FILE && rm -f release/$CITY_FILE"
 fi
 # Building records (r/), overlays (o/), the list of past maps (past/) and the city to come (future/) are small layers beside the tiles (a

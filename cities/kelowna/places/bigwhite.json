@@ -1,0 +1,12 @@
+{
+  "order": 170,
+  "places": [
+    ["Joe Rich and Highway 33", {"x": 24900, "z": 2700, "dist": 8000, "az": 60, "tilt": 28}],
+    ["Myra Canyon", {"x": 13035, "z": 11725, "dist": 5600, "az": -30, "tilt": 28}],
+    ["Little White Mountain", {"x": 11850, "z": 20300, "dist": 9000, "az": 190, "tilt": 24}],
+    ["Big White village", {"x": 40950, "z": 18650, "dist": 3000, "az": -15, "tilt": 26}],
+    ["Big White runs", {"x": 40500, "z": 17700, "dist": 6500, "az": -8, "tilt": 26}],
+    ["Big White summit", {"x": 40340, "z": 16050, "dist": 3600, "az": 150, "tilt": 20}],
+    ["From the lake to Big White", {"x": 14000, "z": 2500, "dist": 68000, "az": -10, "tilt": 38}]
+  ]
+}

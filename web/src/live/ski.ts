@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { COMMON_FRAG, COMMON_VERT, U } from '../engine/env.ts';
 import type { Engine } from '../engine/engine.ts';
 import { boxes, instanced, type Instances } from './props.ts';
-import { CITY, type City } from '../../../shared/city.ts';
+import { CITY, type City, type SkiHill } from '../../../shared/city.ts';
 
 /**
  * A ski hill: its lifts, with chairs going round, and its runs in the colours of the trail map. Where the lifts stand, what
@@ -17,11 +17,16 @@ const KIND: Record<string, string> = { gondola: 'Gondola', cable_car: 'Cable car
 export const liftKind = (l: Lift) => (KIND[l.k] ?? 'Lift') + (l.s > 1 && l.k !== 't-bar' ? `, ${l.s} seats` : '');
 const GROUND = new Set(['magic_carpet', 'rope_tow']), /** half the way between the two ropes */ HALF = 3;
 
+/** Which hill a lift or a run belongs to: the nearest, where a city has more than one. */
+export function hillOf(x: number, n: number, ski: City['ski'] | null = CITY.ski): SkiHill | null {
+  if (!Array.isArray(ski)) return ski ?? null; const d = (h: SkiHill) => Math.hypot(h.at![0] - x, h.at![1] - n); return ski.reduce((a, b) => (d(b) < d(a) ? b : a));
+}
 /** Does a lift turn at this moment? By its city's season and hours; one without a name, or none given for the city, stands still. */
 export function turning(l: Lift, ms: number, ski: City['ski'] | null = CITY.ski, tz = CITY.tz): boolean {
-  if (!ski || !l.n) return false;
+  const hill = l.n ? hillOf(l.p[0][0], l.p[0][1], ski) : null; if (!hill) return false;
   const f = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(ms).map((p) => [p.type, p.value])), day = `${f.year}-${f.month}-${f.day}`, h = +f.hour + +f.minute / 60;
-  if (day < ski.season[0] || day > ski.season[1]) return false; const [a, b] = ski.lifts?.[l.n] ?? ski.hours; return h >= a && h < b;
+  if (day < hill.season[0] || day > hill.season[1]) return false; const [a, b] = hill.lifts?.[l.n] ?? (hill.then && day >= hill.then[0] ? hill.then[1] : hill.hours), w = hill.nights;
+  const late = !!w?.lifts.includes(l.n) && (w.days.includes(new Date(day + 'T12:00Z').getUTCDay()) || !!w.also?.includes(day)); return h >= a && h < (late ? Math.max(b, w!.until) : b);
 }
 
 /** Is this lift part of the ski hill: does a run pass within 300 m of either end? Another kind of lift (a sightseeing gondola) does not keep a ski hill's hours. */
@@ -55,18 +60,22 @@ const shapeOf = (l: Lift) => (GROUND.has(l.k) ? null : l.k === 'gondola' || l.k 
 const COLORS = [[0.16, 0.18, 0.2], [0.62, 0.09, 0.07], [0.07, 0.2, 0.42], [0.6, 0.61, 0.62]];
 
 interface Rig { l: Lift; r: ReturnType<typeof rope>; n: number; first: number; set: Instances; go: number; round: number }
+/** What is drawn of one hill. Two hills may lie at the two ends of a map, and only the one that is looked at has to move. */
+interface Hill { group: THREE.Group; lines: THREE.Group; rigs: Rig[]; mid: THREE.Vector3; reach: number }
 export class Ski {
-  group = new THREE.Group(); private lines = new THREE.Group(); private rigs: Rig[] = []; private mid = new THREE.Vector3(); private reach = 0; file!: SkiFile;
+  group = new THREE.Group(); private lines = new THREE.Group(); private hills: Hill[] = []; file!: SkiFile;
   constructor(private en: Engine, private now: () => number, private on: () => { lifts: boolean; runs: boolean }) { this.group.visible = this.lines.visible = false; en.scene.add(this.group, this.lines); }
   async load(): Promise<SkiFile | null> {
     if (!this.en.city.meta?.ski) return null;
     try { const r = await fetch('/city/ski.json?v=' + this.en.city.version, { priority: 'low' }); if (!r.ok) return null; this.file = await r.json(); } catch { return null; }
-    this.build(); return this.file;
+    const of = <T>(l: T[], at: (v: T) => [number, number]) => { const m = new Map<SkiHill | null, T[]>(); for (const v of l) { const k = hillOf(...at(v)); m.set(k, [...(m.get(k) ?? []), v]); } return m; };
+    const lifts = of(this.file.lifts, (l) => [l.p[0][0], l.p[0][1]]), runs = of(this.file.runs, (r) => [r.p[0], r.p[1]]); for (const k of new Set([...lifts.keys(), ...runs.keys()])) this.build(lifts.get(k) ?? [], runs.get(k) ?? [], k); return this.file;
   }
-  private build() {
+  private build(lifts: Lift[], trails: Run[], hill: SkiHill | null) {
+    const group = new THREE.Group(), lines = new THREE.Group(), rigs: Rig[] = [], mid = new THREE.Vector3(); let reach = 0; group.visible = lines.visible = false;
     const groups = new Map<string, { l: Lift; r: ReturnType<typeof rope>; n: number }[]>(), towers: number[][] = [], ends: number[][] = [], P: number[] = [], box = new THREE.Box3();
-    for (const l of this.file.lifts) {
-      const r = rope(l), k = shapeOf(l), n = k && l.n && (onHill(l, this.file.runs) || CITY.ski?.lifts?.[l.n]) ? Math.max(2, Math.round((2 * r.length) / l.gap)) : 0; if (k && n) groups.set(k, [...(groups.get(k) ?? []), { l, r, n }]);
+    for (const l of lifts) {
+      const r = rope(l), k = shapeOf(l), n = k && l.n && (onHill(l, trails) || hill?.lifts?.[l.n]) ? Math.max(2, Math.round((2 * r.length) / l.gap)) : 0; if (k && n) groups.set(k, [...(groups.get(k) ?? []), { l, r, n }]);
       const head = (i: number) => { const a = Math.max(0, i - 1), b = Math.min(r.x.length - 1, i + 1), dx = r.x[b] - r.x[a], dz = r.z[b] - r.z[a], d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d]; }, low = GROUND.has(l.k), half = low ? 0.5 : /bar|drag|platter/.test(l.k) ? 1.6 : HALF;
       for (let i = 0; i + 1 < r.x.length; i++) { const [ax, az] = head(i), [bx, bz] = head(i + 1); for (const s of low && l.k === 'rope_tow' ? [1] : [1, -1]) P.push(r.x[i] - az * half * s, r.y[i], r.z[i] + ax * half * s, r.x[i + 1] - bz * half * s, r.y[i + 1], r.z[i + 1] + bx * half * s); }
       for (const [x, g, z, h] of r.towers) { let i = 0, d = Infinity; for (let j = 0; j < r.x.length; j++) { const e = Math.hypot(r.x[j] - x, r.z[j] - z); if (e < d) { d = e; i = j; } } const [dx, dz] = head(i); towers.push([x, g, z, Math.atan2(dz, dx), 1, h, 1, 3]); }
@@ -75,25 +84,29 @@ export class Ski {
     }
     for (const [k, list] of groups) {
       const set = instanced(SHAPES[k](), list.reduce((s, q) => s + q.n, 0), k === 'cabin' ? 2.2 : 1.6); let first = 0;
-      list.forEach((q, i) => { for (let j = 0; j < q.n; j++) set.col.set(COLORS[k === 'cabin' ? 1 : i % 2 ? 2 : 0], (first + j) * 3); this.rigs.push({ ...q, first, set, go: 0, round: 0 }); first += q.n; }); this.group.add(set.mesh);
+      list.forEach((q, i) => { for (let j = 0; j < q.n; j++) set.col.set(COLORS[k === 'cabin' ? 1 : i % 2 ? 2 : 0], (first + j) * 3); rigs.push({ ...q, first, set, go: 0, round: 0 }); first += q.n; }); group.add(set.mesh);
     }
-    const put = (geo: THREE.BufferGeometry, rows: number[][], min: number) => { if (!rows.length) return; const s = instanced(geo, rows.length, min); rows.forEach((r, i) => { s.pos.set(r.slice(0, 4), i * 4); s.size.set(r.slice(4, 7), i * 3); s.col.set(COLORS[r[7]], i * 3); }); this.group.add(s.mesh); };
+    const put = (geo: THREE.BufferGeometry, rows: number[][], min: number) => { if (!rows.length) return; const s = instanced(geo, rows.length, min); rows.forEach((r, i) => { s.pos.set(r.slice(0, 4), i * 4); s.size.set(r.slice(4, 7), i * 3); s.col.set(COLORS[r[7]], i * 3); }); group.add(s.mesh); };
     put(boxes([[0, 0.5, 0, 0.7, 1, 0.7, 1], [0, 1, 0, 0.5, 0.06, 7.2, 1], [0, 0.97, 3, 2.6, 0.05, 0.4, 0], [0, 0.97, -3, 2.6, 0.05, 0.4, 0]]), towers, 0);   // unit height, stretched to each tower's
     put(boxes([[0, 1.6, 0, 1.6, 3.2, 1.6, 0], [0, 4.6, 0, 12, 2.6, 7.6, 1], [0, 3.2, 0, 11.4, 0.3, 7, 3]]), ends, 0);
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    const wires = new THREE.LineSegments(lg, new THREE.ShaderMaterial({ uniforms: { ...U }, transparent: true, vertexShader: COMMON_VERT + 'varying vec3 vW; void main(){ vW=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: COMMON_FRAG + 'varying vec3 vW; void main(){ REFLCLIP float px=distance(vW,cameraPosition)*uPx; gl_FragColor=vec4(fog(vec3(.05,.055,.06)*(uSkyCol+uSunCol*.4),vW,cameraPosition),clamp(1.2/(1.+px*.5),.35,1.)); }' })); wires.frustumCulled = false; wires.renderOrder = 8; this.group.add(wires);
+    const wires = new THREE.LineSegments(lg, new THREE.ShaderMaterial({ uniforms: { ...U }, transparent: true, vertexShader: COMMON_VERT + 'varying vec3 vW; void main(){ vW=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: COMMON_FRAG + 'varying vec3 vW; void main(){ REFLCLIP float px=distance(vW,cameraPosition)*uPx; gl_FragColor=vec4(fog(vec3(.05,.055,.06)*(uSkyCol+uSunCol*.4),vW,cameraPosition),clamp(1.2/(1.+px*.5),.35,1.)); }' })); wires.frustumCulled = false; wires.renderOrder = 8; group.add(wires);
     // the runs, as the trail map colours them: a line laid on the snow, thin enough to leave the slope to be seen
     const V: number[] = [], C: number[] = [], h = (x: number, z: number) => this.en.city.height(x, z);
-    for (const r of this.file.runs) { const c = new THREE.Color(GRADE_COLOR[r.d] ?? GRADE_COLOR[0]); for (let i = 0; i + 3 < r.p.length; i += 2) { const [x0, n0, x1, n1] = r.p.slice(i, i + 4), k = Math.max(1, Math.ceil(Math.hypot(x1 - x0, n1 - n0) / 15)); for (let j = 0; j < k; j++) for (const f of [j / k, (j + 1) / k]) { const x = x0 + (x1 - x0) * f, z = -(n0 + (n1 - n0) * f); V.push(x, h(x, z) + 2.2, z); C.push(c.r, c.g, c.b); } } }
+    for (const r of trails) { const c = new THREE.Color(GRADE_COLOR[r.d] ?? GRADE_COLOR[0]); for (let i = 0; i + 3 < r.p.length; i += 2) { const [x0, n0, x1, n1] = r.p.slice(i, i + 4), k = Math.max(1, Math.ceil(Math.hypot(x1 - x0, n1 - n0) / 15)); for (let j = 0; j < k; j++) for (const f of [j / k, (j + 1) / k]) { const x = x0 + (x1 - x0) * f, z = -(n0 + (n1 - n0) * f); V.push(x, h(x, z) + 2.2, z); C.push(c.r, c.g, c.b); } } }
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); rg.setAttribute('col', new THREE.Float32BufferAttribute(C, 3));
-    const runs = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ uniforms: { ...U, uA: { value: 1 } }, transparent: true, depthWrite: false, vertexShader: COMMON_VERT + 'attribute vec3 col; varying vec3 vC,vW; void main(){ vC=col; vW=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); gl_Position.z-=.0009*gl_Position.w; }', fragmentShader: COMMON_FRAG + 'varying vec3 vC,vW; uniform float uA; void main(){ gl_FragColor=vec4(fog(vC*(uSunCol*.35+uSkyCol*.8+.10),vW,cameraPosition),uA); }' })); runs.frustumCulled = false; runs.renderOrder = 9; this.lines.add(runs);
-    if (!box.isEmpty()) { box.getCenter(this.mid); this.reach = box.getSize(new THREE.Vector3()).length() / 2; }
+    const runs = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ uniforms: { ...U, uA: { value: 1 } }, transparent: true, depthWrite: false, vertexShader: COMMON_VERT + 'attribute vec3 col; varying vec3 vC,vW; void main(){ vC=col; vW=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); gl_Position.z-=.0009*gl_Position.w; }', fragmentShader: COMMON_FRAG + 'varying vec3 vC,vW; uniform float uA; void main(){ gl_FragColor=vec4(fog(vC*(uSunCol*.35+uSkyCol*.8+.10),vW,cameraPosition),uA); }' })); runs.frustumCulled = false; runs.renderOrder = 9; lines.add(runs);
+    if (!box.isEmpty()) { box.getCenter(mid); reach = box.getSize(new THREE.Vector3()).length() / 2; }
+    this.group.add(group); this.lines.add(lines); this.hills.push({ group, lines, rigs, mid, reach });
   }
   update(dt: number) {
-    if (!this.file) return; const cam = this.en.rig.cam.position, d = Math.max(0, cam.distanceTo(this.mid) - this.reach), on = this.on(), t = this.now();
-    this.group.visible = on.lifts && d < 16000; this.lines.visible = on.runs && d < 26000; for (const o of this.lines.children) ((o as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uA.value = 0.85 * (1 - Math.min(1, Math.max(0, (d - 14000) / 12000)));
-    if (!this.group.visible) return; const dirty = new Set<Rig['set']>();
-    for (const g of this.rigs) {
+    if (!this.file) return; const on = this.on(), t = this.now(); this.group.visible = on.lifts; this.lines.visible = on.runs; for (const h of this.hills) this.move(h, on, t, dt);
+  }
+  private move(q: Hill, on: { lifts: boolean; runs: boolean }, t: number, dt: number) {
+    const d = Math.max(0, this.en.rig.cam.position.distanceTo(q.mid) - q.reach);
+    q.group.visible = on.lifts && d < 16000; q.lines.visible = on.runs && d < 26000; for (const o of q.lines.children) ((o as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uA.value = 0.85 * (1 - Math.min(1, Math.max(0, (d - 14000) / 12000)));
+    if (!q.group.visible) return; const dirty = new Set<Rig['set']>();
+    for (const g of q.rigs) {
       const L = g.r.length, to = turning(g.l, t) ? 1 : 0; g.go += (to - g.go) * Math.min(1, dt * 0.5); g.round = (g.round + g.l.v * g.go * dt) % (2 * L); const step = (2 * L) / g.n, half = /bar|drag|platter/.test(g.l.k) ? 1.6 : HALF, { s: S, x: X, y: Y, z: Z } = g.r, avg = L / (S.length - 1);
       for (let j = 0; j < g.n; j++) {
         const { s, up } = onLoop(g.round + j * step, L); let i = Math.min(S.length - 2, Math.max(0, Math.floor(s / avg))); while (i > 0 && S[i] > s) i--; while (i < S.length - 2 && S[i + 1] < s) i++;

@@ -1,12 +1,12 @@
 """Midtown's and Benvoulin's landmarks, built by hand: Orchard Park, Benvoulin Church, the Father Pandosy Mission, the Landmark
 towers, the Parkinson Recreation Centre with the one being built beside it, and Brent's Grist Mill (our own work: no
 third-party models, and nothing traced from a photograph). The outlines are the map's and the heights the City's survey's, where
-they give them; the rest is our reading of written descriptions, and city.json "landmarks" says so on each card. Read by
+they give them; the rest is our reading of written descriptions, and the cards in places/ say so on each card. Read by
 landmarks.py: local metres, x east, n north, z up. The bake keeps sixteenths of a metre, so nothing here is thinner than 0.12 m."""
 import math, numpy as np
 from shapely.geometry import LineString, Polygon, box
 import detail
-from kit import Kit, _m, flatwise, gabled, pointed
+from kit import Kit, flatwise, gabled, pointed
 from solids import extrude, part_solid, TINT
 
 # ---------------------------------------------------------------------------------------------------- Orchard Park
@@ -193,11 +193,12 @@ def grist_mill(x, n, g):
     for sx in (-1, 1): w.add(flatwise(box(-1.2, .4, 1.2, 2.8), (sx * a, 0), 0 if sx > 0 else 180, .02, .16), '#4a3a2a'); w.add(flatwise(box(-.5, 3.7, .5, 4.8), (sx * a, 0), 0 if sx > 0 else 180, .02, .16), '#4a3a2a')
     k.parts = [(v, t, s, c) for v, t, s, c in k.set(0, 0, 0, 2.5)] + w.set(BARN[0] - MILL[0], BARN[1] - MILL[1], 0, 67); return k.set(x, n, g)
 
-MODELS = [
-    _m('Orchard Park', *MALL, 130, orchard_park, outline=[tuple(q) for q in Polygon([(a - MALL[0], b - MALL[1]) for a, b in PARK]).buffer(2, join_style='mitre').exterior.coords[:-1]]),
-    _m('Benvoulin Church', *CHURCH, 17, church, clear=19), _m('Father Pandosy Mission', *MISSION, 30, mission, outline=[(-52, -8), (-52, -32), (-28, -60), (40, -62), (54, 22), (34, 38), (12, 46), (-28, 50)]),
-    *[_m(name, *at, 21, office(name), outline=around(P)) for name, (at, P, *_) in OFFICES.items()],
-    _m('Landmark 6', 2533.9, -775.7, 22, landmark_six, outline=around(SIX)), _m('Landmark 7', 2633.1, -689.5, 34, landmark_seven, outline=around(SEVEN)),
-    _m('Parkinson Recreation Centre', *REC, 40, recreation_centre, outline=around(REC_AT), clear=REC_AT), _m('New Parkinson Recreation Centre', *NEWREC, 40, new_centre, clear=72),
-    _m("Brent's Grist Mill", *MILL, 9, grist_mill, clear=11, outline=[(-9, -9), (48, -5), (68, 5), (65, 26), (48, 24), (-9, 11)]),
-]
+def models(Kit, _m):
+    return [
+        _m('Orchard Park', *MALL, 130, orchard_park, outline=[tuple(q) for q in Polygon([(a - MALL[0], b - MALL[1]) for a, b in PARK]).buffer(2, join_style='mitre').exterior.coords[:-1]]),
+        _m('Benvoulin Church', *CHURCH, 17, church, clear=19), _m('Father Pandosy Mission', *MISSION, 30, mission, outline=[(-52, -8), (-52, -32), (-28, -60), (40, -62), (54, 22), (34, 38), (12, 46), (-28, 50)]),
+        *[_m(name, *at, 21, office(name), outline=around(P)) for name, (at, P, *_) in OFFICES.items()],
+        _m('Landmark 6', 2533.9, -775.7, 22, landmark_six, outline=around(SIX)), _m('Landmark 7', 2633.1, -689.5, 34, landmark_seven, outline=around(SEVEN)),
+        _m('Parkinson Recreation Centre', *REC, 40, recreation_centre, outline=around(REC_AT), clear=REC_AT), _m('New Parkinson Recreation Centre', *NEWREC, 40, new_centre, clear=72),
+        _m("Brent's Grist Mill", *MILL, 9, grist_mill, clear=11, outline=[(-9, -9), (48, -5), (68, 5), (65, 26), (48, 24), (-9, 11)]),
+    ]

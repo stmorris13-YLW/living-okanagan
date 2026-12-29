@@ -53,7 +53,7 @@ describe('what the city keeps with its code', () => {
   });
   it('has a file for each layer it lists', () => { const m = read('o/meta.json'); expect(m.overlays.length).toBe(3); for (const o of m.overlays) { const d = read(`o/${o.id}.json`); expect(d.lines.length).toBeGreaterThan(1000); expect(d.lines.every((l: number[]) => l.length >= 4 && l.length % 2 === 0)).toBe(true); } });
   it('has tours that lead to places on the map and switch on layers that exist', () => {
-    const known = new Set([...LAYERS.map((l) => l.id), 'warmth', 'wind', 'burned', ...read('o/meta.json').overlays.map((o: { id: string }) => 'o:' + o.id)]), feeds = readFileSync(new URL('../registry/sources.json', import.meta.url), 'utf8'), { tours } = read('tours/tours.json'); expect(tours.length).toBe(2);
+    const known = new Set([...LAYERS.map((l) => l.id), 'warmth', 'wind', 'burned', ...read('o/meta.json').overlays.map((o: { id: string }) => 'o:' + o.id)]), feeds = readFileSync(new URL('../registry/sources.json', import.meta.url), 'utf8'), { tours } = read('tours/tours.json'); expect(tours.length).toBe(3);
     for (const t of tours) for (const s of t.stops) {
       expect(inBounds(s.at[0], s.at[1]), s.n).toBe(true); expect(s.t.length, s.n).toBeGreaterThan(40); expect(s.v.tilt).toBeGreaterThanOrEqual(12); for (const l of s.l ?? []) expect(known.has(l), l).toBe(true);
       if (s.e) expect(feeds, s.e).toContain(`"id": "${s.e.split(':')[0]}"`); if (s.y) expect(s.y >= burned.from && s.y <= burned.to).toBe(true); if (s.u) expect(s.u).toMatch(/^https:\/\//);

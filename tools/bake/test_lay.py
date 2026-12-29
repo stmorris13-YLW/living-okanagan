@@ -27,6 +27,12 @@ def test_a_street_level_from_side_to_side_is_laid_too():
 def test_markings_run_on():
     v, a, i = strip(20, 30, 330, 290); V, A, I = lay.laid(v, a, i, G, .1); u = np.array([310, 260]) / np.hypot(310, 260); d = V[:, :2] - [20, 30]; s, t = d @ u, d @ np.array([u[1], -u[0]])
     assert abs(V[:, 3] - s * 4).max() < .3 and abs(A[:, 1] - (t / 8 + .5) * 255).max() < 2 and (A[:, [0, 2, 3]] == [9, 32, 5]).all()
+def test_a_beach_is_left_alone():
+    """cells drawn some other way, like the finer squares of a beach: nothing on them is moved, and all the rest is laid as ever"""
+    but = np.zeros((11, 11), bool); but[2:5, 3:6] = True; g = lay.Ground(HILL, 0., 0., C, but); v, a, i = both(strip(20, 30, 330, 290, step=4), strip(300, 25, 40, 310, step=4, mat=11)); V, A, I = lay.laid(v, a, i, g, .1)
+    on = lambda t: (lambda p: but[(p[..., 1] // C).astype(int), (p[..., 0] // C).astype(int)].any(1))(t[..., :2] * .99 + t[..., :2].mean(1, keepdims=True) * .01); was, now = v[i], V[I]
+    k = lambda t: {tuple(np.round(q[:, :3], 6).ravel()) for q in t}; assert on(was).sum() > 20 and k(was[on(was)]) <= k(now), 'the beach was touched'
+    assert lay.off(now[~on(now)], G).max() <= .1 + 1e-6 and len(I) < len(lay.laid(v, a, i, G, .1)[2])
 def test_flat_ground_costs_nothing():
     f = lay.Ground(np.full((12, 12), 400.), 0., 0., C); v, a, i = STREETS; v = v.copy(); v[:, 2] = 400; V, A, I = lay.laid(v, a, i, f, .25); assert len(I) == len(i) and np.allclose(V[I], v[i])
 def test_a_wall_and_a_pier_stay_as_they_are():
@@ -37,12 +43,6 @@ def test_what_reaches_over_the_edge_is_not_lost():
 def test_a_piece_of_a_square_bends_with_it():
     j, i = np.unravel_index(G.fold.argmax(), G.fold.shape); x, n = i * C, j * C; e = np.array([[x, n], [x + C, n], [x + C, n + C * .8], [x, n + C]]); v = np.column_stack([e, G.smooth(e[:, 0], e[:, 1]), np.zeros(4)]); t = np.array([[0, 1, 2], [0, 2, 3]]); a = np.zeros((4, 4), 'u1')
     assert lay.off(v[t], G).max() > .1; V, A, I = lay.parted(v, a, t, G); assert lay.off(V[I], G).max() < .01 and abs(np.abs(lay.plan(V[I])).sum() - np.abs(lay.plan(v[t])).sum()) < .1
-def test_a_beach_with_squares_of_its_own_is_left_alone():
-    v, a, i = STREETS; other = np.zeros((11, 11), bool); other[3:6, 2:6] = True; g = lay.Ground(HILL, 0., 0., C, other)
-    j = np.array([[4 * C, 4 * C], [4 * C + 8, 4 * C], [4 * C + 8, 4 * C + 8], [4 * C, 4 * C + 8]]); sand = (np.column_stack([j, G.smooth(j[:, 0], j[:, 1]) - .7, np.zeros(4)]), np.tile([7, 128, 0, 0], (4, 1)).astype('u1'), np.array([[0, 1, 2], [0, 2, 3]]))
-    beside = (sand[0] + [2 * C, 0, 0, 0], sand[1], sand[2])      # sand 0.7 m under the coarse ground, up to the edge of the beach's own squares, and the same beyond them
-    v, a, i = both(sand, beside); V, A, I = lay.laid(v, a, i, g, .1); t = V[I]; here = t[..., 0].max(1) < 6 * C - 1e-6; assert np.allclose(np.sort(t[here][..., 2].ravel()), np.sort(sand[0][sand[2]][..., 2].ravel())) and lay.off(t[~here], g).max() < .11
-    v, a, i = STREETS; V, A, I = lay.laid(v, a, i, g, .1); free = lay.flat(V[I], g); assert 0 < free.sum() < len(I) and max(d.max() for d in lay.strays(V[I][free], g)) <= .1 + 1e-6
 
 if __name__ == '__main__':
     fails = 0

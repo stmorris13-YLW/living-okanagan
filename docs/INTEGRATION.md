@@ -1,7 +1,7 @@
 # Bringing the eight workstreams together
 
 **A proposal of 24 December 2026, partly overtaken by events.** What has happened since is in the next section. The rest is kept as it was written, and is not approved: nobody merges, renumbers, or edits a feature file because of what stands here.
-Who is working on what is in [WORKTREE-REGISTER.md](WORKTREE-REGISTER.md); numbers are in [SHARED-NUMBERS.md](SHARED-NUMBERS.md).
+Who is working on what is in [workstreams/](workstreams), and the roles in [WORKTREE-REGISTER.md](WORKTREE-REGISTER.md); numbers are in [SHARED-NUMBERS.md](SHARED-NUMBERS.md).
 
 Read from the eight branches on GitHub, 24 December, 13:30 UTC. What is only planned, or was seen on a screen, is as their sessions told it.
 

@@ -27,7 +27,7 @@ from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_
 import woods, ski, detail, beach, forms, finer, golf, lay
 
 GEO, OUT = sys.argv[1], sys.argv[2]
-# what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "called": {map name: shown name}, "landmarks": [[regex, style, tint]]}
+# what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "called": {map name: shown name, or "" for none}, "landmarks": [[regex, style, tint]]}
 BAKE = json.load(open(os.path.join(CITY_DIR, 'bake.json'), encoding='utf8')) if os.path.exists(os.path.join(CITY_DIR, 'bake.json')) else {}
 ONLY = sys.argv[3] if len(sys.argv) > 3 else ''
 Q = 16.0
@@ -498,11 +498,16 @@ def built_up(*ms):
         v, k, i = np.concatenate(m.v), np.concatenate(m.a), np.concatenate(m.i).reshape(-1, 3); a += np.abs(lay.plan(v[i[np.isin(k[i[:, 0], 0], (MAT['sidewalk'], MAT['kerbside']))]])).sum()
     return a > 1e4
 def settle(base, ov_, rd_, x0, n0, allow):
-    i0, j0, k, m = round((x0 - GX0) / CELL), round((n0 - GN0) / CELL), round(TILE / CELL), 3; a, b = max(i0 - m, 0), max(j0 - m, 0); g = lay.Ground(HG[b:j0 + k + m + 1, a:i0 + k + m + 1], GX0 + a * CELL, GN0 + b * CELL, CELL, None if SHORE is None else SHORE.at[b:j0 + k + m, a:i0 + k + m] >= 0)
-    def one(M, f):
+    i0, j0, k, m = round((x0 - GX0) / CELL), round((n0 - GN0) / CELL), round(TILE / CELL), 3; a, b = max(i0 - m, 0), max(j0 - m, 0); xa, nb = GX0 + a * CELL, GN0 + b * CELL
+    fine_ = None if SHORE is None else SHORE.at[b:j0 + k + m, a:i0 + k + m] >= 0; g = lay.Ground(HG[b:j0 + k + m + 1, a:i0 + k + m + 1], xa, nb, CELL, fine_); on = [g]
+    if g.but is not None:      # the finer squares of a beach are folded the same way, only smaller: a ground of their own
+        h, w = fine_.shape; c = CELL / beach.K; X, N = np.meshgrid(xa + np.arange(w * beach.K + 1) * c, nb + np.arange(h * beach.K + 1) * c); on.append(lay.Ground(SHORE(X, N), xa, nb, c, ~np.repeat(np.repeat(fine_, beach.K, 0), beach.K, 1)))
+    def one(M, f, on):
         if not M.n: return M
-        v, at, ix = f(np.concatenate(M.v).astype('f8'), np.concatenate(M.a).astype('u1'), np.concatenate(M.i).reshape(-1, 3)); out = Mesh(); out.add(v, at, ix); return out
-    laid = lambda v, at, ix: lay.laid(v, at, ix, g, allow); top = one(ov_, laid); return one(base, lambda v, at, ix: lay.parted(v, at, ix, g)), top, top if rd_ is ov_ else one(rd_, laid)
+        v, at, ix = np.concatenate(M.v).astype('f8'), np.concatenate(M.a).astype('u1'), np.concatenate(M.i).reshape(-1, 3)
+        for g in on: v, at, ix = f(v, at, ix, g)
+        out = Mesh(); out.add(v, at, ix); return out
+    laid = lambda v, at, ix, g: lay.laid(v, at, ix, g, allow); top = one(ov_, laid, on); return one(base, lay.parted, on[:1]), top, top if rd_ is ov_ else one(rd_, laid, on)
 def ground_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; bx = box(x0, n0, x0 + TILE, n0 + TILE)
     if not bx.intersects(LIMIT): return None
@@ -1356,7 +1361,7 @@ if __name__ == '__main__':
     open(f'{OUT}/height.bin.gz', 'wb').write(gzip.compress(HG16.tobytes(), 6))
     for k, p in enumerate(PATCH): open(f'{OUT}/fine_{k}.bin.gz', 'wb').write(gzip.compress(np.round((p.H - BASE) * Q).astype('<i2').tobytes(), 6)); p.cover is None or open(f'{OUT}/cover_{k}.bin.gz', 'wb').write(gzip.compress(p.cover.tobytes(), 9))
     called = BAKE.get('called', {})
-    places = [dict(n=called.get(n, n), k=k, x=round(x), y=round(y)) for x, y, k, n, pop in L['place'] if k in ('city', 'town', 'suburb', 'neighbourhood', 'village', 'hamlet', 'quarter', 'island', 'islet', 'locality', 'square')]
+    places = [dict(n=called.get(n, n), k=k, x=round(x), y=round(y)) for x, y, k, n, pop in L['place'] if k in ('city', 'town', 'suburb', 'neighbourhood', 'village', 'hamlet', 'quarter', 'island', 'islet', 'locality', 'square') and called.get(n, n)]
     poi = [dict(n=n, k=f'{k}={v}', x=round(x), y=round(y), a=round(a), w=1 if wd else 0) for x, y, k, v, n, wd, a, oid in L['poi'] if X0 < x < X1 and N0 < y < N1]
     stand = lambda n, g: HOOD_AT.get(n) or (g.representative_point().x, g.representative_point().y)
     hd = [dict(n=n, x=round(stand(n, g)[0]), y=round(stand(n, g)[1]), a=round(g.area), r=[[round(a), round(b)] for a, b in max(polys(g), key=lambda p: p.area).simplify(12).exterior.coords]) for n, g in HOODS]

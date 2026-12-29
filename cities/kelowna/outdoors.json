@@ -15,6 +15,9 @@
       "Mcdougall Rim": "McDougall Rim Trail",
       "Wildhorse Canyon": "Wildhorse Canyon Trail",
       "Casorso ATC": "Casorso Active Transportation Corridor"
+    },
+    "shut": {
+      "Okanagan Rail Trail": { "from": [7024, 14788], "to": [7849, 12368], "note": "2.6 km south from Beaver Lake Road, not open in August 2026; the south end is measured along the line. Take this out when it opens, and see bake/railtrail.py", "source": "https://www.kelowna.ca/roads-transportation/active-transportation/okanagan-rail-trail" }
     }
   },
   "courts": {

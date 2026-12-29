@@ -5,7 +5,7 @@ import { ADAPTER_DIRS, loadAdapters, loadRegistry, REGISTRY_DIRS, ROOT, tilesCit
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CENTER } from '../shared/model.ts';
-import { check, CITY, csp, ENGINE, tagHead } from '../shared/city.ts';
+import { check, CITY, cityFiles, csp, ENGINE, tagHead, withParts } from '../shared/city.ts';
 import { phenology, sunMoon } from '../web/src/engine/sky.ts';
 import { toLat, toLon, toX, toZ } from '../shared/geo.ts';
 import { Path, aircraftModel, skyY } from '../web/src/live/fleet.ts';
@@ -46,10 +46,18 @@ describe('files', () => {
   });
   it('has a valid city file for every city in the repository', () => {
     const bad: string[] = [];
-    for (const id of readdirSync(join(ROOT, 'cities'))) { const f = join(ROOT, 'cities', id, 'city.json'); if (!existsSync(f)) continue; try { check(JSON.parse(readFileSync(f, 'utf8')), id); } catch (e) { bad.push((e as Error).message); } }
+    for (const id of readdirSync(join(ROOT, 'cities'))) { const f = join(ROOT, 'cities', id, 'city.json'); if (!existsSync(f)) continue; try { check(cityFiles(id), id); } catch (e) { bad.push((e as Error).message); } }
     expect(bad).toEqual([]);
   });
   const cities = () => readdirSync(join(ROOT, 'cities')).filter((id) => existsSync(join(ROOT, 'cities', id, 'city.json'))).map((id) => JSON.parse(readFileSync(join(ROOT, 'cities', id, 'city.json'), 'utf8')));
+  it('joins the views and landmarks of a city\'s parts, in the order they ask for, and says which file is wrong', () => {
+    const base = { v: 1, places: [['All', {}]], landmarks: [{ name: 'A' }] }, parts = (...q: [string, any][]) => withParts(base, q);
+    expect(withParts(base, [])).toEqual(base);
+    expect(parts(['b.json', { order: 2, places: [['B', {}]], landmarks: [{ name: 'B' }] }], ['c.json', { order: 1, landmarks: [{ name: 'C' }] }], ['d.json', { order: 1, places: [['D', {}]] }])).toEqual({ v: 1, places: [['All', {}], ['D', {}], ['B', {}]], landmarks: [{ name: 'A' }, { name: 'C' }, { name: 'B' }] });
+    expect(withParts({ v: 1 }, [['b.json', { landmarks: [{ name: 'B' }] }]])).toEqual({ v: 1, landmarks: [{ name: 'B' }] }); expect(base.landmarks).toHaveLength(1);
+    expect(() => parts(['b.json', []])).toThrow(/^b\.json: must hold/); expect(() => parts(['b.json', { landmark: [] }])).toThrow(/^b\.json: "landmark" does not belong here/); expect(() => parts(['b.json', { places: {} }])).toThrow(/^b\.json: "places" is a list/); expect(() => parts(['b.json', { order: '1' }])).toThrow(/^b\.json: "order"/);
+    expect(() => parts(['b.json', { landmarks: [{ name: 'A' }] }])).toThrow('b.json: the landmark "A" is in city.json too'); expect(() => parts(['b.json', { landmarks: [{ name: 'B' }] }], ['c.json', { landmarks: [{ name: 'B' }] }])).toThrow('c.json: the landmark "B" is in b.json too');
+  });
   it('gives every city its own words: a title or description does not name another city here, and no two descriptions match', () => {
     const all = cities(), names = (o: any, c: any) => !c.name.toLowerCase().includes(o.name.toLowerCase()) && new RegExp(`\\b${o.name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\b`, 'i').test(`${c.title} ${c.description}`);
     expect(all.flatMap((c) => all.filter((o) => o.id !== c.id && names(o, c)).map((o) => `cities/${c.id}/city.json: the title or description names ${o.name}`))).toEqual([]);

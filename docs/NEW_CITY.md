@@ -47,11 +47,16 @@ Then check what it guessed:
   Left out, the city keeps the engine's paler map colours.
 - **`landmarks`.** Places the map's own records say little about: `{ "name": "The Sails", "kind": "Public art, 1978", "at": [-206, -98], "km": 3, "about": "...", "link": ["City", "https://..."] }`,
   `at` being metres east and north of `center`. Each gets a label out to `km` of camera distance and is found by search; the card of a building or a hand-built model of the same name shows `about`.
+- **`places/`.** Optional, for a city that several people or sessions detail at once: a folder beside `city.json` with a file for each part of the city,
+  `places/<part>.json`: `{ "order": 30, "places": [...], "landmarks": [...] }`, written as in `city.json`, one view or landmark to a line. They are joined to
+  what `city.json` has, by `order` and then by name. A landmark's name may be in one file only. Kelowna is the example.
 - **`rinks`.** Outdoor ice: `{ "name": "...", "at": [-45, 137], "size": [58, 22.5], "bearing": 7.7, "season": ["2026-12-21", "2027-02-28"], "hours": [6, 23] }`.
   There is ice for the season and simulated skaters in the hours. Change the season every year.
 - **`ski`.** For a place with a ski hill: `{ "season": ["2026-12-03", "2027-04-04"], "hours": [9.25, 16], "lifts": { "Lara's Gondola": [7.75, 22] } }`.
   The bake finds the lifts and runs by itself. This says when the chairs go round, since no lift company publishes which are
-  running, and they are marked simulated. Left out, they stand still. Kelowna is the example.
+  running, and they are marked simulated. Left out, they stand still. `"then": ["2027-02-01", [8.5, 15.5]]` gives other hours from a day on, and
+  `"nights": { "until": 20.5, "lifts": ["Silver Queen"], "days": [5, 6], "also": ["2026-12-27"] }` the lifts of night skiing, on days of the week (0 is
+  Sunday) and dates besides. A place with several hills has a list, each with its middle, `"at": [31600, 53000]` in metres east and north. Kelowna is the example.
 - **Golf courses** need no setting. The bake paints their fairways, greens, tees and bunkers, lists them in `golf.json`, and the map gets a
   layer with flags, and golfers in season. What a visitor reads on a course's card comes from `cities/<id>/static/courses.json`:
   `{ "season": ["03-15", "10-31"], "hours": [7, 19], "s": [pages the season was read on], "courses": [{ "n": "Harvest Golf Club", "at": [lat, lon],
@@ -91,14 +96,14 @@ Optional files make the bake better. Add them when you want to, and bake again:
 | `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern. |
 | `areas.geojson` | Named neighborhoods as polygons with a `name`, and `at` ([lon, lat]) when the name should stand at a point of its own instead of the middle. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
 | `bake.json` → `"lit": [names]` | The areas whose streets get lamps spaced along them, when that is not the same list as `"dense"`. |
-| `bake.json` → `"called": {"City Centre": "Downtown Vernon"}` | Your names for places the map calls something else, on labels and in search. |
+| `bake.json` → `"called": {"City Centre": "Downtown Vernon"}` | Your names for places the map calls something else, on labels and in search. An empty name, `""`, leaves the place's own label out. |
 | `bake.json` → `"osm": "overture"` | Builds the map from Overture Maps alone, downloading only your bounds, when the OpenStreetMap extract is too big or out of reach. Lane counts, lit streets and amenities mapped as points are lost. |
 | `bake/forest.py` | What grows in the woods: `FOREST(geo)` gives `(name, kind, polygons)`, a kind being how thick, how tall and which trees (`tools/bake/woods.py`). `HIGH` thins the trees above a height and `PARKS` sets them for parks and golf courses. Without it, every wood is the same mix. Kelowna's reads the Province's ecosystem map. |
 | `bake.json` → `"detail": [names]` | Neighbourhoods (from `areas.geojson`) drawn up close: streets from kerb to kerb, crossings, stop bars, signals, parking stalls, parked cars, boats at the docks, benches, lines on courts, parapets, rooftop units, balconies and shopfronts. Where things stand comes from the map; which stalls and berths are full, and what is on a roof, is representative, so say that in `text.form`. Best with `"osm": "overture"`, which brings the crossings, signals, lots and stalls. It adds about 1 MB for a downtown. |
 | `bake/buildings.py`, `bake/kerbs.py` | What the city knows of a detailed neighbourhood, for a box (west, south, east, north): `BUILDINGS(geo, box)` gives (outline, height in metres or `None`, use) and `KERBS(geo, box)` gives (a line along the kerb, the share of it full of parked cars). Without them the widths of streets are typical ones. Kelowna's read its open data. |
 | `bake.json` → `"podiums": true` | A tower mapped only as a part of a building it does not cover is drawn, standing on the rest of the building. |
 | `bake.json` → `"lanes": [[regex, lanes]]` | How many lanes a street has, by its name, where the map does not say. |
-| `bake/landmarks.py` | Landmarks modelled by hand: `MODELS`, each with a name, a place, a radius and `pieces(x, n, ground)`. `solids.py` has the shapes and `paint("#hex")` for plain colours. Toronto's and Kelowna's are examples. |
+| `bake/landmarks.py` | Landmarks modelled by hand: `MODELS`, each with a name, a place, a radius and `pieces(x, n, ground)`. `solids.py` has the shapes and `paint("#hex")` for plain colours. Toronto's is one file; Kelowna's finds a module for each neighbourhood beside it. |
 | `bake/trees.py`, `bake/lamps.py` | The city's own street trees (`TREES(geo)`: longitude, latitude, height, group) and street lights (`LAMPS(geo)`: longitude, latitude, and if known `"davit"` or `"post"`, the kind of pole drawn in a detailed neighbourhood). Leave the areas `lamps.py` covers out of `"lit"`. Kelowna's are short examples. |
 
 **Hills and wild land.** Where nobody has mapped what covers the ground, the bake takes it from satellite land cover, by way of
@@ -237,6 +242,10 @@ version, so it can be rebuilt and deployed without touching the tiles; `deploy/p
 **Small files can live with the code instead**, in `cities/<id>/static/city/`, under the same names: `static/city/tours/tours.json` is served as
 `/city/tours/tours.json` when the tiles have none. Kelowna keeps its tours, its wildfires and its pipes this way, so they change with a commit
 and no new bake.
+
+**A trail with a piece that is not open.** `cities/<id>/outdoors.json` tells `tools/bake/outdoors.py` what the map does not know of courts, trails, docks and
+makers. Under `trails`, `"shut": { "<name of the trail>": { "from": [x, n], "to": [x, n] } }` gives the two ends of such a piece, in metres east and north of
+the city's centre. The page draws it in short red dashes, and the trail's card says how long it is. Kelowna's Rail Trail is the example.
 
 **A tour can be written by hand.** A stop needs a name `n`, a place `at: [lat, lon]` and its text `t`. It can also set the view (`v: { dist, az, tilt }`),
 show what a camera or an instrument says at that moment (`e`, the thing's id), go to a year of wildfires (`y`) and switch layers on while it lasts

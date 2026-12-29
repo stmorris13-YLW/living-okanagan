@@ -1,7 +1,7 @@
 // Claude Code runs this when a session starts, resumes, is cleared, compacted or forked (SessionStart).
 // It tells Claude where it is, how that stands against main, and who else is working on the same files.
 // It only reads: it never fetches, merges or changes a file. What it says about GitHub is as of the last fetch.
-import { MAIN, MAX_BEHIND, MAX_FETCH_HOURS, PROTOCOL, REGISTER, checkout, fetchAge, git, label, matches, mineSince, onlyMain, others, ours, register, stdin, worktrees } from './lib/repo.mjs';
+import { MAIN, MAX_BEHIND, MAX_FETCH_HOURS, PROTOCOL, REGISTER, WORKSTREAMS, checkout, fetchAge, git, label, matches, mineSince, onlyMain, others, ours, register, stdin, worktrees } from './lib/repo.mjs';
 
 const some = (f, n = 8) => f.slice(0, n).join(', ') + (f.length > n ? ` and ${f.length - n} more` : '');
 const unknown = (v, s = 'unknown') => (v === null || v === undefined || v === '' ? s : v);
@@ -11,7 +11,7 @@ function report(cwd, source) {
   if (!ours(r.url)) return `Worktree check: this is ${r.top}, whose origin is ${unknown(r.url, 'not set')}. It is NOT stmorris13-YLW/living-okanagan, whose rules these are. Make sure you are in the right folder.`;
   const reg = register(r), me = r.branch && reg.of(r.branch), age = fetchAge(r), todo = [], out = [];
   const line = (k, v) => out.push(`${k}: ${v}`), count = (f) => r.changed.filter(f).length;
-  out.push(`Worktree check (${source}). Rules: ${PROTOCOL}. Workstreams: ${REGISTER}.`);
+  out.push(`Worktree check (${source}). Rules: ${PROTOCOL}. Workstreams: ${WORKSTREAMS}/, roles: ${REGISTER}.`);
   line('Repository', 'stmorris13-YLW/living-okanagan'); line('Worktree', r.top); line('Branch', unknown(r.branch, 'none (detached HEAD)')); line('HEAD', unknown(r.head));
   line('Working tree', r.changed.length ? `NOT CLEAN: ${count((f) => f.staged)} staged, ${count((f) => f.unstaged)} unstaged, ${count((f) => f.untracked)} untracked` : 'clean');
   if (r.busy) { line('Under way', `${r.busy}${r.unmerged.length ? `, with conflicts in ${some(r.unmerged)}` : ', no conflicts left'}`); todo.push(`A ${r.busy} is unfinished. Find out why before touching it.`); }
@@ -24,7 +24,7 @@ function report(cwd, source) {
   if (r.changed.length) todo.push('There is uncommitted work. Do not reset, stash or clean it. It exists only on this machine: a cloud container is deleted when it has been idle.');
 
   if (r.branch === MAIN) todo.push('You are on main. Look, but do not develop here: work on a branch in its own worktree.');
-  else if (!me) todo.push(`This branch is not in the register. If the work is new, add an entry to ${REGISTER} before starting (template at its end). Commits, builds and bakes are blocked until then.`);
+  else if (!me) todo.push(`This branch is not in the register. If the work is new, copy ${WORKSTREAMS}/TEMPLATE.md to ${WORKSTREAMS}/WS-NAME.md and fill it in before starting. Commits, builds and bakes are blocked until then.`);
   else {
     out.push('', `Workstream ${me.id}: ${unknown(me.f.task)}`, `  Status: ${me.status}. Owner: ${unknown(me.f.owner)}. Owns: ${unknown(me.f.owns)}`);
     for (const k of ['Interfaces', 'Depends on', 'Can resume', 'Next action']) if (me.f[k.toLowerCase()]) out.push(`  ${k}: ${me.f[k.toLowerCase()]}`);
@@ -49,5 +49,5 @@ function report(cwd, source) {
 
 let input = {}; try { input = JSON.parse(await stdin()) ?? {}; } catch { /* say what can be said without it */ }
 let text; try { text = report(typeof input.cwd === 'string' ? input.cwd : process.cwd(), typeof input.source === 'string' ? input.source : 'start'); }
-catch (e) { text = `Worktree check failed (${e?.message ?? e}). Look at git status, git worktree list and ${REGISTER} yourself, and tell the user.`; }
+catch (e) { text = `Worktree check failed (${e?.message ?? e}). Look at git status, git worktree list and ${WORKSTREAMS}/ yourself, and tell the user.`; }
 process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }));

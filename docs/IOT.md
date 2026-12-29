@@ -9,7 +9,8 @@ Environment Canada, the Province and their partners; [DATA_SOURCES.md](../cities
 They also draw the scene:
 
 - **Wind over the ground** runs between the stations that measure wind. A sensor lower than 10 m is allowed for. It fades with distance, to
-  nothing 13 km from the nearest station, and on ground well above it, because nobody measures it there.
+  nothing 13 km from the nearest station, and on ground well above it, because nobody measures it there. It is off until you switch it on,
+  in Layers.
 - **Air temperature on the land** is worked out by height and distance from the stations. It is off until you switch it on, in Layers or
   under **I**.
 - **The weather where you look** is that of the nearest station, not one for the whole city.

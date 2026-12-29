@@ -1,0 +1,12 @@
+{
+  "order": 30,
+  "places": [
+    ["Waterfront Park", {"x": -120, "z": -650, "dist": 850, "az": 70, "tilt": 30}]
+  ],
+  "landmarks": [
+    {"name": "Waterfront Park", "kind": "Park", "at": [-156, 643], "km": 2.6},
+    {"name": "Downtown Marina", "kind": "Marina", "at": [-251, -26], "km": 1.8, "about": "The boats are representative: which berths are full is not published."},
+    {"name": "Kelowna Yacht Club", "kind": "Marina and clubhouse", "at": [-50, 265], "km": 2.2},
+    {"name": "Kerry Park", "kind": "Park", "at": [-165, -40], "km": 1.2}
+  ]
+}

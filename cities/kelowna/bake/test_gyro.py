@@ -1,14 +1,14 @@
 """Tests for gyro.py. Run: CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/test_gyro.py"""
-import json, os, sys
+import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '../../../tools/bake'))
 import numpy as np
 import gyro, landmarks
-from geo import fwd
-OURS = [(m, *(float(v) for v in fwd(m['lon'], m['lat']))) for m in landmarks.MODELS if m['name'] in {q['name'] for q in gyro.models(landmarks.Kit, landmarks.sheet, landmarks._m)}]
+from geo import city_files, fwd
+OURS = [(m, *(float(v) for v in fwd(m['lon'], m['lat']))) for m in landmarks.MODELS if m['name'] in {q['name'] for q in gyro.models(landmarks.Kit, landmarks._m)}]
 made = lambda m, x, n: [(np.asarray(v), np.asarray(t)) for v, t, *_ in m['pieces'](x, n, 344.0)]
 
 def test_everything_is_there_and_has_its_card():
-    marks = {q['name']: q for q in json.load(open(os.path.join(HERE, '../city.json'), encoding='utf8'))['landmarks']}
+    marks = {q['name']: q for q in city_files(os.path.join(HERE, '..'))['landmarks']}
     assert len({m['name'] for m, _, _ in OURS}) == len(OURS) == 4
     for m, x, n in OURS: q = marks[m['name']]; assert 'representative' in q['about'] and np.hypot(x - q['at'][0], n - q['at'][1]) < 1, m['name']
 

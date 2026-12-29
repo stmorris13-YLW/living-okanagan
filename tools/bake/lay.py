@@ -10,11 +10,9 @@ FOLD, LEAST, ON, RISE = .1, .02, .05, .1      # how deep a square must be folded
 _n = 8; WITHIN = np.array([(a, b, _n - a - b) for a in range(_n + 1) for b in range(_n + 1 - a)]) / _n      # where a triangle is compared with the ground
 
 class Ground:
-    """G: heights at the corners of square cells, rows going north from n0, columns east from x0. `other` marks the squares that are drawn some
-    other way (a beach has finer ones, beach.py): what lies on those is cut to them already, and is left as it is"""
-    def __init__(s, G, x0, n0, cell, other=None):
-        s.other = other if other is not None and np.any(other) else None
-        s.G, s.x0, s.n0, s.c = np.asarray(G, 'f8'), x0, n0, cell; h, w = s.G.shape; i, j = (v.ravel() for v in np.meshgrid(np.arange(w - 1), np.arange(h - 1)))
+    """G: heights at the corners of square cells, rows going north from n0, columns east from x0; but: the cells whose ground is drawn some other way"""
+    def __init__(s, G, x0, n0, cell, but=None):
+        s.but = but if but is not None and but.any() else None; s.G, s.x0, s.n0, s.c = np.asarray(G, 'f8'), x0, n0, cell; h, w = s.G.shape; i, j = (v.ravel() for v in np.meshgrid(np.arange(w - 1), np.arange(h - 1)))
         x, n = x0 + i * cell, n0 + j * cell; q = np.stack([np.stack([x + cell, n], 1), np.stack([x + cell, n + cell], 1), np.stack([x, n + cell], 1), np.stack([x, n], 1)], 1)
         s.half = np.concatenate([shapely.polygons(q[:, [0, 1, 2]]), shapely.polygons(q[:, [0, 2, 3]])]); s.tree = shapely.STRtree(s.half); s.fold = np.abs(s.G[:-1, 1:] + s.G[1:, :-1] - s.G[:-1, :-1] - s.G[1:, 1:])
     def at(s, x, n):
@@ -28,8 +26,7 @@ def plan(t): return ((t[:, 1, 0] - t[:, 0, 0]) * (t[:, 2, 1] - t[:, 0, 1]) - (t[
 def flat(t, g):
     """the triangles that can be seen from above, and lie within the ground we have"""
     ok = (np.abs(plan(t)) > LEAST) & g.holds(t[..., 0], t[..., 1]).all(1)
-    if g.other is not None and ok.any():
-        q = t[ok][:, :, :2]; p = np.einsum('pk,tkd->tpd', WITHIN, q); p = p + (q.mean(1)[:, None] - p) * .001; ok[ok] = ~g.other[g.at(p[..., 0], p[..., 1])[1::-1]].any(1)      # a point on the line between two squares is in its own triangle's
+    if g.but is not None and len(t): p = t[..., :2] + (t[..., :2].mean(1, keepdims=True) - t[..., :2]) * .01; i, j = g.at(p[..., 0], p[..., 1])[:2]; ok &= ~g.but[j, i].any(1)      # one that ends on the edge of such a cell is not in it
     return ok
 def strays(t, g):
     """how far each triangle goes under the drawn ground, and how far over it"""

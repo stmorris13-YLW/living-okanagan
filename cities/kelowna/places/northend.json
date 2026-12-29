@@ -1,0 +1,20 @@
+{
+  "order": 80,
+  "places": [
+    ["Knox Mountain", {"x": 817, "z": -2600, "dist": 4200, "az": 170, "tilt": 22}],
+    ["Crown Lookout", {"x": 434, "z": -2248, "dist": 520, "az": 20, "tilt": 18}],
+    ["Apex Lookout and pavilion", {"x": 1010, "z": -3030, "dist": 420, "az": 330, "tilt": 24}],
+    ["North End ballparks", {"x": 440, "z": -1060, "dist": 520, "az": 30, "tilt": 26}]
+  ],
+  "landmarks": [
+    {"name": "Crown Lookout", "kind": "Viewpoint", "at": [434, 2248], "km": 2.6, "about": "The first lookout on Knox Mountain Drive, over downtown and the lake, with an open shelter. Artwork by three syilx artists stands here; it is not drawn. The shelter's place is the map's. The shape here is representative, our own reading of written descriptions.", "link": ["City of Kelowna: the artwork", "https://www.kelowna.ca/node/558476"]},
+    {"name": "Apex Lookout", "kind": "Viewpoint", "at": [1009, 2981], "km": 2.6, "about": "The upper lookout, where Knox Mountain Drive ends in a loop. People reach it on foot or by bicycle: cars may go only as far as the first lookout, and not in winter.", "link": ["City of Kelowna", "https://www.kelowna.ca/node/1184"]},
+    {"name": "Pioneer Pavilion", "kind": "Picnic shelter", "at": [1017, 3067], "km": 1.6, "about": "Near the top of Knox Mountain, in place of the Stanley Simpson Nature Pavilion. Its outline is the map's. The shape here is representative, our own reading of written descriptions.", "link": ["Park brochure, City of Kelowna", "https://kelowna.ca/sites/files/1/docs/parks-rec/knox_mountain_park_brochure_online_final.pdf"]},
+    {"name": "Paul's Tomb", "kind": "Family vault, 1910", "at": [868, 3507], "km": 2.2, "about": "Rembler Paul built a family vault above this shore in 1910; the City bought the land in 1989. A trail runs here from the first lookout. The marker is on the trail: the vault's own spot is not on our map.", "link": ["Park brochure, City of Kelowna", "https://kelowna.ca/sites/files/1/docs/parks-rec/knox_mountain_park_brochure_online_final.pdf"]},
+    {"name": "Knox Mountain Hill Climb", "kind": "Motor race, each May", "at": [270, 1917], "km": 2, "about": "Racing cars run against the clock up Knox Mountain Drive from about here. The park closes to the public for the weekend.", "link": ["Knox Mountain Hill Climb", "https://www.knoxmtnhillclimb.ca/"]},
+    {"name": "Elks Stadium", "kind": "Ballpark", "at": [486, 1111], "km": 2.2, "about": "Home of the Kelowna Falcons of the West Coast League, with 1,250 seats. The field is the map's; the stands, lights and dugouts are representative.", "link": ["Tourism Kelowna", "https://www.tourismkelowna.com/listing/elks-stadium/1370/"]},
+    {"name": "Kelowna Curling Club", "kind": "Curling rink", "at": [314, 1103], "km": 1.4, "about": "In Recreation Avenue Park, beside the ballparks."},
+    {"name": "Rotary Marsh Park", "kind": "Wetland, 1995", "at": [-267, 989], "km": 1.6, "about": "A marsh made by the Rotary Club at the mouth of Brandt's Creek, to clean the creek's water before the lake. The City has kept it since 1998.", "link": ["City of Kelowna", "https://kelowna.ca/node/551995"]},
+    {"name": "North End breweries", "kind": "Brewery district", "at": [600, 1010], "km": 1.8, "about": "Several craft breweries and taprooms share the old industrial blocks between Clement Avenue and Knox Mountain. The marker is in their midst, not on any one of them.", "link": ["Tourism Kelowna", "https://www.tourismkelowna.com/blog/stories/post/explore-the-neighbourhood-guide-to-kelownas-north-end/"]}
+  ]
+}

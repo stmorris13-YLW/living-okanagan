@@ -1,7 +1,8 @@
 """The waterfront of Kelowna, from the City's open data, read by tools/bake/bake.py when bake.json asks for "beaches":
-CONTOURS(geo, boxes) the 1 m contours near the beaches, which give the sand its slope; PARKS(geo) the parks along the lake; LAWNS(geo)
+CONTOURS(geo, boxes) the contours near the beaches, which give the sand its slope: the City's, a metre apart, or with "beach_heights": "survey" in
+bake.json those of the survey by laser that the ground is from (terrain.py), closer together; PARKS(geo) the parks along the lake; LAWNS(geo)
 those that are mown; SANDS(geo) the sand courts laid in them; and SHORES(geo) the public shores too small for the map to have drawn a beach on, each a park and how deep its band of shore is."""
-import hashlib, http.client, os, sys, time, concurrent.futures as cf
+import hashlib, http.client, json, os, sys, time, concurrent.futures as cf
 import numpy as np, shapely
 from shapely.geometry import LineString, Polygon
 from shapely.ops import substring
@@ -19,6 +20,36 @@ def _again(ask, tries=4):
             time.sleep(2 * k + 1)
 def CONTOURS(geo, boxes):
     """[(line in lon/lat, metres above the sea)] for a list of boxes (west, south, east, north)"""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bake.json'), encoding='utf8') as f: how = json.load(f).get('beach_heights', 'contours')
+    return surveyed(geo, boxes) if how == 'survey' else drawn(geo, boxes)
+LEVELS = (342, 342.25, 342.5, 342.75, 343, 343.5, 344, 345, 346, 347, 348)
+def surveyed(geo, boxes, step=2.0):
+    """the same, read off the survey: the lake lay at 341.5 m the April it was flown, so it saw the beach dry down to there"""
+    import terrain; out = []
+    for b in boxes:
+        if not (b[0] < CITY[2] and b[2] > CITY[0] and b[1] < CITY[3] and b[3] > CITY[1]): continue
+        x0, n0 = (np.array(b[:2]) - (-119.4965, 49.8872)) * (MLON, MLAT) - 70; x1, n1 = (np.array(b[2:]) - (-119.4965, 49.8872)) * (MLON, MLAT) + 70      # as far as beach.py looks
+        x, n = np.arange(x0, x1, step), np.arange(n0, n1, step); path = os.path.join(geo, 'misc', 'shore_' + hashlib.md5(repr([round(float(v), 1) for v in (x0, n0, x1, n1, step)]).encode()).hexdigest()[:8] + '.npy')
+        if not os.path.exists(path): X, N = np.meshgrid(x, n); os.makedirs(os.path.dirname(path), exist_ok=True); np.save(path, terrain.survey(X / MLON - 119.4965, N / MLAT + 49.8872, step))
+        z = np.load(path) - terrain.LOWER; out += [(_lonlat(l), e) for l, e in level_lines(z, x0, n0, step, LEVELS)]
+    return out
+def level_lines(z, x0, n0, step, levels, least=6.0):
+    """[(line, height)] where a grid of heights, rows going north, passes through each level; each square taken as two flat triangles"""
+    from scipy import ndimage
+    ok = np.isfinite(z); w = ndimage.gaussian_filter(ok.astype(float), 1); z = np.where(ok, ndimage.gaussian_filter(np.where(ok, z, 0), 1) / np.maximum(w, 1e-6), np.nan); h, k = z.shape
+    j, i = (v.ravel() for v in np.meshgrid(np.arange(h - 1), np.arange(k - 1), indexing='ij')); at = np.concatenate([np.stack([j * k + i, j * k + i + 1, (j + 1) * k + i], 1), np.stack([(j + 1) * k + i + 1, (j + 1) * k + i, j * k + i + 1], 1)])
+    Z = z.ravel(); at = at[np.isfinite(Z[at]).all(1)]; P = np.column_stack([x0 + np.tile(np.arange(k), h) * step, n0 + np.repeat(np.arange(h), k) * step]); out = []
+    for e in levels:
+        up = Z[at] > e; t = at[(up.sum(1) == 1) | (up.sum(1) == 2)]
+        if not len(t): continue
+        up = Z[t] > e; lone = np.where(up.sum(1) == 1, up.argmax(1), (~up).argmax(1)); r_ = np.arange(len(t)); a, ends = t[r_, lone], []
+        for q in (1, 2):
+            c = t[r_, (lone + q) % 3]; lo, hi = np.minimum(a, c), np.maximum(a, c); f = ((e - Z[lo]) / (Z[hi] - Z[lo]))[:, None]; ends.append(P[lo] + (P[hi] - P[lo]) * f)
+        s = np.stack(ends, 1); s = s[np.hypot(*(s[:, 0] - s[:, 1]).T) > 1e-9]; line = shapely.line_merge(shapely.multilinestrings(shapely.linestrings(np.round(s, 4))))
+        out += [(l, float(e)) for l in shapely.get_parts(line) if l.length > least]
+    return out
+def drawn(geo, boxes):
+    """the City's own contours"""
     boxes = [tuple(round(float(v), 5) for v in b) for b in boxes if b[0] < CITY[2] and b[2] > CITY[0] and b[1] < CITY[3] and b[3] > CITY[1]]
     one = lambda b: _again(lambda: shapes(geo, 'contours_' + hashlib.md5(repr(b).encode()).hexdigest()[:8], 'OpenData_Environment/MapServer/0', ['ELEVATION'], b, f'ELEVATION<={TOP}', 40))
     with cf.ThreadPoolExecutor(4) as ex: got = [r for rows in ex.map(one, boxes) for r in rows]
@@ -57,7 +88,7 @@ def SHORES(geo):
         deep, kind, reach = BANDS[n]
         if n in ONLY: g = shapely.intersection(g.buffer(0), shapely.box(*ONLY[n]))
         if reach:
-            b = g.bounds; lines = [(_local(l), e) for l, e in CONTOURS(geo, [(b[0] - .0002, b[1] - .0002, b[2] + .0002, b[3] + .0002)])]; q = along(_local(g).buffer(0), lines, deep, reach)
+            b = g.bounds; lines = [(_local(l), e) for l, e in drawn(geo, [(b[0] - .0002, b[1] - .0002, b[2] + .0002, b[3] + .0002)])]; q = along(_local(g).buffer(0), lines, deep, reach)
             if not q.is_empty: out.append((_lonlat(q), OUT, kind, n)); continue
         out.append((g, deep, kind, n))
     return out

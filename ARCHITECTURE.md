@@ -16,6 +16,7 @@ The engine names no place. Everything about one city is in `cities/<id>/`, and `
  registry/                       source records of the engine's own feeds
  cities/boston/
    city.json                     centre, bounds, time zone, airport, opening view, labels, words
+   places/                       views and landmarks of its parts, a file for each (optional; Kelowna has them)
    adapters/  registry/          the city's feeds and their source records
    rules.ts                      what the city notices across its sources
    bake.sh  bake/                its own bake recipe (a city without one is built from worldwide data)
@@ -23,7 +24,7 @@ The engine names no place. Everything about one city is in `cities/<id>/`, and `
    boot.svg  static/  tests/     loading-screen skyline, pictures, and what must stay true of the city
 ```
 
-`shared/city.ts` reads `city.json` once: the server from disk, the browser from a copy Vite inlines at build time. The loader
+`shared/city.ts` reads `city.json`, with what is in `places/`, once: the server from disk, the browser from a copy Vite inlines at build time. The loader
 reads the city's feeds first and then the engine's, so a city can replace a worldwide feed with a better local one of the same
 name. Starting a city: [docs/NEW_CITY.md](docs/NEW_CITY.md).
 

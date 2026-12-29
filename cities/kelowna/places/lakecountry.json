@@ -1,0 +1,8 @@
+{
+  "order": 120,
+  "places": [
+    ["Lake Country", {"x": 6900, "z": -16600, "dist": 12000, "az": 20, "tilt": 30}],
+    ["Wood Lake and Oyama", {"x": 7900, "z": -22800, "dist": 9000, "az": -18, "tilt": 26}],
+    ["Kalamalka Lake", {"x": 10900, "z": -26800, "dist": 11500, "az": 14, "tilt": 26}]
+  ]
+}
