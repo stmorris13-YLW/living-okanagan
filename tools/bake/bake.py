@@ -536,7 +536,13 @@ def ground_tile(tx, ty):
         for q, k in beds + [(rocky, 1), (shapely.difference(wash, rocky), 0)]: drape(sh_, q, cells, ct, k, lie, rnd=SHORE.out, halve=fine_g)
     po = pr.difference(land).buffer(0)
     pz = lambda x, n: np.maximum(height(x, n), 2.5 if SHORE is None else LAKE_LEVEL + .9)      # a dock stands clear of a full lake
-    if not po.is_empty: drape(base, po, cells, ct, MAT['pier'], pz); skirt_edges(base, po, bx, pz, 1.6 if SHORE is None else 2.4, MAT['pier'])
+    decks = [(po, pz)]
+    if not po.is_empty:      # and so does one in a smaller lake that is named in bake.json "docks", however low its shore
+        for q, k in wt:
+            if W_ITEMS[k][3] in BAKE.get('docks', []) and isinstance(W_ITEMS[k][1], float) and q.intersects(po): decks.append((shapely.intersection(po, q).buffer(0), lambda x, n, up=W_ITEMS[k][1] + .9: np.maximum(height(x, n), up)))
+        decks[0] = (shapely.difference(po, shapely.union_all([d for d, _ in decks[1:]])).buffer(0) if decks[1:] else po, pz)
+    for d, up in decks:
+        if not d.is_empty: drape(base, d, cells, ct, MAT['pier'], up); skirt_edges(base, d, bx, up, 1.6 if SHORE is None else 2.4, MAT['pier'])
     for q, k in wt:
         hf = surface(W_ITEMS[k][1])
         drape(wa, q.buffer(0), cells, ct, MAT['water'], hf, rnd=wide(k))

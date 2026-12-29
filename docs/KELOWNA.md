@@ -86,6 +86,9 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
 - **Heights of buildings elsewhere in Kelowna** come from the same City survey of 2021 (`bake/measured.py`), wherever Overture has none: about 28,500 buildings that had a default
   height before. The survey has one height for an outline, that of its highest part, so for large buildings over 12 m the 2018 laser survey says which part is a tower. Records that give
   a roof's height above the sea are left out. The rest of the valley still has defaults and estimates: see [COVERAGE-AUDIT.md](COVERAGE-AUDIT.md).
+- **The ground round Vernon** comes from the federal laser survey of 2018 (`lidar_land` in `bake.json`, read by `bake/terrain.py`), as one piece of 243 square kilometres from Ellison Landing to Lavington and Kedleston:
+  the elevation tiles lay 5 to 8 m too high there. It eases into the tiles' ground over 250 m. Reserves keep the ground they had, with 60 m round them, and so does Goose Lake, half of which lies on one:
+  their communities have not been asked yet. To take in more areas, add their names there; one that lies apart gets an entry of its own in the list. A lake's level follows its shore, so look at the docks and add the lake to `docks` if they sink.
 - **The landmarks** that `bake/landmarks.py` gathers are our own models, made from written descriptions and published sizes, not from
   photographs or anyone's drawings. The sculptures are their artists' work: keep the shapes simple and the credits on the cards.
 - **UBCO Downtown is still going up.** The map data has it finished at 149 m. It is drawn with 11 floors, as reported at the start of December
