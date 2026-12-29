@@ -74,47 +74,55 @@ const first = new Map(LAYERS.map((l) => [l.id, l.on]));
 try { if (!localStorage.getItem('lb.windOff')) { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (s.wind) { delete s.wind; localStorage.setItem(KEY, JSON.stringify(s)); } localStorage.setItem('lb.windOff', '1'); } } catch { /* private mode */ }
 try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if ('rail' in s) { s.subway ??= s.rail; s.lightrail ??= s.rail; } /* the old combined layer, before subway and light rail were split */ for (const l of LAYERS) if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ }
 export const layer = (id: string) => LAYERS.find((l) => l.id === id)!;
-/** A layer that arrives after start (a baked overlay): placed before the last row, with the choice the visitor saved for it. */
-export function addLayer(l: Layer) { if (LAYERS.some((x) => x.id === l.id)) return; first.set(l.id, l.on); try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ } if (link) lend(l); if (scene.has(l.id)) stage(l); const i = LAYERS.findIndex((x) => x.id === 'infra'); LAYERS.splice(i < 0 ? LAYERS.length : i, 0, place(l)); }
 const saved = (): Record<string, unknown> => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } catch { return {}; } };
+
+// Whose word counts for a layer. The visitor's own choice lies at the bottom, and it alone is saved. Over it stand the layers of a link, for
+// this visit, and over those what a stop of a tour shows or puts away, for as long as it lasts. A layer the visitor switches is out of both.
+// A switch anywhere on the page sets `on`; what the page itself set is kept in `shown`, and so a switch is told from the page's own doing.
+const mine = new Map<string, boolean>(), shown = new Map<string, boolean>();
+let link: Map<string, boolean> | null = null, scene = new Map<string, boolean>(); /** switched by the visitor since the link was opened, and since the stop began */ const past = new Set<string>(), over = new Set<string>();
+const sent = (id: string) => link!.get(id) ?? first.get(id)!, lent = (id: string) => !!link && !past.has(id);
+/** without the tour */ const under = (id: string) => (lent(id) ? sent(id) : mine.get(id)!);
+const show = (l: Layer) => { l.on = scene.has(l.id) && !over.has(l.id) ? scene.get(l.id)! : under(l.id); shown.set(l.id, l.on); };
+const settle = () => { for (const l of LAYERS) if (l.on !== shown.get(l.id)) { mine.set(l.id, l.on); shown.set(l.id, l.on); past.add(l.id); over.add(l.id); } };
+for (const l of LAYERS) { mine.set(l.id, l.on); shown.set(l.id, l.on); }
+
+/** A layer that arrives after start (a baked overlay): placed before the last row, with the choice the visitor saved for it, or what a link or a tour says of it. */
+export function addLayer(l: Layer) { if (LAYERS.some((x) => x.id === l.id)) return; settle(); first.set(l.id, l.on); const s = saved(); mine.set(l.id, l.id in s ? !!s[l.id] : l.on); show(l); const i = LAYERS.findIndex((x) => x.id === 'infra'); LAYERS.splice(i < 0 ? LAYERS.length : i, 0, place(l)); }
 /** Keeps what was chosen for layers that are not here now: some come later in a visit, and in some visits not at all. `late` is a new choice for such ones; undefined forgets it. */
-export const saveLayers = (late: Record<string, boolean | undefined> = {}) => { try { localStorage.setItem(KEY, JSON.stringify({ ...saved(), ...late, ...Object.fromEntries(LAYERS.map((l) => [l.id, chosen(l)])) })); } catch { /* private mode */ } };
-
-// A stop of a tour shows some layers and puts others away. That is nobody's choice: it is neither saved nor put into a link, and what lay
-// under it comes back, but for a layer the visitor has switched since.
-let scene = new Map<string, boolean>(); const staged = new Map<string, { was: boolean; to: boolean }>();
-const under = (l: Layer) => { const s = staged.get(l.id); return s && l.on === s.to ? s.was : l.on; };
-const stage = (l: Layer) => { const to = scene.get(l.id)!; staged.set(l.id, { was: l.on, to }); l.on = to; };
-/** Show what a stop asks for, by layer id, in place of what the last one did. A layer that comes later is shown so when it comes. An empty map ends it. */
-export function stageLayers(m: Map<string, boolean>) { for (const l of LAYERS) l.on = under(l); staged.clear(); scene = m; for (const l of LAYERS) if (m.has(l.id)) stage(l); }
-
-// A link shows the layers of whoever sent it. They stand in place of the visitor's own for this visit and are never saved as theirs,
-// but for a layer the visitor has switched since: that is a choice.
-let link: Map<string, boolean> | null = null; const own = new Map<string, boolean>(), sent = (l: Layer) => link!.get(l.id) ?? first.get(l.id) ?? l.on;
-const lend = (l: Layer) => { own.set(l.id, l.on); l.on = sent(l); };
-const chosen = (l: Layer) => { const on = under(l); if (!own.has(l.id)) return on; if (on === sent(l)) return own.get(l.id)!; own.delete(l.id); return on; };
+export const saveLayers = (late: Record<string, boolean | undefined> = {}) => { settle(); try { localStorage.setItem(KEY, JSON.stringify({ ...saved(), ...late, ...Object.fromEntries(LAYERS.map((l) => [l.id, mine.get(l.id)])) })); } catch { /* private mode */ } };
+/** Show what a stop of a tour asks for, by layer id, in place of what the last one did; for a layer that comes later too. An empty map ends it. */
+export function stageLayers(m: Map<string, boolean>) {
+  settle(); over.clear(); scene = new Map(m);
+  // the land carries one picture at a time (main.ts), so the other one steps back for the stop
+  for (const [a, b] of [['warmth', 'burned'], ['burned', 'warmth']]) if (scene.get(a) && !scene.has(b)) scene.set(b, false);
+  LAYERS.forEach(show);
+}
 /** Show a link's layers: those that differ from the map's own choice, on or off. Null gives the visitor's back. */
-export function lendLayers(m: Map<string, boolean> | null) { if (link) for (const l of LAYERS) l.on = chosen(l); own.clear(); link = m; if (m) LAYERS.forEach(lend); }
+export function lendLayers(m: Map<string, boolean> | null) { settle(); past.clear(); link = m; LAYERS.forEach(show); }
 /** The layers of a link are not as the visitor has them. */
-export const lentOthers = () => LAYERS.some((l) => own.has(l.id) && under(l) !== own.get(l.id));
+export const lentOthers = () => { settle(); return LAYERS.some((l) => lent(l.id) && sent(l.id) !== mine.get(l.id)); };
 /** The map's own choice for a layer; undefined for one that is not here. */
 export const firstOf = (id: string) => first.get(id);
 /**
  * The visitor chooses for many layers at once: true, false, or undefined for the map's own choice of one that is not here yet. All of it is
- * the visitor's own, in a visit that began with a link too, and is saved. What comes back undoes it, unless another link was opened since.
+ * the visitor's own, in a visit that began with a link or in a tour too, and is saved. What comes back undoes it, unless another link was opened since.
  */
 export function chooseLayers(m: Map<string, boolean | undefined>): () => boolean {
-  const kept = saved(), at = link, show = scene, sentWas = [...(link ?? [])], was = LAYERS.map((l) => [l, l.on, own.get(l.id), staged.get(l.id), under(l)] as const), late: Record<string, boolean | undefined> = {};
-  for (const [id, v] of m) { const l = LAYERS.find((x) => x.id === id); if (l) { if (v !== undefined) { own.delete(id); staged.delete(id); l.on = v; } } else { late[id] = v; if (v === undefined) link?.delete(id); else link?.set(id, v); } }
-  saveLayers(late);
+  settle(); const kept = saved(), at = link, stop = scene, was = new Map([...m.keys()].map((id) => [id, { mine: mine.get(id), past: past.has(id), over: over.has(id) }])), late: Record<string, boolean | undefined> = {};
+  for (const [id, v] of m) { if (!LAYERS.some((l) => l.id === id)) late[id] = v; else if (v !== undefined) mine.set(id, v); else continue; past.add(id); over.add(id); }
+  LAYERS.forEach(show); saveLayers(late);
   return () => {
-    if (link !== at) return false; if (link) { link.clear(); for (const [id, v] of sentWas) link.set(id, v); }
-    for (const [l, on, o, s, low] of was) { if (show === scene) { l.on = on; if (s) staged.set(l.id, s); } else { staged.delete(l.id); l.on = low; } if (o === undefined) own.delete(l.id); else own.set(l.id, o); }
-    saveLayers(Object.fromEntries(Object.keys(late).map((id) => [id, kept[id] as boolean | undefined]))); return true;
+    if (link !== at) return false; settle(); const gone: Record<string, boolean | undefined> = {};
+    for (const [id, w] of was) {
+      if (!w.past) past.delete(id); if (scene === stop && !w.over) over.delete(id);
+      if (id in late) { gone[id] = kept[id] as boolean | undefined; if (first.has(id)) mine.set(id, gone[id] ?? first.get(id)!); } else mine.set(id, w.mine!);   // one that was late may be here by now
+    }
+    LAYERS.forEach(show); saveLayers(gone); return true;
   };
 }
-/** The layers that are not as the map itself has them, for a link. */
-export const changedLayers = () => new Map(LAYERS.filter((l) => under(l) !== first.get(l.id)).map((l) => [l.id, under(l)]));
+/** The layers that are not as the map itself has them, for a link: without what a tour does, which the link's tour does again. */
+export const changedLayers = () => { settle(); return new Map(LAYERS.filter((l) => under(l.id) !== first.get(l.id)).map((l) => [l.id, under(l.id)])); };
 
 /** Which thing in a layer to follow next: a random one first, then each in turn (ids sorted), carrying on from where the
  *  last one would sit if it has since gone. */

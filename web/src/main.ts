@@ -59,7 +59,7 @@ en.setQuality(sess('lost') ? 'mini' : pref('quality', 'auto')); en.post.dof = pr
 // first view: the city's own choice, with a wider one for a phone if it gives one
 const OPENING = isPhone() ? CITY.view.openPhone ?? CITY.view.open : CITY.view.open, OPEN_FROM = { dist: OPENING.dist * 1.22, az: OPENING.az - 16, tilt: OPENING.tilt + 5 };
 // a link (ui/link.ts): its view and its layers from the start, the rest once the page is up
-const link = readLink(location.hash); en.rig.calm = !!CITY.compass; en.rig.snap(link ? link.view : { ...OPENING, ...OPEN_FROM }); if (link?.layers) lendLayers(link.layers);
+const came = location.hash, link = readLink(came); en.rig.calm = !!CITY.compass; en.rig.snap(link ? link.view : { ...OPENING, ...OPEN_FROM }); if (link?.layers) lendLayers(link.layers);
 try { await en.city.init((s, k) => prog(s === 'terrain' ? 'Raising the land' : s, 0.12 + 0.36 * k)); } catch (e) { prog('The city files could not be loaded. Retrying shortly.', 0.06); setTimeout(() => location.reload(), 12000); throw e; }
 prog('Finding everyone', 0.5);
 const live = new Live(), fleet = new Fleet(en), world = new World(en, live, fleet), weather = new Weather(en), labels = new Labels(en), clock = new Clock(live, fleet, world); world.time = () => clock.now();
@@ -147,7 +147,7 @@ const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priorit
 }).catch(() => {});
 live.onEntity.push((e) => { if (clock.isLive) fleet.set(e); }); live.onDrop.push((id) => { if (clock.isLive) fleet.drop(id); }); live.onEnv.push((k) => { if (k === 'radar') radar(); });
 fleet.show = (t) => { const l = layerOfEntity(t.e); return !l || l.on || t.e.id === fleet.selected; };
-const share = new Share(app, { en, live, clock, tours, built: builtAt, named: Promise.all([placed, skiFile, outdoorsFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); if (link) share.open(link);
+const share = new Share(app, { en, live, clock, tours, built: builtAt, named: Promise.all([placed, skiFile, outdoorsFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
 live.start(); void fleet.load().then(() => { if (fleet.tracksFile && (CITY.transit ?? []).some((f) => f.rails?.wire)) { const w = new Wire(en, fleet.tracksFile); en.onFrame.push(() => w.update()); } return fleet.prefill(); }).catch(() => {});
 
 // -------------------------------------------------------------- the world follows the data

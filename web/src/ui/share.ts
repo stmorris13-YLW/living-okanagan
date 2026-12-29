@@ -24,16 +24,19 @@ export class Share {
   /** The address stays as it came for as long as it is true, so that it can be loaded again or copied; after that it is the view alone. */
   keeps(view: string) { return location.hash.split('&')[0] === view && (this.opened === undefined || this.app.sel === this.opened); }
   open(l: Link, again = false) {
-    const { clock, en } = this.o, run = ++this.run; this.opened = undefined; this.linked = true;
+    const { clock, en } = this.o, run = ++this.run; this.opened = undefined; this.linked = true; clearTimeout(this.timer); this.box.replaceChildren(); this.told = false;
     if (again) { const { app } = this; app.leaving(); if (app.year != null) app.today(); if (this.o.tours.current) app.tour(null, 0); if (app.ambient) app.setAmbient(false); app.close(); if (app.hood) app.explore(null); app.select(null); en.rig.follow = null; en.rig.snap(l.view); lendLayers(l.layers ?? null); app.layersShown(); if (!clock.isLive) clock.goLive(); }
     if (l.layers) void this.tellLayers(run);
     clock.preview = l.look ?? null; clock.setLight(l.light ?? null);
     if (l.thing) void this.seek(l.thing, run); else this.opened = this.app.sel;
   }
-  /** the link's layers are not the visitor's */ private yours = false;
+  /** it has been said that the layers are the sender's */ private told = false;
   /** Whose layers these are, and the way back to one's own: a link may put away what a visitor counts on seeing. */
-  private async tellLayers(run: number) { this.yours = lentOthers(); while (veiled()) await wait(400); this.yours &&= lentOthers(); if (this.yours && run === this.run && !this.box.childElementCount) this.say('This link came with its sender’s choice of layers.', 0, this.mine()); }
-  private mine() { return h('button', { class: 'mine', onclick: () => { this.yours = false; lendLayers(null); this.app.layersShown(); this.say('These are your own layers again.', 5e3); } }, 'Show my layers'); }
+  private async tellLayers(run: number) {
+    await Promise.race([this.o.named, wait(LONG)]);   // some layers come late, and wind and warmth only with the feeds
+    for (const t0 = performance.now(); performance.now() - t0 < 2 * LONG; await wait(400)) { if (run !== this.run || this.told) return; if (!veiled() && !this.box.childElementCount && lentOthers()) { this.told = true; this.say('This link came with its sender’s choice of layers.', 0, this.mine()); return; } }
+  }
+  private mine() { return h('button', { class: 'mine', onclick: () => { lendLayers(null); this.app.layersShown(); this.say('These are your own layers again.', 5e3); } }, 'Show my layers'); }
   private async seek(id: string, run: number) {
     const { live, en } = this.o, t0 = performance.now(), since = (t: number) => performance.now() - t, feed = id.startsWith('live:'), house = id.startsWith('building:'); let up = 0;
     if (!feed && !house) await Promise.race([this.o.named, wait(LONG)]);
@@ -42,7 +45,7 @@ export class Share {
       const go = this.find(id); if (go) { go(); this.opened = this.app.sel; return; }
       if (live.connected) up ||= performance.now(); if ((!feed && !house) || since(t0) > LONG || (feed && up && since(up) > FEEDS) || (house && en.city.loadedOnce && !en.city.pending && since(t0) > FEEDS)) break; await wait(300);
     }
-    this.opened = this.app.sel; while (veiled()) await wait(400); if (run === this.run) this.say('What this link was sent with could not be found on the map now. This is the view it was sent with.', this.yours ? 0 : 20e3, this.yours ? this.mine() : undefined);
+    this.opened = this.app.sel; while (veiled()) await wait(400); if (run !== this.run) return; const others = lentOthers(); this.told ||= others; this.say('What this link was sent with could not be found on the map now. This is the view it was sent with.', others ? 0 : 20e3, others ? this.mine() : undefined);
   }
   /** How to open what a lasting name stands for, or null when it is not here. */
   private find(id: string): (() => void) | null {
@@ -80,6 +83,6 @@ export class Share {
   private say(text: string, ms: number, more?: HTMLElement) {
     clearTimeout(this.timer); const off = () => { clearTimeout(this.timer); const had = this.box.contains(document.activeElement); this.box.replaceChildren(); if (had) document.getElementById('b-share')?.focus({ preventScroll: true }); };
     this.box.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); off(); } };
-    this.box.replaceChildren(h('p', {}, text), h('button', { class: 'x', 'aria-label': 'Close', onclick: off }, svg(X, 14)), ...(more ? [more] : [])); if (ms) this.timer = setTimeout(off, ms);
+    const had = this.box.contains(document.activeElement), x = h('button', { class: 'x', 'aria-label': 'Close', onclick: off }, svg(X, 14)); this.box.replaceChildren(h('p', {}, text), x, ...(more ? [more] : [])); if (had) x.focus({ preventScroll: true }); if (ms) this.timer = setTimeout(off, ms);
   }
 }

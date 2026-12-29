@@ -89,4 +89,25 @@ describe('the layers of a tour', () => {
   it('reach a layer that comes late', async () => {
     const { addLayer, layer, stageLayers } = await import('../web/src/live/layers.ts'); stageLayers(stop({ 'o:net': true })); addLayer(late('o:net', false)); expect(layer('o:net').on).toBe(true); stageLayers(new Map()); expect(layer('o:net').on).toBe(false);
   });
+  it('stay while one’s own layers are asked for in place of the link’s', async () => {
+    box.set(KEY, JSON.stringify({ roads: false, trees: false })); const { layer, lendLayers, saveLayers, stageLayers } = await import('../web/src/live/layers.ts');
+    lendLayers(new Map()); stageLayers(stop({ roads: false, trees: true, clouds: false })); lendLayers(null); saveLayers();
+    expect(['roads', 'trees', 'clouds'].map((i) => layer(i).on)).toEqual([false, true, false]); expect(kept()).toMatchObject({ roads: false, trees: false, clouds: true }); stageLayers(new Map()); expect(layer('trees').on).toBe(false);
+  });
+  it('put the other picture on the land away, and give it back', async () => {
+    const { addLayer, changedLayers, layer, saveLayers, stageLayers } = await import('../web/src/live/layers.ts'); addLayer(late('burned', false)); addLayer(late('warmth', false)); layer('warmth').on = true; saveLayers();
+    stageLayers(stop({ burned: true })); expect([layer('warmth').on, layer('burned').on]).toEqual([false, true]); saveLayers(); expect(kept()).toMatchObject({ warmth: true, burned: false }); expect(changedLayers()).toEqual(stop({ warmth: true })); stageLayers(new Map()); expect([layer('warmth').on, layer('burned').on]).toEqual([true, false]);
+  });
+  it('are shown whole at the next stop, though a choice from the last one is undone there', async () => {
+    const { chooseLayers, layer, stageLayers } = await import('../web/src/live/layers.ts'); stageLayers(stop({ wildlife: true })); const undo = chooseLayers(stop({ radar: true, wildlife: true })); stageLayers(stop({ radar: true })); undo(); expect(layer('radar').on).toBe(true); stageLayers(new Map()); expect([layer('radar').on, layer('wildlife').on]).toEqual([false, false]);
+  });
+  it('are told from a switch that leads to the same: off and on again, or to what a link has', async () => {
+    const { layer, lendLayers, saveLayers, stageLayers } = await import('../web/src/live/layers.ts'); stageLayers(stop({ clouds: false })); layer('clouds').on = true; saveLayers(); layer('clouds').on = false; saveLayers(); expect(kept().clouds).toBe(false);
+    lendLayers(stop({ trees: false })); stageLayers(stop({ trees: true })); layer('trees').on = false; saveLayers(); expect(kept().trees).toBe(false);
+  });
+});
+
+it('a choice undone reaches a layer that came after it', async () => {
+  box.clear(); vi.resetModules(); box.set('lb.windOff', '1'); const { addLayer, chooseLayers, layer } = await import('../web/src/live/layers.ts');
+  const undo = chooseLayers(new Map([['o:net', true]])); addLayer(late('o:net', false)); expect(layer('o:net').on).toBe(true); undo(); expect(layer('o:net').on).toBe(false); expect(kept()['o:net']).toBe(false);
 });

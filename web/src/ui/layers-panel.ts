@@ -40,7 +40,7 @@ export class LayersPanel {
   private preset(p: Preset) { const m = asks(p); this.choose(m, () => `${p.name}: ${LAYERS.filter((l) => l.on).length} layers on.`); }
   private choose(m: ReturnType<typeof asks>, said: string | (() => string)) { const back = chooseLayers(m); this.o.changed(); this.undo = { back, now: new Map(LAYERS.map((l) => [l.id, l.on])), said: typeof said === 'string' ? said : said() }; this.sync(); this.tell(); }
   private goBack() { const ok = this.undo?.back(); this.undo = null; if (ok) this.o.changed(); this.sync(); this.tell(); if (ok) this.said.textContent = 'As it was before.'; this.head.focus({ preventScroll: true }); }
-  private tell() { const n = this.lines.length; this.said.textContent = this.q.trim() ? (n ? `${n} ${n === 1 ? 'layer' : 'layers'} found` : 'No layer or source by that name') : (this.undo?.said ?? ''); this.back.hidden = !this.undo || !!this.q.trim(); }
+  private views = 0; private tell() { const n = this.lines.length + this.views; this.said.textContent = this.q.trim() ? (n ? `${n} found` : 'No layer or source by that name') : (this.undo?.said ?? ''); this.back.hidden = !this.undo || !!this.q.trim(); }
 
   // ------------------------------------------------------------ the list
   private counts() { const m = new Map<string, number>(), add = (l?: Layer) => { if (l) m.set(l.id, (m.get(l.id) ?? 0) + 1); }; for (const e of this.o.live.entities.values()) add(layerOfEntity(e)); for (const e of this.o.live.events.values()) add(layerOfEvent(e)); return m; }
@@ -48,12 +48,12 @@ export class LayersPanel {
   /** which rows there are, and in which place: when this changes the list is made again */ private shape = '';
   private shapeOf(m: Map<string, number>) { return LAYERS.map((l) => l.id + (this.empty(l, m) ? '-' : '')).join(); }
   private fill() {
-    const m = this.counts(), { drawer, live } = this.o, q = this.q.trim(), held = this.list.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.k : undefined, y = drawer.scrollTop;
+    const m = this.counts(), { drawer, live } = this.o, q = this.q.trim(), at = this.list.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null, held = at && (at.dataset.k ?? at.closest('.lyr')?.querySelector<HTMLElement>('input')!.dataset.k), nth = at && !held ? [...this.list.querySelectorAll('.view input')].indexOf(at) : -1, y = drawer.scrollTop;
     this.shape = this.shapeOf(m); this.lines = []; this.sums = []; const quiet: Layer[] = [], out: Node[] = [], fits = (l: Layer) => !q || answers(q, l, trustOf(l.id, live));
     arranged().forEach((g, i) => { const ls = g.layers.filter((l) => fits(l) && (!this.empty(l, m) || (quiet.push(l), false))); if (ls.length) out.push(this.group(g.name, ls, m, i === 0)); });
     if (quiet.length) out.push(h('details', { class: 'quietly', open: !!q || this.quietOpen, ontoggle: (e: Event) => { if (!this.q.trim()) this.quietOpen = (e.target as HTMLDetailsElement).open; } }, h('summary', { 'data-k': 'quiet' }, `${quiet.length} with nothing to show now`), ...quiet.map((l) => this.line(l, 0))));
-    const view = this.o.view().filter((v) => !q || plainText(v.textContent ?? '').includes(plainText(q))); if (view.length) out.push(h('fieldset', {}, h('legend', {}, 'View'), ...view));
-    this.list.replaceChildren(...out); this.sync(); drawer.scrollTop = y; if (held) this.list.querySelector<HTMLElement>(`[data-k="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
+    const view = this.o.view().filter((v) => !q || plainText(v.textContent ?? '').includes(plainText(q))); this.views = q ? view.length : 0; if (view.length) out.push(h('fieldset', { class: 'view' }, h('legend', {}, 'View'), ...view));
+    this.list.replaceChildren(...out); this.sync(); drawer.scrollTop = y; if (at) (held ? this.list.querySelector<HTMLElement>(`[data-k="${CSS.escape(held)}"]`) : this.list.querySelectorAll<HTMLElement>('.view input')[nth])?.focus({ preventScroll: true });
   }
   private group(name: string, ls: Layer[], m: Map<string, number>, first: boolean) {
     const sum = h('em'), open = () => this.set.get(name) ?? first; this.sums.push([sum, ls]);
