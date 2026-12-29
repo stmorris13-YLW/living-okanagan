@@ -438,7 +438,7 @@ Accepted when:
 | Scope | For each of the 111 areas and the land between them: buildings and their heights, streets, trees, ground, water, places, instruments and close-up detail, each graded by source and method. A ranked list of gaps. |
 | Expected output | A grade for each area and each of the seven [dimensions](GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed), with what could not be measured as "unknown"; the areas by [region](GEOGRAPHIC-PROGRAMME.md#the-areas); the gaps ranked by region, each with its opportunity if there is one; which workstream's work each area has; a recommended order; missing and uncertain data; sources tested apart from leads. Made by a script that only reads, for one named map release and its checksum. |
 | Not included | Closing the gaps; judging a neighbourhood workstream's finished work; new data. |
-| What exists today | No such audit exists. `docs/KELOWNA.md` lists some known gaps: Vernon's and Penticton's trees and lights, West Kelowna's outlines, Skaha Lake's level. |
+| What exists today | [The coverage audit](COVERAGE-AUDIT.md) measures 112 areas and 116 kinds of thing against the live map, and is run again by script. |
 | Depends on | Hard: none. Soft: MAP-049 |
 | Data | The released map, `areas.geojson`, `bake.json`, the registry. Read-only checks of whether better public data exists count as leads until tested. |
 | Technical | A script that only reads, and a report in `docs/`. The result depends on which map is measured: name the release and its checksum, and say which branches will change it. |
@@ -665,7 +665,7 @@ Accepted when:
 | Value and outcome | People choose a walk by length, climb and surface, and see where it goes. |
 | Scope | A connected network of hiking and walking trails, with length, climb, surface and managing body, and a profile for each. |
 | Not included | Turn-by-turn navigation, conditions reports by visitors, difficulty ratings of our own making. |
-| What exists today | Paths are drawn, and 354 named trails have marks and cards. |
+| What exists today | Paths are drawn, and 354 named trails have marks and cards. [What data there is](DISCOVERY-DATA.md) says which lengths are published: the Central Okanagan district lists its own trails, elsewhere it waits. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-012. Shared: SI-04, SI-07, SI-12. Data: official trail data: not tested |
 | Data | OpenStreetMap by way of Overture, in use. Official trail data of the authorities: leads, not tested. Unofficial trails exist in the map data and need a rule. |
 | Technical | Starts from `outdoors.json` and `web/src/live/trails.ts`. Length and climb are computed from the ground heights. |
@@ -715,7 +715,7 @@ Accepted when:
 | Value and outcome | New and existing residents find libraries, schools, clinics, arenas and public washrooms. |
 | Scope | Public facilities across the region by kind, with name, operator and link. |
 | Not included | Private businesses in general, reviews, live availability, emergency directions. |
-| What exists today | Many are searchable from the map data. Marks show courts, arenas, markets, skateparks and dog parks. |
+| What exists today | Many are searchable from the map data. Marks show courts, arenas, markets, skateparks and dog parks. Libraries, community halls and schools have marks since Q041, and eight recreation centres and public pools have cards. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-07. Data: municipal facility lists: not tested |
 | Data | OpenStreetMap and Overture, in use; quality by community not measured. Municipal facility lists: leads, not tested. |
 | Technical | Extends the outdoors data and its marks. Kinds are data, not code. |
@@ -765,7 +765,7 @@ Accepted when:
 | Value and outcome | Visitors and residents find where to camp, launch, fish and ski. |
 | Scope | Campgrounds, recreation sites, launches and ski areas with operator, season and booking link. |
 | Not included | Booking, availability, fishing regulations beyond a link. |
-| What exists today | Big White is drawn with lifts and runs. Campgrounds from the map data have marks, with private member camps left out. |
+| What exists today | Big White is drawn with lifts and runs. Campgrounds from the map data have marks, with private member camps left out. The six provincial campgrounds say when they open, what is there and where to book. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-017. Shared: SI-02, SI-07. Data: provincial recreation sites: answered, terms not read; campgrounds: not tested |
 | Data | OpenStreetMap and Overture, in use. The Province's recreation sites were fetched on 25 December 2026 (137 outlines on the map); their terms were not read. Provincial campgrounds: a lead, not tested. |
 | Technical | Another kind in the outdoors data. |
@@ -890,7 +890,7 @@ Accepted when:
 | Value and outcome | People see where the water of a place comes from and where it goes. |
 | Scope | Watershed boundaries, the creeks in each, and the path of water from a chosen point to the lake. |
 | Not included | Flood prediction (MAP-038), water licences. |
-| What exists today | Creeks and 25 gauges are on the map. No watersheds. |
+| What exists today | Creeks and 25 gauges are on the map. Two layers show the watersheds of 68 creeks and the divides between the rivers. [The assessment](WATERSHEDS-ASSESSMENT.md) has the next steps. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-012. Shared: SI-03, SI-04, SI-09. Data: watershed boundaries: tested, open |
 | Data | The Province's Freshwater Atlas: 401 named watersheds and 27,753 stretches of stream touch the map, under its open licence ([the assessment](WATERSHEDS-ASSESSMENT.md)). |
 | Technical | Outlines fit the overlays as they are; filled areas need an extension of the format. The path of water can be followed along the atlas's streams: only the stretch to the first stream is an estimate. |
@@ -939,7 +939,7 @@ Accepted when:
 | Value and outcome | People see how this year compares with the past, here. |
 | Scope | Long records of temperature, precipitation and snow at stations in the valley, against normal. |
 | Not included | Projections of future climate (MAP-048), attribution of single events. |
-| What exists today | Water gauges have a usual range from 30 years. Weather has no history beyond what the server has recorded. |
+| What exists today | Water gauges have a usual range from 30 years. The usual and the record of each day are kept as a file for four towns, and nothing on the page shows them yet. [The assessment](CLIMATE-ASSESSMENT.md). |
 | Depends on | Hard: none. Soft: MAP-026, MAP-051. Data: climate archive: tested, terms already in use |
 | Data | Environment Canada's climate archive has daily records of Kelowna, Vernon, Penticton and Summerland since 1899 to 1907, each joined from three to five stations; a homogenised series ends in 2020 ([the assessment](CLIMATE-ASSESSMENT.md)). |
 | Technical | Baked files made by a script like `usual.mjs`; no large tables in the page. |
@@ -1060,7 +1060,7 @@ Accepted when:
 | Value and outcome | Residents see where buses go, how often, and which areas they do not serve. |
 | Scope | Routes, stops and frequency from the published timetable; walking distance to stops. |
 | Not included | Trip planning; judging the operator's performance. |
-| What exists today | Buses are live on their routes. Routes and stops are not a layer to explore. |
+| What exists today | Buses are live on their routes. Routes and stops are not a layer to explore. [How often the buses come, and for how many homes](BUS-SERVICE.md), is measured. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-051. Shared: SI-03 |
 | Data | BC Transit timetable files, in use for route lines. The operator must be named, and its marks not used. |
 | Technical | Frequency worked out when baking. Three systems share route numbers and must be kept apart. |
@@ -1581,7 +1581,7 @@ Accepted when:
 | Value and outcome | People who cannot use a mouse, or cannot see the map well, can still use it. |
 | Scope | An audit, then fixes: keyboard reach, focus, names for controls, contrast, reduced motion, and a list form of what the map shows. |
 | Not included | Formal certification. |
-| What exists today | Buttons have names, panels can be reached by keyboard, reduced motion is respected in the interface. The scene has no text alternative; the engine's roadmap says so. Cards handle focus. |
+| What exists today | Buttons have names, panels can be opened by keyboard, reduced motion is respected in the interface. The scene has no text alternative. [The audit](ACCESSIBILITY-AUDIT.md) has eleven findings, in order. |
 | Depends on | Hard: none. Soft: MAP-001, MAP-002, MAP-003. Shared: SI-01, SI-02 |
 | Data | None. |
 | Technical | The list form can use `/api/near`. Name the standard to aim for in the audit (WCAG 2.2 AA is suggested, not decided). |

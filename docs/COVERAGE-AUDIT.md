@@ -92,7 +92,7 @@ cheapest to mend. These would close the most for the least, each from one source
 
 ## Sources suggested
 
-Tested on 25 December 2026 against the map of that day, and not again since: `leads.py` needs the Regional District's map server, which this session's network did not reach. The first row has since been used, and the second around Vernon.
+Tested on 25 December 2026 against the map of that day, and not again since: `leads.py` also asks a map server of Penticton's, which this session's network did not reach. The first row has since been used, and the second around Vernon.
 
 | Source | For | Tested | What the test showed |
 |---|---|---|---|

@@ -920,14 +920,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | `cities/kelowna/listed.json` and the card of a campground |
 | Priority | P2 |
 | Depends on | Q040 |
-| Workstreams | WS-VALLEY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
 | State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: season dates, sites, facilities and a booking link on their cards, from the open BC Parks data service; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | season and sites match BC Parks for all six; the card says which season comes next; the booking link opens the page of BC Parks; fires are never stated |
-| Handover | the entry of WS-VALLEY |
+| Handover | the entry of WS-DISCOVERY |
 
 ### Q051
 
@@ -938,14 +938,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | `cities/kelowna/static/city/o/watersheds.json` |
 | Priority | P2 |
 | Depends on | Q046 |
-| Workstreams | WS-VALLEY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
 | State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the outlines of the watersheds that drain into the lakes, step 1 of the assessment; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | the outlines lie on the ridges of the drawn ground at ten places |
-| Handover | the entry of WS-VALLEY |
+| Handover | the entry of WS-DISCOVERY |
 
 ### Q052
 
@@ -956,14 +956,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | one file of the city, and the script that makes it |
 | Priority | P2 |
 | Depends on | Q047 |
-| Workstreams | WS-VALLEY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
 | State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the usual high and low (1991 to 2020) and the records for each day in four towns, step 1 of the assessment; a file, nothing on the page; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | ten dates match the source |
-| Handover | the entry of WS-VALLEY |
+| Handover | the entry of WS-DISCOVERY |
 
 ### Q053
 
@@ -974,14 +974,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | `cities/kelowna/audit/` and the report |
 | Priority | P2 |
 | Depends on | nothing |
-| Workstreams | WS-VALLEY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
 | State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the audit run again on the present map, with the area SilverStar; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | its test passes; what changed since the last run is told |
-| Handover | the entry of WS-VALLEY |
+| Handover | the entry of WS-DISCOVERY |
 
 ### Q054
 
@@ -992,14 +992,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | `cities/kelowna/static/city/outdoors.json` |
 | Priority | P2 |
 | Depends on | Q044 |
-| Workstreams | WS-VALLEY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
 | State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: names that the owner writes otherwise, such as Kiwanis Park in Penticton; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each name changed has a page of the owner; no other name changes |
-| Handover | the entry of WS-VALLEY |
+| Handover | the entry of WS-DISCOVERY |
 
 ### Q055
 
@@ -1010,14 +1010,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | `cities/kelowna/places/pools.json`: cards, since each was read by hand |
 | Priority | P2 |
 | Depends on | Q041 |
-| Workstreams | WS-VALLEY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
 | State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: recreation centres and pools of the towns, each read by hand on a page of its owner; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each is open to the public by its owner's page; none is on the map twice |
-| Handover | the entry of WS-VALLEY |
+| Handover | the entry of WS-DISCOVERY |
 
 ### Q056
 
@@ -1028,14 +1028,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | `docs/DISCOVERY-DATA.md` |
 | Priority | P2 |
 | Depends on | Q008 |
-| Workstreams | WS-VALLEY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | assessment |
 | State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the published trails of the regional district and of BC Parks, compared with those on the map; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | ten trails are compared with a published length |
-| Handover | the entry of WS-VALLEY |
+| Handover | the entry of WS-DISCOVERY |
 
 ### Q057
 
@@ -1046,14 +1046,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | [docs/ACCESSIBILITY-AUDIT.md](ACCESSIBILITY-AUDIT.md) |
 | Priority | P2 |
 | Depends on | nothing |
-| Workstreams | WS-VALLEY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | assessment |
 | State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the audit of keyboard reach, names of controls, contrast and reduced motion; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each fault has the way to see it again, and an order to mend them in |
-| Handover | the entry of WS-VALLEY |
+| Handover | the entry of WS-DISCOVERY |
 
 ### Q058
 
@@ -1064,14 +1064,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | [docs/BUS-SERVICE.md](BUS-SERVICE.md) |
 | Priority | P2 |
 | Depends on | nothing |
-| Workstreams | WS-VALLEY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | assessment |
 | State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: what the published timetable gives for frequency and reach; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | the figures for ten stops match the timetable |
-| Handover | the entry of WS-VALLEY |
+| Handover | the entry of WS-DISCOVERY |
 
 ### Q059
 
@@ -1082,14 +1082,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | an adapter and a layer |
 | Priority | P2 |
 | Depends on | Q050, and WS-TEN on main |
-| Workstreams | WS-VALLEY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
 | State | authorised |
 | Readiness | waits: the list of layers and the kinds of event are being changed by WS-TEN |
 | Authorisation | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each notice links to its park; an ended one goes away |
-| Handover | the entry of WS-VALLEY |
+| Handover | the entry of WS-DISCOVERY |
 
 ## Conflicts found, for the user to settle
 
