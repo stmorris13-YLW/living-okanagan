@@ -116,7 +116,7 @@ let aloft: { z: number; tempC?: number; snowM?: number; at?: number } | null = n
 /** what the stations nearest to where you look say, for the line under the title; not from so far out that no one place is looked at */
 let nearby: { tempC?: number; place?: string; windMps?: number; windDir?: number; text?: string; at?: number } | null = null;
 const builtAt = (x: number, z: number) => en.city.pick(new THREE.Ray(new THREE.Vector3(x, 9000, z), new THREE.Vector3(0, -1, 0)));
-const app = new App(en, live, fleet, world, clock, { built: builtAt, aloft: () => aloft, nearby: () => nearby, share: () => void share.send(), mets: () => (en.city.exact ? mets : mets.filter((m) => m.id.startsWith('mountain-snow:') || live.entities.get(m.id)?.alt != null)), warmScale: () => (warm.on ? warm.scale : null), tint, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
+const app = new App(en, live, fleet, world, clock, { built: builtAt, aloft: () => aloft, nearby: () => nearby, share: () => void share.send(), mets: () => (en.city.exact ? mets : mets.filter((m) => m.id.startsWith('mountain-snow:') || live.entities.get(m.id)?.alt != null)), warmScale: () => (warm.on ? warm.scale : null), tint, late: outdoors, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
 // a large map begins on coarse heights: what has been placed by them is placed again once the exact ones are here (what waits for those asks for them itself)
 if (!en.city.exact) for (const f of [() => { metsDirty = true; wind.again(); warm.again(); burned.again(); }, () => world.invalidate(), () => { drawHood(hood); tours.draw(); past.again(); overlays.again(); }, () => app.refreshPanel(true)]) en.city.whenExact(f);
 fetch('/api/sources', { priority: 'low' }).then((r) => r.json()).then((l) => { app.setNames(l); setRecords(l); app.refreshPanel(false); }).catch(() => {});
@@ -142,7 +142,7 @@ const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priorit
       if (!r.g) L.push({ n: r.n, x, z, rank: 44 + r.d * 0.1, cls: 'run r' + r.d, lo: 0, hi: 3.4, when: () => !!layer('runs')?.on }); app.poi.push({ n: r.n, k: `Ski run, ${GRADE[r.d] ?? ''}${r.g ? ', gladed' : ''}${r.l ? ', lit at night' : ''}`, x, z, w: 0, sort: 'run', layers: ['runs'], ...(CITY.cards ? { from: MAP.slice(0, 1) } : {}) }); }
     labels.set(L); app.arrived();
   });
-  outdoors.found = spots;
+  outdoors.found = () => { spots(); app.arrived(); };
   void outdoorsFile.then((f) => {
     if (!f) return; outdoors.join(marks); app.poi = app.poi.filter((p) => p.card || !outdoors.replaces(p)); app.poi.push(...outdoors.poi());   // the same place, with more to say
     L.push(...outdoors.names().filter((q) => !L.some((p) => p.n === q.n && p.cls === 'mark' && Math.hypot(p.x - q.x, p.z - q.z) < 400))); spots(); labels.set(L); app.arrived();
@@ -162,7 +162,7 @@ live.onEntity.push((e) => { if (clock.isLive) fleet.set(e); }); live.onDrop.push
 fleet.show = (t) => { const l = layerOfEntity(t.e); return !l || l.on || t.e.id === fleet.selected; };
 /** what the address and a link may say of a view: not where the visitor is */
 const mayTell = (p: Pose): Pose => locate?.kept.told(p, readLink(location.hash)?.view, OPENING) ?? p;
-const share: Share = new Share(app, { en, live, clock, tours, built: builtAt, told: (p) => mayTell(p), clear: () => scout.end(false), named: Promise.all([placed, skiFile, outdoorsFile, playFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
+const share: Share = new Share(app, { en, live, clock, tours, built: builtAt, told: (p) => mayTell(p), clear: () => scout.end(false), late: (sort) => outdoors.want(sort), named: Promise.all([placed, skiFile, outdoorsFile, playFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
 // where the visitor is, once they press for it: main.ts and share.ts only ask it which views would tell that
 const locate = CITY.locate ? new Locate({ en, tell: (s, ms) => share.say(s, ms, undefined, 'b-here'), pass: (s) => app.say(s), open: () => app.isOpen('here'), toggle: () => app.toggle('here'), near: (x, z, n) => app.placesNear(x, z, n), area: (x, z) => app.areaOf(x, z), doing: () => app.doing(), go: (t) => { app.close(); t.open(); } }) : null;
 if (locate) { app.locates(locate); document.body.insertBefore(locate.dot, document.getElementById('ui')); }

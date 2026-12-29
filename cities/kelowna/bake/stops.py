@@ -15,6 +15,9 @@ URL = 'https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds='
 def rows(z, name): return csv.DictReader(io.TextIOWrapper(z.open(name), 'utf-8-sig'))
 def minute(t): h, m, _ = t.split(':'); return int(h) * 60 + int(m)
 def said(t): return re.sub(r'\s+', ' ', t.replace('HIllcrest', 'Hillcrest')).strip()
+def number(s):
+    """the stop's own number, which its lasting name on the page is made of (web/src/live/stops.ts): the one BC Transit gives it, the same in both columns"""
+    assert s['stop_code'] == s['stop_id'] and s['stop_code'].isdigit(), s; return s['stop_code']
 def iso(d): return f'{d[:4]}-{d[4:6]}-{d[6:]}'
 
 def departures(z, days):
@@ -79,7 +82,8 @@ def main(week='20270111', fresh=False):
             if not (W < lon < E and S < lat < N): left['off the map'] += 1; continue
             q = to_local(shapely.points(lon, lat))
             if land.intersects(q): left['on reserve land'] += 1; continue
-            L, ends = lines(out[s['stop_id']], to[s['stop_id']]); stops.append([i, said(s['stop_name']), round(q.x), round(q.y), L, ends])
+            L, ends = lines(out[s['stop_id']], to[s['stop_id']]); stops.append([i, said(s['stop_name']), round(q.x), round(q.y), L, ends, number(s)])
+    assert len({(s[0], s[6]) for s in stops}) == len(stops), 'two stops of one system have one number'     # where two systems use one stop it has the same number in both, and a card for each
     stops.sort(key=lambda s: (s[0], s[1], s[2])); row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
     with open(os.path.join(CITY_DIR, 'static', 'city', 'stops.json'), 'w', encoding='utf8') as o:
         o.write('{"note":"made by cities/kelowna/bake/stops.py",\n"read":' + row(min(read)) + ',\n"days":' + row([iso(days[i]) for i in SHOWN]) + ',\n"reserve":' + str(left['on reserve land']) + ',\n"systems":' + row(systems) + ',\n"stops":[\n' + ',\n'.join(map(row, stops)) + ']}\n')

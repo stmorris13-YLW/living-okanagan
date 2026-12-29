@@ -50,7 +50,11 @@ export const paved = (h: number) => (h > 0.9 ? 'Paved' : h > 0.55 ? 'Mostly pave
 export const bareName = (n: string) => plainText(n).replace(/&/g, 'and').replace(/\b(ltd|inc|co|company|limited|corp)\b\.?/g, '').replace(/\s+/g, ' ').trim();
 
 export class Outdoors {
-  /** marks that come when their layer is asked for, by the first word of their ids; `found` is told when there are more */ private later = { stop: { layer: STOPS, of: new Stops() }, creek: { layer: CREEKS, of: new Creeks() } }; found: () => void = () => {};
+  /** marks that come when something needs them, by the first word of their ids; `found` is told when there are more */ private later = { stop: { layer: STOPS, of: new Stops() }, creek: { layer: CREEKS, of: new Creeks() } }; found: () => void = () => {};
+  /** Fetches the marks that come late, once: all, or those of one sort. A city without their layer has none. */
+  want(sort?: string): Promise<unknown> { return Promise.all(Object.entries(this.later).filter(([k, l]) => (!sort || k === sort) && layer(l.layer)).map(([, { layer: id, of }]) => of.load(() => { layer(id).n = of.count; this.found(); }))); }
+  /** what has come of them, for the search and for links */
+  lates(): Poi[] { return Object.values(this.later).flatMap((l) => l.of.poi()); }
   file: OutdoorsFile | null = null; trails: Trails | null = null; private courts: Courts | null = null; private docks: Docks | null = null; private source: From = MAP;
   constructor(private en: Engine, /** the water of the big lake now, in words with its age and who says so, where a gauge gives it */ private lake: () => string | undefined = () => undefined) {}
   async load(): Promise<OutdoorsFile | null> {
@@ -136,7 +140,7 @@ export class Outdoors {
   trailAt(x: number, z: number, near: number): Poi | null { if (!this.trails || !layer('trails')?.on) return null; const i = nearestTrail(this.trails.list, x, z, near); return i < 0 ? null : { ...this.card(`trail:${i}`)!, x, z }; }
   /** picked: the mark whose card is open */
   update(dt: number, picked: string | null) {
-    if (!this.file) return; for (const { layer: id, of } of Object.values(this.later)) if (layer(id)?.on) void of.load(() => { layer(id).n = of.count; this.found(); }); else of.off();
+    if (!this.file) return; for (const [k, { layer: id }] of Object.entries(this.later)) if (layer(id)?.on) void this.want(k);
     const cam = this.en.rig.cam.position, d = this.en.rig.pose.dist; if (this.trails) { this.trails.selected = picked?.startsWith('trail:') ? +picked.slice(6) : -1; this.trails.update(!!layer('trails')?.on, dt); } this.courts?.update(!!layer('courts')?.on, cam, d); this.docks!.update(!!layer('docks')?.on, cam, dt);
   }
 }

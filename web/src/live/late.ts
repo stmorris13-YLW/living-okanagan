@@ -1,0 +1,13 @@
+/** How long after a failure a list is asked for again, in ms: a layer that is on asks at every frame, and the search at every letter. */
+const AGAIN = 15e3;
+
+/** A list that is fetched when something first needs it, and once: when its layer is switched on, when something is typed in the search, when a link names a thing of it. Never before. */
+export abstract class Late<T> {
+  file: T | null = null; private coming: Promise<void> | null = null; private not = 0;
+  constructor(private url: string) {}
+  /** settled when the list is here, or when it could not be had; `done` is called when it has come */
+  load(done: () => void): Promise<void> {
+    if (this.file || performance.now() < this.not) return Promise.resolve();
+    return (this.coming ??= (async () => { try { const r = await fetch(this.url); if (!r.ok) throw r.status; this.file = (await r.json()) as T; } catch { this.not = performance.now() + AGAIN; } finally { this.coming = null; } if (this.file) done(); })());
+  }
+}

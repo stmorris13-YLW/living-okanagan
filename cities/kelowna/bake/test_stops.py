@@ -22,4 +22,8 @@ assert stops.lines({('4', '0'): [peaks] * 4 + [[]] * 3}, {('4', '0'): collection
 try: stops.lines({('4', '0'): [[1], [2], [1], [1], [], [], []]}, {('4', '0'): collections.Counter('x')}); raise SystemExit('days that differ went through')
 except AssertionError: pass
 assert stops.said('College /  HIllcrest ') == 'College / Hillcrest' and stops.iso('20270113') == '2027-01-13'
+assert stops.number({'stop_id': '103079', 'stop_code': '103079'}) == '103079'
+for bad in ({'stop_id': '103079', 'stop_code': '7'}, {'stop_id': 'x', 'stop_code': 'x'}):
+    try: stops.number(bad); raise SystemExit('a number that will not last went through')
+    except AssertionError: pass
 print('ok')

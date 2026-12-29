@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { byId, idOf, Search, shown, type Thing } from '../../../web/src/ui/search.ts';
 import { byDay, often, size, Stops, type StopsFile } from '../../../web/src/live/stops.ts';
 
 const F = JSON.parse(readFileSync(new URL('../static/city/stops.json', import.meta.url), 'utf8')) as StopsFile, at = (sys: number, name: RegExp, route: string) => F.stops.filter((s) => s[0] === sys && name.test(s[1])).flatMap((s) => s[4].filter((l) => l[0] === route).map((l) => l[2]));
@@ -27,9 +28,18 @@ describe('the bus stops of the valley', () => {
     const l = F.stops.flatMap((s) => s[4].filter((x) => x[0] === '50').map((x) => x[5])); expect(l.length).toBeGreaterThan(5); expect(new Set(l)).toEqual(new Set(['Mon and Wed'])); const S = new Stops(); S.file = F; const c = S.card(F.stops.findIndex((s) => s[1] === 'Penticton General Hospital' && s[4].length === 1))!.card!();
     expect(c.text).toBe('1 bus by route 50, on Mon and Wed only, from 7:00 to 19:00.'); expect(Object.fromEntries(c.rows!)).toMatchObject({ 'Route 50': 'Princeton: 1 on Mon and Wed only, 1 Fri, none Sat to Sun', 'First and last': '12:20 to 12:20 on Mon and Wed only, 12:20 to 12:20 Fri, none Sat to Sun' });
   });
+  const things = () => { const S = new Stops(); S.file = F; return S.poi().map((p): Thing => ({ n: p.n, k: p.k, s: p.s, sort: p.sort!, key: p.key, x: p.x, z: p.z, w: 0.5, also: [[p.also!, 0.8]], open() {} })); };
+  it('gives each stop a name that lasts: its system and its number there, whatever its place in the list', () => {
+    const l = things(), ids = l.map(idOf); expect(new Set(ids).size).toBe(l.length); for (const id of ids) expect(id).toMatch(/^stop:(kelowna|vernon|south-okanagan-similkameen)-\d{6}$/);
+    const turned = [...l].reverse(); for (const [i, id] of ids.entries()) if (i % 50 === 0) expect(byId(id, turned)).toBe(l[i]); expect(byId('stop:kelowna-000000', l)).toBeNull();
+  });
+  it('are found by name and by number, and those of one name are told apart', () => {
+    const l = things(), s = new Search(); s.learn(l); const rows = shown(s.find('downtown exchange').hits, 14).rows.filter((r) => r.t.n === 'Downtown Exchange'); expect(rows).toHaveLength(7); expect(new Set(rows.map((r) => r.s)).size).toBe(7);
+    const t = l.find((q) => q.n === 'Rutland Exchange Bay D')!; expect(s.find(F.stops[l.indexOf(t)][6]).hits[0].t.n).toBe(t.n); expect(shown([{ t, score: 1, off: 0 }], 1).rows[0].s).toMatch(/^Bus stop · route 8, University - To UBCO.* · \d{6}$/); expect(s.comparable(t)).toBe(false);
+  });
   it('makes a card that names the system and the timetable, and says when that has run out', () => {
     const S = new Stops(); S.file = F; const i = F.stops.findIndex((s) => s[1] === 'Rutland Exchange Bay D'), p = S.card(i, '2027-01-10')!, c = p.card!(); expect(p.k).toBe('Bus stop · Kelowna Regional'); expect(c.site).toBe('https://www.bctransit.com/kelowna/');
     expect(Object.fromEntries(c.rows!)).toMatchObject({ 'Route 8': 'University - To UBCO: 71 Mon to Fri, 43 Sat, 33 Sun', Timetable: '27 December 2026 to 24 April 2027' }); expect(c.text).toBe('A bus about every 13 minutes by route 8, Monday to Thursday from 7:00 to 19:00.'); expect(c.open).toMatch(/Holidays differ/); expect(S.card(i, '2027-04-25')!.card!().open).toMatch(/ended on 24 April 2027/);
-    expect(S.spots()).toHaveLength(F.stops.length); expect(size(F.stops[i])).toBe(11); expect(S.card(99999)).toBeNull();
+    expect(Object.fromEntries(c.rows!)['Stop number']).toBe(F.stops[i][6]); expect(S.spots()).toHaveLength(F.stops.length); expect(size(F.stops[i])).toBe(11); expect(S.card(99999)).toBeNull();
   });
 });

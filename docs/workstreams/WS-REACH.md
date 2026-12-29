@@ -18,7 +18,7 @@
 | Agreed shared files | none needed: looked at on 29 December 2026 after a fetch. No pull request is open. Of the branches that main lacks commits of, only `claude/confident-darwin-qfntw6` (WS-COURTS, "On main: all of it") changes `web/src/ui/app.ts` or `web/src/main.ts`; none changes `share.ts` or `pick.ts` |
 | Modifies | `docs/WORK-QUEUE.md` |
 | Depends on | nothing |
-| Tests | none yet |
+| Tests | after each item the tests it touches; the full run comes at the end |
 | Next action | Q072 |
 | Stopped at | `7ca2bb9` |
 | Done | nothing yet |
