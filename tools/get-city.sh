@@ -11,3 +11,5 @@ echo "$CITY_SHA256  $T" | sha256sum -c - || { echo "checksum mismatch"; exit 1; 
 P=$(dirname "$TILES"); mkdir -p "$P"; rm -rf "$TILES.new"; mkdir "$TILES.new"; tar -xf "$T" -C "$TILES.new" --strip-components=1
 rm -rf "$TILES.old"; [ -d "$TILES" ] && mv "$TILES" "$TILES.old"; mv "$TILES.new" "$TILES"; rm -rf "$TILES.old"
 chmod -R a+rX "$TILES"; echo "city $CITY_FILE installed"
+# the small file of heights the page begins with, made now so that a slow server need not make it each time it wakes; without this it makes its own
+if [ -d node_modules/tsx ] && command -v node >/dev/null; then node --import tsx server/src/core/coarse.ts "$TILES" || true; fi

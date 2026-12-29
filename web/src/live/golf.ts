@@ -93,7 +93,7 @@ export class Golf {
       const x = c ? c.c[0] : toX(f!.at[1]), z = c ? -c.c[1] : toZ(f!.at[0]), ways = c ? (c.holes.length > 1 ? c.holes : c.lanes) : [];
       return { n: f?.n ?? c!.n, kind: f?.k ?? 'Golf course', x, z, f, c, r: ways.length > 1 ? round(ways) : null, reach: c ? Math.sqrt(c.a * 1e4) : 0 };
     });
-    this.build(); return this.list;
+    this.en.city.whenExact(() => this.build()); return this.list;
   }
   private build() {
     const h = (x: number, z: number) => this.en.city.height(x, z), pins = this.list.flatMap((l) => (l.c && !l.f?.closed ? l.c.greens.map(([x, n]) => ({ l, x, y: h(x, -n), z: -n, i: 0 })) : []));
@@ -115,7 +115,7 @@ export class Golf {
   private now(l: Links): boolean { const p = this.env.preview(); if (l.f?.closed) return false; return p === 'summer' || p === 'spring' || p === 'autumn' ? true : p === 'snow' ? false : inSeason(l.f?.season ?? this.season, dayIn(this.env.now())); }
 
   update(dt: number) {
-    if (!this.list.length) return; this.tour(dt); const cam = this.en.rig.cam.position, mpp = this.en.mpp; this.group.visible = this.env.on() && mpp < 9; if (!this.group.visible) return;
+    if (!this.list.length) return; this.tour(dt); if (!this.people) return; const cam = this.en.rig.cam.position, mpp = this.en.mpp; this.group.visible = this.env.on() && mpp < 9; if (!this.group.visible) return;
     const wall = performance.now(); if (wall - this.checked > 400) { this.checked = wall; const h = this.env.hour(); this.light = h >= this.hours[0] && h < this.hours[1] && this.en.night < 0.35; for (const l of this.list) this.open.set(l, this.now(l)); }
     const t = this.env.now() / 1000, some = [...this.open.values()].some(Boolean), big = Math.max(1, (Math.min(4, (FOLK * mpp) / 0.7)) * 0.6);   // golfers drawn larger than life stand further apart
     if (this.flags) { this.flags.mesh.visible = some; if (some) {
