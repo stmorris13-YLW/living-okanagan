@@ -97,6 +97,8 @@ export interface City {
   look?: 'natural';
   /** true puts a Share button with the tools, and names the page after what is open (web/src/ui/share.ts). Links open in every city. */
   share?: boolean;
+  /** true gives everything one clicks the card of a place: one order, and one line for how it is known, how old that is and who says so (web/src/ui/card.ts) */
+  cards?: boolean;
   /** true shows a compass, a scale and Back to the view before a flight (web/src/ui/compass.ts, back.ts) */
   compass?: boolean;
   /**

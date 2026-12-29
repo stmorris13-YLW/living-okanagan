@@ -66,6 +66,7 @@
   "look": "natural",
   "share": true,
   "compass": true,
+  "cards": true,
   "layers": {
     "groups": [
       { "name": "Getting around", "ids": ["bus", "air", "sea", "traffic", "roads", "construction", "cameras"] },

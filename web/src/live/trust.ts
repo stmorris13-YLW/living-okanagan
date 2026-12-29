@@ -30,6 +30,7 @@ export type LiveState = Pick<Live, 'health' | 'entities' | 'events' | 'now'>;
 let records: SourceRecord[] = [];
 /** What /api/sources answered: main.ts hands it over once. Until then nothing is known of any layer. */
 export const setRecords = (l: SourceRecord[]) => { records = l; };
+export const sourceRecords = (): SourceRecord[] => records;
 
 const MIN = 60e3, WORST: State[] = ['stopped', 'late', 'current', 'unknown'];
 const basisFor = (r: SourceRecord, id: string) => (typeof r.basis === 'object' ? r.basis[id] : r.basis);

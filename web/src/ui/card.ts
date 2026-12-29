@@ -1,0 +1,40 @@
+import type { Known } from '../live/thing-trust.ts';
+import { h } from './dom.ts';
+import { basisMark, sourceList } from './known-lines.ts';
+import { foot, laid, type Kid } from './place.ts';
+
+/**
+ * The card of what is live, happening or noticed. A city with `cards` in its city.json shows it in the order every place has (laid() in
+ * place.ts), with one line under the name for how it is known, how old that is and who says so; any other keeps the card it had.
+ */
+export interface Thing {
+  /** what it is */ kick: Kid[]; name: string; /** a class for the name */ as?: string;
+  /** its picture, a score */ top?: Kid[]; /** in sentences */ say?: Kid[];
+  /** left out: it has no list of facts */ rows?: Kid[]; /** under the facts: a day's readings, what it rests on */ parts?: Kid[];
+  /** left out: nothing can be done */ acts?: Kid[]; /** the small print */ note?: string | null;
+}
+/** As every city had it before the one structure. */
+export const plainThing = (t: Thing, by: Node): Node[] => [h('p', { class: 'kick' }, ...t.kick), h('h2', t.as ? { class: t.as } : {}, t.name), ...(t.top ?? []), ...(t.say ?? []), t.rows && h('dl', {}, ...t.rows), ...(t.parts ?? []), t.acts && h('div', { class: 'acts' }, ...t.acts), by, t.note ? h('p', { class: 'note' }, t.note) : null].filter(Boolean) as Node[];
+export const liveCard = (t: Thing, by: Node, fold?: () => void): Node[] => laid({ ...t, known: by, small: foot(t.note && [t.note]), fold });
+
+/** the cards whose sources a visitor has opened */
+const opened = new WeakSet<object>();
+/** "Observed · read 14 s ago · BC Transit", in signs and words. What is not known is said to be. */
+function line(k: Known): Kid[] {
+  const not = [k.who ? '' : 'source', k.basis.length ? '' : 'basis', k.age ? '' : 'date'].filter(Boolean), miss = not.length > 1 ? `${not.slice(0, -1).join(', ')} and ${not.at(-1)}` : not[0];
+  const parts: Kid[] = [...k.basis.map(basisMark), k.age ? h('span', { class: k.ill ? 'ill' : '' }, k.age) : null, miss ? h('span', {}, `${k.basis.length ? miss : miss[0].toUpperCase() + miss.slice(1)} not known`) : null, k.who ? h('span', { class: 'who' }, k.who) : null].filter(Boolean); return parts.flatMap((p, i) => (i ? [' ', p] : [p]));   // a space between, for who listens
+}
+/** The line under the name. Pressed, it tells every source with its link, age and licence, and what the words mean. `of` is what the card is open for: it stays open while that does. */
+export function knownBy(k: Known, now: number, of?: object): HTMLElement {
+  if (!of || !k.trust.sources.length) return h('p', { class: 'by known' }, ...line(k));
+  return h('details', { class: 'by', open: opened.has(of), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) opened.add(of); else opened.delete(of); } }, h('summary', { class: 'known' }, ...line(k)),
+    h('div', { class: 'more-src' }, k.all ? h('p', {}, `These are the sources of everything under “${k.all}”. Which of them this one comes from is not noted.`) : null, ...sourceList(k.trust, now)));
+}
+/** What a card says beside its line, to tell whether it has to be made again. */
+export const beside = (l: (Node | null)[]) => l.map((n) => ((n as HTMLElement | null)?.classList?.contains('by') ? '' : (n?.textContent ?? ''))).join('¦');
+/** Only the line has changed: it is put right where it stands, so that a press on a button beside it is not lost and nobody is read the card again each second. */
+export function sameCard(panel: HTMLElement, l: (Node | null)[]) {
+  const was = panel.querySelector(':scope>.by'), now = l.find((n) => (n as HTMLElement | null)?.classList?.contains('by')) as HTMLElement | undefined; if (!was || !now || was.tagName !== now.tagName) return;
+  const put = (a: Element, b: Element) => { if (a.innerHTML !== b.innerHTML && !a.contains(document.activeElement === a ? null : document.activeElement)) a.replaceChildren(...b.childNodes); };
+  if (was.tagName !== 'DETAILS') put(was, now); else { put(was.children[0], now.children[0]); if (!was.children[1].matches(':hover')) put(was.children[1], now.children[1]); }
+}

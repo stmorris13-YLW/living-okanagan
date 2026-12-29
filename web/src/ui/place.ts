@@ -18,11 +18,11 @@ export interface PlaceCard {
   /** how far off to look at it from, in metres */ dist?: number;
 }
 /** A place that can be searched for and opened. */
-export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** the sort of thing it is, for a name that lasts, where it is no plain place: see idOf in search.ts */ sort?: 'area' | 'run' | 'lift'; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi }
+export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** the sort of thing it is, for a name that lasts, where it is no plain place: see idOf in search.ts */ sort?: 'area' | 'run' | 'lift'; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi; /** the layers, or parts of the ground, whose source records answer for it; left out, that of the names on the map */ layers?: string[]; /** as in PlaceCard, for a place with no card */ drawn?: string }
 /** What a tour says at one of its stops. */
 export interface Telling { text: string; next?: string | null; /** address, description, credit */ img?: [string, string, string] | null; /** a page to read */ more?: string | null; credit?: string; /** the last stop */ end?: boolean; /** a live thing told with it, by id */ live?: string; /** the tour has recordings */ said?: boolean }
 
-type Kid = Node | string | null | undefined | false;
+export type Kid = Node | string | null | undefined | false;
 export const ASK = 'Opening hours are not known here: ask before you go.';
 /** the map's own data: a name and a kind come from one or the other, and the map no longer knows which */
 export const MAP: From = [['OpenStreetMap', 'https://www.openstreetmap.org/copyright'], ['Overture Maps', 'https://overturemaps.org/']];
@@ -40,24 +40,41 @@ export function foot(...lines: (Kid[] | '' | 0 | null | undefined | false)[]): H
 }
 
 /** What the card needs of the app: what its buttons do, and what is known of the building the place is. */
-export interface Around { go: () => void; done: () => void; fold: () => void; tell?: Telling; live?: Kid[]; end?: Kid[]; rows?: Node[]; parts?: Kid[]; foot?: Kid[][] }
+export interface Around { go: () => void; done: () => void; fold: () => void; /** how it is known, how old that is and who says so: see card.ts */ known?: Kid; tell?: Telling; live?: Kid[]; end?: Kid[]; rows?: Node[]; parts?: Kid[]; foot?: Kid[][] }
+/** The parts of any card. What is left out is not there. */
+export interface Laid {
+  /** what it is */ kick: Kid[]; name: string; /** a class for the name */ as?: string; known?: Kid;
+  /** its picture, or whatever is looked at first */ top?: Kid[]; /** in sentences */ say?: Kid[]; open?: string | null; /** a live thing told with it */ live?: Kid[];
+  /** what can be done; an empty list keeps its room */ acts?: Kid[]; /** the facts */ rows?: Kid[]; /** more of them, under names of their own */ parts?: Kid[];
+  /** the small print: see foot() */ small?: Kid; end?: Kid[]; /** opens and closes the rest, on a phone; left out for a card that is always whole */ fold?: () => void;
+}
 /**
- * The card of a place, in one order whatever the place is: its kind and name, what to say of it, when it is open, what can be
- * done, the facts, what is near (the empty "async", filled later), and last what is drawn without being known and who says so.
+ * The one order of every card, whatever was clicked: what it is and its name, how it is known, how old that is and who says so, its picture,
+ * what to say of it, what can be done, the facts, what is near (the empty "async", filled later), and the small print.
  */
+export function laid(o: Laid): Node[] {
+  const rows = (o.rows ?? []).filter(Boolean), say = (o.say ?? []).filter(Boolean);
+  return ([
+    h('p', { class: 'kick' }, ...o.kick), h('h2', o.as ? { class: o.as } : {}, o.name), o.known, ...(o.top ?? []),
+    say.length ? h('div', { class: 'say' }, ...say) : null, o.open ? h('p', { class: 'open' }, o.open) : null, ...(o.live ?? []),
+    o.acts ? h('div', { class: 'acts' }, ...o.acts) : null,
+    h('div', { class: 'rest' }, rows.length ? h('dl', {}, ...rows) : null, ...(o.parts ?? []), h('div', { class: 'async' }), o.small), ...(o.end ?? []),
+    o.fold ? h('button', { class: 'fold', hidden: true, onclick: o.fold }, h('span'), svg(FOLD, 13)) : null,
+  ] as Kid[]).filter(Boolean) as Node[];
+}
+/** The card of a place: when it is open is said under what is told of it, and the small print is what is drawn without being known and who says so. */
 export function placeCard(p: Poi, o: Around): Node[] {
   const c = p.card?.() ?? {}, t = o.tell, say = (t?.text ?? c.text ?? '').split(/\n\n+/).filter(Boolean), open = c.open === null ? ASK : c.open, site = safeUrl(c.site);
   const rows = [...(c.rows ?? []).map(([k, v]) => row(k, v)), ...(o.rows ?? [])].filter(Boolean) as Node[];
   const small = t ? foot(t.next && ['On to the next stop: ', t.next], t.more && safeUrl(t.more) && [link('More about this place', t.more)], t.credit && [`${t.said === false ? `Text${t.img ? ' and picture' : ''}` : `Text${t.img ? ', picture' : ''} and narration`}: ${t.credit}${t.img?.[2] ? ` (picture: ${t.img[2]})` : ''}`])
-    : foot(c.drawn && [c.drawn], c.from?.length && ['From ', ...links(c.from)], !p.card && p.from && ['Name and kind from ', ...links(p.from, ' or ')], ...(o.foot ?? []));
-  return ([
-    h('p', { class: 'kick' }, p.k + (c.shape ? ` · ${c.shape === 'partly' ? 'partly representative' : 'representative shape'}` : '')), h('h2', {}, p.n),
-    t?.img && h('img', { class: 'stopimg', src: t.img[0], alt: t.img[1] || '', loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).remove() }),
-    say.length ? h('div', { class: 'say' }, ...say.map((q) => h('p', {}, q))) : null, open ? h('p', { class: 'open' }, open) : null, ...(o.live ?? []),
-    t ? null : h('div', { class: 'acts' }, ...(c.acts ?? []).map(([n, f, first]) => h('button', { class: first ? 'pri' : '', onclick: () => { f(); o.done(); } }, n)), h('button', { onclick: o.go }, 'Go there'), site ? h('a', { href: site, target: '_blank', rel: 'noopener noreferrer' }, 'Website', svg(OUT, 11, 'out')) : null),
-    h('div', { class: 'rest' }, rows.length ? h('dl', {}, ...rows) : null, ...(o.parts ?? []), h('div', { class: 'async' }), small), ...(o.end ?? []),
-    t ? null : h('button', { class: 'fold', hidden: true, onclick: o.fold }, h('span'), svg(FOLD, 13)),
-  ] as Kid[]).filter(Boolean) as Node[];
+    : foot(c.drawn && [c.drawn], c.from?.length && ['From ', ...links(c.from)], !p.card && p.drawn && [p.drawn], !p.card && p.from && ['Name and kind from ', ...links(p.from, ' or ')], ...(o.foot ?? []));
+  return laid({
+    kick: [p.k + (c.shape ? ` · ${c.shape === 'partly' ? 'partly representative' : 'representative shape'}` : '')], name: p.n, known: o.known,
+    top: [t?.img && h('img', { class: 'stopimg', src: t.img[0], alt: t.img[1] || '', loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).remove() })],
+    say: say.map((q) => h('p', {}, q)), open, live: o.live,
+    acts: t ? undefined : [...(c.acts ?? []).map(([n, f, first]) => h('button', { class: first ? 'pri' : '', onclick: () => { f(); o.done(); } }, n)), h('button', { onclick: o.go }, 'Go there'), site ? h('a', { href: site, target: '_blank', rel: 'noopener noreferrer' }, 'Website', svg(OUT, 11, 'out')) : null],
+    rows, parts: o.parts, small, end: o.end, fold: t ? undefined : o.fold,
+  });
 }
 /** What the button that opens a short card is called, by what it opens; null when there is nothing to open. */
 export const foldName = (facts: boolean, near: boolean, cut: boolean, small = true): string | null => (facts ? 'Facts and sources' : near ? (small ? 'Nearby and sources' : 'Nearby') : cut ? 'Read more' : null);
