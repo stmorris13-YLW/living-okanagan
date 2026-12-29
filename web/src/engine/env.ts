@@ -73,7 +73,7 @@ vec3 fog(vec3 c, vec3 wp, vec3 cam){
 vec3 terrainN(vec2 xz,float k){
   vec2 uv=(xz-uHeightBox.xy)/uHeightBox.zw, e=1./vec2(textureSize(uHeight,0));
   float l=texture(uHeight,uv-vec2(e.x,0.)).r,r=texture(uHeight,uv+vec2(e.x,0.)).r,d=texture(uHeight,uv-vec2(0.,e.y)).r,t=texture(uHeight,uv+vec2(0.,e.y)).r;
-  return normalize(vec3((l-r)*k,62.5,(d-t)*k));
+  return normalize(vec3((l-r)*k,2.*e.x*uHeightBox.z,(d-t)*k));
 }
 // the ground where it is known better: how it falls to the east and to the south, how far it stands above the ground about it (-1 to 1, a hollow to a ridge), and how much of this to go by
 vec4 finer(vec2 xz){ vec2 uv=(xz-uFineBox.xy)/uFineBox.zw, q=min(uv,1.-uv)*uFineBox.zw; vec3 t=(texture(uFine,uv).rgb*255.-128.)/127.; return vec4(t.xy*2.5,t.z,smoothstep(15.,100.,min(q.x,q.y))); }

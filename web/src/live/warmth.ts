@@ -23,6 +23,8 @@ export class WarmthLayer {
   constructor(private ground: (x: number, z: number) => number) { this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter; this.tex.colorSpace = THREE.NoColorSpace; }
   set(l: Met[]) { this.list = l.filter((m) => m.c !== undefined); this.key = this.list.map((m) => m.id + m.c).join('|'); this.scale = span(this.list.map((m) => m.c!)); }
   get any() { return this.list.length > 2; }
+  /** painted again, on heights that are better known now */
+  again() { this.done = ''; }
   update(dt: number) {
     const on = this.on && this.any; if (on && this.done !== this.key) { this.done = this.key; this.paint(); }
     if (on) U.uWarm.value = this.tex; else if (U.uWarm.value !== this.tex) return;   // the land carries one picture at a time (burned.ts lays another)
