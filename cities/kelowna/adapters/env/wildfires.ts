@@ -24,10 +24,10 @@ export function fireEvents(points: any[], polys: any[], now: number): CityEvent[
   const shape = new Map(polys.map((f) => [f.properties.FIRE_NUMBER, f]));
   return points.filter((f) => f.properties.FIRE_STATUS !== 'Out').map((f) => {
     const p = f.properties, o = shape.get(p.FIRE_NUMBER), day = (s?: string) => (s ? Date.parse(s.replace('Z', 'T12:00:00Z')) : NaN), start = day(p.IGNITION_DATE), mapped = day(o?.properties.TRACK_DATE);
-    const named = p.INCIDENT_NAME && p.INCIDENT_NAME !== p.FIRE_NUMBER, ha = +p.CURRENT_SIZE;
+    const named = p.INCIDENT_NAME && p.INCIDENT_NAME !== p.FIRE_NUMBER, ha = p.CURRENT_SIZE == null || !Number.isFinite(+p.CURRENT_SIZE) ? undefined : +p.CURRENT_SIZE;
     return {
       id: 'wildfires-bc:' + p.FIRE_NUMBER, kind: 'emergency-alert', source: 'wildfires-bc', basis: 'observed', title: `${named ? p.INCIDENT_NAME : p.FIRE_NUMBER} wildfire: ${String(p.FIRE_STATUS).toLowerCase()}`,
-      detail: `${ha >= 1 ? Math.round(ha).toLocaleString('en-CA') : ha} hectares${p.GEOGRAPHIC_DESCRIPTION ? `, ${String(p.GEOGRAPHIC_DESCRIPTION).trim()}` : ''}. For evacuation alerts and orders, see EmergencyInfoBC and your regional district.`,
+      detail: `${ha === undefined ? 'Size not given' : `${ha >= 1 ? Math.round(ha).toLocaleString('en-CA') : ha} hectares`}${p.GEOGRAPHIC_DESCRIPTION ? `, ${String(p.GEOGRAPHIC_DESCRIPTION).trim()}` : ''}. For evacuation alerts and orders, see EmergencyInfoBC and your regional district.`,
       lat: +p.LATITUDE, lon: +p.LONGITUDE, t: Number.isFinite(mapped) ? Math.min(mapped, now) : Number.isFinite(start) ? Math.min(start, now) : now, start: Number.isFinite(start) ? start : undefined,
       severity: SEVERITY[p.FIRE_STATUS] ?? 1, expires: now + 6 * 3600e3, url: p.FIRE_URL || undefined,
       props: { polygon: outline(o?.geometry), hectares: ha, cause: p.FIRE_CAUSE || undefined, 'of note': p.FIRE_OF_NOTE_IND === 'Y' ? 'yes' : undefined },

@@ -50,5 +50,5 @@ export default defineAdapter({
   id: 'drivebc',
   intervalMs: 3 * 60e3,
   staleAfterMs: 20 * 60e3,
-  async poll(ctx) { ctx.setEvents(driveEvents((await ctx.json<{ events?: any[] }>(URL_)).events ?? [], Date.now())); },
+  async poll(ctx) { const d = await ctx.json<{ events?: any[] }>(URL_); if (!Array.isArray(d.events)) throw new Error('DriveBC: no list of events'); ctx.setEvents(driveEvents(d.events, Date.now())); },
 });

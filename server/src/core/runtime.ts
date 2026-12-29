@@ -1,4 +1,4 @@
-import type { SourceHealth } from '../../../shared/model.ts';
+import type { EnvReading, SourceHealth } from '../../../shared/model.ts';
 import { HttpError, scrubKeys, type Adapter, type AdapterContext } from './adapter.ts';
 import type { Db } from './db.ts';
 import { Http } from './http.ts';
@@ -10,6 +10,9 @@ import type { Store } from './store.ts';
  * for one library calendar. The copy goes through JSON, the form these values are stored and sent in anyway.
  */
 const own = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+
+/** However long a source asks us to stay away, it is asked again after a day. (A timer over 24.8 days would go off at once.) */
+const LONGEST = 864e5;
 
 /** Owns the life of one adapter: schedule, backoff, health. Nothing here may throw outward. */
 export class Runner {
@@ -34,11 +37,12 @@ export class Runner {
       upsertEntities: (l) => { for (const e of l) { note(e.t); store.putEntity(e); } },
       setEvents: (l, s = '') => { l.forEach((e) => note(e.t)); if (this.slow) this.keep.ev[s] = l = own(l); store.setEvents(id, s, l); },
       upsertEvents: (l) => { for (const e of l) { note(e.t); store.putEvent(e); } },
-      env: (key, value, t = Date.now(), basis = 'observed') => { note(t); let r = { key, value, t, source: id, basis }; if (this.slow) this.keep.env[key] = r = own(r); store.setEnv(r); },
+      env: (key, value, t = Date.now(), basis = 'observed', expires) => { note(t); let r: EnvReading = { key, value, t, source: id, basis, ...(expires ? { expires } : {}) }; if (this.slow) this.keep.env[key] = r = own(r); store.setEnv(r); },
       getEnv: (k) => store.envs.get(k),
       cacheGet: (k) => db?.kvGet(id + ':' + k), cacheSet: (k, v, ttl) => db?.kvSet(id + ':' + k, v, ttl),
       secret: (n) => (allowed.has(n) ? env[n] || undefined : undefined),
-      alive: () => this.ok(),
+      // a stream's poll never ends while it works, so its recovery is told here; checkStale keeps the time of its last word fresh
+      alive: () => { const was = this.health.state; this.ok(); if (was !== 'ok') this.tell(); },
       log: (m) => console.log(`[${id}] ${m}`),
       signal: this.abort.signal,
     };
@@ -55,12 +59,14 @@ export class Runner {
     if (!this.slow || !this.db) return 0;
     try {
       const k = this.db.kvGet('state:' + this.adapter.id); if (!k?.at) return 0; const now = Date.now(), live = (x: any) => !x.expires || x.expires > now; this.keep = k;
-      for (const [s, l] of Object.entries<any[]>(k.ent)) this.store.setEntities(this.adapter.id, s, l.filter(live)); for (const [s, l] of Object.entries<any[]>(k.ev)) this.store.setEvents(this.adapter.id, s, l.filter(live)); for (const r of Object.values<any>(k.env)) this.store.setEnv(r);
+      for (const [s, l] of Object.entries<any[]>(k.ent)) this.store.setEntities(this.adapter.id, s, l.filter(live)); for (const [s, l] of Object.entries<any[]>(k.ev)) this.store.setEvents(this.adapter.id, s, l.filter(live)); for (const r of Object.values<any>(k.env)) if (live(r)) this.store.setEnv(r);
       Object.assign(this.health, this.store.countBy(this.adapter.id), { lastSuccess: k.at, newestObservation: k.newest, state: now - k.at < this.staleAfter ? 'ok' : 'stale' }); return Math.max(0, k.at + this.adapter.intervalMs - now);
     } catch { return 0; }
   }
   stop() { clearTimeout(this.timer); this.abort.abort(); }
 
+  private told = 0;
+  private tell() { this.told = Date.now(); this.store.setHealth({ ...this.health, ...this.store.countBy(this.adapter.id) }); }
   private ok() {
     const h = this.health; h.lastSuccess = Date.now(); h.failures = 0; h.state = 'ok'; delete h.error;
   }
@@ -73,12 +79,12 @@ export class Runner {
       if (a.poll) await a.poll(this.ctx); else if (a.stream) { await a.stream(this.ctx); wait = 1000; }
       this.ok(); if (this.slow) { this.keep.at = Date.now(); this.keep.newest = h.newestObservation; try { this.db?.kvSet('state:' + a.id, this.keep, Math.max(3 * a.intervalMs, 864e5)); } catch { /* optional */ } }
     } catch (e: any) {
-      good = false; h.failures++;
+      good = false; h.failures++; if (!(e instanceof HttpError)) this.http.forget();
       h.error = scrubKeys(String(e?.message ?? e)).slice(0, 220);
       h.state = h.lastSuccess && Date.now() - h.lastSuccess < this.staleAfter ? 'stale' : 'error';
       // start from at most a minute so a slow daily source recovers from a blip long before tomorrow
       const base = Math.min(Math.min(Math.max(a.intervalMs, 5000), 60e3) * 2 ** Math.min(h.failures, 8), Math.max(Math.min(a.intervalMs, 3 * 3600e3), 15 * 60e3));
-      wait = Math.max(base * (0.8 + Math.random() * 0.4), e instanceof HttpError ? (e.retryAfterMs ?? 0) : 0);
+      wait = Math.max(base * (0.8 + Math.random() * 0.4), e instanceof HttpError ? Math.min(e.retryAfterMs ?? 0, LONGEST) : 0);
       if (!this.abort.signal.aborted && (h.failures & (h.failures - 1)) === 0) console.warn(`[${a.id}] ${h.error} (failure ${h.failures}, retry in ${Math.round(wait / 1000)}s)`);
     }
     h.latencyMs = Math.round(this.http.lastLatency) || undefined;
@@ -92,5 +98,6 @@ export class Runner {
   checkStale(now = Date.now()) {
     const h = this.health;
     if (h.state === 'ok' && h.lastSuccess && now - h.lastSuccess > this.staleAfter) { h.state = 'stale'; this.store.setHealth({ ...h }); }
+    else if (h.state === 'ok' && this.adapter.stream && now - this.told >= this.adapter.intervalMs) this.tell();
   }
 }

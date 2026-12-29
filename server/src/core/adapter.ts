@@ -26,8 +26,9 @@ export interface AdapterContext {
   /** Replace this adapter's events (within `scope`) with exactly this list. */
   setEvents(list: CityEvent[], scope?: string): void;
   upsertEvents(list: CityEvent[]): void;
-  /** City-wide value that shapes the world, e.g. env('weather', {...}) */
-  env(key: string, value: unknown, t?: number, basis?: Basis): void;
+  /** City-wide value that shapes the world, e.g. env('weather', {...}). With `expires` it is withdrawn (its value becomes
+   *  null) when the feed has not renewed it by then; without, the last one stands however old it gets. */
+  env(key: string, value: unknown, t?: number, basis?: Basis, expires?: number): void;
   getEnv(key: string): EnvReading | undefined;
 
   /** Small persistent per-adapter KV (SQLite), e.g. geocode or route caches. */

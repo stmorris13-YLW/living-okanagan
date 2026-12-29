@@ -14,7 +14,7 @@ export default defineAdapter({
     ]);
     const ev = new Map<string, CityEvent>();
     for (const [f, local] of [...near.features.map((f: any) => [f, true]), ...big.features.map((f: any) => [f, false])] as [any, boolean][]) {
-      const p = f.properties, [lon, lat, depth] = f.geometry.coordinates, t = ts(p.time); if (!t || ev.has(f.id) || (p.type !== 'earthquake' && !/quarry|explosion/.test(p.type))) continue;
+      const p = f.properties, [lon, lat, depth] = f.geometry.coordinates, t = ts(p.time); if (!t || ev.has(f.id) || typeof p.mag !== 'number' || (p.type !== 'earthquake' && !/quarry|explosion/.test(p.type))) continue;
       const km = Math.round(distM(lat, lon, CENTER.lat, CENTER.lon) / 1000); if (!local && p.mag < 6 && km > 1500) continue;
       ev.set(f.id, {
         id: 'usgs-earthquakes:' + f.id, kind: 'earthquake', source: 'usgs-earthquakes', title: `Magnitude ${(+p.mag).toFixed(1)} ${p.type === 'earthquake' ? 'earthquake' : p.type}, ${p.place}`,

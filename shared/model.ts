@@ -81,7 +81,7 @@ export interface CityEvent {
   props: Record<string, unknown>;
 }
 
-export interface EnvReading { key: string; value: unknown; t: number; source: string; basis: Basis }
+export interface EnvReading { key: string; /** null once it has expired: the page then does without it */ value: unknown; t: number; source: string; basis: Basis; /** withdraw this value if not refreshed by then (epoch ms) */ expires?: number }
 
 export interface Observation {
   id: string;

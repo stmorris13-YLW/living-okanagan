@@ -117,6 +117,8 @@ export class Store {
     for (const [id, e] of this.entities) if (e.expires && e.expires < now) this.dropEntity(id);
     for (const [id, e] of this.events) if (e.expires && e.expires < now) this.dropEvent(id);
     for (const [id, o] of this.observations) if (o.expires && o.expires < now) this.dropObservation(id);
+    // a page knows only new values, not the end of one, so an expired reading is sent as an empty one
+    for (const { expires, ...r } of this.envs.values()) if (expires && expires < now) this.setEnv({ ...r, value: null });
   }
 
   snapshot(): Delta {
