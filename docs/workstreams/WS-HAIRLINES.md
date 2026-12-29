@@ -18,10 +18,10 @@
 | Modifies | `tools/bake/lay.py` `tools/bake/test_lay.py` `CHANGELOG.md` |
 | Depends on | a map release, for the user to give |
 | Tests | none yet |
-| Next action | the change, and what it costs |
+| Next action | a check by someone other than its builder |
 | Stopped at | `e8901d7` |
-| Done | the cause: where a triangle of road is cut along a fold of the ground and the one beside it is not, their common edge bends on one side only, and what lies under the road shows through |
-| Not done | the change, the map |
+| Done | the cause, measured: where a triangle of road is cut along a fold of the ground and the one beside it is not, their common edge bends on one side only, by up to a metre, and what lies under the road shows through. Such edges are given the same corners (`sewn()` in `lay.py`) |
+| Not done | the check; the map release |
 | Reviewed | nobody yet |
 | Defects | none known |
 | Decisions | none yet |

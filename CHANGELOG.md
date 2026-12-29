@@ -4,6 +4,12 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Hairlines across roads (29 December 2026, shows from the next map release)
+
+- **Thin lines no longer cut across roads on slopes.** Where one piece of a road was cut to follow the ground and the piece beside it was not, the two came
+  apart along their edge, by up to a metre in the hills, and the pavement or the grass below showed through. They share the same corners now.
+- **Engine, for any city** with `lay` or `ease` in its `bake.json`. For Kelowna it adds about 0.3% to the map.
+
 ### Play parks (29 December 2026)
 
 - **Play parks**: a layer with 38 playgrounds of Kelowna. 15 have a list of what stands in them, with its sources; the others say that none was found. Each tells how much shade there is on a July day, how level it is, and how far water, street, toilets and parking are,
