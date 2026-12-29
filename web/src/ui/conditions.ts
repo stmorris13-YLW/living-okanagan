@@ -56,11 +56,13 @@ export class Conditions {
   private tabs = (['now', 'side'] as const).map((id) => h('button', { onclick: () => { this.tab = id; this.draw(true); } }, id === 'now' ? 'The valley' : 'Places side by side'));
   /** groups and lists a visitor has opened, for as long as the page is open */ private open = new Map<string, boolean>(); private all = new Set<string>(); private of = new Map<string, object>();
   /** a finger or the mouse is down on it: nothing moves until it is up */ private pressed = false;
-  /** instruments that spoke since the page was opened */ private heard = new Map<string, { e: Entity; layer: string }>(); private n = 0; private was: number | null = null;
+  /** instruments that spoke since the page was opened */ private heard = new Map<string, { e: Entity; layer: string }>(); private last = 0; private was: number | null = null;
   constructor(private o: Around) {
     this.body.addEventListener('pointerdown', () => { this.pressed = true; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { this.pressed = false; }));
-    this.note(); setInterval(() => { if (++this.n % 5 === 0) this.note(); if (this.body.isConnected && (this.n % 5 === 0 || (o.then() === null) !== (this.was === null))) this.draw(); }, 1000);
+    this.note(); /* by the clock and not by counting: on a slow phone the ticks come late */ setInterval(() => { this.turned(); if (Date.now() - this.last < 4800) return; this.last = Date.now(); this.note(); if (this.body.isConnected) this.draw(); }, 1000);
   }
+  /** The map went to another time, or came back: at once, even under a finger, for no reading of now may stand there. */
+  turned() { if (!this.body.isConnected) return; const then = this.o.then(); if ((then === null) !== (this.was === null)) this.draw(true); else if (then !== null) this.draw(); }
   private note() { for (const e of instruments(this.o.live.entities.values())) this.heard.set(e.id, { e, layer: layerOfEntity(e)?.id ?? '' }); }
   render() {
     if (!this.body.isConnected) { this.inp.value = ''; this.body.replaceChildren(); this.o.drawer.replaceChildren(h('div', { class: 'dh' }, h('h2', {}, 'Conditions now')), h('div', { class: 'chips', role: 'group', 'aria-label': 'What to show' }, ...this.tabs), this.body); }
@@ -71,7 +73,7 @@ export class Conditions {
     settle(this.body, h('div', {}, ...(then !== null ? this.past(then) : [...this.top(), ...(this.tab === 'now' ? this.valley() : this.side())]))); this.o.drawer.scrollTop = y;
   }
   /** Readings of now are none of another time, so none is told there. */
-  private past(t: number): Node[] { return [h('div', { 'data-k': 'past', role: 'status' }, h('p', { class: 'story' }, `${PAST}: ${fWhen(t, this.o.live.now())}. What the instruments say is of now, so it is not told here.`), h('button', { class: 'lk', onclick: () => { this.o.back(); this.draw(true); } }, 'Back to now'))]; }
+  private past(t: number): Node[] { return [h('div', { 'data-k': 'past', role: 'status' }, h('p', { class: 'story' }, `${PAST}${t > 0 ? `: ${fWhen(t, this.o.live.now())}` : /* the clock has not got there yet */ ''}. What the instruments say is of now, so it is not told here.`), h('button', { class: 'lk', onclick: () => { this.o.back(); this.draw(true); } }, 'Back to now'))]; }
   private top(): Node[] {
     const l: string[] = []; if (!this.o.live.connected) l.push('No connection just now. These are the last readings that came.'); if (this.o.trial()) l.push('The light or the weather on the map is a trial. What stands here is what the instruments say now.');
     return l.map((s, i) => h('p', { class: 'ill', 'data-k': 'top' + i }, s));

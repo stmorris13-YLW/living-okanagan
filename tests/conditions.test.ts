@@ -118,6 +118,14 @@ describe.runIf(CITY.conditions)('the panel', () => {
     const q = panel(world([airport(), aqhi('Mid', 0, 2)])); q.side(K, C, B); const t = q.row('v:temp').textContent; expect(t).toContain('Kelowna Airport'); expect(t).toContain('The same station as for Kay'); expect(t).toContain('No station near enough'); expect(t).toContain('60 km away'); expect(q.row('v:snow').textContent).toContain('No reading now'); expect(q.row('v:height').textContent).toContain('Recorded');
     q.press('1°'); expect(q.went).toEqual(['weather-stations:1123939']); q.side({ ...K, id: 'd', n: 'Dee' }); expect(q.text()).toContain('No more than 3'); expect(q.row('d')).toBeUndefined();
   });
+  it('changes over as soon as the map goes to another time, even under a finger, and back', () => {
+    let then: number | null = null; const q = panel(world([airport()]), { then: () => then }), cond = drawer.all().find((e) => e.className === 'cond')!; expect(q.text()).toContain('Kelowna Airport');
+    cond.on.pointerdown({}); then = NOW - 7 * H; q.p.turned(); expect(q.text()).toContain('The map shows another time'); expect(q.text()).not.toMatch(/Observed|Kelowna Airport/); then = null; q.p.turned(); expect(q.text()).toContain('Kelowna Airport');
+  });
+  it('names no time while the clock has not got there', () => { const q = panel(world([]), { then: () => 0 }); expect(q.text()).toContain('The map shows another time. What'); });
+  it('keeps up by the clock where ticks come late, and names what fell silent since', () => {
+    const l = world([airport()]), q = panel(l), tick = vi.spyOn(Date, 'now'); let t = Date.now(); tick.mockImplementation(() => t); vi.advanceTimersByTime(1000); l.entities.clear(); t += 6000; vi.advanceTimersByTime(1000); tick.mockRestore(); expect(q.text()).toContain('Silent since you came: Kelowna Airport');
+  });
   it('tells nothing of now while the map shows another time', () => { const q = panel(world([airport()]), { then: () => NOW - 7 * H }); expect(q.text()).toContain('The map shows another time'); expect(q.text()).not.toMatch(/Observed|1°|Kelowna Airport/); });
 });
 
