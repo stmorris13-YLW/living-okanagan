@@ -26,8 +26,9 @@ export interface AdapterContext {
   /** Replace this adapter's events (within `scope`) with exactly this list. */
   setEvents(list: CityEvent[], scope?: string): void;
   upsertEvents(list: CityEvent[]): void;
-  /** City-wide value that shapes the world, e.g. env('weather', {...}) */
-  env(key: string, value: unknown, t?: number, basis?: Basis): void;
+  /** City-wide value that shapes the world, e.g. env('weather', {...}). With `expires` it is withdrawn (its value becomes
+   *  null) when the feed has not renewed it by then; without, the last one stands however old it gets. */
+  env(key: string, value: unknown, t?: number, basis?: Basis, expires?: number): void;
   getEnv(key: string): EnvReading | undefined;
 
   /** Small persistent per-adapter KV (SQLite), e.g. geocode or route caches. */
@@ -66,6 +67,9 @@ export class HttpError extends Error {
     super(`HTTP ${status} ${new URL(url).host}${body ? ': ' + body.slice(0, 160) : ''}`);
   }
 }
+
+/** The source answers, but with old news. It is a failure, and is asked again within a minute: there is nothing to spare it, and the news may come back at any time. */
+export class OldAnswer extends Error {}
 
 // ---- helpers adapters share --------------------------------------------------------------
 

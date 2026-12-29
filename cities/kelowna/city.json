@@ -106,6 +106,12 @@
   "text": {
     "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, the City of Vernon, the City of Penticton, Westbank First Nation, the Okanagan Indian Band, the Penticton Indian Band or any data provider. Provided as is, with no warranty of any kind. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
     "searchHint": "A street, winery, ski run or bus",
+    "short": {"UBCO": "The University of British Columbia Okanagan", "KGH": "Kelowna General Hospital", "VJH": "Vernon Jubilee Hospital", "PRH": "Penticton Regional Hospital", "RCA": "Rotary Centre for the Arts"},
+    "warnings": {"source": "weather-alerts", "name": "Environment Canada", "url": "https://weather.gc.ca/en/location/index.html?coords=49.887,-119.496"},
+    "outline": {
+      "says": "Drawn by this map from where the houses stand. Not an official boundary.",
+      "not": ["Capri Landmark", "Midtown", "Downtown Kelowna", "Pandosy Village", "Tsinstikeptum 9", "Tsinstikeptum 10", "Okanagan 1", "Penticton 1"]
+    },
     "form": "City form is from OpenStreetMap and Overture. In the City of Kelowna the street trees and street lights are the City's own inventories, the trees drawn by species; everywhere else the lights are spaced along the streets as an estimate. The forests follow the Province's ecosystem map, zone by zone, with an estimated number and height of trees. Snow on the ground is measured at stations between 460 m and 1,870 m and estimated by height between and above them; which lakes are frozen is estimated from the cold so far. Okanagan Lake stands where its gauge has it. The wind and the air temperature drawn over the land are estimated between weather stations. Downtown, the kerbs come from the City's street parking map and most heights from its survey of buildings; the parked cars, boats, rooftop units, awnings and balconies are representative, the skaters are simulated, and the landmarks are our own models from written descriptions. Lifts and ski runs are where OpenStreetMap has them; the chairs are simulated from the resort's published hours. Neighbourhood outlines are approximate. Colours and windows are stylized.",
     "buildingRest": "Footprint: OpenStreetMap and Overture. Height: downtown, mostly the City of Kelowna's 2021 survey; elsewhere recorded where known, otherwise estimated from the kind of building. Sculptures and a few landmarks are our own models, from published descriptions.",
     "attribution": [
@@ -161,7 +167,7 @@
       ],
       "), by way of Overture. Some golf fairways, and the place of the PENTICTON sign: contains modified ",
       ["Copernicus Sentinel", "https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2"],
-      " data (2026). ",
+      " data (2025-2026). ",
       "Street trees, street lights, pipes, urban centres, and downtown's building outlines, zoning and street parking: ",
       [
         "City of Kelowna Open Data",
@@ -200,15 +206,17 @@
       ],
       "; forests: the BC ecosystem map (BEC); names of peaks and lakes: ",
       [
-        "BC Geographical Names",
-        "https://apps.gov.bc.ca/pub/bcgnws/"
+        "BC Gazetteer",
+        "https://catalogue.data.gov.bc.ca/dataset/bc-gazetteer"
       ],
+      "; parks of Lake Country and Coldstream: ",
+      ["Local and Regional Greenspaces", "https://catalogue.data.gov.bc.ca/dataset/local-and-regional-greenspaces"],
       ". Contains information licensed under the ",
       [
         "Open Government Licence – British Columbia",
         "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
       ],
-      ". ",
+      ", the Open Government License – District of Lake Country and the Open Government Licence – Regional District of Central Okanagan. ",
       "Aircraft: ",
       [
         "adsb.fi",
@@ -219,7 +227,13 @@
         "adsb.lol",
         "https://adsb.lol/"
       ],
-      " (ODbL). Weather: ",
+      " (ODbL). Boats and ships, when one is heard: contains information from the ",
+      ["Open Waters AIS volunteer database", "https://openwaters.io/ais/faq/license/"],
+      ", available under the ",
+      ["Open Database License (ODbL) 1.0", "https://opendatacommons.org/licenses/odbl/1-0/"],
+      "; data: ",
+      ["AISHub contributors", "https://www.aishub.net/"],
+      ". Weather: ",
       [
         "Data Source: Environment and Climate Change Canada",
         "https://github.com/ECCC-MSC/open-data/blob/master/docs/licence/readme_en.md"

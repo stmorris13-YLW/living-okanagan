@@ -21,9 +21,10 @@ export class CameraRig {
   goal: Pose = { ...this.pose };
   focus = new THREE.Vector3(); private focusY = 10;
   follow: (() => THREE.Vector3 | null) | null = null;
-  onUser: (() => void) | null = null; onFollowLost: (() => void) | null = null;
+  onUser: (() => void) | null = null; onFollowLost: (() => void) | null = null; /** the page sent the map elsewhere, not the visitor's hand */ onSent: (() => void) | null = null;
   private fly: { a: Pose; b: Pose; t: number; T: number; hop: number } | null = null;
   private ptr = new Map<number, { x: number; y: number }>(); private mode: 'pan' | 'rot' | null = null; private grab: THREE.Vector3 | null = null; private pinch = 0; private pinchAng = 0; private vel = { x: 0, z: 0 }; private moved = 0;
+  /** how far the middle of the picture lies from that of the screen, in its pixels: now, and where it is going */ private off = { x: 0, y: 0 }; private to = { x: 0, y: 0 };
   private keys = new Set<string>(); drift = 0; private followBlend = 0;
   constructor(private el: HTMLElement, private groundAt: (r: THREE.Ray, o?: THREE.Vector3) => THREE.Vector3 | null, private h: (x: number, z: number) => number) {
     el.addEventListener('pointerdown', (e) => {
@@ -54,14 +55,18 @@ export class CameraRig {
   private rayGround(cx: number, cy: number) { return this.groundAt(this.ray(cx, cy), new THREE.Vector3()); }
   flyTo(p: Partial<Pose>, T?: number) {
     const a = { ...this.pose }, b = { ...this.goal, ...p }; b.az = a.az + ((((b.az - a.az) % 360) + 540) % 360) - 180; const d = Math.hypot(b.x - a.x, b.z - a.z), hop = Math.max(0, d * 1.1 - Math.max(a.dist, b.dist)) * 0.8;
-    this.follow = null; this.fly = { a, b, t: 0, T: T ?? clamp(0.9 + Math.log10(1 + d / 400) * 0.9, 0.9, 4), hop }; this.goal = { ...b };
+    this.follow = null; this.fly = { a, b, t: 0, T: T ?? clamp(0.9 + Math.log10(1 + d / 400) * 0.9, 0.9, 4), hop }; this.goal = { ...b }; this.onSent?.();
   }
-  startFollow(fn: () => THREE.Vector3 | null) { this.follow = fn; this.fly = null; this.followBlend = 0; }
+  startFollow(fn: () => THREE.Vector3 | null) { this.follow = fn; this.fly = null; this.followBlend = 0; this.onSent?.(); }
   snap(p: Partial<Pose>) { Object.assign(this.pose, p); Object.assign(this.goal, p); this.fly = null; }
+  /** Moves the middle of the picture on the screen: right and down, in its pixels. */
+  shift(x: number, y: number) { this.to = { x, y }; }
+  get shifted(): [number, number] { return [this.to.x, this.to.y]; }
   private place() {
     const p = this.pose, t = (p.tilt * Math.PI) / 180, a = (p.az * Math.PI) / 180; this.focus.set(p.x, this.focusY, p.z);
     this.cam.position.set(p.x - Math.sin(a) * Math.cos(t) * p.dist, this.focusY + Math.sin(t) * p.dist, p.z + Math.cos(a) * Math.cos(t) * p.dist); this.cam.up.set(0, 1, 0);
     this.cam.position.y = Math.max(this.cam.position.y, this.h(this.cam.position.x, this.cam.position.z) + 40);   // never inside a hill
+    if (this.off.x || this.off.y) { const w = this.el.clientWidth, h = this.el.clientHeight; this.cam.setViewOffset(w, h, -this.off.x, -this.off.y, w, h); } else if (this.cam.view?.enabled) this.cam.clearViewOffset();
     this.cam.lookAt(this.focus); this.cam.near = Math.max(8, p.dist * 0.12); this.cam.far = Math.max(16000, p.dist * (p.tilt < 25 ? 9 : 5) + 12000); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(true);
   }
   update(dt: number) {
@@ -80,6 +85,7 @@ export class CameraRig {
       const [lx0, lx1, lz0, lz1] = focusLimits(!!this.follow); g.x = clamp(g.x, lx0, lx1); g.z = clamp(g.z, lz0, lz1);
       const k = 1 - Math.exp(-dt * 9), kp = this.follow ? 1 - Math.exp(-dt * (2 + 10 * this.followBlend)) : this.mode === 'pan' ? 1 : 1 - Math.exp(-dt * 6); p.x += (g.x - p.x) * kp; p.z += (g.z - p.z) * kp; p.dist *= Math.exp((Math.log(g.dist) - Math.log(p.dist)) * k); p.az += (g.az - p.az) * k; p.tilt += (g.tilt - p.tilt) * k;
     }
+    for (const a of ['x', 'y'] as const) { const d = this.to[a] - this.off[a]; this.off[a] = Math.abs(d) < 0.5 ? this.to[a] : this.off[a] + d * (1 - Math.exp(-dt * 6)); }
     const fy = this.follow?.()?.y ?? Math.max(0, this.h(p.x, p.z)); this.focusY += (fy - this.focusY) * (1 - Math.exp(-dt * 4)); this.place();
   }
   resize(w: number, h: number) { this.cam.aspect = w / h; this.place(); }

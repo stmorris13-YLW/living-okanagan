@@ -50,7 +50,7 @@ export function mountain(f: Files, now: number): { t: number; value: { stations:
     const good = d && d.v > -5 && d.v < 800, days = daily(air); if (days.length > 5 && !s.alone) cold.push([s.z, frost(days)]); if (!good && !last) continue;
     const t = Math.max(good ? d.t : 0, last?.[0] ?? 0), cm = good ? Math.max(0, Math.round(d.v)) : undefined; if (!s.alone) stations.push({ ...s, depthM: cm === undefined ? undefined : cm / 100, tempC: last?.[1], at: t });
     if (s.lat < b.south || s.lat > b.north || s.lon < b.west || s.lon > b.east) continue;
-    entities.push({ id: 'mountain-snow:' + s.id, kind: 'sensor', source: 'mountain-snow', basis: 'observed', label: `${s.name} snow station`, lat: s.lat, lon: s.lon, alt: s.z, t, expires: now + 6 * HOUR, props: { readings: readings([
+    entities.push({ id: 'mountain-snow:' + s.id, kind: 'sensor', source: 'mountain-snow', basis: 'observed', label: `${s.name} snow station`, lat: s.lat, lon: s.lon, alt: s.z, t, expires: Math.min(now + 6 * HOUR, t + 12 * HOUR), props: { readings: readings([
       ['Snow on the ground', cm, 'cm'], ['Change in 24 hours', cm !== undefined && before ? Math.round(d!.v - before.v) : undefined, 'cm'], ['Water in the snow', w && w.v >= 0 ? w.v : undefined, 'mm'], ['Air', last?.[1], '°C'], ['Height', s.z, 'm']]), status: 'As it arrives, not yet checked by the Province' } });
   }
   const v = (f.valley ?? []).filter((x): x is number => typeof x === 'number'); if (v.length > 5) cold.push([VALLEY_Z, frost(v)]);
@@ -67,6 +67,8 @@ export default defineAdapter({
     const [depth, air, water, valley] = await Promise.allSettled([ctx.text(DATA + 'SD.csv', { timeoutMs: 60e3 }), ctx.text(DATA + 'TA.csv', { timeoutMs: 60e3 }), ctx.text(DATA + 'SW.csv', { timeoutMs: 60e3 }), ctx.json<any>(`${DAILY}${from}/..`)]);
     if (depth.status === 'rejected') throw depth.reason;
     const m = mountain({ depth: depth.value, air: ok(air), water: ok(water), valley: ok(valley)?.features?.map((x: any) => x.properties?.MEAN_TEMPERATURE) }, now);
+    // the cold so far barely changes in a day: when it is not told, the ice stays on the lakes rather than melt and come back
+    const was = (ctx.getEnv('snow')?.value as { frost?: [number, number][] } | undefined)?.frost; if (was && was.length > m.value.frost.length && (!ok(air) || !ok(valley)?.features)) m.value.frost = was;
     ctx.env('snow', m.value, m.t, 'observed'); ctx.setEntities(m.entities);
   },
 });

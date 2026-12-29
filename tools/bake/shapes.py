@@ -6,11 +6,11 @@ bake.json:  "gtfs": ["https://.../gtfs.zip", ...]   (tools/bake/world.sh downloa
 Rail, metro and tram routes are keyed by route_id, buses by their short name: a vehicle feed that reports the same
 route_id has its trains drawn on these lines."""
 import sys, os, re, json, csv, io, zipfile, gzip, collections, pickle, numpy as np, shapely
-from shapely.geometry import box
 from scipy import ndimage
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
 from levels import levels, snap
+from cut import pieces
 
 GEO, OUT = sys.argv[1:3]
 # the city's railways from OpenStreetMap, with their tunnels and bridges: where each rail route runs below or above the ground
@@ -31,16 +31,8 @@ def height(x, n):
     i, j = fx.astype(int), fn.astype(int); a, b = fx - i, fn - j
     return (HG[j, i] * (1 - a) + HG[j, i + 1] * a) * (1 - b) + (HG[j + 1, i] * (1 - a) + HG[j + 1, i + 1] * a) * b
 
-LIMIT = box(X0 - 2000, N0 - 2000, X1 + 2000, N1 + 2000)
+LIMIT = (X0 - 2000, N0 - 2000, X1 + 2000, N1 + 2000)
 rail, bus = {}, {}
-
-def clip_ls(g):
-    r = shapely.intersection(g, LIMIT)
-    for p in shapely.get_parts(r):
-        if p.geom_type == 'LineString' and p.length > 80:
-            yield p
-        elif p.geom_type in ('MultiLineString', 'GeometryCollection'):
-            yield from clip_ls(p)
 
 # GTFS route_type (basic and extended) -> how the line is drawn. Ferries and cable cars are left to their positions.
 def kind(t):
@@ -87,7 +79,7 @@ def load_gtfs(zip_path):
             continue
         x, n = fwd(a[:, 1], a[:, 2])
         raw = shapely.LineString(np.column_stack([x, n]))
-        for seg in clip_ls(raw):
+        for seg in pieces(raw, *LIMIT):   # the longest first: only three are kept for each direction
             g = seg.simplify(4)
             for rname, d, rid in want[sid]:
                 if any(g.hausdorff_distance(o) < 40 for o in seen[rname, d]) or len(seen[rname, d]) >= 3:

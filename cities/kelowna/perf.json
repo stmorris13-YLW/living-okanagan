@@ -1,0 +1,16 @@
+{
+  "about": "The ten views the speed of the map is measured on: docs/PERFORMANCE.md. pose is [x, z, dist, az, tilt] as in the address of the page, light the hour, season a preview. Changing a view ends its history.",
+  "at": "2026-07-15T19:00:00Z",
+  "views": [
+    { "name": "Opening view", "pose": [-1300, 900, 9000, 20, 26], "light": 13, "shows": "what every visitor loads first: the lake, the bridge and downtown" },
+    { "name": "Downtown Kelowna", "pose": [0, -150, 2600, 40, 28], "light": 13, "shows": "buildings, streets and trees at full detail" },
+    { "name": "Downtown Kelowna at night", "pose": [0, -150, 2600, 40, 28], "light": 23, "shows": "street lamps and windows, without the sun's shadows" },
+    { "name": "The Sails and the marina", "pose": [-200, 60, 420, 115, 22], "light": 13, "shows": "close up: landmarks, docks, boats and street trees" },
+    { "name": "Knox Mountain", "pose": [817, -2600, 4200, 170, 22], "light": 13, "shows": "woods on a slope, with the town behind" },
+    { "name": "Kelowna Airport", "pose": [8500, -7600, 5000, 60, 28], "light": 13, "shows": "open ground, runway and fields" },
+    { "name": "Big White runs in snow", "pose": [40500, 17700, 6500, -8, 26], "light": 12, "season": "snow", "shows": "forest, ski runs and lifts, with snow falling" },
+    { "name": "Downtown Vernon", "pose": [16420, -41840, 1250, -25, 34], "light": 13, "shows": "a second town, far from the middle of the map" },
+    { "name": "Penticton", "pose": [-6900, 43600, 8000, 0, 28], "light": 13, "shows": "the south end: a whole town, its lake and the orchards" },
+    { "name": "Whole valley", "pose": [6500, 13500, 130000, 10, 27], "light": 13, "shows": "everything from afar: the distant terrain and skyline" }
+  ]
+}

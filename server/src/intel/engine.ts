@@ -14,6 +14,10 @@ export interface Ctx {
 }
 export interface Rule { id: string; run(c: Ctx): void }
 
+/** When a remark dates from: now, unless it rests on instruments alone, whose newest reading may be hours old when their source is silent. */
+const GAUGES = ['sensor', 'gauge', 'buoy'];
+const read = (l: (CityEvent | Entity)[], now: number) => (l.length && l.every((e) => GAUGES.includes(e.kind)) ? Math.min(now, Math.max(...l.map((e) => e.t))) : now);
+
 /** Cross-source pattern matching. Each tick recomputes the current set; stale observations fall away. */
 export class Intelligence {
   private stats = new Map<string, { mean: number; v: number; n: number; at: number }>();
@@ -30,7 +34,7 @@ export class Intelligence {
         if (now - s.at > 55e3) { const a = Math.max(0.02, 1 / (s.n + 1)), d = v - s.mean; s.mean += a * d; s.v = (1 - a) * (s.v + a * d * d); s.n++; s.at = now; this.stats.set(key, s); } return out;
       },
       seenBefore: (key, ttl) => { const t = this.memory.get(key); this.memory.set(key, now); return t !== undefined && now - t < ttl; },
-      emit: (o) => { const ev = o.evidence ?? []; mine.set(o.id, { ...o, t: o.t ?? now, evidence: ev.map((e) => e.id).slice(0, 12), sources: [...new Set([...(o.sources ?? []), ...ev.map((e) => e.source)])], expires: o.expires ?? now + 90e3 }); },
+      emit: (o) => { const ev = o.evidence ?? []; mine.set(o.id, { ...o, t: o.t ?? read(ev, now), evidence: ev.map((e) => e.id).slice(0, 12), sources: [...new Set([...(o.sources ?? []), ...ev.map((e) => e.source)])], expires: o.expires ?? now + 90e3 }); },
     };
     for (const r of this.rules) { try { r.run(c); } catch (e) { console.error(`rule ${r.id}:`, e); } }
     for (const o of mine.values()) { this.store.putObservation(o); if (this.written.get(o.id) !== o.text) { this.written.set(o.id, o.text); try { this.db?.writeObs(this.store.observations.get(o.id)!); } catch { /* history optional */ } } }

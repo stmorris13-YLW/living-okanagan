@@ -3,15 +3,18 @@ import { HttpError, type FetchOpts } from './adapter.ts';
 /** Deliberately generic: no project, operator or contact. Operators may set their own identity with USER_AGENT. */
 export const userAgent = () => process.env.USER_AGENT || 'open-data-client/1.0';
 interface Cached { etag?: string; modified?: string; body: Buffer }
+const keyOf = (url: string, o: FetchOpts) => url + '\n' + (o.body ?? '');
 
 /** Conditional-request aware fetcher, one per adapter. */
 export class Http {
   private cache = new Map<string, Cached>();
   lastLatency = 0;
   constructor(private signal: AbortSignal) {}
+  /** Ask for everything afresh next time: an answer that could not be used must not be confirmed by a 304. */
+  forget(url?: string, o: FetchOpts = {}) { if (url === undefined) this.cache.clear(); else this.cache.delete(keyOf(url, o)); }
 
   async buffer(url: string, o: FetchOpts = {}): Promise<Buffer> {
-    const t0 = performance.now(), key = url + '\n' + (o.body ?? ''), hit = this.cache.get(key);
+    const t0 = performance.now(), key = keyOf(url, o), hit = this.cache.get(key);
     const headers: Record<string, string> = { 'user-agent': userAgent(), accept: '*/*', ...o.headers };
     if (hit?.etag) headers['if-none-match'] = hit.etag;
     if (hit?.modified) headers['if-modified-since'] = hit.modified;
@@ -40,6 +43,6 @@ export class Http {
   async text(url: string, o?: FetchOpts) { return (await this.buffer(url, o)).toString('utf8'); }
   async json<T>(url: string, o?: FetchOpts): Promise<T> {
     const s = await this.text(url, o);
-    try { return JSON.parse(s); } catch { throw new Error(`not JSON from ${new URL(url).host}: ${s.slice(0, 80).replace(/\s+/g, ' ')}`); }
+    try { return JSON.parse(s); } catch { this.forget(url, o); throw new Error(`not JSON from ${new URL(url).host}: ${s.slice(0, 80).replace(/\s+/g, ' ')}`); }
   }
 }
