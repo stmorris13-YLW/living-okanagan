@@ -26,7 +26,7 @@ export class Burned {
   constructor(/** is a place under a lake? */ private wet: (x: number, z: number) => boolean) {}
   async load() {
     try {
-      const r = await fetch('/city/burned.json', { priority: 'low' }); if (!r.ok) return false; const d = (await r.json()) as File; if (!d.fires?.length) return false; this.file = d; this.year = d.to; this.years = new Set(d.fires.map((f) => f.y)); return true;
+      const r = await fetch('/city/burned.json', { priority: 'low' }); if (!r.ok) return false; const d = (await r.json()) as File; if (!d.fires?.length) return false; this.file = d; this.show(this.year || d.to); this.years = new Set(d.fires.map((f) => f.y)); return true;
     } catch { return false; /* a city without them */ }
   }
   /** the picture is made the first time it is asked for */
@@ -39,7 +39,8 @@ export class Burned {
   }
   /** the lakes are found by their height: again, on heights that are better known now */
   again() { if (!this.tex) return; if (U.uWarm.value === this.tex) { U.uWarm.value = null; if (!this.on) U.uWarmOn.value = 0; } this.tex.dispose(); this.tex = null; this.drawn = 0; }
-  show(year: number) { const f = this.file; if (f) this.year = Math.max(f.from, Math.min(f.to, Math.round(year))); }
+  /** asked for before the list is here, the year waits for it */
+  show(year: number) { const f = this.file; this.year = f ? Math.max(f.from, Math.min(f.to, Math.round(year))) : year; }
   play() { const f = this.file; if (!f) return; if (this.playing) { this.playing = false; return; } if (this.year >= f.to) this.year = f.from; this.playing = true; this.wait = MS * 3; }
   update(dt: number) {
     if (this.on && this.file) {

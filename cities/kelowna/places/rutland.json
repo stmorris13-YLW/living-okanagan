@@ -1,5 +1,6 @@
 {
   "order": 100,
+  "group": "Central Kelowna",
   "places": [
     ["Rutland town centre", {"x": 7700, "z": -280, "dist": 620, "az": 20, "tilt": 34}],
     ["Rutland", {"x": 7650, "z": -250, "dist": 4200, "az": 20, "tilt": 32}],

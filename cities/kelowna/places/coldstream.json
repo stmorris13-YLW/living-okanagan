@@ -1,5 +1,6 @@
 {
   "order": 125,
+  "group": "North Okanagan",
   "landmarks": [
     {"name": "Coldstream Park", "kind": "Community park", "at": [19058, 37208], "km": 2.4, "about": "A playground, a ball diamond and a picnic shelter. Looked after by the District of Coldstream. Open from 7 am to dusk, unless a sign says otherwise.", "link": ["District of Coldstream", "https://www.coldstream.ca/parks-recreation"]},
     {"name": "Creekside Park", "kind": "Sports park", "at": [17508, 37592], "km": 2.6, "about": "Ball diamonds and other sports grounds, next to the Coldstream Skatepark. Looked after by the District of Coldstream. Open from 7 am to dusk, unless a sign says otherwise.", "link": ["District of Coldstream", "https://www.coldstream.ca/parks-recreation"]},

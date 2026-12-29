@@ -56,6 +56,9 @@ Then check what it guessed:
   what `city.json` has, by `order` and then by name. A landmark's name may be in one file only. Kelowna is the example.
 - **`rinks`.** Outdoor ice: `{ "name": "...", "at": [-45, 137], "size": [58, 22.5], "bearing": 7.7, "season": ["2026-12-21", "2027-02-28"], "hours": [6, 23] }`.
   There is ice for the season and simulated skaters in the hours. Change the season every year.
+- **`cards`.** `true` gives everything one clicks the one card, with basis, age and source under its name ([ARCHITECTURE.md](../ARCHITECTURE.md#what-a-click-selects)). It needs source records that name their layers in `shows`, or much will say "not known".
+- **`conditions`.** Turns the Instruments panel into a summary of present conditions, with two or three places side by side ([IOT.md](IOT.md#present-conditions-and-places-side-by-side)). `watch` lists feeds of what may be going on: `{ "source": "drivebc", "name": "Highways", "none": "Nothing reported", "page": ["DriveBC", "https://www.drivebc.ca/"] }`,
+  where `none` is said only while the feed answers and `page` is the official page: an event's own address is shown beside it only if it is https and on the same host. `glance` lists the instruments told of first: `{ "name": "Air, Kelowna Airport", "of": "weather-stations:1123939", "what": "c" }`; `what` is `c` or `wind` for a weather station, `snow` for a snow station, and left out for a first reading. Left out, a city keeps the plain list. Kelowna is the example.
 - **`ski`.** For a place with a ski hill: `{ "season": ["2026-12-03", "2027-04-04"], "hours": [9.25, 16], "lifts": { "Lara's Gondola": [7.75, 22] } }`.
   The bake finds the lifts and runs by itself. This says when the chairs go round, since no lift company publishes which are
   running, and they are marked simulated. Left out, they stand still. `"then": ["2027-02-01", [8.5, 15.5]]` gives other hours from a day on, and

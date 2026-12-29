@@ -1,5 +1,6 @@
 {
   "order": 120,
+  "group": "Lake Country",
   "places": [
     ["Lake Country", {"x": 6900, "z": -16600, "dist": 12000, "az": 20, "tilt": 30}],
     ["Wood Lake and Oyama", {"x": 7900, "z": -22800, "dist": 9000, "az": -18, "tilt": 26}],

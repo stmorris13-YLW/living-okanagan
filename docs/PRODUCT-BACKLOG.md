@@ -89,12 +89,12 @@ Search, navigation, layer management, identification, saved locations, measureme
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-001](#map-001--universal-map-search) | Universal map search | P0 | L | autonomous | in_progress |
-| [MAP-002](#map-002--central-layer-management-interface) | Central layer management interface | P0 | L | assessment first | proposed |
-| [MAP-003](#map-003--universal-identify-and-information-panels) | Universal identify and information panels | P0 | L | assessment first | proposed |
-| [MAP-004](#map-004--camera-presets-and-navigation) | Camera presets and navigation | P1 | M | autonomous | proposed |
+| [MAP-002](#map-002--central-layer-management-interface) | Central layer management interface | P0 | L | assessment first | in_progress |
+| [MAP-003](#map-003--universal-identify-and-information-panels) | Universal identify and information panels | P0 | L | assessment first | in_progress |
+| [MAP-004](#map-004--camera-presets-and-navigation) | Camera presets and navigation | P1 | M | autonomous | in_progress |
 | [MAP-005](#map-005--saved-locations-and-bookmarks) | Saved locations and bookmarks | P2 | M | autonomous | proposed |
 | [MAP-006](#map-006--distance-area-and-elevation-measurement) | Distance, area and elevation measurement | P2 | M | autonomous | proposed |
-| [MAP-007](#map-007--shareable-map-views-and-deep-links) | Shareable map views and deep links | P1 | M | autonomous | proposed |
+| [MAP-007](#map-007--shareable-map-views-and-deep-links) | Shareable map views and deep links | P1 | M | autonomous | in_progress |
 | [MAP-008](#map-008--mobile-interaction-improvements) | Mobile interaction improvements | P1 | L | assessment first | proposed |
 | [MAP-009](#map-009--guided-map-exploration) | Guided map exploration | P2 | M | assessment first | proposed |
 
@@ -118,8 +118,8 @@ Parks, beaches, trails, cycling, community amenities, points of interest, campin
 
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
-| [MAP-017](#map-017--regional-parks-and-conservation) | Regional parks and conservation | P1 | M | assessment first | proposed |
-| [MAP-018](#map-018--beaches-and-waterfront-discovery) | Beaches and waterfront discovery | P1 | M | assessment first | proposed |
+| [MAP-017](#map-017--regional-parks-and-conservation) | Regional parks and conservation | P1 | M | assessment first | in_progress |
+| [MAP-018](#map-018--beaches-and-waterfront-discovery) | Beaches and waterfront discovery | P1 | M | assessment first | in_progress |
 | [MAP-019](#map-019--hiking-and-walking-network) | Hiking and walking network | P1 | L | assessment first | proposed |
 | [MAP-020](#map-020--cycling-and-active-transportation) | Cycling and active transportation | P1 | L | assessment first | proposed |
 | [MAP-021](#map-021--community-amenities-and-facilities) | Community amenities and facilities | P1 | M | assessment first | proposed |
@@ -134,8 +134,8 @@ Environmental conditions, location comparisons, watersheds, lake ecosystems, wat
 
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
-| [MAP-026](#map-026--environmental-conditions-dashboard) | Environmental conditions dashboard | P1 | M | autonomous | proposed |
-| [MAP-027](#map-027--location-based-environmental-comparison) | Location-based environmental comparison | P1 | M | autonomous | proposed |
+| [MAP-026](#map-026--environmental-conditions-dashboard) | Environmental conditions dashboard | P1 | M | autonomous | in_progress |
+| [MAP-027](#map-027--location-based-environmental-comparison) | Location-based environmental comparison | P1 | M | autonomous | in_progress |
 | [MAP-028](#map-028--watershed-and-drainage-explorer) | Watershed and drainage explorer | P2 | L | assessment first | proposed |
 | [MAP-029](#map-029--lake-ecosystem-and-water-quality) | Lake ecosystem and water quality | P2 | L | assessment first | proposed |
 | [MAP-030](#map-030--historical-climate-explorer) | Historical climate explorer | P2 | L | assessment first | proposed |
@@ -149,7 +149,7 @@ Transport, transit, roads, utilities, floodplains, stormwater, development activ
 
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
-| [MAP-034](#map-034--regional-transport-network-explorer) | Regional transport network explorer | P1 | L | assessment first | proposed |
+| [MAP-034](#map-034--regional-transport-network-explorer) | Regional transport network explorer | P1 | L | assessment first | in_progress |
 | [MAP-035](#map-035--transit-network-and-service-coverage) | Transit network and service coverage | P2 | L | autonomous | proposed |
 | [MAP-036](#map-036--road-and-highway-infrastructure-explorer) | Road and highway infrastructure explorer | P2 | L | assessment first | proposed |
 | [MAP-037](#map-037--regional-utility-infrastructure) | Regional utility infrastructure | P2 | XL | human decision | proposed |
@@ -178,15 +178,15 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
-| [MAP-049](#map-049--unified-data-provenance-framework) | Unified data provenance framework | P0 | M | assessment first | proposed |
-| [MAP-050](#map-050--data-freshness-and-health-indicators) | Data freshness and health indicators | P0 | M | autonomous | proposed |
-| [MAP-051](#map-051--observed-versus-estimated-visual-language) | Observed versus estimated visual language | P0 | M | assessment first | proposed |
+| [MAP-049](#map-049--unified-data-provenance-framework) | Unified data provenance framework | P0 | M | assessment first | in_progress |
+| [MAP-050](#map-050--data-freshness-and-health-indicators) | Data freshness and health indicators | P0 | M | autonomous | in_progress |
+| [MAP-051](#map-051--observed-versus-estimated-visual-language) | Observed versus estimated visual language | P0 | M | assessment first | in_progress |
 | [MAP-052](#map-052--data-coverage-and-confidence-indicators) | Data coverage and confidence indicators | P1 | L | assessment first | proposed |
 | [MAP-053](#map-053--layer-loading-and-rendering-optimisation) | Layer loading and rendering optimisation | P1 | L | assessment first | proposed |
 | [MAP-054](#map-054--map-performance-monitoring) | Map performance monitoring | P1 | M | autonomous | in_progress |
 | [MAP-055](#map-055--graceful-external-data-failure-handling) | Graceful external data failure handling | P1 | M | autonomous | in_progress |
 | [MAP-056](#map-056--accessibility-and-keyboard-navigation) | Accessibility and keyboard navigation | P2 | L | assessment first | proposed |
-| [MAP-057](#map-057--reusable-regional-layer-architecture) | Reusable regional layer architecture | P0 | L | assessment first | proposed |
+| [MAP-057](#map-057--reusable-regional-layer-architecture) | Reusable regional layer architecture | P0 | L | assessment first | in_progress |
 
 ### Added on 25 December 2026
 
@@ -239,12 +239,12 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P0, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | People can see what the map can show, switch it on or off, and understand what each layer is, how it is known and how fresh it is. |
 | Scope | One panel for all layers: groups that suit this region, a filter, presets for common purposes, a line on source, basis and freshness for each, and the remembered choice. |
 | Not included | New data layers themselves; uploading one's own layers; editing data; a layer-ordering tool. |
-| What exists today | A Layers drawer exists (key `L`): grouped switches, counts, a note such as "simulated" or "estimate", choices kept in the browser, empty layers folded away. Groups come from Boston ("Harbor & sky", "Under the city"). No source, freshness, filter or presets there. |
+| What exists today | The Layers panel (key `L`) says under each layer where it comes from, how it is known and how old it is, with every source, its link and licence a press away. It has a filter, presets with Undo, and groups that the city names itself; layers a city does not have can be hidden. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. In Kelowna so far; the other cities keep their list. |
 | Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-03 |
 | Data | Needs each layer's source record and health, which `registry/` and `/api/sources` already hold for feeds. |
 | Technical | Extend `LAYERS` in `web/src/live/layers.ts` within the boundaries Q003 recommends. `LAYERS` is shared by every city: names and groups for this one belong in `city.json`. |
@@ -265,12 +265,12 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P0, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | Click anything and get the same kind of answer: what it is, what is known, how it is known, how old that is and who says so. |
 | Scope | One panel shape for every kind of feature; a stated order for what a click selects when things overlap; basis, source and age in the same place on each; related actions; what is near. |
 | Not included | New facts about features; editing; comments or reviews by visitors. |
-| What exists today | Cards exist for vehicles, instruments, cameras, events, buildings and landmarks, with a provenance line on live things and a "Nearby" list. Every kind of place has one shared card (`web/src/ui/place.ts`), with "representative" and "partly representative" beside the kind. |
+| What exists today | In Kelowna everything one clicks opens the same card, with one line under the name for how it is known, how old that is and who says so; pressed, it lists every source. What a click selects, and in which order, is in [ARCHITECTURE.md](../ARCHITECTURE.md) and has a test. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Lines and dots of overlays still open nothing. The other cities keep their cards. |
 | Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-02 |
 | Data | Needs source and basis for baked features, which today are described for the map as a whole and not for each feature. |
 | Technical | **Start from `web/src/ui/place.ts`; do not write another card.** What remains is to bring live things, buildings and overlays to the same structure, and to state the picking order. Text from feeds goes through `textContent`, as now. |
@@ -291,12 +291,12 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | People reach a good view quickly and never feel lost. |
 | Scope | Presets by region and theme, north and tilt controls that can be seen, a way back to the last view, a sense of scale and direction. |
 | Not included | Free-flight or first-person modes (MAP-046); recorded flights (MAP-044). |
-| What exists today | 38 named views in `city.json` (`places`), smooth flights, key `N` for north, "Look the same way" at highway cameras, ambient mode. No visible compass, scale bar or "back". |
+| What exists today | Named views in groups by region, a compass that is pressed for north, a scale that follows height and tilt, and Back to the view before a flight. Before that: smooth flights, key `N`, "Look the same way" at highway cameras, ambient mode. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. In Kelowna so far. |
 | Depends on | Hard: none. Soft: MAP-010. Shared: SI-01, SI-08 |
 | Data | None beyond the list of views. |
 | Technical | Views live in `city.json`; controls in `web/src/engine/camera.ts` and the tool rail. The number of views is growing with each neighbourhood, so they need grouping. |
@@ -366,12 +366,12 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | A link opens what the sender saw: the place, the view, the layers. |
 | Scope | Links that carry view, selected feature, layers, time of day and season preview; a Share button; a good preview title. |
 | Not included | A server-side link shortener; images made for each link. |
-| What exists today | The camera position is kept in the address (`#x,z,dist,az,tilt`), so views can be shared already. The selected feature, layers and time are not. The engine's roadmap names this as a known weakness. |
+| What exists today | The address carries the view, what is open, the layers, the time of day and the season, and a Share button copies it. Old links still open. Who opens a link sees the sender's layers for that visit and can go back to their own. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. In Kelowna so far. |
 | Depends on | Hard: MAP-001. Soft: MAP-002. Shared: SI-01 |
 | Data | None. |
 | Technical | The present form of the address must keep working. Features need identifiers that survive a map release (MAP-001, MAP-057). |
@@ -619,12 +619,12 @@ Accepted when:
 |---|---|
 | Epic | E03 — Regional discovery |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | Residents and visitors see which land is protected, by whom, and what can be done there. |
 | Scope | City, regional and provincial parks, protected and conservation areas across the valley, with manager, rules in brief and an official link. |
 | Not included | Trail detail (MAP-019), camping (MAP-023), live closures unless a feed is verified. |
-| What exists today | Parks are drawn and named from OpenStreetMap. Neighbourhood workstreams give cards to parks in their areas. 44 parks of Lake Country and Coldstream have a card that names who looks after them (Q025, by [WS-BATCH](workstreams/WS-BATCH.md), live). No layer of protected areas. |
+| What exists today | Parks are drawn and named from OpenStreetMap. Neighbourhood workstreams give cards to parks in their areas. 44 parks of Lake Country and Coldstream have a card that names who looks after them (Q025, by [WS-BATCH](workstreams/WS-BATCH.md), live). 22 of the 25 provincial parks, ecological reserves and protected areas on the map have one that names BC Parks (built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main); Ellison, Kekuli Bay and Campbell-Brown wait for the user. No layer of protected areas. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-03, SI-08. Data: official park boundaries: the Province's answered, terms not read; others not tested |
 | Data | [The report of Q008](DISCOVERY-DATA.md): the Province's open list of local and regional parks covers the region, and names who manages each. Park boundaries in OpenStreetMap and Overture, in use. |
 | Technical | A layer on the MAP-002 foundation and cards in the shared form. One park has one card, whichever workstream wrote it. |
@@ -644,12 +644,12 @@ Accepted when:
 |---|---|
 | Epic | E03 — Regional discovery |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | People find a beach that suits them: sand or stones, washrooms, dogs, boat launch. |
 | Scope | Finding and comparing public beaches and waterfront access along all lakes in the map, using shapes and facts that exist. |
 | Not included | Drawing Kelowna's beaches, washrooms and launches, which WS-BEACHES does; lifeguard or water-safety advice. |
-| What exists today | Beaches are on the map as ground. WS-BEACHES has cards for ten Kelowna beaches and washrooms on its branch. |
+| What exists today | Six public beaches of Penticton have a card, each saying what is not known, such as lifeguards and washrooms. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Sudbury Beach waits for the user. WS-BEACHES has cards for ten Kelowna beaches and washrooms on its branch. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010, MAP-029, MAP-051. Shared: SI-02, SI-07, SI-08, SI-09. Data: beach facts outside Kelowna: not collected |
 | Data | Facts for beaches outside Kelowna are not collected. Water quality for swimming: see MAP-029. |
 | Technical | A view over facts held by WS-BEACHES; agree on their format with it before starting. |
@@ -843,12 +843,12 @@ Accepted when:
 |---|---|
 | Epic | E04 — Environmental intelligence |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | One look answers "what is it like out there": weather, air, lakes, snow, fire and roads. |
 | Scope | A summary of present conditions for the valley, with each figure linked to its instrument on the map and its age shown. |
 | Not included | Forecasts of our own, health or safety advice, replacing official warnings. |
-| What exists today | An Instruments panel exists (key `I`): temperature by height, wind, water against its usual range, air quality and snow. Alerts, fires and roads are elsewhere. |
+| What exists today | In Kelowna the Instruments panel (key `I`) is "Conditions now": alerts, wildfires, lightning and highways with their official pages, then what the instruments say, each figure with its age and source; what is late or silent says so. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. The other cities keep the Instruments panel. |
 | Depends on | Hard: MAP-003, MAP-050. Soft: MAP-002, MAP-051. Shared: SI-01 |
 | Data | Feeds already in use: Environment Canada, Water Survey of Canada, provincial snow stations, BC Wildfire Service, DriveBC. |
 | Technical | Extend `web/src/ui/readings.ts`; no second panel. Figures say observed or estimated in the MAP-051 form. |
@@ -869,12 +869,12 @@ Accepted when:
 |---|---|
 | Epic | E04 — Environmental intelligence |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | People compare two places: is it warmer in Penticton, clearer in Vernon, snowier at Big White? |
 | Scope | Two or three chosen places side by side: temperature, wind, air, snow, height. |
 | Not included | Property or liveability scores, rankings of communities. |
-| What exists today | The map uses the nearest stations for where one looks. No side-by-side view. |
+| What exists today | Two or three places side by side in the same panel: temperature, wind, air, snow and height, each with the station that speaks for it and how far away that is, or a word that none is near enough. How near is near enough stands in `web/src/live/conditions.ts`. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. In Kelowna so far. |
 | Depends on | Hard: MAP-026, MAP-051. Soft: MAP-052. Shared: SI-01 |
 | Data | Same feeds as MAP-026. Distance to the nearest station varies and decides how far a figure can be trusted. |
 | Technical | Uses `web/src/live/field.ts`, which already leaves blank what nobody measures. |
@@ -1040,12 +1040,12 @@ Accepted when:
 |---|---|
 | Epic | E05 — Infrastructure and mobility |
 | Priority and effort | P1, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | People understand how the region connects: roads, buses, airports, paths and water. |
 | Scope | One view of all modes with their main nodes and connections between communities. |
 | Not included | Trip planning; live detail that belongs to MAP-035 and MAP-036. |
-| What exists today | Live buses in three systems, aircraft, highway conditions, streets. No overview of the network. |
+| What exists today | Highways, buses between towns in three systems, where a bus runs on a Sunday, rail trails and airports as layers, each with its source and date, and a tour of six stops, "valley-connects". Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Beside them the live buses, aircraft and highway conditions there were. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-020, MAP-035, MAP-036. Shared: SI-03. Data: intercity services: no source verified |
 | Data | BC Transit, DriveBC and OpenStreetMap, in use. Intercity buses: no usable source, and [the assessment](TRANSPORT-NETWORK.md) says why. The user decided on 29 December 2026 to leave them as a gap that is named. |
 | Technical | A combination of layers that exist, on the MAP-002 foundation. |
@@ -1409,12 +1409,12 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P0, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | For anything on the map, anyone can find out where it comes from and on what terms. |
 | Scope | One way to link every layer, baked feature and overlay to its source record, with rules for new work and a check that fails when a source is missing. |
 | Not included | New sources; rewriting the existing registry. |
-| What exists today | Strong for feeds: `registry/` records provider, licence, limits and tests, and the page lists them. Baked sources are recorded too, but features and layers do not point to them, and some credits are written by hand in `city.json`. |
+| What exists today | Every layer, overlay and drawn part of the ground names its source record, and a test fails when one does not; credits are checked against the records. [How a record is filled in](ADAPTERS.md#what-a-record-says-for-the-map). Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. About names a building's sources for all buildings together, not for each. |
 | Depends on | Hard: none. Soft: none. Shared: SI-08, SI-11 |
 | Data | The registry, `DATA_SOURCES.md`, `city.json` credits. |
 | Technical | Extend `SourceRecord` in `shared/model.ts` and the registry; no second catalogue. `DATA_SOURCES.md` is generated and not edited by hand. |
@@ -1435,12 +1435,12 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P0, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | People can tell at a glance whether what they see is current. |
 | Scope | The age of each layer and figure, with limits for "current", "late" and "stopped" by source; a summary for the whole map. |
 | Not included | Alerting staff (MAP-054); fixing feeds. |
-| What exists today | Each feed has a state (ok, stale, error, dormant) and cards show an age. Baked data has no visible age: land cover is from 2020 and building heights from 2021. |
+| What exists today | Each baked record says what time it describes, or that it is not known; each live one has limits after which it is late or stopped. Shown under each layer and on each card in Kelowna. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. The one line on the state of all feeds (D5) is not built. The limits are to be looked at again at the end of January 2027 (D4). |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-11 |
 | Data | `/api/sources`; dates of baked sources need to be collected. |
 | Technical | Extends the status line and cards. A baked date belongs in the source record. |
@@ -1460,12 +1460,12 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P0, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | Nobody mistakes a guess for a measurement. |
 | Scope | One vocabulary and one look for observed, estimated, scheduled, historical, simulated and representative, on cards, layers, legends and the map itself. |
 | Not included | New data; changing what is estimated. |
-| What exists today | Five vocabularies side by side ([the count](DATA-TRUST.md)): the model's basis, "representative" on cards, the certainty of City activity's remarks, the class of a source, and the free notes of layers. On the map surface itself nothing marks an estimate. |
+| What exists today | Six words for how a thing is known, with a sign each, in `shared/known.ts`: observed, recorded, estimated, scheduled, historical, simulated. They stand on cards, layers and keys, not on the map's surface (D3). Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Not done: the signs in About and on the keys everywhere, the texts in the agreed words, and the test with visitors: steps 6 to 8 of [the assessment](DATA-TRUST.md#the-steps). |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-02, SI-11 |
 | Data | None. |
 | Technical | Join two vocabularies: `Basis` in `shared/model.ts` and `shape` in `place.ts`. The certainty of notices (observed, correlation, inferred) is a third. |
@@ -1610,12 +1610,12 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P0, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | New layers are added quickly, look and behave alike, and do not cause conflicts between workstreams. |
 | Scope | **Assessment first (Q003).** How a layer declares its data, source, basis, drawing, picking, card, search entries and legend, once. Then only the changes the user approves. |
 | Not included | A rewrite; changing the renderer; moving finished workstreams onto a new pattern without need. |
-| What exists today | [The assessment](LAYER-ARCHITECTURE.md): three ways that work well carry 55 of 65 layers, and no new architecture is needed. Branches conflicted in `main.ts` three times in 116 merges, not since 25 December 2026. |
+| What exists today | [How to add a layer](ADDING-A-LAYER.md), and a test and a script that hold the present list; steps 1 to 5 of [the assessment](LAYER-ARCHITECTURE.md#the-steps) are done. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. No common framework, as decided (L1). |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-01, SI-03 |
 | Data | None. |
 | Technical | The engine names no place, and other cities use it. Any change has to be possible in small steps, each leaving every city as it was. |

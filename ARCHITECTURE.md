@@ -71,6 +71,12 @@ and a picture, which the server relays (`/city/tours/audio/...`, `/city/tours/im
 foot of the screen runs one (`web/src/live/tours.ts`). Boston's come from `cities/boston/bake/tours.py`, which needs a free National
 Park Service key at bake time only.
 
+**Links.** The address bar shows the camera (`#x,z,dist,az,tilt`). The Share button makes a longer address that also has the layers that
+differ from the map's own choice, the light, the season or weather preview, and the lasting name of what is open (`idOf` in
+`web/src/ui/search.ts`). `web/src/ui/link.ts` writes and reads it, strictly, since anyone can write one; `web/src/ui/share.ts` opens one.
+A link's layers stand for the visit and are never saved as the visitor's own (`lendLayers` in `web/src/live/layers.ts`). What moves on, such
+as a bus, is not put in a link, and the page says so. Every city opens links; the button shows where `city.json` has `"share": true`.
+
 **The city in a year.** A city may bake, for each vertex of its building tiles, the year its building was built: `years/meta.json`
 and `years/<kind>/<tx>_<ty>.bin` (runs of count and year). The building shader throws away a vertex whose year is later than the
 one shown (`uYear`), in the picture and in the shadows alike; a tile without years always shows. The tiles are not changed, and
@@ -123,6 +129,35 @@ Boston's are made by `cities/boston/bake/fetch_records.py` and `records.py`, the
 - **ski, golf**: what the tiles have of them (`ski.json`, `golf.json`), and what goes round on them by the season and the hour. Nobody publishes
   who rides or plays, so chairs, golfers and carts are simulated and marked so. Both draw through `props.ts`: a few boxes, instanced, kept a few pixels wide.
 - **Exaggeration:** models grow as you zoom out so they stay legible. Aircraft altitude is compressed above 250 m.
+
+## What a click selects
+
+Where things lie over one another, a click opens the first of these that is there. The order is a list in `web/src/ui/pick.ts`, and `tests/pick.test.ts` holds it and this page together.
+
+1. **A mark** (`mark`): a thing or an event from a feed, or a place such as a winery or a court. The nearest one whose circle, a third larger than drawn, holds the pointer.
+2. **A vehicle** (`vehicle`): a bus, train, plane or boat within 18 pixels, the nearest first.
+3. **A planned building** (`planned`), if it stands before the one that is there today. Buildings are asked about closer than 5 m a pixel.
+4. **A building** (`building`), the first the eye meets. If a place with a card has its name, that card opens.
+5. **A written name** (`name`) of a place that has a card, within 5 pixels, or 15 for a finger. So a landmark without a building opens by its name.
+6. **A golf course** (`course`), pressed on anywhere inside its outline: the smallest there, closer than 14 m a pixel, with its layer on.
+7. **A trail** (`trail`), within 9 pixels, closer than 60 m a pixel, with its layer on.
+
+Nothing there closes the card that is open. On a phone a press beside an open panel puts the panel away, and then opens only a mark or a vehicle. A double click follows a vehicle, or else moves closer.
+
+**Drawn, but not selectable:**
+
+- every overlay, that is each layer whose id begins with `o:`: pipes, highways, bus routes, rail trails, airports and whatever is added that way. Its source, basis and age are in the Layers panel;
+- pictures on the land: `radar`, `wind`, `warmth`, `burned`;
+- ski `lifts` and `runs`: search opens their cards;
+- `traffic`, which is simulated, and `trees` and `clouds`;
+- the lines and areas that belong to an event, such as a closed road: its mark opens it;
+- the ground itself, streets, water, lamps, and the outlines of neighbourhoods. Streets and lakes have cards by search.
+
+**One card.** Whatever is opened has its parts in one order, `laid()` in `web/src/ui/place.ts`: what it is, its name, how it is known with its age and source, a picture, what to say, what can be done, the facts, what is near, the small print.
+A city turns this on with `cards` in its `city.json`; without it live things, events and buildings keep the cards they had. The line of basis, age and source is made in `web/src/live/thing-trust.ts`: a live thing answers with its own basis and time,
+and its source record says when that is late; a place answers with the records of its layers, cut down to the sources its card names. What no record says is "not known".
+
+**Conditions now.** `web/src/live/conditions.ts` chooses the station that speaks for a place and is free of the page; `web/src/ui/conditions.ts` draws the panel. It is made anew every five seconds, and `settle()` in `web/src/ui/settle.ts` carries only the differences into what stands, so that focus, typing and a held press are left alone.
 
 ## Server (`server/src`)
 

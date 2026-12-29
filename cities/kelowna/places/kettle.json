@@ -1,5 +1,6 @@
 {
   "order": 90,
+  "group": "Central Kelowna",
   "places": [
     ["Kettle Valley", {"x": -1450, "z": 10400, "dist": 4000, "az": 150, "tilt": 28}],
     ["Quilchena Park, Kettle Valley", {"x": -1645, "z": 10440, "dist": 260, "az": 35, "tilt": 40}],

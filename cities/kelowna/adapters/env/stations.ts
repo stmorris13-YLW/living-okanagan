@@ -32,6 +32,8 @@ export function wind(p: P): { kmh: number; deg?: number; ten: boolean } | undefi
   for (const k of SPEED) { const kmh = between(val(p, 'avg_wnd_spd_' + k), 0, 250); if (kmh === undefined) continue; const deg = between(val(p, 'avg_wnd_dir_' + k), 0, 360); return { kmh, deg: kmh < 1 ? undefined : deg, ten: k.startsWith('10m') }; }
   return undefined;
 }
+/** published to a hundredth of a degree: so far off, in metres, may its place be */
+const cut = (v: number) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6;
 const key = (p: P) => String(p['msc_id-value'] ?? p['stn_nam-value'] ?? '');
 
 /** Adds air temperatures to what is held of each station and forgets what is over a day old, and a little more so that the newest can be set beside the same hour yesterday. */
@@ -60,6 +62,7 @@ export function stations(list: F[], held: Map<string, [number, number][]>, now: 
         readings: list2, ...(w?.deg !== undefined ? { 'Wind from the': from(w.deg) } : {}),
         // for the wind drawn over the map and the weather of each place (web/src/live/field.ts)
         met: { c, ...(w ? { mps: Math.round((w.kmh / 3.6) * 10) / 10, deg: w.deg, h: w.ten ? 10 : Number.isFinite(low) && low > 0 ? low : undefined } : {}), hum, wet, sun },
+        ...(cut(lat) && cut(lon) ? { place: { rough: 1000 } } : {}),
         trace: trace(day, 'Air', '°C', now, 1), 'Run by': OWNER[who] ?? who,
         ...(farm ? { status: `Wind measured ${Number.isFinite(low) && low > 0 ? Math.round(low * 10) / 10 : 1.5} m above the ground; place given to about 1 km` } : {}),
       },

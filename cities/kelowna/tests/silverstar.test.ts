@@ -27,6 +27,6 @@ describe('SilverStar and Big White', () => {
   });
   it('gives no reserve a second name where the map grew: Okanagan 1 keeps the one it had', () => {
     const bake = JSON.parse(readFileSync(new URL('../bake.json', import.meta.url), 'utf8')); expect(bake.called['Okanagan 1']).toBe(''); expect(bake.lit).toContain('SilverStar');
-    expect((CITY.landmarks ?? []).filter((l) => l.at[1] > 49300).map((l) => l.name)).toEqual(['SilverStar']);
+    expect((CITY.landmarks ?? []).filter((l) => l.at[1] > 49300).map((l) => l.name).sort()).toEqual(['Silver Star Provincial Park', 'SilverStar']);
   });
 });

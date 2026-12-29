@@ -24,7 +24,7 @@ export function air(obs: F[], fcst: F[], now: number): Entity[] {
     const r = risk(v), scale = (n: number) => (n > 10 ? '10+' : String(n));
     out.push({
       id: 'air-quality-health:' + id, kind: 'sensor', source: 'air-quality-health', basis: 'observed', label: `Air quality, ${last.properties.location_name_en}`, lat, lon, t, expires: t + 4 * HOUR,
-      props: { readings: [{ name: 'Air Quality Health Index', value: v, unit: '' }], chip: `AQHI ${scale(v)}`, risk: r, ...(worst ? { 'Highest forecast in 24 hours': `${scale(worst)} (${risk(worst).toLowerCase()})` } : {}), advice: ADVICE[r], scale: '1 to 3 is low risk, 4 to 6 moderate, 7 to 10 high', trace: trace(l.map((f) => [at(f), Math.max(1, f.properties.aqhi)]), 'Air Quality Health Index', '', now, 1) },
+      props: { readings: [{ name: 'Air Quality Health Index', value: v, unit: '' }], /* given to a whole minute of arc, and it speaks for a wide area */ place: { rough: 2000 }, chip: `AQHI ${scale(v)}`, risk: r, ...(worst ? { 'Highest forecast in 24 hours': `${scale(worst)} (${risk(worst).toLowerCase()})` } : {}), advice: ADVICE[r], scale: '1 to 3 is low risk, 4 to 6 moderate, 7 to 10 high', trace: trace(l.map((f) => [at(f), Math.max(1, f.properties.aqhi)]), 'Air Quality Health Index', '', now, 1) },
     });
   }
   return out;

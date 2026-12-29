@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// layers.ts reads the city's words once, when it loads; each case loads it fresh with its own city text.
+// layers.ts reads the city's words once, when it loads; each case loads it fresh with its own city text, and with all of the table: a city may leave rows out.
 async function withText(text?: Record<string, unknown>) {
   vi.resetModules();
-  vi.doMock('../shared/city.ts', async (orig) => { const m = await orig<typeof import('../shared/city.ts')>(); return { ...m, CITY: { ...m.CITY, text } }; });
+  vi.doMock('../shared/city.ts', async (orig) => { const m = await orig<typeof import('../shared/city.ts')>(); return { ...m, CITY: { ...m.CITY, text, layers: undefined } }; });
   return import('../web/src/live/layers.ts');
 }
 

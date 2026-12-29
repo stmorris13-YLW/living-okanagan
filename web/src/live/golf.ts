@@ -12,6 +12,8 @@ import { boxes, CLOTH, DARK, GLASS, instanced, OWN, SKIN, WHITE, type Instances 
  * are simulated, and which tee plays to which green is worked out from the map (tools/bake/golf.py). What is known about each
  * course (holes, par, who designed it, its season) is the city's own file, cities/<id>/static/courses.json.
  */
+/** what the traced fairways were traced from */
+const SPACE: [string, string] = ['Copernicus programme', 'https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2'];
 export interface Course { n: string; /** a point on it: x, north */ c: [number, number]; /** hectares */ a: number; /** rings round it: x, north, x, north … */ o: number[][]; greens: [number, number][]; /** x, north, bearing of the long side, length, width */ tees: [number, number, number, number, number][]; /** tee to green, in an order to walk them */ holes: number[][]; /** down the middle of fairways seen from space, where the map has none */ lanes: number[][]; k: Record<string, number> }
 export interface Part { n: string; holes?: number; par?: number | string; yards?: number; by?: string; year?: number }
 export interface Facts extends Part { /** latitude, longitude */ at: [number, number]; /** what it is, when not a golf course */ k?: string; t?: string; u?: string; /** where the facts were read */ s?: string[]; season?: [string, string]; /** shut for good, or nothing says it has opened again */ closed?: boolean; parts?: Part[] }
@@ -170,6 +172,6 @@ export class Golf {
     if (walks && p === 'summer') acts.push(['Back to today', () => this.env.setPreview(null)]); else if (walks && out) acts.push(['See it in summer', () => this.env.setPreview('summer')]);
     const drawn = [walks ? (out ? 'This is outside its usual season, so no golfers are drawn.' : 'The golfers and carts are simulated, and the order of the holes is a guess from the map.') : null, c?.lanes.length ? 'The fairways were traced from satellite pictures. The greens, tees and bunkers are not mapped yet, so none are drawn.' : c && !c.greens.length ? 'Only the outline of this course is mapped.' : null].filter(Boolean).join(' ');
     const src = [...(f?.s ?? []), ...(f && !f.k && !f.closed && !f.season ? this.sources : [])];
-    return { text: f?.t, open, rows, acts, site: f?.u, drawn, from: [...(c ? MAP.slice(0, 1) : []), ...sites(src)] };
+    return { text: f?.t, open, rows, acts, site: f?.u, drawn, from: [...(c ? MAP.slice(0, 1) : []), ...(CITY.cards && c?.lanes.length ? [SPACE] : []), ...sites(src)] };
   }
 }

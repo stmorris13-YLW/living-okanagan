@@ -1,5 +1,6 @@
 {
   "order": 80,
+  "group": "Central Kelowna",
   "places": [
     ["Knox Mountain", {"x": 817, "z": -2600, "dist": 4200, "az": 170, "tilt": 22}],
     ["Crown Lookout", {"x": 434, "z": -2248, "dist": 520, "az": 20, "tilt": 18}],

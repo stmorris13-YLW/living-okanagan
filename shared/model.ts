@@ -8,13 +8,14 @@ import { CITY, type City } from './city.ts';
  *  Observation something the intelligence layer noticed about the above
  */
 
-/** How we know something. Shown to the user; never blur these together. */
+/** How we know something. Shown to the user; never blur these together. What each means for a visitor, and its sign: shared/known.ts */
 export type Basis =
   | 'observed'   // reported by a sensor, vehicle or authority
+  | 'recorded'   // surveyed, mapped or written down, as it was at the date given
   | 'estimated'  // extrapolated from observations (e.g. last fix + schedule)
   | 'scheduled'  // published plan, not confirmed to be happening
   | 'historical' // a record of something that is over
-  | 'simulated'; // representative only, no individual counterpart in reality
+  | 'simulated'; // made up by a rule: there is no one real thing it stands for (one real thing whose form is our own reading is "representative", which is about its form)
 
 export type EntityKind =
   | 'subway' | 'lightrail' | 'commuter' | 'bus' | 'silverline' | 'ferry' | 'amtrak' | 'shuttle'
@@ -132,6 +133,18 @@ export interface SourceRecord {
   /** ISO date of the last manual test and what happened */
   tested: { at: string; result: string } | null;
   limitations: string;
+  /** what of the map it gives: ids of layers ("bus", "o:sewers") or parts of the ground (GROUND in shared/known.ts) */
+  shows?: string[];
+  /** how what it gives is known, where the thing itself does not say; by what it shows, where that differs */
+  basis?: Basis | Record<string, Basis>;
+  /** the time it describes, not the day it was fetched: "2021", "1919/2026", "2026-12-16"; null when it was looked for and nobody says */
+  asOf?: string | null;
+  /** minutes after which its newest reading is late, and stopped; left out where it may have nothing to say */
+  fresh?: { late: number; stopped: number };
+  /** minutes without an answer after which it has stopped, for a source that may have nothing to say. With `fresh` as well: used while it has nothing out */
+  asked?: number;
+  /** words its terms ask to be shown, as they ask for them */
+  credit?: string;
   adapter?: string;
   activation?: string;
 }
