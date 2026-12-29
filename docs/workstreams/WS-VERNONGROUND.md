@@ -12,7 +12,7 @@
 | Interfaces | two new settings in `cities/kelowna/bake.json`: `lidar_land`, neighbourhoods whose ground is surveyed together with the land between them, read by `cities/kelowna/bake/terrain.py` (SI-04, the height of the ground); and `docks`, smaller lakes whose docks stand clear of the water, read by `tools/bake/bake.py`. A city without them is baked as before |
 | Kind | new |
 | Queue item | `Q026`; in commits up to `2e514b5` it is called Q017, a number that governance hardening had on main first |
-| Authorisation | the user, 29 December 2026: "Yes, start on the ground around Vernon", asked for on a branch only: built from the federal laser survey, with pictures before and after and the new size of the map. No pull request, no merge, no map release |
+| Authorisation | the user, 29 December 2026: "Yes, start on the ground around Vernon", asked for on a branch only: built from the federal laser survey, with pictures before and after and the new size of the map. The same day, asked whether to prepare a map release with the new ground, with the map-release role for this one release, up to a pull request for the user to merge: "Yep". The merge is theirs |
 | Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another |

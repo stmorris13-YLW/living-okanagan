@@ -322,12 +322,15 @@ function push({ r, branch }, args, here) {
 }
 
 // ---- everything that is not git ----
+/** the label that lets auto-merge take a pull request: .github/auto-merge.mjs */
+const APPROVED = /merge-approved/i, approving = () => stop('Putting "merge-approved" on a pull request approves its merge to main, and the live site. That is the user\'s own act, for everyone.', 'say that the pull request waits for their approval, and let them add the label on GitHub.');
 const API = /(?:^|\/)(?:repos\/([^/?]+\/[^/?]+)\/)(.*)$/;
 function api(path, write, body, ctx, tool) { // GitHub's own ways to change main, without git
   if (!write) return; const m = API.exec(path.replace(/^https?:\/\/[^/]+\//, '')); if (!m || (/^[\w.-]+\/[\w.-]+$/.test(m[1]) && !ours('/' + m[1]))) return;
   const p = m[2].replace(/\?.*$/, ''), at = place(ctx, false, tool); if (!at) return; const { r, branch } = at;
   const ref = /^git\/refs\/heads\/(.+)$/.exec(p)?.[1], named = /\bbranch=([^\s&]+)/.exec(body)?.[1] ?? /"branch"\s*:\s*"([^"]+)"/.exec(body)?.[1];
   if (/^pulls\/[^/]+\/(merge|ccr\/auto_merge)$/.test(p) || p === 'merges' || p === 'merge-upstream') integration(r, branch, `Merging through GitHub (${p})`);
+  else if (/^issues\/[^/]+\/labels\b/.test(p) ? APPROVED.test(body) : /^issues(\/\d+)?$/.test(p) && /\blabels(\[\])?=\S*merge-approved|"labels"\s*:\s*\[[^\]]*merge-approved/i.test(body)) approving();
   else if (ref === MAIN) stop('Moving main through GitHub.', 'use a pull request.');
   else if (ref === TILES) mapRelease(r, branch, 'Moving the tiles branch through GitHub');
   else if (ref && write === 'DELETE') stop(`Deleting the branch ${ref} on GitHub.`, 'leave it to the user.');
@@ -354,6 +357,7 @@ function command(c, ctx) {
   if (/^(ba|z|da|k)?sh$/.test(n) && args.every((w) => w.text.startsWith('-')) && EMBEDDED.test(ctx.line)) return stop('A shell would run text that is piped into it, and the line mentions a guarded git operation.', 'run it as a command of its own.');
   if (n === 'gh') {
     if (args[0]?.text === 'pr' && args[1]?.text === 'merge') { const at = place(ctx, false, 'gh pr merge'); if (at) integration(at.r, at.branch, 'gh pr merge'); }
+    else if (['pr', 'issue'].includes(args[0]?.text) && ['edit', 'create'].includes(args[1]?.text) && args.some((w, j) => APPROVED.test(w.text) && /^(--(add-)?label|-l)\b/.test(w.text.includes('=') || /^-l./.test(w.text) ? w.text : args[j - 1]?.text ?? ''))) { if (place(ctx, false, 'gh ' + args[0].text)) approving(); }
     else if (args[0]?.text === 'repo' && args[1]?.text === 'sync') { const at = place(ctx, false, 'gh repo sync'); if (at) integration(at.r, at.branch, 'gh repo sync'); }
     else if (args[0]?.text === 'repo' && ['edit', 'delete', 'rename', 'archive'].includes(args[1]?.text)) stop(`gh repo ${args[1].text} changes the repository itself.`, 'leave it to the user.');
     else if (args[0]?.text === 'api' && args.some((w) => w.text === 'graphql')) { if (/mergePullRequest|enablePullRequestAutoMerge|mergeBranch|updateRef|deleteRef|createCommitOnBranch/.test(flat(args) + (c.heredoc ?? ''))) { const at = place(ctx, false, 'gh api graphql'); if (at) integration(at.r, at.branch, 'Changing branches through GitHub (graphql)'); } }

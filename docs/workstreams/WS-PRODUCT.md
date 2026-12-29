@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Task | The product vision, the backlog MAP-001 to MAP-057, its dependencies and the work queue |
-| Status | ready for validation |
-| In short | ready for validation |
-| On main | the documents (pull request 5) |
+| Status | complete |
+| In short | complete: vision, backlog, dependencies and work queue, on main |
+| On main | the documents (pull requests 5, 7 and 15) |
 | Branch | `claude/relaxed-hamilton-hvi5bc` |
 | Owner | the session "Living Okanagan product backlog formalisation" |
 | Owns | none |
@@ -17,4 +17,4 @@
 | Modifies | `docs/PRODUCT-VISION.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/WORK-QUEUE.md` `tests/product-backlog.test.ts` `.github/ISSUE_TEMPLATE/config.yml` `.github/ISSUE_TEMPLATE/bug.yml` |
 | Depends on | WS-GOVERNANCE, for the rules it refers to; WS-SKILL, for its part in it |
 | Tests | in the handover of its branch |
-| Next action | the user picks what is authorised first |
+| Next action | none. The user has since authorised items from the queue. Closed on 29 December 2026 by WS-HARDENING, to which the user left the judgement |
