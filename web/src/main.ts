@@ -26,7 +26,7 @@ import { GRADE, Ski, liftKind } from './live/ski.ts';
 import { Outdoors } from './live/outdoors.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
-import { cardFor, landmarkCard, MAP, once, settled } from './ui/place.ts';
+import { cardFor, landmarkCard, MAP, namesOf, once, settled } from './ui/place.ts';
 import { attributionEl } from './ui/attribution.ts';
 import { at10m, metOf, nearest, windAt, type Met } from './live/field.ts';
 import { WindLayer } from './live/wind.ts';
@@ -105,7 +105,7 @@ const app = new App(en, live, fleet, world, clock, { built: (x, z) => en.city.pi
 fetch('/api/sources', { priority: 'low' }).then((r) => r.json()).then((l) => app.setNames(l)).catch(() => {});
 // the city's own landmarks have one card, whatever stands there and however it is opened
 const marks = (CITY.landmarks ?? []).map((m): Poi => ({ n: m.name, k: m.kind, x: m.at[0], z: -m.at[1], w: 1, card: () => landmarkCard(m, rinks.state(m.name)) })); app.poi = [...marks];
-fetch('/city/places.json?v=' + en.city.version, { priority: 'low' }).then((r) => r.json()).then((d) => {
+namesOf(fetch('/city/places.json?v=' + en.city.version, { priority: 'low' })).then((d) => {
   const inside = (p: { x: number; y: number }) => inBounds(toLat(-p.y), toLon(p.x)); d.places = d.places.filter(inside); d.poi = d.poi.filter(inside);   // no labels past the edge of the map
   const port = CITY.airport, L: Place[] = [], K: Record<string, string> = { museum: 'Museum', attraction: 'Attraction', theatre: 'Theater', library: 'Library', university: 'University', college: 'College', hospital: 'Hospital', stadium: 'Stadium', park: 'Park', station: 'Station', lighthouse: 'Lighthouse', peak: 'Hill', bay: 'Water', monument: 'Monument', memorial: 'Memorial', fort: 'Fort', aerodrome: 'Airport', terminal: 'Airport terminal', place_of_worship: 'Place of worship', hotel: 'Hotel', artwork: 'Public art', townhall: 'City or town hall', courthouse: 'Courthouse' };
   app.poi = d.poi.map((p: any): Poi => ({ n: p.n, k: K[p.k.split('=')[1]] ?? p.k.split('=')[1].replace(/_/g, ' ').replace(/^./, (c: string) => c.toUpperCase()), x: p.x, z: -p.y, w: p.w, from: MAP, also: p.k === 'aeroway=aerodrome' && port && Math.hypot(toX(port.lon) - p.x, toZ(port.lat) + p.y) < 3000 ? port.iata : undefined })); const { rest, kinds } = once<{ n: string; k: string; x: number; y: number }>(d.places, en.city.meta.hoods); app.hoodKinds = kinds; for (const p of rest) app.poi.push({ n: p.n, k: settled(p.k), x: p.x, z: -p.y, w: p.k === 'city' || p.k === 'town' ? 2 : 1, from: MAP, sort: 'area' }); app.streets = d.streets.map((s: any) => [s[0], s[1], -s[2]]); app.towns = d.places.filter((p: any) => p.k !== 'locality').map((p: any) => ({ n: p.n, x: p.x, z: -p.y, far: p.k === 'city' ? 4 : p.k === 'town' ? 2 : p.k === 'village' ? 1.3 : 1 }));
