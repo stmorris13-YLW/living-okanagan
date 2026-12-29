@@ -156,6 +156,8 @@ export interface City {
     attribution?: (string | [string, string])[];
     /** a notice every visitor has to answer before exploring (it stays until they do), repeated in About: what this must not be used for */
     notice?: string;
+    /** a land acknowledgement, near the top of About: whose territory this is, in the words used there */
+    land?: string;
     /** who runs this, and what it is not */
     standing?: string;
     /** the local name of the bike share, and of any layer in the Layers panel by its id */
@@ -311,6 +313,8 @@ export function check(c: any, id: string): City {
   }
   const no = c.text?.notice;
   if (no !== undefined && !(typeof no === 'string' && no.trim())) bad('"text.notice" is a sentence or two of text');
+  const land = c.text?.land;
+  if (land !== undefined && !(typeof land === 'string' && land.trim())) bad('"text.land" is a sentence or two of text');
   const sh = c.text?.short, wa = c.text?.warnings;
   if (sh !== undefined && !(sh && typeof sh === 'object' && !Array.isArray(sh) && Object.values(sh).every((x) => typeof x === 'string' && x))) bad('"text.short" is { short name: name on the map }');
   if (wa !== undefined && !(wa && typeof wa.source === 'string' && typeof wa.name === 'string' && web(wa.url))) bad('"text.warnings" is { source, name, url }');
