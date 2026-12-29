@@ -3,6 +3,7 @@
 The map Living Okanagan draws, as one file. `tools/get-city.sh` on `main` downloads the one named in `cities/kelowna/tiles.env`
 and checks it.
 
+- `living-kelowna-city-0358e5ae8e.tar.gz`: the North End's map with Kalamalka and Wood Lakes at one level, 391.6 m, their banks down to the water, and the ground of Oyama, Woodsdale and most of Winfield from the laser survey (29 December 2026)
 - `living-kelowna-city-7036c27004.tar.gz`: the North End up close, with its streets, buildings, roofs and trees, and bus lines at their whole length (29 December 2026). Compressed
 - `living-kelowna-city-07fdad0216.tar.gz`: the same without the whole bus lines. Never used by the site (29 December 2026). Compressed
 - `living-kelowna-city-c71a60c715.tar.gz`: the one before it. The ground round Vernon from the laser survey, from Ellison Landing to Lavington and Kedleston, with its lakes' docks level (29 December 2026). Compressed
@@ -25,7 +26,7 @@ Built from OpenStreetMap and Overture Maps data (© OpenStreetMap contributors, 
 open data. Contains information licensed under the Open Government Licence – City of Kelowna. Forest zones and place names contain
 information licensed under the Open Government Licence – British Columbia. Land cover: © ESA WorldCover project / Contains modified
 Copernicus Sentinel data (2020) processed by ESA WorldCover consortium (CC BY 4.0).
-Roofs in Pandosy Village and in the places of West Kelowna drawn up close, the towers on Kelowna's large buildings, and the ground of the neighbourhoods drawn up close, the lake's shore, the beaches and the creeks there, and the ground round Vernon, are shaped from the laser survey in Natural Resources Canada's HRDEM Mosaic, which contains information
+Roofs in Pandosy Village and in the places of West Kelowna drawn up close, the towers on Kelowna's large buildings, and the ground of the neighbourhoods drawn up close, the lake's shore, the beaches and the creeks there, and the ground round Vernon and round Kalamalka and Wood Lakes, are shaped from the laser survey in Natural Resources Canada's HRDEM Mosaic, which contains information
 licensed under the Open Government Licence – Canada.
 The fairways of ten golf courses, and the place of the PENTICTON sign, are read from satellite pictures: contains modified Copernicus Sentinel data (2025, 2026).
 Tree heights: Canopy Height Maps v2, Meta and World Resources Institute.
