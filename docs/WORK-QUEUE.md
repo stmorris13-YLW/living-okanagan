@@ -39,6 +39,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q028 | Two faults of the layers: lost choices, vanishing marks | MAP-057 | implementation | review | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` | Q006 |
 | Q029 | The phone: panels, places in sight, room for a finger | MAP-008 | implementation | review | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` | Q021, Q006 |
 | Q030 | The first visit: a line that moves, and a trial of coarse heights | MAP-008 | implementation | review | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` | Q021 |
+| Q031 | The first visit: coarse heights first, the full ones after | MAP-008 | implementation | in_progress | authorised by the user, 29 December 2026: coarse heights shown first and the full ones after, built on the branch; no pull request, no map release, nothing live; branch `claude/sharp-fermat-eyaz83` | Q030 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -655,6 +656,24 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | on a slowed connection the line moves as the file comes; hills, shores and towns are compared in pictures; nothing of the map file, its format or its release has changed |
 | Handover | the pictures, the sizes, a recommendation |
+
+### Q031
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-008, the second half of step 7 of [the phone assessment](PHONE-FAULTS.md#steps-in-order) |
+| Objective | On a slow connection the map is there about half a minute sooner |
+| Outcome | the page starts on every fourth height, and takes the full heights once the first view is there; trees, trails, lifts, pins and marks then stand exactly where they stood before |
+| Priority | P1 |
+| Depends on | Q030, whose trial it follows. Decision: none |
+| Workstreams | WS-COURTS has changed `web/src/engine/tiles.ts` and `web/src/main.ts` on its branch, WS-BEACHES the first |
+| Before starting | read `web/src/engine/tiles.ts`, and everything that asks it for a height |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no condition is open |
+| Authorisation | authorised by the user, 29 December 2026: coarse heights shown first and the full ones after, built on the branch; no pull request, no map release, nothing live; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | on a slowed connection the first view comes measurably sooner; once the full heights are in, every view and every placed thing is the same as without this; no card tells a height before the full ones are in; a city or a host without the small file works as before |
+| Handover | the times before and after, the comparison, the pictures |
 
 ## Conflicts found, for the user to settle
 
