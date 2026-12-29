@@ -62,7 +62,7 @@ export class City {
     this.meta = await (await fetch('/city/meta.json', { cache: 'no-cache' })).json(); this.version = this.meta.v ?? this.meta.built;
     for (const [k, v] of Object.entries(this.meta.tiles)) this.have[k] = new Set(v.map(([x, y]) => `${x}_${y}`));
     onProgress('terrain', 0);
-    const m = this.meta, h = decodeHeight(await download(await fetch('/city/height.bin?v=' + this.version), m.gw * m.gh * 2, (k) => onProgress('terrain', k)), m.gw, m.gh);
+    const m = this.meta, h = decodeHeight(await download(await fetch('/city/height.bin?v=' + this.version), m.gw * m.gh * 2, (k) => onProgress('terrain', k < 0.5 ? k * 1.9 : 0.9 + k * 0.1)), m.gw, m.gh);   // the low bytes come first and hardly pack; the high ones after them weigh next to nothing
     // the texture counts from the base too. Half floats round a mountain to the nearest metre, which shows as terraces, so whole floats where the GPU can filter them
     const B = (this.base = m.base ?? 0), F = this.floatTex; this.heightData = new Float32Array(h.length); const tex = F ? new Float32Array(m.gw * m.gh) : new Uint16Array(m.gw * m.gh);
     for (let r = 0; r < m.gh; r++) for (let c = 0; c < m.gw; c++) { const v = h[r * m.gw + c] / 16; this.heightData[r * m.gw + c] = v + B; tex[(m.gh - 1 - r) * m.gw + c] = F ? v : THREE.DataUtils.toHalfFloat(v); }

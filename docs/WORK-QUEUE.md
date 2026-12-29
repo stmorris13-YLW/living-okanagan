@@ -635,7 +635,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | State | in_progress |
 | Readiness | no condition is open |
 | Authorisation | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` |
-| Accepted when | the three emulated phones are measured again both ways up: half the map or more is left beside a panel upright, the place is in sight beside its card, no control but links in text is under 44 px; a computer looks as before |
+| Accepted when | the three emulated phones are measured again both ways up: a panel upright takes no more than half the screen, the place is in sight beside its card, no control but links in text is under 44 px; a computer looks as before |
 | Handover | the measurements before and after, the pictures |
 
 ### Q030

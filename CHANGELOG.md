@@ -17,6 +17,10 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Your choice of layers is kept** when you change one before all have loaded, and one file that fails to load no longer takes the wineries,
   courts and marinas with it.
 - **A neighbourhood you pick says who drew its outline**: this map did, from where the houses stand. It is not an official boundary.
+- **On a phone, panels leave the map in sight.** Layers, Places, About and the rest take half the screen at most and close with a cross or a tap on the map. A
+  place is seen beside its card, never under it, also in a tour and when you follow a bus. Everything you press has room for a finger, on tablets too, and a phone on its side has its panels at the right.
+- **The line on the loading picture moves** as the land comes, instead of standing still.
+- **Settings shows its list of keys and gestures again.** It had been thrown across the map, and was missing on phones.
 - **Bus lines** are no longer cut into pieces at the edge of the map. This shows from the next map release on.
 - **Engine, for any city:** `ctx.env` takes a time at which a value ends; `text.outline` in `city.json` is the sentence about outlines.
 

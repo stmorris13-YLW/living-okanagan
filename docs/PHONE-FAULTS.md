@@ -13,16 +13,40 @@ size, touch and name. Nothing is said of smoothness, because the page was drawn 
   3. **The first visit fetches 9.0 MB, and 7.0 MB of it is one file** that has to come before anything is shown: about 9 seconds at 8 Mbit/s, about 44 at 1.4 Mbit/s.
   4. **Almost nothing is big enough for a finger.** Of about 360 buttons, switches and sliders measured, rows of lists among them, about 350 are under 44 px one way or the other. The card of a place is the exception, and shows it can be done.
 - **The covered map has a one-line cause.** The phone rule that keeps a panel to about half the screen is there, and an older rule for computers overrides it.
-- **What to decide:** three things, each with a recommendation, [below](#what-you-have-to-decide).
+- **Built since, not live yet:** [most of it](#what-was-built).
 - **What would help most:** five minutes with [your own phone](#what-only-a-real-phone-can-show).
+
+## What was built
+
+The user said yes to steps 1 to 3, the list of keys and the first half of step 7 on 29 December 2026. They are on the branch `claude/sharp-fermat-eyaz83` and **not live**. Everything below this part tells of the page as it was before.
+
+**Mended:** faults 1, 2, 3, 10, 15 to 20, 22 to 26. Links inside a sentence, and the credit line, stay small on purpose.
+
+- **Upright**, a panel takes half the screen at most. **On its side**, on every phone, panels and cards stand at the right and the bars at the left.
+- **Every panel has a cross** beside its name, and a tap on the free map closes it.
+- **The middle of the map moves** to what a card or a panel leaves of it, in a tour and when following a bus too.
+- **The line on the loading picture** follows the download of the heights. On a connection of 8 Mbit/s it moved evenly for the seven seconds they took.
+- **44 px** for every button, switch, row, slider and box, wherever a finger is used: tablets too. A computer with a mouse was compared box by box, at 1280 x 800 and 1000 x 760: nothing moved, but for the list of keys, which is back.
+
+| Map left, in per cent | Small iPhone, before | now | Android, before | now |
+|---|---|---|---|---|
+| layers, places, About | 12 | 44 | 9 | 44 |
+| settings | 45, with the list of keys missing | 44 | 60, the same | 46 |
+| a short card | 58 | 71 | 66 | 77 |
+| a tour, first stop | 48 | 46 | 58 | 56 |
+| on its side: layers | 10 | 54 | 61 | 62 |
+| on its side: a short card | 29 | 77 | 67 | 76 |
+| on its side: a tour | 31 | 51 | 63 | 58 |
+
+Measured in Chromium with the same devices, live feeds off; the bus was a made-up one. In every case tried the place asked for was seen beside its card: a card and a
+tour's stop, on the small iPhone and the Android both ways up, and on the large iPhone on its side. **Not tried on a real phone.**
 
 ## What you have to decide
 
 | No. | Question | Recommendation |
 |---|---|---|
-| 1 | May steps 1 to 3 be built: panels of half the screen with a close button, a place put in the middle of the map that is left, and controls of 44 px? | **Yes**, together with the broken list of keys in Settings (faults 19 and 26), which computers show too. They mend all the faults rated *blocks* but the slow first visit, and need no map release |
-| 2 | May the slow first visit be tried: a line that moves while the heights come, and a coarse height file shown first? | **The moving line, yes. The coarse file as a trial only**, compared in pictures over hills and shores before a map release is spoken of |
-| 3 | Will you do the [five-minute check](#what-only-a-real-phone-can-show) on your own phone? | **Yes, after steps 1 to 3 are live**, so that it is spent on what is new. Lines 1, 2 and 3 are worth doing now |
+| 1 | Will you do the [five-minute check](#what-only-a-real-phone-can-show) on your own phone? | **Yes, once this branch is live**, so that it is spent on what is new |
+| 2 | Shall coarse heights be shown first, with the full file coming after? | **Yes, with every fourth height.** On a slow connection the wait drops by about half a minute, and it can hardly be seen ([the trial](#the-trial-of-coarse-heights)). It needs new code and a map release: take the next one that is made anyway |
 
 **Checked again** on the branch `claude/sharp-fermat-eyaz83`, 29 December 2026, by someone other than the writer, on an emulated screen of 390 x 780: Layers, Places and About each leave 10% of the map and have no close button; the list of keys in Settings is
 missing on a phone and thrown over the settings at 1200 x 760. The search there is already the new one, [see below](#for-the-search-work-q006).
@@ -200,6 +224,26 @@ Rated: *blocks* on slow 4G, where nothing is to be seen for close to a minute; *
   with the full file following. How that looks was not tried.
 - **A second visit costs next to nothing**, as long as the phone keeps the files. Whether Safari keeps a file of 7 MB is not known here.
 - What moving about costs, and an hour's use, were not measured.
+
+## The trial of coarse heights
+
+Tried on 29 December 2026 with the released map `c71a60c715`, in pictures only: nothing of the map's files or its release was changed. The page was given the heights thinned out and filled in again, and drawn from the same five places as with the
+full file: Knox Mountain, Big White, downtown with the shore, the hills south of Vernon, the whole valley.
+
+| Heights | Size | Off by: half of them | 1 in 20 | 1 in 100 | the worst | Comes in, at 8 Mbit/s | at 1.4 Mbit/s |
+|---|---|---|---|---|---|---|---|
+| all, 31 m apart (today) | 6.99 MB | | | | | 7 s | 39 s |
+| every second, 62 m apart | 2.16 MB | 0.3 m | 2.6 m | 5.2 m | 38 m | 2 s | 12 s |
+| **every fourth, 125 m apart** | **0.63 MB** | 1.2 m | 7.4 m | 13.8 m | 77 m | 0.6 s | 3.5 s |
+
+The times are the size divided by the speed, not measured.
+
+- **It is hard to tell which is which.** With every fourth height the gullies on the hills are shaded a little softer. Shores, streets and buildings look the same. The land keeps its shape because that comes with the squares of the map: the height file
+  only shades it, and says how high things stand.
+- **What it would take:** the small file made with the map (a **map release**), and code that puts the full file in its place when it has come and sets right what was placed on the ground by then: lifts, golf flags, trails, pins. Until then some of them
+  would float or sink by a metre or so, in the hills by more.
+- **Packing the full file better is not enough.** It would be 6.2 MB without any loss, and 4.6 MB in quarter metres.
+- **Recommendation: build it with every fourth height**, tested on the branch first, and let the small file travel with the next map release that is made anyway.
 
 ## For the search work (Q006)
 
