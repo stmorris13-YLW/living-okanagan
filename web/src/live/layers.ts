@@ -106,14 +106,14 @@ export const lentOthers = () => { settle(); return LAYERS.some((l) => lent(l.id)
 export const firstOf = (id: string) => first.get(id);
 /**
  * The visitor chooses for many layers at once: true, false, or undefined for the map's own choice of one that is not here yet. All of it is
- * the visitor's own, in a visit that began with a link or in a tour too, and is saved. What comes back undoes it, unless another link was opened since.
+ * the visitor's own, in a visit that began with a link or in a tour too, and is saved. What comes back undoes it, unless another link was opened since. Putting a link's layers away is no such thing.
  */
 export function chooseLayers(m: Map<string, boolean | undefined>): () => boolean {
   settle(); const kept = saved(), at = link, stop = scene, was = new Map([...m.keys()].map((id) => [id, { mine: mine.get(id), past: past.has(id), over: over.has(id) }])), late: Record<string, boolean | undefined> = {};
   for (const [id, v] of m) { if (!LAYERS.some((l) => l.id === id)) late[id] = v; else if (v !== undefined) mine.set(id, v); else continue; past.add(id); over.add(id); }
   LAYERS.forEach(show); saveLayers(late);
   return () => {
-    if (link !== at) return false; settle(); const gone: Record<string, boolean | undefined> = {};
+    if (link && link !== at) return false; settle(); const gone: Record<string, boolean | undefined> = {};
     for (const [id, w] of was) {
       if (!w.past) past.delete(id); if (scene === stop && !w.over) over.delete(id);
       if (id in late) { gone[id] = kept[id] as boolean | undefined; if (first.has(id)) mine.set(id, gone[id] ?? first.get(id)!); } else mine.set(id, w.mine!);   // one that was late may be here by now

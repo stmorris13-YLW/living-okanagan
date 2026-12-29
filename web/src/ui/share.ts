@@ -34,8 +34,10 @@ export class Share {
   /** Whose layers these are, and the way back to one's own: a link may put away what a visitor counts on seeing. */
   private async tellLayers(run: number) {
     await Promise.race([this.o.named, wait(LONG)]);   // some layers come late, and wind and warmth only with the feeds
-    for (const t0 = performance.now(); performance.now() - t0 < 2 * LONG; await wait(400)) { if (run !== this.run || this.told) return; if (!veiled() && !this.box.childElementCount && lentOthers()) { this.told = true; this.say('This link came with its sender’s choice of layers.', 0, this.mine()); return; } }
+    for (const t0 = performance.now(); performance.now() - t0 < 2 * LONG; await wait(400)) { if (run !== this.run || this.told) return; if (!veiled() && !this.box.childElementCount && lentOthers()) { this.told = true; this.say('This link came with its sender’s choice of layers.', 0, this.mine()); await this.whileLent(run); return; } }
   }
+  /** The notice goes once there is nothing left to go back to: the visitor has chosen for every layer. */
+  private async whileLent(run: number) { const up = this.box.firstChild; while (up && run === this.run && this.box.contains(up)) { if (!lentOthers()) { this.box.replaceChildren(); return; } await wait(1000); } }
   private mine() { return h('button', { class: 'mine', onclick: () => { lendLayers(null); this.app.layersShown(); this.say('These are your own layers again.', 5e3); } }, 'Show my layers'); }
   private async seek(id: string, run: number) {
     const { live, en } = this.o, t0 = performance.now(), since = (t: number) => performance.now() - t, feed = id.startsWith('live:'), house = id.startsWith('building:'); let up = 0;
@@ -45,7 +47,7 @@ export class Share {
       const go = this.find(id); if (go) { go(); this.opened = this.app.sel; return; }
       if (live.connected) up ||= performance.now(); if ((!feed && !house) || since(t0) > LONG || (feed && up && since(up) > FEEDS) || (house && en.city.loadedOnce && !en.city.pending && since(t0) > FEEDS)) break; await wait(300);
     }
-    this.opened = this.app.sel; while (veiled()) await wait(400); if (run !== this.run) return; const others = lentOthers(); this.told ||= others; this.say('What this link was sent with could not be found on the map now. This is the view it was sent with.', others ? 0 : 20e3, others ? this.mine() : undefined);
+    this.opened = this.app.sel; while (veiled()) await wait(400); if (run !== this.run) return; const others = lentOthers(); this.told ||= others; this.say('What this link was sent with could not be found on the map now. This is the view it was sent with.', others ? 0 : 20e3, others ? this.mine() : undefined); if (others) await this.whileLent(run);
   }
   /** How to open what a lasting name stands for, or null when it is not here. */
   private find(id: string): (() => void) | null {

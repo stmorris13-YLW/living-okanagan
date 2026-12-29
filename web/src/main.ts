@@ -14,6 +14,7 @@ import { Fleet } from './live/fleet.ts';
 import { World } from './live/world.ts';
 import { addLayer, layer, layerOfEntity, lendLayers, without } from './live/layers.ts';
 import { setRecords } from './live/trust.ts';
+import { ofThing } from './live/thing-trust.ts';
 import { byDay, Golf } from './live/golf.ts';
 import { pick } from './ui/pick.ts';
 import { App, VIEWS, type Poi } from './ui/app.ts';
@@ -97,7 +98,9 @@ const ski = new Ski(en, () => clock.now(), () => ({ lifts: !!layer('lifts')?.on,
 if (!en.city.meta.golf) without('golf');
 const golf = new Golf(en, { now: () => clock.now(), hour: () => clock.lightHour(), preview: () => clock.preview, setPreview: byDay(clock, () => en.soft > 0.9), on: () => !!layer('golf')?.on, changed: () => app.refreshPanel(true) }), golfFile = golf.load(); en.onFrame.push((dt) => golf.update(dt));
 const rinks = new Rinks(en, () => clock.now(), () => ['spring', 'summer', 'autumn'].includes(clock.preview ?? '')); if (CITY.rinks?.length) en.onFrame.push((dt) => rinks.update(dt));
-const outdoors = new Outdoors(en, () => (clock.env('tide') as any)?.levelMsl), outdoorsFile = outdoors.load(); en.onFrame.push((dt) => outdoors.update(dt, world.selected));
+/** The big lake's level for the card of a marina: never without its age, and not at all once its gauge has stopped or the clock shows another time. */
+const lakeNow = () => { const e = clock.isLive ? live.env.get('tide') : undefined, m = (e?.value as any)?.levelMsl; if (!e || m === undefined) return; const k = ofThing({ source: e.source, t: e.t, basis: e.basis }, live, { now: clock.now() }); return k.trust.sources[0].state === 'stopped' ? undefined : `${m.toFixed(2)} m above the sea (${[k.age, k.who].filter(Boolean).join(', ')})`; };
+const outdoors = new Outdoors(en, lakeNow), outdoorsFile = outdoors.load(); en.onFrame.push((dt) => outdoors.update(dt, world.selected));
 const future = new Future(en.scene); void future.load().then((any) => { if (any && app.wantsFuture()) void future.show(true); });
 const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); const toursFile = tours.load(); void toursFile.then((any) => { if (any) app.arrived(); });
 const past = new PastMaps(en.scene, (x, z) => en.city.height(x, z), () => ({ x: en.rig.pose.x, z: en.rig.pose.z, mpp: en.mpp })); void past.load(); setInterval(() => { if (past.current) past.update(); }, 400);
@@ -110,7 +113,7 @@ const builtAt = (x: number, z: number) => en.city.pick(new THREE.Ray(new THREE.V
 const app = new App(en, live, fleet, world, clock, { built: builtAt, aloft: () => aloft, nearby: () => nearby, share: () => void share.send(), mets: () => (en.city.exact ? mets : mets.filter((m) => m.id.startsWith('mountain-snow:') || live.entities.get(m.id)?.alt != null)), warmScale: () => (warm.on ? warm.scale : null), tint, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
 // a large map begins on coarse heights: what has been placed by them is placed again once the exact ones are here (what waits for those asks for them itself)
 if (!en.city.exact) for (const f of [() => { metsDirty = true; wind.again(); warm.again(); burned.again(); }, () => world.invalidate(), () => { drawHood(hood); tours.draw(); past.again(); overlays.again(); }, () => app.refreshPanel(true)]) en.city.whenExact(f);
-fetch('/api/sources', { priority: 'low' }).then((r) => r.json()).then((l) => { app.setNames(l); setRecords(l); }).catch(() => {});
+fetch('/api/sources', { priority: 'low' }).then((r) => r.json()).then((l) => { app.setNames(l); setRecords(l); app.refreshPanel(false); }).catch(() => {});
 // the city's own landmarks have one card, whatever stands there and however it is opened
 const marks = (CITY.landmarks ?? []).map((m): Poi => ({ n: m.name, k: m.kind, x: m.at[0], z: -m.at[1], w: 1, layers: ['landmarks'], card: () => landmarkCard(m, rinks.state(m.name)) })); app.poi = [...marks];
 const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priority: 'low' })).then((d) => {

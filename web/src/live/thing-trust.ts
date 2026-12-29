@@ -27,12 +27,13 @@ export interface When { now: number; replay?: boolean }
 
 /** A live thing or an event. `orbitH`: how many hours old the orbit is that its place was worked out from. */
 export function ofThing(o: { source: string; t: number; basis: Basis; orbitH?: number }, live: LiveState, w: When, from = sourceRecords()): Known {
-  const r = from.find((x) => x.id === o.source), failed = live.health.get(o.source)?.state === 'error', read = o.t - (o.orbitH ?? 0) * HOUR, out = (s: SourceTrust, age: string): Known => ({ basis: [o.basis], age, ill: s.state === 'late' || s.state === 'stopped', who: shortName(s.provider), trust: bare([o.basis], [s]) });
-  const s: SourceTrust = { ...told(o.source, r), basis: o.basis }, own = read <= w.now + 60e3 && (o.orbitH !== undefined || !['estimated', 'scheduled', 'simulated'].includes(o.basis));   // what is worked out has the time of the working out, which says nothing
-  if (w.replay) return out(s, own ? `read ${fWhen(read, w.now)}` : '');
-  if (own && r?.fresh) { const past = (min: number) => w.now - read > min * 60e3, q: SourceTrust = { ...s, read, state: past(r.fresh.stopped) ? 'stopped' : past(r.fresh.late) || failed ? 'late' : 'current' }; return out(q, ageWords(q, w.now) + (failed ? ', source not answering' : '')); }
+  const r = from.find((x) => x.id === o.source), failed = live.health.get(o.source)?.state === 'error', read = o.t - (o.orbitH ?? 0) * HOUR, basis = o.basis === 'scheduled' && r?.basis === 'estimated' ? r.basis : o.basis /* moonrise is worked out, not in a timetable */, out = (s: SourceTrust, age: string): Known => ({ basis: [basis], age, ill: s.state === 'late' || s.state === 'stopped', who: shortName(s.provider), trust: bare([basis], [s]) });
+  const s: SourceTrust = { ...told(o.source, r), basis }, ahead = read > w.now + 60e3, own = (o.orbitH !== undefined || !['estimated', 'scheduled', 'simulated'].includes(basis));   // what is worked out has the time of the working out, which says nothing
+  // out of a recording: it has the time it was read then, whatever its feed does now; and what is only known as it is now is no reading of the time shown
+  if (w.replay || o.basis === 'historical') return out(s, own ? `${r && !r.fresh ? 'reported' : 'read'} ${fWhen(read, w.now)}${ahead ? ', after the time shown' : ''}` : '');
+  if (own && !ahead && r?.fresh) { const past = (min: number) => w.now - read > min * 60e3, q: SourceTrust = { ...s, read, state: past(r.fresh.stopped) ? 'stopped' : past(r.fresh.late) || failed ? 'late' : 'current' }; return out(q, ageWords(q, w.now) + (failed ? ', source not answering' : '')); }
   const feed = r ? ageOf(r, live) : {}, q = { ...s, ...feed }, asked = feed.read !== undefined || feed.asked !== undefined ? (feed.state === 'late' || feed.state === 'stopped' ? 'source ' : '') + ageWords(feed, w.now) : '';
-  return out(q, [own ? `reported ${w.now - read < 1000 ? 'just now' : `${ago(w.now - read)} ago`}` : '', asked].filter(Boolean).join(', '));
+  return out(q, [own && !ahead ? `reported ${w.now - read < 1000 ? 'just now' : `${ago(w.now - read)} ago`}` : '', asked].filter(Boolean).join(', '));
 }
 
 /** A notice in "City activity": how sure it is, and all it rests on. */
@@ -43,9 +44,10 @@ export function ofNotice(o: Pick<Observation, 'certainty' | 't' | 'sources'>, li
 
 /** The record that stands for the pages named on each card, by layer: a page that has no record of its own is one of those. */
 const PAGES: Record<string, string> = { landmarks: 'landmark-pages', golf: 'golf-course-pages' };
-/** The record of whoever a card names, if it is one alone: "OpenStreetMap" is "OpenStreetMap contributors", "Overture Maps (2026-12)" the "Overture Maps Foundation". */
-function named(name: string, l: SourceRecord[]): SourceRecord | undefined {
-  const n = name.replace(/\s*\(.*$/, '').toLowerCase(), hits = l.filter((r) => r.provider.toLowerCase().split(/\s*[;,(]\s*/).some((p) => p === n || p.startsWith(n + ' '))); return hits.length === 1 ? hits[0] : undefined;
+/** The record of whoever a card names, if it is one alone, with the name and address the card gives where the record is of several and names another first: "OpenStreetMap" is "OpenStreetMap contributors", "Overture Maps (2026-12)" the "Overture Maps Foundation". */
+function named(name: string, url: string | undefined, l: SourceRecord[]): SourceRecord | undefined {
+  const n = name.replace(/\s*\(.*$/, '').toLowerCase(), at = (r: SourceRecord) => r.provider.toLowerCase().split(/\s*[;,(]\s*/).findIndex((p) => p === n || p.startsWith(n + ' ')), hits = l.filter((r) => at(r) >= 0);
+  const r = hits.length === 1 ? hits[0] : undefined; return r && at(r) > 0 ? { ...r, id: `${r.id}:${n}`, name, provider: name, docs: url ?? r.docs } : r;
 }
 /**
  * A place, a building, a run: what the records of its layers say (ids of layers, or parts of the ground), cut down to the sources its card
@@ -54,7 +56,7 @@ function named(name: string, l: SourceRecord[]): SourceRecord | undefined {
 export function ofPlace(layers: string[], from: From | undefined, live: LiveState, now: number, recs = sourceRecords()): Known {
   // each record as it answers for this place, whichever of the layers it stands under
   const l = layers.flatMap((id) => recs.filter((r) => r.shows?.includes(id)).map((r): SourceRecord => ({ ...r, shows: ['*'], basis: typeof r.basis === 'object' ? r.basis[id] : r.basis }))).filter((r, i, a) => a.findIndex((q) => q.id === r.id) === i);
-  const page = l.find((r) => layers.some((id) => PAGES[id] === r.id)), mine = (from ?? []).flatMap(([n, u]) => named(n, l) ?? (page ? { ...page, id: 'page:' + n, name: n, provider: n, docs: u ?? null } : []));
+  const page = l.find((r) => layers.some((id) => PAGES[id] === r.id)), mine = (from ?? []).flatMap(([n, u]) => named(n, u, l) ?? (page ? { ...page, id: 'page:' + n, name: n, provider: n, docs: u ?? null } : []));
   if (mine.length) { const t = trustOf('*', live, mine.filter((r, i) => mine.findIndex((q) => q.id === r.id) === i)); return { basis: t.basis, age: ageWords(t, now), ill: !!t.ill.length, who: sourceWords(t), trust: t }; }
   const t = trustOf('*', live, l), dates = new Set(t.sources.map((s) => s.asOf)), n = t.sources.length;
   return { basis: t.basis, age: n && dates.size === 1 ? ageWords(t, now) : '', who: n > 1 ? `one or more of ${n} sources` : sourceWords(t), trust: t, ...(n > 1 ? { all: LAYERS.find((x) => x.id === layers[0])?.name ?? GROUND[layers[0] as keyof typeof GROUND] ?? '' } : {}) };

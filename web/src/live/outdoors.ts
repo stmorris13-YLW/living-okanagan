@@ -47,7 +47,7 @@ export const bareName = (n: string) => plainText(n).replace(/&/g, 'and').replace
 
 export class Outdoors {
   file: OutdoorsFile | null = null; trails: Trails | null = null; private courts: Courts | null = null; private docks: Docks | null = null; private source: From = MAP;
-  constructor(private en: Engine, /** the water of the big lake now, metres above the sea, where a gauge gives it */ private lake: () => number | undefined = () => undefined) {}
+  constructor(private en: Engine, /** the water of the big lake now, in words with its age and who says so, where a gauge gives it */ private lake: () => string | undefined = () => undefined) {}
   async load(): Promise<OutdoorsFile | null> {
     try { const r = await fetch('/city/outdoors.json', { priority: 'low', cache: 'no-cache' }); if (!r.ok) return null; this.file = (await r.json()) as OutdoorsFile; } catch { return null; }
     const f = this.file, h = (x: number, z: number) => this.en.city.height(x, z), count = (l: string) => f.makers.filter((m) => MAKER[m.k]?.[0] === l).length; this.source = MAP.map(([n, u]) => [n === 'Overture Maps' ? `${n} (${f.v.slice(0, 7)})` : n, u]);
@@ -106,7 +106,7 @@ export class Outdoors {
     return { id: `visit:${i}`, n: this.called(v), k: kind, x: v.x, z: -v.y, w: v.n ? 1 : 0.5, layers: [on], card: () => ({ dist: v.k === 'campground' ? 1100 : 700, site: v.u, open: `${v.t ? `${v.t}. This may have changed since` : ask}: ask before you go.`, rows: [['Address', v.a], ['Room for', v.c && `${v.c.toLocaleString(LOCALE)} parties, as mapped`], this.stands(v.x, v.y)], ...(v.d ? { shape: 'representative' as const, drawn: v.d } : {}), from: this.source }) };
   }
   marina(i: number): Poi {
-    const m = this.file!.marinas[i]; return { id: `marina:${i}`, n: m.n, k: 'Marina', x: m.x, z: -m.y, w: 1, layers: ['docks'], card: () => { const l = this.lake(); return { dist: 900, rows: [['Room for', m.b > 9 ? `about ${(m.b > 100 ? Math.round(m.b / 10) * 10 : m.b).toLocaleString(LOCALE)} boats, reckoned from the docks on the map` : null], ['The lake now', l === undefined ? null : `${l.toFixed(2)} m above the sea`]], drawn: 'The docks are as mapped. The boats are simulated: nobody publishes which are in.', from: this.source }; } };
+    const m = this.file!.marinas[i]; return { id: `marina:${i}`, n: m.n, k: 'Marina', x: m.x, z: -m.y, w: 1, layers: ['docks'], card: () => ({ dist: 900, rows: [['Room for', m.b > 9 ? `about ${(m.b > 100 ? Math.round(m.b / 10) * 10 : m.b).toLocaleString(LOCALE)} boats, reckoned from the docks on the map` : null], ['The lake now', this.lake()]], drawn: 'The docks are as mapped. The boats are simulated: nobody publishes which are in.', from: this.source }) };
   }
   ground(i: number): Poi {
     const g = this.file!.grounds[i]; return { id: `ground:${i}`, n: this.title(g), k: `Courts and fields${g.n ? '' : ` · ${this.where(g)}`}`, x: g.x, z: -g.y, w: 0, layers: ['courts'], card: () => ({ dist: 420, rows: [...Object.entries(g.k).map(([k, n]): [string, string] => [SPORT[k][0], `${n} ${SPORT[k][n === 1 ? 1 : 2]}`]), ['Lights', g.l ? 'Some are lit in the evening' : null], ['Surface', g.t ? `${g.t} of artificial turf` : null]], drawn: `The nets, goals, fences and colours are drawn as such courts usually are${g.m ? ", the floodlights where the city's list of lamps has them" : ''}.`, from: this.source }) };

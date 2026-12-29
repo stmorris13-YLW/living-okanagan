@@ -31,10 +31,13 @@ export function knownBy(k: Known, now: number, of?: object): HTMLElement {
     h('div', { class: 'more-src' }, k.all ? h('p', {}, `These are the sources of everything under “${k.all}”. Which of them this one comes from is not noted.`) : null, ...sourceList(k.trust, now)));
 }
 /** What a card says beside its line, to tell whether it has to be made again. */
-export const beside = (l: (Node | null)[]) => l.map((n) => ((n as HTMLElement | null)?.classList?.contains('how') ? '' : (n?.textContent ?? ''))).join('¦');
+export const beside = (l: (Node | null)[]) => l.map((n) => { const e = n as HTMLElement | null; if (e?.classList?.contains('how')) return ''; let s = e?.textContent ?? ''; for (const q of e?.querySelectorAll?.('.how') ?? []) s = s.replace(q.textContent ?? '', ''); return s; }).join('¦');
 /** Only the line has changed: it is put right where it stands, so that a press on a button beside it is not lost and nobody is read the card again each second. */
 export function sameCard(panel: HTMLElement, l: (Node | null)[]) {
-  const was = panel.querySelector(':scope>.how'), now = l.find((n) => (n as HTMLElement | null)?.classList?.contains('how')) as HTMLElement | undefined; if (!was || !now || was.tagName !== now.tagName) return;
+  const now = l.flatMap((n) => { const e = n as HTMLElement | null; return !e?.querySelectorAll ? [] : e.classList.contains('how') ? [e] : [...e.querySelectorAll<HTMLElement>('.how')]; }), all = [...panel.querySelectorAll<HTMLElement>('.how')]; if (all.length !== now.length) return;
   const put = (a: Element, b: Element) => { if (a.innerHTML !== b.innerHTML && !a.contains(document.activeElement === a ? null : document.activeElement)) a.replaceChildren(...b.childNodes); };
-  if (was.tagName !== 'DETAILS') put(was, now); else { put(was.children[0], now.children[0]); if (!was.children[1].matches(':hover')) put(was.children[1], now.children[1]); }
+  all.forEach((was, i) => {
+    const to = now[i]; if (was.tagName !== to.tagName) was.replaceWith(to);   // its sources have become known since
+    else if (was.tagName !== 'DETAILS') put(was, to); else { put(was.children[0], to.children[0]); if (!was.children[1].matches(':hover')) put(was.children[1], to.children[1]); }
+  });
 }
