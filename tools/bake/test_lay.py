@@ -33,6 +33,13 @@ def test_a_beach_is_left_alone():
     on = lambda t: (lambda p: but[(p[..., 1] // C).astype(int), (p[..., 0] // C).astype(int)].any(1))(t[..., :2] * .99 + t[..., :2].mean(1, keepdims=True) * .01); was, now = v[i], V[I]
     k = lambda t: {tuple(np.round(q[:, :3], 6).ravel()) for q in t}; assert on(was).sum() > 20 and k(was[on(was)]) <= k(now), 'the beach was touched'
     assert lay.off(now[~on(now)], G).max() <= .1 + 1e-6 and len(I) < len(lay.laid(v, a, i, G, .1)[2])
+def test_a_lighter_hand_in_the_hills():
+    v, a, i = STREETS; v = v.copy(); m = (v[0::2, :2] + v[1::2, :2]) / 2; v[0::2, 2] = v[1::2, 2] = G.smooth(m[:, 0], m[:, 1]); deep = lay.strays(v[i], G)[0]; assert (deep > .5).sum() > 5
+    V, A, I = lay.eased(v, a, i, G, 9.); assert len(I) == len(i) and abs(V[:, 2] - G.drawn(V[:, 0], V[:, 1])).max() < 1e-9 and (A[I] == a[i]).all() and np.allclose(V[I][..., [0, 1, 3]], v[i][..., [0, 1, 3]])      # nothing cut: only the heights are others
+    before = lay.strays(V[I], G)[0]; V, A, I = lay.eased(v, a, i, G, .3); assert before.max() > .3 >= lay.strays(V[I], G)[0].max() - 1e-6 and len(i) < len(I) < len(lay.laid(v, a, i, G, .1)[2])
+    k = A[I[:, 0], 0]; assert (np.diff(k.astype(int)) >= 0).all() and abs(np.abs(lay.plan(V[I])).sum() / np.abs(lay.plan(v[i])).sum() - 1) < 1e-3
+    but = np.zeros((11, 11), bool); but[2:5, 3:6] = True; g = lay.Ground(HILL, 0., 0., C, but); V = lay.eased(v, a, i, g, 9.)[0]; near = lambda p: (p[:, 0] >= 3 * C) & (p[:, 0] <= 6 * C) & (p[:, 1] >= 2 * C) & (p[:, 1] <= 5 * C)
+    k = lambda p: {tuple(q) for q in np.round(p[near(p), :3], 6)}; assert near(v).sum() > 5 and k(V) == k(v), 'a beach was touched'
 def test_flat_ground_costs_nothing():
     f = lay.Ground(np.full((12, 12), 400.), 0., 0., C); v, a, i = STREETS; v = v.copy(); v[:, 2] = 400; V, A, I = lay.laid(v, a, i, f, .25); assert len(I) == len(i) and np.allclose(V[I], v[i])
 def test_a_wall_and_a_pier_stay_as_they_are():

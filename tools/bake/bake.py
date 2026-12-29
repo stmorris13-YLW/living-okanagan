@@ -496,14 +496,16 @@ def wide(k):
 # Streets laid on the ground as it is drawn (lay.py): bake.json "lay" [how far off it they may lie, in metres, [west, south, east, north] or
 # nothing], the box in metres from the middle of the map, and only in a tile with a hectare of pavement or more: in hilly country it doubles
 # the size of a tile's ground. Finer ground has a way of its own (halves(), and tar under its roads).
-LAY = BAKE.get('lay')
+# "ease" is for every other tile: how deep, in metres, a street may lie under the ground there. Its corners are put on the ground as it is drawn, and
+# only what lies deeper is cut.
+LAY, EASE = BAKE.get('lay'), BAKE.get('ease')
 def built_up(*ms):
     a = 0.0
     for m in {id(m): m for m in ms}.values():
         if not m.n: continue
         v, k, i = np.concatenate(m.v), np.concatenate(m.a), np.concatenate(m.i).reshape(-1, 3); a += np.abs(lay.plan(v[i[np.isin(k[i[:, 0], 0], (MAT['sidewalk'], MAT['kerbside']))]])).sum()
     return a > 1e4
-def settle(base, ov_, rd_, x0, n0, allow):
+def settle(base, ov_, rd_, x0, n0, allow, deep=None):
     i0, j0, k, m = round((x0 - GX0) / CELL), round((n0 - GN0) / CELL), round(TILE / CELL), 3; a, b = max(i0 - m, 0), max(j0 - m, 0); xa, nb = GX0 + a * CELL, GN0 + b * CELL
     fine_ = None if SHORE is None else SHORE.at[b:j0 + k + m, a:i0 + k + m] >= 0; g = lay.Ground(HG[b:j0 + k + m + 1, a:i0 + k + m + 1], xa, nb, CELL, fine_); on = [g]
     if g.but is not None:      # the finer squares of a beach are folded the same way, only smaller: a ground of their own
@@ -513,7 +515,8 @@ def settle(base, ov_, rd_, x0, n0, allow):
         v, at, ix = np.concatenate(M.v).astype('f8'), np.concatenate(M.a).astype('u1'), np.concatenate(M.i).reshape(-1, 3)
         for g in on: v, at, ix = f(v, at, ix, g)
         out = Mesh(); out.add(v, at, ix); return out
-    laid = lambda v, at, ix, g: lay.laid(v, at, ix, g, allow); top = one(ov_, laid, on); return one(base, lay.parted, on[:1]), top, top if rd_ is ov_ else one(rd_, laid, on)
+    laid = (lambda v, at, ix, g: lay.laid(v, at, ix, g, allow)) if deep is None else lambda v, at, ix, g: lay.eased(v, at, ix, g, deep)
+    top = one(ov_, laid, on); return base if deep is not None else one(base, lay.parted, on[:1]), top, top if rd_ is ov_ else one(rd_, laid, on)
 def ground_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; bx = box(x0, n0, x0 + TILE, n0 + TILE)
     if not bx.intersects(LIMIT): return None
@@ -627,6 +630,7 @@ def ground_tile(tx, ty):
             ribbon(st, p, w + (2.4 if sw_ else 0.8), MAT['sidewalk'] if sw_ else MAT['deckside'], z - 0.06, cap=False, skirt=1.2 if cl < 6 else 0.5, skmat=MAT['deckside'] if cl < 6 else None)
             ribbon(st, p, w, mat, z + 0.05, info, cap=False)
     if LAY and not fine_g and (len(LAY) < 2 or box(*LAY[1]).contains(bx)) and built_up(ov_, rd_): base, ov_, rd_ = settle(base, ov_, rd_, x0, n0, LAY[0])
+    elif EASE and not fine_g: base, ov_, rd_ = settle(base, ov_, rd_, x0, n0, None, EASE)
     S_ = {**secs('b', base, x0 + 500, n0 + 500, True), **secs('o', ov_, x0 + 500, n0 + 500), **(secs('r', rd_, x0 + 500, n0 + 500) if town else {}), **secs('s', st, x0 + 500, n0 + 500), **secs('w', wa, x0 + 500, n0 + 500, True), **(secs('h', sh_, x0 + 500, n0 + 500, True) if sandy else {})}
     if not S_: return None
     write(f'{OUT}/g/{tx}_{ty}.bin', {}, S_)
