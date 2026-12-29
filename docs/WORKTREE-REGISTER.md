@@ -117,8 +117,9 @@ What did not agree, or could not be explained:
 ## Decisions waiting for the user
 
 1. **What is left open** in [INTEGRATION.md](INTEGRATION.md#what-has-happened-since).
-2. **Whether the paused workstreams go on**: WS-NORTHEND, with four commits that main lacks, WS-BEACHES, WS-COURTS, WS-KETTLE, WS-MIDTOWN, WS-MISSION and WS-PANDOSY. Each says in its entry what is left.
-3. **WS-GOLF**: a look at golf on the live map, which its entry still asks for.
+2. **The order after WS-NORTHEND** of the paused workstreams, below.
+
+**The paused workstreams go on**: the user's yes of 29 December 2026, for WS-NORTHEND, WS-BEACHES, WS-COURTS, WS-KETTLE, WS-MIDTOWN, WS-MISSION and WS-PANDOSY. WS-NORTHEND is suggested first: it alone has work that main lacks. The yes is to going on with what each entry says is left. It is no yes to a pull request, a merge or a map release, and it starts nothing by itself: each begins in a session of its own, by the steps in `CLAUDE.md`.
 
 WS-GOVERNANCE stays open although its work is on main, because it is the owner of the rules and hooks. Complete, it would own nothing, and any session could change them without asking.
 
