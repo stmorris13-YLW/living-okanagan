@@ -69,6 +69,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q058 | Buses: where they go and how often | MAP-035 | assessment | review | authorised by the user, 29 December 2026: what the published timetable gives for frequency and reach; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
 | Q059 | BC Parks notices as they are given | MAP-023 | implementation | authorised | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q050, and WS-TEN on main |
 | Q060 | Where am I: the visitor's own position on the map | MAP-061 | implementation | review | authorised by the user, 29 December 2026: MAP-061, "Where am I", the first of MAP-060 to MAP-063 to be built; no merge, no pull request, no map release; branch `claude/inspiring-ramanujan-7ibtg3` | nothing |
+| Q070 | Sources for the landmarks downtown and on its waterfront | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the first part of MAP-064, sources for the 16 landmarks downtown and on its waterfront that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/downtown-sources` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -1262,6 +1263,24 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: MAP-061, "Where am I", the first of MAP-060 to MAP-063 to be built; no merge, no pull request, no map release; branch `claude/inspiring-ramanujan-7ibtg3` |
 | Accepted when | the criteria of MAP-061 are met. The trial on a real iPhone and a real Android phone needs the user |
 | Handover | the entry of WS-VISITOR |
+
+### Q070
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-064 |
+| Objective | Whoever opens the card of a landmark downtown learns where its facts come from |
+| Outcome | a page named on each card for which one was opened, and a list of the others with where to look |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-DOWNTOWNSOURCES. WS-DISCOVERY has the nine numbers before this one on its branch |
+| Before starting | fetch; look at the branches that change `cities/kelowna/places/` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the first part of MAP-064, sources for the 16 landmarks downtown and on its waterfront that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/downtown-sources` |
+| Accepted when | the criteria of MAP-064 are met for the 16 downtown and on its waterfront: named, or on the list of those not found |
+| Handover | the entry of WS-DOWNTOWNSOURCES, and [LANDMARK-SOURCES.md](LANDMARK-SOURCES.md) |
 
 ## Conflicts found, for the user to settle
 

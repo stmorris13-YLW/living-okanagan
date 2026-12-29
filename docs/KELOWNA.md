@@ -93,8 +93,8 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
   level rises and falls by a metre or two in a year (gauge 08NM143), but the height of that gauge's zero is not published where we looked, so the map does not follow it.
 - **The landmarks** that `bake/landmarks.py` gathers are our own models, made from written descriptions and published sizes, not from
   photographs or anyone's drawings. The sculptures are their artists' work: keep the shapes simple and the credits on the cards.
-- **UBCO Downtown is still going up.** The map data has it finished at 149 m. It is drawn with 11 floors, as reported at the start of December
-  2026: change `floors` in `ubco()` as it rises, and take the model out when it is done.
+- **UBCO Downtown is still going up.** The map data has it finished at 149 m. It is drawn with 11 floors, our estimate for the start of December
+  2026 (the university's page gives no count): change `floors` in `ubco()` as it rises, and take the model out when it is done.
 - **Stuart Park's rink** has ice and simulated skaters by `rinks` in `city.json`. **Change `season` every autumn**: as it is, the ice goes on
   28 February 2027.
 - **The City's aerial photographs** would show exactly what is on every roof and lawn, but no licence is stated for them, so they
