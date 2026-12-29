@@ -1,25 +1,38 @@
 # What the map knows, and what it makes up
 
-An audit of the released map, area by area: all 111 areas and the land between them. Item MAP-010, Q001 in the [work queue](WORK-QUEUE.md).
-Measured on 25 December 2026. Nothing of the map or the page was changed for it.
+An audit of the released map, area by area: all 112 areas and the land between them. Item MAP-010, Q001 in the [work queue](WORK-QUEUE.md).
+First measured on 25 December 2026, and again on 29 December with the map that is live then. Nothing of the map or the page was changed for it.
 
-**Map measured**: `living-kelowna-city-35b1cece0c.tar`, sha256 `68ccb170de852f8d77d02a3303f5799ee37b77744b26f60847d3fd4808f4d0aa`, baked on 25 December 2026.
+**Map measured**: `living-kelowna-city-0358e5ae8e.tar.gz`, sha256 `1c1264828475d9d0981c35a677ca05cf6b9cd6c2dab9d4301be3de0f0552eaf7`, baked on 29 December 2026.
 
 ## In short
 
-- **Streets are sound.** Of 3,990 km of street in the Province's road atlas, 98% are drawn. 106 of the 111 areas get an A or a B.
-- **Most building heights are not known.** 57% are a default for the building's size and kind, and are usually 2.5 m off. Another 35% are a machine's estimate from pictures, usually 1.8 m off. Only the
-  neighbourhoods drawn up close have surveyed heights, usually right to 0.4 m.
-- **That can be mended for Kelowna from one source.** The City's survey of building outlines has a height for 32,727 of the 34,527 buildings in Kelowna's areas that have none now, usually right to 0.5 m. It was
-  downloaded whole and tested. The map reads it today only for the detailed neighbourhoods.
-- **Streets and gardens have half their trees.** Around houses, the laser survey saw about 273,000 treetops; the map draws about 140,000. Penticton is the barest of the towns: 4,500 of 15,100.
-- **The ground around Vernon lies too high**, by 5 to 8 m in 17 areas from Ewings Landing to Lavington. The lakes beside it are at the right height, so the shores and hillsides are too steep there.
-- **Creeks are hardly drawn outside the detailed neighbourhoods**: 111 of 977 km.
-- **Half of the places visitors look for have no name on the map**: 408 of 831 were found.
+- **Streets are sound.** Of 4,175 km of street in the Province's road atlas, 98% are drawn. 106 of the 112 areas get an A or a B.
+- **Kelowna's buildings have their heights now.** 29,813 of the 37,553 there have a surveyed height or, for a few, one from a model or a rule. Usually they are right to half a metre. Outside Kelowna nothing changed: most
+  heights are a default for the building's size and kind, usually 2.6 m off, or a machine's estimate from pictures, usually 1.8 m off.
+- **That can be mended outside Kelowna from the laser survey**, which covers 108 of the 112 areas.
+- **The ground around Vernon is right.** It lay 5 to 8 m too high in 17 areas from Ewings Landing to Lavington. In all but Ewings Landing it is now within 0.6 m. Thirteen areas are still more than 3 m out, most of them north of Kelowna
+  and on its east side: see [below](#ground-that-is-still-more-than-3-m-out).
+- **Streets and gardens have half their trees.** Around houses, the laser survey saw about 275,000 treetops; the map draws about 143,000. Penticton is the barest of the towns: 4,500 of 15,100.
+- **Creeks are hardly drawn outside the detailed neighbourhoods**: 111 of 1,025 km.
+- **Half of the places visitors look for have no name on the map**: 421 of 844 were found.
+
+## What changed since 25 December
+
+The map grew at the edges and took in SilverStar, so some totals are larger with nothing new drawn.
+
+| | 25 December | 29 December |
+|---|---|---|
+| Kelowna's buildings with only a default height | 25,795 of 37,554 | 5,221 of 37,553 |
+| Areas whose ground is more than 3 m too high or too low | 36 of 111 | 13 of 112 |
+| Weather stations, gauges and cameras: areas with an A or a B | 29 of 111 | 35 of 112 |
+
+Grades that rose: close-up in 41 areas, ground in 37, heights in 23, instruments in 14, places in 6, and trees, outlines and streets in one each. Two fell: instruments in Lumby from C to D, and trees in the middle of
+the land between from B to C. The laser survey was read for more of that land this time, and no tree changed. The river gauge 3 km from Lumby was not in the live list on 29 December.
 
 ## What to close first
 
-Work under way on other branches is left out (see below). The score is how far an area falls short of a B, times its share of all the homes (or of all the sights), times a weight for the thing itself, added up over
+The score is how far an area falls short of a B, times its share of all the homes (or of all the sights), times a weight for the thing itself, added up over
 a town. **The weights are a judgement**, written in `ASPECTS` in [grade.py](../cities/kelowna/audit/grade.py). <!-- steady -->
 With every weight set to one, 9 of the first ten for residents and 7 of the first ten for visitors stay in the first ten.
 <!-- end steady -->
@@ -71,14 +84,15 @@ With every weight set to one, 9 of the first ten for residents and 7 of the firs
 "Outside the towns" is many small places added together, and "close-up" (parked cars, awnings, street furniture, landmarks) takes work in each neighbourhood. So the ranking says where the lack is greatest, not what is
 cheapest to mend. These would close the most for the least, each from one source:
 
-1. **Heights in Kelowna** from the City's survey. Tested, whole city.
-2. **Heights and trees everywhere else** from the laser survey. It covers 107 of the 111 areas, and 111,043 of the buildings drawn could be measured in it. Tested. Flown in 2018, so newer buildings need another source.
-   For the trees in Penticton, the City's own list is better: tested.
-3. **The ground around Vernon** from the same survey. Tested.
-4. **Creeks** from the Freshwater Atlas, tested, and perhaps the City's own creek survey in Kelowna, tested in part.
-5. **Names of places** for visitors, from the list already used to check them. The list has mistakes of its own, so somebody must look it through.
+1. **Heights and trees outside Kelowna** from the laser survey. It covers 108 of the 112 areas, and on 25 December 111,043 of the buildings then drawn could be measured in it. Tested. Flown in 2018, so newer buildings need
+   another source. For the trees in Penticton, the City's own list is better: tested.
+2. **The ground still out of place**, thirteen areas, from the same survey. Tested.
+3. **Creeks** from the Freshwater Atlas, tested, and perhaps the City's own creek survey in Kelowna, tested in part.
+4. **Names of places** for visitors, from the list already used to check them. The list has mistakes of its own, so somebody must look it through.
 
 ## Sources suggested
+
+Tested on 25 December 2026 against the map of that day, and not again since: `leads.py` needs the Regional District's map server, which this session's network did not reach. The first row has since been used, and the second around Vernon.
 
 | Source | For | Tested | What the test showed |
 |---|---|---|---|
@@ -96,10 +110,9 @@ cheapest to mend. These would close the most for the least, each from one source
 
 Kelowna's server gave errors early on 25 December and worked an hour later, so a fetch from it should be ready to try again. Check each licence before anything is drawn from a source that is new to the map.
 
-## Under way, so not counted as gaps
+## Under way
 
-`WS-NORTHEND`, on `claude/magical-brahmagupta-rc30dv` at `1847d27`, is not on `main`. It has close detail, roofs and trees for the North End, and laser-surveyed ground for Downtown Kelowna, Pandosy Village, Capri Landmark,
-Midtown, Rutland and Lower Mission. These grades carry a star. The register says that `WS-RELEASE` is to join the surveyed ground (`148bcb1`) next. No other branch had map work that is not on `main`.
+Nothing, on 29 December. The North End's detail and the surveyed ground of the older neighbourhoods, which carried a star here on 25 December, are on the map that was measured. A star would mark such work again.
 
 ## The grades
 
@@ -226,7 +239,7 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 |  | Between: hills | 638 | C | D | B | ? | ? | D | C | D | - | - |
 <!-- end grades -->
 
-How many of the 111 areas have each grade:
+How many of the 112 areas have each grade:
 
 <!-- spread -->
 |  | A | B | C | D | E | ? | - |
@@ -253,8 +266,10 @@ How many of the 111 areas have each grade:
 | floors counted | 223 | 0.2% | 1.4 m | 3.7 m | 0.6 m too high |
 | estimated by machine from pictures (Microsoft) | 46,427 | 35.6% | 1.8 m | 4.0 m | 1.7 m too low |
 | a default for its size and kind: nothing is known | 47,664 | 36.6% | 2.6 m | 4.7 m | 2.5 m too high |
-| set by a rule for one building, or a model | 24,946 | 19.1% | 0.5 m | 2.0 m | neither way |
+| the City's survey in the rest of Kelowna, and a few models and rules for one building | 24,946 | 19.1% | 0.5 m | 2.0 m | neither way |
 <!-- end heights -->
+
+The survey outside the neighbourhoods drawn up close is counted one step lower than inside them, because the audit cannot tell it from a rule for one building. So Kelowna's heights are a little better than their B.
 
 "Usual error" is the middle one, against the laser survey, for the buildings that stood there when it was flown.
 
@@ -286,11 +301,15 @@ How many of the 111 areas have each grade:
 - A height or a tree is checked against 2018. What was built, felled or planted since counts against the map, or for it, wrongly.
 - In a detailed neighbourhood a height is called surveyed when no other rule gives it. A few that match a default by chance are counted as defaults.
 - "Homes" are houses and blocks of flats judged by size and kind, not a census. The sights are Overture's, with closed and doubled ones among them.
-- Why the ground around Vernon lies high was not looked into. The laser survey puts the shore of Kalamalka Lake at 391.8 m and the map draws the lake at 392.6 m, so the fault is in the map's ground and not in the survey.
+
+### Ground that is still more than 3 m out
+
+Too high: McKinley Landing (3.1 m), Black Mountain (3.3), Tower Ranch (3.6), Gallagher's Canyon (3.7), Kelowna Airport (3.9), Parker Cove (4.0), Okanagan 1 (4.1), Fintry (4.2), Kirschner Mountain (4.3), Wilson Landing (4.5),
+Ellison (4.7) and Ewings Landing (5.1). Too low: Southridge (3.2). The usual cause is a coarser model of the hills that still shapes the ground where no laser survey has been laid in. That was not looked into for each.
 
 ## Ten areas compared on screen
 
-Looked at on 25 December 2026 at night and with the light set to 13:00, from 650 and 1,100 m, on a desktop-sized window in a container without a graphics card. That shows what is there, not how fine it is.
+Looked at on 25 December 2026, on the map of that day, and not again since. At night and with the light set to 13:00, from 650 and 1,100 m, on a desktop-sized window in a container without a graphics card. That shows what is there, not how fine it is.
 
 | Area | Seen | Grades it bears out |
 |---|---|---|
@@ -321,6 +340,6 @@ Not looked at: a phone's size, and summer.
 
 `grade.py` alone needs no download: it makes every grade and both rankings from `measures.json`, and `--check` says whether this file still agrees. `measure.py` also needs what the bake reads, in `.geo/kelowna`
 (see [KELOWNA.md](KELOWNA.md)), from the same Overture release as the map, `2026-12-16.0`. Overture takes old releases away after some weeks. After that a new map can be measured, but this one only from `measures.json`.
-`instruments.json` is a copy of the live list from 25 December 2026, and `UNDER_WAY` in `grade.py` is written by hand: bring both up to date first.
+`instruments.json` is a copy of the live list from 29 December 2026, and `UNDER_WAY` in `grade.py` is written by hand: bring both up to date first.
 
 All figures for every area are in [grades.csv](../cities/kelowna/audit/grades.csv).

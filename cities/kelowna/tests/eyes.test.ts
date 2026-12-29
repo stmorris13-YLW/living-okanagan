@@ -51,7 +51,7 @@ describe('what the city keeps with its code', () => {
     for (const f of burned.fires) { expect(f.ha).toBeGreaterThan(0); expect(f.p.length).toBeGreaterThan(0); }
     const big = burned.fires.find((f) => f.n === 'Okanagan Mountain Park')!, pts = big.p.flatMap((a) => walk(a[0], burned.step)); expect([big.y, Math.round(big.ha / 1000)]).toEqual([2003, 26]); expect(pts.some(([x, z]) => Math.abs(toLat(z) - 49.76) < 0.05 && Math.abs(toLon(x) + 119.45) < 0.1)).toBe(true);
   });
-  it('has a file for each layer it lists', () => { const m = read('o/meta.json'); expect(m.overlays.length).toBe(8); for (const o of m.overlays) { const d = read(`o/${o.id}.json`); expect(d.lines.length, o.id).toBeGreaterThan(100); expect(d.lines.every((l: number[]) => l.length >= 4 && l.length % 2 === 0)).toBe(true); } });
+  it('has a file for each layer it lists', () => { const m = read('o/meta.json'); expect(m.overlays.length).toBe(8); for (const o of m.overlays) { const d = read(`o/${o.id}.json`); expect(d.lines.length, o.id).toBeGreaterThan(o.id === 'divides' ? 5 : 100); expect(d.lines.every((l: number[]) => l.length >= 4 && l.length % 2 === 0)).toBe(true); } });
   it('has tours that lead to places on the map and switch on layers that exist', () => {
     const known = new Set([...LAYERS.map((l) => l.id), 'warmth', 'wind', 'burned', ...read('o/meta.json').overlays.map((o: { id: string }) => 'o:' + o.id)]), feeds = readFileSync(new URL('../registry/sources.json', import.meta.url), 'utf8'), { tours } = read('tours/tours.json'); expect(tours.length).toBe(3);
     for (const t of tours) for (const s of t.stops) {

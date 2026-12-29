@@ -86,7 +86,7 @@ def tables(M):
     T['grades'] = table(['Town', 'Area', 'Homes', *names], [[U[n].get('town') or '', n, f"{U[n]['homes']:,}", *(cell(n, a, G[n][a]) for a in names)] for n in order])
     real = [n for n in U if not between(n)]
     T['spread'] = table(['', *'ABCDE', '?', '-'], [[a, *(sum(G[n][a] == l for n in real) for l in 'ABCDE?-')] for a in names])
-    say = dict(survey='City survey, in the neighbourhoods drawn up close', tagged='a mapper\'s own figure in OpenStreetMap', floors='floors counted', image='estimated by machine from pictures (Microsoft)', default='a default for its size and kind: nothing is known', other='set by a rule for one building, or a model')
+    say = dict(survey='City survey, in the neighbourhoods drawn up close', tagged='a mapper\'s own figure in OpenStreetMap', floors='floors counted', image='estimated by machine from pictures (Microsoft)', default='a default for its size and kind: nothing is known', other='the City\'s survey in the rest of Kelowna, and a few models and rules for one building')
     T['heights'] = table(['Where the height comes from', 'Buildings', 'Share', 'Usual error', 'One in ten is off by more than', 'Leans'], [[say[k], f"{m['buildings']:,}", f"{100 * m['buildings'] / sum(q['buildings'] for q in M['method'].values()):.1f}%", f"{m['off_m']:.1f} m", f"{m['off_p90_m']:.1f} m", 'neither way' if abs(m['bias_m']) < .3 else f"{abs(m['bias_m']):.1f} m too {'high' if m['bias_m'] > 0 else 'low'}"] for k, m in M['method'].items()])
     rows = gaps(M, G); rr, vv = ranked(rows, 2), ranked(rows, 3); where = lambda r: f"{r[0]}: {r[1].lower()}"
     T['residents'] = table(['', 'Gap', 'Score', 'Areas', 'Homes'], [[i + 1, where(r), f'{r[2]:.1f}', len(r[4]), f'{r[5]:,}'] for i, r in enumerate(rr[:15])])

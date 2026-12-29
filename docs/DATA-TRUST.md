@@ -165,7 +165,7 @@ Past crashes; Counters; Games; Concerts; Museums and talks; Neighbourhood events
 |---|---|---|---|
 | Land | Mapzen Terrain Tiles, **no record**; the federal laser survey, whose record speaks of West Kelowna's landmarks only | recorded | tiles: not known; laser survey: 2018 |
 | Ground cover | OpenStreetMap, `land-cover-worldcover`, `forest-zones-bec` | recorded; estimated from satellite pictures where nobody mapped it | land cover: 2020 |
-| Buildings | OpenStreetMap and Overture, **no record**; `kelowna-open-data` | outlines recorded; heights mostly estimated: 57% a default, 35% a machine's estimate, as [the coverage audit](COVERAGE-AUDIT.md) measured on the map before this one | City's heights: 2021; the rest not known |
+| Buildings | OpenStreetMap and Overture, **no record**; `kelowna-open-data` | outlines recorded; heights surveyed in most of Kelowna and estimated elsewhere: over the whole map 37% are a default and 36% a machine's estimate, as [the coverage audit](COVERAGE-AUDIT.md) measured on 29 December 2026 | City's heights: 2021; the rest not known |
 | Streets, names, labels, neighbourhoods | OpenStreetMap, Overture, the BC Gazetteer, all **no record**; `kelowna-open-data` | recorded; outlines approximate | not known |
 | Street lamps | `kelowna-open-data` in Kelowna, our own rule elsewhere | recorded; estimated elsewhere | read in December 2026 |
 | Level of Okanagan Lake | `river-gauges` | observed | 56 min |
