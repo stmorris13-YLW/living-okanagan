@@ -361,8 +361,9 @@ def ribbon(mesh, c, w, mat, z, info=0, cap=True, along0=0.0, skirt=0.0, skmat=No
     at = np.empty((2 * N, 4)); at[:] = [mat, 0, w8, info]; at[0::2, 1] = 0; at[1::2, 1] = 255
     i = np.arange(N - 1) * 2; idx = np.column_stack([i + 1, i + 3, i, i, i + 3, i + 2])
     mesh.add(v, at, idx)
-    if cap:
-        for e, sg in ((0, -1), (N - 1, 1)):
+    if cap:      # round ends: both, or as a pair says
+        for (e, sg), on_ in zip(((0, -1), (N - 1, 1)), cap if isinstance(cap, tuple) else (True, True)):
+            if not on_: continue
             dirv = u[0 if e == 0 else -1] * sg; nv = np.array([-dirv[1], dirv[0]]); th = np.linspace(0, math.pi, 5)
             pts = c[e] + hw * (np.outer(np.cos(th), nv) * -1 + np.outer(np.sin(th), dirv)); V = np.column_stack([pts, lie(pts[:, 0], pts[:, 1]) if lie else np.full(5, z[e]), np.full(5, sv[e])])
             ac = np.tile([mat, 128, w8, info], (5, 1)); ac[:, 1] = np.clip(127.5 - 127.5 * np.cos(th) * 1, 0, 255)
@@ -560,9 +561,9 @@ def ground_tile(tx, ty):
         if q.intersects(bx): drape(ov_, shapely.intersection(shapely.intersection(q, bx), land), cells, ct, MAT[m], lie, halve=fine_g)
     rk = [k for k in rd_tree.query(bx.buffer(20), predicate='intersects')]
     surf = sorted([k for k in rk if not ROADS[k][4]], key=lambda k: (-ROADS[k][1], k))
-    def pieces(k):
+    def pieces(k, lo=0.0, hi=None):
         g = ROADS[k][0]
-        for p in clip_lines(g, bx.buffer(0.01)):
+        for p in clip_lines(g if hi is None else shapely.ops.substring(g, lo, hi), bx.buffer(0.01)):
             c = densify(shapely.get_coordinates(p)[:, :2], step); s0 = float(shapely.line_locate_point(g, shapely.points(c[0]))); yield c, s0
     P = {k: list(pieces(k)) for k in surf}
     if fine_g:      # across a steep slope a road's own two edges let the grass through: tar under it, on the ground itself
@@ -577,12 +578,20 @@ def ground_tile(tx, ty):
         drape(ov_, shapely.intersection(MEDIAN[k][0], bx), cells, ct, MAT['scrub' if MEDIAN[k][1] else 'sidewalk'], lie, halve=fine_g)
     # A tile's streets reach a little over its edge. Those drawn in detail have a mesh of their own, drawn after every tile's pavements.
     town = [k for k in surf if k in KERB]; rd_ = Mesh() if town else ov_; wide_ = lambda M, k, less, kerb: [ribbon(M, c, 2 * (KERB[k][0] - less), MAT['kerbside'], on(c), kerb, along0=s0) for c, s0 in P[k]]
-    for k in [k for k in surf if ROADS[k][1] > 5] + [None] * bool(town) + [k for k in surf if ROADS[k][1] <= 5]:
+    def strip(k, c, s0, info, cap=True):
+        open_ = fine_g and patch_at(tx, ty).wild(c); ribbon(rd_ if ROADS[k][1] <= 5 else ov_, densify(c, 3) if open_ else c, ROADS[k][3], ROADS[k][2], trod if open_ else on(c), info, cap, s0)
+    for k in [k for k in surf if ROADS[k][1] > 5] + [None] * bool(town) + [-1] + [k for k in surf if ROADS[k][1] <= 5]:
+        if k == -1:     # where streets cross outside the detailed neighbourhoods: their ends without a line (128), under all the rest
+            for q in surf:
+                if q not in ENDS: continue
+                L_ = ROADS[q][0].length; one, nl, link = ROADS[q][6], ROADS[q][7], ROADS[q][9]
+                for lo, hi in ((0, ENDS[q][0]), (L_ - ENDS[q][1], L_)):
+                    if hi - lo > .05: [strip(q, c, s0, min(nl, 15) | (16 if one else 0) | (32 if link else 0) | 128) for c, s0 in pieces(q, lo, hi)]
+            continue
         if k is None:   # whole streets from kerb to kerb, under their lanes; the second time without the kerbs, so that none runs across a junction
             for M, less, kerb in ((ov_, 0, 1), (rd_, .3, 0)):
                 for q in town: wide_(M, q, less, kerb)
             continue
-        MM = rd_ if ROADS[k][1] <= 5 else ov_
         _, cl, mat, w, _, _, one, nl, _, link, _ = ROADS[k]; info = min(nl, 15) | (16 if one else 0) | (32 if link else 0)
         if k in BARE:   # a street in a detailed neighbourhood: no edge lines (64), and none at all where it crosses another (128)
             g = ROADS[k][0]; a, b = BARE[k]; L_ = g.length
@@ -591,8 +600,9 @@ def ground_tile(tx, ty):
                 for p in clip_lines(shapely.ops.substring(g, lo, hi), bx.buffer(.01)):
                     c = densify(shapely.get_coordinates(p)[:, :2], step); ribbon(rd_, c, w, mat, on(c), info | 64 | no, cap=bool(no), along0=float(shapely.line_locate_point(g, shapely.points(c[0]))))
             continue
-        for c, s0 in P[k]:
-            open_ = fine_g and patch_at(tx, ty).wild(c); ribbon(MM, densify(c, 3) if open_ else c, w, mat, trod if open_ else on(c), info, along0=s0)
+        a, b = ENDS.get(k, (0, 0)); L_ = ROADS[k][0].length      # the rest of a street whose ends are down already: round only where nothing crosses it
+        if L_ - a - b > .05:
+            for c, s0 in pieces(k, a, L_ - b) if a or b else P[k]: strip(k, c, s0, info, (not a or s0 > a + .05, not b or s0 + shapely.linestrings(c).length < L_ - b - .05))
     for k in rn_tree.query(bx.buffer(40), predicate='intersects'):
         g, kd, w = RUN[k]
         if kd == 'taxiway':
@@ -944,7 +954,7 @@ def canopy(tx, ty, solid):
 # bake/kerbs.py, KERBS(geo, box) -> [(line, how full of parked cars)]; bake/lots.py, LOTS(geo, roads, known) -> [outlines of car parks, local metres]; bake/ground.py, GROUND(geo, box) -> [(polygon, class of
 # ground)], and UNDER(geo, box) -> the same, for what lies where the map says nothing and which is paved otherwise: all in lon/lat
 # for a box (west, south, east, north).
-KERB, BARE, PAINT, PROPS, SURVEY, STREET_G, PATCHES = {}, {}, collections.defaultdict(list), collections.defaultdict(list), [], None, []
+KERB, BARE, ENDS, PAINT, PROPS, SURVEY, STREET_G, PATCHES = {}, {}, {}, collections.defaultdict(list), collections.defaultdict(list), [], None, []
 MEDIAN, LOTS, COVERED, CV_TREE = [], None, [], None
 def stand(kind, x, n, b, z=None): PROPS[int(x // TILE), int(n // TILE)].append((x, n, float(height(x, n)) if z is None else z, detail.prop_code(kind, b)))
 def stroke(q, col=0): PAINT[int(q[:, 0].mean() // TILE), int(q[:, 1].mean() // TILE)].append((q, col))
@@ -1033,11 +1043,7 @@ if FINE is not None:
     # crossings, and the bar traffic waits behind where a signal or a sign stops it
     JN = [(x, n, [(drive[k], e) for k, e in ends]) for x, n, ends in detail.junctions([(ROADS[i][0],) for i in drive])]; jt = STRtree([shapely.points(x, n) for x, n, _ in JN]) if JN else None; walks = []
     jn = lambda p, r: next(iter(int(k) for k in jt.query_nearest(p, max_distance=r)), None) if jt is not None else None
-    ends_, lead = {}, lambda i, e: detail.tangent(ROADS[i][0], ROADS[i][0].length * e)
-    for _, _, ends in JN:
-        for i, e in ends: ends_[i, e] = max([half_(k) for k, f in ends if k != i and abs(np.dot(lead(k, f), lead(i, e))) < .8], default=0.0)
-    for i in drive:          # how far in from each end of a street the other one's roadway reaches
-        g = ROADS[i][0]; a, b = (ends_.get((i, e), 0.0) and ends_[i, e] + 1.0 for e in (0, 1)); k = min(1.0, g.length / max(a + b, 1e-6)); BARE[i] = (a * k, b * k)
+    BARE.update(zip(drive, detail.bare([(ROADS[i][0], half_(i)) for i in drive])))      # how far in from each end of a street the other one's roadway reaches
     circles = detail.roundabouts([ROADS[i][0] for i in drive]); ring_ = shapely.union_all([c.exterior for c in circles]) if circles else None
     if ring_ is not None:    # a roundabout goes one way, whatever the map says of its pieces, and has no lines round it
         for i in drive:
@@ -1125,6 +1131,12 @@ if FINE is not None:
             stand(kind, x, n, b)
     log('detail', BAKE.get('detail', []) + [p.get('name') for _, p in SPOTS], 'brooks', brooks, 'footbridges', footbridges, 'fields', len(games), 'ground', len(more_), 'streets', len(KERB), 'surveyed buildings', len(SURVEY), 'paint', sum(map(len, PAINT.values())), 'cars', cars, 'boats', len(boats), 'things', collections.Counter(list(detail.PROP)[p[3] // 512] for v in PROPS.values() for p in v))
 SV_TREE = STRtree([s[0] for s in SURVEY]) if SURVEY else None
+# everywhere else a street's lines stop short of the streets it meets as well: how far in from each of its ends. One without lines counts too: its ends lie under those of a wider street, and not over them
+_ways = [i for i, r in enumerate(ROADS) if r[1] <= 5]
+for i, ab in zip(_ways, detail.bare([(ROADS[i][0], KERB[i][0] if i in KERB else ROADS[i][3] / 2) for i in _ways])):
+    if any(ab) and i not in BARE and not ROADS[i][4]: ENDS[i] = ab
+log('streets with bare ends', len(ENDS), 'and in detail', len(BARE))
+
 def surveyed(g):
     """(height, use) of the city's own outline of a building: the one that shares most of its ground, or (None, None)"""
     best, got = .6, (None, None)

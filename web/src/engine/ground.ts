@@ -29,6 +29,9 @@ void main(){ vec4 A=floor(attr*255.+.5); vec4 w=modelMatrix*vec4(pos4.xyz,1.); v
 const FRAG = COMMON_FRAG + /* glsl */ `
 varying vec3 vW; varying float vAlong; varying float vMat; varying float vW8; varying float vInfo; varying float vAcross; varying vec2 vL;
 uniform sampler2D uCover; uniform vec4 uCoverBox; uniform vec3 uPal[${PAL.length}]; uniform float uMode; uniform vec2 uFarO; uniform float uMaskLo;
+// Light under street lamps: round pools 44 m apart on a grid that belongs to the place and not to a street, so that streets agree where they meet;
+// turned a little, or a street laid out north to south could run between two rows of them. Never quite dark between.
+float lampPools(vec2 p){ p*=.1649; return .18+.84*(cos(dot(p,vec2(.956,.292)))+cos(dot(p,vec2(.225,.974)))+cos(dot(p,vec2(-.731,.682)))+1.5)/4.5; }
 float band(float x,float c,float w,float aa){return 1.-smoothstep(w,w+aa,abs(x-c));}
 void main(){
   int m=int(vMat+.5);
@@ -93,7 +96,7 @@ void main(){
       float vis=smoothstep(1.3,.25,px), dash=step(.6,fract(vAlong/12.)); vec3 wl=vec3(.93,.91,.86), yl=vec3(.86,.66,.2);
       float lw=(hw*2.-(m==32?(mod(vInfo,128.)>63.5?.6:2.4):m==31?1.6:2.))/max(n,1.);
       if(n>1.5&&vInfo<127.5){ for(float k=1.;k<n;k++){ float c=-lw*n*.5+lw*k; bool ctr=one<.5&&abs(k-floor(n*.5))<.1; if(ctr) alb=mix(alb,yl,(band(d,c-.16,.05,aa)+band(d,c+.16,.05,aa))*.8*vis*step(30.5,float(m)+.6)); else alb=mix(alb,wl,band(d,c,.07,aa)*dash*.75*vis); } }
-      if(m>=31&&mod(vInfo,128.)<63.5) alb=mix(alb,wl,band(abs(d),hw-.55,.07,aa)*.5*vis);
+      if(m>=31&&vInfo<63.5) alb=mix(alb,wl,band(abs(d),hw-.55,.07,aa)*.5*vis);
     } else if(m==33){ float c=band(d,0.,.45,aa)*step(.45,fract(vAlong/60.)); alb=mix(alb,vec3(.95),max(c,band(abs(d),hw-1.2,.4,aa))*.8*smoothstep(6.,1.,px)); float el=step(.93,fract(vAlong/60.))*step(.96,ax); emit+=vec3(1.,.95,.7)*el*uLamps*6.; }
     else if(m==34){ alb=mix(alb,vec3(.8,.62,.15),band(d,0.,.18,aa)*.8*smoothstep(2.5,.5,px)); float el=step(.9,fract(vAlong/30.))*step(.93,ax); emit+=vec3(.15,.35,1.)*el*uLamps*3.; }
     if(m==39) alb=mix(vec3(.52,.36,.31),vec3(.45),.35);
@@ -126,9 +129,10 @@ void main(){
   if(uWet>.02&&!veg&&sn<.5){ vec3 V=normalize(cameraPosition-vW); vec3 R=reflect(-V,normalize(N+vec3(noise(vW.xz*.09)-.5,0.,noise(vW.zx*.09+.4)-.5)*.05)); float fr=.03+.6*pow(1.-max(V.y,0.),5.); c+=sky(R)*fr*uWet*(road>.5?1.:.35); }
   ${'' /* street lamps */}
   if(road>.5&&m!=33&&m!=34&&uLamps>.01){
-    if(m!=45){ float sp=m==32?46.:m==31?36.:44.; float a=fract(vAlong/sp)-.5; float sd=m==32?vAcross*.4:vAcross*vW8*.5; float q=exp(-(a*a*sp*sp+sd*sd)/(m==32?260.:120.));
-    ${'' /* arterials carry the light; side streets are dim; paths in parks are dark */}
-    float far=smoothstep(1.,6.,px), lum=mix(q,.24,far), k=m==28?0.:m==29||m==47?.13:m==30||m==44||m==45?.56:m==31?.98:m==39?.6:1.;
+${'' /* pools of light that belong to the place and not to the street: where streets meet they all have the same */}
+    { float q=lampPools(vW.xz);
+    ${'' /* arterials carry the light; side streets are dim; paths in parks are dark; paint is far lighter than tar, and is lined over car parks too, so it takes little */}
+    float far=smoothstep(1.,6.,px), lum=mix(q,.24,far), k=m==28?0.:m==29||m==47?.13:m==45?.22:m==30||m==44?.56:m==31?.98:m==39?.6:1.;
     vec3 lc=m==32?vec3(1.,.70,.40):mix(vec3(1.,.62,.30),vec3(1.,.83,.60),smoothstep(.35,.65,noise(vW.xz*.0006+.37)));
     emit+=lc*lum*k*uLamps*.8*(alb+.12); }
   } else if(uLamps>.01&&(m==27||m==16||m==17||m==19||m==20||m==11)) emit+=vec3(1.,.75,.5)*alb*uLamps*(m==19?.22:m==27?.09:.045);
