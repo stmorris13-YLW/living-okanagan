@@ -17,6 +17,16 @@ They also draw the scene:
 
 Between instruments all of this is an estimate and is marked so in Layers.
 
+## Present conditions, and places side by side
+
+A city with `conditions` in its `city.json` has these under **I** in place of the plain list. It asks for nothing new: the figures are those of the feeds the page has already.
+
+- **The valley**: what may be going on, a few instruments at a glance, then every station. Each figure has its basis, age and source, and leads to its instrument. A feed that failed and an instrument that fell silent say so and show no figure.
+- **Places side by side**: a figure comes from the nearest station, if one is near enough. The limits, with the reason for each, are `LIMITS` in `web/src/live/conditions.ts`, and the panel tells them to the visitor. Where none is near enough, temperature, wind and snow are estimated between stations if these allow it, and look different; the air quality index never is.
+- While the map shows another time, the panel gives no figures, only the way back to now.
+
+An instrument that had stopped before the page was opened is known only if `glance` names it.
+
 ## Add your own
 
 A sensor of yours, or your town's, needs no code: only an https address that answers with JSON. Two edits in `cities/<id>/`, then restart the

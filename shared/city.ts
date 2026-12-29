@@ -104,6 +104,12 @@ export interface City {
   share?: boolean;
   /** true gives everything one clicks the card of a place: one order, and one line for how it is known, how old that is and who says so (web/src/ui/card.ts) */
   cards?: boolean;
+  /**
+   * The Instruments panel as a summary of present conditions, with places side by side (web/src/ui/conditions.ts); without it, the plain list.
+   * `watch`: the feeds of what may be going on, by id; what to say while they have nothing out; and the official page, as [name, address].
+   * `glance`: the instruments told of first, by id. `what` is "c" or "wind" for a weather station and "snow" for a snow station; left out, its first reading.
+   */
+  conditions?: { watch: { source: string; name: string; none: string; page: [string, string] }[]; glance: { name: string; of: string; what?: 'c' | 'wind' | 'snow' }[] };
   /** true shows a compass, a scale and Back to the view before a flight (web/src/ui/compass.ts, back.ts) */
   compass?: boolean;
   /**

@@ -157,6 +157,8 @@ Nothing there closes the card that is open. On a phone a press beside an open pa
 A city turns this on with `cards` in its `city.json`; without it live things, events and buildings keep the cards they had. The line of basis, age and source is made in `web/src/live/thing-trust.ts`: a live thing answers with its own basis and time,
 and its source record says when that is late; a place answers with the records of its layers, cut down to the sources its card names. What no record says is "not known".
 
+**Conditions now.** `web/src/live/conditions.ts` chooses the station that speaks for a place and is free of the page; `web/src/ui/conditions.ts` draws the panel. It is made anew every five seconds, and `settle()` in `web/src/ui/settle.ts` carries only the differences into what stands, so that focus, typing and a held press are left alone.
+
 ## Server (`server/src`)
 
 - **Adapter** = `{ id, intervalMs, poll | stream }`, discovered from the file system. It gets a context, never the store.

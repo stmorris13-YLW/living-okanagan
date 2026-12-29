@@ -80,6 +80,21 @@
   "share": true,
   "compass": true,
   "cards": true,
+  "conditions": {
+    "watch": [
+      { "source": "weather-alerts", "name": "Weather alerts", "none": "None in force", "page": ["Environment Canada", "https://weather.gc.ca/en/location/index.html?coords=49.887,-119.496"] },
+      { "source": "wildfires-bc", "name": "Wildfires", "none": "None on the map or within about 40 km", "page": ["BC Wildfire Service", "https://wildfiresituation.nrs.gov.bc.ca/"] },
+      { "source": "eccc-lightning", "name": "Lightning", "none": "None counted on the map", "page": ["Environment Canada", "https://www.canada.ca/en/environment-climate-change/services/lightning/lightning-map.html"] },
+      { "source": "drivebc", "name": "Highways", "none": "Nothing reported", "page": ["DriveBC", "https://www.drivebc.ca/"] }
+    ],
+    "glance": [
+      { "name": "Air, Kelowna Airport", "of": "weather-stations:1123939", "what": "c" },
+      { "name": "Wind, Kelowna Airport", "of": "weather-stations:1123939", "what": "wind" },
+      { "name": "Air quality, Central Okanagan", "of": "air-quality-health:JAFUV" },
+      { "name": "Okanagan Lake", "of": "river-gauges:08NM083" },
+      { "name": "Snow, Mission Creek station", "of": "mountain-snow:2F05P", "what": "snow" }
+    ]
+  },
   "layers": {
     "groups": [
       { "name": "Getting around", "ids": ["bus", "air", "sea", "traffic", "roads", "construction", "cameras"] },
