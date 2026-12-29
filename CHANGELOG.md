@@ -14,7 +14,7 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 
 ### Sources for landmarks downtown (29 December 2026)
 
-- **Ten landmarks downtown and on its waterfront name a source.** For four parks it is the City's open data. Then so did the playground, the water park and the beach of City Park, and the Kelowna Curling Club.
+- **Ten landmarks downtown and on its waterfront name a source.** For four parks it is the City's open data. Then so did the playground, the water park and the beach of City Park, the Kelowna Curling Club, and the playgrounds and the water park of Rutland.
 - **UBCO Downtown's card says that its 11 floors are our own estimate**, and that 43 storeys are planned.
 
 ### A steadier wildfire feed (29 December 2026)
