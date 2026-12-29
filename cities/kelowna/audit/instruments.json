@@ -1,6 +1,6 @@
 {
- "note": "Every fixed instrument the page showed at the time given, from a run of the app's own server (/api/snapshot). The snow stations' host could not be reached from there: theirs are the places in adapters/env/mountain.ts.",
- "at": "2026-12-25T08:39Z",
+ "note": "Every fixed instrument the live site showed at the time given (/api/snapshot).",
+ "at": "2026-12-29T19:08Z",
  "instruments": [
   {
    "kind": "air",
@@ -67,6 +67,13 @@
   },
   {
    "kind": "camera",
+   "name": "Spallumcheen",
+   "lat": 50.376283,
+   "lon": -119.233611,
+   "source": "drivebc-webcams"
+  },
+  {
+   "kind": "camera",
    "name": "WR Bennett Bridge east approach at Abbott Street",
    "lat": 49.88378,
    "lon": -119.4995,
@@ -116,13 +123,6 @@
   },
   {
    "kind": "gauge",
-   "name": "Bessette Creek, Lumby",
-   "lat": 50.25247,
-   "lon": -118.96124,
-   "source": "river-gauges"
-  },
-  {
-   "kind": "gauge",
    "name": "Bessette Creek, below Lumby",
    "lat": 50.2979,
    "lon": -118.85912,
@@ -147,6 +147,13 @@
    "name": "Dennis Creek",
    "lat": 49.62417,
    "lon": -119.38143,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Esperon Creek",
+   "lat": 50.07292,
+   "lon": -119.68625,
    "source": "river-gauges"
   },
   {
@@ -221,9 +228,23 @@
   },
   {
    "kind": "gauge",
+   "name": "Two Forty-One Creek",
+   "lat": 49.65004,
+   "lon": -119.39385,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
    "name": "Vance Creek",
    "lat": 50.28432,
    "lon": -118.94704,
+   "source": "river-gauges"
+  },
+  {
+   "kind": "gauge",
+   "name": "Vernon Creek at Kalamalka Lake",
+   "lat": 50.23847,
+   "lon": -119.26689,
    "source": "river-gauges"
   },
   {
@@ -256,42 +277,49 @@
   },
   {
    "kind": "snow",
-   "name": "Beaverdell",
+   "name": "Beaverdell snow station",
    "lat": 49.4564,
    "lon": -119.0886,
    "source": "mountain-snow"
   },
   {
    "kind": "snow",
-   "name": "Greyback Reservoir",
+   "name": "Greyback Reservoir snow station",
    "lat": 49.61634,
    "lon": -119.42268,
    "source": "mountain-snow"
   },
   {
    "kind": "snow",
-   "name": "McCulloch",
+   "name": "McCulloch snow station",
    "lat": 49.76731,
    "lon": -119.12403,
    "source": "mountain-snow"
   },
   {
    "kind": "snow",
-   "name": "Mission Creek",
+   "name": "Mission Creek snow station",
    "lat": 49.94467,
    "lon": -118.9497,
    "source": "mountain-snow"
   },
   {
    "kind": "snow",
-   "name": "Oyama Lake",
+   "name": "Oyama Lake snow station",
    "lat": 50.11633,
    "lon": -119.279,
    "source": "mountain-snow"
   },
   {
    "kind": "snow",
-   "name": "Whiterocks Mountain",
+   "name": "Silver Star Mountain snow station",
+   "lat": 50.37136,
+   "lon": -119.06211,
+   "source": "mountain-snow"
+  },
+  {
+   "kind": "snow",
+   "name": "Whiterocks Mountain snow station",
    "lat": 50.01669,
    "lon": -119.7461,
    "source": "mountain-snow"
@@ -343,6 +371,13 @@
    "name": "Glenmore",
    "lat": 49.92,
    "lon": -119.42,
+   "source": "weather-stations"
+  },
+  {
+   "kind": "weather",
+   "name": "Grandview Flats",
+   "lat": 50.38,
+   "lon": -119.3,
    "source": "weather-stations"
   },
   {
