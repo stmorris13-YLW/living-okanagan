@@ -17,7 +17,7 @@ import type { Spot } from './world.ts';
  */
 export interface Kind { n: string; s: string; also: string; say: string; size: [number, number] }
 /** what was measured or looked up on the map: shade at three hours in per cent, slope in per cent, metres to the nearest of each */
-export interface Measured { shade?: [number, number, number]; slope?: number; street?: number; water?: [number, string]; toilets?: number; parking?: number; stop?: number; fence?: 1 }
+export interface Measured { shade?: [number, number, number]; slope?: number; street?: number; water?: [number, string]; toilets?: number; parking?: number; stop?: number; fence?: 1; /** made anew since the survey that the shade is reckoned from */ anew?: 1 }
 export interface Playground {
   id: string; n: string; x: number; y: number; /** square metres */ a: number; /** its outline, [x, n] */ ring: [number, number][]; m: Measured; at?: string; ha?: number; dogs?: string;
   /** none where nobody has published what stands there */ gear?: Gear[]; say?: string; best?: string; surface?: string; floor?: 'rubber' | 'chips' | 'sand' | 'gravel'; opened?: string; colours?: string[]; fence?: 1; also?: string[]; facts?: Record<string, string>; unsure?: string; from?: string[];
@@ -32,9 +32,9 @@ export function gearRow(g: Gear, k: Kind): [string, string] { const n = g.n ?? 1
 export const about = (m: number) => (METRIC ? `about ${Math.max(5, Math.round(m / (m < 60 ? 5 : 10)) * (m < 60 ? 5 : 10))} m` : `about ${tall(m)}`);
 const clockTime = (h: number) => (h === 12 ? 'noon' : `${((h + 11) % 12) + 1} ${h < 12 ? 'am' : 'pm'}`);
 /** the shade of a July day in words, with the figures it rests on */
-export function shadeWords(s: number[] | undefined, hours: number[], year: number): string | null {
+export function shadeWords(s: number[] | undefined, hours: number[], year: number, anew = false): string | null {
   if (!s) return null; const most = Math.max(...s), least = Math.min(...s), w = most < 10 ? 'Next to none' : least >= 60 ? 'Mostly shaded' : least >= 30 ? 'Good' : most >= 50 ? 'At some hours' : 'A little';
-  return `${w} in July: ${s.map((v, i) => `${v}% at ${clockTime(hours[i])}`).join(', ')}. Reckoned from the trees and buildings of ${year}`;
+  return `${w} in July: ${s.map((v, i) => `${v}% at ${clockTime(hours[i])}`).join(', ')}. Reckoned from the trees and buildings of ${year}${anew ? ', before this playground was made' : ''}`;
 }
 const flat = (s: number | undefined) => (s === undefined ? null : s < 2 ? 'Level' : s < 5 ? `Nearly level (${s}%)` : `On a slope (${s}%)`);
 /** metres from a point to the outline: less than nothing inside it */
@@ -114,8 +114,8 @@ export class PlayParks {
       dist: 300, lies: true, text: [p.say ?? 'Nobody has published what stands here in a list that could be read, so no equipment is told or drawn. What can be measured about the place is below.', p.unsure].filter(Boolean).join('\n\n'),
       open: gear.length ? `Read on ${day}. Things are added, mended and taken away: look before you promise anything.` : undefined,
       acts: this.stops(i).length && this.scout ? [['Look round the playground', () => this.scout!(i), true]] : [], ...(p.gear && !p.keep ? { shape: 'representative' as const } : {}),
-      rows: [...gear, ['Best for', p.best], ['Ground', p.surface ?? (p.gear ? 'Not known here' : null)], ['Shade', [has.Shade, shadeWords(m.shade, f.hours, f.flown)].filter(Boolean).join('. ') || 'Not known here'], ['Fence', has.Fence ?? (m.fence ? 'Most or all of the way round, on the map' : 'None on the map, or in what was read')], ['Nearest street', m.street !== undefined ? `${cap(about(m.street))} off` : null], ['Water', water], ['Washrooms', near('toilets', 'Washrooms')], ['Parking', near('parking', 'Parking')], ['Bus stop', m.stop !== undefined ? `${cap(about(m.stop))} off` : null], ['Hours', has.Hours], ['Lie of the land', flat(m.slope)], ['Dogs in the park', p.dogs], ['Also in the park', p.also?.join('; ')], ['Opened', p.opened], ['Playground', `${Math.round(p.a / 10) * 10} m²${p.guess ? ', guessed' : ''}`], ['Address', p.at]],
-      drawn: !p.gear ? undefined : p.keep ? 'What is drawn here is the general model of the map, not this list.' : `Which pieces there are is as listed. How each one looks, its colours and where it stands inside the playground are our own reading${p.guess ? ', and so are the outline and just where in the park it lies' : ''}. Distances are in a straight line, on the map.`, from: this.sources(p),
+      rows: [...gear, ['Best for', p.best], ['Ground', p.surface ?? (p.gear ? 'Not known here' : null)], ['Shade', [has.Shade, shadeWords(m.shade, f.hours, f.flown, !!m.anew)].filter(Boolean).join('. ') || 'Not known here'], ['Fence', has.Fence ?? (m.fence ? 'Most or all of the way round, on the map' : 'None on the map, or in what was read')], ['Nearest street', m.street !== undefined ? `${cap(about(m.street))} off` : null], ['Water', water], ['Washrooms', near('toilets', 'Washrooms')], ['Parking', near('parking', 'Parking')], ['Bus stop', m.stop !== undefined ? `${cap(about(m.stop))} off` : null], ['Hours', has.Hours], ['Lie of the land', flat(m.slope)], ['Dogs in the park', p.dogs], ['Also in the park', p.also?.join('; ')], ['Opened', p.opened], ['Playground', `${Math.round(p.a / 10) * 10} m²${p.guess ? ', guessed' : ''}`], ['Address', p.at]],
+      drawn: !p.gear ? undefined : p.keep ? 'What is drawn here is the general model of the map, not this list.' : `Which pieces there are is as listed. How each one looks, down to its slides, seats and colours, and where it stands inside the playground are our own reading${p.guess ? ', and so are the outline and just where in the park it lies' : ''}. Distances are in a straight line, on the map.`, from: this.sources(p),
     };
   }
   private build(i: number): Built {

@@ -158,15 +158,15 @@ def main():
         g, info = outline(p['park'], p.get('at')) if p.get('park') and 'ring' not in p else (ring_of(p), next((q for q, _ in P if q['LOCATIONDESC'] == p.get('park')), None))
         assert g is not None, p['n']; c = g.centroid; m, (dtm, dsm, X, N) = told(g, p, p.get('at'))
         if 'ring' in p: m = {k: v for k, v in m.items() if k in ('toilets', 'parking', 'stop')}          # where it lies in its park is only about right: nothing that hangs on a few metres
-        if p.get('opened', '')[-4:] > '2018': m.pop('slope', None)                           # its ground was made anew since the survey
+        if p.get('opened', '')[-4:] > '2018': m.pop('slope', None); m['anew'] = 1              # made anew since the survey: its ground, and some of what gave shade
         e = {k: p[k] for k in ('id', 'n', 'say', 'best', 'surface', 'floor', 'opened', 'colours', 'fence', 'also', 'facts', 'unsure', 'keep', 'clear') if k in p}
         e |= {'x': round(c.x, 1), 'y': round(c.y, 1), 'a': round(g.area), 'ring': [[round(x, 1), round(n, 1)] for x, n in list(g.simplify(.3).exterior.coords)[:-1]], 'm': m, 'from': p['src']}
         if 'ring' in p: e['guess'] = 1
         e['at'] = p.get('addr') or (info or {}).get('NOTE9'); e['ha'] = p.get('ha') or (info or {}).get('NOTE1'); e['dogs'] = (info or {}).get('DOG_STATUS_DESC')
-        gear = [dict(q) for q in p['gear']]; one = [q for q in gear for _ in range(1 if q['k'] == 'swing' else q.get('n', 1))]          # two saucer swings are two pieces to draw, and one line to read
+        gear = [dict(q) for q in p['gear']]; one = [q for q in gear if not q.get('apart') for _ in range(1 if q['k'] == 'swing' else q.get('n', 1))]          # two saucer swings are two pieces to draw, and one line to read
         crown = (dsm - dtm > 6) & shapely.contains_xy(g.buffer(14), X, N); trunks = [Point(x, n).buffer(1.2, quad_segs=2) for x, n in zip(X[crown][::9], N[crown][::9])] if 'ring' not in p else []
         spots = [] if p.get('keep') else set_out(g, one, kinds, trunks); it = iter(spots)
-        for q in gear: q.pop('turn', None); q['at'] = [list(next(it)) for _ in range(1 if q['k'] == 'swing' else q.get('n', 1))] if spots else None
+        for q in gear: q.pop('turn', None); q['at'] = [list(next(it)) for _ in range(1 if q['k'] == 'swing' else q.get('n', 1))] if spots and not q.pop('apart', None) else None; q.pop('apart', None)
         e['gear'] = [{k: v for k, v in q.items() if v is not None} for q in gear]; out.append(told_only(e))
     bare = []
     for n in H['unlisted']:

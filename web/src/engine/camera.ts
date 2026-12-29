@@ -19,6 +19,9 @@ export const cutAt = (dist: number, tilt: number, fov: number) => { const t = (t
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
+/** how much of the close view there is `dist` metres off: none of it on the way in from afar, where its short shadows and its cut through the trees would show */
+export const nearing = (dist: number) => clamp(Math.log(900 / dist) / Math.log(900 / 260), 0, 1);
+
 /** Long-lens orbit camera: the narrow field of view gives the miniature, near-isometric look. */
 export class CameraRig {
   cam = new THREE.PerspectiveCamera(20, 1, 10, 200000);
@@ -76,6 +79,8 @@ export class CameraRig {
   /** Moves the middle of the picture on the screen: right and down, in its pixels. */
   shift(x: number, y: number) { this.to = { x, y }; }
   get shifted(): [number, number] { return [this.to.x, this.to.y]; }
+  /** the map as it always is again: also what it was sent to meanwhile is no nearer than that lets it be */
+  far() { this.reach = FAR_OFF; for (const p of [this.goal, this.fly?.b]) if (p) { p.dist = Math.max(p.dist, FAR_OFF.dist); p.tilt = Math.max(p.tilt, FAR_OFF.tilt); } }
   private place() {
     const p = this.pose, t = (p.tilt * Math.PI) / 180, a = (p.az * Math.PI) / 180; this.focus.set(p.x, this.focusY, p.z);
     this.focus.y += this.lift; this.cam.position.set(p.x - Math.sin(a) * Math.cos(t) * p.dist, this.focus.y + Math.sin(t) * p.dist, p.z + Math.cos(a) * Math.cos(t) * p.dist); this.cam.up.set(0, 1, 0);
@@ -85,7 +90,7 @@ export class CameraRig {
   }
   /** the lens, the height looked at and the room kept above the ground go over from one reach to the other in about a second */
   private near(dt: number) {
-    const to = this.reach === FAR_OFF ? 0 : 1; if (this.close === to) return; const d = to - this.close; this.close = Math.abs(d) < 0.004 || this.still() ? to : this.close + d * (1 - Math.exp(-dt * 3.2));
+    const to = this.reach === FAR_OFF ? 0 : nearing(this.pose.dist); if (this.close === to) return; const d = to - this.close; this.close = Math.abs(d) < 0.004 || this.still() ? to : this.close + d * (1 - Math.exp(-dt * 3.2));
     const k = this.close, L = (q: 'fov' | 'lift' | 'clear') => FAR_OFF[q] + (CLOSE_UP[q] - FAR_OFF[q]) * k; this.cam.fov = L('fov'); this.lift = L('lift'); this.clear = L('clear');
   }
   update(dt: number) {

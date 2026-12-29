@@ -183,6 +183,7 @@ export class App {
   private dock = new ResizeObserver(() => this.stand()); private stand() { const b = document.getElementById('tourbar') ?? (this.bar.hidden ? null : this.bar); const tall = b?.getBoundingClientRect().height ?? 0; document.body.style.setProperty('--dock', tall ? `${Math.ceil(tall) + 8}px` : '0px'); this.centre(); }
   /** On a phone the middle of the map is that of what a panel leaves of it, so that a place is seen beside its card, in a tour and when following a bus too. */
   private centre() {
+    if (document.body.classList.contains('scouting')) return; /* a look round a playground has a bar of its own to make room for */
     const rig = this.en.rig, t = this.tapped; if (t && performance.now() < t.t + TWICE) return; /* tap() asks again */
     const e = !small() ? null : !this.drawer.hidden ? this.drawer : !this.panel.hidden ? this.panel : null, r = e?.getBoundingClientRect(), W = innerWidth, H = innerHeight; if (!r?.width) { rig.shift(0, 0); return; }
     const [x0, x1, y0, y1] = H <= 430 && W > 560 ? [0, r.left, 0, H] : e === this.drawer ? [0, W, r.bottom, H] : [0, W, 62, r.top];

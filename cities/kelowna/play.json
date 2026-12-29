@@ -1,5 +1,5 @@
 {
- "about": "What stands in Kelowna's play parks, kept by hand. cities/kelowna/bake/play.py reads this, adds what the maps and the laser survey know, and writes static/city/play.json. Lengths are metres; `at` is east and north of the middle of the playground, `turn` the bearing of a piece.",
+ "about": "What stands in Kelowna's play parks, kept by hand. cities/kelowna/bake/play.py reads this, adds what the maps and the laser survey know, and writes static/city/play.json. Lengths are metres; `at` is east and north of the middle of the playground, `turn` the bearing of a piece. `apart`: it stands elsewhere in the park, and is told of but not drawn.",
  "read": "2026-12-29",
  "sources": {
   "guide": ["Okanagan Family Fun, \"Best playgrounds in Kelowna\"", "https://okanaganfamilyfun.com/best-playgrounds-in-kelowna-bc/"],
@@ -31,12 +31,20 @@
   "sars": ["Okanagan Family Fun, Sarsons Beach Park", "https://okanaganfamilyfun.com/business/sarsons-beach-park/"],
   "layer": ["City of Kelowna open data, Parks", "https://opendata.kelowna.ca/"],
   "osm": ["OpenStreetMap, by way of Overture Maps", "https://www.openstreetmap.org/copyright"],
-  "laser": ["Natural Resources Canada, laser survey of 2018", "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b"]
+  "laser": ["Natural Resources Canada, laser survey of 2018", "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b"],
+  "kpools": ["Kelowna Guide, \"Splash parks and outdoor pools\"", "https://kelownaguide.com/kelowna-splash-parks-outdoor-pools/"],
+  "clever": ["Clever Canadian, \"Playgrounds in Kelowna\"", "https://www.clevercanadian.ca/best-playgrounds-kelowna/"],
+  "benlee-city": ["City of Kelowna, Ben Lee Park", "https://kelowna.ca/node/1078"],
+  "benlee-seen": ["Wanderlog, reviews of Ben Lee Park", "https://wanderlog.com/place/details/162000/ben-lee-park"],
+  "prc-city": ["City of Kelowna, redevelopment of Parkinson Recreation Centre", "https://www.kelowna.ca/node/539065"],
+  "burne-city": ["City of Kelowna, new Burne Park", "https://www.kelowna.ca/our-community/news-events/news/new-burne-park-provides-key-link-mill-creek-linear-park-vision"],
+  "gyro-city": ["City of Kelowna, Boyce-Gyro Beach Park", "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/boyce-gyro-beach-park"],
+  "tod": ["Okanagan Family Fun, \"Things to do with toddlers\"", "https://okanaganfamilyfun.com/13-things-to-do-with-toddlers-in-the-okanagan/"]
  },
  "kinds": {
   "swing": ["Swings", "Swings", "swing swings", "A frame with seats on chains. Look at the seats: a bucket seat has leg holes for a toddler, a belt seat is for a child who can hold on.", 7, 3],
   "saucer": ["Saucer swing", "Saucer swings", "saucer swing nest swing basket swing dish", "A wide round dish on ropes. A child can sit or lie in it, or two can share it.", 4.5, 3.5],
-  "accessible": ["Accessible swing", "Accessible swings", "accessible swing wheelchair swing inclusive", "A swing with a high back and a harness or a bar, for a child who needs support.", 4.5, 3],
+  "accessible": ["Accessible swing", "Accessible swings", "accessible swing wheelchair swing inclusive", "A swing made for a child with a disability. It is drawn with a high back; what its seat is really like is not known here.", 4.5, 3],
   "pendulum": ["Pendulum swing", "Pendulum swings", "pendulum swing", "Children face one another and swing together.", 4.5, 3.5],
   "hammock": ["Hammock swing", "Hammock swings", "hammock swing", "A swinging net or mat to lie in.", 4, 2.5],
   "tireswing": ["Tire swing", "Tire swings", "tire swing", "A tire hung flat, so that it turns as it swings.", 4, 4],
@@ -90,13 +98,13 @@
    "opened": "June 2016",
    "clear": [[7799, 407, 19]],
    "colours": ["#2f7d3b", "#b3271e", "#e2b32c"],
-   "say": "An orchard playground: a red and green tractor to climb on, with everything low to the ground and a soft rubber floor. The guides find it best for toddlers and small children, and the City built it for children of all abilities.",
+   "say": "An orchard playground: a red and green tractor to climb on, with everything low to the ground and a soft rubber floor. One guide finds it best for toddlers and small children, and the City built it for children of all abilities.",
    "best": "Toddlers and small children, one guide says. There is no official age range",
    "surface": "Rubber, all of it",
    "floor": "rubber",
    "gear": [
     {"k": "tractor", "t": "the main structure, in red and green"},
-    {"k": "tower", "t": "a second, smaller structure", "deck": [1.0, 1.3], "roof": 1, "slides": 1},
+    {"k": "tower", "t": "a second, smaller structure", "deck": [1.0, 1.3], "roof": 1, "slides": 0},
     {"k": "slide", "t": "on its own"},
     {"k": "saucer"},
     {"k": "stones"},
@@ -106,8 +114,8 @@
     {"k": "music", "t": "drums, chimes and tubes. Only one guide tells of them", "maybe": 1}
    ],
    "also": ["Two outdoor ping pong tables", "Basketball courts", "A soccer field"],
-   "unsure": "Washrooms, shade and parking are not in any list that was found.",
-   "src": ["guide", "rut-now", "rut-city", "kguide", "edm"]
+   "src": ["guide", "rut-now", "rut-city", "kguide", "edm"],
+   "facts": {"Washrooms": "In season", "Parking": "On the street"}
   },
   {
    "id": "ben-lee",
@@ -115,18 +123,18 @@
    "park": "Ben Lee Park",
    "clear": [[6741, 635, 21]],
    "colours": ["#1f5fa8", "#c8321f", "#e8b52a"],
-   "say": "A big neighbourhood park with something for every age: slides and climbing on a structure with a ramp, swings that take a wheelchair, and a waterpark beside it that had new features put in for 2026.",
+   "say": "A big neighbourhood park with something for every age: slides and climbing made with every child in mind, an accessible swing, and a waterpark beside it that had new features put in for 2026.",
    "surface": "Rubber and concrete, with grass about it",
    "floor": "rubber",
    "gear": [
-    {"k": "tower", "t": "with a ramp and slides", "deck": [1.2, 1.7, 1.4], "roof": 1, "ramp": 1, "slides": 2, "net": 1, "at": [-0.5, 8], "turn": 0},
-    {"k": "swing", "t": "bucket and ordinary seats", "seats": ["bucket", "bucket", "belt", "belt"]},
-    {"k": "accessible", "t": "a swing for a wheelchair among them"},
+    {"k": "tower", "t": "with slides", "deck": [1.2, 1.7, 1.4], "roof": 1, "slides": 2, "net": 1, "at": [-0.5, 8], "turn": 0},
+    {"k": "swing", "t": "a bucket seat and an ordinary one", "seats": ["bucket", "belt"]},
+    {"k": "accessible", "t": "one visitor calls it a swing for a wheelchair"},
     {"k": "net", "t": "climbing frame"}
    ],
    "also": ["The waterpark, fenced, in the warm months", "A skatepark", "Basketball courts", "Lawns"],
-   "facts": {"Washrooms": "On site, in season", "Parking": "A lot of its own", "Shade": "Some, from trees"},
-   "src": ["benlee", "guide"]
+   "facts": {"Washrooms": "On site, in season", "Parking": "A lot of its own", "Shade": "Some"},
+   "src": ["benlee", "guide", "benlee-city", "benlee-seen"]
   },
   {
    "id": "city-park",
@@ -135,7 +143,7 @@
    "clear": [[-509, -387, 32]],
    "colours": ["#c8321f", "#2b62a5", "#d9a441"],
    "say": "The playground of the big park downtown, between the beach and the waterpark. It is one of the older ones: swings, slides and things to climb, on pea gravel.",
-   "surface": "Pea gravel. A stroller or a wheelchair will not roll on it",
+   "surface": "Pea gravel, which is hard going for a stroller or a wheelchair",
    "floor": "gravel",
    "gear": [
     {"k": "tower", "t": "with slides", "deck": [1.5, 1.9], "roof": 1, "slides": 2, "at": [7, 14.5], "turn": 52},
@@ -145,8 +153,8 @@
     {"k": "table"}
    ],
    "also": ["The waterpark, May to early September: sprays, water guns, a slide and a great tipping bucket", "The beach", "A skatepark"],
-   "facts": {"Washrooms": "In the park", "Parking": "Paid", "Shade": "Some, from the big trees", "Hours": "6 am to 11 pm"},
-   "src": ["citypark", "guide"]
+   "facts": {"Washrooms": "In the park, in season", "Parking": "Paid", "Shade": "Some", "Hours": "6 am to 11 pm"},
+   "src": ["citypark", "guide", "kpools", "clever"]
   },
   {
    "id": "parkinson",
@@ -167,9 +175,9 @@
     {"k": "rider", "n": 2, "count": "some"},
     {"k": "sand"}
    ],
-   "facts": {"Parking": "At the recreation centre"},
-   "unsure": "The recreation centre is being rebuilt. Whether the playground is open, or still there, is not known here: ask the City before you go.",
-   "src": ["prc", "guide"]
+   "facts": {"Parking": "At the recreation centre", "Shade": "Some"},
+   "unsure": "The recreation centre is being built anew beside the old one, which the City says stays open meanwhile. Whether the playground is open is not known here: ask before you go.",
+   "src": ["prc", "guide", "prc-city"]
   },
   {
    "id": "rowcliffe",
@@ -177,7 +185,7 @@
    "park": "Rowcliffe Park",
    "colours": ["#2a7f92", "#e07b2a", "#7a4a9a"],
    "say": "A small, newer playground a few blocks from downtown, with a soft floor all through, saucer swings, and a net that turns with the children on it. One guide warns that there is no shade at all.",
-   "best": "One guide has it among the parks for ages 1 to 3. There is no official age range",
+   "best": "Good for toddlers, one guide says. There is no official age range",
    "surface": "Soft rubber, all of it",
    "floor": "rubber",
    "gear": [
@@ -190,9 +198,8 @@
     {"k": "panel", "t": "sensory panels", "n": 2, "count": "some"}
    ],
    "also": ["A fenced dog park", "A lawn and paths"],
-   "facts": {"Shade": "None, one guide says", "Washrooms": "In season. One guide says it is a portable toilet"},
-   "unsure": "The announcement of its opening spoke of zip lines too; the guides of today do not.",
-   "src": ["row", "guide"]
+   "facts": {"Shade": "None, one guide says", "Washrooms": "In season", "Parking": "On the street"},
+   "src": ["row", "guide", "moving", "tod"]
   },
   {
    "id": "strathcona",
@@ -200,21 +207,21 @@
    "park": "Strathcona Beach Park",
    "opened": "2023, with more in 2025",
    "colours": ["#e2711d", "#1f7fa8", "#f0c23b"],
-   "say": "A tower with big orange slides, and since 2025 a second part made for children with and without disabilities to play together. It is right by the beach, near the hospital, and was fenced all round in 2026.",
+   "say": "A climbing tower with a turning tube slide, and since 2025 a second part made for children with and without disabilities to play together. It is right by the beach, near the hospital, and was fenced all round in 2026.",
    "best": "2 to 5 for the pieces of 2025; the tower is beside them",
-   "surface": "Rubber",
+   "surface": "Rubber, with grass and sand about it",
    "floor": "rubber",
    "fence": 1,
    "gear": [
     {"k": "tall", "t": "a climbing tower with a turning tube slide, ropes at the back", "h": 4.2, "colour": "#e2711d", "spiral": 1},
-    {"k": "tower", "t": "the accessible structure of 2025, with a ramp", "deck": [0.9, 1.2], "roof": 1, "ramp": 1, "slides": 1},
+    {"k": "tower", "t": "the accessible structure of 2025, with a ramp", "deck": [0.9, 1.2], "roof": 1, "ramp": 1, "slides": 0},
     {"k": "wheelcarousel", "t": "level with the ground"},
     {"k": "panel", "n": 2, "t": "a centre with touch panels", "count": "some"}
    ],
    "also": ["The beach"],
-   "facts": {"Fence": "All round, with gates, put up in 2026", "Washrooms": "In the park", "Parking": "Paid, nearby", "Shade": "Some"},
-   "unsure": "The guides do not agree on the slides: one tells of a single turning tube, another of three large ones.",
-   "src": ["stra", "stra-city", "stra-fence", "guide"]
+   "facts": {"Fence": "All round, with gates, put up in 2026", "Washrooms": "In the park, in season", "Parking": "A paid lot of its own, and the street", "Shade": "Some"},
+   "unsure": "The guides do not agree on the slides: one tells of a single turning tube, another of three large ones. There is no lifeguard at the beach.",
+   "src": ["stra", "stra-city", "stra-fence", "guide", "kguide"]
   },
   {
    "id": "quilchena",
@@ -236,7 +243,7 @@
     {"k": "sand", "t": "fenced"}
    ],
    "also": ["A fenced splash park with two water cannons, from the May long weekend to September", "Courts for tennis and pickleball"],
-   "facts": {"Washrooms": "In season. One guide says these are portable toilets"},
+   "facts": {"Washrooms": "In season", "Shade": "Some", "Parking": "A lot of its own, and the street"},
    "src": ["quil", "quil-city", "guide"]
   },
   {
@@ -254,6 +261,7 @@
     {"k": "zipline"},
     {"k": "treehouse"},
     {"k": "swing", "t": "two sets", "seats": ["bucket", "bucket", "belt", "belt"]},
+    {"k": "saucer", "t": "a basket swing"},
     {"k": "hillslide", "t": "with ropes to climb beside it", "ground": "grass"},
     {"k": "ringcarousel"},
     {"k": "wall"},
@@ -263,7 +271,7 @@
     {"k": "rocks"}
    ],
    "also": ["A hill for tobogganing"],
-   "facts": {"Washrooms": "A portable toilet"},
+   "facts": {"Washrooms": "A portable toilet, in season", "Shade": "Some", "Parking": "On the street"},
    "src": ["ballou", "ballou-pw", "guide"]
   },
   {
@@ -276,7 +284,7 @@
    "at": [880, -1080],
    "ring": "box 44 22 0",
    "say": "One of the newest: a tall wooden tower with a long steel tube slide for big children, and a rubber hill with a small slide and stepping stones for little ones.",
-   "best": "From 2 years. The tower is for the older ones",
+   "best": "The tower is for older children, the low hill slide for toddlers, the guide says",
    "surface": "Rubber and wood chips",
    "floor": "chips",
    "gear": [
@@ -285,13 +293,14 @@
     {"k": "domes"},
     {"k": "net", "t": "ropes to cross by"},
     {"k": "bridge"},
+    {"k": "bars"},
     {"k": "beam", "t": "logs", "log": 1},
     {"k": "net", "t": "to climb"},
     {"k": "logs"},
     {"k": "table", "n": 2}
    ],
-   "facts": {"Washrooms": "None", "Parking": "On the street only", "Shade": "Some"},
-   "src": ["burne", "guide"]
+   "facts": {"Washrooms": "None", "Parking": "On the street only, and little of it", "Shade": "Some"},
+   "src": ["burne", "guide", "burne-city"]
   },
   {
    "id": "summit",
@@ -302,7 +311,7 @@
    "at": [4482, 1379],
    "ring": "box 38 24 165",
    "say": "A circuit of balancing and climbing on Dilworth Mountain, one piece after another, with a slide down the bank. Above it, on the roof of the new reservoir, are games and a ping pong table with a view.",
-   "floor": "rubber",
+   "floor": "chips",
    "gear": [
     {"k": "hillslide", "t": "with steps beside it", "ground": "grass"},
     {"k": "rings"},
@@ -312,13 +321,14 @@
     {"k": "ropebridge"},
     {"k": "bars"},
     {"k": "hammock", "t": "of rubber. It is the only swing"},
-    {"k": "pingpong", "t": "of concrete, on the upper level"},
-    {"k": "games", "t": "hopscotch and tic-tac-toe, on the upper level"},
-    {"k": "bench", "n": 2}
+    {"k": "pingpong", "t": "of concrete, on the upper level", "apart": 1},
+    {"k": "games", "t": "hopscotch and tic-tac-toe, on the upper level", "apart": 1},
+    {"k": "bench", "apart": 1, "t": "on the upper level", "count": "some"}
    ],
-   "facts": {"Parking": "A few stalls"},
-   "unsure": "What the ground is made of, and whether there are washrooms, is not in any list that was found. It is drawn as rubber.",
-   "src": ["summit", "summit-city", "guide"]
+   "facts": {"Parking": "A few stalls", "Shade": "Some"},
+   "unsure": "Whether there are washrooms is not in any list that was found.",
+   "src": ["summit", "summit-city", "guide"],
+   "surface": "Wood chips, with grass about it"
   },
   {
    "id": "dehart",
@@ -330,7 +340,7 @@
    "ring": "box 48 26 90",
    "addr": "687 DeHart Road",
    "ha": 3.6,
-   "say": "Two playgrounds side by side, one for big children and one for little ones, with four kinds of swing and a water table, in a large new park of the Lower Mission.",
+   "say": "Two playgrounds side by side, one for big children and one for little ones, with three kinds of swing and a water table, in a large new park of the Lower Mission.",
    "best": "A part for older and a part for younger children",
    "surface": "Rubber in one part, wood chips in the other",
    "floor": "rubber",
@@ -344,7 +354,7 @@
     {"k": "watertable", "t": "raised, with a wheel"}
    ],
    "also": ["A skate area and a pump track", "Courts", "Things for grown-ups to exercise on", "An area for dogs"],
-   "facts": {"Parking": "Paid", "Washrooms": "Portable toilets in season. A washroom building was still to come when the guide was written"},
+   "facts": {"Parking": "Paid", "Washrooms": "Portable toilets in season. A washroom building was still to come when the guide was written", "Shade": "From large trees, in parts of the park"},
    "src": ["dehart", "dehart-city", "guide"]
   },
   {
@@ -358,8 +368,8 @@
    "surface": "Poured rubber",
    "floor": "rubber",
    "gear": [
-    {"k": "tower", "t": "for 5 to 12", "deck": [1.6, 2.0, 1.6], "roof": 1, "slides": 1, "net": 1},
-    {"k": "tower", "t": "for 2 to 5", "deck": [0.8, 1.0], "roof": 1, "slides": 1},
+    {"k": "tower", "t": "for 5 to 12", "deck": [1.6, 2.0, 1.6], "roof": 1, "slides": 0, "net": 1},
+    {"k": "tower", "t": "for 2 to 5", "deck": [0.8, 1.0], "roof": 1, "slides": 0},
     {"k": "loopslide", "t": "with handrails"},
     {"k": "wheelcarousel", "t": "a spinner that a wheelchair can roll onto"},
     {"k": "panel", "n": 2, "t": "sensory pieces and signs about nature", "count": "some"},
@@ -380,17 +390,17 @@
    "at": [342, -3598],
    "ring": "box 28 14 60",
    "floor": "sand",
-   "say": "Swings, climbing and a zipline right on the sand of one of the busiest beaches. Keep small children in sight: the lake is a few steps away, and there are no lifeguards.",
+   "say": "Swings, climbing and two ziplines right on the sand of one of the busiest beaches, one of them out over the water. Keep small children in sight: the lake is a few steps away, and there are no lifeguards.",
    "surface": "Sand, as the map and the survey have it",
    "gear": [
     {"k": "swing"},
     {"k": "tower", "t": "for climbing"},
-    {"k": "zipline", "t": "some guides tell of more than one"}
+    {"k": "zipline", "t": "one along the beach, one over the water", "n": 2}
    ],
    "also": ["The beach", "Beach volleyball"],
    "facts": {"Washrooms": "In the park. In the off season, from 8 to 5"},
    "unsure": "The guides do not agree on how much shade there is.",
-   "src": ["gyro", "guide"]
+   "src": ["gyro", "guide", "gyro-city"]
   },
   {
    "id": "kinsmen",
@@ -398,15 +408,15 @@
    "park": "Kinsmen Park",
    "colours": ["#c94b4b", "#3c78a8", "#f0c14b"],
    "say": "A small playground by the lake: a climbing structure with a net and monkey bars, two swings, and an ice cream shop to play at.",
-   "surface": "Wood chips",
+   "surface": "Wood chips and grass",
    "floor": "chips",
    "gear": [
-    {"k": "tower", "t": "with stairs, monkey bars and a net", "deck": [1.2, 1.6], "roof": 1, "slides": 1, "net": 1, "bars": 1, "at": [-1, 6], "turn": 90},
+    {"k": "tower", "t": "with stairs, monkey bars and a net", "deck": [1.2, 1.6], "roof": 1, "slides": 0, "net": 1, "bars": 1, "at": [-1, 6], "turn": 90},
     {"k": "swing", "t": "one toddler seat, one ordinary", "seats": ["bucket", "belt"]},
     {"k": "shop", "t": "an ice cream shop"}
    ],
    "also": ["The lakeshore", "Tennis courts"],
-   "facts": {"Washrooms": "In season"},
+   "facts": {"Washrooms": "In season", "Shade": "Some"},
    "src": ["kins", "guide"]
   },
   {
@@ -422,7 +432,7 @@
     {"k": "swing", "seats": ["bucket", "belt"]}
    ],
    "also": ["The beach"],
-   "facts": {"Washrooms": "In the park", "Parking": "A lot of its own"},
+   "facts": {"Washrooms": "In the park, in season", "Parking": "A small lot, soon full", "Shade": "From large trees"},
    "src": ["sars", "guide"]
   }
  ],

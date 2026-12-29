@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cutAt, CLOSE_UP, FAR_OFF } from '../web/src/engine/camera.ts';
+import { CameraRig, cutAt, CLOSE_UP, FAR_OFF, nearing } from '../web/src/engine/camera.ts';
 import { thin } from '../web/src/engine/tiles.ts';
 import { about, gearRow, shadeWords, stops, toRing, turned, type Kind, type Playground } from '../web/src/live/play.ts';
 import { DRAWN, fence, folk, piece, Shape } from '../web/src/live/playgear.ts';
@@ -28,7 +28,7 @@ describe('what the card of a playground says', () => {
   });
   it('tells the shade with the figures and the year it rests on', () => {
     expect(shadeWords(undefined, [10, 13, 16], 2018)).toBeNull(); expect(shadeWords([2, 1, 4], [10, 13, 16], 2018)).toBe('Next to none in July: 2% at 10 am, 1% at 1 pm, 4% at 4 pm. Reckoned from the trees and buildings of 2018');
-    expect(shadeWords([70, 60, 90], [10, 12, 16], 2018)).toMatch(/^Mostly shaded.*60% at noon/); expect(shadeWords([5, 10, 80], [10, 13, 16], 2018)).toMatch(/^At some hours/);
+    expect(shadeWords([70, 60, 90], [10, 12, 16], 2018)).toMatch(/^Mostly shaded.*60% at noon/); expect(shadeWords([5, 5, 5], [10, 13, 16], 2018, true)).toMatch(/of 2018, before this playground was made$/); expect(shadeWords([5, 10, 80], [10, 13, 16], 2018)).toMatch(/^At some hours/);
   });
   it('rounds a distance to what can be meant by it', () => { expect(about(2)).toMatch(/^about /); expect(about(347)).not.toMatch(/347/); });
   it('knows inside from outside', () => { expect(toRing(square, 5, 5)).toBeCloseTo(-5); expect(toRing(square, 13, 5)).toBeCloseTo(3); });
@@ -44,6 +44,11 @@ describe('looking round it', () => {
   it('begins the picture before the ground that is nearest, however low it looks', () => {
     for (const t of [CLOSE_UP.tilt, 17, 30, 60, 89]) { const c = cutAt(30, t, CLOSE_UP.fov), a = (t * Math.PI) / 180, half = (CLOSE_UP.fov * Math.PI) / 360, ground = (30 * Math.sin(a) * Math.cos(half)) / Math.sin(a + half); expect(c).toBeGreaterThan(0); expect(c).toBeLessThan(ground); expect(c).toBeLessThan(15); }
     expect(CLOSE_UP.dist).toBeLessThan(FAR_OFF.dist); expect(FAR_OFF).toMatchObject({ dist: 220, tilt: 12, clear: 40, fov: 20, lift: 0 });
+  });
+  it('goes over to the close view on the way in, and not while it is still far off', () => { expect(nearing(6000)).toBe(0); expect(nearing(900)).toBe(0); expect(nearing(500)).toBeGreaterThan(0.2); expect(nearing(500)).toBeLessThan(0.8); expect(nearing(260)).toBe(1); expect(nearing(20)).toBe(1); });
+  it('leaves nobody nearer than the map lets them be, also on a flight begun meanwhile', () => {
+    const el = { addEventListener() {}, clientWidth: 100, clientHeight: 100 } as unknown as HTMLElement, had = globalThis.addEventListener; globalThis.addEventListener = (() => {}) as typeof globalThis.addEventListener;
+    try { const r = new CameraRig(el, () => null, () => 0); r.reach = CLOSE_UP; r.snap({ x: 0, z: 0, dist: 30, tilt: 8 }); r.flyTo({ x: 100 }, 1, true); r.far(); expect(r.goal).toMatchObject({ dist: FAR_OFF.dist, tilt: FAR_OFF.tilt }); r.update(0.5); r.update(0.6); r.update(0.1); expect(r.goal.x).toBe(100); expect(r.pose.dist).toBeCloseTo(FAR_OFF.dist); expect(r.pose.tilt).toBeCloseTo(FAR_OFF.tilt); } finally { globalThis.addEventListener = had; }
   });
   it('has the light of a July day, and that of today again', () => {
     const c = Object.assign(Object.create(Clock.prototype), { isLive: true, live: { now: () => Date.UTC(2026, 11, 29, 20) }, lightOffset: 13, day: [7, 15] }) as Clock;
