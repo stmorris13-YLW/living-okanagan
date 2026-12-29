@@ -157,7 +157,7 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Complexity | Medium: the method exists; streets and buildings have to be laid on it again |
 | Reuse | High: one setting names the areas |
 | Suggested priority | First |
-| Next action | settle how the map is packed; then begin with REG-01, where the audit found the largest error |
+| Next action | the land round Vernon is built and measured on a branch (Q017, `lidar_land`) and waits for a map release; it made the packed map no larger. Next: which region follows |
 
 ### OPP-002 — Place names and official boundaries
 
