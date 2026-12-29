@@ -13,6 +13,8 @@ export interface Pose { x: number; z: number; dist: number; az: number; tilt: nu
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** Long-lens orbit camera: the narrow field of view gives the miniature, near-isometric look. */
 export class CameraRig {
   cam = new THREE.PerspectiveCamera(20, 1, 10, 200000);
@@ -21,7 +23,7 @@ export class CameraRig {
   goal: Pose = { ...this.pose };
   focus = new THREE.Vector3(); private focusY = 10;
   follow: (() => THREE.Vector3 | null) | null = null;
-  onUser: (() => void) | null = null; onFollowLost: (() => void) | null = null; /** the page sent the map elsewhere, not the visitor's hand */ onSent: (() => void) | null = null;
+  onUser: (() => void) | null = null; onFollowLost: (() => void) | null = null; /** the page sent the map elsewhere, not the visitor's hand */ onSent: (() => void) | null = null; /** it is about to, away from this view */ onLeave: ((from: Pose) => void) | null = null;
   private fly: { a: Pose; b: Pose; t: number; T: number; hop: number } | null = null;
   private ptr = new Map<number, { x: number; y: number }>(); private mode: 'pan' | 'rot' | null = null; private grab: THREE.Vector3 | null = null; private pinch = 0; private pinchAng = 0; private vel = { x: 0, z: 0 }; private moved = 0;
   /** how far the middle of the picture lies from that of the screen, in its pixels: now, and where it is going */ private off = { x: 0, y: 0 }; private to = { x: 0, y: 0 };
@@ -53,11 +55,18 @@ export class CameraRig {
   private user(keepFollow = false) { this.fly = null; this.drift = 0; if (!keepFollow && this.follow) { this.follow = null; this.onFollowLost?.(); } this.onUser?.(); }
   ray(cx: number, cy: number) { const r = this.el.getBoundingClientRect(), v = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(v, this.cam); return rc.ray; }
   private rayGround(cx: number, cy: number) { return this.groundAt(this.ray(cx, cy), new THREE.Vector3()); }
-  flyTo(p: Partial<Pose>, T?: number) {
+  /** quiet: no journey to come back from, but a nudge, a turn, or the way back itself. Whoever asked for less motion is there at once. */
+  flyTo(p: Partial<Pose>, T?: number, quiet = false) {
+    if (!quiet) this.onLeave?.({ ...this.goal });
     const a = { ...this.pose }, b = { ...this.goal, ...p }; b.az = a.az + ((((b.az - a.az) % 360) + 540) % 360) - 180; const d = Math.hypot(b.x - a.x, b.z - a.z), hop = Math.max(0, d * 1.1 - Math.max(a.dist, b.dist)) * 0.8;
-    this.follow = null; this.fly = { a, b, t: 0, T: T ?? clamp(0.9 + Math.log10(1 + d / 400) * 0.9, 0.9, 4), hop }; this.goal = { ...b }; this.onSent?.();
+    this.follow = null; this.fly = { a, b, t: 0, T: T ?? clamp(0.9 + Math.log10(1 + d / 400) * 0.9, 0.9, 4), hop }; this.goal = { ...b }; if (still()) { this.fly = null; Object.assign(this.pose, b); this.focusY = Math.max(0, this.h(b.x, b.z)); this.place(); } this.onSent?.();
   }
-  startFollow(fn: () => THREE.Vector3 | null) { this.follow = fn; this.fly = null; this.followBlend = 0; this.onSent?.(); }
+  /** Turns to north where it stands: a flight goes on to where it was going, and what is followed stays followed. */
+  north() {
+    this.drift = 0; if (!this.follow) { this.flyTo({ az: 0 }, Math.max(0.8, this.fly ? (1 - this.fly.t) * this.fly.T : 0), true); return; }
+    this.goal.az = 360 * Math.round(this.pose.az / 360); if (still()) this.pose.az = this.goal.az;
+  }
+  startFollow(fn: () => THREE.Vector3 | null) { this.onLeave?.({ ...this.goal }); this.follow = fn; this.fly = null; this.followBlend = 0; this.onSent?.(); }
   snap(p: Partial<Pose>) { Object.assign(this.pose, p); Object.assign(this.goal, p); this.fly = null; }
   /** Moves the middle of the picture on the screen: right and down, in its pixels. */
   shift(x: number, y: number) { this.to = { x, y }; }

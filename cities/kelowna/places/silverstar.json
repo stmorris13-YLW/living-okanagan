@@ -1,5 +1,6 @@
 {
   "order": 145,
+  "group": "Mountains and rural landscapes",
   "places": [
     ["SilverStar village", {"x": 31450, "z": -52500, "dist": 2600, "az": -20, "tilt": 26}],
     ["SilverStar runs", {"x": 31500, "z": -53000, "dist": 6000, "az": -20, "tilt": 26}],

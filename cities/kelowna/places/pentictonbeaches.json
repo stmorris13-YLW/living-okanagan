@@ -1,5 +1,6 @@
 {
   "order": 165,
+  "group": "Penticton and South Okanagan",
   "places": [
     ["Three Mile Beach", {"x": -5640, "z": 38870, "dist": 620, "az": 82, "tilt": 30}]
   ],

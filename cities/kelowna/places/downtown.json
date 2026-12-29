@@ -1,5 +1,6 @@
 {
   "order": 10,
+  "group": "Central Kelowna",
   "places": [
     ["Downtown Kelowna", {"x": 0, "z": -150, "dist": 2600, "az": 40, "tilt": 28}],
     ["The Sails and the marina", {"x": -200, "z": 60, "dist": 420, "az": 115, "tilt": 22}],

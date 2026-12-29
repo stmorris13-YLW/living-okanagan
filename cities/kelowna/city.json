@@ -65,6 +65,7 @@
   "units": "metric",
   "look": "natural",
   "share": true,
+  "compass": true,
   "transit": [
     {
       "id": "bct",
@@ -279,8 +280,8 @@
     "notice": "For interest only. Positions, roads, wildfires and weather shown here can be late, wrong or missing. Never use this while driving, and do not rely on it for navigation, travel, wildfire, emergency or safety decisions: use official sources, and call 911 in an emergency. By choosing I agree, you accept that you use it at your own risk and that, as far as the law allows, neither its maker nor the providers of its data, BC Transit included, are liable for any loss, damage or injury from using or relying on it."
   },
   "places": [
-    ["Both shores", {"x": -2500, "z": 1500, "dist": 17000, "az": 10, "tilt": 38}],
-    ["Whole valley", {"x": 6500, "z": 13500, "dist": 130000, "az": 10, "tilt": 27}]
+    ["Both shores", {"x": -2500, "z": 1500, "dist": 17000, "az": 10, "tilt": 38}, "The whole valley"],
+    ["Whole valley", {"x": 6500, "z": 13500, "dist": 130000, "az": 10, "tilt": 27}, "The whole valley"]
   ],
   "rinks": [
     {"name": "Stuart Park Ice Rink", "at": [-44.7, 137], "size": [58, 22.5], "bearing": 7.7, "season": ["2026-12-21", "2027-02-28"], "hours": [6, 23]}

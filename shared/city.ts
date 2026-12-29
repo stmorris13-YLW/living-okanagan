@@ -97,14 +97,16 @@ export interface City {
   look?: 'natural';
   /** true puts a Share button with the tools, and names the page after what is open (web/src/ui/share.ts). Links open in every city. */
   share?: boolean;
+  /** true shows a compass, a scale and Back to the view before a flight (web/src/ui/compass.ts, back.ts) */
+  compass?: boolean;
   /** The city's own instruments, each read from an https address that answers with JSON: see Device below and docs/IOT.md. Shown by a feed named `devices`, which needs a source record of that name. */
   devices?: Device[];
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;
    * "metric" is °C, km/h, metres and a 24-hour clock with the day first. The words stay English either way. */
   units?: 'us' | 'metric';
   view: { open: Pose; openPhone?: Pose };
-  /** saved views offered under Places */
-  places?: [string, Partial<Pose>][];
+  /** saved views offered under Places, and the group each stands in there. None has one, and it is a plain list */
+  places?: [string, Partial<Pose>, string?][];
   /**
    * Places worth pointing out that the map's own records say little about: labelled out to `km` of camera distance (2.5 when left
    * out), found by search and by a press near the name, and told of on one card, which is also that of a building or a hand-built
@@ -215,8 +217,9 @@ function read(): City {
 
 /**
  * A city's settings as its files have them, not yet checked: city.json and, joined to it, the views and landmarks of its parts,
- * each in cities/<id>/places/<part>.json so that two parts can be worked on at once: { order, places, landmarks }. What is in
- * city.json comes first, then the parts by their "order", and by name where that is the same. tools/bake/geo.py does the same.
+ * each in cities/<id>/places/<part>.json so that two parts can be worked on at once: { order, group, places, landmarks }. What is in
+ * city.json comes first, then the parts by their "order", and by name where that is the same. A part's
+ * "group" is that of each of its views that names none itself. tools/bake/geo.py does the same, but for the groups.
  */
 export function cityFiles(id: string): any {
   const p = (globalThis as any).process, fs = p?.getBuiltinModule?.('node:fs'), url = p?.getBuiltinModule?.('node:url');
@@ -234,14 +237,15 @@ export function withParts(city: any, parts: [string, any][]): any {
   for (const [f, q] of parts) {
     const bad = (m: string): never => { throw new Error(`${f}: ${m}`); };
     if (!q || typeof q !== 'object' || Array.isArray(q)) bad('must hold one JSON object');
-    for (const k of Object.keys(q)) if (k !== 'order' && !lists.includes(k)) bad(`"${k}" does not belong here: only "order", "places" and "landmarks" do`);
+    for (const k of Object.keys(q)) if (k !== 'order' && k !== 'group' && !lists.includes(k)) bad(`"${k}" does not belong here: only "order", "group", "places" and "landmarks" do`);
     if (q.order !== undefined && typeof q.order !== 'number') bad('"order" is a number');
+    if (q.group !== undefined && (typeof q.group !== 'string' || !q.group)) bad('"group" is the name of a group of views');
     for (const k of lists) if (q[k] !== undefined && !Array.isArray(q[k])) bad(`"${k}" is a list`);
   }
   const all: [string, any][] = [['city.json', city], ...[...parts].sort(([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0))];
   // a card is found by its name, so two of one name in two files would hide one
   for (const [f, q] of all) for (const m of Array.isArray(q?.landmarks) ? q.landmarks : []) { const g = from.get(m?.name); if (g && g !== f) throw new Error(`${f}: the landmark "${m.name}" is in ${g} too`); from.set(m?.name, f); }
-  if (parts.length) for (const k of lists) { const l = all.flatMap(([, q]) => q[k] ?? []); if (l.length) out[k] = l; }
+  if (parts.length) for (const k of lists) { const l = all.flatMap(([, q]) => (k === 'places' && q.group ? (q[k] ?? []).map((v: any) => (v[2] ? v : [v[0], v[1], q.group])) : q[k] ?? [])); if (l.length) out[k] = l; }
   return out;
 }
 

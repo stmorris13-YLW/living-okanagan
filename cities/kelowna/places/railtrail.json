@@ -1,5 +1,6 @@
 {
   "order": 130,
+  "group": "North Okanagan",
   "places": [
     ["Okanagan Rail Trail", {"x": 11300, "z": -31900, "dist": 5200, "az": 200, "tilt": 24}]
   ],
