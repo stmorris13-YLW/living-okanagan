@@ -78,7 +78,7 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Two studies**: which [records of watersheds and streams](docs/WATERSHEDS-ASSESSMENT.md) and of [the climate since 1899](docs/CLIMATE-ASSESSMENT.md) are open, and what could be built from them.
 - **Engine, for any city:** `listed.json` gives the map places from lists of your own ([how](docs/NEW_CITY.md)).
 
-### Roads in the hills (29 December 2026, shows from the next map release)
+### Roads in the hills (29 December 2026, with the map `70b27e68ab`)
 
 - **Roads outside Kelowna lie on the hillside, not under it.** Their corners were not on the ground as the map draws it, and about 7% of the road there lay
   more than 66 cm under it. The corners are on it now, and what is still deeper than 60 cm is cut to follow it: in the 485 squares measured, none is left.
@@ -97,7 +97,7 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Lamp light runs on through a junction at night.** Each street had pools of light of its own, which broke off at hard edges where two streets cross.
   The pools now belong to the place. Crossings and stop lines are lit too; they were darker than the road.
 - **No pavement lies across a road any more** at the edges of the map's squares. The page draws the streets of every square after the pavements of all of them.
-- **Lines stop where streets meet, in every neighbourhood** and not only in those drawn in detail. This shows from the next map release that has it.
+- **Lines stop where streets meet, in every neighbourhood** and not only in those drawn in detail. This shows with the map `70b27e68ab`.
 - **Engine, for any city:** the first two need no new map. The third is for a map whose streets are split where they meet, as Overture's are; OpenStreetMap's mostly run through.
 
 ### Kalamalka and Wood Lakes (29 December 2026, with the map `0358e5ae8e`)
