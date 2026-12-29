@@ -12,17 +12,19 @@ and their reasons are in [docs/WORKTREE-PROTOCOL.md](docs/WORKTREE-PROTOCOL.md).
   `git worktree add --no-track -b feature/name ../living-okanagan-name origin/main`, then `npm ci` in the new folder.
 - **Register.** Copy [docs/workstreams/TEMPLATE.md](docs/workstreams/TEMPLATE.md) to a file of your own beside it, `WS-NAME.md`, say which files and interfaces are yours, commit
   it on your branch and push. Others see it from there.
-- **Stay in step.** Fetch before anything risky, and look at `git log HEAD..origin/main`. Merge `origin/main` when it matters to your work, not each time it moves.
+- **Stay in step.** Fetch before anything risky, and look at `git log HEAD..origin/main`. Merge `origin/main` when it matters to your work, not each time it moves. `npm run governance` shows which records no longer hold.
 - **Shared files.** See who else has changed a file before you do: the session-start report lists them. To see another branch's version, `git diff origin/main...origin/their-branch -- path`. If a
   file has an owner, settle it with the user and note that in your entry.
 - **Save.** Push your branch often. A commit that starts with `checkpoint:` is accepted at any time.
 - **Validate.** `npm run typecheck`, `CITY=kelowna npm test`, `CITY=kelowna npm run build`; when shared code changed, `npm test` and `npm run build` too.
-- **Hand over.** Update your entry, with what is done, what is not, what was tested and the next step.
+  `npm run governance -- risk` says what your changes call for.
+- **Hand over.** Update your entry, down to its last rows. `npm run governance -- check` says what is missing; the same check runs on the pull request.
 - **Ask for integration.** Fetch, merge main if it has moved, run the checks again, and open a pull request to `main` that says what it does to other cities and whether it needs a map
   release. Never push to `main`.
-- **A pull request that is ready is merged by itself** once `check` passes, and goes live. So open one only when the user has asked for it, and keep it a draft, or give it the label `hold`,
-  while anything is still open: a look on screen, a map release it needs, the user's yes. A branch whose checks ran before `main` last moved waits for "Update branch". Left for the user to merge by hand:
-  a `tiles.env`, `render.yaml`, the workflows, the rules and hooks, the roles in the register, and anything from someone else. The status `auto-merge` on the pull request says which it is; the
+- **Only the user merges.** They press Merge, or add the label `merge-approved` themselves on GitHub: the pull request is then merged by itself once `check` passes, and goes live. Added by an agent, the label does not count, and
+  no agent adds it. Open a pull request only when the user has asked for it, and keep it a draft, or give it the label `hold`,
+  while anything is still open: a look on screen, a map release it needs. A branch whose checks ran before `main` last moved waits for "Update branch". Left for the user to merge by hand:
+  a `tiles.env`, `render.yaml`, the workflows and checks, the rules and hooks, the roles in the register, and anything from someone else. The status `auto-merge` on the pull request says which it is; the
   rules are in [.github/auto-merge.mjs](.github/auto-merge.mjs).
 
 ## Where things go

@@ -69,3 +69,25 @@ Point an A record at the server, open ports 80 and 443 (`sudo ufw allow 80,443/t
 
 Crashes restart by themselves, a stalled process is killed and restarted by its watchdog, sources back off and recover on their own, and slow
 sources are restored from disk so a restart neither blanks the city nor re-polls everyone.
+
+## Protecting main and tiles
+
+For living-okanagan, whose live site is built from `main`. The settings are GitHub's own and only the owner can switch them on; until then nothing on GitHub stops a direct push to `main`. `npm run governance` says whether they are on.
+
+They are ready in `.github/rulesets/`, for GitHub to import: on the repository's page, **Settings > Rules > Rulesets > New ruleset > Import a ruleset**, pick the file, look it over, **Create**. Once for each file.
+
+| File | What it does | What it is for |
+|---|---|---|
+| `main.json` | changes only by pull request; the check `passed` has to succeed; merge commits only; no forced push; no deletion; no exception for anyone | the live site gets nothing that was not checked, and history stays |
+| `tiles.json` | no forced push, no deletion | live sites download older maps from there |
+
+- **Import `main.json` only when the check `passed` is on `main`.** It came with the governance checks. Before that no pull request has it, and none could be merged.
+- **No approving review is asked for.** Everything here is opened under the owner's name, and GitHub lets nobody approve their own pull request: one required review would stop all merging. The label `merge-approved` takes its place, and
+  `auto-merge` looks at who put it on. If a second person joins, ask for one review.
+- **"Require branches to be up to date" is off.** `auto-merge` makes sure itself that the checks ran with main as it is. For merges by hand, GitHub shows when a branch is behind: press "Update branch" first.
+- **An automatic merge still works**, because the workflow merges by pull request like anyone. So does the branch `satellites`, which its workflow overwrites and which is left unprotected for that reason.
+- **It cannot tell an agent from the owner.** An agent that merges under the owner's name gets through once the checks pass. The hooks stop Claude Code from that; for others it is a rule, and it shows in the pull request's record.
+- **To undo it**, in an emergency: the same page, the ruleset, Enforcement status > Disabled.
+
+Two more settings, under Settings > Actions > General, can be read by the owner only: "Workflow permissions" is best on "Read repository contents", because each workflow here asks for what it needs; and "Allow GitHub Actions to create and approve pull
+requests" is best off.

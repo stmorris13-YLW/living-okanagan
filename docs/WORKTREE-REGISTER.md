@@ -9,8 +9,10 @@ holds what they share: the roles, and what is to be settled between them. The ru
 git fetch origin && npm run workstreams
 ```
 
+**Whether all this still holds** is looked up too: `npm run governance` compares it with the branches, the pull requests, the queue and the release, and `npm run governance -- branches` gives every branch its class. What is written below with a date is as it was then.
+
 **New work.** Copy [workstreams/TEMPLATE.md](workstreams/TEMPLATE.md) to `workstreams/WS-NAME.md`, under a one-word name, and fill it in. The first six rows are required, and the
-hooks block commits, builds and bakes until they are filled in. "Interfaces: none" is an answer. "Unknown" is not, for new work.
+hooks block commits, builds and bakes until they are filled in. A pull request also needs what the user authorised and, once the work stops, the handover: the last rows of the template. "Interfaces: none" is an answer. "Unknown" is not, for new work.
 
 **Who keeps it.** Each workstream edits its own file, on its own branch, and pushes it: at the start, when its files or status change, and when it stops. Nobody edits another's. The
 hooks read each file from that workstream's own branch on GitHub, so others see it after their next `git fetch origin`, without waiting for a merge. They go by the layout: `# ID`, then
@@ -37,14 +39,14 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 
 To give a role to a workstream, put its ID here in backticks.
 
-Where a role says that the user merges to main, the workflow `auto-merge` does it for them once a ready pull request passes its checks, except what it leaves to be merged by hand (the
-user's decision, 25 December 2026). See "Integration" in the protocol.
+Where a role says that the user merges to main, they press Merge, or add the label `merge-approved` themselves: the workflow `auto-merge` then does it once the checks pass, except what it leaves to be merged by hand (the
+user's decision, 25 December 2026; the label since their request of 29 December). See "Integration" in the protocol.
 
 ## Where things stand
 
-Looked up on GitHub on 25 December 2026, about 06:15 UTC, with main at `cd6103a`. Where this and a workstream's own entry differ, this is the newer. The entries themselves are left for their workstreams to bring up to date, as the rule above says.
+Looked up on GitHub on 29 December 2026, about 01:00 UTC, with main at `fc84e87`. Where this and a workstream's own entry differ, this is the newer; `npm run governance` is newer still. The entries themselves are left for their workstreams to bring up to date, as the rule above says.
 
-Six workstreams reached main together that day, with their map, by pull request 3, which the user merged. That their commits are on main does not say that their task is finished: only the workstream or the user can.
+These are the branches of the first releases, by pull requests 3, 8, 16 and 19. That their commits are on main does not say that their task is finished: only the workstream or the user can. What came later is in the workstreams' own files.
 
 | Branch | At | Not on main |
 |---|---|---|
@@ -53,12 +55,12 @@ Six workstreams reached main together that day, with their map, by pull request 
 | `claude/awesome-curie-qynmlx` (WS-MISSION) | `7fcac66` | nothing |
 | `claude/sweet-feynman-xvfl5h` (WS-MIDTOWN) | `93e08a5` | nothing. Its session made `claude/next-release` |
 | `claude/dreamy-gates-wgleo5` (WS-KETTLE) | `d99165b` | nothing by git's count, but its unfinished `height()` and `drape()` were **left out by hand** when it was merged |
-| `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND) | `9ca2a4f` | 7 commits: surveyed ground. Work goes on |
-| `claude/modest-ptolemy-5amail` (WS-PANDOSY) | `3332b34` | 4 commits: Gyro Beach Park, joined in `claude/next-release`. The village itself is on main (pull request 2) |
-| `claude/practical-allen-jpphmr` (WS-BEACHES) | `ad89b25` | all 10 commits, joined in `claude/next-release` |
-| `claude/rutland`, which has no entry of its own | `c38f5e0` | all 8 commits, joined in `claude/next-release` |
-| `claude/next-release` (WS-RELEASE) | `be53bc2` | North End's surveyed ground, and what stood on the old ground set right. Its map is on `tiles` |
-| `claude/nice-newton-yh9198` (WS-RAILTRAIL) | `aaad08f` | the Okanagan Rail Trail. Its entry is on that branch until it is merged |
+| `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND) | `b8f8f88` | **4 commits**: the newest work on the North End, last pushed on 25 December. The only branch here with work that main lacks |
+| `claude/modest-ptolemy-5amail` (WS-PANDOSY) | `3332b34` | nothing. Gyro Beach Park came with pull request 8 |
+| `claude/practical-allen-jpphmr` (WS-BEACHES) | `ad89b25` | nothing, with pull request 8 |
+| `claude/rutland`, which has no entry of its own | `c38f5e0` | nothing, with pull request 8 |
+| `claude/next-release` (WS-RELEASE) | `250e966` | nothing, with pull request 19 |
+| `claude/nice-newton-yh9198` (WS-RAILTRAIL) | `abcbbba` | nothing, with pull requests 16 and 22 |
 | `chore/worktree-governance`, `claude/hopeful-planck-x7n0hj` (WS-SKILL) | | nothing: pull requests 1, 4 and 6 |
 
 ## Where the first entries come from
@@ -115,9 +117,23 @@ What did not agree, or could not be explained:
 ## Decisions waiting for the user
 
 1. **Who decides what**: the roles above, and the questions still open in [INTEGRATION.md](INTEGRATION.md#what-has-happened-since).
-2. **Protection** of `main` and `tiles` on GitHub, which is off.
+2. **Protection** of `main` and `tiles` on GitHub, which is off (looked up on 29 December 2026). The settings are ready to import: [DEPLOY.md](DEPLOY.md#protecting-main-and-tiles).
+3. **Both roles** are still with WS-SILVERSTAR, for a release that is done. Name the next one when there is a release, or write `nobody`.
+4. **Which finished tasks are finished**: every workstream whose commits are all on main, and which does not say "complete". `npm run governance` lists them.
+
+The rest of what waits is in the audit, which is always newer than this page.
 
 Settled: the numbers, by the release of 25 December.
+
+## Branches that no workstream has
+
+Those that cannot be told from git. The classes are the protocol's, under [The life of a branch](WORKTREE-PROTOCOL.md#the-life-of-a-branch). Branches whose every commit is on main need no row. A row here is no permission to delete.
+
+| Branch | Class | Why |
+|---|---|---|
+| `tiles` | Recovery/archive | the released maps. The site's build downloads from it, and nothing on it is rewritten or deleted. See "Map release" in the protocol |
+| `satellites` | Recovery/archive | orbits for the live site. The workflow `satellites` overwrites it every few hours, and nobody else touches it |
+| `archive/recovered-work` | Recovery/archive | work saved from containers on 24 December 2026, to be read only |
 
 ## Finished before the register
 

@@ -1,16 +1,19 @@
-// Merges the pull requests that are ready and pass their checks. .github/workflows/auto-merge.yml runs it, always as it
-// stands on main, so a pull request cannot change how it is judged. It never runs or reads out a pull request's code.
+// Merges the pull requests that the user has approved and that pass their checks. .github/workflows/auto-merge.yml runs it,
+// always as it stands on main, so a pull request cannot change how it is judged. It never runs or reads out a pull request's code.
+//
+// The approval is the label "merge-approved", put on by the owner's own hand on GitHub. Agents act on GitHub under the owner's
+// name, but through an app, and GitHub notes which: a label that came through an app is no approval, whoever's name it bears.
 //
 // Every run looks at all open pull requests to main, oldest first. What stands in the way of each is shown on it as the
 // status "auto-merge". With DRY_RUN=1 it only says what it would do.
 import { pathToFileURL } from 'node:url';
 
-export const MAIN = 'main', CHECK = 'check.yml', HOLD = 'hold', REGISTER = 'docs/WORKTREE-REGISTER.md';
+export const MAIN = 'main', CHECK = 'check.yml', HOLD = 'hold', APPROVED = 'merge-approved', REGISTER = 'docs/WORKTREE-REGISTER.md';
 
 /** What only the user merges, by hand: whatever judges pull requests or says who may do what, how the site is deployed, and the map releases. */
 const BY_HAND = [
-  [/^\.github\/(workflows\/|auto-merge\.mjs$)/, 'the checks or this agent'],
-  [/^(\.claude\/|CLAUDE\.md$|docs\/WORKTREE-PROTOCOL\.md$)/, 'the rules or hooks'],
+  [/^(\.github\/(workflows\/|rulesets\/|auto-merge\.mjs$)|tools\/governance(\.mjs$|\/))/, 'the checks or this agent'],
+  [/^(\.claude\/|CLAUDE\.md$|AGENTS\.md$|docs\/WORKTREE-PROTOCOL\.md$)/, 'the rules or hooks'],
   [/^render\.yaml$/, 'how the site is deployed'],
   [/^cities\/[^/]+\/tiles\.env$/, 'the released map'],
 ];
@@ -19,6 +22,19 @@ export const byHand = (files) => { for (const [re, what] of BY_HAND) { const f =
 export const roles = (text) => /^## Roles\s*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text ?? '')?.[1].trim() ?? '';
 
 const no = (why, quiet = false) => ({ merge: false, why, quiet }), sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+/** What is wrong with the approval of pull request `n`, or null when it holds. It covers what the branch was when it was given:
+ *  `since` is when GitHub first checked the last commit, which nobody but GitHub sets. */
+export async function approval(api, n, { owner, since }) {
+  const events = [];
+  for (let page = 1; ; page++) { const p = await api(`issues/${n}/events?per_page=100&page=${page}`); events.push(...p); if (p.length < 100) break; }
+  const given = events.findLast((e) => e.event === 'labeled' && e.label?.name.toLowerCase() === APPROVED);
+  if (!given) return 'GitHub does not say who approved it';
+  // `null` is GitHub's word for "no app". A missing field is not: what cannot be told is no approval
+  if (given.actor?.login !== owner || given.performed_via_github_app !== null) return `an agent put on "${APPROVED}": only your own hand counts`;
+  if (!(Date.parse(given.created_at) >= Date.parse(since)) || events.some((e) => e.event === 'head_ref_force_pushed' && Date.parse(e.created_at) > Date.parse(given.created_at))) return `it changed after you approved it: take "${APPROVED}" off and put it on again`;
+  return null;
+}
 
 /** Whether pull request `n` may be merged now, and if not, why. `api(path)` reads from this repository on GitHub. */
 export async function judge(api, n, { wait = 3000 } = {}) {
@@ -36,10 +52,14 @@ export async function judge(api, n, { wait = 3000 } = {}) {
   if (pr.changed_files >= 3000) return no('too many files to look through: merge by hand'); // GitHub lists no more than that
   const hand = byHand(files); if (hand) return no(`merge by hand: it changes ${hand}`);
 
-  const run = (await api(`actions/workflows/${CHECK}/runs?event=pull_request&head_sha=${sha}&per_page=1`)).workflow_runs[0];
+  if (!pr.labels.some((l) => l.name.toLowerCase() === APPROVED)) return no(`waits for your approval: add the label "${APPROVED}" yourself, here on GitHub`);
+
+  const runs = (await api(`actions/workflows/${CHECK}/runs?event=pull_request&head_sha=${sha}&per_page=100`)).workflow_runs.filter((r) => r.head_branch === pr.head.ref), run = runs[0];
   if (!run) return no('no checks have run on its last commit');
   if (run.status !== 'completed') return no('its checks are running');
   if (run.conclusion !== 'success') return no(`its checks did not pass (${run.conclusion})`);
+
+  const wrong = await approval(api, n, { owner: repo.owner.login, since: runs.at(-1).created_at }); if (wrong) return no(wrong);
 
   // The checks ran on the branch joined with main as main was then. If main has moved, nobody has tested what would go live.
   const main = await api(`commits/${MAIN}`), cmp = await api(`compare/${main.sha}...${sha}?per_page=1`);
@@ -53,7 +73,7 @@ export async function judge(api, n, { wait = 3000 } = {}) {
   if (pr.mergeable === null) return no('GitHub has not said whether it conflicts with main');
   if (!pr.mergeable) return no('it conflicts with main');
   if (pr.head.sha !== sha) return no('it has new commits');
-  return { merge: true, why: 'ready, and its checks passed', sha };
+  return { merge: true, why: 'approved by the user, and its checks passed', sha };
 }
 
 /** Looks at every open pull request, and merges what may be. Returns what became of each. */

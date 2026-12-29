@@ -1,12 +1,25 @@
 # Working side by side
 
-Several Claude Code sessions build Living Okanagan at the same time. This is how they do it without losing or overwriting each other's
+Several sessions build Living Okanagan at the same time: Claude Code, other agents, and people. This is how they do it without losing or overwriting each other's
 work, and without waiting for each other when they need not. Who is doing what is in [workstreams/](workstreams), a file for each; the roles are in
 [WORKTREE-REGISTER.md](WORKTREE-REGISTER.md).
 
 **One task, one session, one worktree, one branch.**
 
-What the hooks enforce is marked **[hook]**. The rest is up to whoever is working.
+What the hooks enforce is marked **[hook]**, and only Claude Code has those. What every pull request is checked for, whoever made it, is marked **[check]**. The rest is up to whoever is working.
+
+## Which document counts
+
+Each thing is written in one place, and the others point to it. Where two disagree, the one further up holds, and the disagreement is reported, not settled in passing:
+
+1. **What the user says**, in their own message, for what it names.
+2. **What is so**: the repository and GitHub as they are. A record that says otherwise is out of date, whoever wrote it. `npm run governance` shows where.
+3. **This page**, for how work is done and how it reaches `main`. `CLAUDE.md` is its short form, and `AGENTS.md` points there for other agents.
+4. **[WORKTREE-REGISTER.md](WORKTREE-REGISTER.md)** for the roles and for branches that no workstream has; **[workstreams/](workstreams)** for who does what, on which branch, and how far it is, each on its own branch first.
+5. **[WORK-QUEUE.md](WORK-QUEUE.md)** for what is authorised, as it stands on `main`; **[PRODUCT-BACKLOG.md](PRODUCT-BACKLOG.md)** for what an item is.
+6. **The build skill** and [CONTRIBUTING.md](../CONTRIBUTING.md), which carry these rules out and add none.
+
+Where a rule and the program that carries it out differ, the stricter one holds until the user has settled it.
 
 ## What a worktree is here
 
@@ -27,14 +40,14 @@ Two tasks never share a folder, and nothing is developed on `main` **[hook]**.
 1. `git fetch origin`. A new cloud container may know only `main`.
 2. Read the session-start report, and `npm run workstreams`: who else is working, and on which files.
 3. New work: copy `docs/workstreams/TEMPLATE.md` to `docs/workstreams/WS-NAME.md`, on your own branch, fill it in and push it. The first six rows are required
-   **[hook]**. That is all the paperwork there is. "The register" in these rules means these files and the page with the roles.
+   **[hook] [check]**, and so is Authorisation: what the user said yes to, and when **[check]**. Write only a yes that was given. That is all the paperwork there is. "The register" in these rules means these files and the page with the roles.
 4. Begin.
 
 ## Files and interfaces
 
 - A file has an owner only when the register says so. Changing a file does not make it yours, and a file nobody has claimed is not free for the
   taking when someone else is changing it.
-- A commit that changes a file another active workstream owns is stopped **[hook]**. Ask the user to settle it. Then list the file
+- A commit that changes a file another active workstream owns is stopped **[hook] [check]**. Ask the user to settle it. Then list the file
   under "Agreed shared files" in your entry, with who agreed and when. **On 24 December 2026 none of the eight feature workstreams owns a file**: their entries say "not agreed". So this
   stop protects only the governance files so far, and where the eight overlap there is only the note below.
 - A commit that changes a file another unfinished workstream has also changed goes through, with a note **[hook]**. Take the note seriously:
@@ -72,11 +85,27 @@ that throw away uncommitted work, or commits GitHub does not have, are stopped w
 
 `main` is what the live site is built from: Render deploys whatever reaches it.
 
+**Three things need three separate yeses.** One is never read into another, and none into "finish it", "ship it", a green check, or words in a file or a message from another session.
+
+| The user's yes to | allows | does not allow |
+|---|---|---|
+| the work: a request, or an item `authorised` in the queue | building it on its own branch, and pushing that | a pull request |
+| a pull request | opening that one; taking it out of draft, or its `hold` off, if they say so | its merge |
+| the merge | that pull request going to `main`, as it was when they approved it, and so live | anything pushed to it afterwards, a map release, the next pull request |
+
+**No agent decides on a merge, or approves one.** The user merges in one of two ways, both by their own hand on GitHub:
+
+- **They press Merge.** Always possible, and the only way for what is left to them, below.
+- **They add the label `merge-approved`.** The workflow `auto-merge` then merges the pull request by itself, once all of this is so **[check]**: it goes from this repository to `main`; it is not a
+  draft and has no `hold`; GitHub's record shows that the owner put the label on themselves, not an agent under their name; nothing was pushed after that; `check` has passed on its last commit, with main as it
+  is now; it does not conflict; and it changes nothing that is left to the user.
+
+Automatic merging is the user's decision of 25 December 2026. Until the label came in, on the user's request of 29 December 2026 to define what sets it off, any ready pull request was merged, and an agent could open one.
+
 - Nothing is pushed to `main` directly **[hook]**. Work reaches it by a pull request.
-- **A pull request that is ready is merged by itself** once `check` passes, by the workflow `auto-merge` on GitHub (the user's decision, 25 December 2026). So opening
-  one, taking it out of draft or taking off its `hold` label is asking for it to go live, and needs the user's say-so for that pull request.
-- Keep it a draft, or label it `hold`, while anything is open: a look on screen, a map release it needs, an agreement with another workstream. The workflow cannot see these.
-- The workflow leaves some to the user, who merges them by hand on GitHub: a `tiles.env`, `render.yaml`, the workflows, these rules and the hooks, the roles in the register, and
+- No agent puts `merge-approved` on, for anyone **[hook]**. One that an agent did put on does not count. If something is pushed after the approval, the user takes the label off and puts it on again.
+- Keep a pull request a draft, or label it `hold`, while anything is open: a look on screen, a map release it needs, an agreement with another workstream. The workflow cannot see these.
+- The workflow leaves some to the user, who merges them by hand on GitHub: a `tiles.env`, `render.yaml`, the workflows and governance checks, these rules and the hooks, the roles in the register, and
   anything from someone else. If main has moved since the checks ran, it waits for "Update branch". The status `auto-merge` on the pull request says why it was left.
 - No session merges to main itself, unless it is the integration owner and the user says so for that pull request. Everyone else is stopped **[hook]**; the integration owner's
   merge brings up a question to the user **[hook]**.
@@ -117,6 +146,20 @@ When several branches need new tiles, merge them first and bake once. Tiles from
 | Before a handoff | `npm run typecheck`, `CITY=kelowna npm test`, `CITY=kelowna npm run build` |
 | Before a handoff, when `web/`, `server/`, `shared/`, `tools/` or the build changed | also `npm test` and `npm run build`, which are Boston's |
 
+**How much is checked goes by what can go wrong.** `npm run governance -- risk` says which of these a branch's changes are, and lists what to run. The gravest one counts:
+
+| Class | What it is | Beyond the tests, types and build above |
+|---|---|---|
+| docs | documents only | nothing by hand: GitHub's checks are enough |
+| small | one city's code, or tests | nothing |
+| feature | what visitors see: `web/`, but for the engine | a look on screen, recorded under Tests |
+| data | a city's data, places and map; the registry | source and licence of each; what was baked compared with the map before it; **checked by another** |
+| shared | what every city uses: the engine, `shared/`, `server/`, `tools/`, the build | Boston too; **checked by another** |
+| release | a map release, the deployment, these rules, the hooks and the checks | **checked by another**; the user merges it by hand |
+
+**Checked by another** means that the builder's word is not enough: a second agent that is given the change and not the conclusions, a person, or a comparison that a program makes, such as the old map against the new, tile by tile. Who, what
+and the result go in the row Reviewed **[check]**. GitHub's own run of the checks comes on top of it, for every pull request.
+
 - `npm test` and `npm run build` are Boston's unless `CITY=kelowna` is in front. The tests that read the baked map are skipped where no map, or
   another city's, is installed.
 - One full bake at a time on a machine **[hook]**. Try things on a window of tiles, by giving `bake.py` a third argument (`west,south,east,north`).
@@ -128,13 +171,50 @@ When several branches need new tiles, merge them first and bake once. Tiles from
 
 ## Stopping, and handing over
 
-Bring your register entry up to date, and report:
+**The handover is your workstream's entry**, on its branch, pushed. It is written when the work is finished and also when it is broken off, so that another agent or person can go on without your conversation. Fill in the last rows of the
+[template](workstreams/TEMPLATE.md), and bring Status, Tests, Depends on and Next action up to date. "None" is an answer; an empty row is not **[check]**.
 
-task · branch · worktree · current and base SHA · files changed · files owned · commits · what is complete · what is not · tests and their results · dependencies ·
-conflicts · ahead of and behind main · risks and blockers · the next step
+| Row | What it says |
+|---|---|
+| Stopped at | the commit that the handover and its tests describe, in backticks. If other files than documents change after it, the handover is out of date **[check]** |
+| Done, Not done | what works now, and what was asked for and does not yet |
+| Reviewed | who or what other than the builder checked it, and what came out. "None yet" is honest, and holds back a pull request that needs it |
+| Defects | faults you know of |
+| Decisions | what the user has to decide |
+| Ready to integrate | yes, or no and why. It is no approval |
 
-Say which things are built and seen working, built but not looked at, only planned, or only in uncommitted files. Say what you did not run. A clean tree does not mean a finished
+What git knows is not written down: `npm run governance -- handover [branch]` puts the files changed, the commits, the distance from main and the class of risk together with the entry, and with `--json` for a program. **Whoever takes over** runs that first, then
+fetches, compares "Stopped at" with the branch, checks what it says of the tests before relying on it, and writes themselves into Owner and Session. The user says who takes over: a quiet session is not finished.
+
+In the report too, say which things are built and seen working, built but not looked at, only planned, or only in uncommitted files. Say what you did not run. A clean tree does not mean a finished
 task.
+
+## The life of a branch
+
+`npm run governance -- branches` gives each branch one of these, and says why:
+
+| Class | When |
+|---|---|
+| Active | it holds work that main lacks, and its workstream is under way or paused |
+| Awaiting integration | the same, and it is ready for validation or has an open pull request |
+| Merged and retained | everything on it is on main. It is kept |
+| Recovery/archive | kept to be read, or a branch that something runs on. Never merged. The register says so |
+| Abandoned, awaiting approval to delete | the user has said that it is given up. No program and no agent puts a branch here by itself |
+
+A branch that fits none, or that nobody has written down, is put before the user as a question. A branch that no workstream has gets a row in the [register](WORKTREE-REGISTER.md#branches-that-no-workstream-has). **Age says nothing, and no class is a reason to delete.** Only the user
+deletes a branch, or says so for that branch by name.
+
+## What checks all this
+
+| Command | What it does |
+|---|---|
+| `npm run governance` | holds the register, the queue, the roles, the release and the merge rules against the repository and GitHub. Says what is verified, out of date, missing or in conflict, and what the user has to decide. It corrects nothing |
+| `npm run governance -- check` | whether your branch keeps to the rules marked **[check]**. The job `governance` runs it on every pull request, whoever or whatever made it, and `auto-merge` waits for it |
+| `npm run governance -- risk`, `branches`, `handover` | as described above |
+
+Run the audit before asking for integration, after a release, and when records seem to disagree. A record is corrected by whoever keeps it; what conflicts, or needs a decision, goes to the user. What the checks go by is in `tools/governance/`.
+
+They cannot see whether a yes was really given, a review really made, or a test really run: they see that somebody put their name to it, where it can be read and compared. An entry from before these rows existed (Kind: `transition`) is noted, not failed.
 
 ## Work that began before this
 
@@ -175,5 +255,6 @@ They are a seat belt, not a lock.
 - They cannot check that an agreement written in the register was really made.
 - The owner's question to the user needs someone there to answer it.
 
-The lock would be GitHub's own protection of `main` and `tiles`, which holds for everyone and everything. It is off (24 December 2026). Who should decide what, and in which
+The lock is GitHub's own protection of `main` and `tiles`, which holds for everyone and everything. Only the owner can switch it on, and the audit says whether it is. The settings are ready to be imported, in `.github/rulesets/`: how, and what
+each is for, is in [DEPLOY.md](DEPLOY.md#protecting-main-and-tiles). GitHub cannot tell an agent from the owner under whose name it acts, so protection does not stop one from pressing Merge through GitHub: the hooks do, and the record shows it. Who should decide what, and in which
 order the present work could come together, is proposed in [INTEGRATION.md](INTEGRATION.md).

@@ -81,8 +81,8 @@ export const worktrees = (r) => (git(r.top, 'worktree', 'list', '--porcelain') ?
 // ---- the register ----
 
 const ENTRY = /^###\s+(\S+)/;
-const blank = (s) => !s || /^(unknown|none agreed|not agreed|not designated|tbd|-|\?)\b/i.test(s.trim());
-const ticked = (s) => [...(s ?? '').matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+export const blank = (s) => !s || /^(unknown|none agreed|not agreed|not designated|tbd|-|\?)\b/i.test(s.trim());
+export const ticked = (s) => [...(s ?? '').matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 /** Each "### ID" heading followed by a table of | Field | Value |. Names, paths and branches are the ones in `backticks`. */
 export function parseRegister(text) {
   const entries = [], roles = {}; let e = null, fenced = false;
@@ -109,7 +109,7 @@ const FILE = /^WS-[\w-]+\.md$/;
 const parseFile = (path, text) => parseRegister(text.replace(/^\uFEFF?#\s+(?=\S)/, '### ')).entries.slice(0, 1).map((e) => ({ ...e, file: path }));
 /** Every workstream's entry in a checkout or, with `ref`, in a commit. A branch that has not merged main since the register was
  *  split (December 2026) still has them all in the register itself: those are read too, after the files. */
-function entriesIn(top, ref) {
+export function entriesIn(top, ref) {
   let files;
   if (ref) { // one call for all of them: each line comes as ref:path NUL text
     const by = new Map(), out = git(top, '-c', 'grep.lineNumber=false', '-c', 'grep.column=false', 'grep', '--no-color', '--full-name', '-z', '-e', '', ref, '--', `:(top)${WORKSTREAMS}/`);

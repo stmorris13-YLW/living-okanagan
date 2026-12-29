@@ -3,9 +3,9 @@
 name: check
 on:
   pull_request:
-    # the last two are for auto-merge.yml, which follows this: a draft that is ready, or one let go from "hold", is
-    # checked again, with main as it is now
-    types: [opened, synchronize, reopened, ready_for_review, unlabeled]
+    # the last three are for auto-merge.yml, which follows this: a draft that is ready, one the user has approved, or one let
+    # go from "hold", is checked again, with main as it is now
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
   push:
     branches: [main]
   workflow_dispatch: # auto-merge.yml asks for this on main, because its merges start no workflow by themselves
@@ -70,7 +70,7 @@ jobs:
       - name: Bake scripts compile
         run: python3 -m compileall -q tools/bake cities/*/bake
       - name: Node tools parse
-        run: for f in tools/*.mjs tools/dev/*.mjs .github/*.mjs; do node --check "$f"; done
+        run: for f in tools/*.mjs tools/dev/*.mjs tools/governance/*.mjs .github/*.mjs .claude/hooks/*.mjs .claude/hooks/lib/*.mjs; do node --check "$f"; done
       - name: Compose file is valid
         run: docker compose config -q
 
@@ -91,3 +91,27 @@ jobs:
           if docker logs app 2>&1 | grep -iE "failed to load|duplicate adapter|has no registry record"; then echo "::error::the server logged a loading problem"; exit 1; fi
       - if: always()
         run: docker logs app 2>&1 | tail -20 || true
+
+  # Who builds this, on whose word, and what was checked: docs/WORKTREE-PROTOCOL.md. A fork's pull request has no workstream
+  # here, and is merged by hand only.
+  governance:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The other branches, whose entries are read there. Not `tiles`, which holds the packed maps
+        run: git fetch -q --unshallow origin '+refs/heads/*:refs/remotes/origin/*' '^refs/heads/tiles'
+      - run: node tools/governance.mjs check --pr --branch "$BRANCH"
+        env:
+          BRANCH: ${{ github.head_ref }}
+
+  # One name for all of the above, whatever cities there are: what GitHub's protection of main can ask for
+  passed:
+    if: always()
+    needs: [cities, city, scripts, image, governance]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed, or had nothing to do here
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: jq -e 'to_entries | map(select(.value.result != "success" and (.key == "governance" and .value.result == "skipped" | not))) | if length > 0 then (map(.key + ": " + .value.result) | join(", ") | halt_error) else "all passed" end' <<< "$NEEDS"

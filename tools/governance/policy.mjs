@@ -1,0 +1,45 @@
+// What the governance checks go by. The rules themselves, and why, are in docs/WORKTREE-PROTOCOL.md; this is the part of them
+// that can be looked up. tests/governance.test.ts holds the two together.
+import { byHand } from '../../.github/auto-merge.mjs';
+import { blank } from '../../.claude/hooks/lib/repo.mjs';
+
+/** How much can go wrong, and so what has to be shown. A file belongs to the first that fits; one that fits none counts as shared. */
+export const RISK = {
+  release: { what: 'the release, or the rules and checks', review: true, needs: 'the user merges it by hand' },
+  shared: { what: 'what every city uses', review: true, needs: 'Boston\'s tests and build too' },
+  data: { what: 'a city\'s data, places and map', review: true, needs: 'a source and licence for each; what was baked is compared with the map before it' },
+  feature: { what: 'what visitors see and use', review: false, needs: 'Boston\'s tests and build too, and a look on screen: day and night, summer and winter, a phone\'s size' },
+  small: { what: 'one city\'s code, or tests', review: false, needs: 'types, tests and build' },
+  docs: { what: 'documents only', review: false, needs: 'nothing by hand: GitHub\'s checks are enough' },
+};
+const PLACE = [
+  ['release', /^(Dockerfile$|\.dockerignore$|compose\.yaml$|deploy\/|\.github\/(?!ISSUE_TEMPLATE\/|.*\.md$))/],
+  ['docs', /\.md$|^docs\/|^LICENSE$|^\.github\/ISSUE_TEMPLATE\//],
+  ['small', /^tests\/|^cities\/[^/]+\/tests\/|^cities\/[^/]+\/(adapters\/.*|[^/]+\.ts)$/],
+  ['data', /^registry\/|^cities\//],
+  ['feature', /^web\/(?!src\/engine\/|vite\.config)/],
+];
+export const riskOf = (file) => (byHand([file]) ? 'release' : PLACE.find(([, re]) => re.test(file))?.[0] ?? 'shared');
+/** The classes a change falls in, the gravest first, each with its files */
+export function classify(files) {
+  const by = Object.fromEntries(Object.keys(RISK).map((k) => [k, []])); for (const f of files) by[riskOf(f)].push(f);
+  return Object.entries(by).filter(([, f]) => f.length).map(([risk, f]) => ({ risk, files: f, ...RISK[risk] }));
+}
+/** What to run by hand before a handover. The same list as "Building and testing" in the protocol. */
+export function commands(files) {
+  const has = (...k) => files.some((f) => k.includes(riskOf(f))), out = [];
+  if (!files.length || files.every((f) => riskOf(f) === 'docs')) return out;
+  out.push('npm run typecheck', 'CITY=kelowna npm test', 'CITY=kelowna npm run build');
+  if (has('shared', 'feature') || files.some((f) => /^(web|server|shared|tools|\.github\/workflows)\//.test(f))) out.push('npm test', 'npm run build');
+  if (files.some((f) => /^(tools|cities\/[^/]+)\/bake/.test(f))) out.push('for t in tools/bake/test_*.py cities/kelowna/bake/test_*.py; do python3 "$t" || break; done');
+  return out;
+}
+
+/** What a handover adds to a workstream's entry. Everything else it needs stands there already, or git knows it. */
+export const HANDOVER = ['Stopped at', 'Done', 'Not done', 'Defects', 'Decisions', 'Ready to integrate'];
+/** nothing there, or a word for nothing. For rows where "none" is no answer */
+export const empty = (s) => blank(s) || /^(none|not|no|nobody)\b/i.test(s.trim());
+export { blank, byHand };
+
+/** The classes a branch can be in. The last is never given by a program: it stands in the register, on the user's word */
+export const BRANCH = { active: 'Active', awaiting: 'Awaiting integration', merged: 'Merged and retained', archive: 'Recovery/archive', abandoned: 'Abandoned, awaiting approval to delete', unknown: 'No class: for the user to say' };
