@@ -16,14 +16,14 @@
 | Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
 | Worktree | the session's own container |
 | Agreed shared files | none |
-| Modifies | `shared/city.ts` (a type and its check; WS-BATCH changes other lines of it on its branch) `tools/bake/geo.py` `tools/bake/bake.py` `cities/kelowna/city.json` `cities/kelowna/bake.json` `cities/kelowna/bake/terrain.py` `cities/kelowna/bake/more.py` (the canal) `docs/NEW_CITY.md` `docs/KELOWNA.md` `docs/WORK-QUEUE.md` (Q031) this file |
+| Modifies | `shared/city.ts` (a type and its check; WS-BATCH changes other lines of it on its branch) `tools/bake/geo.py` `tools/bake/bake.py` `tools/bake/banks.py` (new) `cities/kelowna/city.json` `cities/kelowna/bake.json` `cities/kelowna/bake/terrain.py` `cities/kelowna/bake/more.py` (the canal) `docs/NEW_CITY.md` `docs/KELOWNA.md` `docs/WORK-QUEUE.md` (Q031) this file |
 | Depends on | nothing for the branch. To reach the site it needs a map release after WS-NORTHEND's, baked on top of it |
-| Tests | on `e0649bf`, 29 December 2026: Kelowna 947 passed, 2 skipped, on the new map; Boston 694 passed, 6 skipped; Seattle 683 passed, 5 skipped; the builds of all three; types; the 24 files of bake tests. Not run: a bake of Boston, whose data is not here; without `lakes` the level is worked out as before |
-| Next action | the user's decision on the walls at steep shores (see Decisions) |
-| Stopped at | `e0649bf` |
-| Done | both lakes and the canal at 391.6 m; the ground at Oyama, Woodsdale, most of Winfield and round both lakes from the survey; the canal open into Wood Lake; a full trial map, `75bb6e43ff`, 83,135,306 bytes packed, not published |
-| Not done | the condition that no gap shows at the shores that was not there before: see Defects. The rest of Okanagan Centre, which lies outside the piece |
-| Reviewed | by comparison, with programs, of the trial map with the live one, `c71a60c715`, tile by tile: nothing differs outside the piece and its edge; none of the 277,650 points of ground on reserves changed, and none round Vernon. All the water of both lakes and the canal has one height in the tiles. No second agent or person has read the code |
-| Defects | the wall under a shore is 7 m deep, so where the land at the edge stands higher, water shows beneath it. That holds for 15.7 of 45.1 km of Kalamalka's shore (was 14.5) and 1.4 of 17.0 km of Wood Lake's (was 1.1): 4.3 km of new gap on Kalamalka and 3.1 km closed. The surveyed cliffs are steeper than the ground before |
-| Decisions | whether the walls are to reach the water at steep shores, step 5 of [the assessment](../LAKES-ASSESSMENT.md), which needs a yes of its own. Recommended: yes, before any release, for these two lakes first |
-| Ready to integrate | no: the gaps above, and no yes to a pull request yet |
+| Tests | on `20d4f0d`, 29 December 2026: Kelowna 947 passed, 2 skipped, on the trial map; types; the 25 files of bake tests. Boston 694 passed, 6 skipped, and Seattle 683 passed, 5 skipped, on `3f8decb`, and the builds of all three cities on `e0649bf`: after those only the bake and documents changed. Not run: a bake of Boston, whose data is not here; without `lakes` its levels and walls are worked out as before |
+| Next action | the user looks at the pictures, and decides about a pull request |
+| Stopped at | `20d4f0d` |
+| Done | both lakes and the canal at 391.6 m; the ground at Oyama, Woodsdale, most of Winfield and round both lakes from the survey; the canal open into Wood Lake; the banks of both lakes down to 2 m under the water, their tops on the ground, those over 4 m high in bare stone; a full trial map, `8bdb5b65c6`, 83,160,522 bytes packed, not published |
+| Not done | the rest of Okanagan Centre, which lies outside the piece. The banks of other lakes, which are not in `lakes` |
+| Reviewed | by comparison, with programs, of the trial map with the live one, `c71a60c715`, tile by tile: outside the piece and its edge nothing differs but the order in which distant buildings are listed, which differs between any two bakes. None of the 277,650 points of ground on reserves changed, and none round Vernon. All the water of both lakes and the canal has one height in the tiles. No second agent or person has read the code |
+| Defects | none known that this work brought. A high bank is a plain upright face: the ground is known every 31 m, and the slope of a cliff is lost in that |
+| Decisions | whether a pull request is opened |
+| Ready to integrate | no: no yes to a pull request yet, and main has to be merged in first (`CHANGELOG.md`, `docs/WORK-QUEUE.md`) |
