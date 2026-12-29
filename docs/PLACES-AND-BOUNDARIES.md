@@ -219,7 +219,7 @@ It asks for the credit "Contains information licensed under the Open Government 
 | BC Gazetteer, a table of the same names made from the same database | [catalogue](https://catalogue.data.gov.bc.ca/dataset/bc-gazetteer), file of 12 August 2026 | Open Government Licence - British Columbia |
 
 **So names come from the Gazetteer, never from the map service.** All 42 official names above are in it, with the same kind (compared by a script, 29 December 2026). It has no numbers for the entries, so the numbers above stay in this document and do not go into the map.
-The map credits "BC Geographical Names" for its peaks and lakes under the open licence (`cities/kelowna/city.json`). That credit names the wrong set. Of the 77 names under `labels` there, 73 are in the Gazetteer, inside the map; Knox Mountain, Middleton Mountain, Kathleen Lake and Blair Pond are not. Pointing the credit at the Gazetteer is a small change with a yes of its own.
+The map credited "BC Geographical Names" for its peaks and lakes under the open licence, which was the wrong set. **Put right on 29 December 2026, with the user's yes**: the credit names the Gazetteer (`cities/kelowna/city.json`). Of the 77 names under `labels` there, 75 are in it, inside the map, two of them as Mount Knox and Mount Middleton. Blair Pond is the name of a City park beside it, and Kathleen Lake that of a trail; both are in the map's OpenStreetMap data, which is credited.
 
 The record of the electoral areas says, by the search, that a border is drawn from its written description in the letters patent, and that where the two differ "the metes and bounds description will prevail". So even the official line is a drawing, and the layer should say so.
 
@@ -333,7 +333,7 @@ Each needs a yes of its own. None is begun.
 
 | | Step | Files and shared interfaces | Release | The user decides |
 |---|---|---|---|---|
-| 1 | **Settle the terms**: done for the Province on 29 December 2026. Still open: the City of Kelowna's licence text, and whether Urban Centre is under it. Point the credit for names at the Gazetteer | `cities/kelowna/city.json` (SI-08), `registry/sources.json` (SI-11). Meets MAP-049 | no | the credit. An agent writes to nobody |
+| 1 | **Settle the terms**: done for the Province on 29 December 2026. Still open: the City of Kelowna's licence text, and whether Urban Centre is under it. The credit for names is put right | `registry/sources.json` (SI-11). Meets MAP-049 | no | nothing. An agent writes to nobody |
 | 2 | **The gazetteer**: the table above as data, with its test. Nothing shows yet | new `cities/kelowna/gazetteer.json`, new test (beside SI-08) | no | the yes |
 | 3 | **Say it in words**: the picked neighbourhood says that its outline is worked out, with official name, kind and municipality; the line becomes broken; Coldstream is no hamlet | `web/src/main.ts`, `web/src/ui/app.ts` (SI-01), `web/src/ui/place.ts` (SI-02), `shared/city.ts` | no | question 3 and the wording |
 | 4 | **Municipal borders as a layer**, off until chosen, with date and credit | new `bake/borders.mjs`, new `static/city/borders.json`; `web/src/live/layers.ts`, `overlays.ts` (SI-03); `sources.json` (SI-11); `city.json` credits (SI-08) | no | question 2, after step 1 and with what is left to PD-13 settled |

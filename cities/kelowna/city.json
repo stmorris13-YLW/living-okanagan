@@ -200,8 +200,8 @@
       ],
       "; forests: the BC ecosystem map (BEC); names of peaks and lakes: ",
       [
-        "BC Geographical Names",
-        "https://apps.gov.bc.ca/pub/bcgnws/"
+        "BC Gazetteer",
+        "https://catalogue.data.gov.bc.ca/dataset/bc-gazetteer"
       ],
       ". Contains information licensed under the ",
       [
