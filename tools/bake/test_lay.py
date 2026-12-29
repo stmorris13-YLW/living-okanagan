@@ -40,6 +40,15 @@ def test_a_lighter_hand_in_the_hills():
     k = A[I[:, 0], 0]; assert (np.diff(k.astype(int)) >= 0).all() and abs(np.abs(lay.plan(V[I])).sum() / np.abs(lay.plan(v[i])).sum() - 1) < 1e-3
     but = np.zeros((11, 11), bool); but[2:5, 3:6] = True; g = lay.Ground(HILL, 0., 0., C, but); V = lay.eased(v, a, i, g, 9.)[0]; near = lambda p: (p[:, 0] >= 3 * C) & (p[:, 0] <= 6 * C) & (p[:, 1] >= 2 * C) & (p[:, 1] <= 5 * C)
     k = lambda p: {tuple(q) for q in np.round(p[near(p), :3], 6)}; assert near(v).sum() > 5 and k(V) == k(v), 'a beach was touched'
+def test_a_street_stays_up_where_it_meets_a_bridge():
+    v, a, i = STREETS; v = v.copy(); v[:4, 2] += [1.5, 1.5, 0, 0]; e = np.array([[20., 30., 9.]]); V = lay.eased(v, a, i, G, 9., e)[0]; d = V[:, 2] - G.drawn(V[:, 0], V[:, 1]); near = np.hypot(V[:, 0] - 20, V[:, 1] - 30) < 9
+    assert near.sum() == 2 and d[near].min() > .5 and abs(d[~near]).max() < 1e-9; assert abs(lay.eased(v, a, i, G, 9., e[:0])[0][:, 2] - lay.eased(v, a, i, G, 9.)[0][:, 2]).max() == 0
+    low = v.copy(); low[:2, 2] -= 5; V = lay.eased(low, a, i, G, 9., e)[0]; assert abs(V[:, 2] - G.drawn(V[:, 0], V[:, 1])).max() < 1e-9, 'a corner under the ground is still brought up'
+def test_the_rim_of_a_tile_is_split_the_other_way():
+    """the ground's own squares at a tile's edge may be cut along the other diagonal: parted() first, or a street put on the ground as drawn lies under them"""
+    j, i = np.unravel_index(G.fold.argmax(), G.fold.shape); x, n = i * C, j * C; e = np.array([[x, n], [x + C, n], [x + C, n + C], [x, n + C]]); b = np.column_stack([e, G.smooth(e[:, 0], e[:, 1]), np.zeros(4)]); t = np.array([[0, 1, 2], [0, 2, 3]]); other = t if lay.off(b[t], G).max() > .1 else np.array([[0, 1, 3], [1, 2, 3]])
+    m = b[:, :2].mean(0); q = m + np.array([[-3, -3], [3, -3], [3, 3], [-3, 3]]); s = np.column_stack([q, G.smooth(q[:, 0], q[:, 1]), np.zeros(4)]); c = np.zeros((4, 4), 'u1'); S = lay.eased(s, c, t, G, .6)[0]; B, _, I = lay.parted(b, c, other, G)
+    assert lay.off(b[other], G).max() > .1 and lay.off(B[I], G).max() < .01 and abs(S[:, 2] - G.drawn(S[:, 0], S[:, 1])).max() < .05
 def test_flat_ground_costs_nothing():
     f = lay.Ground(np.full((12, 12), 400.), 0., 0., C); v, a, i = STREETS; v = v.copy(); v[:, 2] = 400; V, A, I = lay.laid(v, a, i, f, .25); assert len(I) == len(i) and np.allclose(V[I], v[i])
 def test_a_wall_and_a_pier_stay_as_they_are():

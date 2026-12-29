@@ -63,6 +63,12 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Two studies**: which [records of watersheds and streams](docs/WATERSHEDS-ASSESSMENT.md) and of [the climate since 1899](docs/CLIMATE-ASSESSMENT.md) are open, and what could be built from them.
 - **Engine, for any city:** `listed.json` gives the map places from lists of your own ([how](docs/NEW_CITY.md)).
 
+### Roads in the hills (29 December 2026, shows from the next map release)
+
+- **Roads outside Kelowna lie on the hillside, not under it.** Their corners stood beside the ground as the map draws it, by up to some metres on a steep
+  slope. They are put on it now, and the few stretches that are still deeper than 60 cm are cut to follow it.
+- **Engine, for any city:** `ease` in `bake.json`. Without it a map is made as before.
+
 ### Streets where they meet (29 December 2026)
 
 - **Lamp light runs on through a junction at night.** Each street had pools of light of its own, which broke off at hard edges where two streets cross.

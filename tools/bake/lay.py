@@ -63,10 +63,13 @@ def laid(v, a, i, g, allow):
     """a tile's overlay on the drawn ground, nowhere further under it than `allow` metres, nor further over it than RISE. A street is drawn level from side to side, so on a
     slope it has no corner on the ground at all: whatever is in the overlay is taken to belong on it"""
     t = v[i]; hit = flat(t, g); low, high = strays(t[hit], g); hit[hit] = (low > allow) | (high > min(allow, RISE)); return once(*cut(v, a, i, g, hit))
-def eased(v, a, i, g, deep):
+def eased(v, a, i, g, deep, ends=None):
     """the same with a lighter hand, for the hills, where laid() would double a tile: every corner is put on the ground as it is drawn, which costs next to nothing,
-    and only what still lies deeper under it than `deep` metres is cut. The page holds streets up by about as much in a close view (web/src/engine/onground.ts)"""
-    v = v.copy(); on = g.clear(v[:, 0], v[:, 1]); v[on, 2] = g.drawn(v[on, 0], v[on, 1]); t = v[i]; hit = flat(t, g); hit[hit] = strays(t[hit], g)[0] > deep; return once(*cut(v, a, i, g, hit))
+    and only what still lies deeper under it than `deep` metres is cut. The ground's own odd pieces have to be parted() for it, as for laid(). ends: x, n and reach
+    of each end of a bridge: a deck is level from side to side, and a corner that meets it is not brought down from it"""
+    v = v.copy(); on = g.clear(v[:, 0], v[:, 1]); z = g.drawn(v[on, 0], v[on, 1])
+    if ends is not None and len(ends): z = np.where((np.hypot(v[on, 0, None] - ends[:, 0], v[on, 1, None] - ends[:, 1]) < ends[:, 2]).any(1), np.maximum(z, v[on, 2]), z)
+    v[on, 2] = z; t = v[i]; hit = flat(t, g); hit[hit] = strays(t[hit], g)[0] > deep; return once(*cut(v, a, i, g, hit))
 def parted(v, a, i, g):
     """the ground itself: a piece of a square, where a shore or another cover cuts through it, bends where the whole square does"""
     t = v[i]; hit = flat(t, g) & (np.abs(t[..., 2] - g.smooth(t[..., 0], t[..., 1])).max(1) < ON); m = t.mean(1); x, n = (m[:, 0] - g.x0) / g.c, (m[:, 1] - g.n0) / g.c; h, w = g.fold.shape; hit &= g.fold[np.clip(n.astype(int), 0, h - 1), np.clip(x.astype(int), 0, w - 1)] > FOLD

@@ -505,6 +505,8 @@ def built_up(*ms):
         if not m.n: continue
         v, k, i = np.concatenate(m.v), np.concatenate(m.a), np.concatenate(m.i).reshape(-1, 3); a += np.abs(lay.plan(v[i[np.isin(k[i[:, 0], 0], (MAT['sidewalk'], MAT['kerbside']))]])).sum()
     return a > 1e4
+DECKED = np.array([(*e, ROADS[k][3] if t == 'r' else 4.) for (t, k), (_, p, _) in PROF.items() for e in (p[0][:2], p[-1][:2])] or np.empty((0, 3)), float)      # where a bridge comes down: x, n, and as far round it as it is wide
+def near_ends(x0, n0): return (np.abs(DECKED[:, :2] - [x0 + TILE / 2, n0 + TILE / 2]) < TILE / 2 + 60).all(1)
 def settle(base, ov_, rd_, x0, n0, allow, deep=None):
     i0, j0, k, m = round((x0 - GX0) / CELL), round((n0 - GN0) / CELL), round(TILE / CELL), 3; a, b = max(i0 - m, 0), max(j0 - m, 0); xa, nb = GX0 + a * CELL, GN0 + b * CELL
     fine_ = None if SHORE is None else SHORE.at[b:j0 + k + m, a:i0 + k + m] >= 0; g = lay.Ground(HG[b:j0 + k + m + 1, a:i0 + k + m + 1], xa, nb, CELL, fine_); on = [g]
@@ -515,8 +517,8 @@ def settle(base, ov_, rd_, x0, n0, allow, deep=None):
         v, at, ix = np.concatenate(M.v).astype('f8'), np.concatenate(M.a).astype('u1'), np.concatenate(M.i).reshape(-1, 3)
         for g in on: v, at, ix = f(v, at, ix, g)
         out = Mesh(); out.add(v, at, ix); return out
-    laid = (lambda v, at, ix, g: lay.laid(v, at, ix, g, allow)) if deep is None else lambda v, at, ix, g: lay.eased(v, at, ix, g, deep)
-    top = one(ov_, laid, on); return base if deep is not None else one(base, lay.parted, on[:1]), top, top if rd_ is ov_ else one(rd_, laid, on)
+    laid = (lambda v, at, ix, g: lay.laid(v, at, ix, g, allow)) if deep is None else lambda v, at, ix, g: lay.eased(v, at, ix, g, deep, DECKED[near_ends(x0, n0)])
+    top = one(ov_, laid, on); return one(base, lay.parted, on[:1]), top, top if rd_ is ov_ else one(rd_, laid, on)
 def ground_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; bx = box(x0, n0, x0 + TILE, n0 + TILE)
     if not bx.intersects(LIMIT): return None
