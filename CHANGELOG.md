@@ -4,6 +4,23 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### A steadier wildfire feed (29 December 2026)
+
+- **The wildfire feed gets over a refusal.** The Province's map server turns a good question down now and then. It is asked again within seconds, not
+  after 2 to 15 minutes, and fires are shown even when their perimeters do not come.
+- **Engine, for any city:** when a source answers with an error page, Data sources and the log say its reason, without the markup.
+
+### Cards that say what is not known, and a keyboard that keeps its place (29 December 2026)
+
+- **A snow station's card gives the age of each reading** that is older than the newest one, not one age for all.
+- **A landmark whose card names no page says that its source is not known.** It used to say "one or more of 7 sources", most of which had nothing to do with it.
+- **After a press on the map, Tab goes on from the card that opened**, or from where the keyboard was, and no longer from the top of the page.
+
+### Land acknowledgement (29 December 2026)
+
+- **About has a land acknowledgement near its top**: the valley is the traditional, ancestral, unceded territory of the syilx/Okanagan people.
+- **Engine, for any city:** `text.land` in `city.json`. Without it a city looks as before.
+
 ### Campgrounds, pools and watersheds (29 December 2026)
 
 - **Provincial campgrounds say when they open**, how many sites there are, what is there, and lead to where one books. From BC Parks, with the day it was read.
@@ -23,6 +40,13 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **This day in other years**, in Conditions: the usual high and low of the day and its records since about 1900, in four towns, beside the air now.
 - **Four studies**: which sources there are for [the rocks](docs/GEOLOGY-ASSESSMENT.md), for [street works](docs/STREET-WORKS-ASSESSMENT.md) and for [the water of the lakes](docs/WATER-QUALITY-ASSESSMENT.md), and
   [what a visit weighs](docs/PERFORMANCE.md#what-a-visit-weighs), with proposed limits and a test that holds the city's own lists to them.
+
+### Where am I (29 December 2026)
+
+- **Press the target beside the compass** to see where you are, how exactly that is known, and the eight nearest places with their distance in a
+  straight line. Press it again to come back to yourself after looking elsewhere, and once more to switch it off.
+- **Your position stays in the page.** Nothing is asked before you press. It is not stored, sent, or put in the page's address or a link you share.
+- **Engine, for any city:** `locate` in `city.json` turns it on. Without it the page may not ask for a position at all.
 
 ### Where it comes from, conditions now, and links that remember (29 December 2026)
 

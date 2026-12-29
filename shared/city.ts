@@ -113,6 +113,8 @@ export interface City {
   conditions?: { watch: { source: string; name: string; none: string; page: [string, string] }[]; glance: { name: string; of: string; what?: 'c' | 'wind' | 'snow' }[]; usual?: { file: string; source: string; towns: Record<string, [number, number]> } };
   /** true shows a compass, a scale and Back to the view before a flight (web/src/ui/compass.ts, back.ts) */
   compass?: boolean;
+  /** true shows a button that asks the visitor's browser where they are, and shows that on the map; it stays in the page (web/src/ui/locate.ts). Without it the page may not ask at all: see `permissions` below. */
+  locate?: boolean;
   /**
    * The Layers panel: with this it shows source, basis and age, a filter and the presets (web/src/ui/layers-panel.ts); without it, the plain list.
    * `groups` names the groups and what stands in each, in order; a layer in none keeps the group it came with. `hide` leaves out rows of the
@@ -157,6 +159,8 @@ export interface City {
     attribution?: (string | [string, string])[];
     /** a notice every visitor has to answer before exploring (it stays until they do), repeated in About: what this must not be used for */
     notice?: string;
+    /** a land acknowledgement, near the top of About: whose territory this is, in the words used there */
+    land?: string;
     /** who runs this, and what it is not */
     standing?: string;
     /** the local name of the bike share, and of any layer in the Layers panel by its id */
@@ -312,6 +316,8 @@ export function check(c: any, id: string): City {
   }
   const no = c.text?.notice;
   if (no !== undefined && !(typeof no === 'string' && no.trim())) bad('"text.notice" is a sentence or two of text');
+  const land = c.text?.land;
+  if (land !== undefined && !(typeof land === 'string' && land.trim())) bad('"text.land" is a sentence or two of text');
   const sh = c.text?.short, wa = c.text?.warnings;
   if (sh !== undefined && !(sh && typeof sh === 'object' && !Array.isArray(sh) && Object.values(sh).every((x) => typeof x === 'string' && x))) bad('"text.short" is { short name: name on the map }');
   if (wa !== undefined && !(wa && typeof wa.source === 'string' && typeof wa.name === 'string' && web(wa.url))) bad('"text.warnings" is { source, name, url }');
@@ -363,6 +369,8 @@ export const CITY: City = read();
 export const tagHead = (c: City) => (c.gtm ? `<script src="/datalayer.js"></script><script async src="https://www.googletagmanager.com/gtm.js?id=${c.gtm}"></script>` : '');
 
 /** The page's content security policy: the city's signup form, and Tag Manager's hosts when it has a container. */
+/** What the page may ask a visitor's browser for: where they are, in a city that switched that on, and nothing else. Nobody it might embed may ask for it. */
+export const permissions = (c: Pick<City, 'locate'>) => `camera=(), microphone=(), geolocation=(${c.locate === true ? 'self' : ''})`;
 export function csp(c: City): string {
   const g = c.gtm ? ['https://www.googletagmanager.com', 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com'] : [];
   return [`default-src 'self'`, `script-src 'self' https://static.cloudflareinsights.com${c.gtm ? ' https://www.googletagmanager.com' : ''}`, `worker-src 'self' blob:`, `style-src 'self' 'unsafe-inline'`,

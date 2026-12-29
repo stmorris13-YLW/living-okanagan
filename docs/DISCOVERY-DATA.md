@@ -147,7 +147,7 @@ The guide describes the local list like this: its boundaries "were sourced from 
 
 **Built on 29 December 2026 ([Q025](WORK-QUEUE.md#q025)): Lake Country and Coldstream, 44 parks.** The web addresses in the Province's list lead to a district's general page. Lake Country has a page for almost every park, which its cards use; Coldstream has one page for all. Pixton Beach Park was left out, because the two sources put it 650 m apart. So was Memorial Park in Lake Country: a card for a park of that name elsewhere is there already, and the map calls this one War Monument Park. For the other towns, look for such pages first: they say more than the list does.
 
-**Built on 29 December 2026 ([Q037](WORK-QUEUE.md#q037)): 22 of the 25 provincial parks, reserves and protected areas.** Kind, area and year come from the Province's open list, which BC Parks publishes. BC Parks' own pages could not be opened from here: the links were found by a web search, and the cards give no rules. Names are those the map had already. **Three wait for the user's word (PD-13)**: Ellison Park, held back [since the list for Vernon](VERNON-LANDMARKS.md#land-that-was-a-reserve), and Kekuli Bay Park and the Campbell-Brown reserve, which lie in the same strip between the two lakes. Whether that history touches them was not found out.
+**Built on 29 December 2026 ([Q037](WORK-QUEUE.md#q037)): 22 of the 25 provincial parks, reserves and protected areas.** Kind, area and year come from the Province's open list, which BC Parks publishes. BC Parks' own pages could not be opened from here: the links were found by a web search, and the cards give no rules. Names are those the map had already. **Three have no card until the user has spoken with the Okanagan Indian Band (their decision, 29 December 2026; PD-13)**: Ellison Park, held back [since the list for Vernon](VERNON-LANDMARKS.md#land-that-was-a-reserve), and Kekuli Bay Park and the Campbell-Brown reserve, which lie in the same strip between the two lakes. Whether that history touches them was not found out.
 
 **Before it can be ready:** a list of what stays off (private and future areas), and the links to provincial parks taken from BC Parks' own pages.
 
@@ -191,7 +191,7 @@ About half of the drawn beaches (77) touch a park or access in the local list. F
 Left out:
 
 - **Airport Beach**: the list calls it private.
-- **Sudbury Beach**: the list calls it local, but its area does not agree with the Province's other outlines (PD-13). It needs an answer from the user first.
+- **Sudbury Beach**: the list calls it local, but its area does not agree with the Province's other outlines (PD-13). **No card**, the user decided on 29 December 2026, until the community has been consulted.
 - **Marina Way Lookout**: water access, but no beach.
 - **The sand and the fenced dog beach in Okanagan Lake Park**: drawn on the map, but the list names only the park.
 

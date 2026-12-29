@@ -68,6 +68,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q057 | Keyboard and screen reader: an audit | MAP-056 | assessment | review | authorised by the user, 29 December 2026: the audit of keyboard reach, names of controls, contrast and reduced motion; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
 | Q058 | Buses: where they go and how often | MAP-035 | assessment | review | authorised by the user, 29 December 2026: what the published timetable gives for frequency and reach; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
 | Q059 | BC Parks notices as they are given | MAP-023 | implementation | review | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q050, and WS-TEN on main |
+| Q060 | Where am I: the visitor's own position on the map | MAP-061 | implementation | review | authorised by the user, 29 December 2026: MAP-061, "Where am I", the first of MAP-060 to MAP-063 to be built; no merge, no pull request, no map release; branch `claude/inspiring-ramanujan-7ibtg3` | nothing |
 | Q061 | The bus stops, with what leaves from each | MAP-035 | implementation | review | authorised by the user, 29 December 2026: a file of the stops of the three systems, with routes and departures by kind of day, step 1 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q058 |
 | Q062 | Bus stops as a layer, by how often a bus comes | MAP-035 | implementation | review | authorised by the user, 29 December 2026: a layer of the stops with a card for each, step 2 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q061 |
 | Q063 | Trails of the Central Okanagan with their official lengths | MAP-019 | implementation | review | authorised by the user, 29 December 2026: the trails of the regional district with the lengths it publishes, on the cards that are there; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q056 |
@@ -1252,6 +1253,24 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each notice links to its park; an ended one goes away |
 | Handover | the entry of WS-DISCOVERY |
+
+### Q060
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-061 |
+| Objective | Someone standing in the valley sees where they are on the map, and what is around them |
+| Outcome | a button that shows the visitor's own position, how exact it is, and the nearest places; the position stays in the page |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | WS-VISITOR. WS-PLAY and WS-DISCOVERY have open branches, in other files or other lines |
+| Before starting | fetch; read what it builds on |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: MAP-061, "Where am I", the first of MAP-060 to MAP-063 to be built; no merge, no pull request, no map release; branch `claude/inspiring-ramanujan-7ibtg3` |
+| Accepted when | the criteria of MAP-061 are met. The trial on a real iPhone and a real Android phone needs the user |
+| Handover | the entry of WS-VISITOR |
 
 ### Q061
 

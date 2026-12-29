@@ -62,9 +62,16 @@ export interface Adapter {
 /** Use in each adapter file: `export default defineAdapter({...})` (an array is fine too). */
 export const defineAdapter = <T extends Adapter | Adapter[]>(a: T): T => a;
 
+/** What an error page says, without its markup. A map server puts its reason after 300 characters of XML heading, where a cut would lose it. */
+export function saidIn(body: string): string {
+  const b = body.slice(0, 5000).replace(/<!\[CDATA\[|\]\]>/g, ''), reason = /<(?:\w+:)?(?:ExceptionText|ServiceException)\b[^>]*>([\s\S]*?)<\/(?:\w+:)?(?:ExceptionText|ServiceException)>/.exec(b)?.[1], code = /\b(?:exceptionCode|code)="([^"]*)"/.exec(b)?.[1];
+  if (reason === undefined && !/^\s*</.test(b)) return b.replace(/\s+/g, ' ').trim();
+  const plain = (reason ?? b).replace(/<(style|script)\b[\s\S]*?(<\/\1>|$)/gi, ' ').replace(/<[^>]*(>|$)/g, ' ').replace(/&amp;/g, '&').replace(/&(quot|lt|gt|apos|nbsp|#x?[\da-f]+);/gi, (_, e) => ({ quot: '"', lt: '<', gt: '>', apos: "'" } as Record<string, string>)[e.toLowerCase()] ?? ' ');
+  return plain.replace(/\s+/g, ' ').trim() || code || '';
+}
 export class HttpError extends Error {
   constructor(public status: number, public url: string, public retryAfterMs?: number, body = '') {
-    super(`HTTP ${status} ${new URL(url).host}${body ? ': ' + body.slice(0, 160) : ''}`);
+    const said = saidIn(body).slice(0, 160); super(`HTTP ${status} ${new URL(url).host}${said ? ': ' + said : ''}`);
   }
 }
 
@@ -192,4 +199,4 @@ export function bearing(aLat: number, aLon: number, bLat: number, bLon: number):
 }
 
 /** Error text with any access key in it blanked, before it is logged or shown. */
-export const scrubKeys = (s: string) => s.replace(/(\bkey=)[^&\s")]+/gi, '$1…');
+export const scrubKeys = (s: string) => s.replace(/(\b(?:api_?key|key|client_id)=)[^&\s")]+/gi, '$1…');

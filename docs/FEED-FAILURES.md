@@ -47,7 +47,7 @@ half an answer), except the timetable and the satellites, tried with no connecti
 | Bus timetable, for names (`gtfs-rt.ts:46`) | 24 h | 60 s | – | yesterday's; tried again in an hour | without one, buses carry their number only |
 | Road events, DriveBC (`K/roads/drivebc.ts`) | 3 min | 20 s | 20 min | 30 min from the last answer (`:42`) | no closures or works |
 | Highway cameras (`K/roads/cams.ts`) | 5 min | 20 s | 60 min | 3 h from the newest picture (`:31`) | no cameras. Fewer than 100 in the list counts as wrong (`:42`) |
-| Wildfires (`K/env/wildfires.ts`) | 15 min | 40 s | 2 h | 6 h from the last answer (`:32`) | no fires. Both lists must arrive (`:44`) |
+| Wildfires (`K/env/wildfires.ts`) | 15 min | 40 s for each try, up to three when it is refused | 2 h | 6 h from the last answer | no fires. Without the list of perimeters the fires are shown with the last outlines known, and the feed still counts as failing |
 | Weather and sky (`K/env/weather.ts`) | 10 min | 20 s | 2.5 h | 3 h from the observation (`:16`) | no figure in the top line, a plain sky |
 | Weather stations (`K/env/stations.ts`) | 10 min | 60 s | 2.5 h | 3 h from the reading (`:58`) | no stations; the temperature colours and wind go with them |
 | Weather warnings (`K/env/alerts.ts`) | 5 min | 20 s | 30 min | 2 h from the last answer, or the warning's own end if sooner (`:39`) | no warning, which looks the same as "none in force": see step 4 |
@@ -97,6 +97,8 @@ Each was shown by a test that failed before the change. `KT` is `cities/kelowna/
 | Buses: an empty answer, or one that repeats itself for 20 minutes, was called live | a failure, with the reason | KT "nothing at all", "does not call a bus feed live" |
 | Snow: when only the temperature table failed, the ice on the lakes vanished | the last cold is kept | KT "keeps the ice" |
 | Wildfire of unknown size: "0 hectares" or "NaN hectares" | "Size not given" | KT "says nothing of the size" |
+| Wildfires: the Province's map server refuses a good question now and then (HTTP 400; 25 December, 20:04 to 21:11 UTC, and 29 December, 20:12 to 20:42 UTC, by the site's log). One refusal, even of the perimeters alone, lost the whole poll, and the next came 2 to 15 minutes later. Why it refuses is not known: the log had cut the reason off | asked again after 2 and 6 seconds, with the reason in the log each time ("asked again"); fires are shown without the perimeters | `cities/kelowna/tests/wildfires.test.ts` |
+| An error page was cut after 160 characters, which for a map server is all XML heading | the health of a feed and the log have the reason, without markup (`server/src/core/adapter.ts`). This holds for every city | the same, "leaves out the markup" |
 | With every source silent, a page opened 18 minutes after the server's last news set its clock 18 minutes slow, and so showed every age 18 minutes too young. Seen on the page with all feeds off | the time is never more than 5 seconds old (`server/src/core/stream.ts:20`) | ET "gives the time of the moment" |
 | City activity said "10s" beside a lake level read almost 4 hours before. Seen on the page with the gauges broken | a remark that rests on instruments alone dates from their newest reading (`server/src/intel/engine.ts`). This holds for every city | ET "does not say just now" |
 | Aircraft: an error sent as a success emptied the sky and kept the second provider from being asked; old positions hung in the air | a failure, then the second provider | ET "aircraft" |
