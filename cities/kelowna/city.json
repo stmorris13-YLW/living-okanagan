@@ -97,7 +97,7 @@
   },
   "layers": {
     "groups": [
-      { "name": "Getting around", "ids": ["bus", "air", "sea", "traffic", "roads", "construction", "cameras"] },
+      { "name": "Getting around", "ids": ["bus", "busstops", "air", "sea", "traffic", "roads", "construction", "cameras"] },
       { "name": "Cycling", "ids": ["o:cycletracks", "o:bikelanes", "o:sharedpaths"] },
       { "name": "Between the towns", "ids": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday", "o:net-railtrails", "o:net-airports"] },
       { "name": "Weather & sky", "ids": ["weatheralerts", "weatherstations", "radar", "clouds", "wind", "warmth", "airquality", "sky", "infra"] },

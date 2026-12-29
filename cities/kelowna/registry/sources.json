@@ -829,7 +829,7 @@
   "observedLatency": null,
   "class": "static",
   "status": "baked",
-  "shows": ["o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday"],
+  "shows": ["busstops", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday"],
   "basis": "scheduled",
   "asOf": "2026-12-27",
   "credit": "BC Transit is the source of the data",

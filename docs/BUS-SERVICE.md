@@ -73,6 +73,10 @@ Not to build: a colour for each home. It would say of one house what is only tru
 
 BC Transit must be named as the source, and its marks not used. The terms are in the source record of the bus positions (`cities/kelowna/registry/sources.json`).
 
+**Built on 29 December 2026** (Q061, Q062): the file, `cities/kelowna/static/city/stops.json`, made by `cities/kelowna/bake/stops.py`, and the layer "Bus stops", off until it is asked for. Of the stops of the three systems, 1,548 are on it: 188 lie off the map, 30 have no
+bus in an ordinary week, and 13 on reserve land are left out until the communities have been consulted (PD-13). A mark is larger where a bus comes more often, in place of a colour, which not everybody can tell apart. Friday is counted apart. The ten stops above are held by
+`cities/kelowna/tests/stops.test.ts`. When a timetable ends the card says so; then run `stops.py --fresh`, with `--week` and the Monday of an ordinary week. Step 3 waits: it changes the cards of all places, on which another workstream is at work.
+
 ## Not done
 
 - Distances along streets and paths. All are straight lines.

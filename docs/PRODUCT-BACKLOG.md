@@ -1074,7 +1074,7 @@ Accepted when:
 | Value and outcome | Residents see where buses go, how often, and which areas they do not serve. |
 | Scope | Routes, stops and frequency from the published timetable; walking distance to stops. |
 | Not included | Trip planning; judging the operator's performance. |
-| What exists today | Buses are live on their routes. Routes and stops are not a layer to explore. [How often the buses come, and for how many homes](BUS-SERVICE.md), is measured. |
+| What exists today | Buses are live on their routes. A layer shows 1,548 stops, with what leaves from each on a weekday, a Friday, a Saturday and a Sunday. [How often the buses come, and for how many homes](BUS-SERVICE.md), is measured. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-051. Shared: SI-03 |
 | Data | BC Transit timetable files, in use for route lines. The operator must be named, and its marks not used. |
 | Technical | Frequency worked out when baking. Three systems share route numbers and must be kept apart. |

@@ -1,0 +1,71 @@
+"""The bus stops, and what leaves from each: writes cities/kelowna/static/city/stops.json from BC Transit's timetable files. Run it again when a timetable changes.
+
+  CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/stops.py [--fresh] [--week 20270111]     some seconds; --fresh fetches the timetables again
+
+--week is the Monday of an ordinary week, without holidays: Wednesday stands for Monday to Thursday, and Friday is told apart, because more buses run on its evening. The way a stop is counted
+is that of docs/BUS-SERVICE.md (cities/kelowna/audit/buses.py): each trip where one can get on, not where it ends. "Often" is the best single route in one direction from 7:00 to 19:00.
+Stops on reserve land are left out (docs/PRODUCT-BACKLOG.md, PD-13): the communities are consulted first. How many is printed, and stands in the file."""
+import collections, csv, datetime, io, json, os, re, sys, urllib.request, zipfile
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', '..', 'tools', 'bake')]
+SYSTEMS = [('47', 'Kelowna Regional', 'kelowna'), ('14', 'Vernon Regional', 'vernon'), ('15', 'South Okanagan-Similkameen', 'south-okanagan-similkameen')]
+DAYS = (2, 4, 5, 6)     # Wednesday, Friday, Saturday, Sunday, counted from the Monday
+URL = 'https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds='
+
+def rows(z, name): return csv.DictReader(io.TextIOWrapper(z.open(name), 'utf-8-sig'))
+def minute(t): h, m, _ = t.split(':'); return int(h) * 60 + int(m)
+def said(t): return re.sub(r'\s+', ' ', t.replace('HIllcrest', 'Hillcrest')).strip()
+def iso(d): return f'{d[:4]}-{d[4:6]}-{d[6:]}'
+
+def departures(z, days):
+    """{stop: {(route, direction): [[minutes on day 0], [day 1], ...], ...}} and {(route, direction): {where it says it goes: trips}} """
+    runs = collections.defaultdict(set)
+    for r in rows(z, 'calendar_dates.txt'):
+        if r['exception_type'] == '1': runs[r['service_id']].add(r['date'])
+    name = {r['route_id']: r['route_short_name'] for r in rows(z, 'routes.txt')}; trips = {}
+    for r in rows(z, 'trips.txt'):
+        on = [i for i, d in enumerate(days) if d in runs[r['service_id']]]
+        if on: trips[r['trip_id']] = (name[r['route_id']], r['direction_id']), on, said(r['trip_headsign'])
+    last, calls = {}, []
+    for r in rows(z, 'stop_times.txt'):
+        if r['trip_id'] not in trips: continue
+        q = int(r['stop_sequence']); last[r['trip_id']] = max(last.get(r['trip_id'], 0), q)
+        if r['pickup_type'] != '1': calls.append((r['trip_id'], q, r['stop_id'], minute(r['departure_time'] or r['arrival_time'])))
+    out = collections.defaultdict(lambda: collections.defaultdict(lambda: [[] for _ in days])); to = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
+    for t, q, s, at in calls:
+        if q < last[t]:
+            way, on, head = trips[t]; to[s][way][head] += len(on)
+            for i in on: out[s][way][i].append(at)
+    return out, to
+
+def lines(ways, heads):
+    """what leaves from one stop: [route, where to, departures on each kind of day, of the first of them from 7:00 to 19:00], and the first and last bus of each kind of day"""
+    L = [[r, heads[r, w].most_common(1)[0][0], [len(d) for d in days], sum(420 <= t < 1140 for t in days[0])] for (r, w), days in ways.items()]
+    L.sort(key=lambda l: (-l[3], -sum(l[2]), int(re.sub(r'\D', '', l[0]) or 0))); every = [sorted(t for d in ways.values() for t in d[i]) for i in range(len(DAYS))]
+    return L, [[d[0], d[-1]] if d else 0 for d in every]
+
+def main(week='20270111', fresh=False):
+    import shapely
+    from geo import CITY_DIR, ROOT, to_local, N, E, S, W
+    first = datetime.datetime.strptime(week, '%Y%m%d'); assert first.weekday() == 0, 'not a Monday'; days = [(first + datetime.timedelta(i)).strftime('%Y%m%d') for i in DAYS]; G = os.path.join(ROOT, '.geo', 'kelowna'); reserves = os.path.join(G, 'listed', 'reserves.json')
+    assert os.path.exists(reserves), 'run listed.py first: it fetches the outlines of the reserves'
+    land = shapely.union_all([to_local(shapely.from_geojson(json.dumps(f['geometry']))).buffer(0) for f in json.load(open(reserves, encoding='utf8'))['features'] if f['geometry']]); shapely.prepare(land)
+    systems, stops, left, read = [], [], collections.Counter(), []
+    for i, (k, name, page) in enumerate(SYSTEMS):
+        p = os.path.join(G, 'gtfs', k + '.zip')
+        if fresh or not os.path.exists(p):
+            os.makedirs(os.path.dirname(p), exist_ok=True); b = urllib.request.urlopen(urllib.request.Request(URL + k, headers={'User-Agent': 'open-data-client/1.0'}), timeout=120).read(); zipfile.ZipFile(io.BytesIO(b)); open(p, 'wb').write(b)
+        read.append(datetime.date.fromtimestamp(os.path.getmtime(p)).isoformat()); z = zipfile.ZipFile(p); f = next(rows(z, 'feed_info.txt')); assert f['feed_start_date'] <= days[0] and days[-1] <= f['feed_end_date'], f'{name}: the week is not in the timetable'
+        systems.append({'n': name, 'from': iso(f['feed_start_date']), 'to': iso(f['feed_end_date']), 'u': f'https://www.bctransit.com/{page}/'}); out, to = departures(z, days)
+        for s in rows(z, 'stops.txt'):
+            lon, lat = float(s['stop_lon']), float(s['stop_lat'])
+            if s['stop_id'] not in out: left['no bus in that week'] += 1; continue
+            if not (W < lon < E and S < lat < N): left['off the map'] += 1; continue
+            q = to_local(shapely.points(lon, lat))
+            if land.intersects(q): left['on reserve land'] += 1; continue
+            L, ends = lines(out[s['stop_id']], to[s['stop_id']]); stops.append([i, said(s['stop_name']), round(q.x), round(q.y), L, ends])
+    stops.sort(key=lambda s: (s[0], s[1], s[2])); row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
+    with open(os.path.join(CITY_DIR, 'static', 'city', 'stops.json'), 'w', encoding='utf8') as o:
+        o.write('{"note":"made by cities/kelowna/bake/stops.py",\n"read":' + row(min(read)) + ',\n"days":' + row([iso(d) for d in days]) + ',\n"reserve":' + str(left['on reserve land']) + ',\n"systems":' + row(systems) + ',\n"stops":[\n' + ',\n'.join(map(row, stops)) + ']}\n')
+    print(len(stops), 'stops', dict(collections.Counter(s[0] for s in stops)), 'left out', dict(left)); return stops
+
+if __name__ == '__main__': main(sys.argv[sys.argv.index('--week') + 1] if '--week' in sys.argv else '20270111', '--fresh' in sys.argv)

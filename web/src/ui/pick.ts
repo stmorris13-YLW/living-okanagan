@@ -37,4 +37,4 @@ export function opens(l: Pick<Layer, 'id' | 'kinds' | 'events' | 'overlay'>): Wh
   return l.kinds?.some((k) => MOVING.has(k)) ? 'vehicle' : l.kinds || l.events || PLACES.includes(l.id) ? 'mark' : undefined;
 }
 /** the layers of the outdoors file, whose places stand on the map as marks */
-const PLACES = ['docks', 'wineries', 'breweries', 'cideries', 'distilleries', 'courts', 'markets', 'arenas', 'skateparks', 'camps', 'discgolf', 'dogparks', 'libraries', 'halls', 'schools'];
+const PLACES = ['docks', 'wineries', 'breweries', 'cideries', 'distilleries', 'courts', 'markets', 'arenas', 'skateparks', 'camps', 'busstops', 'discgolf', 'dogparks', 'libraries', 'halls', 'schools'];
