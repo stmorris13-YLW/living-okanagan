@@ -144,8 +144,7 @@ All on 29 December 2026, between 02:15 and 02:18 UTC, by our own requests, unles
 | Private bus in the South Okanagan | news reports, by search | **Not opened.** One of 2019 names an operator; nothing says that it still runs | Not known |
 | Boats | news and tourism pages, by search | **Not opened.** Summer water taxis and cruises, mostly undated. No timetable for the public found | Not known |
 
-**The terms at `openmaps.gov.bc.ca`.** The service says of itself: fees "NONE", access constraints "NONE". That is not a licence. Each set has its own in the Province's data catalogue, which we did not open.
-The map already uses other sets from there under the Open Government Licence – British Columbia. Read the record of each set before using it.
+**The terms at `openmaps.gov.bc.ca`.** Each set has its own licence in the Province's catalogue, opened on 29 December 2026. Open Government Licence: [highway profiles](https://catalogue.data.gov.bc.ca/dataset/ministry-of-transportation-mot-highway-profile), [airports](https://catalogue.data.gov.bc.ca/dataset/bc-airports), and [railway tracks](https://catalogue.data.gov.bc.ca/dataset/railway-track-line) (that of Canada). **"Access Only", so not to be copied: the [Digital Road Atlas](https://catalogue.data.gov.bc.ca/dataset/digital-road-atlas-dra-master-partially-attributed-roads).** An overview has to draw its highways from the highway profiles or from OpenStreetMap. Not looked up: ferry terminals, ports, rest areas, railway stations.
 
 ## The gaps, by name
 
@@ -203,7 +202,7 @@ This is judgement, from those pictures.
 
 1. **The network as data (M).** A script that makes the overlay files: highways, buses between towns with their trips by weekday, Saturday and Sunday, rail trails, airports. Each with its note, such as "scheduled, timetable from 26 December 2026".
    Files: new `cities/kelowna/bake/network.mjs`; `cities/kelowna/static/city/o/`; `cities/kelowna/registry/`; the credits in `city.json`. Interfaces: SI-03 (its data, no code), SI-08, SI-11. No map release.
-   *Mind*: `cities/kelowna/bake/pipes.mjs` writes the whole of `o/meta.json` and would wipe out the new layers, so it has to learn to keep them. `cities/kelowna/tests/eyes.test.ts` expects exactly three overlays with over 1,000 lines each. The licence record of the Road Atlas and the airports has to be read first.
+   *Mind*: `cities/kelowna/bake/pipes.mjs` writes the whole of `o/meta.json` and would wipe out the new layers, so it has to learn to keep them. `cities/kelowna/tests/eyes.test.ts` expects exactly three overlays with over 1,000 lines each. Highways come from the highway profiles, not from the Road Atlas, which is "Access Only".
    Buses must come from the timetable files, not from `shapes.json`, with the three systems apart. The lines age with the timetable: Kelowna's ends on 24 April 2027.
 2. **One way in (S).** A short tour, "How the valley connects": the valley view, then the airport, the bridge and the weekend gap, each switching on its layers. The last stop names what is not shown.
    Files: `cities/kelowna/static/city/tours/tours.json`, `cities/kelowna/tests/eyes.test.ts` (it counts the tours). Interface: SI-12. No code. After step 1.
