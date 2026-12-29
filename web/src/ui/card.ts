@@ -26,15 +26,15 @@ function line(k: Known): Kid[] {
 }
 /** The line under the name. Pressed, it tells every source with its link, age and licence, and what the words mean. `of` is what the card is open for: it stays open while that does. */
 export function knownBy(k: Known, now: number, of?: object): HTMLElement {
-  if (!of || !k.trust.sources.length) return h('p', { class: 'by known' }, ...line(k));
-  return h('details', { class: 'by', open: opened.has(of), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) opened.add(of); else opened.delete(of); } }, h('summary', { class: 'known' }, ...line(k)),
+  if (!of || !k.trust.sources.length) return h('p', { class: 'how known' }, ...line(k));
+  return h('details', { class: 'how', open: opened.has(of), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) opened.add(of); else opened.delete(of); } }, h('summary', { class: 'known' }, ...line(k)),
     h('div', { class: 'more-src' }, k.all ? h('p', {}, `These are the sources of everything under “${k.all}”. Which of them this one comes from is not noted.`) : null, ...sourceList(k.trust, now)));
 }
 /** What a card says beside its line, to tell whether it has to be made again. */
-export const beside = (l: (Node | null)[]) => l.map((n) => ((n as HTMLElement | null)?.classList?.contains('by') ? '' : (n?.textContent ?? ''))).join('¦');
+export const beside = (l: (Node | null)[]) => l.map((n) => ((n as HTMLElement | null)?.classList?.contains('how') ? '' : (n?.textContent ?? ''))).join('¦');
 /** Only the line has changed: it is put right where it stands, so that a press on a button beside it is not lost and nobody is read the card again each second. */
 export function sameCard(panel: HTMLElement, l: (Node | null)[]) {
-  const was = panel.querySelector(':scope>.by'), now = l.find((n) => (n as HTMLElement | null)?.classList?.contains('by')) as HTMLElement | undefined; if (!was || !now || was.tagName !== now.tagName) return;
+  const was = panel.querySelector(':scope>.how'), now = l.find((n) => (n as HTMLElement | null)?.classList?.contains('how')) as HTMLElement | undefined; if (!was || !now || was.tagName !== now.tagName) return;
   const put = (a: Element, b: Element) => { if (a.innerHTML !== b.innerHTML && !a.contains(document.activeElement === a ? null : document.activeElement)) a.replaceChildren(...b.childNodes); };
   if (was.tagName !== 'DETAILS') put(was, now); else { put(was.children[0], now.children[0]); if (!was.children[1].matches(':hover')) put(was.children[1], now.children[1]); }
 }

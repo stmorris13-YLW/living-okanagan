@@ -52,6 +52,7 @@ Then check what it guessed:
   what `city.json` has, by `order` and then by name. A landmark's name may be in one file only. Kelowna is the example.
 - **`rinks`.** Outdoor ice: `{ "name": "...", "at": [-45, 137], "size": [58, 22.5], "bearing": 7.7, "season": ["2026-12-21", "2027-02-28"], "hours": [6, 23] }`.
   There is ice for the season and simulated skaters in the hours. Change the season every year.
+- **`cards`.** `true` gives everything one clicks the one card, with basis, age and source under its name ([ARCHITECTURE.md](../ARCHITECTURE.md#what-a-click-selects)). It needs source records that name their layers in `shows`, or much will say "not known".
 - **`ski`.** For a place with a ski hill: `{ "season": ["2026-12-03", "2027-04-04"], "hours": [9.25, 16], "lifts": { "Lara's Gondola": [7.75, 22] } }`.
   The bake finds the lifts and runs by itself. This says when the chairs go round, since no lift company publishes which are
   running, and they are marked simulated. Left out, they stand still. `"then": ["2027-02-01", [8.5, 15.5]]` gives other hours from a day on, and

@@ -106,6 +106,11 @@ In a city that names no groups, its place in the table is its place in the panel
 
 To switch many layers at once, use `chooseLayers()` in `layers.ts`: it saves through `saveLayers()`, keeps a shared link's layers apart from the visitor's own, and gives back a function that undoes it.
 
+## What a click opens
+
+Decide whether its things can be pressed. `web/src/ui/pick.ts` holds the order and the layers that open nothing, with why, and [ARCHITECTURE.md](../ARCHITECTURE.md#what-a-click-selects) says it in words; `tests/pick.test.ts` fails until a new layer is in one or the other.
+What opens a card uses the shared one and builds none of its own. A place gives its layer in `layers` on its `Poi`, so that the card can say basis, date and source from the records; a feed's things need nothing.
+
 ## Ids are never changed
 
 An id is in the saved choices of every visitor, in tours, in `city.json` and in tests; links and source records are to name it too. A renamed id switches a layer back to its first state for whoever had changed it, and breaks the rest without a word.

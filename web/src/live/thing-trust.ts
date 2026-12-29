@@ -31,7 +31,7 @@ export function ofThing(o: { source: string; t: number; basis: Basis; orbitH?: n
   const s: SourceTrust = { ...told(o.source, r), basis: o.basis }, own = read <= w.now + 60e3 && (o.orbitH !== undefined || !['estimated', 'scheduled', 'simulated'].includes(o.basis));   // what is worked out has the time of the working out, which says nothing
   if (w.replay) return out(s, own ? `read ${fWhen(read, w.now)}` : '');
   if (own && r?.fresh) { const past = (min: number) => w.now - read > min * 60e3, q: SourceTrust = { ...s, read, state: past(r.fresh.stopped) ? 'stopped' : past(r.fresh.late) || failed ? 'late' : 'current' }; return out(q, ageWords(q, w.now) + (failed ? ', source not answering' : '')); }
-  const feed = r ? ageOf(r, live) : {}, q = { ...s, ...feed }, asked = feed.read !== undefined || feed.asked !== undefined ? ageWords(feed, w.now) : '';
+  const feed = r ? ageOf(r, live) : {}, q = { ...s, ...feed }, asked = feed.read !== undefined || feed.asked !== undefined ? (feed.state === 'late' || feed.state === 'stopped' ? 'source ' : '') + ageWords(feed, w.now) : '';
   return out(q, [own ? `reported ${w.now - read < 1000 ? 'just now' : `${ago(w.now - read)} ago`}` : '', asked].filter(Boolean).join(', '));
 }
 

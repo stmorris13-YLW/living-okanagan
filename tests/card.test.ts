@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { cityFiles, type City } from '../shared/city.ts';
+import { asOfWords } from '../shared/known.ts';
 import type { SourceHealth, SourceRecord } from '../shared/model.ts';
 import { ofNotice, ofPlace, ofTelling, ofThing } from '../web/src/live/thing-trust.ts';
 import type { LiveState } from '../web/src/live/trust.ts';
@@ -32,7 +33,7 @@ describe('how one live thing is known', () => {
   it('says so when its source has failed, though the reading is still young', () => expect(ofThing(bus(1), live({ id: 'bus', state: 'error' }), W, R)).toMatchObject({ age: 'late, read 1 min ago, source not answering', ill: true }));
   it('keeps apart when a notice was reported and when its source was asked', () => {
     const e = { source: 'roads', t: NOW - 10 * 1440 * MIN, basis: 'observed' as const }; expect(ofThing(e, live({ id: 'roads' }), W, R)).toMatchObject({ age: 'reported 10 d ago, asked 1 min ago', ill: false });
-    expect(ofThing(e, live({ id: 'roads', state: 'error', lastSuccess: NOW - 180 * MIN }), W, R)).toMatchObject({ age: 'reported 10 d ago, stopped, last answer 3 h ago', ill: true });
+    expect(ofThing(e, live({ id: 'roads', state: 'error', lastSuccess: NOW - 180 * MIN }), W, R)).toMatchObject({ age: 'reported 10 d ago, source stopped, last answer 3 h ago', ill: true });
   });
   it('ages by the orbit where a place was worked out from one, and tells no time of working out', () => {
     expect(ofThing({ source: 'sats', t: NOW, basis: 'estimated', orbitH: 39 }, live({ id: 'sats' }), W, R).age).toBe('read 2 d ago'); expect(ofThing({ source: 'roads', t: NOW, basis: 'scheduled' }, live({ id: 'roads' }), W, R).age).toBe('asked 1 min ago');
@@ -42,6 +43,8 @@ describe('how one live thing is known', () => {
   it('tells of a notice how sure it is, and names all it rests on', () => expect(ofNotice({ certainty: 'inferred', t: NOW - 5 * MIN, sources: ['bus', 'roads'] }, live({ id: 'bus' }), W, R)).toMatchObject({ basis: ['estimated'], age: 'noticed 5 min ago', who: 'bus office and 1 more' }));
 });
 
+/** a day of that December as the city writes it */
+const D = (d: number) => asOfWords(`2026-12-${d}`);
 const B = [
   rec('osm', { provider: 'OpenStreetMap contributors', status: 'baked', shows: ['names', 'landmarks', 'docks'], basis: 'recorded', asOf: null }), rec('om', { provider: 'Overture Maps Foundation', status: 'baked', shows: ['names'], basis: 'recorded', asOf: null }),
   rec('om-out', { provider: 'Overture Maps Foundation', status: 'baked', shows: ['docks', 'wineries'], basis: 'recorded', asOf: '2026-12-16' }), rec('parks', { provider: 'BC Parks, Province of British Columbia', status: 'baked', shows: ['landmarks'], basis: 'recorded', asOf: '2026-12-29' }),
@@ -50,12 +53,12 @@ const B = [
 describe('how a place is known', () => {
   const of = (l: string[], from?: Poi['from']) => ofPlace(l, from, live(), NOW, B), ids = (l: string[], from?: Poi['from']) => of(l, from).trust.sources.map((s) => s.id);
   it('is by the sources its card names, and no others of its layer', () => {
-    expect(of(['landmarks'], [['BC Parks', 'https://bcparks.ca/a']])).toMatchObject({ basis: ['recorded'], age: 'describes 29 December 2026', who: 'BC Parks, Province of British Columbia' }); expect(ids(['names'], MAP)).toEqual(['osm', 'om']);
-    expect(of(['docks'], [['OpenStreetMap'], ['Overture Maps (2026-12)']])).toMatchObject({ basis: ['recorded'], age: 'describes 16 December 2026; for a part, not known' });
+    expect(of(['landmarks'], [['BC Parks', 'https://bcparks.ca/a']])).toMatchObject({ basis: ['recorded'], age: `describes ${D(29)}`, who: 'BC Parks, Province of British Columbia' }); expect(ids(['names'], MAP)).toEqual(['osm', 'om']);
+    expect(of(['docks'], [['OpenStreetMap'], ['Overture Maps (2026-12)']])).toMatchObject({ basis: ['recorded'], age: `describes ${D(16)}; for a part, not known` });
   });
   it('names a page by its own name and address, with a date that is not known', () => { const k = of(['landmarks'], [['The City', 'https://city.example/a']]); expect(k).toMatchObject({ who: 'The City', age: 'date not known' }); expect(k.trust.sources[0]).toMatchObject({ url: 'https://city.example/a', licence: 'Facts only' }); });
   it('finds what a place in two layers has from each', () => expect(ids(['landmarks', 'wineries'], [['BC Parks'], ['Overture Maps (2026-12)']])).toEqual(['parks', 'om-out']));
-  it('does not say which where the card does not, and tells no date they do not share', () => { expect(of(['landmarks'])).toMatchObject({ who: 'one or more of 3 sources', age: '', all: 'Landmarks' }); expect(of(['wineries'])).toMatchObject({ who: 'Overture Maps Foundation', age: 'describes 16 December 2026' }); expect(of(['nothing'])).toMatchObject({ basis: [], age: '', who: '' }); });
+  it('does not say which where the card does not, and tells no date they do not share', () => { expect(of(['landmarks'])).toMatchObject({ who: 'one or more of 3 sources', age: '', all: 'Landmarks' }); expect(of(['wineries'])).toMatchObject({ who: 'Overture Maps Foundation', age: `describes ${D(16)}` }); expect(of(['nothing'])).toMatchObject({ basis: [], age: '', who: '' }); });
 });
 
 describe('the line under the name', () => {
@@ -73,7 +76,7 @@ describe('the line under the name', () => {
 describe('the one structure', () => {
   const by = () => knownBy(ofTelling('X'), NOW, {}), full: Thing = { kick: ['Bus'], name: '8', top: ['picture'], say: ['It says.'], rows: ['fact'], parts: ['trace'], acts: ['Follow'], note: 'Small.' };
   it('has one order for a live thing and for a place', () => {
-    const l = kinds(liveCard({ ...full, top: [] }, by(), () => {})), p = kinds(placeCard({ n: 'A', k: 'Park', x: 0, z: 0, w: 1, card: () => ({ text: 'It says.', rows: [['a', 1]] }) }, { go() {}, done() {}, fold() {}, known: by() })); expect(l).toEqual(['kick', 'h2', 'by known', 'say', 'acts', 'rest', 'fold']); expect(p).toEqual(l);
+    const l = kinds(liveCard({ ...full, top: [] }, by(), () => {})), p = kinds(placeCard({ n: 'A', k: 'Park', x: 0, z: 0, w: 1, card: () => ({ text: 'It says.', rows: [['a', 1]] }) }, { go() {}, done() {}, fold() {}, known: by() })); expect(l).toEqual(['kick', 'h2', 'how known', 'say', 'acts', 'rest', 'fold']); expect(p).toEqual(l);
   });
   it('keeps the room for what is near inside the facts, and the note in the small print', () => { const r = (liveCard(full, by()) as unknown as El[]).find((q) => q.className === 'rest')!; expect(r.kids.map((q) => (typeof q === 'string' ? q : q.className || q.tag))).toEqual(['dl', 'trace', 'async', 'foot']); expect((r.kids.at(-1) as El).textContent).toBe('Small.'); });
   it('leaves the card of a city without it as it was', () => expect(plainThing(full, 'by' as unknown as Node).map((q) => (typeof q === 'string' ? q : (q as unknown as El).className || (q as unknown as El).tag))).toEqual(['kick', 'h2', 'picture', 'It says.', 'dl', 'trace', 'acts', 'by', 'note']));
