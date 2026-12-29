@@ -104,7 +104,7 @@
       { "name": "Lakes & creeks", "ids": ["waterlevels", "docks", "o:watersheds", "o:divides"] },
       { "name": "Snow & skiing", "ids": ["snowstations", "lifts", "runs"] },
       { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
-      { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps"] },
+      { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps", "parknotices"] },
       { "name": "City life", "ids": ["libraries", "halls", "schools"] },
       { "name": "Nature", "ids": ["trees", "wildlife", "burned", "air-sensors"] },
       { "name": "Under the ground", "ids": ["o:watermains", "o:sewers", "o:stormdrains"] }

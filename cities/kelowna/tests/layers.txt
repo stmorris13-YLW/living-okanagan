@@ -49,6 +49,7 @@ dogparks             on        Outdoors & sport   Dog parks                     
 skateparks           on        Outdoors & sport   Skateparks & bike tracks            outdoors.json
 arenas               on        Outdoors & sport   Arenas & curling                    outdoors.json
 camps                on        Outdoors & sport   Campgrounds                         outdoors.json
+parknotices          on        Outdoors & sport   Park notices
 libraries            on        City life          Libraries                           outdoors.json
 halls                on        City life          Community halls                     outdoors.json
 schools              on        City life          Schools                             outdoors.json

@@ -21,6 +21,7 @@ const table = (v: number) => 'DATE(UTC),2F05P Mission Creek,2F19P Oyama Lake\n' 
 const cam = { id: 127, name: 'Kelowna - N', caption: 'Highway 97 at Highway 33 in Kelowna, looking north on Highway 97.', orientation: 'N', elevation: 380, location: { coordinates: [-119.42108, 49.88928] }, is_on: true, should_appear: true, marked_stale: false, last_update_modified: iso(0.2), update_period_mean: 968, credit: '' };
 const fire = { FIRE_NUMBER: 'K52767', FIRE_STATUS: 'Out of Control', INCIDENT_NAME: 'McDougall Creek', IGNITION_DATE: '2023-08-15Z', CURRENT_SIZE: 13970.4, LATITUDE: 49.95, LONGITUDE: -119.6 };
 const alert = { geometry: { type: 'Polygon', coordinates: [[[-119.9, 49.3], [-118.7, 49.3], [-118.7, 50.5], [-119.9, 50.5], [-119.9, 49.3]]] }, properties: { alert_code: 'SFW', alert_type: 'warning', alert_name_en: 'snowfall warning', alert_text_en: 'Snow is coming.', feature_name_en: 'Okanagan Valley', feature_id: '1', publication_datetime: iso(1), event_end_datetime: iso(-20) } };
+const notice = { id: 1, title: 'Canyon Trail closed', advisoryDate: iso(900), protectedAreas: [{ url: 'https://bcparks.ca/bear-creek-park/' }], eventType: { eventType: 'Trail closure' }, advisoryStatus: { code: 'PUB' } };
 
 interface Case { id: string; file: string; good: (url: string) => Answer; /** what is on the map, or in the scene, after a good answer */ shows: 'entities' | 'events' | string; /** the longest one poll may take */ most: number; /** how long the last good result may be shown, in hours from the failure */ gone?: number }
 const json = (v: unknown) => () => ({ json: v }), CASES: Case[] = [
@@ -31,6 +32,7 @@ const json = (v: unknown) => () => ({ json: v }), CASES: Case[] = [
   { id: 'weather-now', file: HERE + 'env/weather.ts', good: (u) => (/items\/bc-48/.test(u) ? { json: SENT.page } : 503), shows: 'weather', most: 20e3, gone: 3 },
   { id: 'weather-stations', file: HERE + 'env/stations.ts', good: json(SENT.stations), shows: 'entities', most: 60e3, gone: 3 },
   { id: 'weather-alerts', file: HERE + 'env/alerts.ts', good: json({ features: [alert] }), shows: 'events', most: 20e3, gone: 2.01 },
+  { id: 'bc-parks-notices', file: HERE + 'env/parks.ts', good: json({ data: [notice] }), shows: 'events', most: 20e3, gone: 6.01 },
   { id: 'air-quality-health', file: HERE + 'env/air.ts', good: json(SENT.air), shows: 'entities', most: 20e3, gone: 4 },
   { id: 'river-gauges', file: HERE + 'env/water.ts', good: json(SENT.gauges), shows: 'entities', most: 60e3, gone: 8 },
   { id: 'mountain-snow', file: HERE + 'env/mountain.ts', good: (u) => (/SD\.csv/.test(u) ? { text: table(75) } : /TA\.csv/.test(u) ? { text: table(-10) } : 503), shows: 'entities', most: 60e3, gone: 6.01 },

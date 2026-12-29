@@ -67,7 +67,16 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q056 | Trails: which lengths are published, and by whom | MAP-019 | assessment | review | authorised by the user, 29 December 2026: the published trails of the regional district and of BC Parks, compared with those on the map; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
 | Q057 | Keyboard and screen reader: an audit | MAP-056 | assessment | review | authorised by the user, 29 December 2026: the audit of keyboard reach, names of controls, contrast and reduced motion; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
 | Q058 | Buses: where they go and how often | MAP-035 | assessment | review | authorised by the user, 29 December 2026: what the published timetable gives for frequency and reach; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
-| Q059 | BC Parks notices as they are given | MAP-023 | implementation | authorised | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q050, and WS-TEN on main |
+| Q059 | BC Parks notices as they are given | MAP-023 | implementation | in_progress | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q050, and WS-TEN on main |
+| Q061 | The bus stops, with what leaves from each | MAP-035 | implementation | authorised | authorised by the user, 29 December 2026: a file of the stops of the three systems, with routes and departures by kind of day, step 1 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q058 |
+| Q062 | Bus stops as a layer, by how often a bus comes | MAP-035 | implementation | authorised | authorised by the user, 29 December 2026: a layer of the stops with a card for each, step 2 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q061 |
+| Q063 | Trails of the Central Okanagan with their official lengths | MAP-019 | implementation | authorised | authorised by the user, 29 December 2026: the trails of the regional district with the lengths it publishes, on the cards that are there; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q056 |
+| Q064 | Conditions: today beside the usual and the record | MAP-030 | implementation | authorised | authorised by the user, 29 December 2026: the usual high and low and the records of the day, from the file of Q052, in the panel Conditions; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q052 |
+| Q065 | Where a creek's water goes | MAP-028 | implementation | authorised | authorised by the user, 29 December 2026: for each named watershed the way its water takes to the lake and the river, on the label that is there, from the Province's atlas; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | Q051 |
+| Q066 | Geology and natural features: which sources there are | MAP-016 | assessment | authorised | authorised by the user, 29 December 2026: sources and licences of bedrock and surface geology and of named natural features; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | none |
+| Q067 | Street works in the towns: is there a source? | MAP-036 | assessment | authorised | authorised by the user, 29 December 2026: whether the City of Kelowna and the other towns publish works and closures in a form that can be read; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | none |
+| Q068 | What a visit weighs, and a guard on it | MAP-053 | assessment | authorised | authorised by the user, 29 December 2026: what the page fetches at first and for each layer, measured, with proposed limits and a test that says when a file outgrows them; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | none |
+| Q069 | Water quality of the lakes: is there a source? | MAP-029 | assessment | authorised | authorised by the user, 29 December 2026: whether measurements of the lakes are published, how often and on what terms; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | none |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -1238,10 +1247,172 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
-| State | authorised |
-| Readiness | waits: the list of layers and the kinds of event are being changed by WS-TEN |
+| State | in_progress |
+| Readiness | ready: WS-TEN is on main |
 | Authorisation | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each notice links to its park; an ended one goes away |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q061
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-035 |
+| Objective | How often a bus comes can be asked of any stop |
+| Outcome | a file made by a script, and its test |
+| Priority | P2 |
+| Depends on | Q058 |
+| Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
+| Before starting | fetch; look at the branches of those four |
+| Mode | implementation |
+| State | authorised |
+| Readiness | ready |
+| Authorisation | authorised by the user, 29 December 2026: a file of the stops of the three systems, with routes and departures by kind of day, step 1 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | the ten stops of the assessment agree; the date of the timetable is in the file |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q062
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-035 |
+| Objective | Residents see how often a bus comes near them |
+| Outcome | a layer and cards |
+| Priority | P2 |
+| Depends on | Q061 |
+| Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
+| Before starting | fetch; look at the branches of those four |
+| Mode | implementation |
+| State | authorised |
+| Readiness | ready |
+| Authorisation | authorised by the user, 29 December 2026: a layer of the stops with a card for each, step 2 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | the three systems are told apart; the card says which day it speaks of; off until asked for |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q063
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-019 |
+| Objective | A walk says how long its owner says it is |
+| Outcome | lengths on cards |
+| Priority | P2 |
+| Depends on | Q056 |
+| Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
+| Before starting | fetch; look at the branches of those four |
+| Mode | implementation |
+| State | authorised |
+| Readiness | ready |
+| Authorisation | authorised by the user, 29 December 2026: the trails of the regional district with the lengths it publishes, on the cards that are there; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each length is the district's own and says so; nothing on reserve land |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q064
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-030 |
+| Objective | People see whether a day is out of the ordinary |
+| Outcome | a few lines in the panel |
+| Priority | P2 |
+| Depends on | Q052 |
+| Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
+| Before starting | fetch; look at the branches of those four |
+| Mode | implementation |
+| State | authorised |
+| Readiness | ready |
+| Authorisation | authorised by the user, 29 December 2026: the usual high and low and the records of the day, from the file of Q052, in the panel Conditions; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | the years of the usual are said; ten dates agree with the source |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q065
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-028 |
+| Objective | People see where the water of a place goes |
+| Outcome | a line on each watershed |
+| Priority | P2 |
+| Depends on | Q051 |
+| Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
+| Before starting | fetch; look at the branches of those four |
+| Mode | implementation |
+| State | authorised |
+| Readiness | ready |
+| Authorisation | authorised by the user, 29 December 2026: for each named watershed the way its water takes to the lake and the river, on the label that is there, from the Province's atlas; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | ten test points end in the right lake; it comes from the atlas, not from a guess |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q066
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-016 |
+| Objective | It is known what can be told of how the valley was made |
+| Outcome | a document |
+| Priority | P3 |
+| Depends on | none |
+| Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
+| Before starting | fetch; look at the branches of those four |
+| Mode | assessment |
+| State | authorised |
+| Readiness | ready |
+| Authorisation | authorised by the user, 29 December 2026: sources and licences of bedrock and surface geology and of named natural features; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each source tested and its licence read; a rule for leaving out sensitive places |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q067
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-036 |
+| Objective | City streets either have notices or say that they have none |
+| Outcome | a document |
+| Priority | P2 |
+| Depends on | none |
+| Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
+| Before starting | fetch; look at the branches of those four |
+| Mode | assessment |
+| State | authorised |
+| Readiness | ready |
+| Authorisation | authorised by the user, 29 December 2026: whether the City of Kelowna and the other towns publish works and closures in a form that can be read; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each town looked at, with the day; terms read; a recommendation |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q068
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-053 |
+| Objective | The map stays quick to open as it grows |
+| Outcome | a document and a test |
+| Priority | P1 |
+| Depends on | none |
+| Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
+| Before starting | fetch; look at the branches of those four |
+| Mode | assessment |
+| State | authorised |
+| Readiness | ready |
+| Authorisation | authorised by the user, 29 December 2026: what the page fetches at first and for each layer, measured, with proposed limits and a test that says when a file outgrows them; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each number was measured here and says how; the limits are proposals until the user approves them |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q069
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-029 |
+| Objective | People could judge the lakes by measurements |
+| Outcome | a document |
+| Priority | P2 |
+| Depends on | none |
+| Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
+| Before starting | fetch; look at the branches of those four |
+| Mode | assessment |
+| State | authorised |
+| Readiness | ready |
+| Authorisation | authorised by the user, 29 December 2026: whether measurements of the lakes are published, how often and on what terms; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | source and licence recorded first; if there is none, that is written down |
 | Handover | the entry of WS-DISCOVERY |
 
 ## Conflicts found, for the user to settle
