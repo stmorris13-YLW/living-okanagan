@@ -114,4 +114,7 @@ jobs:
       - name: Every job passed, or had nothing to do here
         env:
           NEEDS: ${{ toJSON(needs) }}
-        run: jq -e 'to_entries | map(select(.value.result != "success" and (.key == "governance" and .value.result == "skipped" | not))) | if length > 0 then (map(.key + ": " + .value.result) | join(", ") | halt_error) else "all passed" end' <<< "$NEEDS"
+        run: |
+          bad=$(jq -r 'to_entries[] | select(.value.result != "success" and (.key != "governance" or .value.result != "skipped")) | "\(.key) (\(.value.result))"' <<< "$NEEDS")
+          if [ -n "$bad" ]; then echo "::error::did not pass: $(echo $bad)"; exit 1; fi
+          echo "all passed"

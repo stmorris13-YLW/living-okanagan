@@ -1,7 +1,7 @@
 // The governance checks: that each finds what it is for, lets through what is right, and says what to do. And that the documents, the
 // workflows and the template say what the programs go by.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -160,6 +160,9 @@ describe('what the programs go by', () => {
   });
   it('is in the template, which is itself complete', () => {
     const t = parseRegister(read('docs/workstreams/TEMPLATE.md').replace(/^# /, '### ')).entries[0]; for (const k of [...HANDOVER, 'Authorisation', 'Queue item', 'Reviewed', 'Tests', 'Next action']) expect(t.f, k).toHaveProperty(k.toLowerCase()); expect(t.missing).toEqual([]);
+  });
+  it('is in workflows that GitHub can read: in a command on one line, ": " and " #" end it', () => {
+    for (const f of readdirSync('.github/workflows')) for (const l of read(`.github/workflows/${f}`).split('\n')) { const v = /^\s*(?:- )?(?:run|name): (?!["'|>])(.*)$/.exec(l)?.[1]; if (v) expect(v, `${f}: ${l.trim()}`).not.toMatch(/: |:$/); }
   });
   it('is checked on every pull request, and all checks meet in the one that protection asks for', () => {
     const yml = read('.github/workflows/check.yml'), jobs = [...yml.split('\njobs:\n')[1]!.matchAll(/^ {2}([\w-]+):$/gm)].map((m) => m[1]);
