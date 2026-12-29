@@ -38,10 +38,10 @@ export class Wire {
   private build() {
     this.built = true; const g = wireGeometry(this.net, (x, z) => Math.max(0, this.en.city.height(x, z)));
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(g.wire, 3));
-    const lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x2a2c2e })); lines.frustumCulled = false; this.group.add(lines);
+    const lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x2a2c2e })); lines.frustumCulled = false; lines.renderOrder = 7; /* after what is laid on the ground (engine/onground.ts) */ this.group.add(lines);
     const pg = new THREE.BoxGeometry(0.16, WIRE.pole, 0.16); pg.translate(0, WIRE.pole / 2, 0);
     const n = g.poles.length / 3, poles = new THREE.InstancedMesh(pg, new THREE.MeshBasicMaterial({ color: 0x3a3d40 }), n), m = new THREE.Matrix4();
     for (let i = 0; i < n; i++) poles.setMatrixAt(i, m.makeTranslation(g.poles[i * 3], g.poles[i * 3 + 1], g.poles[i * 3 + 2]));
-    poles.frustumCulled = false; this.group.add(poles);
+    poles.frustumCulled = false; poles.renderOrder = 7; this.group.add(poles);
   }
 }
