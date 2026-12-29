@@ -99,6 +99,10 @@ def pieces(geo):
     areas = {f['properties']['name']: shapely.make_valid(to_local(shapely.geometry.shape(f['geometry']))) for f in json.load(open(os.path.join(CITY, 'areas.geojson'), encoding='utf8'))['features']} if said else {}
     return [shapely.union_all([areas[n] for n in q['areas']]).buffer(q['round'] + q['join'] / 2, quad_segs=4).buffer(-q['join'] / 2, quad_segs=4) for q in said]
 
+def must():
+    """a point in each reserve beside the pieces, bake.json "lidar_land" "reserves": an outline that is missing from the map would let its ground move"""
+    return [p for q in json.load(open(os.path.join(CITY, 'bake.json'), encoding='utf8')).get('lidar_land', []) for p in q['reserves']]
+
 def reserves(geo):
     """the reserves as OpenStreetMap maps them, in local metres, and MARGIN round them, for its outlines and the Province's differ by up to a few tens of
     metres. Their ground is left as it is until their communities have been asked, and so is a lake that lies on one
@@ -111,7 +115,10 @@ def reserves(geo):
         found = [shapely.to_wkt(shapely.from_wkb(bytes(r['geometry'])), rounding_precision=7) for r in fetch('base', 'land_use', release())[1] if r['class'] == 'aboriginal_land']
         if not found: raise SystemExit('no reserve found in Overture Maps, so the ground of "lidar_land" cannot be told from theirs')
         os.makedirs(os.path.dirname(path), exist_ok=True); json.dump(found, open(path, 'w'))
-    own = [shapely.make_valid(to_local(shapely.from_wkt(w))) for w in json.load(open(path))]; all_ = shapely.union_all(own); shapely.prepare(all_); water = os.path.join(geo, 'overture', 'water.parquet')
+    own = [shapely.make_valid(to_local(shapely.from_wkt(w))) for w in json.load(open(path))]; all_ = shapely.union_all(own); shapely.prepare(all_)
+    for x, n in must():
+        if not all_.intersects(shapely.Point(x, n)): raise SystemExit(f'no reserve at {x}, {n}, where bake.json "lidar_land" says that there is one: its outline is missing or wrong')
+    water = os.path.join(geo, 'overture', 'water.parquet')
     if os.path.exists(water):
         import duckdb
         for b, in duckdb.connect().execute(f"select wkb from '{water}'").fetchall():

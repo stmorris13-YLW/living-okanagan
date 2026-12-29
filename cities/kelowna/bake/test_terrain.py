@@ -14,6 +14,7 @@ LAKE, CREEK = shapely.box(-1500, -7000, 0, 1000), shapely.box(0, -4720, 4000, -4
 
 # a made-up reserve in the middle of Coldstream, and the pieces of land of "lidar_land"
 RESERVE = AREAS['Coldstream'].representative_point().buffer(300); PIECES = terrain.pieces(''); P = len(PIECES)
+MUST, terrain.must = terrain.must, lambda: []      # the real ones are not on this made-up land
 
 def ground(survey, names=('Okanagan Lake', 'Mission Creek'), make=None):
     real, terrain.survey = terrain.survey, survey
@@ -58,9 +59,29 @@ def test_a_piece_of_land():
     for n in BAKE['lidar_land'][0]['areas']: assert PIECES[0].buffer(1).contains(AREAS[n]), n
     names = {n for q in BAKE['lidar_land'] for n in q['areas']}; assert not names & (set(BAKE['lidar']) | set(BAKE['lidar_ground'])), 'named twice'
     i, j = np.indices(w.shape); x, n = X0 + (c + j + .5) * 10, N1 - (r + i + .5) * 10; on = lambda g: shapely.contains_xy(g, x, n)
-    assert not w[on(RESERVE.buffer(terrain.MARGIN - 1))].any(), 'the ground of a reserve moved'
+    assert terrain.MARGIN >= 60, 'outlines differ by tens of metres'; assert not w[on(RESERVE.buffer(59))].any(), 'the ground of a reserve moved'
     assert not w[~on(PIECES[0].buffer(terrain.FADE + 20))].any() and (w[on(PIECES[0]) & ~on(RESERVE.buffer(terrain.MARGIN + terrain.FADE + 30))] == 1).all()
     assert max(abs(np.diff(w, axis=k)).max() for k in (0, 1)) < .08, 'a step'; assert abs(z[w > 0] - 350 + terrain.LOWER).max() < 1e-3
+
+def test_the_land_lies_the_right_way_round():
+    """a slope up to the north and the east, read in several goes, is that slope in every one"""
+    def slope(lon, lat): q = shapely.get_coordinates(to_local(shapely.MultiPoint(np.column_stack([lon.ravel(), lat.ravel()])))); return (400 + q[:, 0] * .003 + q[:, 1] * .01).reshape(lon.shape)
+    (r, c, z, w), = ground(slope, make=terrain.LAND); i, j = np.indices(w.shape); assert min(w.shape) > 1000, 'read in one go'
+    m = np.s_[20:-20, 20:-20]; assert abs(z - (400 + (X0 + (c + j + .5) * 10) * .003 + (N1 - (r + i + .5) * 10) * .01 - terrain.LOWER))[m].max() < .1
+
+def test_a_reserve_that_is_missing_stops_the_bake():
+    """every reserve beside the land is known by a point in it; outlines without one of them are not taken"""
+    points = MUST(); assert len(points) >= 3; near = [shapely.Point(p).buffer(50) for p in points]
+    def read(shapes):
+        with tempfile.TemporaryDirectory() as d: os.makedirs(d + '/misc'); json.dump([shapely.to_wkt(back(g)) for g in shapes], open(d + '/misc/reserves.json', 'w')); return terrain.reserves(d)
+    made, terrain.must = terrain.must, MUST
+    try:
+        assert len(read(near)) == len(near)
+        for k in range(len(near)):
+            try: read(near[:k] + near[k + 1:])
+            except SystemExit as e: assert str(points[k][0]) in str(e)
+            else: raise AssertionError('went on without one')
+    finally: terrain.must = made
 
 def test_land_that_was_not_flown():
     """where the survey stops, the ground goes over into the tiles' without a step"""
