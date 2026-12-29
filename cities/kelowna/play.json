@@ -101,6 +101,7 @@
     {"k": "saucer"},
     {"k": "stones"},
     {"k": "hoopbeam"},
+    {"k": "beam", "t": "a balance rail"},
     {"k": "spinner", "t": "red. One visitor found water standing in it after rain"},
     {"k": "music", "t": "drums, chimes and tubes. Only one guide tells of them", "maybe": 1}
    ],
@@ -184,10 +185,12 @@
     {"k": "swing", "t": "two toddler seats", "seats": ["bucket", "bucket"]},
     {"k": "saucer", "n": 2},
     {"k": "spinnet"},
-    {"k": "rider"}
+    {"k": "rider"},
+    {"k": "music", "t": "instruments, along the edge"},
+    {"k": "panel", "t": "sensory panels", "n": 2, "count": "some"}
    ],
    "also": ["A fenced dog park", "A lawn and paths"],
-   "facts": {"Shade": "None, one guide says", "Washrooms": "A portable toilet, one guide says"},
+   "facts": {"Shade": "None, one guide says", "Washrooms": "In season. One guide says it is a portable toilet"},
    "unsure": "The announcement of its opening spoke of zip lines too; the guides of today do not.",
    "src": ["row", "guide"]
   },
@@ -402,7 +405,8 @@
     {"k": "swing", "t": "one toddler seat, one ordinary", "seats": ["bucket", "belt"]},
     {"k": "shop", "t": "an ice cream shop"}
    ],
-   "also": ["The lakeshore"],
+   "also": ["The lakeshore", "Tennis courts"],
+   "facts": {"Washrooms": "In season"},
    "src": ["kins", "guide"]
   },
   {

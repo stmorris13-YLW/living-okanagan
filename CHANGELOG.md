@@ -4,6 +4,14 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Play parks (29 December 2026)
+
+- **Play parks**: a layer with 38 playgrounds of Kelowna. 15 have a list of what stands in them, with its sources; the others say that none was found. Each tells how much shade there is on a July day, how level it is, and how far water, street, toilets and parking are,
+  as far as that is known.
+- **Look round the playground**: for 13 of them the pieces are drawn, from the tractor of Rutland Centennial Park to the Ogopogo of Parkinson, and the camera comes down among them, piece by piece, by the light of a July day or of now. Where each stands and what it looks like is
+  our own reading, and the page says so.
+- **Engine, for any city:** `static/city/play.json`. Without it a city looks as before. The camera can come closer than it did, where it is asked to.
+
 ### Land acknowledgement (29 December 2026)
 
 - **About has a land acknowledgement near its top**: the valley is the traditional, ancestral, unceded territory of the syilx/Okanagan people.

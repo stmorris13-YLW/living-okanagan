@@ -401,7 +401,7 @@
   "observedLatency": null,
   "class": "static",
   "status": "baked",
-  "shows": ["trees", "courts", "land", "cover", "lamps", "streets", "names"],
+  "shows": ["trees", "courts", "land", "cover", "lamps", "streets", "names", "play"],
   "basis": "recorded",
   "asOf": null,
   "credit": "Contains information licensed under the Open Government Licence – City of Kelowna",
@@ -1145,5 +1145,34 @@
   },
   "limitations": "A file only: nothing on the page shows it yet. Each town's record is joined from several stations over a century.",
   "adapter": "cities/kelowna/bake/climate.mjs"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": [
+   "play"
+  ],
+  "basis": "recorded",
+  "asOf": "2026-12-29",
+  "id": "play-park-lists",
+  "name": "What stands in Kelowna's play parks: news of the City and the Regional District, and guides for parents",
+  "provider": "City of Kelowna; Regional District of Central Okanagan; Okanagan Family Fun, Kelowna Guide, KelownaNow and other local guides, each named on the card it helped with",
+  "docs": "https://okanaganfamilyfun.com/best-playgrounds-in-kelowna-bc/",
+  "endpoint": "https://okanaganfamilyfun.com/",
+  "dataType": "facts kept by hand in cities/kelowna/play.json, in our own words, with a link on each card. No text, picture or plan of theirs is copied",
+  "coverage": "15 of the 38 playgrounds; for the other 23 no list was found",
+  "rateLimit": "none published; each page read once",
+  "updateFrequency": "as they change them; read again about once a year",
+  "license": "No licence stated: facts only are taken",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "the 15 pages of Okanagan Family Fun were read whole; the City's pages refuse automated reading, and what they say was read in extracts of a search engine"
+  },
+  "limitations": "Nobody publishes where a piece stands inside its playground: they are set out so that nothing overlaps. Look and colours are representative. Guides can be out of date, and where they disagree the card says so.",
+  "adapter": "cities/kelowna/bake/play.py"
  }
 ]
