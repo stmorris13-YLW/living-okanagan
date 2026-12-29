@@ -141,7 +141,7 @@ From 128 the number is a colour from the map itself, not a name. Toronto's `bake
 
 ## Street bits
 
-The last byte of a street's points holds flags: 1, 2, 4 and 8 together the number of lanes, 16 one way, 32 a ramp or link, 64 drawn in detail (no edge lines), 128 inside a junction (no lines). **No bit is free.**
+The last byte of a street's points holds flags: 1, 2, 4 and 8 together the number of lanes, 16 one way, 32 a ramp or link, 64 drawn in detail (no edge lines), 128 inside a junction (no lines), in every neighbourhood and not only those drawn in detail once a map is baked with WS-JUNCTIONS. **No bit is free.**
 
 WS-MIDTOWN gave bit 64 a second meaning: on a highway, no shoulders. It is on main since 25 December 2026. In the map published before that, 558 corners of highway in the two downtown tiles `-1_-1` and `0_-1` carried the bit already
 (checked on 24 December), so wherever the present map still carries it there, Harvey Avenue downtown is drawn with wider lanes. **Neither the present tiles nor the picture
