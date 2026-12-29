@@ -4,6 +4,12 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### A steadier wildfire feed (29 December 2026)
+
+- **The wildfire feed gets over a refusal.** The Province's map server turns a good question down now and then. It is asked again within seconds, not
+  after 2 to 15 minutes, and fires are shown even when their perimeters do not come.
+- **Engine, for any city:** when a source answers with an error page, Data sources and the log say its reason, without the markup.
+
 ### Cards that say what is not known, and a keyboard that keeps its place (29 December 2026)
 
 - **A snow station's card gives the age of each reading** that is older than the newest one, not one age for all.
