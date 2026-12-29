@@ -323,11 +323,15 @@ def former(rows, inside, say):
     names = {n for s in say for k in ('closed', 'call') for n in s.get(k, ())}
     return sorted({(name(r), round(r['at'][0]), round(r['at'][1])) for r in rows if name(r) in names and inside(r['at'])})
 
+TOLD = ('b', 'c', 't', 'o', 'q', 'e', 'l', 'f', 'r')   # what a list adds to a place of the map
 def listed(V, L):
-    """the visits with what cities/<CITY>/listed.json has. L's places: {k, n, x, y, s the list it is from, c, u, t, a, g 1 where the place is that of its address}.
+    """the visits with what cities/<CITY>/listed.json has. L's places: {k, n, x, y, s the list it is from, c, u, t, a, g 1 where the place is that of its address, m 1 where it is known by its name on the map alone, and o, q, e, l, f, r of a campground that can be booked}.
     One the map has as well (the same page, or the same name within 600 m) gets the list's pitches and note, marked b; the others are put in, marked s. Done twice it comes to the same"""
-    out = [{k: v for k, v in o.items() if not ('b' in o and k in 'bct')} for o in V if 's' not in o]; bare = lambda n: re.sub(r'(recreation|rec|camp)(site|ground)$|the', '', flat(n))
+    out = [{k: v for k, v in o.items() if not ('b' in o and k in TOLD)} for o in V if 's' not in o]; bare = lambda n: re.sub(r'(recreation|rec|camp)(site|ground)$|the', '', flat(n))
     for q in L.get('places', ()):
+        if q.get('m'):
+            same = next((o for o in out if o['k'] == q['k'] and o['n'] == q['n']), None); assert same, f"{q['n']} is not on the map"
+            same.update({k: q[k] for k in TOLD if q.get(k)}, b=q['s'], u=q['u']); continue
         same = next((o for o in out if o['k'] == q['k'] and 's' not in o and (q.get('u') and o.get('u') == q['u'] or bare(o['n']) == bare(q['n']) and math.hypot(o['x'] - q['x'], o['y'] - q['y']) < 600)), None)
         if same is None: out.append(dict(q))
         elif q.get('s') and (q.get('c') or q.get('t')): same.update({k: q[k] for k in ('c', 't') if q.get(k)}, b=q['s'])

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { cells, EDGE, furniture, mast, placer, SPORTS, STUFF, surfaces, type Court, type Diamond, type Oval, type Pad } from '../web/src/live/courts.ts';
 import { DockShape, FLOATS, INLAND, lineOf, MARINA } from '../web/src/live/docks.ts';
 import { bareName, far, hoodAt, isPublic, Outdoors, paved, sportWords, type OutdoorsFile } from '../web/src/live/outdoors.ts';
@@ -102,6 +102,12 @@ describe('what is said of them', () => {
     expect([room(0), room(1)]).toEqual(['1 party, as listed', '4 parties, as listed']); expect(d[0].open).toBe('Listed as closed for the winter on 29 December 2026. This may have changed since: ask before you go.');
     expect(d.map((q) => q.acts?.map((a) => a[0]))).toEqual([['Fire bans now'], ['Fire bans now'], undefined, undefined]); expect(JSON.stringify(d.map(({ acts: _, ...q }) => q))).not.toMatch(/fire/i);
     expect([c[2].k, d[2].drawn, d[2].shape, d[3].drawn]).toEqual(['Independent school', expect.stringMatching(/at its address/), undefined, undefined]); expect(d[3].open).toBe('Its hours are not known here: ask before you go.'); expect(o.spots().slice(-6).map((s) => s.layer)).toEqual(expect.arrayContaining(['camps', 'schools', 'libraries'])); o.file = file;
+  });
+  it('tells the season of a campground for the day it is asked, and where to book', () => {
+    const at = (day: string) => { vi.useFakeTimers({ now: new Date(`${day}T20:00:00Z`) }); const c = o.card('visit:0')!.card!(); vi.useRealTimers(); return c; }, said = (day: string) => at(day).open!.replace(/(\d+) (March|April|October)/g, '$2 $1').replace(/,/g, '');   // each city writes a day its own way
+    o.file = { ...file, lists: { bcp: ['Parks', 'https://parks.example/data', '2026-12-29'] }, visits: [{ k: 'campground', n: 'Bay Camp', x: 0, y: 0, c: 71, q: 61, e: 5, l: 3, o: [['2026-04-01', '2026-10-12'], ['2027-03-24', '2027-10-11']], f: ['showers', 'toilets'], r: 'https://book.example/', u: 'https://parks.example/bay', b: 'bcp' }] };
+    expect(said('2026-12-29')).toBe('Not in season. The next is listed as March 24 to October 11 2027: ask before you go.'); expect(said('2026-04-01')).toBe('In season until October 12 2026 as listed: ask before you go.'); expect(said('2027-10-11')).toMatch(/^In season until October 11 2027/); expect(said('2027-10-12')).toBe('Its last listed season ended on October 11 2027: ask before you go.');
+    const c = at('2027-06-01'); expect(c.rows!.slice(1, 6)).toEqual([['Room for', '71 parties, as listed'], ['Can be booked', '61 of its 71 sites'], ['With power', '5 sites'], ['For groups', '3 more sites'], ['In the park', 'showers, toilets']]); expect(c.acts!.map((a) => a[0])).toEqual(['Book a site']); o.file = file;
   });
   it('tells what the city knows of a landmark and what is known here on one card', () => {
     const two = new Outdoors(en, () => 341.254), m = { n: 'Bay', k: 'Clubhouse', x: 150, z: 0, w: 1, card: () => ({ text: 'Built in 1945.', open: undefined, drawn: 'Our own model.', from: [['Its page', 'https://bay.example/']] as [string, string?][] }) }, far = { ...m, x: 900 }; two.file = file; two.join([far, m]);

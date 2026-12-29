@@ -1,5 +1,6 @@
 """Places that the Province of British Columbia lists and the map does not have, or knows less of: how many pitches a recreation site has and
-whether it was closed, the recreation sites that are missing, and the public libraries, community halls and schools. Run by hand:
+whether it was closed, the recreation sites that are missing, and the public libraries, community halls and schools. And what BC Parks
+lists of its campgrounds: their season, their sites and where to book. Run by hand:
 
   CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/listed.py [--cached]     then     … tools/bake/outdoors.py --listed
 
@@ -12,6 +13,7 @@ The Province finds its points from addresses, and some are wrong by hundreds of 
 import glob, datetime, json, os, re, sys, urllib.parse, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools', 'bake'))
 
+PARKS = 'https://bcparks.api.gov.bc.ca/api/'   # open to all; its data are under the Open Government Licence – British Columbia
 WFS = 'https://openmaps.gov.bc.ca/geo/pub/wfs?'
 #            the Province's layer, its geometry, the fields asked for
 LISTS = {
@@ -22,6 +24,7 @@ LISTS = {
     'reserves': ('WHSE_ADMIN_BOUNDARIES.CLAB_INDIAN_RESERVES', 'GEOMETRY', 'ENGLISH_NAME'),
 }
 FROM = {
+    'bcparks': ['BC Parks', 'https://catalogue.data.gov.bc.ca/dataset/bc-parks-data-api-access'],
     'rec': ['Recreation Sites and Trails BC', 'https://catalogue.data.gov.bc.ca/dataset/recreation-sites-subset-information-purposes-only'],
     'schools': ['Schools of BC, Province of British Columbia', 'https://catalogue.data.gov.bc.ca/dataset/bc-schools-k-12-with-francophone-indicators'],
     'libraries': ['Public libraries of BC, Province of British Columbia', 'https://catalogue.data.gov.bc.ca/dataset/bc-public-libraries-systems-branches-and-locations'],
@@ -47,6 +50,11 @@ MORE = [   # open, and in no list; map: what the map calls it
     dict(k='hall', s='rdco', n='Killiney Beach Community Hall', a='516 Udell Rd', map='Killiney Beach Community Hall'),
     dict(k='school', s='sd67', n='Summerland Elementary School', map='Summerland Middle School'),   # the middle school until 2025
 ]
+CAMPS = {   # the campgrounds of BC Parks on the map: the name there, the park's number, and which of its parts belong to it
+    'Bear Creek Campground': (307, r'.'), 'Ellison Provincial Campground': (139, r'.'), 'Fintry Campground': (9213, r'.'), 'Kekuli Bay Campground': (378, r'.'),
+    'Okanagan Lake Provincial Park, North Campground': (54, r'North Campground'), 'Okanagan Lake Provincial Park, South Campground': (54, r'(?!.*North)'),
+}
+THERE = {'Showers': 'showers', 'Pit or flush toilets': 'toilets', 'Playground': 'a playground', 'Boat launch': 'a boat launch', 'Sani-station': 'a sani-station'}   # campfires and drinking water are left out: whether one may be lit, and whether the water must be boiled, changes with the day
 CARDS = [   # names of the base map that a card of cities/kelowna/places tells better: a slip of the pen, or a name that more than one town has
     ('Cenotaph Park', 'Cenotaph Park, Vernon'), ('Chevalier Park', 'Chevallier Park'), ('Julia St. Kinsmen Park', 'Julia Street Park'), ('Kiawanis Park', 'Kiwanis Park, Penticton'), ('Kinsmen Park', 'Kinsmen Park, Summerland'),
     ('Memorial Park', 'Memorial Park, Summerland'), ('Okanangan Lake Park', 'Okanagan Lake Park'), ('Pioneer Park', 'Pioneer Park, Vernon'), ('Rotary Park', 'Rotary Park, Penticton'), ('Swim Bay Beach', 'Swim Bay'), ('Turner St. Park', 'Turner Street Park'), ('Whistler Park', 'Silver Star Foothills Community Park')]
@@ -72,6 +80,25 @@ def fetch(k, box, d):
         with urllib.request.urlopen(urllib.request.Request(WFS + urllib.parse.urlencode(q), headers={'User-Agent': 'open-data-client/1.0'}), timeout=120) as r: b = r.read()
         json.loads(b); os.makedirs(d, exist_ok=True); open(f, 'wb').write(b)
     return json.load(open(f, encoding='utf8'))['features'], datetime.date.fromtimestamp(os.path.getmtime(f)).isoformat()
+
+def ask(what, filters, d):
+    """all there is of one kind in the service of BC Parks"""
+    f = os.path.join(d, f'bcparks-{what}.json')
+    if '--cached' not in sys.argv or not os.path.exists(f):
+        with urllib.request.urlopen(urllib.request.Request(f'{PARKS}{what}?' + urllib.parse.urlencode({**filters, 'pagination[pageSize]': 100}), headers={'User-Agent': 'open-data-client/1.0'}), timeout=60) as r: b = r.read()
+        assert json.loads(b)['meta']['pagination']['pageCount'] == 1, f'{what}: more than a page'; os.makedirs(d, exist_ok=True); open(f, 'wb').write(b)
+    return json.load(open(f, encoding='utf8'))['data'], datetime.date.fromtimestamp(os.path.getmtime(f)).isoformat()
+
+def camps(parks, parts, year):
+    """what BC Parks lists of its campgrounds on the map: o the seasons [first day, last day], c the sites, q how many can be booked, e with power, l sites for groups, f what the park has, r where to book"""
+    out = []; n = lambda v: int(v) if re.fullmatch(r'\d+', str(v or '')) else 0; by = {p['orcs']: p for p in parks}
+    for name, (orcs, which) in CAMPS.items():
+        P = by[orcs]; L = [q for q in parts if q['protectedArea']['orcs'] == orcs and q['isActive'] and q['isOpen'] and (n(q['frontcountrySites']) or n(q['groupSites'])) and re.match(which, q['parkFeatureName'])]
+        main = max(L, key=lambda q: n(q['frontcountrySites'])); own = [q for q in L if n(q['frontcountrySites'])]
+        when = sorted({(d['startDate'], d['endDate']) for d in main['parkDates'] if d['isActive'] and (d['parkDateType'] or {}).get('dateType') == 'Operation' and (d['operatingYear'] or 0) >= year}); assert when, name
+        have = {f['name'].split(':', 1)[-1] for f in P['parkFacilities'] if f['isActive']}; book = (P['parkOperation'] or {}).get('reservationUrl') or ''; assert book.startswith('https://camping.bcparks.ca/'), (name, book)
+        out.append(dict(k='campground', n=name, m=1, s='bcparks', u=P['url'].rstrip('/'), c=sum(n(q['frontcountrySites']) for q in own), q=sum(n(q['reservableSites']) for q in own), e=sum(n(q['electrifiedSites']) for q in own), l=sum(n(q['groupSites']) for q in L), o=when, f=[w for h, w in THERE.items() if h in have], r=book))
+    return [{k: v for k, v in o.items() if v} for o in out]
 
 LEVEL = frozenset({'elementary', 'middle', 'secondary', 'regional', 'high', 'branch', 'library'})   # may be left out of a name, but not be another
 
@@ -130,6 +157,10 @@ def main():
             'library': [(name(r), place(r)) for r in R['place'] if r.get('basic_category') == 'library' and sure(r)],
             'hall': [(name(r), place(r)) for r in R['place'] if re.search(r'\b(hall|community (centre|club))\b', name(r), re.I) and sure(r)]}
     out, left = build(got, day, have, limit.contains, land.intersects)
+    ids = {f'filters[orcs][$in][{i}]': o for i, o in enumerate(sorted({o for o, _ in CAMPS.values()}))}
+    parks, day['bcparks'] = ask('protected-areas', {**ids, 'populate[parkFacilities][fields][0]': 'name', 'populate[parkFacilities][fields][1]': 'isActive', 'populate[parkOperation]': 'true'}, d)
+    parts, _ = ask('park-features', {**{k.replace('filters', 'filters[protectedArea]'): v for k, v in ids.items()}, 'populate[protectedArea][fields][0]': 'orcs', 'populate[parkDates][populate]': 'parkDateType'}, d)
+    out += camps(parks, parts, int(day['bcparks'][:4]))
     at = {m['name']: m['at'] for f in glob.glob(os.path.join(CITY_DIR, 'places', '*.json')) for m in json.load(open(f, encoding='utf8')).get('landmarks', ())}
     row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
     with open(os.path.join(CITY_DIR, 'listed.json'), 'w', encoding='utf8') as o:
