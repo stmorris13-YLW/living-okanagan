@@ -72,7 +72,7 @@ The lakes and the creeks are the atlas's own names, found by its numbers and cod
 
 | What | Kept to within | Size | Compressed |
 |---|---|---|---|
-| 68 outlines | 20 m | 199 kB | 85 kB |
+| 68 outlines, as built | 20 m | 89 kB | 39 kB |
 | All 401 | 30 m | 1,332 kB | 576 kB |
 | All streams | 15 m | 1,577 kB | 600 kB |
 

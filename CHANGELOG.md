@@ -7,7 +7,7 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 ### Campgrounds, pools and watersheds (29 December 2026)
 
 - **Provincial campgrounds say when they open**, how many sites there are, what is there, and lead to where one books. From BC Parks, with the day it was read.
-- **Eight recreation centres and public pools have a card**, from Vernon to Penticton. Each links to its owner for the hours.
+- **Six recreation centres and public pools have a card**, in Vernon, Lavington, Summerland and Penticton. Each links to its owner's page.
 - **Watersheds**: a layer with the land that drains into each of 68 creeks, and one with the divides between the rivers.
 - **Wrong or doubled names of some parks and fields** are put right.
 - **Three studies**: [how often the buses come, and for how many homes](docs/BUS-SERVICE.md), [who cannot use the map by keyboard or screen reader](docs/ACCESSIBILITY-AUDIT.md), and which lengths of trails are published

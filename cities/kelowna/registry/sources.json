@@ -809,7 +809,7 @@
   "name": "Provincial campgrounds: seasons, sites, services and booking",
   "provider": "BC Parks, Province of British Columbia",
   "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-parks-data-api-access",
-  "endpoint": "https://bcparks.api.gov.bc.ca/api/park-operation-sub-areas",
+  "endpoint": "https://bcparks.api.gov.bc.ca/api/protected-areas",
   "dataType": "JSON",
   "coverage": "the provincial parks inside the map",
   "rateLimit": "a few requests by hand, about once a year",
@@ -819,7 +819,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200"
   },
-  "limitations": "Dates are as listed on the day it was read, for the season past and the next. What it says of campfires and drinking water is not shown: both change with the day.",
+  "limitations": "Dates are as listed on the day it was read, for the season past and the next, and are those of the park's largest campground: group sites may close later (Fintry's on 27 October 2027). What it says of campfires and drinking water is not shown: both change with the day.",
   "adapter": "cities/kelowna/bake/listed.py"
  },
  {
@@ -876,7 +876,7 @@
   "license": "Environment and Climate Change Canada Data Services End-use Licence 2.1.1, https://github.com/ECCC-MSC/open-data/blob/master/docs/licence/readme_en.md (read 2026-12-29)",
   "tested": {
    "at": "2026-12-29",
-   "result": "HTTP 200: the records of all 366 days agree with the service's own list, but for one that was taken from the list"
+   "result": "HTTP 200: the temperatures of all 1,464 days (366 in four towns) agree with the service's own list, but for one that was taken from the list"
   },
   "limitations": "A file only: nothing on the page shows it yet. Each town's record is joined from several stations over a century.",
   "adapter": "cities/kelowna/bake/climate.mjs"

@@ -37,11 +37,11 @@ longer, and much longer where a creek, a highway or a hillside lies between. How
 | **All** | 112,931 | 58% | 4% | 17% | 41% | 44% | 53% | 48% |
 
 **Fewer than one home in ten near a weekday bus**, among areas of 300 homes or more: Crawford, Magic Estates, McKinley Beach, McKinley Landing and Tower Ranch in Kelowna; Prairie Valley and Crescent Beach in Summerland; Carr's
-Landing and Okanagan Centre in Lake Country; Lavington in Coldstream; Predator Ridge in Vernon; and North Vernon, Blue Jay, Foothills, Kedleston and Big White. Some may have service on request, which the files do not
+Landing and Okanagan Centre in Lake Country; Lavington in Coldstream; Predator Ridge in Vernon; and North Vernon, Blue Jay, Foothills, Kedleston and Big White outside the towns. Two more, Okanagan 1 and Parker Cove, lie on reserve land. Some may have service on request, which the files do not
 hold: Crawford has it, as route 15.
 
-**A weekday bus for half the homes or more, and on Sunday for fewer than half:** Naramata, Uplands and Wiltse by Penticton, West Bench, Smith Creek, Shannon Lake, Boucherie Centre and Rose Valley in West Kelowna, and
-UBC Okanagan and Benvoulin in Kelowna.
+**A weekday bus for half the homes or more, and on Sunday for fewer than half:** Uplands and Wiltse in Penticton; Naramata and West Bench near it; Smith Creek, Shannon Lake, Boucherie Centre and Rose Valley in West Kelowna; and UBC Okanagan
+and Benvoulin in Kelowna.
 
 ## The ten stops
 

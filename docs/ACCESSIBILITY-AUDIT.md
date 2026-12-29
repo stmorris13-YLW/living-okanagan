@@ -12,7 +12,7 @@ has gone and with it finding 9. The mending touches the same files (`app.ts`, `s
 - **The first screen is the worst one.** The notice covers the map, but a keyboard starts behind it, on links that cannot be seen to matter, and a screen reader is not told that a question is waiting.
 - **The place is lost each time a panel opens or closes.** Someone who cannot see the screen must begin again from the top.
 - **The faintest text is too faint everywhere**, at 3.2 to 3.5 to 1 where 4.5 is asked. One value in the style sheet mends most of it.
-- **Five small repairs would clear every fault of the first level.** None needs a map release.
+- **Five small repairs (1, 2, 3, 4 and 8) clear every fault of the first level but one.** The sixth, a list of what is in view (7), is a piece of work of its own. None needs a map release.
 
 ## The standard
 
@@ -27,7 +27,7 @@ Rated by who is stopped: **high**, someone cannot go on or is misled; **middle**
 | 1 | The first notice is not a dialog | It has no role, takes no focus and does not hold it. The first Tab goes to "Living World" in the foot of the page, then to the tools behind the veil. "I agree" was not among the first eight stops | 2.4.3 A, 4.1.2 A | **high** | `role="dialog"`, `aria-modal`, a name; focus on it when it opens; what is behind made `inert` |
 | 2 | The focus is lost when a panel opens or closes | After Enter on "Layers" the focus is on nothing, and the next Tab goes to "Places", not into the panel. After Escape, or after "I agree", it is on nothing again | 2.4.3 A | **high** | focus the panel's heading when it opens; give the focus back to the button when it closes. Cards of places already take the focus |
 | 3 | A tool does not say whether its panel is open | The buttons in the rail have no `aria-expanded` | 4.1.2 A | middle | add it, with `aria-controls` |
-| 4 | Single letters are commands and cannot be switched off | `L`, `P`, `I`, `T`, `M`, `H`, `U`, `N`, `/` and `?` act wherever the focus is, outside a text field. A person who speaks to the computer sets them off by talking | 2.1.4 A | middle | a switch in Settings, "Keyboard shortcuts" |
+| 4 | Single letters are commands and cannot be switched off | `L`, `P`, `I`, `T`, `M`, `H`, `U`, `N`, `/` and `?`, and the camera's `W`, `A`, `S`, `D`, `Q`, `E`, `R`, `F`, `-` and `=`, act wherever the focus is, outside a text field. A person who speaks to the computer sets them off by talking | 2.1.4 A | middle | a switch in Settings, "Keyboard shortcuts", for both sets of letters (`main.ts` and `camera.ts`); the arrow keys may stay |
 | 5 | The faint text is too faint | Times, sources, the names of rows and of switches: 3.5 to 1 at night, 3.4 over green land, 3.2 over snow. The other text is well above 4.5 in all three | 1.4.3 AA | middle | `--faint` in `style.css` from 40% to about 55% |
 | 6 | No ring round the search field | It shows its focus by the colour of a hairline alone | 2.4.7 AA | low | the ring that everything else has |
 | 7 | Nobody can ask what is in view | Search finds places, courts, webcams and gauges by name, and the layers panel follows buses and aircraft. But one must know what to ask for: the scene has a name, "Live three-dimensional map of Kelowna", and nothing that says what is on it | 1.1.1 A | middle | a panel "What is near here", from the list that `/api/near` already gives. It is the list form of the map that MAP-056 asks for |

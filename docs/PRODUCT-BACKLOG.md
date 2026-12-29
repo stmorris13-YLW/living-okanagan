@@ -715,7 +715,7 @@ Accepted when:
 | Value and outcome | New and existing residents find libraries, schools, clinics, arenas and public washrooms. |
 | Scope | Public facilities across the region by kind, with name, operator and link. |
 | Not included | Private businesses in general, reviews, live availability, emergency directions. |
-| What exists today | Many are searchable from the map data. Marks show courts, arenas, markets, skateparks and dog parks. Libraries, community halls and schools have marks since Q041, and eight recreation centres and public pools have cards. |
+| What exists today | Many are searchable from the map data. Marks show courts, arenas, markets, skateparks and dog parks. Libraries, community halls and schools have marks since Q041, and six recreation centres and public pools have cards. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-07. Data: municipal facility lists: not tested |
 | Data | OpenStreetMap and Overture, in use; quality by community not measured. Municipal facility lists: leads, not tested. |
 | Technical | Extends the outdoors data and its marks. Kinds are data, not code. |
