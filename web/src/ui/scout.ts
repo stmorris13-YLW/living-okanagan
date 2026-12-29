@@ -1,0 +1,63 @@
+import * as THREE from 'three';
+import './scout.css';
+import type { Engine } from '../engine/engine.ts';
+import { CLOSE_UP, FAR_OFF, type Pose } from '../engine/camera.ts';
+import type { PlayParks, Stop } from '../live/play.ts';
+import type { Clock } from './clock.ts';
+import { h } from './dom.ts';
+
+/** what the page does round it: its cards and marks go, and come back */
+export interface Stage { /** nothing open */ away: () => void; /** the card of this playground again */ back: (i: number) => void; /** the marks on the map */ marks: (on: boolean) => void }
+type Light = 10 | 13 | 16 | null;
+/** the piece before or after this one, round and round; -1 is the whole playground */
+export const step = (at: number, by: number, n: number) => ((((at + 1 + by) % (n + 1)) + n + 1) % (n + 1)) - 1;
+/** How far off a thing `size` metres across fills the picture, for this lens and shape of window. */
+export const fit = (size: number, fov: number, aspect: number) => size / 2 / Math.tan((fov * Math.PI) / 360) / Math.min(1, aspect);
+
+/**
+ * A look round a playground from close by, for a parent who wants to know what awaits them: the camera comes down among the pieces, each
+ * has a number to press, and the light can be put to the hours of a July day, to see where the shade falls.
+ */
+export class Scout {
+  private i = -1; private at = -1; private list: Stop[] = []; private bar: HTMLElement | null = null; private pins: HTMLElement[] = []; private pinBox: HTMLElement | null = null; private what!: HTMLElement; private lights: [HTMLElement, Light][] = []; private nav: HTMLElement[] = [];
+  private from: Pose | null = null; private small!: HTMLElement; private was: { light: number | null; preview: Clock['preview']; day: Clock['day'] } | null = null; private light: Light = null; private mid = new THREE.Vector3(); private reach = 20; private put = new THREE.Vector3(); private sent = 0;
+  constructor(private parks: PlayParks, private en: Engine, private clock: Clock, private stage: Stage) { document.addEventListener('keydown', (e) => { if (this.i >= 0 && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.end(); } }, true); }
+  get on() { return this.i >= 0; }
+  private get calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  start(i: number) {
+    const p = this.parks.file?.parks[i], list = this.parks.stops(i); if (!p || !list.length) return; if (this.on) this.end(false); const c = this.clock, rig = this.en.rig;
+    this.i = i; this.at = -1; this.list = list; this.from = { ...rig.goal }; this.was = { light: c.lightOffset, preview: c.preview, day: c.day }; this.reach = this.parks.reach(i); this.mid.set(p.x, 0, -p.y); this.parks.inside = i; this.stage.away(); this.stage.marks(false); document.body.classList.add('scouting');
+    this.pinBox = h('div', { class: 'pins', role: 'group', 'aria-label': 'Pieces of the playground' }); this.pins = list.map((s, k) => h('button', { class: 'pin', 'aria-label': `${k + 1}, ${s.name}`, title: s.name, onclick: () => this.go(k) }, String(k + 1))); this.pinBox.append(...this.pins);
+    this.what = h('div', { class: 'what', 'aria-live': 'polite' }); const but = (t: string, f: () => void, label?: string) => h('button', { onclick: f, ...(label ? { 'aria-label': label } : {}) }, t);
+    this.nav = [but('‹', () => this.go(step(this.at, -1, list.length)), 'The piece before'), but('The whole of it', () => this.go(-1)), but('Next piece ›', () => this.go(step(this.at, 1, list.length)))];
+    this.lights = ([[10, '10 am'], [13, '1 pm'], [16, '4 pm'], [null, 'Now']] as [Light, string][]).map(([l, t]) => [but(t, () => this.shine(l), l === null ? 'The light as it is now' : `Light and shade at ${t} in July`), l]);
+    this.bar = h('section', { class: 'scout', 'aria-label': `A look round ${p.n}` }, h('header', {}, h('h2', { tabindex: '-1' }, p.n), h('button', { class: 'leave', onclick: () => this.end() }, 'Leave')), this.what,
+      h('div', { class: 'row2' }, h('div', { class: 'grp', role: 'group', 'aria-label': 'Pieces' }, ...this.nav), h('div', { class: 'grp', role: 'group', 'aria-label': 'Light' }, h('span', {}, 'Shade in July'), ...this.lights.map(([b]) => b))),
+      (this.small = h('p', { class: 'small' })));
+    document.body.append(this.pinBox, this.bar); rig.reach = CLOSE_UP; const d = new Date(c.now()), summer = d.getMonth() >= 4 && d.getMonth() <= 8 && this.en.soft < 0.4 && c.isLive; this.shine(summer ? null : 13); this.go(-1); this.bar.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
+  }
+  private shine(l: Light) {
+    this.light = l; const c = this.clock, w = this.was!; if (l === null) { c.day = w.day; c.preview = w.preview; c.setLight(w.light); } else { c.day = [7, 15]; c.preview = 'summer'; c.setLight(l); } for (const [b, q] of this.lights) { b.classList.toggle('on', q === l); b.setAttribute('aria-pressed', String(q === l)); }
+    const f = this.parks.file!, p = f.parks[this.i], k = l === null ? -1 : f.hours.indexOf(l), s = p.m.shade?.[k];
+    this.small.textContent = `What stands here is as listed; how it looks, its colours and its place${p.guess ? ', and where in the park it lies,' : ''} are our own reading. ${s !== undefined ? `Measured in ${f.flown}, ${s}% of it was in shade at this hour: go by that, for the trees drawn here are only likenesses. ` : l !== null ? 'The shade is that of the trees as drawn. ' : ''}Trees in front are left out. The two people, 1.7 m and 1.1 m tall, are for scale.`;
+  }
+  /** to one piece, or with -1 to where all of them can be seen */
+  go(k: number) {
+    const rig = this.en.rig, s = this.list[k], p = this.parks.file!.parks[this.i], asp = rig.cam.aspect; this.at = k; this.pins.forEach((b, j) => { b.classList.toggle('on', j === k); if (j === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    const n = this.list.length; this.what.replaceChildren(...(s ? [h('p', {}, h('b', {}, `${s.name}. `), s.note ? `${s.note.replace(/\.?$/, '.')} ` : null, s.maybe && !/only one/i.test(s.note) ? 'Said by one source only. ' : null, h('em', {}, `${k + 1} of ${n}`)), s.say ? h('p', {}, s.say) : null] : [h('p', {}, p.best ? h('b', {}, `Best for: `) : null, p.best ? `${p.best.replace(/\.?$/, '.')} ` : (p.say ?? '')), h('p', {}, matchMedia('(pointer: coarse)').matches ? 'Press a number for that piece. Drag to move, two fingers to turn and come nearer.' : 'Press a number for that piece. Drag to move, scroll to come nearer, drag with the right button to turn.')]).filter(Boolean) as Node[]);
+    const shift = (this.bar!.offsetHeight + 24) / 2; rig.shift(0, -shift); const tall = this.en.canvas.clientHeight, room = Math.min(asp, (this.en.canvas.clientWidth / Math.max(200, tall - shift * 2)) * ((tall - shift * 2) / tall)), away = s ? Math.max(CLOSE_UP.dist, fit(Math.max(4.5, s.size) * 1.35, CLOSE_UP.fov, room)) : fit(this.reach * 2.3, CLOSE_UP.fov, room);
+    const az = s ? this.side(s) : 18, to = s ? { x: s.x, z: s.z, dist: away, az, tilt: 17 } : { x: this.mid.x, z: this.mid.z, dist: away, az, tilt: 30 }; rig.flyTo(to, this.sent++ ? 1.5 : undefined, true); rig.drift = this.calm ? 0 : 3.2;
+  }
+  /** the side a piece is looked at from: across its length, from the south where the sun is */
+  private side(s: Stop) { const b = this.parks.file!.parks[this.i].gear![s.i].at!.find(([x, n]) => x === s.x && n === -s.z)?.[2] ?? 0, near = (a: number) => Math.abs(((a % 360) + 540) % 360 - 180); return [b + 62, b + 242].sort((p, q) => near(p) - near(q))[0]; }
+  /** away: also to the view and the card it was begun from */
+  end(away = true) {
+    if (!this.on) return; const i = this.i, rig = this.en.rig, c = this.clock, w = this.was!; this.i = -1; this.sent = 0; this.parks.inside = -1; this.bar?.remove(); this.pinBox?.remove(); this.bar = this.pinBox = null; this.pins = []; document.body.classList.remove('scouting'); this.stage.marks(true);
+    c.day = w.day; c.preview = w.preview; c.setLight(w.light); rig.reach = FAR_OFF; rig.drift = 0; rig.shift(0, 0); if (rig.goal.dist < FAR_OFF.dist && !away) rig.goal.dist = FAR_OFF.dist; if (rig.goal.tilt < FAR_OFF.tilt) rig.goal.tilt = FAR_OFF.tilt;
+    if (away) { if (this.from) rig.flyTo(this.from, 1.6, true); this.stage.back(i); }
+  }
+  update() {
+    if (!this.on) return; const rig = this.en.rig, g = rig.goal; if (rig.follow || Math.hypot(g.x - this.mid.x, g.z - this.mid.z) > this.reach * 3 + 60 || g.dist > this.reach * 14 + 120) { this.end(false); return; }   // sent elsewhere, or gone back up by the visitor's own hand
+    const w = this.en.canvas.clientWidth, hh = this.en.canvas.clientHeight; this.pins.forEach((b, k) => { const s = this.list[k]; this.put.set(s.x, this.en.city.height(s.x, s.z) + s.top + 0.5, s.z).project(rig.cam); const on = this.put.z < 1 && this.put.z > -1 && Math.abs(this.put.x) < 1.05 && Math.abs(this.put.y) < 1.05 && k !== this.at; b.style.display = on ? '' : 'none'; if (on) b.style.transform = `translate(${(((this.put.x + 1) / 2) * w).toFixed(1)}px,${(((1 - this.put.y) / 2) * hh).toFixed(1)}px)`; });
+  }
+}

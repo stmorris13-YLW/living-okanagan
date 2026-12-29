@@ -44,6 +44,19 @@ function geom(p: Int16Array, a: Uint8Array, i: Uint16Array | Uint32Array, r: num
   return g;
 }
 
+/** a circle on the map: x, z, metres */ export type Circle = [x: number, z: number, r: number];
+/**
+ * Takes out of a tile whatever stands wholly within one of the circles: every triangle with its three corners in it is drawn as nothing,
+ * and a building whose box is in it can no longer be pointed at. p: four numbers to a corner, 16 to a metre, from the middle of the tile.
+ */
+export function thin(p: Int16Array, i: Uint16Array | Uint32Array, info: Int16Array | undefined, cx: number, cz: number, circles: Circle[]) {
+  for (const [x, z, r] of circles) {
+    const X = (x - cx) * 16, Z = (z - cz) * 16, R = (r * 16) ** 2, on = (a: number, b: number) => (a - X) ** 2 + (b - Z) ** 2 < R; if (Math.abs(X) > 32767 + r * 16 || Math.abs(Z) > 32767 + r * 16) continue;
+    for (let k = 0; k < i.length; k += 3) if (on(p[i[k] * 4], p[i[k] * 4 + 2]) && on(p[i[k + 1] * 4], p[i[k + 1] * 4 + 2]) && on(p[i[k + 2] * 4], p[i[k + 2] * 4 + 2])) i[k + 1] = i[k + 2] = i[k];
+    if (info) for (let k = 0; k < info.length; k += 7) if (on(info[k] * 4, -info[k + 1] * 4) && on(info[k + 2] * 4, -info[k + 3] * 4)) info.fill(32767, k, k + 6);
+  }
+}
+
 /** Streams and level-of-details the baked city. */
 export class City {
   group = new THREE.Group();
@@ -104,6 +117,13 @@ export class City {
   /** Are these the heights of the whole file? Until then they are off by a metre or so, and by tens of metres on a crag. */
   exact = true; private waiting: (() => void)[] = []; private due: (() => void)[] = [];
   /** Runs `fn` when the exact heights are there: at once where they are, otherwise later, one such thing a frame so that nothing stutters. */
+  private cleared: Circle[] = [];
+  /** Models of the map that something better takes the place of: gone up close, still there from far off. Tiles that are already here are asked for again. */
+  clear(circles: Circle[]) {
+    this.cleared.push(...circles);
+    for (const t of this.tiles.values()) if ((t.kind === 'b' || t.kind === 'm') && t.state === 2 && circles.some(([x, z, r]) => Math.abs(x - t.cx) < 500 + r && Math.abs(z - t.cz) < 500 + r)) this.drop(t);
+  }
+  private drop(t: Tile) { for (const o of t.objs) { this.group.remove(o); (o as THREE.Mesh).geometry.dispose(); } t.objs = []; t.state = 0; t.info = undefined; delete (t as any).wood; }
   whenExact(fn: () => void) { if (this.exact) fn(); else this.waiting.push(fn); }
   private grid!: Land; private began = 0;
   private lay(l: Land) {
@@ -168,6 +188,7 @@ export class City {
       if (s.op) { const o = new THREE.Mesh(geom(s.op, s.oa, s.oi, R, Y), this.mats.farov); masked(o, 'gmask'); add(o, 1); }
       if (s.sp) { const o = new THREE.Mesh(geom(s.sp, s.sa, s.si, R, Y), this.mats.farst); masked(o, 'gmask'); add(o, 2); } /* bridge decks: solid, or the water drawn after them would cover them */
     } else if (t.kind === 'b' || t.kind === 'm') {
+      if (this.cleared.length) thin(s.p, s.i, t.kind === 'b' ? s.info : undefined, t.cx, t.cz, this.cleared);
       const o = new THREE.Mesh(geom(s.p, s.a, s.i, R + 200, Y), this.mats.bld); add(o, 7, true); if (t.kind === 'b') { t.info = s.info.slice(); t.names = head.names; } (t as any).bmesh = o; (t as any).dated = false; if (this.yearOn) void this.dated(t);
     } else if (t.kind === 'l') { const o = new THREE.Mesh(geom(s.p, s.a, s.i, R, Y), this.mats.bldFar); masked(o, 'bmask'); add(o, 7, true); (t as any).bmesh = o; (t as any).dated = false; if (this.yearOn) void this.dated(t); }
     else if (t.kind === 't') {
@@ -284,7 +305,7 @@ export class City {
   }
   private evict() {
     const list = [...this.tiles.values()].filter((t) => t.state === 2 && t.kind !== 'f' && t.kind !== 'l').sort((a, b) => a.used - b.used); let bytes = list.reduce((s, t) => s + t.bytes, 0); const cap = this.budget * Math.min(1, this.quality);
-    for (const t of list) { if (bytes < cap || this.frame - t.used < 240) break; bytes -= t.bytes; for (const o of t.objs) { this.group.remove(o); (o as THREE.Mesh).geometry.dispose(); } t.objs = []; t.state = 0; t.info = undefined; delete (t as any).wood; if (t.kind === 'g') this.lakes.delete(`${t.tx}_${t.ty}`); if (t.kind === 't') this.boats.delete(`${t.tx}_${t.ty}`); }
+    for (const t of list) { if (bytes < cap || this.frame - t.used < 240) break; bytes -= t.bytes; this.drop(t); if (t.kind === 'g') this.lakes.delete(`${t.tx}_${t.ty}`); if (t.kind === 't') this.boats.delete(`${t.tx}_${t.ty}`); }
   }
   /** March a ray through building boxes of loaded tiles. Returns the first building hit; its id is the tile and the record's place in it. */
   // ---- the city in a chosen year. A city may bake, beside its tiles, the year of the building each vertex belongs to

@@ -27,6 +27,8 @@ import { CITY } from '../../shared/city.ts';
 import { Wire } from './live/wire.ts';
 import { GRADE, Ski, liftKind } from './live/ski.ts';
 import { Outdoors } from './live/outdoors.ts';
+import { PlayParks } from './live/play.ts';
+import { Scout } from './ui/scout.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
 import { newest, oldest, OLD_SNOW } from './ui/age.ts';
@@ -101,6 +103,8 @@ const rinks = new Rinks(en, () => clock.now(), () => ['spring', 'summer', 'autum
 /** The big lake's level for the card of a marina: never without its age, and not at all once its gauge has stopped or the clock shows another time. */
 const lakeNow = () => { const e = clock.isLive ? live.env.get('tide') : undefined, m = (e?.value as any)?.levelMsl; if (!e || m === undefined) return; const k = ofThing({ source: e.source, t: e.t, basis: e.basis }, live, { now: clock.now() }); return k.trust.sources[0].state === 'stopped' ? undefined : `${m.toFixed(2)} m above the sea (${[k.age, k.who].filter(Boolean).join(', ')})`; };
 const outdoors = new Outdoors(en, lakeNow), outdoorsFile = outdoors.load(); en.onFrame.push((dt) => outdoors.update(dt, world.selected));
+const play = new PlayParks(en), playFile = play.load(), scout = new Scout(play, en, clock, { away: () => { app.close(); app.select(null); }, back: (i) => { const p = play.card(`play:${i}`); if (p) app.select({ t: 'place', poi: p }); }, marks: (on) => (world.group.visible = on) }); play.scout = (i) => scout.start(i); en.onFrame.push((dt) => { play.update(); scout.update(); });
+/** what others than the feeds have put on the map, all of them together */ const spots = () => { world.spots = [...outdoors.spots(), ...play.spots()]; world.invalidate(); };
 const future = new Future(en.scene); void future.load().then((any) => { if (any && app.wantsFuture()) void future.show(true); });
 const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); const toursFile = tours.load(); void toursFile.then((any) => { if (any) app.arrived(); });
 const past = new PastMaps(en.scene, (x, z) => en.city.height(x, z), () => ({ x: en.rig.pose.x, z: en.rig.pose.z, mpp: en.mpp })); void past.load(); setInterval(() => { if (past.current) past.update(); }, 400);
@@ -138,7 +142,10 @@ const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priorit
   });
   void outdoorsFile.then((f) => {
     if (!f) return; outdoors.join(marks); app.poi = app.poi.filter((p) => p.card || !outdoors.replaces(p)); app.poi.push(...outdoors.poi());   // the same place, with more to say
-    L.push(...outdoors.names().filter((q) => !L.some((p) => p.n === q.n && p.cls === 'mark' && Math.hypot(p.x - q.x, p.z - q.z) < 400))); world.spots = outdoors.spots(); world.invalidate(); labels.set(L); app.arrived();
+    L.push(...outdoors.names().filter((q) => !L.some((p) => p.n === q.n && p.cls === 'mark' && Math.hypot(p.x - q.x, p.z - q.z) < 400))); spots(); labels.set(L); app.arrived();
+  });
+  void playFile.then((f) => {
+    if (!f) return; play.join(marks); app.poi.push(...play.poi()); L.push(...play.names()); spots(); app.lists.push({ title: 'Play parks', items: play.list() }); labels.set(L); app.arrived();
   });
   void golfFile.then((f) => {
     if (!f) return; app.poi = app.poi.filter((p) => p.k !== 'Golf course'); layer('golf').n = f.length;
@@ -150,7 +157,7 @@ const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priorit
 }).catch(() => {});
 live.onEntity.push((e) => { if (clock.isLive) fleet.set(e); }); live.onDrop.push((id) => { if (clock.isLive) fleet.drop(id); }); live.onEnv.push((k) => { if (k === 'radar') radar(); });
 fleet.show = (t) => { const l = layerOfEntity(t.e); return !l || l.on || t.e.id === fleet.selected; };
-const share = new Share(app, { en, live, clock, tours, built: builtAt, named: Promise.all([placed, skiFile, outdoorsFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
+const share = new Share(app, { en, live, clock, tours, built: builtAt, named: Promise.all([placed, skiFile, outdoorsFile, playFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
 live.start(); void fleet.load().then(() => { if (fleet.tracksFile && (CITY.transit ?? []).some((f) => f.rails?.wire)) { const w = new Wire(en, fleet.tracksFile); en.onFrame.push(() => w.update()); } return fleet.prefill(); }).catch(() => {});
 
 // -------------------------------------------------------------- the world follows the data
@@ -209,7 +216,7 @@ const choose = (e: MouseEvent) => {
     trail: () => { const w = en.mpp < 60 ? ground() : null; return w && outdoors.trailAt(w.x, w.z, Math.max(4, en.mpp * 9)); },
   }, covers);
   if (!q) { if (!covers) app.select(null); return; }
-  if (q.what === 'mark') { const m = q.hit, c = m.spot ? outdoors.card(m.id) : null; app.select(m.spot ? c && { t: 'place', poi: c } : { t: m.ev ? 'event' : 'entity', id: m.id }); }
+  if (q.what === 'mark') { const m = q.hit, c = m.spot ? outdoors.card(m.id) ?? play.card(m.id) : null; app.select(m.spot ? c && { t: 'place', poi: c } : { t: m.ev ? 'event' : 'entity', id: m.id }); }
   else if (q.what === 'vehicle') app.select({ t: 'entity', id: q.hit.e.id });
   else if (q.what === 'planned') { const { m } = q.hit; app.select({ t: 'building', name: m.n, x: (m.b[0] + m.b[2]) / 2, z: (m.b[1] + m.b[3]) / 2, top: m.b[5], base: m.b[4], kick: m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: m.p } }); }
   else if (q.what === 'building') { const b = q.hit; app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); }
@@ -217,4 +224,4 @@ const choose = (e: MouseEvent) => {
 };
 canvas.addEventListener('dblclick', (e) => { const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }, undefined, true); });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
-en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, share };
+en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, play, scout, share };

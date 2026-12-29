@@ -10,6 +10,12 @@ export function focusLimits(following: boolean): [number, number, number, number
 }
 
 export interface Pose { x: number; z: number; dist: number; az: number; tilt: number }
+/** How near the camera may come: metres to the focus, degrees above the horizon, metres kept above the ground, the lens, and how high over the ground it looks. */
+export interface Reach { dist: number; tilt: number; clear: number; fov: number; lift: number }
+/** the map as it always is */ export const FAR_OFF: Reach = { dist: 220, tilt: 12, clear: 40, fov: 20, lift: 0 };
+/** down among things a few metres high, with a wider lens: for a visitor who asked to look round a place */ export const CLOSE_UP: Reach = { dist: 13, tilt: 5, clear: 1.5, fov: 38, lift: 1.1 };
+/** Where the picture begins, close up: just before the nearest ground in view, so that what hangs between (a tree, a roof) is cut away. */
+export const cutAt = (dist: number, tilt: number, fov: number) => { const t = (tilt * Math.PI) / 180, h = (fov * Math.PI) / 360; return dist * Math.min(0.45, (0.9 * Math.sin(t) * Math.cos(h)) / Math.sin(t + h)); };
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
@@ -26,7 +32,7 @@ export class CameraRig {
   private fly: { a: Pose; b: Pose; t: number; T: number; hop: number } | null = null;
   private ptr = new Map<number, { x: number; y: number }>(); private mode: 'pan' | 'rot' | null = null; private grab: THREE.Vector3 | null = null; private pinch = 0; private pinchAng = 0; private vel = { x: 0, z: 0 }; private moved = 0;
   /** how far the middle of the picture lies from that of the screen, in its pixels: now, and where it is going */ private off = { x: 0, y: 0 }; private to = { x: 0, y: 0 };
-  private keys = new Set<string>(); drift = 0; private followBlend = 0;
+  private keys = new Set<string>(); /** how near it may come now; while it changes the view follows */ reach: Reach = FAR_OFF; /** 0 the map as it always is, 1 close up */ close = 0; private lift = 0; private clear = FAR_OFF.clear; drift = 0; private followBlend = 0;
   constructor(private el: HTMLElement, private groundAt: (r: THREE.Ray, o?: THREE.Vector3) => THREE.Vector3 | null, private h: (x: number, z: number) => number) {
     el.addEventListener('pointerdown', (e) => {
       el.setPointerCapture(e.pointerId); this.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.moved = 0; this.vel.x = this.vel.z = 0;
@@ -36,16 +42,16 @@ export class CameraRig {
       const p = this.ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; this.moved += Math.abs(dx) + Math.abs(dy);
       if (this.ptr.size === 2) {
         p.x = e.clientX; p.y = e.clientY; const [a, b] = [...this.ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x); this.user();
-        if (this.pinch > 0) this.goal.dist = clamp(this.goal.dist * (this.pinch / Math.max(d, 1)), 220, Math.max(130000, this.goal.dist)); let da = ang - this.pinchAng; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; this.goal.az -= (da * 180) / Math.PI; this.goal.tilt = clamp(this.goal.tilt + dy * 0.06, 12, 89); this.pinch = d; this.pinchAng = ang; return;
+        if (this.pinch > 0) this.goal.dist = clamp(this.goal.dist * (this.pinch / Math.max(d, 1)), this.reach.dist, Math.max(130000, this.goal.dist)); let da = ang - this.pinchAng; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; this.goal.az -= (da * 180) / Math.PI; this.goal.tilt = clamp(this.goal.tilt + dy * 0.06, this.reach.tilt, 89); this.pinch = d; this.pinchAng = ang; return;
       }
       if (this.moved < 4) return; p.x = e.clientX; p.y = e.clientY;
-      if (this.mode === 'rot') { this.user(true); this.goal.az -= dx * 0.28; this.goal.tilt = clamp(this.goal.tilt + dy * 0.2, 12, 89); }
+      if (this.mode === 'rot') { this.user(true); this.goal.az -= dx * 0.28; this.goal.tilt = clamp(this.goal.tilt + dy * 0.2, this.reach.tilt, 89); }
       else if (this.mode === 'pan') { this.user(); const g = this.rayGround(e.clientX, e.clientY); if (g && this.grab) { const mx = this.grab.x - g.x, mz = this.grab.z - g.z; this.goal.x += mx; this.goal.z += mz; this.pose.x += mx; this.pose.z += mz; this.vel.x = this.vel.x * 0.6 + mx * 0.4; this.vel.z = this.vel.z * 0.6 + mz * 0.4; this.place(); } else this.grab = g; }
     });
     const up = (e: PointerEvent) => { if (this.ptr.delete(e.pointerId) && this.mode === 'pan' && this.moved > 4) { this.goal.x += this.vel.x * 7; this.goal.z += this.vel.z * 7; } this.mode = null; if (this.ptr.size === 1) { const [p] = this.ptr.values(); this.mode = 'pan'; this.grab = this.rayGround(p.x, p.y); } };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', (e) => e.preventDefault());
     el.addEventListener('wheel', (e) => {
-      e.preventDefault(); this.user(true); const k = Math.exp(clamp(e.deltaY * (e.deltaMode ? 18 : 1), -240, 240) * (e.ctrlKey ? 0.006 : 0.0016)), nd = clamp(this.goal.dist * k, 220, Math.max(130000, this.goal.dist)), f = nd / this.goal.dist;
+      e.preventDefault(); this.user(true); const k = Math.exp(clamp(e.deltaY * (e.deltaMode ? 18 : 1), -240, 240) * (e.ctrlKey ? 0.006 : 0.0016)), nd = clamp(this.goal.dist * k, this.reach.dist, Math.max(130000, this.goal.dist)), f = nd / this.goal.dist;
       if (!this.follow) { const g = this.rayGround(e.clientX, e.clientY); if (g && g.distanceTo(this.focus) < this.goal.dist * 1.5) { this.goal.x += (g.x - this.goal.x) * (1 - f); this.goal.z += (g.z - this.goal.z) * (1 - f); } } this.goal.dist = nd;
     }, { passive: false });
     addEventListener('keydown', (e) => { if ((e.target as HTMLElement).closest?.('input,textarea')) return; if (!e.metaKey && !e.ctrlKey) this.keys.add(e.key.toLowerCase()); }); addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase())); addEventListener('blur', () => this.keys.clear());
@@ -72,18 +78,23 @@ export class CameraRig {
   get shifted(): [number, number] { return [this.to.x, this.to.y]; }
   private place() {
     const p = this.pose, t = (p.tilt * Math.PI) / 180, a = (p.az * Math.PI) / 180; this.focus.set(p.x, this.focusY, p.z);
-    this.cam.position.set(p.x - Math.sin(a) * Math.cos(t) * p.dist, this.focusY + Math.sin(t) * p.dist, p.z + Math.cos(a) * Math.cos(t) * p.dist); this.cam.up.set(0, 1, 0);
-    this.cam.position.y = Math.max(this.cam.position.y, this.h(this.cam.position.x, this.cam.position.z) + 40);   // never inside a hill
+    this.focus.y += this.lift; this.cam.position.set(p.x - Math.sin(a) * Math.cos(t) * p.dist, this.focus.y + Math.sin(t) * p.dist, p.z + Math.cos(a) * Math.cos(t) * p.dist); this.cam.up.set(0, 1, 0);
+    this.cam.position.y = Math.max(this.cam.position.y, this.h(this.cam.position.x, this.cam.position.z) + this.clear);   // never inside a hill
     if (this.off.x || this.off.y) { const w = this.el.clientWidth, h = this.el.clientHeight; this.cam.setViewOffset(w, h, -this.off.x, -this.off.y, w, h); } else if (this.cam.view?.enabled) this.cam.clearViewOffset();
-    this.cam.lookAt(this.focus); this.cam.near = Math.max(8, p.dist * 0.12); this.cam.far = Math.max(16000, p.dist * (p.tilt < 25 ? 9 : 5) + 12000); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(true);
+    this.cam.lookAt(this.focus); this.cam.near = this.close ? Math.exp(Math.log(Math.max(8, p.dist * 0.12)) * (1 - this.close) + Math.log(cutAt(p.dist, p.tilt, this.cam.fov)) * this.close) : Math.max(8, p.dist * 0.12); this.cam.far = Math.max(16000, p.dist * (p.tilt < 25 ? 9 : 5) + 12000); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(true);
+  }
+  /** the lens, the height looked at and the room kept above the ground go over from one reach to the other in about a second */
+  private near(dt: number) {
+    const to = this.reach === FAR_OFF ? 0 : 1; if (this.close === to) return; const d = to - this.close; this.close = Math.abs(d) < 0.004 || this.still() ? to : this.close + d * (1 - Math.exp(-dt * 3.2));
+    const k = this.close, L = (q: 'fov' | 'lift' | 'clear') => FAR_OFF[q] + (CLOSE_UP[q] - FAR_OFF[q]) * k; this.cam.fov = L('fov'); this.lift = L('lift'); this.clear = L('clear');
   }
   update(dt: number) {
-    const g = this.goal, p = this.pose;
+    const g = this.goal, p = this.pose; this.near(dt);
     if (this.keys.size) {
       const K = (k: string) => this.keys.has(k), s = g.dist * 0.42 * dt, a = (g.az * Math.PI) / 180, fw = (K('arrowup') || K('w') ? 1 : 0) - (K('arrowdown') || K('s') ? 1 : 0), rt = (K('arrowright') || K('d') ? 1 : 0) - (K('arrowleft') || K('a') ? 1 : 0);
       if (fw || rt) { this.user(); g.x += (Math.sin(a) * fw + Math.cos(a) * rt) * s; g.z += (-Math.cos(a) * fw + Math.sin(a) * rt) * s; }
-      const ro = (K('q') ? 1 : 0) - (K('e') ? 1 : 0); if (ro) { this.user(true); g.az += ro * 55 * dt; } const ti = (K('r') ? 1 : 0) - (K('f') ? 1 : 0); if (ti) { this.user(true); g.tilt = clamp(g.tilt + ti * 34 * dt, 12, 89); }
-      const zo = (K('-') || K('_') ? 1 : 0) - (K('=') || K('+') ? 1 : 0); if (zo) { this.user(true); g.dist = clamp(g.dist * Math.exp(zo * dt * 1.4), 220, Math.max(130000, g.dist)); }
+      const ro = (K('q') ? 1 : 0) - (K('e') ? 1 : 0); if (ro) { this.user(true); g.az += ro * 55 * dt; } const ti = (K('r') ? 1 : 0) - (K('f') ? 1 : 0); if (ti) { this.user(true); g.tilt = clamp(g.tilt + ti * 34 * dt, this.reach.tilt, 89); }
+      const zo = (K('-') || K('_') ? 1 : 0) - (K('=') || K('+') ? 1 : 0); if (zo) { this.user(true); g.dist = clamp(g.dist * Math.exp(zo * dt * 1.4), this.reach.dist, Math.max(130000, g.dist)); }
     }
     if (this.drift) g.az += this.drift * dt;
     if (this.fly) {
