@@ -1,4 +1,4 @@
-import { defineAdapter } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, HttpError, scrubKeys, type AdapterContext } from '../../../../server/src/core/adapter.ts';
 import type { CityEvent } from '../../../../shared/model.ts';
 import { CITY } from '../../../../shared/city.ts';
 
@@ -35,13 +35,33 @@ export function fireEvents(points: any[], polys: any[], now: number): CityEvent[
   });
 }
 
+/**
+ * Now and then the Province's map server turns down a question it answers a moment later (HTTP 400, on 25 and 29 December 2026). So a refusal is
+ * asked again within the same poll. One that says when to come back is left alone, and so is silence, which has cost its 40 seconds already.
+ */
+const AGAIN = [2e3, 6e3];
+async function list(ctx: AdapterContext, layer: string): Promise<any[]> {
+  for (let i = 0; ; i++) {
+    try { const a = await ctx.json<{ features?: any[] }>(query(layer), { timeoutMs: 40e3 }); if (!Array.isArray(a?.features)) throw new Error('BC wildfire service: no feature list'); return a.features; }
+    catch (e) { if (i >= AGAIN.length || !(e instanceof HttpError) || e.retryAfterMs || !(e.status === 400 || e.status >= 500)) throw e; ctx.log(`asked again: ${scrubKeys(e.message)}`); }
+    await new Promise((r) => setTimeout(r, AGAIN[i]));
+  }
+}
+
+/** the last perimeters that came: each has the day it was mapped, and fires are not taken off the map because their outlines are late */
+let shapes: any[] | undefined;
+
 export default defineAdapter({
   id: 'wildfires-bc',
   intervalMs: 15 * 60e3,
   staleAfterMs: 2 * 3600e3,
   async poll(ctx) {
-    const [a, b] = await Promise.all(['PROT_CURRENT_FIRE_PNTS_SP', 'PROT_CURRENT_FIRE_POLYS_SP'].map((l) => ctx.json<{ features?: any[] }>(query(l), { timeoutMs: 40e3 })));
-    if (!a.features || !b.features) throw new Error('BC wildfire service: no feature list');
-    ctx.setEvents(fireEvents(a.features, b.features, Date.now()));
+    const [points, polys] = await Promise.allSettled([list(ctx, 'PROT_CURRENT_FIRE_PNTS_SP'), list(ctx, 'PROT_CURRENT_FIRE_POLYS_SP')]);
+    if (polys.status === 'fulfilled') ctx.cacheSet('perimeters', shapes = polys.value, 7 * 864e5);
+    // of two failures, the one that says when to come back is the one to heed
+    if (points.status === 'rejected') throw polys.status === 'rejected' && polys.reason?.retryAfterMs ? polys.reason : points.reason;
+    ctx.setEvents(fireEvents(points.value, shapes ??= ctx.cacheGet<any[]>('perimeters') ?? [], Date.now()));
+    // the fires are shown, but it is still a failure: the feed says so, and asks again soon
+    if (polys.status === 'rejected') throw polys.reason;
   },
 });

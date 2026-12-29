@@ -12,6 +12,23 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
   our own reading, and the page says so.
 - **Engine, for any city:** `static/city/play.json`. Without it a city looks as before. The camera can come closer than it did, where it is asked to.
 
+### Sources for landmarks downtown (29 December 2026)
+
+- **Ten landmarks downtown and on its waterfront name a source.** For four parks it is the City's open data. Six more wait for a page that a person has to open.
+- **UBCO Downtown's card says that its 11 floors are our own estimate**, and that 43 storeys are planned.
+
+### A steadier wildfire feed (29 December 2026)
+
+- **The wildfire feed gets over a refusal.** The Province's map server turns a good question down now and then. It is asked again within seconds, not
+  after 2 to 15 minutes, and fires are shown even when their perimeters do not come.
+- **Engine, for any city:** when a source answers with an error page, Data sources and the log say its reason, without the markup.
+
+### Cards that say what is not known, and a keyboard that keeps its place (29 December 2026)
+
+- **A snow station's card gives the age of each reading** that is older than the newest one, not one age for all.
+- **A landmark whose card names no page says that its source is not known.** It used to say "one or more of 7 sources", most of which had nothing to do with it.
+- **After a press on the map, Tab goes on from the card that opened**, or from where the keyboard was, and no longer from the top of the page.
+
 ### Land acknowledgement (29 December 2026)
 
 - **About has a land acknowledgement near its top**: the valley is the traditional, ancestral, unceded territory of the syilx/Okanagan people.
@@ -26,6 +43,23 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Three studies**: [how often the buses come, and for how many homes](docs/BUS-SERVICE.md), [who cannot use the map by keyboard or screen reader](docs/ACCESSIBILITY-AUDIT.md), and which lengths of trails are published
   ([MAP-019](docs/DISCOVERY-DATA.md)). The [coverage audit](docs/COVERAGE-AUDIT.md) was measured again, with SilverStar.
 - **The usual and the record of each day** since about 1900, for four towns, as data only: nothing shows it yet.
+
+### Bus stops, park notices and creeks (29 December 2026)
+
+- **Bus stops**: a layer of 1,548 stops of the three bus systems. A card says which routes leave there, how often or how long the longest wait is, and when the first and the last bus goes. The mark is larger where more buses come.
+- **Notices of BC Parks** for the provincial parks on the map, read every half hour: closures, access and works, each with its date and a link to the park's page. Fire bans, parking and standing rules stay on the official page.
+- **Trails of the Central Okanagan**: nine say the length, difficulty and marks that the regional district gives, and 16 trails are new.
+- **Creeks, and where they go**: a layer of 266 creeks. A card says which lakes the creek runs through and where its water goes, down to the Columbia or the Fraser. Beyond the edge of the map only rivers are named.
+- **This day in other years**, in Conditions: the usual high and low of the day and its records since about 1900, in four towns, beside the air now.
+- **Four studies**: which sources there are for [the rocks](docs/GEOLOGY-ASSESSMENT.md), for [street works](docs/STREET-WORKS-ASSESSMENT.md) and for [the water of the lakes](docs/WATER-QUALITY-ASSESSMENT.md), and
+  [what a visit weighs](docs/PERFORMANCE.md#what-a-visit-weighs), with proposed limits and a test that holds the city's own lists to them.
+
+### Where am I (29 December 2026)
+
+- **Press the target beside the compass** to see where you are, how exactly that is known, and the eight nearest places with their distance in a
+  straight line. Press it again to come back to yourself after looking elsewhere, and once more to switch it off.
+- **Your position stays in the page.** Nothing is asked before you press. It is not stored, sent, or put in the page's address or a link you share.
+- **Engine, for any city:** `locate` in `city.json` turns it on. Without it the page may not ask for a position at all.
 
 ### Where it comes from, conditions now, and links that remember (29 December 2026)
 
@@ -51,6 +85,14 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Kelowna's cycling routes by kind**: painted lanes, separated lanes and shared paths are three layers, from the City's list. Other towns publish none that can be used.
 - **Two studies**: which [records of watersheds and streams](docs/WATERSHEDS-ASSESSMENT.md) and of [the climate since 1899](docs/CLIMATE-ASSESSMENT.md) are open, and what could be built from them.
 - **Engine, for any city:** `listed.json` gives the map places from lists of your own ([how](docs/NEW_CITY.md)).
+
+### Streets that sank into the hillside (29 December 2026)
+
+- **Streets, pavements and lawns are whole on slopes.** They take their height at their corners only, and between them the ground folded up through:
+  as pale triangles on a street in Glenmore, and over whole stretches of steep road outside Kelowna, where about 30% of the road lay more than 5 cm under it.
+  The page now holds them against the ground as if they lay a little higher: some 70 cm at the closest zoom, 2 m from 700 m away and more. Nothing moves on screen, and hills hide what is behind them as before.
+- **Still under the ground** in a close view: what lies deeper than that, about 3% of the road outside Kelowna and next to none in it. That needs the map itself to be cut finer there.
+- **Engine, for any city:** no new map is needed. What stands on the ground has to be drawn after the streets: planned buildings, and overhead wires with their poles, now are.
 
 ### Streets where they meet (29 December 2026)
 

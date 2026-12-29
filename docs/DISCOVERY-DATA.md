@@ -147,7 +147,7 @@ The guide describes the local list like this: its boundaries "were sourced from 
 
 **Built on 29 December 2026 ([Q025](WORK-QUEUE.md#q025)): Lake Country and Coldstream, 44 parks.** The web addresses in the Province's list lead to a district's general page. Lake Country has a page for almost every park, which its cards use; Coldstream has one page for all. Pixton Beach Park was left out, because the two sources put it 650 m apart. So was Memorial Park in Lake Country: a card for a park of that name elsewhere is there already, and the map calls this one War Monument Park. For the other towns, look for such pages first: they say more than the list does.
 
-**Built on 29 December 2026 ([Q037](WORK-QUEUE.md#q037)): 22 of the 25 provincial parks, reserves and protected areas.** Kind, area and year come from the Province's open list, which BC Parks publishes. BC Parks' own pages could not be opened from here: the links were found by a web search, and the cards give no rules. Names are those the map had already. **Three wait for the user's word (PD-13)**: Ellison Park, held back [since the list for Vernon](VERNON-LANDMARKS.md#land-that-was-a-reserve), and Kekuli Bay Park and the Campbell-Brown reserve, which lie in the same strip between the two lakes. Whether that history touches them was not found out.
+**Built on 29 December 2026 ([Q037](WORK-QUEUE.md#q037)): 22 of the 25 provincial parks, reserves and protected areas.** Kind, area and year come from the Province's open list, which BC Parks publishes. BC Parks' own pages could not be opened from here: the links were found by a web search, and the cards give no rules. Names are those the map had already. **Three have no card until the user has spoken with the Okanagan Indian Band (their decision, 29 December 2026; PD-13)**: Ellison Park, held back [since the list for Vernon](VERNON-LANDMARKS.md#land-that-was-a-reserve), and Kekuli Bay Park and the Campbell-Brown reserve, which lie in the same strip between the two lakes. Whether that history touches them was not found out.
 
 **Before it can be ready:** a list of what stays off (private and future areas), and the links to provincial parks taken from BC Parks' own pages.
 
@@ -191,7 +191,7 @@ About half of the drawn beaches (77) touch a park or access in the local list. F
 Left out:
 
 - **Airport Beach**: the list calls it private.
-- **Sudbury Beach**: the list calls it local, but its area does not agree with the Province's other outlines (PD-13). It needs an answer from the user first.
+- **Sudbury Beach**: the list calls it local, but its area does not agree with the Province's other outlines (PD-13). **No card**, the user decided on 29 December 2026, until the community has been consulted.
 - **Marina Way Lookout**: water access, but no beach.
 - **The sand and the fenced dog beach in Okanagan Lake Park**: drawn on the map, but the list names only the park.
 
@@ -199,7 +199,7 @@ Left out:
 
 ## MAP-019 — Hiking and walking network
 
-**On the map now.** 354 named trails, 1,321 km (table above), and 13 markers on the rail trail in Kelowna. The base data holds many more paths: 2,654 km of path, of which about half have a name.
+**On the map now** (before the district's, below). 354 named trails, 1,321 km (table above), and 13 markers on the rail trail in Kelowna. The base data holds many more paths: 2,654 km of path, of which about half have a name.
 
 **Sources tested**
 
@@ -251,6 +251,10 @@ about 10 km, the railway through Myra-Bellevue 12 km. They must be read by a per
 **Answer: ready for the regional parks of the Central Okanagan. Wait elsewhere.** The first step is small and needs no map release: the district's named trails with length, difficulty, marks and whether they are open, in place of
 our own lines and names inside those parks. It must be read again in spring, as trails close. One trail's name there, and half of one park's, are in nsyilxcən and stay out until the user says otherwise (PD-13). It changes
 `outdoors.json` and `tools/bake/outdoors.py` (SI-07).
+
+**Built on 29 December 2026** ([Q063](WORK-QUEUE.md#q063)): nine trails of the map say the length, the difficulty and the marks that the district gives, and 16 trails that the map had not are put in with the district's own line, from
+`cities/kelowna/bake/district.py`. Left out: what is closed (three), on reserve land (one), named in nsyilxcən (one), shorter than 400 m, and the trails of Rose Valley and others on whose ground the map has riders' names, which wait for
+decision 1. The map has 370 named trails now.
 
 **Before the rest can be ready:** decision 1, and the lists of the other districts and towns.
 

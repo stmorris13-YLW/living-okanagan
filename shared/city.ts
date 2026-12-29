@@ -108,10 +108,13 @@ export interface City {
    * The Instruments panel as a summary of present conditions, with places side by side (web/src/ui/conditions.ts); without it, the plain list.
    * `watch`: the feeds of what may be going on, by id; what to say while they have nothing out; and the official page, as [name, address].
    * `glance`: the instruments told of first, by id. `what` is "c" or "wind" for a weather station and "snow" for a snow station; left out, its first reading.
+   * `usual`: the day in other years: its file under static/city (web/src/live/climate.ts), the record of its source, and the middle of each town in it, as [latitude, longitude].
    */
-  conditions?: { watch: { source: string; name: string; none: string; page: [string, string] }[]; glance: { name: string; of: string; what?: 'c' | 'wind' | 'snow' }[] };
+  conditions?: { watch: { source: string; name: string; none: string; page: [string, string] }[]; glance: { name: string; of: string; what?: 'c' | 'wind' | 'snow' }[]; usual?: { file: string; source: string; towns: Record<string, [number, number]> } };
   /** true shows a compass, a scale and Back to the view before a flight (web/src/ui/compass.ts, back.ts) */
   compass?: boolean;
+  /** true shows a button that asks the visitor's browser where they are, and shows that on the map; it stays in the page (web/src/ui/locate.ts). Without it the page may not ask at all: see `permissions` below. */
+  locate?: boolean;
   /**
    * The Layers panel: with this it shows source, basis and age, a filter and the presets (web/src/ui/layers-panel.ts); without it, the plain list.
    * `groups` names the groups and what stands in each, in order; a layer in none keeps the group it came with. `hide` leaves out rows of the
@@ -366,6 +369,8 @@ export const CITY: City = read();
 export const tagHead = (c: City) => (c.gtm ? `<script src="/datalayer.js"></script><script async src="https://www.googletagmanager.com/gtm.js?id=${c.gtm}"></script>` : '');
 
 /** The page's content security policy: the city's signup form, and Tag Manager's hosts when it has a container. */
+/** What the page may ask a visitor's browser for: where they are, in a city that switched that on, and nothing else. Nobody it might embed may ask for it. */
+export const permissions = (c: Pick<City, 'locate'>) => `camera=(), microphone=(), geolocation=(${c.locate === true ? 'self' : ''})`;
 export function csp(c: City): string {
   const g = c.gtm ? ['https://www.googletagmanager.com', 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com'] : [];
   return [`default-src 'self'`, `script-src 'self' https://static.cloudflareinsights.com${c.gtm ? ' https://www.googletagmanager.com' : ''}`, `worker-src 'self' blob:`, `style-src 'self' 'unsafe-inline'`,

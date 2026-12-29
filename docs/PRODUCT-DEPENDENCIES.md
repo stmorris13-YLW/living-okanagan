@@ -89,6 +89,7 @@ An empty cell means none is known.
 | MAP-061 |  | MAP-001, MAP-008 | SI-01 |  |
 | MAP-062 |  | MAP-002, MAP-003, MAP-022 | SI-02, SI-07 |  |
 | MAP-063 |  | MAP-007, MAP-042 | SI-01 |  |
+| MAP-064 |  | MAP-049, MAP-051 | SI-08 |  |
 
 ## Hard dependencies, drawn
 
@@ -325,6 +326,8 @@ flowchart LR
 | MAP-062 | soft | MAP-022 | both need a written rule of what is included |
 | MAP-063 | soft | MAP-007 | the picture and the link to its view belong together |
 | MAP-063 | soft | MAP-042 | the light and season chosen make the picture |
+| MAP-064 | soft | MAP-049 | the record of the pages named on cards is there, and each new page falls under it |
+| MAP-064 | soft | MAP-051 | the card says in the same words how a thing is known |
 
 ## Shared interfaces
 
@@ -339,7 +342,7 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | SI-05 | Shared numbers | Ground types, prop kinds, wall colours, street bits | none open. Settled by the release of 25 December; a new number goes into `SHARED-NUMBERS.md` first | MAP-011, MAP-014, MAP-015, MAP-016, MAP-024, MAP-033 |
 | SI-06 | Bake settings and hooks | `tools/bake/bake.py`, `tools/bake/detail.py`, `cities/kelowna/bake.json`, `cities/kelowna/bake/opendata.py` | WS-NORTHEND, WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-011, MAP-013, MAP-015, MAP-031, MAP-033, MAP-040, MAP-058, MAP-059 |
 | SI-07 | Outdoors data | `cities/kelowna/static/city/outdoors.json`, `tools/bake/outdoors.py`, `web/src/live/outdoors.ts` | none open. WS-COURTS made it, on main | MAP-018, MAP-019, MAP-020, MAP-021, MAP-023, MAP-024, MAP-062 |
-| SI-08 | The city's own lists | `cities/kelowna/places/`: views and landmarks, a file for each neighbourhood; `cities/kelowna/city.json`: credits, labels | WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-004, MAP-011, MAP-017, MAP-018, MAP-022, MAP-047, MAP-049, MAP-059, MAP-060 |
+| SI-08 | The city's own lists | `cities/kelowna/places/`: views and landmarks, a file for each neighbourhood; `cities/kelowna/city.json`: credits, labels | WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-004, MAP-011, MAP-017, MAP-018, MAP-022, MAP-047, MAP-049, MAP-059, MAP-060, MAP-064 |
 | SI-09 | Water and lake level | `web/src/engine/water.ts`, `web/src/live/docks.ts`, `tools/bake/beach.py` | WS-BEACHES. WS-COURTS and WS-MISSION are on main | MAP-014, MAP-018, MAP-028, MAP-029, MAP-038 |
 | SI-10 | Drawing of ground, trees and buildings | `web/src/engine/ground.ts`, `props.ts`, `buildings.ts`, `trees.ts` | WS-BEACHES (`ground.ts`). The others are on main | MAP-012, MAP-015, MAP-024, MAP-031, MAP-033, MAP-040, MAP-046, MAP-053 |
 | SI-11 | Source records | `shared/model.ts`, `cities/kelowna/registry/sources.json` | the Rail Trail branch adds a file beside it. WS-GOLF is on main | MAP-049, MAP-050, MAP-051, MAP-052 |
@@ -356,7 +359,7 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | MAP-013 | Building records: no source verified; reuse terms unknown |
 | MAP-014 | Lake depths: only scanned maps, open but not opened yet ([LAKES-ASSESSMENT.md](LAKES-ASSESSMENT.md#sources-tested)) |
 | MAP-015 | Forest inventory beyond what is in use: not tested |
-| MAP-016 | Geology: not tested |
+| MAP-016 | Bedrock and faults: tested, open. Young sediments: none that is open and tested |
 | MAP-017 | Names and managers: the Province's open list, terms read ([DISCOVERY-DATA.md](DISCOVERY-DATA.md)). Outlines of protected areas: see there (OPP-003) |
 | MAP-018 | Beach facts outside Kelowna: not collected |
 | MAP-019 | Official trail data: not tested |
@@ -367,12 +370,12 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | MAP-024 | Crops by field: not tested |
 | MAP-025 | Event listings: no feed verified |
 | MAP-028 | Watershed boundaries and streams: tested, open ([WATERSHEDS-ASSESSMENT.md](WATERSHEDS-ASSESSMENT.md#sources)) |
-| MAP-029 | Water quality: no source verified |
+| MAP-029 | Water quality: the Province's places tested, open; the results not fetched |
 | MAP-030 | Climate archive: tested, terms already in use ([CLIMATE-ASSESSMENT.md](CLIMATE-ASSESSMENT.md#sources)) |
 | MAP-031 | Satellite measures of regrowth: not tested |
 | MAP-033 | Dates of blossom, leaf and snow by height: no source verified |
 | MAP-034 | Intercity services: no source verified |
-| MAP-036 | City street works: no source verified |
+| MAP-036 | City street works: no town publishes them as open data |
 | MAP-037 | Utilities other than Kelowna's water and drains: not tested, some likely withheld |
 | MAP-038 | Floodplain maps: age, licence and coverage unknown |
 | MAP-039 | Permits and projects: no source verified |

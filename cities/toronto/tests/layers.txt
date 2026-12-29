@@ -45,6 +45,7 @@ snowstations     on        Nature          Snow stations
 weatherstations  on        Nature          Weather stations
 waterlevels      on        Nature          Lakes, rivers & creeks
 airquality       on        Nature          Air quality
+parknotices      on        Nature          Park notices
 wildlife         off       Nature          Wildlife sightings
 air-sensors      off       Nature          Weather & environment sensors
 wind             off       Harbor & sky    Wind over the ground           when stations report
