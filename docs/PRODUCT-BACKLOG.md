@@ -390,7 +390,7 @@ Accepted when:
 | What exists today | The page works on phones: a phone opening view, lighter quality tiers, panels at the foot. A card is short and opens, and the tour bar stays together. No systematic test on real devices has been recorded. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003. Shared: SI-01 |
 | Data | None. Needs real devices, or a person who has them. |
-| Technical | The [list of faults](PHONE-FAULTS.md) is of emulated phones, with steps in order; a real phone has still to be tried. 9.0 MB was fetched before anything was shown, 7.0 MB of it the heights of the land; since 29 December 2026 those come after the first view (Q032). |
+| Technical | The [list of faults](PHONE-FAULTS.md) is of emulated phones, with steps in order; the user tried the live map on their own phone on 29 December 2026, and it works. 9.0 MB was fetched before anything was shown, 7.0 MB of it the heights of the land; since 29 December 2026 those come after the first view (Q032). |
 | Existing work | WS-GOLF changed the phone layout of cards and the tour bar in `style.css`. |
 | To look at | Real iOS and Android phones where possible; otherwise emulation, and say so. |
 

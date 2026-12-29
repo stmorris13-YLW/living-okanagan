@@ -13,6 +13,7 @@ SOURCE = 'https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_
 WITHIN = (-900, 200, 3200, 5200)      # metres about the city's centre: what is kept of it
 LOWEST = 2.5                          # metres: anything lower is a shrub, or a car
 R = 6378137.0                         # the source is in web mercator
+OFF = (3.0, 4.0)                      # metres east and north the map lies of where the trees stand: laid over the laser survey of 2018 (roofs.py), they agree best there
 
 def tall(geo):
     """(heights in metres, one byte each, row 0 in the north; x, n of the middle of a cell)"""
@@ -37,7 +38,12 @@ def tops(a, cell):
     g = ndimage.gaussian_filter(a.astype('f4'), .7 / cell); m = a >= LOWEST
     for over, metres in ((0, 1.7), (9, 2.6), (15, 4.0)):
         r = int(math.ceil(metres / cell)); disc = np.hypot(*np.mgrid[-r:r + 1, -r:r + 1]) * cell <= metres; m &= (g <= over) | (g == ndimage.maximum_filter(g, footprint=disc))
-    j, i = np.nonzero(m); return i, j
+    # where the canopy is as flat as the map's whole metres every cell is a highest point: there the trees stand as far apart as elsewhere
+    lab, k = ndimage.label(m, np.ones((3, 3))); j, i = np.nonzero(m); flat = np.bincount(lab[j, i], minlength=k + 1)[lab[j, i]] > 1; keep = ~flat; seen = {}
+    for p in np.nonzero(flat)[0]:
+        h = g[j[p], i[p]]; metres = 4.0 if h > 15 else 2.6 if h > 9 else 1.7; near = seen.setdefault(lab[j[p], i[p]], [])
+        if all(math.hypot(i[p] - a, j[p] - b) * cell >= metres for a, b in near): near.append((i[p], j[p])); keep[p] = True
+    return i[keep], j[keep]
 
 def kind(wild, north, wet, h, r):
     """which tree, from whether it stands on the open hill, how far its slope faces north (-1 to 1), whether by water, its height, and a number from 0 to 1"""
@@ -60,8 +66,12 @@ def CROWNS(geo):
     from geo import inv
     from cover import wild, watery
     from heights import HEIGHTS
-    a, at = tall(geo); cell = float(np.diff(at(np.array([0, 100]), np.array([0, 0]))[0])[0]) / 100; i, j = tops(a, cell); x, n = at(i, j); h = a[j, i].astype(float)
+    from buildings import BUILDINGS
+    a, at = tall(geo); cell = float(np.diff(at(np.array([0, 100]), np.array([0, 0]))[0])[0]) / 100; i, j = tops(a, cell); x, n = at(i, j); x, n = x - OFF[0], n - OFF[1]; h = a[j, i].astype(float)
     ok = shapely.contains_xy(area(), x, n); x, n, h = x[ok], n[ok], h[ok]
+    # nor in a building the City has outlined and the map has not, or has elsewhere
+    s = area(); (w, e), (b, t) = inv(np.array(s.bounds[::2]), np.array(s.bounds[1::2])); walls = shapely.union_all([g for g, _, _ in BUILDINGS(geo, (w, b, e, t))]); shapely.prepare(walls); lon, lat = inv(x, n)
+    ok = ~shapely.contains_xy(walls, lon, lat); x, n, h = x[ok], n[ok], h[ok]
     H = HEIGHTS(geo)[0][1]; fall = np.nan_to_num((H(x, n + 12) - H(x, n - 12)) / 24); facing = np.clip(-fall / .35, -1, 1)      # falls away to the north
     w = shapely.contains_xy(wild(geo), x, n); u = shapely.contains_xy(watery(geo), x, n); r = (np.sin(x * 12.9898 + n * 78.233) * 43758.5453) % 1.0
     lon, lat = inv(x, n); g = [TREE[kind(*k)] for k in zip(w, facing, u, h, r)]
