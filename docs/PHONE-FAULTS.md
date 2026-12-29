@@ -249,7 +249,7 @@ The times are the size divided by the speed, not measured.
 
 ## Coarse heights first, as built
 
-Built on 29 December 2026 (Q031), on the branch only. What differs from the plan: **no map release is needed**, because the small
+Built on 29 December 2026 (Q032), on the branch only. What differs from the plan: **no map release is needed**, because the small
 file is made from the map's own heights when the map is installed (`tools/get-city.sh`), or by the server when it starts, in about a second. Any other city whose map is as large gets it too.
 
 First visit, on a window of phone size in Chromium, the whole page through one slowed line:
