@@ -48,8 +48,8 @@ MORE = [   # open, and in no list; map: what the map calls it
     dict(k='school', s='sd67', n='Summerland Elementary School', map='Summerland Middle School'),   # the middle school until 2025
 ]
 CARDS = [   # names of the base map that a card of cities/kelowna/places tells better: a slip of the pen, or a name that more than one town has
-    ('Cenotaph Park', 'Cenotaph Park, Vernon'), ('Chevalier Park', 'Chevallier Park'), ('Deer Park', 'Canadian Lakeview Estates Park'), ('Julia St. Kinsmen Park', 'Julia Street Park'), ('Kiawanis Park', 'Kiwanis Park, Penticton'), ('Kinsmen Park', 'Kinsmen Park, Summerland'),
-    ('Memorial Park', 'Memorial Park, Summerland'), ('Okanangan Lake Park', 'Okanagan Lake Park'), ('Pioneer Park', 'Pioneer Park, Vernon'), ('Rotary Park', 'Rotary Park, Penticton'), ('Swim Bay Beach', 'Swim Bay'), ('Turner St. Park', 'Turner Street Park')]
+    ('Cenotaph Park', 'Cenotaph Park, Vernon'), ('Chevalier Park', 'Chevallier Park'), ('Julia St. Kinsmen Park', 'Julia Street Park'), ('Kiawanis Park', 'Kiwanis Park, Penticton'), ('Kinsmen Park', 'Kinsmen Park, Summerland'),
+    ('Memorial Park', 'Memorial Park, Summerland'), ('Okanangan Lake Park', 'Okanagan Lake Park'), ('Pioneer Park', 'Pioneer Park, Vernon'), ('Rotary Park', 'Rotary Park, Penticton'), ('Swim Bay Beach', 'Swim Bay'), ('Turner St. Park', 'Turner Street Park'), ('Whistler Park', 'Silver Star Foothills Community Park')]
 FORMER = {   # names the base map still has: why it is one no more
     'Whitevale Elementary School': 'closed in 2006', "Giant's Head Elementary School": 'closed in 2025, its pupils at Summerland Elementary', 'Summerland Middle School': 'an elementary school since 2025',
     'Anne Mclymont Primary': 'one school, Anne McClymont Elementary, in the list', 'Anne Mclymont Elementary': 'spelt McClymont', 'Okanagan Adventist Academy': 'the list has Okanagan Christian School at its address', 'Studio9 Independent School of the Arts': 'the list has Kelowna Arts Academy at its address', 'Springvalley Elementary and Middle School': 'two schools',
