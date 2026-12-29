@@ -35,6 +35,8 @@ ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouv
 - **Under the streets:** Kelowna's water mains, sewers and storm drains.
 - **Your own sensors**, from Home Assistant, ThingSpeak or anything that answers with JSON, and every reading as open data at
   `/api/sensors`: [docs/IOT.md](docs/IOT.md).
+- **Where am I:** press the target beside the compass to see where you stand, how exactly that is known, and the nearest places. Your position
+  stays in the page.
 - **Downtown Kelowna up close:** the Sails, Ogopogo, the Bear, the clock tower and other landmarks, the skating rink at Stuart Park,
   shopfronts, crossings, parking lots, rooftops and the marinas. It is the first neighbourhood done this way; the others follow.
 - **The City of Kelowna's own trees and street lights:** about 24,600 trees, drawn by species, and 16,800 lights.

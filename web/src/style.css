@@ -133,6 +133,10 @@ body:has(.panel:not([hidden])) .keys,body:has(.drawer:not([hidden])) .keys{displ
 .ambient .mapnav{opacity:0}.ambient .mapnav button{pointer-events:none}body:has(#tourbar) .mapnav .back{display:none}
 .views{border-top:1px solid var(--line)}.views summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0;cursor:pointer;list-style:none}.views summary::-webkit-details-marker{display:none}.views summary:hover span{color:var(--acc)}.views summary em{font-style:normal;color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums}.views[open]{padding-bottom:9px}.views[open] summary span{font-weight:600}
 @media(pointer:coarse),(max-width:760px),(max-height:430px){.views summary{min-height:44px;padding:0}}
+/* where am I (web/src/ui/locate.ts): the button by the compass, and the dot on the map */
+.mapnav .here{width:44px;flex:none;color:var(--ink)}.mapnav .here.on{background:var(--bg)}.here[data-state=on]{color:#7db1ff}.here[data-state=asking] svg{animation:looking 1.2s ease-in-out infinite alternate}@keyframes looking{to{opacity:.35}}
+.me{pointer-events:none;position:fixed;left:-22px;top:-22px;width:44px;height:44px;display:grid;place-items:center;will-change:transform}.me[hidden]{display:none}.me i{width:18px;height:18px;border-radius:50%;background:#2f7df6;border:3px solid #fff;box-shadow:0 1px 5px #000a}
+@media(prefers-reduced-motion:reduce){.here[data-state=asking] svg{animation:none;opacity:.6}}
 /* the credits run to four lines on a small computer: the compass stands on them, and a card ends above it */
 @media(min-width:1181px) and (max-width:1500px) and (min-height:431px){.mapnav{bottom:74px}body:has(.mapnav) .drawer[hidden]~.panel{max-height:calc(100vh - 190px)}}
 body:has(.drawer:not([hidden])) .mapnav{right:350px}body:has(.d-sources:not([hidden])) .mapnav{right:432px}body:has(.d-readings:not([hidden])) .mapnav{right:380px}
