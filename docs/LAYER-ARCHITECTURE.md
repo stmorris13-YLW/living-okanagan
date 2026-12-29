@@ -244,6 +244,8 @@ If two such items are ever wanted at the same time, split the city's hand-writte
 
 ## What you have to decide
 
+**Answered by the user on 29 December 2026.** Step 3, the two faults, is to be built on this branch once search is finished. After search comes Q004 (L6). Each city may name its own groups (L4), and layers the city says it does not have are hidden (L5): both are rules for Q004, which needs a yes of its own before it is built. L1 to L3 were not put to the user yet.
+
 | | Question | Recommended |
 |---|---|---|
 | L1 | No common framework: the ways that exist are written down, and only steps 1 to 4 are planned? | Yes |

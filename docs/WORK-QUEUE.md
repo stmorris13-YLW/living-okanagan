@@ -34,6 +34,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q023 | Regional transport network: what can be shown together | MAP-034 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of the regional transport network; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q024 | Places and official boundaries: which exist, on what terms | MAP-059 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of official place names and boundaries, with nothing about reserves; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q025 | Parks of Lake Country and Coldstream | MAP-017 | implementation | in_progress | authorised by the user, 29 December 2026: MAP-017 for Lake Country and Coldstream, as cards of parks with who looks after each and a link, from the source found in Q008; no new outlines, no map release; branch `claude/sharp-fermat-eyaz83` | soft: Q008 |
+| Q026 | Two faults of the layers: lost choices, vanishing marks | MAP-057 | implementation | authorised | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` | Q006 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -556,6 +557,24 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 29 December 2026: MAP-017 for Lake Country and Coldstream, as cards of parks with who looks after each and a link, from the source found in Q008; no new outlines, no map release; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | every card names who looks after the park and links to a page that opens; no private, future or undeveloped area has one; no park is marked twice; the credits name the source |
 | Handover | the cards, what was left out and why, the rest of MAP-017 |
+
+### Q026
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-057, step 3 of [its assessment](LAYER-ARCHITECTURE.md#the-steps) |
+| Objective | A visitor's choice of layers is never lost, and one file that fails costs only what is in it |
+| Outcome | saving keeps the choices of layers that have not arrived yet; the marks, names and search entries of the other layers come even when the file of place names fails |
+| Priority | P1 |
+| Depends on | Q006, which holds `main.ts` and `layers.ts`. Decision: none |
+| Workstreams | none other |
+| Before starting | Q006 is on the branch; read [the two faults](LAYER-ARCHITECTURE.md#two-faults-found-on-the-way) |
+| Mode | implementation |
+| State | authorised |
+| Readiness | waits for Q006 on the same branch |
+| Authorisation | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | a test for each fault failed before and passes after; with every file loading, the marks, the names and what can be searched are the same as before |
+| Handover | the tests, what was compared |
 
 ## Conflicts found, for the user to settle
 

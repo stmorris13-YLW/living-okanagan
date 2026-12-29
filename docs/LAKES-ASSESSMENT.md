@@ -15,6 +15,8 @@ Words used here: **drawn** is what the baked map holds. **Measured** is what a s
 
 ## What the user has to decide
 
+**Answered by the user on 29 December 2026:** each lake gets a level of its own from a list that names the source; Kalamalka and Wood Lakes go into the same map release as the new ground round Vernon; Skaha's level and shore move together. This settles the plan. Each step still needs a yes of its own, and each map release another.
+
 | Question | Suggested answer |
 |---|---|
 | May each lake get a level from a list, with its source, in place of the rule? | Yes. It is the base of everything below, and changes nothing until a level is entered |
