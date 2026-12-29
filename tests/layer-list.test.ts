@@ -56,7 +56,7 @@ describe('a shared link and the presets', () => {
 
 describe('the filter', () => {
   it('looks in name, note, group, source, how it is known and state, for every word', async () => {
-    const { answers, layer } = await visit(MINE), bus = layer('bus'), t = { id: 'bus', basis: ['observed'], sources: [{ id: 'b', name: 'Buses of Québec', provider: 'BC Transit', licence: '' }], ill: [{ state: 'late' }] } as any;
+    const { answers, layer } = await visit(MINE), bus = { ...layer('bus'), note: 'shuttles too, places are about right' }, t = { id: 'bus', basis: ['observed'], sources: [{ id: 'b', name: 'Buses of Québec', provider: 'BC Transit', licence: '' }], ill: [{ state: 'late' }] } as any;
     for (const q of ['', ' ', 'bus', 'BUS transit', 'about', 'quebec', 'observed', 'late']) expect(answers(q, bus, t), q).toBe(true); for (const q of ['bus simulated', 'tram', 'stopped']) expect(answers(q, bus, t), q).toBe(false); expect(answers('shuttles', bus)).toBe(true);
   });
 });

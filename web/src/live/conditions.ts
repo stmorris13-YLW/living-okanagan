@@ -26,6 +26,7 @@ export const SURE = 0.5, SNOW_REACH = 30000, WIND_REACH = 13000;
  * only where the mean of the arrows is at least this much of the mean speed. Tried on three snapshots of the valley's stations (28 and 29
  * December 2026), leaving each of them out in turn, 62 cases: from 0.8 up the direction was within 45 degrees in 14 of 26, and the speed
  * short by 0.4 km/h on average; between 0.6 and 0.8 the direction was right in 3 of 14, no better than chance; below 0.6 in 4 of 21, and 4 km/h short.
+ * Half right is not good enough to tell anybody where the wind comes from, so an estimate gives its speed alone.
  */
 export const STEADY = 0.8;
 
@@ -37,7 +38,7 @@ export interface Station { id: string; name: string; source: string; x: number; 
 export interface Near { st: Station; /** metres along the ground */ far: number; /** the station is this much higher than the place; below nought it is lower */ up?: number }
 export type Figure =
   | { is: 'read'; v: number; deg?: number; near: Near }
-  | { is: 'worked'; v: number; deg?: number; near: Near; /** from how many stations */ n: number; /** and whose */ from: string[]; /** when the oldest of them was read */ since: number }
+  | { is: 'worked'; v: number; near: Near; /** from how many stations */ n: number; /** and whose */ from: string[]; /** when the oldest of them was read */ since: number }
   | { is: 'far'; /** the nearest, which is too far off or at another height */ near: Near; /** there are winds enough round it, but they blow against each other */ mixed?: true }
   | { is: 'silent' }
   | { is: 'waits' /* the height of the place is not known yet, or whether it is water */ }
@@ -90,7 +91,7 @@ export function figure(m: Measure, p: Spot, by: Record<Measure, Station[]>, mets
     const round = l.map((s) => off(p, s)).filter((n) => n.far <= WIND_REACH && Math.abs(n.up!) <= LIMITS.wind.up).map((n) => ({ s: n.st, w: 1 / (n.far ** 2 + 1.2e6) /* as windAt weighs them */ })), told = round.filter(({ s }) => s.deg !== undefined || s.v <= 0.6), ids = new Set(told.map(({ s }) => s.id));
     if (told.length > 1) {
       const w = windAt(mets.filter((s) => ids.has(s.id)), p.x, p.z, p.y), sum = (q: typeof round, v: (s: Station) => number) => q.reduce((n, o) => n + o.w * v(o.s), 0), v = Math.hypot(w.u, w.v), all = sum(round, () => 1), mean = sum(round, (s) => at10m(s.v, s.h)) / all, arrow = (v * sum(told, () => 1)) / all;
-      if (w.sure >= SURE) return mean < CALM || arrow >= STEADY * mean ? { is: 'worked', v, deg: ((Math.atan2(-w.u, w.v) * 180) / Math.PI + 360) % 360, ...from(told.map(({ s }) => s)) } : { is: 'far', near, mixed: true };
+      if (w.sure >= SURE) return mean < CALM || arrow >= STEADY * mean ? { is: 'worked', v, ...from(told.map(({ s }) => s)) } : { is: 'far', near, mixed: true };
     }
   }
   if (m === 'snow') {
