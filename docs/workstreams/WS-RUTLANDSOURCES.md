@@ -6,7 +6,7 @@
 | Status | ready for validation |
 | Branch | `claude/rutland-sources` |
 | Owner | the session `session_01VtiR9S6BsxU6hh634NPs27` |
-| Owns | `docs/LANDMARK-SOURCES.md` `cities/kelowna/tests/landmark-sources.test.ts` |
+| Owns | none until this is on main, where WS-DOWNTOWNSOURCES still has the two files under "Agreed shared files"; from then on those two |
 | Interfaces | none |
 | On main | none |
 | Kind | new |
