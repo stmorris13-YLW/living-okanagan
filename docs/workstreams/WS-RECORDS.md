@@ -1,0 +1,29 @@
+# WS-RECORDS
+
+| Field | Value |
+|---|---|
+| Task | Close the records of finished work: 20 items of the queue, three workstreams, and the issues whose criteria are met |
+| Status | ready for validation |
+| In short | 20 items accepted by the user, and WS-TEN, WS-JUNCTIONS and WS-NORTHEND closed; documents only |
+| Branch | `claude/eloquent-lovelace-y4ps4s` |
+| Owner | the session `session_01VtiR9SwG9F1KPKbq1QGD5B` |
+| Owns | none |
+| Interfaces | none: documents only |
+| On main | none |
+| Kind | new |
+| Queue item | none: it closes the records of others |
+| Authorisation | the user, 29 December 2026: "Yes" to the question whether they accept Q004, Q005, Q007 and Q033 to Q049 as complete, and want them and WS-TEN, WS-JUNCTIONS and WS-NORTHEND marked complete on this branch, and issues 10 to 13 closed. Not: a pull request, a merge, a map release, a deploy |
+| Session | "Outstanding items review", `session_01VtiR9SwG9F1KPKbq1QGD5B` |
+| Worktree | the session's own container |
+| Agreed shared files | none owned by another |
+| Modifies | `docs/WORK-QUEUE.md` and, to close them, `docs/workstreams/WS-TEN.md` `docs/workstreams/WS-JUNCTIONS.md` `docs/workstreams/WS-NORTHEND.md` |
+| Depends on | nothing |
+| Tests | 29 December 2026, documents only, on main at `dde8f55`: types clean; Kelowna's tests 1151 passed, 55 skipped (no map is installed here). Not run: other cities, builds |
+| Next action | the user decides whether a pull request is opened, so that main has these records |
+| Stopped at | the commit that holds this line |
+| Done | Q004, Q005, Q007 and Q033 to Q049 are complete, each with a result; WS-TEN, WS-JUNCTIONS and WS-NORTHEND are complete; issues 10 and 13 are closed, their criteria being met |
+| Not done | issues 11 and 12 stay open: for MAP-050 the line on the state of all feeds is missing (D5), for MAP-051 the test with visitors, the signs in About and the texts in the agreed words. The backlog still says "not yet on main" of what WS-TEN built |
+| Reviewed | nobody but its writer |
+| Defects | WS-DISCOVERY adds rows right under Q049, so whoever is second there puts both in |
+| Decisions | whether issues 11 and 12 wait for the rest of their criteria, as recommended |
+| Ready to integrate | yes; the user has not been asked for a pull request |
