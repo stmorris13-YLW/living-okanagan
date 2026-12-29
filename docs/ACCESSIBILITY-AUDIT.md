@@ -38,6 +38,8 @@ Rated by who is stopped: **high**, someone cannot go on or is misled; **middle**
 
 **Added on 29 December 2026:** the marks of the bus stops and the creeks (1,814 cards, Q062 and Q065) are not in the search, so a keyboard cannot reach their cards. It belongs to number 7, rated middle. A shared link does not carry these cards either; the page says so when the link is made. **Mended with Q072:** search finds both, and a link opens their cards.
 
+**Mended on 29 December 2026 (Q073):** 1, 2, 3, 6 and 10. The first notice is a dialog that the browser itself keeps the keyboard in; Escape does not answer it. A panel gives the keyboard to its name when it opens and back to its button when it closes, also after "I agree", and a panel that is drawn again leaves the keyboard where it was. The buttons say whether their panel is open. The search field has the same ring as everything else. The stage is the page's main region, and the compass and the scale are in a region of their own. Walked again with the Tab key and axe-core on a computer (1200 × 800) and a phone (390 × 844): neither finds any of the five.
+
 ## The order we suggest
 
 1. **1, 2, 3, 6 and 10 together**, a small change, first of all: they open the page to a keyboard and a screen reader.
