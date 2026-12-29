@@ -135,11 +135,11 @@ visitor who touches nothing until all is quiet. One run of each size.
 
 What it does not tell: how long it takes on a real connection (that is in [the list of phone faults](PHONE-FAULTS.md)), or what an hour of moving about costs.
 
-### Limits, as proposals
+### Limits
 
-They hold once the user has approved them (PD-10). The first three are held by a test already, `cities/kelowna/tests/weight.test.ts`, set a little above what is there today, so that it speaks up when a file grows and not before.
+The user agreed to them on 29 December 2026 (PD-10); a higher one needs the user's yes. The first three are held by a test, `cities/kelowna/tests/weight.test.ts`, set a little above what is there today, so that it speaks up when a file grows and not before.
 
-| What | Today | Proposed limit | Held by |
+| What | Today | Limit | Held by |
 |---|---|---|---|
 | the city's own lists on every visit | 196 kB | 230 kB | the test |
 | any one of them | 144 kB | 160 kB | the test |
@@ -177,7 +177,6 @@ site, the three dots, Disable workflow. The user agreed to it on 29 December 202
 | No. | Question | Recommendation |
 |---|---|---|
 | 1 | Will the ten views be run once on a computer with a graphics card? | **Yes, once: what was built is live now.** Only that shows how smooth the map is |
-| 2 | Are the [limits for a visit](#limits-as-proposals) right? | **Yes, as they stand**: they leave from 4% (a whole visit) to 17% (the city's lists) of room, and nothing has to be made smaller for them today |
 
 ## The other tools
 

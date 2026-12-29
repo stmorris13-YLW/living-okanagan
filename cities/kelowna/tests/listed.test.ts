@@ -22,8 +22,11 @@ describe('places from the lists', () => {
     expect([...new Set(L.places.flatMap((p) => Object.keys(p)))].sort()).toEqual(['a', 'c', 'e', 'f', 'g', 'k', 'l', 'm', 'n', 'o', 'q', 'r', 's', 't', 'u', 'x', 'y']); expect(text('listed.json')).not.toMatch(/OPERATOR|\(?\d{3}\)?[ -]\d{3}-\d{4}|@/); expect(text('bake/listed.py')).not.toMatch(/'[^']*OPERATOR_[A-Z]/);
   });
   it('tell the season, the sites and the booking page of each campground of BC Parks, and nothing that changes with the day', () => {
-    const l = L.places.filter((p) => p.s === 'bcparks'), on = V.filter((v) => v.b === 'bcparks'); expect(l.map((p) => p.n)).toHaveLength(6); expect(on).toHaveLength(6); expect(on.map((v) => v.n)).toContain('Fintry Campground');
+    const l = L.places.filter((p) => p.s === 'bcparks'), on = V.filter((v) => v.b === 'bcparks'); expect(l.map((p) => p.n)).toHaveLength(4); expect(on).toHaveLength(4); expect(on.map((v) => v.n)).toContain('Fintry Campground');
     for (const v of on) { expect(v.u, v.n).toMatch(/^https:\/\/bcparks\.ca\/[a-z-]+$/); expect(v.r, v.n).toMatch(/^https:\/\/camping\.bcparks\.ca\//); expect(v.q!).toBeLessThanOrEqual(v.c!); expect(v.o!.length).toBeGreaterThan(0); for (const [a, b] of v.o!) { expect(a < b && a.slice(0, 4) === b.slice(0, 4), v.n).toBe(true); expect(a).toMatch(/^20\d\d-0[3-5]-\d\d$/); } expect(v.f!.join()).not.toMatch(/fire|water/); }
+  });
+  it('leave Ellison and Kekuli Bay with their plain mark, until the user has spoken with the Okanagan Indian Band', () => {
+    const v = V.filter((q) => /^(Ellison Provincial|Kekuli Bay) Campground$/.test(q.n)); expect(v).toHaveLength(2); for (const q of v) expect(Object.keys(q).sort(), q.n).toEqual(['c', 'k', 'n', 'u', 'x', 'y']); expect(text('listed.json')).not.toMatch(/Ellison Provincial|Kekuli/);
   });
   it('are told as closed only with the day that was read', () => { const t = L.places.filter((p) => p.t); expect(t.map((p) => p.n)).toContain('Evely Recreation Site'); for (const p of t) expect(p.t).toMatch(/^Listed as closed for .* on \d+ \w+ 20\d\d$/); });
   it('leave out what closed, moved, is no place to go to, or lies on a reserve, each with its reason', () => {

@@ -50,8 +50,8 @@ MORE = [   # open, and in no list; map: what the map calls it
     dict(k='hall', s='rdco', n='Killiney Beach Community Hall', a='516 Udell Rd', map='Killiney Beach Community Hall'),
     dict(k='school', s='sd67', n='Summerland Elementary School', map='Summerland Middle School'),   # the middle school until 2025
 ]
-CAMPS = {   # the campgrounds of BC Parks on the map: the name there, the park's number, and which of its parts belong to it
-    'Bear Creek Campground': (307, r'.'), 'Ellison Provincial Campground': (139, r'.'), 'Fintry Campground': (9213, r'.'), 'Kekuli Bay Campground': (378, r'.'),
+CAMPS = {   # the campgrounds of BC Parks on the map: the name there, the park's number, and which of its parts belong to it. Ellison and Kekuli Bay keep their plain mark until the user has spoken with the Okanagan Indian Band
+    'Bear Creek Campground': (307, r'.'), 'Fintry Campground': (9213, r'.'),
     'Okanagan Lake Provincial Park, North Campground': (54, r'North Campground'), 'Okanagan Lake Provincial Park, South Campground': (54, r'(?!.*North)'),
 }
 THERE = {'Showers': 'showers', 'Pit or flush toilets': 'toilets', 'Playground': 'a playground', 'Boat launch': 'a boat launch', 'Sani-station': 'a sani-station'}   # campfires and drinking water are left out: whether one may be lit, and whether the water must be boiled, changes with the day

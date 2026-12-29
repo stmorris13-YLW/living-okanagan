@@ -34,6 +34,11 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **About has a land acknowledgement near its top**: the valley is the traditional, ancestral, unceded territory of the syilx/Okanagan people.
 - **Engine, for any city:** `text.land` in `city.json`. Without it a city looks as before.
 
+### Two campgrounds with their plain mark again (29 December 2026)
+
+- **Ellison and Kekuli Bay** no longer show season, sites with booking and the booking link. They wait until the Okanagan Indian Band has been spoken with, as their parks do.
+- **What a first visit may weigh is settled**: [the limits](docs/PERFORMANCE.md#limits), 10.5 MB in all.
+
 ### Campgrounds, pools and watersheds (29 December 2026)
 
 - **Provincial campgrounds say when they open**, how many sites there are, what is there, and lead to where one books. From BC Parks, with the day it was read.
