@@ -1131,11 +1131,11 @@ if FINE is not None:
             stand(kind, x, n, b)
     log('detail', BAKE.get('detail', []) + [p.get('name') for _, p in SPOTS], 'brooks', brooks, 'footbridges', footbridges, 'fields', len(games), 'ground', len(more_), 'streets', len(KERB), 'surveyed buildings', len(SURVEY), 'paint', sum(map(len, PAINT.values())), 'cars', cars, 'boats', len(boats), 'things', collections.Counter(list(detail.PROP)[p[3] // 512] for v in PROPS.values() for p in v))
 SV_TREE = STRtree([s[0] for s in SURVEY]) if SURVEY else None
-# everywhere else a street's lines stop short of the streets it meets as well: how far in from each of its ends, for those that have lines
+# everywhere else a street's lines stop short of the streets it meets as well: how far in from each of its ends. One without lines counts too: its ends lie under those of a wider street, and not over them
 _ways = [i for i, r in enumerate(ROADS) if r[1] <= 5]
 for i, ab in zip(_ways, detail.bare([(ROADS[i][0], KERB[i][0] if i in KERB else ROADS[i][3] / 2) for i in _ways])):
-    if any(ab) and i not in BARE and not ROADS[i][4] and (ROADS[i][2] in (MAT['avenue'], MAT['highway']) or ROADS[i][2] == MAT['street'] and ROADS[i][7] > 1): ENDS[i] = ab
-log('streets whose lines stop at a junction', len(ENDS), 'and in detail', len(BARE))
+    if any(ab) and i not in BARE and not ROADS[i][4]: ENDS[i] = ab
+log('streets with bare ends', len(ENDS), 'and in detail', len(BARE))
 
 def surveyed(g):
     """(height, use) of the city's own outline of a building: the one that shares most of its ground, or (None, None)"""

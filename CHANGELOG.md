@@ -10,7 +10,7 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
   The pools now belong to the place. Crossings and stop lines are lit too; they were darker than the road.
 - **No pavement lies across a road any more** at the edges of the map's squares. The page draws the streets of every square after the pavements of all of them.
 - **Lines stop where streets meet, in every neighbourhood** and not only in those drawn in detail. This shows from the next map release that has it.
-- **Engine, for any city:** the first two need no new map.
+- **Engine, for any city:** the first two need no new map. The third is for a map whose streets are split where they meet, as Overture's are; OpenStreetMap's mostly run through.
 
 ### Kalamalka and Wood Lakes (29 December 2026, with the map `0358e5ae8e`)
 
