@@ -94,6 +94,22 @@ Every layer of the Province below was asked at `https://openmaps.gov.bc.ca/geo/p
 
 **On the map now.** 462 names of parks and 56 of nature reserves. Of the 25 provincial parks and reserves in the map, one has a card, Rattlesnake Point in Kalamalka Lake Park.
 
+**Built since** (WS-DISCOVERY, 29 December 2026, Q043 to Q045, after the counts here): cards of 102 parks in Peachland (20), Summerland (19), Penticton (27) and Vernon (36), and of 15 regional parks. Each says who looks after it and links to that body. Names, places and sizes come from the Province's list of local parks; what a park has comes from the towns' and the Regional District's own pages, read through a search engine because the sites could not be opened. A size is given only where nothing better was found.
+
+What was left out of the four towns, and why:
+
+| What | Which | Why |
+|---|---|---|
+| Green space, road ends, trails, water access without a name people use | among them Burdekin Lane, Nixon Road, Thornber, Landry, Horse Beach, Coursier Park, Mt Grady Park, Wiltse Nature Park | land kept free, or a way to the water; the list says no more of it than its outline |
+| Schools, cemeteries, golf, halls, museums, the events centre | all of them | no parks; many have a mark of their own kind |
+| On reserve land, or touching it | Airport Beach, Sudbury Beach, Penticton Rose Garden, Summerland Rodeo Grounds, Ellis Creek Pathway | decision PD-13 |
+| Beaches of Penticton, and dog beaches | Okanagan Beach, Skaha Lake Beach, Marina Way, Three Mile and others | Q038 of WS-TEN |
+| Already on the map with a card or a mark | Polson Park, Ikeda Japanese Garden, SS Sicamous Park, Leir House, FB Jacques Park, Nanaimo Square, BMX Ranger | nothing is there twice |
+| Not the town's to show | DND Army Camp, Truman D. Locheed Park (provincial) | military; Q037 of WS-TEN |
+| Not clear enough | Star Park, Airport Lands, S. Vernon STP, Skaha Lake Middle, Greenwood Drive Parklet, Rotary Point, BX Park | no page of the owner that tells what it is, or where |
+
+Vernon's own site names a few parks that the Province's list lacks, Civic Memorial Park and Creekside Park among them. They have no card, for want of an outline.
+
 **Sources tested**
 
 | Source | Records | What it gives | Terms |
@@ -199,6 +215,8 @@ Only 25% of the length of the Province's active projects lies near a trail we na
 
 **On the map now.** 21 of the 354 named trails are cycleways. The rail trail has its own tour and cards, which stay the only ones. Kinds of cycling route are not told apart.
 
+**Built since** (Q042): the City of Kelowna's existing network as three layers: 967 lines of painted lane, 115 of separated lane and 278 of shared path, made by `cities/kelowna/bake/cycling.mjs`. **Kelowna only**; elsewhere the map does not tell the kinds apart. Nothing says whether a route is safe or easy.
+
 **Sources tested**
 
 | Source | Records | What it gives | Terms |
@@ -219,6 +237,25 @@ Kelowna's list: 306.0 km of painted lane, 16.7 of separated lane, 63.1 of paved 
 ## MAP-021 — Community amenities and facilities
 
 **On the map now.** WS-COURTS marked arenas (13), curling (6), skateparks (11), dog parks (19), markets (7), BMX tracks (5), disc golf (4), courts and marinas. The base map names 10 libraries and 69 schools. These lists do not repeat them.
+
+**Built since** (Q041): marks and cards for 12 libraries, 9 community halls and the 100 schools of the Province's lists (80 public, 20 independent), made by `cities/kelowna/bake/listed.py` into `cities/kelowna/listed.json`. What was left out stands in that file, each with its reason: 52 entries of all four lists.
+
+How complete it is, by municipal boundary:
+
+| | Libraries | Halls | Public schools | Independent |
+|---|---|---|---|---|
+| Kelowna | 4 | 2 | 29 | 10 |
+| West Kelowna | 1 | 1 | 11 | 1 |
+| Lake Country | 1 | 2 | 5 | 0 |
+| Peachland | 1 | 1 | 1 | 0 |
+| Summerland | 1 | 0 | 3 | 2 |
+| Penticton | 1 | 0 | 8 | 2 |
+| Vernon | 1 | 0 | 11 | 2 |
+| Coldstream | 0 | 0 | 4 | 0 |
+| Lumby | 1 | 1 | 2 | 0 |
+| Rural | 1 | 2 | 6 | 3 |
+
+Libraries and schools are complete as far as the lists go. **Halls are not**: the Province's list lacks many, such as East Kelowna, Rutland and Lakeview Heights. A town with none here may well have one.
 
 **Sources tested** (Province; all but the last two are in its "Sites Registry (Open Government Licence)" layer)
 
@@ -245,6 +282,8 @@ At least 11 of the 26 "recreation centres" are fields of the military camp in Ve
 
 **On the map now.** 189 cards; 166 have a text and 108 a link. Kelowna has 138 of them. **Peachland, Summerland, Lumby, Rural south and Rural east have none**, Lake Country has one. The [coverage audit](COVERAGE-AUDIT.md) found names for 408 of the 831 sights it looked at.
 
+**Built since** (Q048, Q049): 24 cards of places: Peachland 4, Summerland 7, Naramata 7, Lumby 6, beside the parks above. A hall, a library or a park that people ask about has its own mark, so it is not told again. Positions come from the base map, the Province's open lists or a published waymark; facts from the page each card links to, or from the town's museum. Not carded, for want of an official source: Lumby's murals, Monashee Family Park, Naramata's Spirit Park, the Adams Bird Sanctuary.
+
 **Sources tested**
 
 | Source | Records | By community | Terms |
@@ -263,6 +302,8 @@ Most historic places are private houses. Only 12 are recognised by the Province 
 ## MAP-023 — Camping and outdoor recreation
 
 **On the map now.** 78 campgrounds, all named. 67 have a web page, 35 of these on the Province's own sites. Only 6 say how many pitches they have. None says when it opens. Camps for members and mobile home parks were left out on purpose.
+
+**Built since** (Q040): 105 places to camp, 57 of them recreation sites with their number of pitches, from the open list (`FTEN_REC_SITE_POINTS_SVW`). A closure is told with the day it was read. Fire bans are linked to and never stated. By area: Kelowna 12, West Kelowna 1, Lake Country 7, Peachland 1, Summerland 3, Penticton 3, Vernon 1, Coldstream 1, Lumby 1, rural north 26, rural centre 25, rural south 7, rural east 15, Thompson-Nicola 2.
 
 **Sources tested**
 

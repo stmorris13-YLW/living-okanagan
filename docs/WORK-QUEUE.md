@@ -40,16 +40,16 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q029 | The phone: panels, places in sight, room for a finger | MAP-008 | implementation | review | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` | Q021, Q006 |
 | Q030 | The first visit: a line that moves, and a trial of coarse heights | MAP-008 | implementation | review | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` | Q021 |
 | Q032 | The first visit: coarse heights first, the full ones after | MAP-008 | implementation | review | authorised by the user, 29 December 2026: coarse heights shown first and the full ones after, built on the branch, then a pull request to main without merging; no map release; branch `claude/sharp-fermat-eyaz83` | Q030 |
-| Q040 | Camping: pitches, closures and the recreation sites that are missing | MAP-023 | implementation | authorised | authorised by the user, 29 December 2026: what the open provincial list gives for the campgrounds on the map (pitches, closure notes), and the recreation sites that are missing: step 4 of the order suggested; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
-| Q041 | Libraries, community halls and the schools that are missing | MAP-021 | implementation | authorised | authorised by the user, 29 December 2026: libraries, community halls and the schools that the map does not name, from the open provincial lists: step 6 of the order suggested; no clinics; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
-| Q042 | Kelowna's cycling network by kind | MAP-020 | implementation | authorised | authorised by the user, 29 December 2026: Kelowna's painted lanes, separated lanes and shared paths as layers of their own, from the City's open list: step 8 of the order suggested; Kelowna only; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
-| Q043 | Parks of Peachland and Summerland | MAP-017 | implementation | authorised | authorised by the user, 29 December 2026: cards of the municipal parks of Peachland and Summerland, with who looks after each and a link, in the form of Q025; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
-| Q044 | Parks of Penticton and Vernon | MAP-017 | implementation | authorised | authorised by the user, 29 December 2026: cards of the municipal parks of Penticton and Vernon, with who looks after each and a link, in the form of Q025; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
-| Q045 | Regional parks of the Central Okanagan | MAP-017 | implementation | authorised | authorised by the user, 29 December 2026: cards of the regional parks of the Central Okanagan, with what the district's own pages say and a link; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
-| Q046 | Watersheds: which sources there are, and what can be built | MAP-028 | assessment | authorised | authorised by the user, 29 December 2026: the assessment of watershed boundaries, streams and flow paths; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
-| Q047 | Climate history: which records there are, and what can be built | MAP-030 | assessment | authorised | authorised by the user, 29 December 2026: the assessment of long weather records in the valley; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
-| Q048 | Peachland and Summerland recognisable: their cards | MAP-022 | implementation | authorised | authorised by the user, 29 December 2026: about ten places each for Peachland and Summerland, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
-| Q049 | Naramata and Lumby recognisable: their cards | MAP-022 | implementation | authorised | authorised by the user, 29 December 2026: up to ten places each for Naramata and Lumby, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q040 | Camping: pitches, closures and the recreation sites that are missing | MAP-023 | implementation | review | authorised by the user, 29 December 2026: what the open provincial list gives for the campgrounds on the map (pitches, closure notes), and the recreation sites that are missing: step 4 of the order suggested; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q041 | Libraries, community halls and the schools that are missing | MAP-021 | implementation | review | authorised by the user, 29 December 2026: libraries, community halls and the schools that the map does not name, from the open provincial lists: step 6 of the order suggested; no clinics; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q042 | Kelowna's cycling network by kind | MAP-020 | implementation | review | authorised by the user, 29 December 2026: Kelowna's painted lanes, separated lanes and shared paths as layers of their own, from the City's open list: step 8 of the order suggested; Kelowna only; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q043 | Parks of Peachland and Summerland | MAP-017 | implementation | review | authorised by the user, 29 December 2026: cards of the municipal parks of Peachland and Summerland, with who looks after each and a link, in the form of Q025; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q044 | Parks of Penticton and Vernon | MAP-017 | implementation | review | authorised by the user, 29 December 2026: cards of the municipal parks of Penticton and Vernon, with who looks after each and a link, in the form of Q025; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q045 | Regional parks of the Central Okanagan | MAP-017 | implementation | review | authorised by the user, 29 December 2026: cards of the regional parks of the Central Okanagan, with what the district's own pages say and a link; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q046 | Watersheds: which sources there are, and what can be built | MAP-028 | assessment | review | authorised by the user, 29 December 2026: the assessment of watershed boundaries, streams and flow paths; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q047 | Climate history: which records there are, and what can be built | MAP-030 | assessment | review | authorised by the user, 29 December 2026: the assessment of long weather records in the valley; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q048 | Peachland and Summerland recognisable: their cards | MAP-022 | implementation | review | authorised by the user, 29 December 2026: about ten places each for Peachland and Summerland, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q049 | Naramata and Lumby recognisable: their cards | MAP-022 | implementation | review | authorised by the user, 29 December 2026: up to ten places each for Naramata and Lumby, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -710,7 +710,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
 | Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: what the open provincial list gives for the campgrounds on the map (pitches, closure notes), and the recreation sites that are missing: step 4 of the order suggested; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | no operator's name or telephone number of a person is taken; every site names its source and date; fire bans are linked to and never stated; nothing is there twice |
@@ -728,7 +728,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
 | Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: libraries, community halls and the schools that the map does not name, from the open provincial lists: step 6 of the order suggested; no clinics; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each kind says how complete it is by community; closed places are left out by a kept list; no hours without a source; symbols differ by shape |
@@ -746,7 +746,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
 | Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: Kelowna's painted lanes, separated lanes and shared paths as layers of their own, from the City's open list: step 8 of the order suggested; Kelowna only; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each kind can be shown alone; the layers say that they cover Kelowna only; the rail trail keeps its own cards and tour |
@@ -764,7 +764,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
 | Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: cards of the municipal parks of Peachland and Summerland, with who looks after each and a link, in the form of Q025; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each card names the manager and a link; no park has two cards; what was left out is listed with the reason |
@@ -782,7 +782,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
 | Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: cards of the municipal parks of Penticton and Vernon, with who looks after each and a link, in the form of Q025; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each card names the manager and a link; no park has two cards; what was left out is listed with the reason |
@@ -800,7 +800,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
 | Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: cards of the regional parks of the Central Okanagan, with what the district's own pages say and a link; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each fact comes from the district's page, with the date it was read; no park has two cards; nothing is said of First Nations land, names or stories (PD-13) |
@@ -818,7 +818,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
 | Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
 | Mode | assessment |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the assessment of watershed boundaries, streams and flow paths; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each source is marked tested or not, with its terms; the steps name their files; no application file changes |
@@ -836,7 +836,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
 | Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
 | Mode | assessment |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the assessment of long weather records in the valley; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | length and gaps of each record are measured; terms are read; no application file changes |
@@ -854,7 +854,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
 | Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: about ten places each for Peachland and Summerland, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each place is one to visit; each fact has a source that is named; each stands where a source puts it; none is on the map twice |
@@ -872,7 +872,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
 | Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: up to ten places each for Naramata and Lumby, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each place is one to visit; each fact has a source that is named; each stands where a source puts it; none is on the map twice |

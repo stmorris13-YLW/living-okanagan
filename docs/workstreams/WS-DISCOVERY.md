@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Task | the ten items of the backlog after those of WS-TEN: Q040 to Q049 |
-| Status | active |
-| In short | camping, libraries and halls, cycling by kind, parks of four towns, regional parks, cards for Peachland, Summerland, Naramata and Lumby, and two assessments: watersheds and climate |
+| Status | ready for validation |
+| In short | ten items built and tested; waits for a yes to join one table of the queue with main, then the builds and the pull request |
 | Branch | `claude/keen-heisenberg-age7ve` |
 | Owner | the session `session_01VtiR9T9rv875A1A2nByAbk` |
 | Owns | none |
@@ -16,14 +16,14 @@
 | Session | LO · DISCOVERY · Ten items after WS-TEN, `session_01VtiR9T9rv875A1A2nByAbk` |
 | Worktree | the session's own container |
 | Agreed shared files | none. WS-TEN owns `main.ts`, `app.ts`, `style.css`, `place.ts`, `layers.ts`, `world.ts` and `overlays.ts`; none of them is changed here |
-| Modifies | `docs/WORK-QUEUE.md` `docs/PRODUCT-BACKLOG.md` `docs/DISCOVERY-DATA.md` `CHANGELOG.md` `web/src/live/outdoors.ts` `tools/bake/outdoors.py` `cities/kelowna/outdoors.json` `cities/kelowna/static/city/outdoors.json` `cities/kelowna/registry/sources.json` `cities/kelowna/DATA_SOURCES.md` |
+| Modifies | `docs/WORK-QUEUE.md` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/DISCOVERY-DATA.md` `docs/NEW_CITY.md` `docs/WATERSHEDS-ASSESSMENT.md` `docs/CLIMATE-ASSESSMENT.md` `CHANGELOG.md` `web/src/live/outdoors.ts` `tests/outdoors.test.ts` `tools/bake/outdoors.py` `tools/bake/test_outdoors.py` `cities/kelowna/city.json` `cities/kelowna/listed.json` `cities/kelowna/bake/listed.py` `cities/kelowna/bake/cycling.mjs` `cities/kelowna/static/city/outdoors.json` `cities/kelowna/static/city/o/` `cities/kelowna/places/regional.json` `cities/kelowna/places/peachland.json` `cities/kelowna/places/summerland.json` `cities/kelowna/places/pentictonparks.json` `cities/kelowna/places/vernonparks.json` `cities/kelowna/places/naramata.json` `cities/kelowna/places/lumby.json` `cities/kelowna/registry/sources.json` `cities/kelowna/tests/listed.test.ts` `cities/kelowna/tests/cycling.test.ts` `cities/kelowna/tests/eyes.test.ts` |
 | Depends on | nothing. WS-TEN adds rows at the same place of the queue: whoever reaches main second puts both in |
-| Tests | none yet |
-| Next action | Q040 to Q047, whose sources can be reached; then Q048 and Q049 |
+| Tests | on this branch, without main as it is now: types clean; Kelowna 972 passed, 2 skipped; Boston 707 passed, 6 skipped; all Python test files passed. Tried once with main (`8fbeb71`) merged in and not committed: types clean, Kelowna 974 passed, Boston 708. **The builds of Kelowna and Boston did not run**: the guard stops builds more than 15 commits behind main. Looked at in a container without a graphics card, at the lowest quality, on the map `c71a60c715`: Peachland, Naramata, Summerland, Lumby, a campground, the cycling layers; day, night, summer, winter, and a phone's size. Not looked at: the new map `7036c27004`, a real phone |
+| Next action | with the user's yes: merge main, join the one table as under Decisions, run `outdoors.py --listed`, the tests and both builds, look at the new map, and open the pull request |
 | Stopped at | not stopped |
-| Done | nothing yet |
-| Not done | all ten |
+| Done | all ten items: 22 more places to camp, pitches and closures (Q040); 12 libraries, 9 halls, 100 schools (Q041); three layers of cycling routes in Kelowna (Q042); cards of 102 parks in four towns (Q043, Q044) and of 15 regional parks (Q045); the assessments of watersheds (Q046) and climate (Q047); 24 cards in Peachland, Summerland, Naramata and Lumby (Q048, Q049). What was left out, and why, is in [DISCOVERY-DATA.md](../DISCOVERY-DATA.md) |
+| Not done | main is not merged in: see Next action. The towns' own sites could not be opened, so what a park has was read through a search engine. `DATA_SOURCES.md` was not made again: it needs a server that reaches every feed. Peachland has 4 cards beside its parks, not ten: no more had an official source |
 | Reviewed | none yet |
-| Defects | none known |
-| Decisions | none |
-| Ready to integrate | no: not built |
+| Defects | a full run of `outdoors.py` changes other things too (courts in a strip north of Vernon), so only `--listed` was used. `pipes.mjs` overwrites the list of layers `o/meta.json`; Q039 of WS-TEN mends it. The base map has Deer Park in Vernon twice, from before. Where a list of WS-TEN and this one meet in `sources.json`, `eyes.test.ts` (the number of layers) and `o/meta.json`, whoever is second puts both in |
+| Decisions | one for the user: how the table of `docs/WORK-QUEUE.md` is joined with main. Proposed: the rows Q029 to Q032 as main has them, then Q040 to Q049 of this branch; nothing else conflicts |
+| Ready to integrate | no: main is not merged in and the builds have not run |
