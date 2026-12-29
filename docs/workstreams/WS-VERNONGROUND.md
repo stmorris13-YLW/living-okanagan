@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Task | Q017 (MAP-058, OPP-001): the ground round Vernon from the federal laser survey, as one piece of land, on a branch only |
+| Task | Q026 (MAP-058, OPP-001): the ground round Vernon from the federal laser survey, as one piece of land, on a branch only |
 | Status | ready for validation |
 | In short | the ground round Vernon from the laser survey |
 | On main | none |
@@ -11,13 +11,13 @@
 | Owns | none |
 | Interfaces | two new settings in `cities/kelowna/bake.json`: `lidar_land`, neighbourhoods whose ground is surveyed together with the land between them, read by `cities/kelowna/bake/terrain.py` (SI-04, the height of the ground); and `docks`, smaller lakes whose docks stand clear of the water, read by `tools/bake/bake.py`. A city without them is baked as before |
 | Kind | new |
-| Queue item | `Q017` |
+| Queue item | `Q026`; in commits up to `2e514b5` it is called Q017, a number that governance hardening had on main first |
 | Authorisation | the user, 29 December 2026: "Yes, start on the ground around Vernon", asked for on a branch only: built from the federal laser survey, with pictures before and after and the new size of the map. No pull request, no merge, no map release |
 | Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another |
-| Modifies | `cities/kelowna/bake/terrain.py` `cities/kelowna/bake/test_terrain.py` `cities/kelowna/bake/test_kettle.py` `cities/kelowna/bake.json` `tools/bake/bake.py` (how a dock is drawn: the same lines are unchanged on WS-NORTHEND's and WS-BEACHES' branches) `docs/KELOWNA.md` `docs/NEW_CITY.md` `docs/WORK-QUEUE.md` (Q017) `docs/regions/north-okanagan.md` `docs/GEOGRAPHIC-OPPORTUNITIES.md` `CHANGELOG.md` this file |
-| Depends on | nothing for the branch. To reach the site it needs a map release, which is a yes of its own |
+| Modifies | `cities/kelowna/bake/terrain.py` `cities/kelowna/bake/test_terrain.py` `cities/kelowna/bake/test_kettle.py` `cities/kelowna/bake.json` `tools/bake/bake.py` (how a dock is drawn: the same lines are unchanged on WS-NORTHEND's and WS-BEACHES' branches) `docs/KELOWNA.md` `docs/NEW_CITY.md` `docs/WORK-QUEUE.md` (Q026) `docs/regions/north-okanagan.md` `docs/GEOGRAPHIC-OPPORTUNITIES.md` `CHANGELOG.md` this file |
+| Depends on | nothing for the branch. To reach the site it needs a map release, which is a yes of its own, and the map-release role, which nobody holds since 29 December 2026 |
 | Tests | on `95ae6b8`: types; Kelowna 557 passed, 2 skipped, on the new map; Boston 472 passed, 6 skipped; Kelowna's build; the bake's own tests, of which `test_canal_at_oyama` fetches from the network and lost its connection in two runs of three. Looked at in Chromium: Kal Beach, Okanagan Landing, Bella Vista, Downtown Vernon, Adventure Bay, Swan Lake, Oyama and the edge of Priest's Valley 6 by day in winter, Downtown and Kal Beach at night at a phone's size. Not looked at: summer |
 | Next action | the user looks at the pictures, and says whether it goes into a map release |
 | Stopped at | `95ae6b8` |
