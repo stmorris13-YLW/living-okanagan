@@ -1,0 +1,136 @@
+# How heavy the map is, and whether the site is well
+
+Two checks, both run by hand. One measures ten fixed views and says when something got heavier than before. The other asks a running site
+whether it and its feeds are well. Neither knows anything about visitors, and neither uses a paid service.
+
+## The ten views
+
+Start the page (`CITY=kelowna npm run dev`), then in another window:
+
+```sh
+CITY=kelowna node tools/dev/perf.mjs views            # measure, and compare with the last kept run
+CITY=kelowna node tools/dev/perf.mjs views --keep     # the same, and keep it for next time
+```
+
+It ends with **0** when nothing got worse, **1** when something did, and **2** when it could not be told: the measuring failed, or a view was
+left out, or the two runs are of different kinds. The first run of a kind ends with 0, and says that there is nothing to compare it with.
+
+More, when needed:
+
+| Wanted | Say |
+|---|---|
+| Only some views, so that a slow or shared machine is not taken for long | `--only 1,2 --out run.json`, then `--only 3 --out run.json` and so on: they are joined |
+| A picture of each view, to see that it shows what it should | `--pictures folder` |
+| Another address or quality, or another size | `--url`, `--tier low`, `--size 1920x1080` |
+| Two runs compared | `node tools/dev/perf.mjs compare before.json after.json` |
+| How far runs of one and the same state differ | `node tools/dev/perf.mjs spread a.json b.json c.json` |
+| Where the frame time of one view goes (needs a graphics card) | `node tools/dev/perf.mjs "x,z,dist,az,tilt"` |
+
+The views are in `cities/<id>/perf.json`, each with its place, its hour, and a season if it needs one. A city without that file is measured on
+the first ten of its saved places. Changing a view ends its history, so add no view lightly: there are always ten.
+
+**To see what a change costs**: measure before it with `--out before.json`, after it with `--out after.json`, and compare the two. Nothing has
+to be kept for that.
+
+## What the numbers mean
+
+| Number | What it is | Counts as worse from |
+|---|---|---|
+| map files, map kB | what a first visit straight to this view fetches of the map, as sent | 5 %, and 5 files or 150 kB |
+| page kB | the page's own code. From the dev server this is unpacked and far more than visitors get | 5 % and 50 kB |
+| draw calls, triangles | what one whole frame draws, with its shadows and reflections. A graphics card's work grows with them | 5 %, and 12 calls or 40,000 triangles |
+| shapes, textures, tiles held | what the graphics card has to keep | 5 %, and 15 shapes or 2 MB; for textures 10 %, and 2 |
+| memory of the page | what the page holds after tidying up | 10 % and 10 MB, in the same browser only |
+| errors and failed files | anything the page stumbled on | one |
+| time to the whole view | from opening the address until every tile of the view is there | 40 % and 1.5 s, with a graphics card only |
+| time of a frame | the time between two pictures; 16.7 ms is 60 a second | 20 % and 1.5 ms, with a graphics card only |
+
+A change has to pass both the share and the size, so that a small number may move without an alarm. The limits are in `LIMITS` in
+`tools/dev/perf-judge.mjs`. They are a proposal, not yet approved (question 1 [below](#what-you-have-to-decide)): the counted ones are well clear of the spread below, and the two times are a guess,
+because nobody has run this on a machine with a graphics card yet.
+
+So that two runs see the same, the day, the hour and the quality are fixed, and the page is told that the server is away. **Buses, aircraft,
+radar and everything else from a feed are therefore not measured.** Nor is the distant land of the whole map, which the page goes on
+fetching once a view is complete: it is the same for every view.
+
+## What a machine without a graphics card can tell
+
+A cloud container has none, and neither have GitHub's machines. The processor draws instead, and one frame takes seconds.
+
+- **It can tell** files, sizes, draw calls, triangles, what is held, errors. These are counted, not timed, and come out the same however
+  busy the machine is.
+- **It cannot tell** how smooth the map is, or how fast it opens. Both times are printed with a star, kept, and never judged.
+- So it misses a change that draws the same amount in a costlier way: a heavier shader, more light passes, a slow script. For that, run it
+  on a computer with a screen and a graphics card.
+
+Every run says what it was made on, and is compared only with one of the same city, map, page (built, or from the dev server), quality,
+size and kind of machine. Without a card every machine is one kind. With one, the card and the processor have to be the same. After a new
+map there is nothing to compare with until a run on it is kept: read the two side by side instead.
+
+## Where results are kept
+
+`tools/perf/kept/<city>/`, one small file for each kept run (under 4 kB), in git. A cloud session loses everything that is not pushed, and a
+result is worth something only next to the commit it was made on. A file for each run, so that two branches never touch the same one. Only
+whole runs are kept, and only with `--keep`: one after each map release, and one when a heavier picture has been accepted. Everything else
+goes where `--out` says; `data/` is ignored by git and a good place.
+
+A run is compared with the newest kept one of its kind. If it is also worse than the first of that kind, that is printed too, for a slow
+creep that no single step gives away.
+
+## The first results
+
+29 December 2026, the map of 26 December (8b7dcfbd47), commit 686c5af, in a cloud container without a graphics card, from the dev server, at high
+quality. The whole table is the first file in `tools/perf/kept/kelowna/`.
+
+| View | Map, MB | Draw calls | Triangles, millions |
+|---|---|---|---|
+| Opening view | 14.2 | 528 | 2.1 |
+| Downtown Kelowna | 14.7 | 367 | 4.0 |
+| Downtown Kelowna at night | 14.7 | 332 | 2.9 |
+| The Sails and the marina | 12.8 | 341 | 4.3 |
+| Knox Mountain | 15.6 | 499 | 3.8 |
+| Kelowna Airport | 11.4 | 319 | 1.0 |
+| Big White runs in snow | 9.1 | 221 | 1.2 |
+| Downtown Vernon | 10.5 | 168 | 1.1 |
+| Penticton | 12.0 | 462 | 1.4 |
+| Whole valley | 14.8 | 1,525 | 2.0 |
+
+**Spread.** Two runs of the same state, with other work going on on the machine, gave the same number in every view for everything that is counted, the memory
+of the page included. The two times differed by up to 23 %, which is why they are not judged there. How much more it moves on another day or in
+another container is not known yet; the limits leave room for it.
+
+**Does it flag?** With trees drawn a third further out, on purpose, Knox Mountain came out 8 % up in files, 9 % in draw calls and 12 % in triangles, and the
+run ended with 1.
+
+## Is the site well?
+
+```sh
+node tools/dev/site.mjs https://living-okanagan.onrender.com
+```
+
+It asks `/api/health` and `/api/sources`, once each, and puts no load on the site.
+
+| It says | Ends with | When |
+|---|---|---|
+| well | 0 | the site answers and its feeds do. A feed that waits for a key, or has only just missed a turn, is mentioned and is no fault |
+| works, but look at this | 1 | a feed fails, or has been silent for more than three of its turns and more than half an hour |
+| NOT WELL | 2 | no answer, no feed works, or more than a third of the feeds are silent at once |
+
+`--json` gives the same in one line for another program. It does not see whether the page itself draws: for that, open it.
+
+The live site sleeps after 15 minutes without visitors, and this check wakes it, which uses up the free hours of its plan. A few times a day
+does no harm; every few minutes would keep it awake for good.
+
+## What you have to decide
+
+| No. | Question | Recommendation |
+|---|---|---|
+| 1 | Are the limits right: 5 % for what is counted, 10 % for textures and memory? | **Yes, for now.** Two runs of one state came out the same, and a change of 8 % on purpose was caught |
+| 2 | Should the site be checked by itself? | **Yes, twice a day**, by a free GitHub workflow that fails, and so writes to you, only when the site is NOT WELL. It would wake the sleeping site twice a day. It is a new workflow and needs a yes of its own |
+| 3 | Will the ten views be run once on a computer with a graphics card? | **Yes, once, after the next release.** Only that shows how smooth the map is |
+
+## The other tools
+
+`tools/dev/soak.mjs` watches one page for minutes and restarts the server on the way; it shows a leak. `tools/dev/loadtest.mjs` sends many
+visitors to a server at once: **only ever to your own**, never to the live site. `tools/dev/load.mjs` times a first visit over a slow line.
+The first lines of each say how to call it.

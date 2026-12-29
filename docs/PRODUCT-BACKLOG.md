@@ -1531,7 +1531,7 @@ Accepted when:
 | Value and outcome | Slowdowns and failures are noticed before visitors complain. |
 | Scope | A repeatable performance run on fixed views, results kept over time, and a simple check that the live site and its feeds are well. |
 | Not included | Tracking individual visitors; paid monitoring services without the user's yes. |
-| What exists today | `tools/dev/perf.mjs`, `soak.mjs` and `loadtest.mjs` exist and are run by hand. `/api/health` exists. No results are kept. GitHub's checks run on pull requests and on main (types, tests, build), and measure no speed. |
+| What exists today | Ten fixed views measured and compared by one command, results kept in git, and a check of a site and its feeds: [how heavy the map is](PERFORMANCE.md), built on the branch of [WS-BATCH](workstreams/WS-BATCH.md). Run by hand. Smoothness has not been measured: that needs a computer with a graphics card. GitHub's checks measure no speed. |
 | Depends on | Hard: none. Soft: none |
 | Data | None. |
 | Technical | Runs without a graphics card measure loading and draw calls, not real frame rate; say which. |
@@ -1610,7 +1610,7 @@ Accepted when:
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-01, SI-03 |
 | Data | None. |
 | Technical | The engine names no place, and other cities use it. Any change has to be possible in small steps, each leaving every city as it was. |
-| Existing work | Q003, and Q026 for two faults it found, built on the branch of [WS-BATCH](workstreams/WS-BATCH.md). |
+| Existing work | Q003, and Q028 for two faults it found, built on the branch of [WS-BATCH](workstreams/WS-BATCH.md). |
 | To look at | None for the assessment. Later: identical pictures before and after each step. |
 
 Accepted when:
