@@ -1,5 +1,5 @@
 {
- "v": "d136bb2ecc",
+ "v": "69971e18af",
  "overlays": [
   {
    "id": "watermains",
@@ -74,6 +74,27 @@
    "color": "#8b5cf6",
    "group": "Streets",
    "note": "mapped, the Province’s list of 20 August 2025: Kelowna, Penticton, Vernon"
+  },
+  {
+   "id": "bikelanes",
+   "name": "Cycling: painted lanes",
+   "color": "#e08a3c",
+   "group": "Streets",
+   "note": "306 km, each side of a road counted; Kelowna only"
+  },
+  {
+   "id": "cycletracks",
+   "name": "Cycling: lanes apart from traffic",
+   "color": "#35a866",
+   "group": "Streets",
+   "note": "17 km; Kelowna only"
+  },
+  {
+   "id": "sharedpaths",
+   "name": "Cycling: paths shared with walkers",
+   "color": "#9a6ad6",
+   "group": "Streets",
+   "note": "107 km, 43 of it not paved; Kelowna only"
   }
  ]
 }

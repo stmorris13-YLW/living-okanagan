@@ -44,9 +44,9 @@ export function ofNotice(o: Pick<Observation, 'certainty' | 't' | 'sources'>, li
 
 /** The record that stands for the pages named on each card, by layer: a page that has no record of its own is one of those. */
 const PAGES: Record<string, string> = { landmarks: 'landmark-pages', golf: 'golf-course-pages' };
-/** The record of whoever a card names, if it is one alone, with the name and address the card gives where the record is of several and names another first: "OpenStreetMap" is "OpenStreetMap contributors", "Overture Maps (2026-12)" the "Overture Maps Foundation". */
+/** The record that has the address a card gives, or else that of whoever the card names, if it is one alone, with the name and address the card gives where the record is of several and names another first: "OpenStreetMap" is "OpenStreetMap contributors", "Overture Maps (2026-12)" the "Overture Maps Foundation". */
 function named(name: string, url: string | undefined, l: SourceRecord[]): SourceRecord | undefined {
-  const n = name.replace(/\s*\(.*$/, '').toLowerCase(), at = (r: SourceRecord) => r.provider.toLowerCase().split(/\s*[;,(]\s*/).findIndex((p) => p === n || p.startsWith(n + ' ')), hits = l.filter((r) => at(r) >= 0);
+  const n = name.replace(/\s*\(.*$/, '').toLowerCase(), at = (r: SourceRecord) => r.provider.toLowerCase().split(/\s*[;,(]\s*/).findIndex((p) => p === n || p.startsWith(n + ' ')), hits = l.filter((r) => at(r) >= 0), there = l.filter((r) => url && r.docs === url); if (there.length === 1) return there[0];
   const r = hits.length === 1 ? hits[0] : undefined; return r && at(r) > 0 ? { ...r, id: `${r.id}:${n}`, name, provider: name, docs: url ?? r.docs } : r;
 }
 /**
@@ -57,6 +57,8 @@ export function ofPlace(layers: string[], from: From | undefined, live: LiveStat
   // each record as it answers for this place, whichever of the layers it stands under
   const l = layers.flatMap((id) => recs.filter((r) => r.shows?.includes(id)).map((r): SourceRecord => ({ ...r, shows: ['*'], basis: typeof r.basis === 'object' ? r.basis[id] : r.basis }))).filter((r, i, a) => a.findIndex((q) => q.id === r.id) === i);
   const page = l.find((r) => layers.some((id) => PAGES[id] === r.id)), mine = (from ?? []).flatMap(([n, u]) => named(n, u, l) ?? (page ? { ...page, id: 'page:' + n, name: n, provider: n, docs: u ?? null } : []));
+  // a page read for one place alone, on a day the card tells, has no record of its own
+  if (!page) for (const [n, u] of from ?? []) { const day = /^(.*) \(read (\d{4}-\d\d-\d\d)\)$/.exec(n); if (day && !named(n, u, l)) mine.push({ id: 'page:' + n, name: day[1], provider: day[1], docs: u ?? null, license: 'not known', status: 'baked', shows: ['*'], basis: 'recorded', asOf: day[2] } as SourceRecord); }
   if (mine.length) { const t = trustOf('*', live, mine.filter((r, i) => mine.findIndex((q) => q.id === r.id) === i)); return { basis: t.basis, age: ageWords(t, now), ill: !!t.ill.length, who: sourceWords(t), trust: t }; }
   const t = trustOf('*', live, l), dates = new Set(t.sources.map((s) => s.asOf)), n = t.sources.length;
   return { basis: t.basis, age: n && dates.size === 1 ? ageWords(t, now) : '', who: n > 1 ? `one or more of ${n} sources` : sourceWords(t), trust: t, ...(n > 1 ? { all: LAYERS.find((x) => x.id === layers[0])?.name ?? GROUND[layers[0] as keyof typeof GROUND] ?? '' } : {}) };

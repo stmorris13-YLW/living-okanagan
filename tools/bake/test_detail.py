@@ -33,6 +33,13 @@ def test_junctions_and_roundabouts():
     a = np.linspace(0, 2 * math.pi, 25); c = np.column_stack([14 * np.cos(a), 14 * np.sin(a)]); c[-1] = c[0]; assert len(D.roundabouts([LineString(c[:13]), LineString(c[12:])])) == 1
     assert not D.roundabouts([LineString([(0, 0), (90, 0)]), LineString([(90, 0), (90, 20)]), LineString([(90, 20), (0, 20)]), LineString([(0, 20), (0, 0)])])
 
+def test_lines_stop_where_another_street_crosses():
+    main = [(LineString([(0, 0), (100, 0)]), 6.0), (LineString([(100, 0), (200, 0)]), 6.0)]; side = (LineString([(100, 90), (100, 0)]), 4.0)
+    assert np.allclose(D.bare(main + [side]), [(0, 5), (5, 0), (0, 7)])                # as far as the other one's roadway reaches, and a metre; the free ends keep their lines
+    assert np.allclose(D.bare(main), 0)                                                # a street in two pieces is no junction
+    ramp = (LineString([(100, 0), (200, 12)]), 3.0); assert np.allclose(D.bare(main + [ramp]), 0)            # nor is a ramp that leaves almost straight on
+    short = (LineString([(100, 4), (100, 0)]), 4.0); assert np.allclose(D.bare(main + [short])[2], (0, 4))   # never more than there is of it
+
 def test_a_crossing_split_at_a_refuge_is_squared():
     u = np.array([0.0, 1.0]); t = math.radians(12); got = D.paired([(np.array([-4.0, 0.0]), np.array([math.sin(t), math.cos(t)]), 6.0), (np.array([4.0, 0.0]), np.array([-math.sin(t), math.cos(t)]), 6.0)])
     assert all(abs(abs(np.dot(g[1], u)) - 1) < 1e-6 for g in got); lo = [g[0][0] - g[2] for g in got]; hi = [g[0][0] + g[2] for g in got]; assert abs(hi[0] - lo[1]) < 1e-6 and lo[0] == -10 and hi[1] == 10

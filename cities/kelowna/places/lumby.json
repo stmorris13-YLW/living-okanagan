@@ -1,0 +1,12 @@
+{
+  "order": 148,
+  "places": [],
+  "landmarks": [
+    {"name": "Lumby Museum", "kind": "Museum", "at": [38407, 40417], "km": 1.6, "about": "Objects of Lumby and the country round it, kept by the Lumby and District Historical Society.", "link": ["Regional District of North Okanagan", "https://www.rdno.ca/node/1324"]},
+    {"name": "Oval Park", "kind": "Town park", "at": [38326, 40508], "km": 2.4, "about": "Playing fields, a ball diamond, a running track, a skatepark, courts, a playground and a spray park that runs from Victoria Day to Labour Day. The village's market is held here too.", "link": ["Regional District of North Okanagan", "https://www.rdno.ca/services/white-valley-parks-recreation-and-culture"]},
+    {"name": "Lumby outdoor pool", "kind": "Pool", "at": [38363, 40422], "km": 1.2, "about": "A pool of 25 metres with five lanes, open in summer.", "link": ["Regional District of North Okanagan", "https://www.rdno.ca/services/white-valley-parks-recreation-and-culture"]},
+    {"name": "Pat Duke Memorial Arena", "kind": "Arena", "at": [38436, 40589], "km": 1.6, "about": "The village's ice rink. Looked after by the Regional District of North Okanagan.", "link": ["Regional District of North Okanagan", "https://www.rdno.ca/services/white-valley-parks-recreation-and-culture"]},
+    {"name": "Salmon Trail", "kind": "Trail along the creeks", "at": [37750, 39698], "km": 2.4, "about": "Flat paths along Bessette and Duteau Creeks, where coho and chinook salmon spawn after the long way up from the ocean. Walks of 1 to 8 kilometres start from the middle of the village.", "link": ["Village of Lumby", "https://lumby.ca/outdoor-adventures/"]},
+    {"name": "Monashee Arts Council / Village Gallery", "kind": "Gallery", "at": [38141, 40092], "km": 1.6, "about": "The home of the Monashee Arts Council since 2020, with a new show about every month.", "link": ["Arts Council of the North Okanagan", "https://acno.ca/?p=9817"]}
+  ]
+}

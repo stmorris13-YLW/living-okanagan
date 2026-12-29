@@ -99,7 +99,7 @@ describe('the list of layers', () => {
   });
   it('keeps the pipes when a layer of the network is made again, and can begin with nothing', () => {
     const d = dir(), was = read('meta.json', d), quiet = vi.spyOn(console, 'log').mockImplementation(() => {}); put([{ id: 'net-airports', name: 'Airports', color: '#000000', note: 'new', points: [[1, 2]] }], d);
-    const now = read('meta.json', d); expect(now.overlays).toHaveLength(was.overlays.length); expect(now.overlays.slice(0, 3)).toEqual(was.overlays.slice(0, 3)); expect(now.overlays.at(-1).note).toBe('new'); expect(read('net-airports.json', d)).toEqual({ points: [1, 2] });
+    const now = read('meta.json', d); expect(now.overlays).toHaveLength(was.overlays.length); expect(now.overlays.slice(0, 3)).toEqual(was.overlays.slice(0, 3)); expect(now.overlays.find((o: { id: string }) => o.id === 'net-airports').note).toBe('new'); expect(read('net-airports.json', d)).toEqual({ points: [1, 2] });
     rmSync(join(d, 'meta.json')); put([{ id: 'one', name: 'One', color: '#000000', note: '', lines: [[[0, 0], [9, 9]]] }], d); quiet.mockRestore(); expect(read('meta.json', d).overlays.map((o: { id: string }) => o.id)).toEqual(['one']);
   });
   it('changes its version when any file changes', () => { const d = dir(), quiet = vi.spyOn(console, 'log').mockImplementation(() => {}); put([], d); const a = read('meta.json', d).v; writeFileSync(join(d, 'sewers.json'), '{"lines":[]}'); put([], d); quiet.mockRestore(); expect(read('meta.json', d).v).not.toBe(a); });

@@ -90,6 +90,17 @@ def junctions(roads):
         for e, q in ((0, c[0]), (1, c[-1])): at[round(q[0]), round(q[1])].append((i, e, q))
     return [(float(v[0][2][0]), float(v[0][2][1]), [(i, e) for i, e, _ in v]) for v in at.values() if len(v) >= 3]
 
+def bare(roads):
+    """How far in from each end of a street the roadways it meets there reach, and a metre more: no line is painted so far. `roads` are
+    (line, half its width); a street that runs on in the same direction does not count. [(from its start, from its end)], together never more than its length"""
+    lead = lambda i, e: tangent(roads[i][0], roads[i][0].length * e); at = {}
+    for _, _, ends in junctions(roads):
+        way = [lead(i, e) for i, e in ends]
+        for (i, e), u in zip(ends, way): at[i, e] = max([roads[k][1] for (k, _), v in zip(ends, way) if k != i and abs(np.dot(v, u)) < .8], default=0.0)
+    out = []
+    for i, (g, _) in enumerate(roads): a, b = (at.get((i, e), 0.0) and at[i, e] + 1.0 for e in (0, 1)); k = min(1.0, g.length / max(a + b, 1e-6)); out.append((a * k, b * k))
+    return out
+
 def crossing(p, u, half, kind):
     """The white paint of a crossing at p on a road running along u: bars along the traffic, or a line either side of the walk"""
     v = np.array([-u[1], u[0]]); p = np.asarray(p, float); across = half - .35

@@ -15,6 +15,7 @@ import { download } from './download.ts';
 import { Finer, type FineMeta } from './finer.ts';
 import { plant, type Wood } from './canopy.ts';
 import { shallowsMaterial } from './shallows.ts';
+import { streetsFrom } from './streets.ts';
 import { propDepth, propGeometry, propMaterial, REACH, runsOf } from './props.ts';
 import { lampMaterial, treeDepth, treeGeometry, treeMaterial, treeUniforms } from './trees.ts';
 
@@ -149,7 +150,14 @@ export class City {
       { const w = s.wp ? new Int16Array((s.wp.length / 4) * 3) : null; if (w) for (let i = 0, j = 0; i < s.wp.length; i += 4) { w[j++] = s.wp[i]; w[j++] = s.wp[i + 1]; w[j++] = s.wp[i + 2]; } this.lakes.set(`${t.tx}_${t.ty}`, w); }
       if (s.bp) add(new THREE.Mesh(geom(s.bp, s.ba, s.bi, R, Y), this.mats.base), 0);
       if (s.wp) { add(new THREE.Mesh(geom(s.wp, s.wa, s.wi, R, Y), this.mats.water), 4); (t as any).wet = this.wet(t); }
-      if (s.op) add(new THREE.Mesh(geom(s.op, s.oa, s.oi, R, Y), this.mats.overlay), 1);
+      if (s.op) {
+        const from = streetsFrom(s.oa, s.oi), n = s.oi.length, under = geom(s.op, s.oa, s.oi, R, Y);
+        if (from < n) {   // its streets, over the pavements of every tile: the same corners, drawn in two parts
+          const ways = new THREE.BufferGeometry(); for (const k of ['pos4', 'attr']) ways.setAttribute(k, under.getAttribute(k)); ways.setIndex(under.getIndex()); ways.boundingSphere = under.boundingSphere!.clone();
+          under.setDrawRange(0, from); ways.setDrawRange(from, n - from); add(new THREE.Mesh(ways, this.mats.overlay), 1.5);
+        }
+        if (from) add(new THREE.Mesh(under, this.mats.overlay), 1);
+      }
       if (s.rp) add(new THREE.Mesh(geom(s.rp, s.ra, s.ri, R, Y), this.mats.overlay), 2);   // streets drawn in detail, over the pavements of every tile
       if (s.sp) add(new THREE.Mesh(geom(s.sp, s.sa, s.si, R + 500, Y), this.mats.structure), 6, true);
       if (s.hp) add(new THREE.Mesh(geom(s.hp, s.ha, s.hi, R, Y), shallowsMaterial), 10);   // the water over a beach, after the lake it lies on

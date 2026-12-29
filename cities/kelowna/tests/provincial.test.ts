@@ -20,7 +20,7 @@ describe('the provincial parks', () => {
     for (const c of cards) { expect(c.about, c.name).toContain('Looked after by BC Parks'); expect(c.link[0]).toBe('BC Parks'); expect(c.link[1], c.name).toMatch(/^https:\/\/bcparks\.ca\/[a-z-]+\/$/); }
     expect(new Set(cards.map((c) => c.link[1])).size).toBe(22);
   });
-  it('gives no park a second card or a second name', () => { for (const c of cards) expect(all.filter((m) => park(m.name) === park(c.name)).map((m) => m.name)).toEqual([c.name]); });
+  it('gives no park a second card or a second name', () => { for (const c of cards) expect(all.filter((m) => park(m.name) === park(c.name) && Math.hypot(m.at[0] - c.at[0], m.at[1] - c.at[1]) < 5000 /* Penticton has an Okanagan Lake Park of its own */).map((m) => m.name)).toEqual([c.name]); });
   it('tells no rule that nobody has read, and takes no mark for an entrance', () => {
     for (const c of cards) { expect(c.about, c.name).not.toMatch(/\b(dogs?|pets?|camp\w*|fires?|open from|closed|season|allowed|e-?bikes?)\b/i); expect(c.about).toContain('The mark does not show an entrance.'); if (c.kind === 'Ecological reserve') expect(c.about).toContain('Whether visitors may go in is not known here'); }
   });

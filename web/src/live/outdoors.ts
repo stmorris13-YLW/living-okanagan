@@ -17,8 +17,8 @@ import type { Spot } from './world.ts';
 export interface Ground { n: string; x: number; y: number; k: Record<string, number>; l: number; /** how many are of artificial turf */ t?: number; /** its floodlights stand where they really are */ m?: number }
 export interface Marina { n: string; x: number; y: number; /** boats its docks have room for, as mapped */ b: number }
 export interface Maker { k: string; n: string; x: number; y: number; a?: string; u?: string }
-export interface Visit { k: string; /** none where the map gives none */ n: string; x: number; y: number; /** the park or the lake it is at */ p?: string; a?: string; u?: string; /** pitches of a campground */ c?: number; /** what is known of its days or its closing */ t?: string; /** what of the model that stands there is a reading */ d?: string }
-export interface OutdoorsFile { v: string; courts: Court[]; /** floodlights whose place is known: [x, n] */ masts?: [number, number][]; grounds: Ground[]; trails: Trail[]; marinas: Marina[]; /** names the base map may still have for places that closed or are called otherwise now: [name, x, n] */ former?: [string, number, number][]; tiles: Record<string, DockTile>; makers: Maker[]; visits?: Visit[] }
+export interface Visit { k: string; /** none where the map gives none */ n: string; x: number; y: number; /** the park or the lake it is at */ p?: string; a?: string; u?: string; /** pitches of a campground */ c?: number; /** what is known of its days or its closing */ t?: string; /** what of the model that stands there is a reading */ d?: string; /** the list it is from, where that is not the map: a key of `lists` */ s?: string; /** the list its pitches and its note are from */ b?: string; /** its place is only that of its address */ g?: number }
+export interface OutdoorsFile { v: string; courts: Court[]; /** floodlights whose place is known: [x, n] */ masts?: [number, number][]; grounds: Ground[]; trails: Trail[]; marinas: Marina[]; /** names the base map may still have for places that closed or are called otherwise now: [name, x, n] */ former?: [string, number, number][]; tiles: Record<string, DockTile>; makers: Maker[]; visits?: Visit[]; /** lists that places here are from: their name, where they are published, and the day they were read */ lists?: Record<string, [name: string, url: string, read: string]>; /** where fires are allowed now: linked to from a campground, never told */ fires?: string }
 export interface Hood { n: string; a: number; r: [number, number][] }
 
 /** a sport's name, and what its ground is called: one, and more than one */
@@ -30,6 +30,8 @@ const VISIT: Record<string, [layer: string, kind: string, plain: string, hi: num
   market: ['markets', 'Farmers market', 'Farmers market', 2.2, 'The days it is held are not known here'], campground: ['camps', 'Campground', 'Campsites', 2.6, 'Its season, and whether it has room or takes visitors, are not known here'],
   arena: ['arenas', 'Arena', 'Arena', 1.8, 'When the ice is in, and open to all, is not known here'], curling: ['arenas', 'Curling club', 'Curling rink', 1.4, 'When it is open is not known here'], skatepark: ['skateparks', 'Skatepark', 'Skatepark', 1.4, 'Hours are not known here'], bmx: ['skateparks', 'Bike track', 'Bike track', 1.4, 'Whether it is open to all is not known here'],
   discgolf: ['discgolf', 'Disc golf course', 'Disc golf course', 1.8, 'The place is that of its listing, and the holes are not on the map'], dogpark: ['dogparks', 'Dog park', 'Dog park', 1.4, 'Its rules and hours are not known here'],
+  library: ['libraries', 'Library', 'Library', 2.2, 'Its hours are not known here'], hall: ['halls', 'Community hall', 'Community hall', 1.8, 'When it is open, and whether it can be hired, are not known here'],
+  school: ['schools', 'Public school', 'School', 1.1, 'Which years it teaches, and who may use its grounds, are not known here'], independent: ['schools', 'Independent school', 'School', 1.1, 'Which years it teaches, and whom it takes, are not known here'],
 };
 /** a length on the ground: "850 m", "12.4 km"; "2,800 ft", "7.7 mi" */
 export const far = (m: number) => { const u = METRIC ? m / 1000 : m / 1609.344; return u < (METRIC ? 1 : 0.2) ? tall(m) : `${u.toLocaleString(LOCALE, { maximumFractionDigits: u < 20 ? 1 : 0 })} ${METRIC ? 'km' : 'mi'}`; };
@@ -58,6 +60,7 @@ export class Outdoors {
     const visits = (l: string) => (f.visits ?? []).filter((v) => VISIT[v.k]?.[0] === l).length;
     add('markets', 'Farmers markets', 'City life', 'basket', '#5a8f3c', 9, visits('markets')); add('arenas', 'Arenas & curling', 'City life', 'skate', '#4a78a8', 9, visits('arenas')); add('skateparks', 'Skateparks & bike tracks', 'City life', 'board', '#7a6a9c', 5, visits('skateparks'));
     add('camps', 'Campgrounds', 'Nature', 'tent', '#3f7a5a', 12, visits('camps')); add('discgolf', 'Disc golf', 'Nature', 'disc', '#a8763a', 7, visits('discgolf')); add('dogparks', 'Dog parks', 'Nature', 'paw', '#8f6b4a', 4, visits('dogparks'));
+    add('libraries', 'Libraries', 'City life', 'book', '#5b6fa8', 9, visits('libraries')); add('halls', 'Community halls', 'City life', 'venue', '#8a5f7a', 8, visits('halls')); add('schools', 'Schools', 'City life', 'flag', '#4f7f8a', 2.6, visits('schools'));
     const s = this.en.scene; this.docks = new Docks(this.en, f.tiles); s.add(this.docks.group);
     this.en.city.whenExact(() => { this.trails = new Trails(f.trails, h); s.add(this.trails.group); }); this.en.city.whenExact(() => { this.courts = new Courts(f.courts, h, f.masts); s.add(this.courts.group); }); return f;
   }
@@ -101,9 +104,11 @@ export class Outdoors {
     const m = this.file!.makers[i]; return { id: `maker:${i}`, n: m.n, k: MAKER[m.k][1], x: m.x, z: -m.y, w: 1, layers: [MAKER[m.k][0]], card: () => ({ dist: 900, site: m.u, open: 'Opening hours, and whether it takes visitors, are not known here: ask before you go.', rows: [['Address', m.a], this.stands(m.x, m.y)], from: this.source.slice(1) }) };
   }
   private called(v: Visit) { const at = v.p || hoodAt(this.en.city.meta.hoods, v.x, v.y); return v.n || (at ? `${VISIT[v.k][2]}, ${at}` : VISIT[v.k][2]); }
+  /** a list, with the day it was read: the map is asked for again at every bake, a list only now and then */
+  private list(k: string): From { const l = this.file!.lists?.[k]; return l ? [[`${l[0]} (read ${l[2]})`, l[1]]] : []; }
   visit(i: number): Poi {
-    const v = this.file!.visits![i], [on, kind, , , ask] = VISIT[v.k];
-    return { id: `visit:${i}`, n: this.called(v), k: kind, x: v.x, z: -v.y, w: v.n ? 1 : 0.5, layers: [on], card: () => ({ dist: v.k === 'campground' ? 1100 : 700, site: v.u, open: `${v.t ? `${v.t}. This may have changed since` : ask}: ask before you go.`, rows: [['Address', v.a], ['Room for', v.c && `${v.c.toLocaleString(LOCALE)} parties, as mapped`], this.stands(v.x, v.y)], ...(v.d ? { shape: 'representative' as const, drawn: v.d } : {}), from: this.source }) };
+    const v = this.file!.visits![i], [on, kind, , , ask] = VISIT[v.k], fires = v.k === 'campground' && this.file!.fires;
+    return { id: `visit:${i}`, n: this.called(v), k: kind, x: v.x, z: -v.y, w: v.n ? 1 : 0.5, layers: [on], card: () => ({ dist: v.k === 'campground' ? 1100 : 700, site: v.u, open: `${v.t ? `${v.t}. This may have changed since` : ask}: ask before you go.`, rows: [['Address', v.a], ['Room for', v.c && `${v.c.toLocaleString(LOCALE)} ${v.c === 1 ? 'party' : 'parties'}, as ${v.s || v.b ? 'listed' : 'mapped'}`], this.stands(v.x, v.y)], ...(v.d ? { shape: 'representative' as const, drawn: v.d } : v.g ? { drawn: 'The mark stands at its address, which can be some way from its door.' } : {}), ...(fires ? { acts: [['Fire bans now', () => { window.open(fires, '_blank', 'noopener'); }]] as [string, () => void][] } : {}), from: v.s === undefined ? [...this.source, ...this.list(v.b ?? '')] : this.list(v.s) }) };
   }
   marina(i: number): Poi {
     const m = this.file!.marinas[i]; return { id: `marina:${i}`, n: m.n, k: 'Marina', x: m.x, z: -m.y, w: 1, layers: ['docks'], card: () => ({ dist: 900, rows: [['Room for', m.b > 9 ? `about ${(m.b > 100 ? Math.round(m.b / 10) * 10 : m.b).toLocaleString(LOCALE)} boats, reckoned from the docks on the map` : null], ['The lake now', this.lake()]], drawn: 'The docks are as mapped. The boats are simulated: nobody publishes which are in.', from: this.source }) };

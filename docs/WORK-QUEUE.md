@@ -39,7 +39,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q028 | Two faults of the layers: lost choices, vanishing marks | MAP-057 | implementation | complete | authorised by the user, 29 December 2026: the two faults of the layers found in Q003, once search is finished; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q029 | The phone: panels, places in sight, room for a finger | MAP-008 | implementation | complete | authorised by the user, 29 December 2026: steps 1 to 3 of the phone assessment, that is panels of half the screen with a close button, a place in the middle of the map that is left, and controls of 44 px, and the broken list of keys in Settings; on the branch, nothing live; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q030 | The first visit: a line that moves, and a trial of coarse heights | MAP-008 | implementation | complete | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q031 | Kalamalka and Wood Lakes at one level | MAP-014, MAP-058 | implementation | review | authorised by the user, 29 December 2026: Kalamalka and Wood Lakes drawn at the one level the laser survey gives, with Wood Lake's shore brought down to it and the canal at Oyama joining them, and pictures before and after; then, the same day, the banks of both lakes brought down to the water where the shore is steep; then a pull request to main, and one map release with it, up to a pull request that the user merges; branch `claude/twin-lakes` | nothing |
+| Q031 | Kalamalka and Wood Lakes at one level | MAP-014, MAP-058 | implementation | complete | authorised by the user, 29 December 2026: Kalamalka and Wood Lakes drawn at the one level the laser survey gives, with Wood Lake's shore brought down to it and the canal at Oyama joining them, and pictures before and after; then, the same day, the banks of both lakes brought down to the water where the shore is steep; then a pull request to main, and one map release with it, up to a pull request that the user merges; branch `claude/twin-lakes` | nothing |
 | Q032 | The first visit: coarse heights first, the full ones after | MAP-008 | implementation | complete | authorised by the user, 29 December 2026: coarse heights shown first and the full ones after, built on the branch, then a pull request to main without merging; no map release; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q033 | What every layer rests on: words, records, credits and ages | MAP-049, MAP-050, MAP-051 | implementation | authorised | authorised by the user, 29 December 2026: steps 1 to 4 of the assessment: the agreed words, the source records filled in, credits checked against them, and one function that answers for a layer; the limits for late and stopped as proposed (D4), marks on cards, layers and keys only (D3), credits by hand and checked (D6); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | nothing |
 | Q034 | How to add a layer, and a test that holds what is there | MAP-057 | implementation | authorised | authorised by the user, 29 December 2026: steps 1 and 2 of the assessment: how a layer is added, written down, and a test and a script that hold the present list; no common framework (L1); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | nothing |
@@ -48,6 +48,16 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q037 | The provincial parks: who manages them, and a link | MAP-017 | implementation | authorised | authorised by the user, 29 December 2026: cards for the 25 provincial parks on the map, with who manages each and a link: step 2 of the order suggested; no new outlines; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q008 |
 | Q038 | The public beaches of Penticton | MAP-018 | implementation | authorised | authorised by the user, 29 December 2026: cards for the public beaches of Penticton, in the form of the Kelowna ones: step 5 of the order suggested; no new outlines; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q008 |
 | Q039 | How the valley connects: the network and a short tour | MAP-034 | implementation | authorised | authorised by the user, 29 December 2026: steps 1 and 2 of the assessment: highways, buses between towns, rail trails and airports as overlays, and a short tour of them; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q023 |
+| Q040 | Camping: pitches, closures and the recreation sites that are missing | MAP-023 | implementation | review | authorised by the user, 29 December 2026: what the open provincial list gives for the campgrounds on the map (pitches, closure notes), and the recreation sites that are missing: step 4 of the order suggested; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q041 | Libraries, community halls and the schools that are missing | MAP-021 | implementation | review | authorised by the user, 29 December 2026: libraries, community halls and the schools that the map does not name, from the open provincial lists: step 6 of the order suggested; no clinics; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q042 | Kelowna's cycling network by kind | MAP-020 | implementation | review | authorised by the user, 29 December 2026: Kelowna's painted lanes, separated lanes and shared paths as layers of their own, from the City's open list: step 8 of the order suggested; Kelowna only; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q043 | Parks of Peachland and Summerland | MAP-017 | implementation | review | authorised by the user, 29 December 2026: cards of the municipal parks of Peachland and Summerland, with who looks after each and a link, in the form of Q025; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q044 | Parks of Penticton and Vernon | MAP-017 | implementation | review | authorised by the user, 29 December 2026: cards of the municipal parks of Penticton and Vernon, with who looks after each and a link, in the form of Q025; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q045 | Regional parks of the Central Okanagan | MAP-017 | implementation | review | authorised by the user, 29 December 2026: cards of the regional parks of the Central Okanagan, with what the district's own pages say and a link; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q046 | Watersheds: which sources there are, and what can be built | MAP-028 | assessment | review | authorised by the user, 29 December 2026: the assessment of watershed boundaries, streams and flow paths; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q047 | Climate history: which records there are, and what can be built | MAP-030 | assessment | review | authorised by the user, 29 December 2026: the assessment of long weather records in the valley; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q048 | Peachland and Summerland recognisable: their cards | MAP-022 | implementation | review | authorised by the user, 29 December 2026: about ten places each for Peachland and Summerland, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
+| Q049 | Naramata and Lumby recognisable: their cards | MAP-022 | implementation | review | authorised by the user, 29 December 2026: up to ten places each for Naramata and Lumby, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -688,16 +698,16 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Objective | The two lakes are one water, joined by the canal at Oyama, and the map draws them 2.1 m apart. The ground round Wood Lake is several metres too high (OPP-001, OPP-202) |
 | Outcome | both lakes and the canal at 391.6 m, and the ground round them from the federal laser survey, with streets, buildings, trees and docks laid on it again |
 | Priority | P1 |
-| Depends on | nothing for the branch. A map release for the site |
+| Depends on | nothing |
 | Workstreams | WS-TWINLAKES. The plan is that of [the assessment of the lakes](LAKES-ASSESSMENT.md) (Q022), its steps 1 and 4. WS-NORTHEND has the next map release |
 | Before starting | fetch; read that assessment, `water_level()` in `tools/bake/bake.py` and `cities/kelowna/bake/terrain.py`; measure both lakes in the survey |
 | Mode | implementation |
-| State | review |
+| State | complete |
 | Readiness | every condition is met. The nearest reserve to either lake is 3 km away; reserves beside the new ground are left as they are, as in Q026 |
 | Authorisation | authorised by the user, 29 December 2026: Kalamalka and Wood Lakes drawn at the one level the laser survey gives, with Wood Lake's shore brought down to it and the canal at Oyama joining them, and pictures before and after; then, the same day, the banks of both lakes brought down to the water where the shore is steep; then a pull request to main, and one map release with it, up to a pull request that the user merges; branch `claude/twin-lakes` |
 | Accepted when | the two lakes and the canal have one level, with its source; no water lies over dry land and no gap shows at their shores that was not there before; the error of the ground is given before and after; nothing changes away from it; the size of the packed map is known; the tests and the build pass; the user has seen the pictures |
 | Handover | pictures before and after, the errors, the size |
-| Result | the map `0358e5ae8e`, on `tiles`: 83,613,979 bytes packed (the North End's, `7036c27004`, has 83,597,088). It reaches the site when the user merges its release. Both lakes and the canal lie at 391.6 m. Usual distance of the ground from the survey, before and after: Woodsdale 4.4 and 0.7 m, Oyama 2.2 and 0.8, Winfield 3.8 and 1.2, Okanagan Centre 4.4 and 2.9 (only part of it is in the piece). Water lies over no land. The foot of the banks hung over the water on 10.5 km of Kalamalka's shore and 3.6 of Wood Lake's, and now does nowhere. Nothing else changed, and no reserve |
+| Result | the map `0358e5ae8e`, live since 29 December 2026 (pull request 57) and accepted by the user that day: 83,613,979 bytes packed (the North End's before it, `7036c27004`, has 83,597,088). Both lakes and the canal lie at 391.6 m. Usual distance of the ground from the survey, before and after: Woodsdale 4.4 and 0.7 m, Oyama 2.2 and 0.8, Winfield 3.8 and 1.2, Okanagan Centre 4.4 and 2.9 (only part of it is in the piece). Water lies over no land. The foot of the banks hung over the water on 10.5 km of Kalamalka's shore and 3.6 of Wood Lake's, and now does nowhere. Nothing else changed, and no reserve |
 
 ### Q032
 
@@ -843,6 +853,186 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: steps 1 and 2 of the assessment: highways, buses between towns, rail trails and airports as overlays, and a short tour of them; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | each mode says how it is known, with source and date; the three bus systems are told apart; what is not shown is named; the script for pipes keeps the new layers |
 | Handover | the entry of WS-TEN |
+
+### Q040
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-023 |
+| Objective | People find where they may camp, how large it is and whether it was closed |
+| Outcome | pitches and closure notes on the cards, and the missing sites, in `cities/kelowna/static/city/outdoors.json`, made by a script |
+| Priority | P2 |
+| Depends on | Q008 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
+| Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: what the open provincial list gives for the campgrounds on the map (pitches, closure notes), and the recreation sites that are missing: step 4 of the order suggested; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | no operator's name or telephone number of a person is taken; every site names its source and date; fire bans are linked to and never stated; nothing is there twice |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q041
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-021 |
+| Objective | New and present residents find public facilities |
+| Outcome | a mark and a card for each, by kind |
+| Priority | P1 |
+| Depends on | Q008 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
+| Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: libraries, community halls and the schools that the map does not name, from the open provincial lists: step 6 of the order suggested; no clinics; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each kind says how complete it is by community; closed places are left out by a kept list; no hours without a source; symbols differ by shape |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q042
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-020 |
+| Objective | Residents see where they can ride apart from traffic |
+| Outcome | a layer for each kind, off until asked for |
+| Priority | P1 |
+| Depends on | Q008 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
+| Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: Kelowna's painted lanes, separated lanes and shared paths as layers of their own, from the City's open list: step 8 of the order suggested; Kelowna only; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each kind can be shown alone; the layers say that they cover Kelowna only; the rail trail keeps its own cards and tour |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q043
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-017 |
+| Objective | Each park says who looks after it |
+| Outcome | one file for each community in `cities/kelowna/places/` |
+| Priority | P1 |
+| Depends on | Q008 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
+| Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: cards of the municipal parks of Peachland and Summerland, with who looks after each and a link, in the form of Q025; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each card names the manager and a link; no park has two cards; what was left out is listed with the reason |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q044
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-017 |
+| Objective | Each park says who looks after it |
+| Outcome | one file for each community in `cities/kelowna/places/` |
+| Priority | P1 |
+| Depends on | Q008 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
+| Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: cards of the municipal parks of Penticton and Vernon, with who looks after each and a link, in the form of Q025; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each card names the manager and a link; no park has two cards; what was left out is listed with the reason |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q045
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-017 |
+| Objective | The regional parks can be found and understood |
+| Outcome | one new file in `cities/kelowna/places/` |
+| Priority | P1 |
+| Depends on | Q008 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
+| Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: cards of the regional parks of the Central Okanagan, with what the district's own pages say and a link; no new outlines; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each fact comes from the district's page, with the date it was read; no park has two cards; nothing is said of First Nations land, names or stories (PD-13) |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q046
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-028 |
+| Objective | It is known what a watershed explorer can rest on |
+| Outcome | a report with sources tested, their terms, and steps in order |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
+| Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the assessment of watershed boundaries, streams and flow paths; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each source is marked tested or not, with its terms; the steps name their files; no application file changes |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q047
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-030 |
+| Objective | It is known how far back the valley's weather can be shown |
+| Outcome | a report with each station's years, gaps and terms, and steps in order |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
+| Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the assessment of long weather records in the valley; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | length and gaps of each record are measured; terms are read; no application file changes |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q048
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-022 |
+| Objective | The two towns have the places people ask about |
+| Outcome | cards in `cities/kelowna/places/` |
+| Priority | P2 |
+| Depends on | Q008 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
+| Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: about ten places each for Peachland and Summerland, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each place is one to visit; each fact has a source that is named; each stands where a source puts it; none is on the map twice |
+| Handover | the entry of WS-DISCOVERY |
+
+### Q049
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-022 |
+| Objective | The two villages have the places people ask about |
+| Outcome | cards in `cities/kelowna/places/` |
+| Priority | P2 |
+| Depends on | Q008 |
+| Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files, WS-NORTHEND and WS-TWINLAKES on the ground: their files are left alone |
+| Before starting | fetch; read [what Q008 found](DISCOVERY-DATA.md) |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: up to ten places each for Naramata and Lumby, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` |
+| Accepted when | each place is one to visit; each fact has a source that is named; each stands where a source puts it; none is on the map twice |
+| Handover | the entry of WS-DISCOVERY |
 
 ## Conflicts found, for the user to settle
 
