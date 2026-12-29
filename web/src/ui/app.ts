@@ -368,8 +368,8 @@ export class App {
     const T = this.hooks.tours; if (!T) return; const old = document.getElementById('tourbar');
     if (id == null) { T.start(null); if (old) document.body.removeChild(old); this.stand(); if (this.sel?.t === 'place' && this.sel.tell) this.select(null); this.stage([]); return; }
     if (T.current?.id !== id) T.start(id); const t = T.current; if (!t) return; i = Math.max(0, Math.min(t.stops.length - 1, i)); T.at = i; const s = t.stops[i];
-    const said = t.stops.some((q) => q.a); this.stage(s.l ?? [], s.y);
-    this.en.rig.flyTo({ x: s.x, z: s.z, dist: s.v?.dist ?? 520, tilt: s.v?.tilt ?? 52, ...(s.v?.az != null ? { az: s.v.az } : {}) });
+    const said = t.stops.some((q) => q.a); this.stage(s.l ?? [], s.y, s.off);
+    const v = (small() && s.phone) || s.v; this.en.rig.flyTo({ x: s.x, z: s.z, dist: v?.dist ?? 520, tilt: v?.tilt ?? 52, ...(v?.az != null ? { az: v.az } : {}) });
     this.select({ t: 'place', poi: { n: s.n, k: `${t.title} · stop ${i + 1} of ${t.stops.length}`, x: s.x, z: s.z, w: 0 }, tell: { text: s.t, next: i + 1 < t.stops.length ? s.d : null, img: s.i ? [T.image(t, i)!, s.i[1], s.i[2]] : null, more: s.u, credit: t.credit, end: i + 1 >= t.stops.length, live: s.e, said } }, !s.v);
     const bar = old ?? h('div', { id: 'tourbar', role: 'region', 'aria-label': 'Tour' }); if (!old) { document.body.append(bar); this.dock.observe(bar); } const held = bar.contains(document.activeElement) ? document.activeElement!.textContent : null;
     const src = T.audio(t, i), au = src ? (h('audio', { src, controls: true, autoplay: true, preload: 'auto' }) as HTMLAudioElement) : null;
@@ -382,13 +382,13 @@ export class App {
       h('button', { onclick: () => this.tour(null, 0) }, 'End')].filter((q): q is HTMLElement => !!q)); if (held) { const l = [...bar.querySelectorAll('button')].filter((q) => !q.disabled); (l.find((q) => q.textContent === held) ?? l[l.length - 1]).focus(); }
   }
   private tourAuto = true; private staged = new Map<string, boolean>();
-  /** Switch on what a stop shows, and put back what the last one changed. None of it is remembered as the visitor's own choice. */
-  private stage(want: string[], year?: number) {
-    const ids = new Set(want); if (year != null) ids.add('burned'); if (!ids.size && !this.staged.size) return;
-    for (const [id, was] of this.staged) if (!ids.has(id)) { const l = LAYERS.find((x) => x.id === id); if (l) l.on = was; this.staged.delete(id); }
-    for (const id of ids) { const l = LAYERS.find((x) => x.id === id); if (l && !this.staged.has(id)) { this.staged.set(id, l.on); l.on = true; } }
+  /** Switch on what a stop shows and put away what would hide it, and put back what the last one changed. None of it is remembered as the visitor's own choice. */
+  private stage(want: string[], year?: number, away: string[] = []) {
+    const to = new Map([...away.map((id) => [id, false] as const), ...want.map((id) => [id, true] as const)]); if (year != null) to.set('burned', true); if (!to.size && !this.staged.size) return;
+    for (const [id, was] of this.staged) if (!to.has(id)) { const l = LAYERS.find((x) => x.id === id); if (l) l.on = was; this.staged.delete(id); }
+    for (const [id, on] of to) { const l = LAYERS.find((x) => x.id === id); if (!l) continue; if (!this.staged.has(id)) this.staged.set(id, l.on); l.on = on; }
     const b = this.hooks.burned; if (b && year != null) { b.playing = false; b.show(year); }
-    this.world.invalidate(); this.hooks.radar(); this.hooks.overlays?.(); if (this.open === 'layers') this.renderLayers();
+    this.world.invalidate(); this.hooks.radar(); this.hooks.overlays?.(); if (!to.size) saveLayers(); if (this.open === 'layers') this.renderLayers();   // saved again at the end: a layer changed in between saved them all as the stop had them
   }
   /** Under the last stop of a tour: who made the site, and its signup. */
   private tourEnd(): Node[] { const by = CITY.by, f = this.signup('bd-email-tour'); return by && f ? [h('p', { class: 'credits end' }, 'That was the last stop. ', CITY.title, ' is by ', by.url ? this.a(by.name, by.url) : by.name, '.'), f] : []; }
