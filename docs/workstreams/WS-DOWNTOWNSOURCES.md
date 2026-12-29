@@ -18,11 +18,11 @@
 | Modifies | `cities/kelowna/places/downtown.json` `cities/kelowna/places/waterfront.json` `docs/WORK-QUEUE.md` `docs/PRODUCT-BACKLOG.md` `docs/KELOWNA.md` `CHANGELOG.md` `docs/workstreams/WS-LEFTOVERS.md` `docs/workstreams/WS-SOURCES.md` (both are this session's own, closed after their merge) |
 | Depends on | nothing. WS-DISCOVERY's branch also adds to `docs/WORK-QUEUE.md`, `docs/PRODUCT-BACKLOG.md` and `CHANGELOG.md`: both sides are kept |
 | Tests | types clean; Kelowna 1263 passed, 2 skipped; the Kelowna build passes. No shared code changed, so Boston was not run. In a browser at 1300x850, lowest quality: the cards of all ten and of the Laurel Packinghouse; three of them at 390x844. The last changes of wording, to the cards of UBCO Downtown and the Downtown Marina, came after that look. Not tried: a real phone |
-| Next action | the user says whether a pull request is to be opened, and opens the pages on the list of those not named yet |
+| Next action | the user merges the draft pull request, and opens the pages on the list of those not named yet |
 | Stopped at | `5463e96` |
 | Done | ten of the 16 name their page |
 | Not done | six, whose pages a person has to open: see [LANDMARK-SOURCES.md](../LANDMARK-SOURCES.md) |
 | Reviewed | by an agent that built none of it, 29 December 2026: the ten held against their pages, none contradicted. Three sentences that said more than the pages do were put right by the builder |
 | Defects | the cards of four parks lead to the front page of the open data, not to the list itself |
 | Decisions | none |
-| Ready to integrate | yes; a pull request needs the user's yes |
+| Ready to integrate | yes; the draft pull request was authorised by the user on 29 December 2026, its merge is the user's own |
