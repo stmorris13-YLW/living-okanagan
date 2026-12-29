@@ -1,9 +1,9 @@
 # Product backlog
 
-The 63 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
+The 64 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
 
 **An entry here is not permission to build it.** Work starts only when its row in the [work queue](WORK-QUEUE.md) says `authorised`. The numbers `MAP-001` to `MAP-057` and the epics are permanent: they
-are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes. MAP-058 and MAP-059 came that way on 25 December 2026, MAP-060 to MAP-063 on 29 December.
+are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes. MAP-058 and MAP-059 came that way on 25 December 2026, MAP-060 to MAP-064 on 29 December.
 
 ## What is written where
 
@@ -80,6 +80,7 @@ row and its own yes, as the [programme](GEOGRAPHIC-PROGRAMME.md#how-regional-wor
 | MAP-059 | all regions | one list for the whole map; then one publisher's outlines at a time (OPP-002) |
 | MAP-060 | all regions | the capability once, with about 30 of the best-known places of all regions; then one region's places at a time |
 | MAP-061, MAP-063 | the whole map | once |
+| MAP-064 | Kelowna, where the landmarks without a source are | one neighbourhood at a time, downtown and its waterfront first |
 | MAP-062 | all regions | one source and one rule for all; then one region at a time |
 
 ## Index
@@ -201,7 +202,7 @@ Both belong to E02 — Geographic completeness. They stand here so that the numb
 
 ### Added on 29 December 2026
 
-MAP-060 and MAP-062 belong to E03 — Regional discovery, MAP-061 to E01 — Map experience, MAP-063 to E06 — Digital twin experiences.
+MAP-060 and MAP-062 belong to E03 — Regional discovery, MAP-061 to E01 — Map experience, MAP-063 to E06 — Digital twin experiences, MAP-064 to E07 — Data and platform foundations.
 
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
@@ -209,6 +210,7 @@ MAP-060 and MAP-062 belong to E03 — Regional discovery, MAP-061 to E01 — Map
 | [MAP-061](#map-061--where-am-i) | Where am I | P1 | M | autonomous | in_progress |
 | [MAP-062](#map-062--places-to-eat-and-stay) | Places to eat and stay | P1 | L | assessment first | proposed |
 | [MAP-063](#map-063--postcard-of-a-view) | Postcard of a view | P2 | M | autonomous | proposed |
+| [MAP-064](#map-064--a-source-for-every-landmark) | A source for every landmark | P2 | M | autonomous | proposed |
 
 ## Items
 
@@ -1794,3 +1796,28 @@ Accepted when:
 - Made in the page: nothing is sent to the server
 - Works on a real iPhone and a real Android phone, and where there is no share menu the picture is saved
 - The map runs on as before when making a picture fails
+
+### MAP-064 — A source for every landmark
+
+| Field | Value |
+|---|---|
+| Epic | E07 — Data and platform foundations |
+| Priority and effort | P2, M |
+| Status | proposed |
+| Suitability | autonomous |
+| Value and outcome | Whoever opens the card of a landmark learns where its facts come from, and can read on there. |
+| Scope | For each of the 81 landmarks in the city's own list that name no page: find one that its owner, the City, a museum or another first-hand publisher keeps, open it, hold the card against it, and name it on the card. What the page contradicts is put right. Downtown and its waterfront first, then one neighbourhood at a time. |
+| Not included | New landmarks and longer texts; photographs (MAP-060); new models or shapes; anything PD-13 holds back; a page nobody opened, or one that only repeats what others say, named to fill the gap. |
+| What exists today | 81 of 405 landmarks in `cities/kelowna/places/` have no `link`: beaches 22, Pandosy 20, downtown 12, Mission 12, Kettle Valley 5, Rutland 5, the waterfront 4, the North End 1. 23 of them have no text either, only a name and a kind. Counted at `b5350b9` on 29 December 2026. Some, such as the Curling Club, show the sources of the base map, which knows the place too. |
+| Depends on | Hard: none. Soft: MAP-049, MAP-051. Shared: SI-08 |
+| Data | The pages of the City, the Regional District, the school district, Okanagan College, museums and the buildings' own. None was looked for yet. Their terms are to be read: facts only, in the map's own words. |
+| Technical | One line for each landmark in its neighbourhood's file, and no code. A card names one page for the place; that a shape or a height comes from the City's survey is said in its text, as now. Some facts came from someone who knows the park, and are to stay said that way. |
+| Existing work | WS-LEFTOVERS has the cards say "source and date not known" in place of "one or more of 7 sources": on its branch, not on main. The files of beaches and Pandosy are to be settled with WS-BEACHES and WS-PANDOSY first. |
+| To look at | A few of the cards on a phone and on a desktop, and every link opened by hand. |
+
+Accepted when:
+
+- Every one of the 81 names a page that was opened, or is on a list of those for which none was found, with where one looked
+- Each card says nothing that its page contradicts, and nothing new without a source
+- No page is named that was not opened, and the day it was read is recorded
+- A test counts the landmarks without a source, and fails when there are more than before
