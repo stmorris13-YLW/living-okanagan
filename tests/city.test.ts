@@ -68,6 +68,13 @@ describe('files', () => {
     const bad = ['server/src', 'shared', 'web/src'].flatMap((d) => tsFiles(join(ROOT, d))).concat(join(ROOT, 'web/index.html'), join(ROOT, 'web/vite.config.ts')).filter((f) => { const s = readFileSync(f, 'utf8'); return words.some((w) => s.includes(w)) || /buttondown/i.test(s); }).map((f) => f.slice(ROOT.length));
     expect(bad).toEqual([]);
   });
+  it('takes a lake\'s level only with its source, and one level for each lake', () => {
+    const base = JSON.parse(readFileSync(join(ROOT, 'cities/seattle/city.json'), 'utf8')), ok = (extra: object) => { try { check({ ...base, ...extra }, 'seattle'); return true; } catch { return false; } };
+    const l = { names: ['A Lake', 'B Lake'], level: 391.6, basis: 'surveyed', source: 'a survey', date: '2018' };
+    expect(ok({ lakes: [] })).toBe(true); expect(ok({ lakes: [l, { ...l, names: ['C Lake'], basis: 'estimated' }] })).toBe(true);
+    for (const wrong of [{ names: [] }, { names: [''] }, { level: '391' }, { basis: 'guess' }, { source: ' ' }, { date: undefined }]) expect(ok({ lakes: [{ ...l, ...wrong }] }), JSON.stringify(wrong)).toBe(false);
+    expect(ok({ lakes: l })).toBe(false); expect(ok({ lakes: [l, { ...l, names: ['B Lake'] }] })).toBe(false); expect(ok({ lake: { names: ['A Lake'], level: 342 }, lakes: [l] })).toBe(false);
+  });
   it('refuses a signup or a credit it cannot use', () => {
     const base = JSON.parse(readFileSync(join(ROOT, 'cities/seattle/city.json'), 'utf8')), ok = (extra: object) => { try { check({ ...base, ...extra }, 'seattle'); return true; } catch { return false; } };
     expect(ok({})).toBe(true);

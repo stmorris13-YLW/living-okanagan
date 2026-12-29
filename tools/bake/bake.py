@@ -24,7 +24,7 @@ from multiprocessing import Pool
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
 from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_solid, part_material, level_profile, joint_height, joins, LEVEL, clears, replaces, residual, TINT
-import woods, ski, detail, beach, forms, finer, golf, lay, decks
+import woods, ski, detail, beach, forms, finer, golf, lay, decks, banks
 
 GEO, OUT = sys.argv[1], sys.argv[2]
 # what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "called": {map name: shown name, or "" for none}, "landmarks": [[regex, style, tint]]}
@@ -135,7 +135,7 @@ for g, n, runs_ in inland:
         lo, hi = water_level(p); tidal = False
         if not big_ocean.is_empty and lo < 2.2 and p.area > 3000 and p.distance(big_ocean) < 15:
             tidal = p.buffer(10).intersection(big_ocean).area > 20
-        lvl = None if (hi - lo > 5 and p.area > 60000) else max(0.6, lo - 0.5)
+        known = lake_level(n); lvl = known if known is not None else None if (hi - lo > 5 and p.area > 60000) else max(0.6, lo - 0.5)
         W_ITEMS.append((p, lvl, tidal and not fresh(n), n, runs_))
 names = [w[3] for w in W_ITEMS if w[2]]; log('tidal inland polys', len(names), [x for x in names if x][:20])
 wt_geo = [w[0] for w in W_ITEMS]
@@ -441,19 +441,20 @@ def runs(mesh, bx, step, fine):
             if r is None: continue
             v, f, s, t = r; at = np.empty((len(v), 4)); at[:] = [MAT['piste'], 0, min(255, round(w * 4)), a]; at[:, 1] = np.round(f * 255)
             mesh.add(np.column_stack([v, np.mod(s, 8000) * 4]), at, t)
-def bent(a, b):
-    """the edges a to b of a shore: those by a surveyed creek cut where they cross the lines of the ground's grid, for there the ground bends"""
+def bent(a, b, also=None, cell=None):
+    """the edges a to b of a shore: those by a surveyed creek, and those in `also`, cut where they cross the lines of the ground's grid, for there the ground bends"""
     m = (a + b) / 2; by = np.zeros(len(a), bool)
     for r, c, _, w, _ in RUNS: by |= ndimage.map_coordinates(w, [(N_END - m[:, 1]) / 10 - .5 - r, (m[:, 0] - GX0) / 10 - .5 - c], order=1, cval=0.0) > 0
-    A, B = [], []
-    for p, q, cut in zip(a, b, by):
+    step = np.where(by, CELL, cell or CELL); by = by if also is None else by | also; A, B = [], []
+    for p, q, cut, s in zip(a, b, by, step):
         t = [0.0, 1.0]
         if cut:
             for i, o in ((0, GX0), (1, GN0)):
-                u, v = (p[i] - o) / CELL, (q[i] - o) / CELL; t += [(k - u) / (v - u) for k in range(math.ceil(min(u, v)), math.floor(max(u, v)) + 1) if abs(v - u) > 1e-9]
+                u, v = (p[i] - o) / s, (q[i] - o) / s; t += [(k - u) / (v - u) for k in range(math.ceil(min(u, v)), math.floor(max(u, v)) + 1) if abs(v - u) > 1e-9]
         t = np.unique(np.clip(t, 0, 1)); t = t[np.r_[True, np.diff(t) > 1e-6]]; t[-1] = 1.0; w = p + (q - p) * t[:, None]; A.append(w[:-1]); B.append(w[1:])
     return np.concatenate(A), np.concatenate(B)
-def skirt_edges(mesh, g, bx, hf, depth, mat):
+def skirt_edges(mesh, g, bx, hf, depth, mat, lakes=(), reach=.5, cell=None):
+    """a wall under the edges of g, `depth` metres deep. Beside `lakes`, (shape, level), its top follows the ground, its foot is under the water, and a high one is bare stone (banks.py)"""
     x0, n0, x1, n1 = bx.bounds
     for p in polys(g):
         for r in [p.exterior] + list(p.interiors):
@@ -464,11 +465,15 @@ def skirt_edges(mesh, g, bx, hf, depth, mat):
             k = np.where(~on)[0]
             if not len(k): continue
             a, b = c[k], c[k + 1]
-            if RUNS: a, b = bent(a, b)
+            if len(lakes): a, b = bent(a, b, ~np.isnan(banks.beside(a, b, lakes, reach)), cell); at = banks.beside(a, b, lakes, reach)
+            else: a, b = bent(a, b) if RUNS else (a, b); at = np.full(len(a), np.nan)
             za, zb = hf(a[:, 0], a[:, 1]), hf(b[:, 0], b[:, 1]); n = len(a); V = np.empty((4 * n, 4)); V[:, 3] = 0
-            V[0::4] = np.column_stack([a, za, 0 * za]); V[1::4] = np.column_stack([b, zb, 0 * zb]); V[2::4] = np.column_stack([a, za - depth, 0 * za]); V[3::4] = np.column_stack([b, zb - depth, 0 * zb])
-            o = np.arange(n) * 4; mesh.add(V, np.tile([mat, 128, 0, 0], (4 * n, 1)), np.column_stack([o, o + 2, o + 1, o + 1, o + 2, o + 3]))
+            V[0::4] = np.column_stack([a, za, 0 * za]); V[1::4] = np.column_stack([b, zb, 0 * zb]); V[2::4] = np.column_stack([a, banks.foot(za, at, depth), 0 * za]); V[3::4] = np.column_stack([b, banks.foot(zb, at, depth), 0 * zb])
+            o = np.arange(n) * 4; M = np.tile([mat, 128, 0, 0], (4 * n, 1)); M[np.repeat(banks.cliff(za, zb, at), 4), 0] = MAT[banks.STONE]; mesh.add(V, M, np.column_stack([o, o + 2, o + 1, o + 1, o + 2, o + 3]))
 
+def known_lakes(wt):
+    """the pieces of water in a tile whose level the city knows, each with that level"""
+    return [(q, W_ITEMS[k][1]) for q, k in wt if lake_level(W_ITEMS[k][3]) is not None]
 def running(x, n, z):
     """the water of a creek at its surveyed level, and never over its banks; z where it was not surveyed"""
     x, n, z = (np.asarray(v, float) for v in (x, n, z))
@@ -529,7 +534,7 @@ def ground_tile(tx, ty):
         if YARDS is not None: cover_ = [(k, g) for c, q in cover_ for k, g in ([('residential', shapely.intersection(q, YARDS)), (c, shapely.difference(q, YARDS))] if c == 'commercial' else [(c, q)]) if not g.is_empty]
     for c, q in cover_: drape(base, q, cells, ct, MAT[c], lie, rnd=shut if c == 'wood' else 0, halve=fine_g)
     for q, k in beds: drape(base, q, cells, ct, MAT['beach'], lie, rnd=k, halve=fine_g)
-    skirt_edges(base, dry, bx, height, 7, MAT['seawall'])
+    skirt_edges(base, dry, bx, height, 7, MAT['seawall'], known_lakes(wt))
     if sandy:      # the shallows: the same bed again, for the water that lies over it, and as much of the beach as it may come up
         wash = shapely.intersection(shapely.intersection(SHORE.own.simplify(1.0).buffer(16, quad_segs=4), bx), land)
         rocky = shapely.intersection(wash, shapely.union_all([stony_[i].buffer(20) for i in STONES.query(bx.buffer(20), predicate='intersects')] + [Polygon()])) if stony_ else Polygon()
@@ -625,7 +630,7 @@ def far_tile(tx, ty):
     if land.is_empty and inl.is_empty: return None
     cells = grid_cells(x0, n0, SZ, 32); ct = STRtree(cells); base, ov_, st, wa = Mesh(), Mesh(), Mesh(), Mesh()
     for c, q in covered(land, bx, 14): drape(base, q, cells, ct, MAT[c], coarse, rnd=shut if c == 'wood' else 0)
-    skirt_edges(base, land, bx, coarse, 7, MAT['seawall'])
+    skirt_edges(base, land, bx, coarse, 7, MAT['seawall'], known_lakes(wt), 8, SZ / 32)      # the shore is simplified by up to 6 m here
     for q, k in wt:
         if q.area < 3000: continue
         hf = surface(W_ITEMS[k][1])

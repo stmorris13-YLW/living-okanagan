@@ -13,7 +13,8 @@ back = lambda g: shapely.transform(g, lambda c: np.column_stack(inv(c[:, 0], c[:
 LAKE, CREEK = shapely.box(-1500, -7000, 0, 1000), shapely.box(0, -4720, 4000, -4700)
 
 # a made-up reserve in the middle of Coldstream, and the pieces of land of "lidar_land"
-RESERVE = AREAS['Coldstream'].representative_point().buffer(300); PIECES = terrain.pieces(''); P = len(PIECES)
+RESERVE = AREAS['Coldstream'].representative_point().buffer(300); SHORES, terrain.shores = terrain.shores, lambda geo, names, reach: []      # the real lakes are not in this made-up water
+PIECES = terrain.pieces(''); P = len(PIECES)
 MUST, terrain.must = terrain.must, lambda: []      # the real ones are not on this made-up land
 
 def ground(survey, names=('Okanagan Lake', 'Mission Creek'), make=None):
@@ -82,6 +83,16 @@ def test_a_reserve_that_is_missing_stops_the_bake():
             except SystemExit as e: assert str(points[k][0]) in str(e)
             else: raise AssertionError('went on without one')
     finally: terrain.must = made
+
+def test_the_land_round_a_lake():
+    """a lake in "around" is in the piece with its shore; one that the map does not have stops the bake"""
+    lake = shapely.box(20000, -3000, 21000, 0)
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(d + '/overture'); con = duckdb.connect(); con.execute('create table w (name varchar, wkb blob)'); con.execute('insert into w values (?, ?)', ['Wood Lake', shapely.to_wkb(back(lake))]); con.execute(f"copy w to '{d}/overture/water.parquet' (format parquet)")
+        (g,) = SHORES(d, ['Wood Lake'], 800); assert g.contains(lake.buffer(780)) and not g.intersects(shapely.Point(20500, 830))
+        try: SHORES(d, ['Another Lake'], 800)
+        except SystemExit as e: assert 'Another Lake' in str(e)
+        else: raise AssertionError('went on without the lake')
 
 def test_land_that_was_not_flown():
     """where the survey stops, the ground goes over into the tiles' without a step"""

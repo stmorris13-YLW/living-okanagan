@@ -23,6 +23,19 @@
     ],
     "level": 342
   },
+  "lakes": [
+    {
+      "names": [
+        "Kalamalka Lake",
+        "Wood Lake",
+        "Oyama Canal"
+      ],
+      "level": 391.6,
+      "basis": "surveyed",
+      "source": "HRDEM Mosaic, Natural Resources Canada: the surface of both lakes in the laser survey, 391.86 m, less the 0.24 m between its zero and the lake gauge's",
+      "date": "2018"
+    }
+  ],
   "air": {
     "lat": 49.95,
     "lon": -119.4,
