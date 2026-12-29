@@ -4,6 +4,11 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Sources for landmarks downtown (29 December 2026)
+
+- **Ten landmarks downtown and on its waterfront name a source.** For four parks it is the City's open data. Six more wait for a page that a person has to open.
+- **UBCO Downtown's card says that its 11 floors are our own estimate**, and that 43 storeys are planned.
+
 ### A steadier wildfire feed (29 December 2026)
 
 - **The wildfire feed gets over a refusal.** The Province's map server turns a good question down now and then. It is asked again within seconds, not
