@@ -19,7 +19,7 @@
 | Depends on | nothing: WS-PLAY is on main (pull request 75) |
 | Tests | types clean; Kelowna 1377 passed, 2 skipped; the Kelowna build passes. No shared code changed, so Boston was not run. In a browser, lowest quality: the three cards at 1300x850, one of them at 390x844. Not tried: a real phone |
 | Next action | the user says whether a pull request is to be opened |
-| Stopped at | `e8901d7` |
+| Stopped at | `6854121` |
 | Done | Ben Lee Waterpark, Ben Lee Park playground and Rutland Centennial Park playground name a page |
 | Not done | Roxby Square and Rutland Centennial Hall: a person has to open their pages |
 | Reviewed | the pages of the two parks were held against these cards by an agent that built none of it, 29 December 2026, for WS-RUTLANDSOURCES: none contradicted. The list of water parks, named for Ben Lee Waterpark, was read by the builder alone |
