@@ -33,6 +33,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q022 | Shorelines and lake levels: what is wrong, and which sources exist | MAP-014 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of shorelines and lake levels; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q023 | Regional transport network: what can be shown together | MAP-034 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of the regional transport network; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q024 | Places and official boundaries: which exist, on what terms | MAP-059 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of official place names and boundaries, with nothing about reserves; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q025 | Parks of Lake Country and Coldstream | MAP-017 | implementation | in_progress | authorised by the user, 29 December 2026: MAP-017 for Lake Country and Coldstream, as cards of parks with who looks after each and a link, from the source found in Q008; no new outlines, no map release; branch `claude/sharp-fermat-eyaz83` | soft: Q008 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -537,6 +538,24 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 29 December 2026: the assessment of official place names and boundaries, with nothing about reserves; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | every area but reserves has its official name or "none found"; the terms of each set were read and quoted, with the date; nothing is said or proposed about reserves; no application file has changed |
 | Handover | the table, the terms, the steps |
+
+### Q025
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-017, a part of it: two of the towns with the most parks missing |
+| Objective | Find the parks of Lake Country and Coldstream by name, and read who looks after them |
+| Outcome | a card for each park the districts themselves name, with what is there, its hours and a link to the district's page |
+| Priority | P1 |
+| Depends on | soft: Q008, which found the source and its terms. Decision: none |
+| Workstreams | WS-VERNONGROUND changes the ground at Coldstream, not the cards |
+| Before starting | fetch; read [the source and its terms](DISCOVERY-DATA.md) |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | the licence of the Province's list was read; the districts' pages can be opened |
+| Authorisation | authorised by the user, 29 December 2026: MAP-017 for Lake Country and Coldstream, as cards of parks with who looks after each and a link, from the source found in Q008; no new outlines, no map release; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | every card names who looks after the park and links to a page that opens; no private, future or undeveloped area has one; no park is marked twice; the credits name the source |
+| Handover | the cards, what was left out and why, the rest of MAP-017 |
 
 ## Conflicts found, for the user to settle
 

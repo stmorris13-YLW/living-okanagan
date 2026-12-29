@@ -129,6 +129,8 @@ The guide describes the local list like this: its boundaries "were sourced from 
 
 **Answer: build, first.** The largest gain is outside Kelowna, above all in Lake Country, Coldstream, Peachland and the rural centre.
 
+**Built on 29 December 2026 ([Q025](WORK-QUEUE.md#q025)): Lake Country and Coldstream, 44 parks.** The web addresses in the Province's list lead to a district's general page. Lake Country has a page for almost every park, which its cards use; Coldstream has one page for all. Pixton Beach Park was left out, because the two sources put it 650 m apart. So was Memorial Park in Lake Country: a card for a park of that name elsewhere is there already, and the map calls this one War Monument Park. For the other towns, look for such pages first: they say more than the list does.
+
 **Before it can be ready:** a list of what stays off (private and future areas), and the links to provincial parks taken from BC Parks' own pages.
 
 ## MAP-018 — Beaches and waterfront discovery
