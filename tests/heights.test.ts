@@ -4,9 +4,11 @@ import { join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { decodeHeight, encodeHeight, EVERY, left, thin, worthThinning } from '../shared/heights.ts';
-import { coarse } from '../server/src/core/coarse.ts';
-import { landOf } from '../web/src/engine/land.ts';
+import { coarse, keep } from '../server/src/core/coarse.ts';
+import { DataUtils } from 'three';
+import { half, landOf } from '../web/src/engine/land.ts';
 import { City } from '../web/src/engine/tiles.ts';
+import { WindLayer } from '../web/src/live/wind.ts';
 
 const buf = (b: Uint8Array) => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer;
 /** hills, a cliff, and heights at both ends of what 16 bits hold */
@@ -28,12 +30,17 @@ describe('the coarse heights', () => {
     for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { expect(few.metres[r * W + c]).toBe(whole.metres[r * 4 * w + c * 4]); expect(few.tex[(H - 1 - r) * W + c]).toBe(few.metres[r * W + c] - 342); }
     expect(few.top).toBeLessThanOrEqual(whole.top); expect((W - 1) * few.cell).toBe((w - 1) * whole.cell); expect(() => landOf(new ArrayBuffer(8), w, h, 1, 0, true)).toThrow();
   });
+  it('makes the same half floats as three does', () => { for (let i = -32768; i < 32768; i++) if (half(i / 16) !== DataUtils.toHalfFloat(i / 16)) expect([i, half(i / 16)]).toEqual([i, DataUtils.toHalfFloat(i / 16)]); });
 });
 
 describe('the server', () => {
   let dir = ''; beforeAll(() => { dir = mkdtempSync(join(tmpdir(), 'heights-')); }); afterAll(() => rmSync(dir, { recursive: true, force: true }));
   const put = async (name: string, w: number, h: number, data: Uint8Array | null) => { const d = mkdtempSync(join(dir, name)); writeFileSync(join(d, 'meta.json'), JSON.stringify({ gw: w, gh: h })); if (data) writeFileSync(join(d, 'height.bin.gz'), gzipSync(data)); return coarse(d); };
   it('thins the heights of a large map', async () => { const w = 1201, h = 901, a = hills(w, h), b = (await put('big', w, h, encodeHeight(a, w, h)))!; expect(decodeHeight(buf(gunzipSync(b)), left(w), left(h))).toEqual(thin(a, w, h)); });
+  it('reads one that was kept, and only for the very same map', async () => {
+    const w = 1201, h = 901, a = hills(w, h), d = mkdtempSync(join(dir, 'kept')), v = `test${process.pid}`, make = (x: Int16Array) => { writeFileSync(join(d, 'meta.json'), JSON.stringify({ gw: w, gh: h, v })); writeFileSync(join(d, 'height.bin.gz'), gzipSync(encodeHeight(x, w, h))); };
+    make(a); const f = (await keep(d))!; try { expect(readFileSync(f).length).toBeGreaterThan(1000); writeFileSync(f, 'as kept'); expect(String(await coarse(d))).toBe('as kept'); const e = mkdtempSync(join(dir, 'other')); writeFileSync(join(e, 'meta.json'), JSON.stringify({ gw: w, gh: h, v })); const b = a.map((q) => q ^ 5); writeFileSync(join(e, 'height.bin.gz'), gzipSync(encodeHeight(b, w, h))); expect(decodeHeight(buf(gunzipSync((await coarse(e))!)), left(w), left(h))).toEqual(thin(b, w, h)); } finally { rmSync(f, { force: true }); }
+  });
   it('has none for a small map, or one without heights', async () => { expect(worthThinning(641, 641)).toBe(false); expect(await put('small', 41, 23, encodeHeight(hills(41, 23), 41, 23))).toBeNull(); expect(await put('none', 2000, 2000, null)).toBeNull(); });
   it('has none where the file is not what the map says', async () => { const e = vi.spyOn(console, 'error').mockImplementation(() => {}); expect(await put('bad', 1201, 901, encodeHeight(hills(41, 23), 41, 23))).toBeNull(); expect(e).toHaveBeenCalled(); e.mockRestore(); });
 });
@@ -55,4 +62,5 @@ describe('the page', () => {
     const { c } = await load(['height.bin', 'height_4.bin']); vi.useFakeTimers(); let n = 0; c.decode = async (_u: string, l: any) => { if (++n < 3) throw new Error('503'); return { land: landOf(buf(files['height.bin']), l.w, l.h, l.cell, l.base, l.whole) }; };
     await c.rest(); expect([c.exact, c.resting]).toEqual([false, false]); await vi.advanceTimersByTimeAsync(5000); expect(n).toBe(2); await vi.advanceTimersByTimeAsync(10000); expect([n, c.exact]).toEqual([3, true]); vi.useRealTimers(); vi.unstubAllGlobals();
   });
+  it('works the wind out again on the exact heights, though no reading has changed', () => { const w = Object.assign(Object.create(WindLayer.prototype), { lines: new Map(), list: [], key: '', at: '' }) as any, l = [{ id: 'a', name: 'A', x: 0, z: 0, y: 1, mps: 3, deg: 90 }]; w.set(l); w.lines.set('0,0', {}); w.set([{ ...l[0], y: 2 }]); expect(w.lines.size).toBe(1); w.again(); w.set([{ ...l[0], y: 2 }]); expect(w.lines.size).toBe(0); expect(w.list[0].y).toBe(2); });
 });
