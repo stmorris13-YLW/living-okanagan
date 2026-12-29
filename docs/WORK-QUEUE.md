@@ -26,6 +26,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q014 | Vernon recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 26 December 2026: a list of about ten landmarks of Vernon with their sources, for the user to agree; a document only, no application file changes; branch `claude/vernon-landmarks` | nothing |
 | Q015 | Vernon's fifteen cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 26 December 2026: fifteen cards and three views of Vernon in `cities/kelowna/places/vernon.json`, without models and without a map release; branch `claude/vernon-landmarks` | the user's merge |
 | Q016 | The map 9 km further north, with SilverStar built like Big White | MAP-011, MAP-022 | implementation | complete | authorised by the user, 26 December 2026: the map's north edge moved about 9 km for SilverStar, built like Big White, beginning with the size of the packed map; on a branch, the map release a yes of its own; branch `claude/silverstar` | the release needs the user's yes |
+| Q017 | Governance hardening: rules and records checked against the repository, for any agent | none: how work is done, not the map | implementation | review | authorised by the user, 29 December 2026: audit the governance and harden it (GOV-01 to GOV-07 and the build skill): reconciliation, GitHub enforcement, merge policy, validation by risk, handovers, branch lifecycle, compliance checks; on an isolated branch, without a merge, a release, a deleted branch or a change to a decision; branch `claude/nifty-cray-dmrtlf` | the user's merge, by hand |
 
 Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -405,6 +406,24 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Handover | pictures of SilverStar beside the same of Big White, and the size of the packed map |
 | Result | [what came of it](VERNON-LANDMARKS.md#a-taller-map-for-silverstar-and-okeefe-ranch): the map `8b7dcfbd47`, 83.2 MB packed, baked from `f1a080e` with West Kelowna's models and ground (Q013), live since 26 December 2026 (pull request 42) and accepted by the user that day. SilverStar has its village, 10 lifts with moving chairs, the runs by difficulty and lit at night, forest and snow, three views and a card. Harris 3 and Otter Lake 2 lie inside the new edge too, besides the two reserves that were known; none has a name or a card there |
 
+### Q017
+
+| Field | Value |
+|---|---|
+| Backlog | none: how work is done, not the map |
+| Objective | Make the governance that exists reliable, enforceable and the same for every agent, without a second system beside it |
+| Outcome | `npm run governance`: an audit of the records against the repository and GitHub, a class for every branch, a check on every pull request, a handover that a program can read; one merge policy in the documents, the workflow and the build skill; GitHub's protection ready for the owner to switch on |
+| Priority | P0 |
+| Depends on | nothing |
+| Workstreams | WS-HARDENING. WS-GOVERNANCE owns the protocol and the hooks, WS-AUTOMERGE made the merging, WS-SKILL the skill, WS-REGISTER the register's files: each is extended in place, and their entries are left to them |
+| Before starting | fetch; look at the open branches: none changes these files |
+| Mode | implementation |
+| State | review |
+| Readiness | every condition is met |
+| Authorisation | authorised by the user, 29 December 2026: audit the governance and harden it (GOV-01 to GOV-07 and the build skill): reconciliation, GitHub enforcement, merge policy, validation by risk, handovers, branch lifecycle, compliance checks; on an isolated branch, without a merge, a release, a deleted branch or a change to a decision; branch `claude/nifty-cray-dmrtlf` |
+| Accepted when | the audit can be repeated and finds what is really wrong; documents, workflows and skill state one merge policy; what GitHub does not enforce is fixed or set out for the owner; validation goes by risk; another agent can go on from a handover; every branch has a class or a question; all checks pass; no workstream, backlog item or product feature is changed |
+| Handover | the entry of WS-HARDENING, or `npm run governance -- handover claude/nifty-cray-dmrtlf` |
+
 ## Conflicts found, for the user to settle
 
 First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 06:15 UTC. Other sessions are pushing meanwhile, so look again before relying on it.
@@ -414,7 +433,7 @@ First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 06
 | C1 | Two lists of ground numbers | **settled**: the release fixed them, and `SHARED-NUMBERS.md` says the same | nothing |
 | C2 | The register was behind | **mostly settled**: its shared part is kept up to date on main. The entries of the first eight workstreams still say what they said on 24 December | each renews its own entry when it next works |
 | C3 | Work that was not registered | **settled**: the Rail Trail is WS-RAILTRAIL and `claude/next-release` is WS-RELEASE, each on its own branch until merged. `claude/rutland` is joined in the second | nothing |
-| C4 | **Work outside main**: Beaches, Gyro and Rutland on `claude/next-release`; the Rail Trail; WS-NORTHEND's surveyed ground | open. The first is ready for validation and needs its map published before it is merged | the user's yes to that release. WS-RELEASE is the map-release owner |
+| C4 | **Work outside main**: Beaches, Gyro and Rutland on `claude/next-release`; the Rail Trail; WS-NORTHEND's surveyed ground | **mostly settled**, looked up on 29 December 2026: all of it is on main (pull requests 8, 16, 19 and 22) but four commits of WS-NORTHEND on `claude/magical-brahmagupta-rc30dv` | whether WS-NORTHEND goes on |
 | C5 | The rules, the skill and this backlog were on three branches | **settled**: all on main (pull requests 1, 4 and 5) | nothing |
 | C6 | GitHub Issues were off | **settled** on 25 December 2026: the user turned them on. The links that led to the original project are put right | nothing |
 
@@ -456,7 +475,9 @@ made when its item is about to be authorised, not all at once.
 
 ## Keeping this file
 
+- `npm run governance` holds this file against the workstreams, the branches and the issues, and says where they differ.
 - Each session edits only the row and section of its own item.
 - A new row takes the next number after looking at main and the open branches. Numbers are not reused.
+- How work is done, rather than the map, has no backlog item: such a row says "none" under Backlog, and is there when the user asks for one.
 - Finished, rejected and superseded rows stay, with their date.
 - A state from `authorised` on needs the record of the yes; the test fails without it.
