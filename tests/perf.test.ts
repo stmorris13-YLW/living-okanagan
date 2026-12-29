@@ -2,7 +2,7 @@
 // not cry wolf, and that each city's views and kept results have the form the tools read.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SETTINGS, guessTier } from '../web/src/engine/device.ts';
 // @ts-expect-error a plain script, without types
 import { LIMITS, SAME, before, compare, kindOf, site, software, spread, unlike } from '../tools/dev/perf-judge.mjs';
@@ -42,7 +42,7 @@ describe('comparing two runs', () => {
 });
 
 describe('the kind of machine', () => {
-  it('knows drawing without a card by the same names as the page', () => { for (const g of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)', 'llvmpipe (LLVM 15)', 'Microsoft Basic Render Driver']) { expect(software(g)).toBe(true); expect(guessTier(g)).toBe('software'); } expect(software('ANGLE (NVIDIA, GeForce RTX 3060)')).toBe(false); });
+  it('knows drawing without a card by the same names as the page', () => { vi.stubGlobal('navigator', {}); /* Node 20 has none */ for (const g of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)', 'llvmpipe (LLVM 15)', 'Microsoft Basic Render Driver']) { expect(software(g)).toBe(true); expect(guessTier(g)).toBe('software'); } expect(software('ANGLE (NVIDIA, GeForce RTX 3060)')).toBe(false); vi.unstubAllGlobals(); });
   it('names the card and the processor, or that there is no card', () => { const m = { gpu: 'RTX 3060', cpu: 'i7', cores: 8 }; expect(kindOf(m)).toBe('RTX 3060, i7 x8'); expect(kindOf({ ...m, gpu: 'SwiftShader' })).toBe('no graphics card'); });
 });
 
