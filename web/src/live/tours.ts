@@ -34,7 +34,7 @@ export class Tours {
     if (f) { if (trails?.on) { trails.on = false; this.hid = trails; } } else if (this.hid) { this.hid.on = true; this.hid = null; }
     if (t && f && !this.paths.has(f)) void fetch(`/city/tours/${f}.json`).then(async (r) => { if (r.ok) { this.paths.set(f, (await r.json()) as TourPath); if (this.current === t) this.draw(); } }).catch(() => { /* the stops are drawn without it */ });
   }
-  private draw() {
+  draw() {
     if (this.line) { this.scene.remove(this.line); this.line.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }); this.line = null; }
     const t = this.current; if (!t) return;
     // the route, along its path or stop to stop as the crow flies, cut every 30 m to follow the ground, and a dot at each stop

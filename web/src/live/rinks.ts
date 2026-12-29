@@ -49,7 +49,7 @@ const h1 = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s
 interface Sheet { r: Rink; group: THREE.Group; people: THREE.Mesh; pos: THREE.InstancedBufferAttribute; most: number; y: number; go: Float32Array }
 export class Rinks {
   group = new THREE.Group(); private sheets: Sheet[] = []; private due = 0; private full = new Map<Rink, number>();
-  constructor(private en: Engine, private now: () => number, /** another season is being previewed */ private thaw: () => boolean = () => false, list: Rink[] = CITY.rinks ?? []) { for (const r of list) this.build(r); en.scene.add(this.group); }
+  constructor(private en: Engine, private now: () => number, /** another season is being previewed */ private thaw: () => boolean = () => false, private list: Rink[] = CITY.rinks ?? []) { for (const r of list) en.city.whenExact(() => this.build(r)); en.scene.add(this.group); }
   /** a point of the rink's own (along, across) on the map: [x, z] */
   private at(r: Rink, a: number, b: number): [number, number] { const t = (r.bearing * Math.PI) / 180, s = Math.sin(t), c = Math.cos(t); return [r.at[0] + a * s - b * c, -(r.at[1] + a * c + b * s)]; }
   private build(r: Rink) {
@@ -64,7 +64,7 @@ export class Rinks {
     group.visible = false; this.group.add(group); this.sheets.push({ r, group, people, pos, most, y, go: Float32Array.from({ length: most }, (_, i) => h1(i + 91)) });
   }
   /** what a card or a label says of a rink at this moment */
-  state(name: string): string | null { const s = this.sheets.find((q) => q.r.name === name); if (!s) return null; const { ice, open } = this.thaw() ? { ice: false, open: false } : rinkAt(s.r, this.now()); return open ? 'Open for skating now; the skaters are simulated' : ice ? 'Closed for the night' : 'No ice at this date'; }
+  state(name: string): string | null { const r = this.list.find((q) => q.name === name); if (!r) return null; const { ice, open } = this.thaw() ? { ice: false, open: false } : rinkAt(r, this.now()); return open ? 'Open for skating now; the skaters are simulated' : ice ? 'Closed for the night' : 'No ice at this date'; }
   update(dt: number) {
     const cam = this.en.rig.cam.position, t = this.now(), check = (this.due -= dt) <= 0; if (check) this.due = 0.5;
     for (const s of this.sheets) {

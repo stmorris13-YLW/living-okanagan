@@ -34,6 +34,8 @@ export class PastMaps {
     return null;
   }
 
+  /** All of it again, on heights that are better known now. */
+  again() { const m = this.current; if (!m) return; this.current = null; this.update(); this.current = m; this.update(); }
   /** Keep the tiles under the view, at the detail the view can use. Called a few times a second. */
   update() {
     const m = this.current, want = new Set<string>();
