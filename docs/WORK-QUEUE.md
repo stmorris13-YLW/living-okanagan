@@ -213,7 +213,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 29 December 2026: the Layers panel, with source, basis and age for each layer, a filter and presets; the city names its own groups (L4) and hides what it does not have (L5); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the criteria of MAP-002 are met |
 | Handover | as the protocol asks, and how a workstream adds a layer from now on |
-| Result | on main since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-002 in the [backlog](PRODUCT-BACKLOG.md). At 20:09 UTC that day the site still answered with the build before it |
+| Result | on main and live since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-002 in the [backlog](PRODUCT-BACKLOG.md) |
 
 ### Q005
 
@@ -232,7 +232,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 29 December 2026: one card structure for everything one clicks, with basis, source and age, and the picking order written down and tested; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the criteria of MAP-003 are met |
 | Handover | as the protocol asks, with the written picking order |
-| Result | on main since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-003 in the [backlog](PRODUCT-BACKLOG.md). At 20:09 UTC that day the site still answered with the build before it |
+| Result | on main and live since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-003 in the [backlog](PRODUCT-BACKLOG.md) |
 
 ### Q006
 
@@ -270,7 +270,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 29 December 2026: the dashboard of present conditions, and two or three places side by side; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the criteria of MAP-026 and MAP-027 are met |
 | Handover | as the protocol asks, with pictures of a normal day, an alert and a failed feed |
-| Result | on main since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-026 in the [backlog](PRODUCT-BACKLOG.md). At 20:09 UTC that day the site still answered with the build before it |
+| Result | on main and live since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-026 in the [backlog](PRODUCT-BACKLOG.md) |
 
 ### Q008
 
@@ -748,7 +748,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: steps 1 to 4 of the assessment: the agreed words, the source records filled in, credits checked against them, and one function that answers for a layer; the limits for late and stopped as proposed (D4), marks on cards, layers and keys only (D3), credits by hand and checked (D6); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | every layer, overlay and drawn part of the ground names a record, and a test fails when one does not; each baked record says what year it describes; credits are checked; other cities pass without changes to their data |
 | Handover | the entry of WS-TEN |
-| Result | on main since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-049 in the [backlog](PRODUCT-BACKLOG.md). At 20:09 UTC that day the site still answered with the build before it |
+| Result | on main and live since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-049 in the [backlog](PRODUCT-BACKLOG.md) |
 
 ### Q034
 
@@ -767,7 +767,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: steps 1 and 2 of the assessment: how a layer is added, written down, and a test and a script that hold the present list; no common framework (L1); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the guide names the files for each way and what not to touch; the test fails when a layer is renamed, moved or lost; nothing on the page has changed |
 | Handover | the entry of WS-TEN |
-| Result | on main since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-057 in the [backlog](PRODUCT-BACKLOG.md). At 20:09 UTC that day the site still answered with the build before it |
+| Result | on main and live since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-057 in the [backlog](PRODUCT-BACKLOG.md) |
 
 ### Q035
 
@@ -786,7 +786,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: links that carry the view, the thing selected, the layers, the time of day and the season, and a Share button; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the criteria of MAP-007 are met |
 | Handover | the entry of WS-TEN |
-| Result | on main since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-007 in the [backlog](PRODUCT-BACKLOG.md). At 20:09 UTC that day the site still answered with the build before it |
+| Result | on main and live since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-007 in the [backlog](PRODUCT-BACKLOG.md) |
 
 ### Q036
 
@@ -805,7 +805,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: the named views in groups, a compass, a scale and a way back to the view before; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the criteria of MAP-004 are met |
 | Handover | the entry of WS-TEN |
-| Result | on main since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-004 in the [backlog](PRODUCT-BACKLOG.md). At 20:09 UTC that day the site still answered with the build before it |
+| Result | on main and live since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-004 in the [backlog](PRODUCT-BACKLOG.md) |
 
 ### Q037
 
@@ -824,7 +824,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: cards for the 25 provincial parks on the map, with who manages each and a link: step 2 of the order suggested; no new outlines; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | every card names the manager and an official link, or says "not known"; no park has two cards; nothing is said of First Nations land, names or stories that has not been permitted (PD-13) |
 | Handover | the entry of WS-TEN |
-| Result | on main since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-017 in the [backlog](PRODUCT-BACKLOG.md). At 20:09 UTC that day the site still answered with the build before it |
+| Result | on main and live since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-017 in the [backlog](PRODUCT-BACKLOG.md) |
 
 ### Q038
 
@@ -843,7 +843,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: cards for the public beaches of Penticton, in the form of the Kelowna ones: step 5 of the order suggested; no new outlines; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | every facility has a source and a date; private shore is never shown as public; no beach is described twice; what could not be found out is said |
 | Handover | the entry of WS-TEN |
-| Result | on main since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-018 in the [backlog](PRODUCT-BACKLOG.md). At 20:09 UTC that day the site still answered with the build before it |
+| Result | on main and live since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-018 in the [backlog](PRODUCT-BACKLOG.md) |
 
 ### Q039
 
@@ -862,7 +862,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: steps 1 and 2 of the assessment: highways, buses between towns, rail trails and airports as overlays, and a short tour of them; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | each mode says how it is known, with source and date; the three bus systems are told apart; what is not shown is named; the script for pipes keeps the new layers |
 | Handover | the entry of WS-TEN |
-| Result | on main since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-034 in the [backlog](PRODUCT-BACKLOG.md). At 20:09 UTC that day the site still answered with the build before it |
+| Result | on main and live since 29 December 2026 (pull request 61), accepted by the user that day; what it brought is under MAP-034 in the [backlog](PRODUCT-BACKLOG.md) |
 
 ### Q040
 
