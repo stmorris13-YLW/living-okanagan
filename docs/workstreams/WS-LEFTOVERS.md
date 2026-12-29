@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Task | the three small faults that WS-TEN left on cards and the keyboard, and the gap in the build guard |
-| Status | active |
+| Status | ready for validation |
 | In short | snow stations tell the age of each reading, landmarks without a page say that their source is not known, the keyboard goes on from the card, and the guard sees through `flock` |
 | Branch | `claude/ten-leftovers` |
 | Owner | the session `session_01VtiR9S6BsxU6hh634NPs27` |
@@ -18,12 +18,12 @@
 | Agreed shared files | `.claude/hooks/lib/shell.mjs` `tests/worktree-hooks.test.ts` (WS-GOVERNANCE, agreed by the user on 29 December 2026) |
 | Modifies | `web/src/ui/app.ts` `web/src/ui/age.ts` `web/src/live/thing-trust.ts` `tests/card.test.ts` `tests/age.test.ts` `docs/DISCOVERY-DATA.md` `CHANGELOG.md` |
 | Depends on | nothing |
-| Tests | not yet run |
-| Next action | run the tests and look at the cards |
-| Stopped at | not yet |
+| Tests | on this commit: types clean; Kelowna 1207 passed, 2 skipped; Boston 876 passed, 24 skipped; Seattle 865 passed, 23 skipped; Toronto 880 passed, 21 skipped; the Kelowna and Boston builds pass. In a browser at 1300x850, lowest quality: the card of a snow station (a made-up one: the live feed cannot be reached from here), cards of landmarks (two at 390x844 too), and Tab after a press, a drag, a drawer opened and closed, and a press in a drawer. Not tried: a real phone, a screen reader, Safari and Firefox, tours |
+| Next action | the user says whether a pull request to main is opened |
+| Stopped at | `2def6dc` |
 | Done | see "In short" |
-| Not done | to be written |
-| Reviewed | nobody yet |
-| Defects | none known |
+| Not done | none of what was asked. 81 of the 399 landmarks in the list still name no source: finding one for each is work of its own |
+| Reviewed | by an agent that built none of it, 29 December 2026: two faults, Tab going to an open card without a press on the map, and spellings of the options of `flock` that got past the guard. Both put right and tried again by the builder, not by a second reviewer |
+| Defects | the guard does not see through `flock $OPTS file git push`, where an unknown variable stands in the place of the options |
 | Decisions | none |
 | Ready to integrate | no: no pull request is authorised yet |
