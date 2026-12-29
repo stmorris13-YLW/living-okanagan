@@ -19,7 +19,7 @@
 | Depends on | nothing |
 | Tests | `tests/product-backlog.test.ts` and `cities/kelowna/tests/geographic-programme.test.ts` pass. Documents only, so nothing else was run |
 | Next action | the user says whether a pull request is opened, and whether MAP-064 gets a row in the queue |
-| Stopped at | HASH |
+| Stopped at | `e0ccbdd` |
 | Done | MAP-064 in the backlog, with its dependencies |
 | Not done | none |
 | Reviewed | nobody but its author |
