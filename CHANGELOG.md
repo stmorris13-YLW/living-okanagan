@@ -4,13 +4,11 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
-### Streets that sank into the hillside (29 December 2026)
+### A steadier wildfire feed (29 December 2026)
 
-- **Streets, pavements and lawns are whole on slopes.** They take their height at their corners only, and between them the ground folded up through:
-  as pale triangles on a street in Glenmore, and over whole stretches of steep road outside Kelowna, where about 30% of the road lay more than 5 cm under it.
-  The page now holds them against the ground as if they lay a little higher: some 70 cm at the closest zoom, 2 m from 700 m away and more. Nothing moves on screen, and hills hide what is behind them as before.
-- **Still under the ground** in a close view: what lies deeper than that, about 3% of the road outside Kelowna and next to none in it. That needs the map itself to be cut finer there.
-- **Engine, for any city:** no new map is needed. What stands on the ground has to be drawn after the streets: planned buildings, and overhead wires with their poles, now are.
+- **The wildfire feed gets over a refusal.** The Province's map server turns a good question down now and then. It is asked again within seconds, not
+  after 2 to 15 minutes, and fires are shown even when their perimeters do not come.
+- **Engine, for any city:** when a source answers with an error page, Data sources and the log say its reason, without the markup.
 
 ### Cards that say what is not known, and a keyboard that keeps its place (29 December 2026)
 
@@ -32,6 +30,13 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Three studies**: [how often the buses come, and for how many homes](docs/BUS-SERVICE.md), [who cannot use the map by keyboard or screen reader](docs/ACCESSIBILITY-AUDIT.md), and which lengths of trails are published
   ([MAP-019](docs/DISCOVERY-DATA.md)). The [coverage audit](docs/COVERAGE-AUDIT.md) was measured again, with SilverStar.
 - **The usual and the record of each day** since about 1900, for four towns, as data only: nothing shows it yet.
+
+### Where am I (29 December 2026)
+
+- **Press the target beside the compass** to see where you are, how exactly that is known, and the eight nearest places with their distance in a
+  straight line. Press it again to come back to yourself after looking elsewhere, and once more to switch it off.
+- **Your position stays in the page.** Nothing is asked before you press. It is not stored, sent, or put in the page's address or a link you share.
+- **Engine, for any city:** `locate` in `city.json` turns it on. Without it the page may not ask for a position at all.
 
 ### Where it comes from, conditions now, and links that remember (29 December 2026)
 
@@ -57,6 +62,14 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Kelowna's cycling routes by kind**: painted lanes, separated lanes and shared paths are three layers, from the City's list. Other towns publish none that can be used.
 - **Two studies**: which [records of watersheds and streams](docs/WATERSHEDS-ASSESSMENT.md) and of [the climate since 1899](docs/CLIMATE-ASSESSMENT.md) are open, and what could be built from them.
 - **Engine, for any city:** `listed.json` gives the map places from lists of your own ([how](docs/NEW_CITY.md)).
+
+### Streets that sank into the hillside (29 December 2026)
+
+- **Streets, pavements and lawns are whole on slopes.** They take their height at their corners only, and between them the ground folded up through:
+  as pale triangles on a street in Glenmore, and over whole stretches of steep road outside Kelowna, where about 30% of the road lay more than 5 cm under it.
+  The page now holds them against the ground as if they lay a little higher: some 70 cm at the closest zoom, 2 m from 700 m away and more. Nothing moves on screen, and hills hide what is behind them as before.
+- **Still under the ground** in a close view: what lies deeper than that, about 3% of the road outside Kelowna and next to none in it. That needs the map itself to be cut finer there.
+- **Engine, for any city:** no new map is needed. What stands on the ground has to be drawn after the streets: planned buildings, and overhead wires with their poles, now are.
 
 ### Streets where they meet (29 December 2026)
 

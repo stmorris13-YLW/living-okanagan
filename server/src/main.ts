@@ -13,7 +13,7 @@ import { Db } from './core/db.ts';
 import { loadEnv } from './core/env.ts';
 import { cityHelper, loadAdapters, loadRegistry, loadRules, ROOT, tilesCity, tilesDir } from './core/load.ts';
 import type { AdapterContext } from './core/adapter.ts';
-import { CITY, csp } from '../../shared/city.ts';
+import { CITY, csp, permissions } from '../../shared/city.ts';
 import { COARSE, coarse } from './core/coarse.ts';
 import { Runner } from './core/runtime.ts';
 import { Store } from './core/store.ts';
@@ -81,7 +81,7 @@ const DIST = join(ROOT, 'dist'), PUB = join(tilesDir(), '..');
 /** Files never change under a running server, so their stats (and brotli of small text) are cached. */
 const stats = new Map<string, Stats | null>(); const brs = new Map<string, Buffer>(); const tiles = new BodyCache(+(process.env.TILE_CACHE_MB ?? 96) * 1e6);
 const stat = (p: string) => { let x = stats.get(p); if (x === undefined) { try { x = statSync(p); if (!x.isFile()) x = null; } catch { x = null; } if (stats.size > 20000) stats.clear(); stats.set(p, x); } return x; };
-const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': 'camera=(), microphone=(), geolocation=()', 'x-frame-options': 'SAMEORIGIN' };
+const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': permissions(CITY), 'x-frame-options': 'SAMEORIGIN' };
 // a form may post nowhere, unless the city has an email signup; Tag Manager's hosts only for a city with a container
 const CSP = csp(CITY);
 /** Absolute URLs for link previews need the public address. */
