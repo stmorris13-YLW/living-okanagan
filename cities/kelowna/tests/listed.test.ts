@@ -1,10 +1,11 @@
 // What cities/kelowna/bake/listed.py took from the lists of the Province, and what of it stands in the file that the page reads.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LAYERS } from '../../../web/src/live/layers.ts';
 import { bareName, Outdoors, type OutdoorsFile, type Visit } from '../../../web/src/live/outdoors.ts';
 
 const text = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), L = JSON.parse(text('listed.json')) as { read: string; from: Record<string, [string, string]>; places: Visit[]; former: [string, number, number][]; left: [string, string, string][] };
+const CARDS = readdirSync(new URL('../places', import.meta.url)).flatMap((f) => (JSON.parse(text(`places/${f}`)).landmarks ?? []) as { name: string; at: number[] }[]);
 const O = JSON.parse(text('static/city/outdoors.json')) as OutdoorsFile, V = O.visits!, off = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y), kinds = (...k: string[]) => V.filter((v) => k.includes(v.k));
 
 describe('places from the lists', () => {
@@ -25,7 +26,9 @@ describe('places from the lists', () => {
     const why = Object.fromEntries(L.left.map(([, n, w]) => [n, w])); expect(L.left.every((l) => l[2].length > 5)).toBe(true); expect(why['Oyama Branch']).toMatch(/closed/); expect(why['Sensisyusten House of Learning']).toBe('on reserve land'); expect(why['VLearn.ca']).toBeDefined();
     const there = new Set(V.map((v) => v.n)); expect(L.left.filter(([, n, w]) => there.has(n) && !/on the map as one/.test(w)).map((l) => l[1])).toEqual([]);
   });
-  it('hide the names that the map still has for schools that are none now', () => { for (const [n, x, y] of L.former) expect(O.former).toContainEqual([n, x, y]); expect(V.some((v) => L.former.some(([n]) => n === v.n))).toBe(false); });
+  it('hide the names that the map still has for schools that are none now, and for parks whose card writes the name better', () => {
+    for (const [n, x, y] of L.former) { expect(O.former).toContainEqual([n, x, y]); if (/\b(Park|Beach)$/.test(n)) expect(CARDS.filter((m) => m.at[0] === x && m.at[1] === y && m.name !== n).length, n).toBe(1); }
+    expect(V.some((v) => L.former.some(([n]) => n === v.n))).toBe(false); });
   it('come to what the city has: a library in each town that has one, no fewer schools than were found', () => { expect(kinds('library').length).toBe(12); expect(kinds('school', 'independent').length).toBeGreaterThanOrEqual(100); expect(kinds('hall').length).toBeGreaterThanOrEqual(9); expect(V.filter((v) => v.k === 'campground' && v.c).length).toBeGreaterThan(55); });
 });
 

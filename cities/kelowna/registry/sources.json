@@ -638,5 +638,158 @@
    "result": "HTTP 200: 49 areas in Coldstream and 140 in Lake Country. 27 park pages of Lake Country, the parks page of Coldstream with its list and its parks plan of 2016 (appendix of 2020), and the directory of the regional district were opened"
   },
   "limitations": "Left out: private, undeveloped and future areas, schools, green strips, trail corridors, beach accesses, and Pixton Beach Park, which the two sources put 650 m apart. Hours, dogs and courts change: each card links to the district's page. The card of a park is a point, not its outline."
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": [
+   "camps"
+  ],
+  "basis": "recorded",
+  "asOf": "2026-12-29",
+  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "id": "bc-recreation-sites",
+  "name": "Recreation sites with pitches",
+  "provider": "Recreation Sites and Trails BC, Province of British Columbia",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/recreation-sites-subset-information-purposes-only",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=pub:WHSE_FOREST_TENURE.FTEN_REC_SITE_POINTS_SVW",
+  "dataType": "GeoJSON, points",
+  "coverage": "the whole map: 22 sites that the base map lacks, and pitches for 35 that it has",
+  "rateLimit": "a few requests by hand, about once a year",
+  "updateFrequency": "not said",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200: 86 sites in the box, with pitches and closure notes"
+  },
+  "limitations": "A note that a site is closed is as old as the day the list was read, so the card gives that day and links to the site's own page. Private and provincial campgrounds are not in it. Fire bans are never stated: the card links to the Province's page.",
+  "adapter": "cities/kelowna/bake/listed.py"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": [
+   "schools"
+  ],
+  "basis": "recorded",
+  "asOf": "2026-12-29",
+  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "id": "bc-schools",
+  "name": "Schools",
+  "provider": "Ministry of Education and Child Care, Province of British Columbia",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-schools-k-12-with-francophone-indicators",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=pub:WHSE_IMAGERY_AND_BASE_MAPS.GSR_SCHOOLS_K_TO_12_SVW",
+  "dataType": "GeoJSON, points",
+  "coverage": "the whole map: 80 public and 20 independent schools",
+  "rateLimit": "a few requests by hand, about once a year",
+  "updateFrequency": "yearly, by the look of it",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200"
+  },
+  "limitations": "The list runs behind: a school closed in 2025 was still in it, and one that opened in its place was not. Those found to be closed are left out by hand, with the reason, in cities/kelowna/listed.json. Schools on reserve land are left out. Names of staff are never read.",
+  "adapter": "cities/kelowna/bake/listed.py"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": [
+   "libraries",
+   "halls"
+  ],
+  "basis": "recorded",
+  "asOf": "2026-12-29",
+  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "id": "bc-libraries-halls",
+  "name": "Public libraries and community halls",
+  "provider": "Province of British Columbia, Sites Registry",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-public-libraries-systems-branches-and-locations",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=pub:WHSE_IMAGERY_AND_BASE_MAPS.GSR_OCCUPANTS_OGL_SVW (libraries); GSR_CIVIC_FACILITIES_SV (halls)",
+  "dataType": "GeoJSON, points",
+  "coverage": "the whole map: 12 libraries, 9 halls",
+  "rateLimit": "a few requests by hand, about once a year",
+  "updateFrequency": "not said",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200"
+  },
+  "limitations": "Three branches had moved or closed and are put right by hand from the town's own news, named on the card. The list of halls leaves out many, among them those of East Kelowna, Rutland and Lakeview Heights. No opening hours: no dated source was found.",
+  "adapter": "cities/kelowna/bake/listed.py"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": [
+   "o:bikelanes",
+   "o:cycletracks",
+   "o:sharedpaths"
+  ],
+  "basis": "recorded",
+  "asOf": "2026-12-29",
+  "credit": "Contains information licensed under the Open Government Licence – City of Kelowna",
+  "id": "kelowna-cycling",
+  "name": "Bike lanes, separated lanes and shared paths",
+  "provider": "City of Kelowna",
+  "docs": "https://opendata.kelowna.ca/",
+  "endpoint": "https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Transportation/MapServer/0",
+  "dataType": "ArcGIS REST, lines",
+  "coverage": "the City of Kelowna: 306 km of painted lane, 17 km of separated lane, 107 km of shared path, 43 km of it unpaved",
+  "rateLimit": "a few requests by hand, about once a year",
+  "updateFrequency": "weekly at the source; baked by hand",
+  "license": "Open Government Licence - Kelowna, https://apps.kelowna.ca/images/opendata/opengovernmentlicence.pdf",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200: 6,660 lines"
+  },
+  "limitations": "Each side of a road is a line of its own, so 306 km of lane is not 306 km of road. No other town in the valley publishes such a list that was found; their paths show as trails only.",
+  "adapter": "cities/kelowna/bake/cycling.mjs"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": [
+   "landmarks"
+  ],
+  "basis": "recorded",
+  "asOf": "2026-12-29",
+  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "id": "bc-parks-local",
+  "name": "Names, areas and managers of town and regional parks",
+  "provider": "GeoBC, Province of British Columbia, from the towns and regional districts",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/local-and-regional-greenspaces",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=pub:WHSE_BASEMAPPING.GBA_LOCAL_REG_GREENSPACES_SP",
+  "dataType": "GeoJSON, areas",
+  "coverage": "Peachland, Summerland, Penticton, Vernon and the regional parks of the Central Okanagan",
+  "rateLimit": "a few requests by hand, about once a year",
+  "updateFrequency": "2026, by the date on the records",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200: 796 green spaces in the box"
+  },
+  "limitations": "Used for where a park is, how large it is and what kind it is. What is in a park comes from its owner's page, where that could be read.",
+  "adapter": "cities/kelowna/places/"
  }
 ]

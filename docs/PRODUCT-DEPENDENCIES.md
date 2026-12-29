@@ -346,15 +346,15 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | MAP-017 | Names and managers: the Province's open list, terms read ([DISCOVERY-DATA.md](DISCOVERY-DATA.md)). Outlines of protected areas: see there (OPP-003) |
 | MAP-018 | Beach facts outside Kelowna: not collected |
 | MAP-019 | Official trail data: not tested |
-| MAP-020 | Municipal cycling networks: not tested |
-| MAP-021 | Municipal facility lists: not tested |
+| MAP-020 | Kelowna's cycling network: in use since Q042. Other municipalities publish none that was found |
+| MAP-021 | Libraries, halls and schools: the Province's open lists, in use since Q041. Municipal lists: not tested |
 | MAP-022 | Rights to descriptions |
-| MAP-023 | The Province's recreation sites answered on 25 December 2026; terms not read. Provincial campgrounds: not tested (OPP-004) |
+| MAP-023 | The Province's recreation sites: open, in use since Q040. Provincial campgrounds: not tested (OPP-004) |
 | MAP-024 | Crops by field: not tested |
 | MAP-025 | Event listings: no feed verified |
-| MAP-028 | Watershed boundaries: not tested |
+| MAP-028 | Watershed boundaries and streams: tested, open ([WATERSHEDS-ASSESSMENT.md](WATERSHEDS-ASSESSMENT.md#sources)) |
 | MAP-029 | Water quality: no source verified |
-| MAP-030 | Climate archive: not tested |
+| MAP-030 | Climate archive: tested, terms already in use ([CLIMATE-ASSESSMENT.md](CLIMATE-ASSESSMENT.md#sources)) |
 | MAP-031 | Satellite measures of regrowth: not tested |
 | MAP-033 | Dates of blossom, leaf and snow by height: no source verified |
 | MAP-034 | Intercity services: no source verified |

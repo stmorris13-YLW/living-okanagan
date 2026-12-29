@@ -9,7 +9,7 @@ at every later run. --cached reads the lists downloaded before (.geo/kelowna/lis
 Never read: who runs a recreation site, and their telephone numbers (the fields OPERATOR_*), which can be a person's own.
 Nothing on a reserve is added (docs/PRODUCT-BACKLOG.md, PD-13): the outlines are used for that alone and are not kept.
 The Province finds its points from addresses, and some are wrong by hundreds of metres: where the map has the place, its spot is used."""
-import datetime, json, os, re, sys, urllib.parse, urllib.request
+import glob, datetime, json, os, re, sys, urllib.parse, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools', 'bake'))
 
 WFS = 'https://openmaps.gov.bc.ca/geo/pub/wfs?'
@@ -47,6 +47,9 @@ MORE = [   # open, and in no list; map: what the map calls it
     dict(k='hall', s='rdco', n='Killiney Beach Community Hall', a='516 Udell Rd', map='Killiney Beach Community Hall'),
     dict(k='school', s='sd67', n='Summerland Elementary School', map='Summerland Middle School'),   # the middle school until 2025
 ]
+CARDS = [   # names of the base map that a card of cities/kelowna/places tells better: a slip of the pen, or a name that more than one town has
+    ('Cenotaph Park', 'Cenotaph Park, Vernon'), ('Chevalier Park', 'Chevallier Park'), ('Julia St. Kinsmen Park', 'Julia Street Park'), ('Kiawanis Park', 'Kiwanis Park, Penticton'), ('Kinsmen Park', 'Kinsmen Park, Summerland'),
+    ('Memorial Park', 'Memorial Park, Summerland'), ('Okanangan Lake Park', 'Okanagan Lake Park'), ('Pioneer Park', 'Pioneer Park, Vernon'), ('Rotary Park', 'Rotary Park, Penticton'), ('Swim Bay Beach', 'Swim Bay'), ('Turner St. Park', 'Turner Street Park')]
 FORMER = {   # names the base map still has: why it is one no more
     'Whitevale Elementary School': 'closed in 2006', "Giant's Head Elementary School": 'closed in 2025, its pupils at Summerland Elementary', 'Summerland Middle School': 'an elementary school since 2025',
     'Anne Mclymont Primary': 'one school, Anne McClymont Elementary, in the list', 'Anne Mclymont Elementary': 'spelt McClymont', 'Okanagan Adventist Academy': 'the list has Okanagan Christian School at its address', 'Studio9 Independent School of the Arts': 'the list has Kelowna Arts Academy at its address', 'Springvalley Elementary and Middle School': 'two schools',
@@ -127,9 +130,10 @@ def main():
             'library': [(name(r), place(r)) for r in R['place'] if r.get('basic_category') == 'library' and sure(r)],
             'hall': [(name(r), place(r)) for r in R['place'] if re.search(r'\b(hall|community (centre|club))\b', name(r), re.I) and sure(r)]}
     out, left = build(got, day, have, limit.contains, land.intersects)
+    at = {m['name']: m['at'] for f in glob.glob(os.path.join(CITY_DIR, 'places', '*.json')) for m in json.load(open(f, encoding='utf8')).get('landmarks', ())}
     row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
     with open(os.path.join(CITY_DIR, 'listed.json'), 'w', encoding='utf8') as o:
-        o.write('{"note":"made by cities/kelowna/bake/listed.py",\n"read":' + row(max(day.values())) + ',\n"from":' + row(FROM) + ',\n"fires":' + row(FIRES) + ',\n"places":[\n' + ',\n'.join(map(row, out)) + '],\n"former":[\n' + ',\n'.join(row([m, round(p.x), round(p.y)]) for m, p in sorted(have['school'], key=lambda h: h[0]) if m in FORMER) + '],\n"left":[\n' + ',\n'.join(map(row, left)) + ']}\n')
+        o.write('{"note":"made by cities/kelowna/bake/listed.py",\n"read":' + row(max(day.values())) + ',\n"from":' + row(FROM) + ',\n"fires":' + row(FIRES) + ',\n"places":[\n' + ',\n'.join(map(row, out)) + '],\n"former":[\n' + ',\n'.join(row(q) for q in sorted([[m, round(p.x), round(p.y)] for m, p in have['school'] if m in FORMER] + [[m, *at[c]] for m, c in CARDS])) + '],\n"left":[\n' + ',\n'.join(map(row, left)) + ']}\n')
     import collections; print(collections.Counter(o['k'] for o in out), len(left), 'left out'); return out, left
 
 if __name__ == '__main__':
