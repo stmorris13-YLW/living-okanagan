@@ -19,8 +19,9 @@ void main(){
   vec4 w=modelMatrix*vec4(I.xyz*.0625+q,1.); vW=w.xyz; vN=normalize(vec3(p.x/max(rad*.4,.1),(position.y-.55)*1.6,p.z/max(rad*.4,.1)));
   gl_Position=projectionMatrix*viewMatrix*w; }`;
 const FRAG = COMMON_FRAG + /* glsl */ `
-uniform float uA2C; varying float vLoad; varying vec3 vW; varying vec3 vN; varying float vR; varying float vY; varying vec3 vLp; varying float vG,vTall; varying vec3 vQ;
+uniform float uA2C,uCut; varying float vLoad; varying vec3 vW; varying vec3 vN; varying float vR; varying float vY; varying vec3 vLp; varying float vG,vTall; varying vec3 vQ;
 void main(){
+  if(uCut>0.&&smoothstep(uCut*.9,uCut,distance(vW,cameraPosition))<h21(gl_FragCoord.xy)+.004) discard; ${'' /* close up, a tree before what is looked at is left out; its shade stays */}
   bool con=vR>.86; float r2=fract(vR*13.7), r3=fract(vR*31.3); vec3 N=normalize(vN); float bare=con?0.:1.-uLeaf;
   float alpha=1.;
   if(bare>.02){
@@ -52,7 +53,7 @@ void main(){
   if(uXray>.01) c=mix(c,c*.25,uXray);
   gl_FragColor=vec4(fog(c,vW,cameraPosition),alpha);
 }`;
-export const treeUniforms = { uKeep: { value: 1 }, uA2C: { value: 1 }, /** how much stouter the trees that are left are drawn, when the far ones are thinned out */ uFat: { value: 1 } };
+export const treeUniforms = { uKeep: { value: 1 }, uA2C: { value: 1 }, /** how much stouter the trees that are left are drawn, when the far ones are thinned out */ uFat: { value: 1 }, /** metres from the eye within which trees are left out; 0 for none */ uCut: { value: 0 } };
 export const treeMaterial = new THREE.ShaderMaterial({ uniforms: { ...U, ...treeUniforms }, vertexShader: COMMON_VERT + V_BODY, fragmentShader: FRAG, alphaToCoverage: true });
 export const treeDepth = new THREE.ShaderMaterial({
   uniforms: { ...U, ...treeUniforms }, vertexShader: COMMON_VERT + V_BODY,

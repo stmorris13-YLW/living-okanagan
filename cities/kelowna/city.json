@@ -106,7 +106,7 @@
       { "name": "Lakes & creeks", "ids": ["waterlevels", "docks", "creeks", "o:watersheds", "o:divides"] },
       { "name": "Snow & skiing", "ids": ["snowstations", "lifts", "runs"] },
       { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
-      { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps", "parknotices"] },
+      { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "play", "discgolf", "dogparks", "skateparks", "arenas", "camps", "parknotices"] },
       { "name": "City life", "ids": ["libraries", "halls", "schools"] },
       { "name": "Nature", "ids": ["trees", "wildlife", "burned", "air-sensors"] },
       { "name": "Under the ground", "ids": ["o:watermains", "o:sewers", "o:stormdrains"] }
@@ -117,6 +117,7 @@
       { "name": "Winter", "on": ["snowstations", "lifts", "runs", "roads", "cameras", "weatherstations"] },
       { "name": "Weather", "on": ["weatherstations", "radar", "wind", "airquality", "waterlevels", "snowstations"] },
       { "name": "A day out", "on": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps", "docks", "markets"] },
+      { "name": "With the children", "on": ["play", "libraries", "trails", "skateparks", "arenas", "markets"] },
       { "name": "Food & drink", "on": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
       { "name": "Between the towns", "on": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-railtrails", "o:net-airports"] }
     ],

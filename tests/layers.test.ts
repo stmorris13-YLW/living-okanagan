@@ -15,7 +15,7 @@ import { differences } from '../tools/dev/layers-judge.mjs';
 const CITIES = ['boston', 'kelowna', 'seattle', 'toronto'];
 const src = (f: string) => readFileSync(new URL('../web/src/' + f, import.meta.url), 'utf8');
 /** where a layer is added after start, and how many times each file does it */
-const ADDS: Record<string, number> = { 'live/outdoors.ts': 1, 'live/overlays.ts': 1, 'main.ts': 3 };
+const ADDS: Record<string, number> = { 'live/outdoors.ts': 1, 'live/overlays.ts': 1, 'live/play.ts': 1, 'main.ts': 3 };
 /** what main.ts waits for before it adds each of its own */
 const WAITS: Record<string, string> = { burned: 'burned.json', wind: 'when stations report', warmth: 'when stations report' };
 interface Row { id: string; name: string; group: string; on: boolean; only?: string }
@@ -37,6 +37,7 @@ async function listOf(city: string): Promise<string> {
   if (existsSync(file('/city/burned.json'))) rows.filter((r) => r.id === 'burned').forEach(hand);
   await new Outdoors({ scene, city: { height: () => 0, whenExact() {} } } as any).load(); told('outdoors.json');
   await new Overlays(scene as any, () => 0).load(); told('o/meta.json');
+  const { PlayParks } = await import('../web/src/live/play.ts'); await new PlayParks({ scene, city: { height: () => 0, whenExact() {}, clear() {} } } as any).load(); told('play.json');
   rows.filter((r) => r.id !== 'burned').forEach(hand);
   const shown = CITY.layers ? arranged().flatMap((g) => g.layers) : LAYERS;   // a city with groups of its own has them in its own order
   const T = [['id', 'at first', 'group', 'name', 'comes with'], ...shown.map((l) => [l.id, l.on ? 'on' : 'off', l.group, l.name, from.get(l.id)!])], w = [0, 1, 2, 3].map((i) => Math.max(...T.map((r) => r[i].length)));

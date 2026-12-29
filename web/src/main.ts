@@ -27,6 +27,8 @@ import { CITY } from '../../shared/city.ts';
 import { Wire } from './live/wire.ts';
 import { GRADE, Ski, liftKind } from './live/ski.ts';
 import { Outdoors } from './live/outdoors.ts';
+import { PlayParks } from './live/play.ts';
+import { Scout } from './ui/scout.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
 import { newest, oldest, OLD_SNOW } from './ui/age.ts';
@@ -103,6 +105,8 @@ const rinks = new Rinks(en, () => clock.now(), () => ['spring', 'summer', 'autum
 /** The big lake's level for the card of a marina: never without its age, and not at all once its gauge has stopped or the clock shows another time. */
 const lakeNow = () => { const e = clock.isLive ? live.env.get('tide') : undefined, m = (e?.value as any)?.levelMsl; if (!e || m === undefined) return; const k = ofThing({ source: e.source, t: e.t, basis: e.basis }, live, { now: clock.now() }); return k.trust.sources[0].state === 'stopped' ? undefined : `${m.toFixed(2)} m above the sea (${[k.age, k.who].filter(Boolean).join(', ')})`; };
 const outdoors = new Outdoors(en, lakeNow), outdoorsFile = outdoors.load(); en.onFrame.push((dt) => outdoors.update(dt, world.selected));
+const play = new PlayParks(en), playFile = play.load(), scout = new Scout(play, en, clock, { away: () => { app.close(); app.select(null); }, back: (i) => { const p = play.card(`play:${i}`); if (!p) return; app.select({ t: 'place', poi: p }); setTimeout(() => { if (!scout.on) [...document.querySelectorAll<HTMLElement>('.panel button')].find((b) => /^Look round/.test(b.textContent ?? ''))?.focus({ preventScroll: true }); }, 60); }, marks: (on) => { world.group.visible = on; world.hover = fleet.hover = null; canvas.title = ''; canvas.classList.remove('hit', 'named'); } }); play.scout = (i) => scout.start(i); en.onFrame.push((dt) => { play.update(); scout.update(); });
+/** what others than the feeds have put on the map, all of them together */ const spots = () => { world.spots = [...outdoors.spots(), ...play.spots()]; world.invalidate(); };
 const future = new Future(en.scene); void future.load().then((any) => { if (any && app.wantsFuture()) void future.show(true); });
 const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); const toursFile = tours.load(); void toursFile.then((any) => { if (any) app.arrived(); });
 const past = new PastMaps(en.scene, (x, z) => en.city.height(x, z), () => ({ x: en.rig.pose.x, z: en.rig.pose.z, mpp: en.mpp })); void past.load(); setInterval(() => { if (past.current) past.update(); }, 400);
@@ -138,10 +142,13 @@ const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priorit
       if (!r.g) L.push({ n: r.n, x, z, rank: 44 + r.d * 0.1, cls: 'run r' + r.d, lo: 0, hi: 3.4, when: () => !!layer('runs')?.on }); app.poi.push({ n: r.n, k: `Ski run, ${GRADE[r.d] ?? ''}${r.g ? ', gladed' : ''}${r.l ? ', lit at night' : ''}`, x, z, w: 0, sort: 'run', layers: ['runs'], ...(CITY.cards ? { from: MAP.slice(0, 1) } : {}) }); }
     labels.set(L); app.arrived();
   });
-  outdoors.found = () => { world.spots = outdoors.spots(); world.invalidate(); };
+  outdoors.found = spots;
   void outdoorsFile.then((f) => {
     if (!f) return; outdoors.join(marks); app.poi = app.poi.filter((p) => p.card || !outdoors.replaces(p)); app.poi.push(...outdoors.poi());   // the same place, with more to say
-    L.push(...outdoors.names().filter((q) => !L.some((p) => p.n === q.n && p.cls === 'mark' && Math.hypot(p.x - q.x, p.z - q.z) < 400))); world.spots = outdoors.spots(); world.invalidate(); labels.set(L); app.arrived();
+    L.push(...outdoors.names().filter((q) => !L.some((p) => p.n === q.n && p.cls === 'mark' && Math.hypot(p.x - q.x, p.z - q.z) < 400))); spots(); labels.set(L); app.arrived();
+  });
+  void playFile.then((f) => {
+    if (!f) return; play.join(marks); app.poi.push(...play.poi()); L.push(...play.names()); spots(); app.lists.push({ title: 'Play parks', items: play.list() }); labels.set(L); app.arrived();
   });
   void golfFile.then((f) => {
     if (!f) return; app.poi = app.poi.filter((p) => p.k !== 'Golf course'); layer('golf').n = f.length;
@@ -155,7 +162,7 @@ live.onEntity.push((e) => { if (clock.isLive) fleet.set(e); }); live.onDrop.push
 fleet.show = (t) => { const l = layerOfEntity(t.e); return !l || l.on || t.e.id === fleet.selected; };
 /** what the address and a link may say of a view: not where the visitor is */
 const mayTell = (p: Pose): Pose => locate?.kept.told(p, readLink(location.hash)?.view, OPENING) ?? p;
-const share: Share = new Share(app, { en, live, clock, tours, built: builtAt, told: (p) => mayTell(p), named: Promise.all([placed, skiFile, outdoorsFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
+const share: Share = new Share(app, { en, live, clock, tours, built: builtAt, told: (p) => mayTell(p), clear: () => scout.end(false), named: Promise.all([placed, skiFile, outdoorsFile, playFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
 // where the visitor is, once they press for it: main.ts and share.ts only ask it which views would tell that
 const locate = CITY.locate ? new Locate({ en, tell: (s, ms) => share.say(s, ms, undefined, 'b-here'), pass: (s) => app.say(s), open: () => app.isOpen('here'), toggle: () => app.toggle('here'), near: (x, z, n) => app.placesNear(x, z, n), area: (x, z) => app.areaOf(x, z), doing: () => app.doing(), go: (t) => { app.close(); t.open(); } }) : null;
 if (locate) { app.locates(locate); document.body.insertBefore(locate.dot, document.getElementById('ui')); }
@@ -190,7 +197,7 @@ function sky(dt: number) {
   // representative traffic volume: typical curve by hour, pulled toward observed road speeds when a feed provides them
   const hr = hourIn(clock.now()), i = Math.floor(hr), base = TRAFFIC[i % 24] + (TRAFFIC[(i + 1) % 24] - TRAFFIC[i % 24]) * (hr - i), dow = new Date(clock.now()).getDay(); typical += (base * (dow === 0 || dow === 6 ? 0.78 : 1) - typical) * k; let obs = 0, n = 0; for (const e of live.entities.values()) if (e.kind === 'roadsegment' && typeof e.props.ratio === 'number') { obs += e.props.ratio as number; n++; } U.uTraffic.value = n > 5 ? typical * 0.5 + (1.15 - obs / n) * 0.6 : typical; U.uTrafficOn.value = layer('traffic').on ? 1 : 0; U.uXray.value += (fleet.xray - U.uXray.value) * (1 - Math.exp(-dt * 4)); weather.update(dt, w);
 }
-en.onFrame.push((dt, now) => { clock.tick(dt); if (clock.isLive !== wasLive) { wasLive = clock.isLive; radar(); } readMets(now); sky(dt); fleet.update(now, dt, live.skew); world.update(dt); wind.update(dt, en.night); warm.update(dt); burned.update(dt); loop.update(dt); chips.update(world.shown, en.rig.pose.az, canvas.clientWidth, canvas.clientHeight, clock.isLive && !clock.preview && en.mpp < 60, world.selected); labels.update(); app.tick(now); locate?.update(); if ((en.city.loadedOnce || (now > 6500 && en.city.stats().tiles >= 45)) && !boot.classList.contains('out')) openUp(7); else if (!boot.classList.contains('out')) prog(live.connected ? 'Building the city' : 'Finding everyone', 0.5 + 0.5 * Math.min(1, en.city.stats().tiles / 70)); if (now - skyT > 1500) { skyT = now; const n = viewText(mayTell(en.rig.goal)); if (n !== location.hash && !share.keeps(n) && !app.ambient && boot.classList.contains('out')) history.replaceState(null, '', n); } });
+en.onFrame.push((dt, now) => { clock.tick(dt); if (clock.isLive !== wasLive) { wasLive = clock.isLive; radar(); } readMets(now); sky(dt); fleet.update(now, dt, live.skew); world.update(dt); wind.update(dt, en.night); warm.update(dt); burned.update(dt); loop.update(dt); chips.update(world.shown, en.rig.pose.az, canvas.clientWidth, canvas.clientHeight, clock.isLive && !clock.preview && en.mpp < 60, world.selected); labels.update(); app.tick(now); locate?.update(); if ((en.city.loadedOnce || (now > 6500 && en.city.stats().tiles >= 45)) && !boot.classList.contains('out')) openUp(7); else if (!boot.classList.contains('out')) prog(live.connected ? 'Building the city' : 'Finding everyone', 0.5 + 0.5 * Math.min(1, en.city.stats().tiles / 70)); if (now - skyT > 1500) { skyT = now; const n = viewText(mayTell(en.rig.goal)); if (n !== location.hash && !share.keeps(n) && !app.ambient && !scout.on && boot.classList.contains('out')) history.replaceState(null, '', n); } });
 // Dismissing the loading screen and landing the opening view are one step. When tiles are slow, the 15 s
 // fallback used to drop the screen alone, leaving the camera at its pulled-back start and the welcome unshown.
 function openUp(flySeconds: number) {
@@ -202,11 +209,11 @@ setTimeout(() => { if (!boot.classList.contains('out')) openUp(2.5); }, 15000);
 
 // -------------------------------------------------------------- pointing at things
 const at = (e: PointerEvent | MouseEvent) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as const; }; let hov = 0;
-canvas.addEventListener('pointermove', (e) => { if (e.buttons || performance.now() - hov < 40) return; hov = performance.now(); const [x, y] = at(e), m = world.pick(x, y), t = m ? null : fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); world.hover = m?.id ?? null; fleet.hover = t?.e.id ?? null; canvas.classList.toggle('hit', !!(m || t)); canvas.title = m ? (m.ev?.title ?? m.e?.label ?? m.spot?.n ?? '') : t ? t.e.label : ''; });
+canvas.addEventListener('pointermove', (e) => { if (e.buttons || scout.on || performance.now() - hov < 40) return; hov = performance.now(); const [x, y] = at(e), m = world.pick(x, y), t = m ? null : fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); world.hover = m?.id ?? null; fleet.hover = t?.e.id ?? null; canvas.classList.toggle('hit', !!(m || t)); canvas.title = m ? (m.ev?.title ?? m.e?.label ?? m.spot?.n ?? '') : t ? t.e.label : ''; });
 /** The place with a card whose name is written under the pointer, or near it: a finger is given more room. Names are the last thing asked about, after whatever stands there. */
 const told = (p: Place) => cardFor(app.poi, p.n, p.x, p.z), named = (x: number, y: number) => { const p = labels.at(x, y, matchMedia('(pointer: coarse)').matches ? 15 : 5, (q) => !!told(q)); return p && told(p); };
-canvas.addEventListener('pointermove', (e) => { if (!e.buttons) canvas.classList.toggle('named', !!named(...at(e))); });
-canvas.addEventListener('click', (e) => { if (!en.rig.wasDrag && locate?.hit(...at(e), matchMedia('(pointer: coarse)').matches ? 22 : 15)) locate.openList(); else if (!en.rig.wasDrag) app.tap(e.clientX, e.clientY, en.city.ground(en.rig.ray(e.clientX, e.clientY)), () => choose(e)); });
+canvas.addEventListener('pointermove', (e) => { if (!e.buttons && !scout.on) canvas.classList.toggle('named', !!named(...at(e))); });
+canvas.addEventListener('click', (e) => { if (scout.on) return; if (!en.rig.wasDrag && locate?.hit(...at(e), matchMedia('(pointer: coarse)').matches ? 22 : 15)) locate.openList(); else if (!en.rig.wasDrag) app.tap(e.clientX, e.clientY, en.city.ground(en.rig.ray(e.clientX, e.clientY)), () => choose(e)); });
 /** What a press opens where things lie over one another: the order is in ui/pick.ts. */
 const choose = (e: MouseEvent) => {
   const [x, y] = at(e), covers = app.covers; if (covers) app.close(); const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, ground = () => en.city.ground(en.rig.ray(e.clientX, e.clientY));
@@ -217,12 +224,12 @@ const choose = (e: MouseEvent) => {
     trail: () => { const w = en.mpp < 60 ? ground() : null; return w && outdoors.trailAt(w.x, w.z, Math.max(4, en.mpp * 9)); },
   }, covers);
   if (!q) { if (!covers) app.select(null); return; }
-  if (q.what === 'mark') { const m = q.hit, c = m.spot ? outdoors.card(m.id) : null; app.select(m.spot ? c && { t: 'place', poi: c } : { t: m.ev ? 'event' : 'entity', id: m.id }); }
+  if (q.what === 'mark') { const m = q.hit, c = m.spot ? outdoors.card(m.id) ?? play.card(m.id) : null; app.select(m.spot ? c && { t: 'place', poi: c } : { t: m.ev ? 'event' : 'entity', id: m.id }); }
   else if (q.what === 'vehicle') app.select({ t: 'entity', id: q.hit.e.id });
   else if (q.what === 'planned') { const { m } = q.hit; app.select({ t: 'building', name: m.n, x: (m.b[0] + m.b[2]) / 2, z: (m.b[1] + m.b[3]) / 2, top: m.b[5], base: m.b[4], kick: m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: m.p } }); }
   else if (q.what === 'building') { const b = q.hit; app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); }
   else app.select({ t: 'place', poi: q.hit });
 };
-canvas.addEventListener('dblclick', (e) => { const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }, undefined, true); });
+canvas.addEventListener('dblclick', (e) => { if (scout.on) return; const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }, undefined, true); });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
-en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, share, locate };
+en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, play, scout, share, locate };

@@ -4,10 +4,13 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
-### Two campgrounds with their plain mark again (29 December 2026)
+### Play parks (29 December 2026)
 
-- **Ellison and Kekuli Bay** no longer show season, sites with booking and the booking link. They wait until the Okanagan Indian Band has been spoken with, as their parks do.
-- **What a first visit may weigh is settled**: [the limits](docs/PERFORMANCE.md#limits), 10.5 MB in all.
+- **Play parks**: a layer with 38 playgrounds of Kelowna. 15 have a list of what stands in them, with its sources; the others say that none was found. Each tells how much shade there is on a July day, how level it is, and how far water, street, toilets and parking are,
+  as far as that is known.
+- **Look round the playground**: for 13 of them the pieces are drawn, from the tractor of Rutland Centennial Park to the Ogopogo of Parkinson, and the camera comes down among them, piece by piece, by the light of a July day or of now. Where each stands and what it looks like is
+  our own reading, and the page says so.
+- **Engine, for any city:** `static/city/play.json`. Without it a city looks as before. The camera can come closer than it did, where it is asked to.
 
 ### Sources for landmarks downtown (29 December 2026)
 
@@ -30,6 +33,11 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 
 - **About has a land acknowledgement near its top**: the valley is the traditional, ancestral, unceded territory of the syilx/Okanagan people.
 - **Engine, for any city:** `text.land` in `city.json`. Without it a city looks as before.
+
+### Two campgrounds with their plain mark again (29 December 2026)
+
+- **Ellison and Kekuli Bay** no longer show season, sites with booking and the booking link. They wait until the Okanagan Indian Band has been spoken with, as their parks do.
+- **What a first visit may weigh is settled**: [the limits](docs/PERFORMANCE.md#limits), 10.5 MB in all.
 
 ### Campgrounds, pools and watersheds (29 December 2026)
 

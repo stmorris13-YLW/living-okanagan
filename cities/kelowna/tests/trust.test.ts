@@ -8,6 +8,7 @@ import type { SourceRecord } from '../../../shared/model.ts';
 import { hidden, LAYERS, layerOfEntity, layerOfEvent } from '../../../web/src/live/layers.ts';
 import { Outdoors } from '../../../web/src/live/outdoors.ts';
 import { Overlays } from '../../../web/src/live/overlays.ts';
+import { PlayParks } from '../../../web/src/live/play.ts';
 import { ageWords, trustOf } from '../../../web/src/live/trust.ts';
 
 // Every layer, overlay and part of the ground this city draws names its source, and each record says what it has to. What the city
@@ -19,7 +20,7 @@ const feedLayers = new Set(LAYERS.filter((l) => l.kinds || l.events).map((l) => 
 // the page adds its own layers to the list as it reads the city's files
 vi.stubGlobal('fetch', async (u: string) => { const f = join(CITY_DIR, 'static', new URL(u, 'http://x').pathname); return existsSync(f) ? new Response(readFileSync(f)) : new Response('', { status: 404 }); });
 const scene = { add() {}, remove() {} } as any;
-await new Outdoors({ scene, city: { height: () => 0, whenExact() {} } } as any).load(); await new Overlays(scene, () => 0).load(); vi.unstubAllGlobals();
+await new Outdoors({ scene, city: { height: () => 0, whenExact() {} } } as any).load(); await new Overlays(scene, () => 0).load(); await new PlayParks({ scene, city: { height: () => 0, whenExact() {}, clear() {} } } as any).load(); vi.unstubAllGlobals();
 const added = LAYERS.filter((l) => !first.has(l.id)).map((l) => l.id), byMain = [...src('web/src/main.ts').matchAll(/addLayer\(\{ id: '([\w:-]+)'/g)].map((m) => m[1]);
 /** layers the page draws by itself, with no feed behind them that carries its own source */
 const drawn = [...[...first].filter((id) => !feedLayers.has(id)), ...added, ...byMain];
