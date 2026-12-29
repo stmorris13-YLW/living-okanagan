@@ -10,8 +10,8 @@ The City of Kelowna, from Kettle Valley to McKinley Beach, with Ellison and the 
 | Why these | 31 of the 33 areas lie in the City of Kelowna for 90% or more. Ellison (95%) and the airport's outline (76%) are mostly in the electoral area Central Okanagan East, and join because everything there turns to the city |
 | Places that are no area | Mission Creek 8 and Medicine Creek 12 (reserves), Ellison Lake, Robert Lake |
 | On the map now | 28 of the map's 52 views, 137 of its 143 landmark cards, 158 courts, 15 golf courses, 41 makers of drink, about 24,600 trees and 16,800 lamps from the City, its water and drain pipes |
-| Finished work on main | Seven areas up close: Downtown Kelowna, Pandosy Village, Capri Landmark, Midtown, Benvoulin, Kettle Valley, Rutland. Knox Mountain's cover and trees, Mission Creek with its parks, Gyro and the beaches. The work of WS-PANDOSY, WS-MIDTOWN, WS-KETTLE, WS-MISSION, WS-BEACHES, WS-GOLF, WS-COURTS, `claude/rutland` and part of WS-NORTHEND |
-| On other branches | `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND, 4 commits): the North End up close |
+| Finished work on main | Eight areas up close: Downtown Kelowna, North End, Pandosy Village, Capri Landmark, Midtown, Benvoulin, Kettle Valley, Rutland. Knox Mountain's cover and trees, Mission Creek with its parks, Gyro and the beaches. The work of WS-PANDOSY, WS-MIDTOWN, WS-KETTLE, WS-MISSION, WS-BEACHES, WS-GOLF, WS-COURTS, `claude/rutland` and part of WS-NORTHEND |
+| On other branches | nothing more of WS-NORTHEND |
 | Workstreams | WS-NORTHEND is at work. WS-HEIGHTS has put the surveyed heights of the rest of the city on the live map. Every other neighbourhood workstream is on main; its register entry says whether it has more to do |
 | Weak or missing | About three quarters of the built-up land here is not drawn up close. The City's surveyed heights are used only where it is. The university and the airport have no cards. Water mains of Rutland and Black Mountain belong to others and are not here |
 | Accuracy | Up close: kerbs and heights from the City. Elsewhere as the rest of the valley. Buildings since 2021 are not in the survey |
@@ -88,11 +88,11 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Region | REG-03 |
 | Dimensions | B, C |
 | Backlog | MAP-011 |
-| On the map now | Seven areas are drawn up close on main and an eighth, the North End, on its branch |
+| On the map now | Eight areas are drawn up close |
 | Missing or weak | Glenmore, Dilworth Mountain, Lower and Okanagan Mission, Black Mountain, Wilden and the others, one at a time |
 | Sources and terms | City of Kelowna open data |
 | Accuracy | Buildings since the 2021 survey have no surveyed height |
-| Depends on | Each a workstream of its own (MAP-011). WS-NORTHEND has the North End |
+| Depends on | Each a workstream of its own (MAP-011) |
 | May it begin | Only with the user's yes in the queue, and better after the first communities outside Kelowna (PD-14) |
 | Effort and confidence | XL, Medium |
 | Geographic importance | Medium: homes more than landmarks |

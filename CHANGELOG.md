@@ -38,6 +38,13 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Bus lines** are no longer cut into pieces at the edge of the map. This shows from the next map release on.
 - **Engine, for any city:** `ctx.env` takes a time at which a value ends; `text.outline` in `city.json` is the sentence about outlines.
 
+### The North End up close (29 December 2026)
+
+- **Kelowna's North End is drawn up close**, as downtown is: its streets from kerb to kerb with lamps, parking and crossings, its buildings at the
+  heights the City surveyed, with roofs shaped from the laser survey, and the trees where they stand there and on Knox Mountain.
+- **Ball diamonds face the right way.** Home plate is in its own corner on 26 more fields of the valley and at Elks Stadium.
+- **The lines that live buses steer by are whole.** 20 of the 40 routes had lost part of theirs, route 90 half of it.
+
 ### The ground round Vernon (29 December 2026)
 
 - **Vernon stands on surveyed ground**: 243 square kilometres from Ellison Landing to Lavington and Kedleston come from the federal laser survey of
