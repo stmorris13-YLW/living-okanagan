@@ -722,20 +722,20 @@
   "asOf": "2017/2026",
   "credit": "Contains information licensed under the Open Government Licence – British Columbia, the Open Government License – District of Lake Country and the Open Government Licence – Regional District of Central Okanagan",
   "id": "local-parks",
-  "name": "Parks of Lake Country and Coldstream",
+  "name": "Parks of Lake Country and Coldstream, beaches of Penticton",
   "provider": "Province of British Columbia, from the districts' own lists",
   "docs": "https://catalogue.data.gov.bc.ca/dataset/local-and-regional-greenspaces",
   "endpoint": "https://openmaps.gov.bc.ca/geo/pub/ows (WFS, WHSE_BASEMAPPING.GBA_LOCAL_REG_GREENSPACES_SP)",
   "dataType": "Names and places of parks; what is in each and its hours were read on the page of the district that looks after it",
-  "coverage": "Lake Country and Coldstream: 44 parks. The list has 189 areas there",
+  "coverage": "Lake Country and Coldstream: 44 parks. The list has 189 areas there. Penticton: 6 beaches, of 90 areas",
   "rateLimit": "not published; read once",
-  "updateFrequency": "as needed, says its record; Lake Country's part in 2026, Coldstream's in 2017",
-  "license": "Open Government Licence - British Columbia; Lake Country's part also names the Open Government License – District of Lake Country and the Open Government Licence – Regional District of Central Okanagan",
+  "updateFrequency": "as needed, says its record; Lake Country's and Penticton's parts in 2026, Coldstream's in 2017",
+  "license": "Open Government Licence - British Columbia; Lake Country's part also names the Open Government License – District of Lake Country and the Open Government Licence – Regional District of Central Okanagan, and Penticton's the Open Government Licence – City of Penticton",
   "tested": {
    "at": "2026-12-29",
-   "result": "HTTP 200: 49 areas in Coldstream and 140 in Lake Country. 27 park pages of Lake Country, the parks page of Coldstream with its list and its parks plan of 2016 (appendix of 2020), and the directory of the regional district were opened"
+   "result": "HTTP 200: 49 areas in Coldstream and 140 in Lake Country. 27 park pages of Lake Country, the parks page of Coldstream with its list and its parks plan of 2016 (appendix of 2020), and the directory of the regional district were opened. Penticton: HTTP 200, 90 areas; the City's own pages could not be opened"
   },
-  "limitations": "Left out: private, undeveloped and future areas, schools, green strips, trail corridors, beach accesses, and Pixton Beach Park, which the two sources put 650 m apart. Hours, dogs and courts change: each card links to the district's page. The card of a park is a point, not its outline."
+  "limitations": "Left out: private, undeveloped and future areas, schools, green strips, trail corridors, beach accesses, and Pixton Beach Park, which the two sources put 650 m apart. Hours, dogs and courts change: each card links to the district's page. The card of a park is a point, not its outline. Penticton: washrooms, lifeguards, boats and hours are not known. Left out: Airport Beach, which the list calls private; Marina Way Lookout, which is no beach; Sudbury Beach, which waits for a decision."
  },
  {
   "category": "Geodata",

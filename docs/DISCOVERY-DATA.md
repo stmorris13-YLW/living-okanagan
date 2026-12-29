@@ -137,7 +137,7 @@ The guide describes the local list like this: its boundaries "were sourced from 
 
 ## MAP-018 — Beaches and waterfront discovery
 
-**On the map now.** Kelowna's beaches were done by WS-BEACHES: 16 cards, washrooms, courts and two saved views. They stay as they are. Outside Kelowna only Kal Beach has a card. The base map draws about 146 beaches and names 15.
+**On the map now.** Kelowna's beaches were done by WS-BEACHES: 16 cards, washrooms, courts and two saved views. They stay as they are. Outside Kelowna only Kal Beach had a card before Penticton's (below). The base map draws about 146 beaches and names 15.
 
 **Sources tested**
 
@@ -169,6 +169,15 @@ About half of the drawn beaches (77) touch a park or access in the local list. F
 **Gaps.** Facilities, lifeguards, dog rules and season for every town but Kelowna. They have to be read page by page. No official list of boat launches was found.
 
 **Answer: build, after MAP-017,** one shore at a time in the form of WS-BEACHES. Coldstream or Penticton first (judgement: short lists, much visited).
+
+**Built on 29 December 2026 ([Q038](WORK-QUEUE.md#q038)): Penticton, 6 beaches**, in `cities/kelowna/places/pentictonbeaches.json`: Okanagan, Marina Way, Three Mile and Skaha Lake beaches, and the dog beaches at Three Mile and on Lakeside Road. Each card says whose the beach is, by the Province's list, and its surface, by OpenStreetMap, with the dates. `www.penticton.ca` could still not be opened, so washrooms, lifeguards, boats and hours are "not known" on every card. The addresses of the City's two pages come from the results of a search.
+
+Left out:
+
+- **Airport Beach**: the list calls it private.
+- **Sudbury Beach**: the list calls it local, but its area does not agree with the Province's other outlines (PD-13). It needs an answer from the user first.
+- **Marina Way Lookout**: water access, but no beach.
+- **The sand and the fenced dog beach in Okanagan Lake Park**: drawn on the map, but the list names only the park.
 
 **Before it can be ready:** MAP-017's list in place, and for each town a reading of its beach pages with the date.
 

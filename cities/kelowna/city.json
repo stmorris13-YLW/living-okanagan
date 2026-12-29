@@ -209,7 +209,7 @@
         "BC Gazetteer",
         "https://catalogue.data.gov.bc.ca/dataset/bc-gazetteer"
       ],
-      "; parks of Lake Country and Coldstream: ",
+      "; parks of Lake Country and Coldstream, beaches of Penticton: ",
       ["Local and Regional Greenspaces", "https://catalogue.data.gov.bc.ca/dataset/local-and-regional-greenspaces"],
       "; provincial parks: ",
       ["BC Parks, Ecological Reserves, and Protected Areas", "https://catalogue.data.gov.bc.ca/dataset/bc-parks-ecological-reserves-and-protected-areas"],
@@ -218,7 +218,7 @@
         "Open Government Licence – British Columbia",
         "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
       ],
-      ", the Open Government License – District of Lake Country and the Open Government Licence – Regional District of Central Okanagan. ",
+      ", the Open Government License – District of Lake Country, the Open Government Licence – Regional District of Central Okanagan and the Open Government Licence – City of Penticton. ",
       "Aircraft: ",
       [
         "adsb.fi",
