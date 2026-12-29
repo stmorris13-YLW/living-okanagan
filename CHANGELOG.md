@@ -4,6 +4,13 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Kalamalka and Wood Lakes (29 December 2026, shows from the next map release that has it)
+
+- **Kalamalka and Wood Lakes lie at one level**, 391.6 m, as the laser survey of 2018 found them. They are one water, joined by the canal at Oyama, and stood 2.1 m apart.
+  The ground at Oyama, Woodsdale and most of Winfield comes from the survey too, where it was up to 4 m too high.
+- **The canal at Oyama opens fully into Wood Lake**: a wall no longer stands across half of its mouth.
+- **Engine, for any city:** `lakes` in `city.json` gives a lake its level, with the source it was read in. `around` in `lidar_land` takes in the land round a lake.
+
 ### Search, parks and feeds that fail (29 December 2026)
 
 - **Search finds everything on the map that has a name**: lakes, creeks and guided tours too, and things by kind, such as "wineries". It
