@@ -145,6 +145,9 @@ function unwrap(cmd, vars, depth) {
     else if (n === 'nice' || n === 'ionice') k = options(['-n', '-c', '-p']);
     else if (n === 'sudo') k = options(['-u', '-g', '-h', '-p']);
     else if (n === 'timeout') k = options(['-k', '-s', '--kill-after', '--signal']) + 1;
+    else if (n === 'flock') { // flock file git push, or flock file -c "git push"; with a number alone it only takes a lock
+      k = options(['-w', '--wait', '--timeout', '-E', '--conflict-exit-code']) + 1; if (/^(-c|--command)$/.test(ws[k]?.text ?? '') && ws[k + 1]) return nested(ws[k + 1]);
+    }
     else if (n === 'find') { const x = ws.findIndex((w) => /^-(exec|execdir|ok|okdir)$/.test(w.text)); if (x > 0 && ws[x + 1]) { const e = ws.findIndex((w, j) => j > x && (w.text === ';' || w.text === '+')); return [cmd, ...unwrap({ ...cmd, words: ws.slice(x + 1, e < 0 ? undefined : e).map((w) => (w.text === '{}' ? { text: HOLE, dyn: true } : w)) }, vars, depth)]; } }
     else if (n === 'xargs') { k = options(['-I', '-n', '-P', '-L', '-d', '-s', '-a', '-E']); if (k < ws.length) return unwrap({ ...cmd, words: [...ws.slice(k), { text: HOLE, dyn: true }] }, vars, depth); }
     else if (['bash', 'sh', 'zsh', 'dash', 'ksh'].includes(n)) {

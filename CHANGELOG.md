@@ -4,6 +4,12 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Cards that say what is not known, and a keyboard that keeps its place (29 December 2026)
+
+- **A snow station's card gives the age of each reading** that is older than the newest one, not one age for all.
+- **A landmark whose card names no page says that its source is not known.** It used to say "one or more of 7 sources", most of which had nothing to do with it.
+- **After a press on the map, Tab goes on from the card that opened**, or from where the keyboard was, and no longer from the top of the page.
+
 ### Where it comes from, conditions now, and links that remember (29 December 2026)
 
 - **Layers says where each layer comes from**, how it is known and how old it is. It has a filter, presets with Undo, and groups of the valley's own.
