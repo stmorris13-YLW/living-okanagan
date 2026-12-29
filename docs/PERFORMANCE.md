@@ -99,6 +99,9 @@ quality. The whole table is the first file in `tools/perf/kept/kelowna/`.
 of the page included. The two times differed by up to 23 %, which is why they are not judged there. How much more it moves on another day or in
 another container is not known yet; the limits leave room for it.
 
+**After the batch of 29 December 2026** (search, feeds, parks, weather), all ten views were measured in one go on `c6656d6`, in the same container: the same number of files, draw calls, triangles and shapes in every view, 2 % more of the
+page's own code, and under 1 % more memory.
+
 **Does it flag?** With trees drawn a third further out, on purpose, Knox Mountain came out 8 % up in files, 9 % in draw calls and 12 % in triangles, and the
 run ended with 1.
 
