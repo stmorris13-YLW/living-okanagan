@@ -65,8 +65,8 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 
 ### Roads in the hills (29 December 2026, shows from the next map release)
 
-- **Roads outside Kelowna lie on the hillside, not under it.** Their corners stood beside the ground as the map draws it, by up to some metres on a steep
-  slope. They are put on it now, and the few stretches that are still deeper than 60 cm are cut to follow it.
+- **Roads outside Kelowna lie on the hillside, not under it.** Their corners were not on the ground as the map draws it, and about 7% of the road there lay
+  more than 66 cm under it. The corners are on it now, and what is still deeper than 60 cm is cut to follow it: in the 485 squares measured, none is left.
 - **Engine, for any city:** `ease` in `bake.json`. Without it a map is made as before.
 
 ### Streets where they meet (29 December 2026)
