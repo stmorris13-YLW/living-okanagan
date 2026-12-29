@@ -1,16 +1,20 @@
 """Tests for the surveyed ground along the lake and the creek (terrain.py). Nothing is fetched: the waters and the survey are made up.
 Run: CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/test_terrain.py"""
-import json, os, sys, tempfile
+import functools, json, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '../../../tools/bake'))
 import duckdb, numpy as np, shapely, shapely.geometry
 import terrain
 from geo import inv, to_local
-X0, N1, WET = -22000, 50000, 300.0
+X0, N1, WET = -22000, 59000, 300.0
 BAKE = json.load(open(os.path.join(HERE, '../bake.json'), encoding='utf8'))
 AREAS = {f['properties']['name']: to_local(shapely.make_valid(shapely.geometry.shape(f['geometry']))) for f in json.load(open(os.path.join(HERE, '../areas.geojson'), encoding='utf8'))['features']}
 back = lambda g: shapely.transform(g, lambda c: np.column_stack(inv(c[:, 0], c[:, 1])))
 # a lake along the west of Pandosy and Lower Mission, and a creek into it
 LAKE, CREEK = shapely.box(-1500, -7000, 0, 1000), shapely.box(0, -4720, 4000, -4700)
+
+# a made-up reserve in the middle of Coldstream, and the pieces of land of "lidar_land"
+RESERVE = AREAS['Coldstream'].representative_point().buffer(300); PIECES = terrain.pieces(''); P = len(PIECES)
+MUST, terrain.must = terrain.must, lambda: []      # the real ones are not on this made-up land
 
 def ground(survey, names=('Okanagan Lake', 'Mission Creek'), make=None):
     real, terrain.survey = terrain.survey, survey
@@ -18,7 +22,7 @@ def ground(survey, names=('Okanagan Lake', 'Mission Creek'), make=None):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(d + '/overture'); con = duckdb.connect(); con.execute('create table w (name varchar, wkb blob)')
             for n, g in zip(names, (LAKE, CREEK)): con.execute('insert into w values (?, ?)', [n, shapely.to_wkb(back(g))])
-            con.execute(f"copy w to '{d}/overture/water.parquet' (format parquet)"); return (make or terrain.GROUND)(d, X0, N1)
+            con.execute(f"copy w to '{d}/overture/water.parquet' (format parquet)"); os.makedirs(d + '/misc'); json.dump([shapely.to_wkt(back(RESERVE))], open(d + '/misc/reserves.json', 'w')); return (make or terrain.GROUND)(d, X0, N1)
     finally: terrain.survey = real
 def at(blocks, x, n):
     """how much each block counts there, and its height"""
@@ -30,21 +34,78 @@ def flat(lon, lat):
     """land at 350, water at WET"""
     q = shapely.get_coordinates(to_local(shapely.MultiPoint(np.column_stack([lon.ravel(), lat.ravel()])))); return np.where(shapely.contains_xy(LAKE, q[:, 0], q[:, 1]) | shapely.contains_xy(CREEK, q[:, 0], q[:, 1]), WET, 350.0).reshape(lon.shape)
 
+@functools.cache
+def whole(): return ground(flat)
+
 def test_bands():
-    b = ground(flat); assert len(b) == sum(len(BAKE[k]) for k in ('lidar', 'lidar_ground', 'lidar_along')); shore, creek = b[-2:]
+    b = whole(); assert len(b) == sum(len(BAKE[k]) for k in ('lidar_land', 'lidar', 'lidar_ground', 'lidar_along')); shore, creek = b[-2:]
     p = shapely.box(20, -7000, 380, -4500).intersection(AREAS['Lower Mission']).buffer(-40).representative_point()
     w, z = at([shore], p.x, p.y)[0]; assert w == 1 and abs(z - 350 + terrain.LOWER) < 1e-3, (p, w, z)
     assert at([creek], 1000, -4650)[0][0] == 1 and at([creek], 1000, -4710)[0][0] == 0, 'the creek itself is no ground'
     for r, c, z, w in b: assert np.concatenate([w[0], w[-1], w[:, 0], w[:, -1]]).max() < .01 and np.isfinite(z).all(), 'a step at the edge of a band'
 
 def test_water_does_not_pull_its_shore_down():
-    for r, c, z, w in ground(flat)[len(BAKE['lidar']):]: assert abs(z[w > 0] - 350 + terrain.LOWER).max() < 1e-3
+    for r, c, z, w in whole()[P + len(BAKE['lidar']):]: assert abs(z[w > 0] - 350 + terrain.LOWER).max() < 1e-3
 
 def test_each_town_by_its_name():
-    first = len(BAKE['lidar']); b = ground(flat)
+    first = P + len(BAKE['lidar']); b = whole()
     for k, n in enumerate(BAKE['lidar_ground']):
         p = shapely.difference(AREAS[n], shapely.union(LAKE, CREEK).buffer(60)).representative_point(); (w, z), = at([b[first + k]], p.x, p.y); assert w == 1 and abs(z - 350 + terrain.LOWER) < 1e-3, (n, w, z)
     assert not set(BAKE['lidar']) & set(BAKE['lidar_ground']), 'named twice'
+
+def test_a_piece_of_land():
+    """neighbourhoods that lie together are one piece, with the land between them; none of it on a reserve"""
+    (r, c, z, w), = ground(flat, make=terrain.LAND); assert [g.geom_type for g in PIECES] == ['Polygon'], 'in pieces, with a step of ground between them'
+    for n in BAKE['lidar_land'][0]['areas']: assert PIECES[0].buffer(1).contains(AREAS[n]), n
+    names = {n for q in BAKE['lidar_land'] for n in q['areas']}; assert not names & (set(BAKE['lidar']) | set(BAKE['lidar_ground'])), 'named twice'
+    i, j = np.indices(w.shape); x, n = X0 + (c + j + .5) * 10, N1 - (r + i + .5) * 10; on = lambda g: shapely.contains_xy(g, x, n)
+    assert terrain.MARGIN >= 60, 'outlines differ by tens of metres'; assert not w[on(RESERVE.buffer(59))].any(), 'the ground of a reserve moved'
+    assert not w[~on(PIECES[0].buffer(terrain.FADE + 20))].any() and (w[on(PIECES[0]) & ~on(RESERVE.buffer(terrain.MARGIN + terrain.FADE + 30))] == 1).all()
+    assert max(abs(np.diff(w, axis=k)).max() for k in (0, 1)) < .08, 'a step'; assert abs(z[w > 0] - 350 + terrain.LOWER).max() < 1e-3
+
+def test_the_land_lies_the_right_way_round():
+    """a slope up to the north and the east, read in several goes, is that slope in every one"""
+    def slope(lon, lat): q = shapely.get_coordinates(to_local(shapely.MultiPoint(np.column_stack([lon.ravel(), lat.ravel()])))); return (400 + q[:, 0] * .003 + q[:, 1] * .01).reshape(lon.shape)
+    (r, c, z, w), = ground(slope, make=terrain.LAND); i, j = np.indices(w.shape); assert min(w.shape) > 1000, 'read in one go'
+    m = np.s_[20:-20, 20:-20]; assert abs(z - (400 + (X0 + (c + j + .5) * 10) * .003 + (N1 - (r + i + .5) * 10) * .01 - terrain.LOWER))[m].max() < .1
+
+def test_a_reserve_that_is_missing_stops_the_bake():
+    """every reserve beside the land is known by a point in it; outlines without one of them are not taken"""
+    points = MUST(); assert len(points) >= 3; near = [shapely.Point(p).buffer(50) for p in points]
+    def read(shapes):
+        with tempfile.TemporaryDirectory() as d: os.makedirs(d + '/misc'); json.dump([shapely.to_wkt(back(g)) for g in shapes], open(d + '/misc/reserves.json', 'w')); return terrain.reserves(d)
+    made, terrain.must = terrain.must, MUST
+    try:
+        assert len(read(near)) == len(near)
+        for k in range(len(near)):
+            try: read(near[:k] + near[k + 1:])
+            except SystemExit as e: assert str(points[k][0]) in str(e)
+            else: raise AssertionError('went on without one')
+    finally: terrain.must = made
+
+def test_land_that_was_not_flown():
+    """where the survey stops, the ground goes over into the tiles' without a step"""
+    edge = PIECES[0].representative_point().x; half = lambda lon, lat: np.where(shapely.get_coordinates(to_local(shapely.MultiPoint(np.column_stack([lon.ravel(), lat.ravel()]))))[:, 0].reshape(lon.shape) < edge, flat(lon, lat), np.nan)
+    (r, c, z, w), = ground(half, make=terrain.LAND); assert np.isfinite(z).all() and w.max() == 1 and max(abs(np.diff(w, axis=k)).max() for k in (0, 1)) < .08
+    assert not w[:, int((edge - X0) // 10) - c + 2:].any()
+
+def test_a_lake_on_a_reserve_is_left_with_it():
+    pond, lake = RESERVE.centroid.buffer(200), shapely.box(*RESERVE.centroid.buffer(4000).bounds)      # one all on it, one hardly
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(d + '/overture'); os.makedirs(d + '/misc'); con = duckdb.connect(); con.execute('create table w (wkb blob)'); json.dump([shapely.to_wkt(back(shapely.box(*RESERVE.bounds)))], open(d + '/misc/reserves.json', 'w'))
+        for g in (shapely.union(pond, shapely.box(RESERVE.centroid.x, RESERVE.centroid.y, RESERVE.centroid.x + 600, RESERVE.centroid.y + 50)), lake): con.execute('insert into w values (?)', [shapely.to_wkb(back(g))])
+        con.execute(f"copy w to '{d}/overture/water.parquet' (format parquet)"); kept = shapely.union_all(terrain.reserves(d)); x, y = RESERVE.centroid.x, RESERVE.centroid.y
+        assert kept.contains(shapely.Point(x + 590, y + 25)), 'a lake with two levels'; assert not kept.contains(shapely.Point(x + 3000, y)), 'all of a big lake kept for a corner of it'
+
+def test_no_reserves_no_ground():
+    """if nobody can say where the reserves are, the bake stops: it does not go on without them"""
+    import overture_layers as o
+    real = o.fetch, o.release; o.fetch, o.release = lambda *a: ('land_use', [{'class': 'park'}]), lambda: ''
+    try:
+        with tempfile.TemporaryDirectory() as d: terrain.reserves(d)
+    except SystemExit as e: assert 'reserve' in str(e)
+    else: raise AssertionError('went on')
+    finally: o.fetch, o.release = real
 
 def falling(lon, lat, cell=5):
     """a creek that falls 2 m in a kilometre to a lake at 342, with a log across it at 1,500 m, a hole in the survey at 2,500 and a bridge at 3,000; banks 3 m higher"""
