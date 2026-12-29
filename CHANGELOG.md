@@ -4,7 +4,7 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
-### The ground round Vernon (29 December 2026, not released yet)
+### The ground round Vernon (29 December 2026)
 
 - **Vernon stands on surveyed ground**: 243 square kilometres from Ellison Landing to Lavington and Kedleston come from the federal laser survey of
   2018. They lay 5 to 8 m too high beside lakes that did not, so beaches ended in a wall and docks ran downhill. The usual error is now under a metre.
