@@ -96,7 +96,7 @@ void main(){
       float vis=smoothstep(1.3,.25,px), dash=step(.6,fract(vAlong/12.)); vec3 wl=vec3(.93,.91,.86), yl=vec3(.86,.66,.2);
       float lw=(hw*2.-(m==32?(mod(vInfo,128.)>63.5?.6:2.4):m==31?1.6:2.))/max(n,1.);
       if(n>1.5&&vInfo<127.5){ for(float k=1.;k<n;k++){ float c=-lw*n*.5+lw*k; bool ctr=one<.5&&abs(k-floor(n*.5))<.1; if(ctr) alb=mix(alb,yl,(band(d,c-.16,.05,aa)+band(d,c+.16,.05,aa))*.8*vis*step(30.5,float(m)+.6)); else alb=mix(alb,wl,band(d,c,.07,aa)*dash*.75*vis); } }
-      if(m>=31&&mod(vInfo,128.)<63.5) alb=mix(alb,wl,band(abs(d),hw-.55,.07,aa)*.5*vis);
+      if(m>=31&&vInfo<63.5) alb=mix(alb,wl,band(abs(d),hw-.55,.07,aa)*.5*vis);
     } else if(m==33){ float c=band(d,0.,.45,aa)*step(.45,fract(vAlong/60.)); alb=mix(alb,vec3(.95),max(c,band(abs(d),hw-1.2,.4,aa))*.8*smoothstep(6.,1.,px)); float el=step(.93,fract(vAlong/60.))*step(.96,ax); emit+=vec3(1.,.95,.7)*el*uLamps*6.; }
     else if(m==34){ alb=mix(alb,vec3(.8,.62,.15),band(d,0.,.18,aa)*.8*smoothstep(2.5,.5,px)); float el=step(.9,fract(vAlong/30.))*step(.93,ax); emit+=vec3(.15,.35,1.)*el*uLamps*3.; }
     if(m==39) alb=mix(vec3(.52,.36,.31),vec3(.45),.35);

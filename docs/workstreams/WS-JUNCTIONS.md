@@ -7,7 +7,7 @@
 | Branch | `claude/determined-allen-svvcz4` |
 | Owner | the session `session_01VtiR9PH7sCyCzsGznpF7rG` |
 | Owns | none |
-| Interfaces | how the page draws a tile's streets; the street bits of docs/SHARED-NUMBERS.md (bit 128 used in more places, no new bit). For every city |
+| Interfaces | how the page draws a tile's streets; the street bits of docs/SHARED-NUMBERS.md (bit 128 used in more places, no new bit; the document itself is owned by WS-GOVERNANCE and not changed). For every city |
 | On main | none |
 | Kind | new |
 | Queue item | none: a fault the user saw downtown at night |
@@ -15,7 +15,7 @@
 | Session | "Road junctions", `session_01VtiR9PH7sCyCzsGznpF7rG` |
 | Worktree | the session's own container |
 | Agreed shared files | none: `web/src/engine/ground.ts`, `web/src/engine/tiles.ts` and `tools/bake/bake.py` have no owner |
-| Modifies | `web/src/engine/ground.ts` `web/src/engine/tiles.ts` `web/src/engine/streets.ts` `tests/streets.test.ts` `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/test_detail.py` `docs/SHARED-NUMBERS.md` `CHANGELOG.md` |
+| Modifies | `web/src/engine/ground.ts` `web/src/engine/tiles.ts` `web/src/engine/streets.ts` `tests/streets.test.ts` `tools/bake/bake.py` `tools/bake/detail.py` `tools/bake/test_detail.py` `CHANGELOG.md` |
 | Depends on | a map release, for (2) only |
 | Tests | none yet |
 | Next action | (3) in the page |
