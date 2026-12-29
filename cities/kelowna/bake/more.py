@@ -39,7 +39,8 @@ def MORE(geo):
     # crossings raised to the height of the pavement, painted across
     raised = [to_local(g) for g, p in shapes(geo, 'kettle_humps', 'OpenData_Transportation/MapServer/9', ['TYPE'], KETTLE_VALLEY) if p.get('TYPE') == 'Raised Crosswalk']
     lakes = shapely.union_all([r[0] for r in pickle.load(open(os.path.join(geo, 'osm', 'layers.pkl'), 'rb')).get('water', []) if r[2] in ('Kalamalka Lake', 'Wood Lake')])
-    canal = [g for g in shapely.get_parts(canal_banks().difference(lakes)) if g.area > 200]
+    # a finger's breadth into both lakes: where the outlines only touch, a sliver of land is left between them, and a shore wall stands on it across the mouth
+    canal = [g for g in shapely.get_parts(canal_banks().difference(lakes.buffer(-.02))) if g.area > 200]
     if len(canal) != 1: raise RuntimeError('the canal at Oyama no longer joins the two lakes in one piece: see bake/more.py')
     import gyro, penticton, westside      # a walkway in the park at Gyro Beach; the slope the PENTICTON sign lies on; the nut farm and Telemark
     from measured import MEASURED      # the City's word on how high its buildings are, and which have a tower

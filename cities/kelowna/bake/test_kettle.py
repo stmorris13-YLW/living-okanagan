@@ -44,6 +44,7 @@ def test_canal_at_oyama():
                 try: w = more.MORE(d)['water']
                 except RuntimeError: assert not ok; continue
                 assert ok and len(w) == 1 and w[0][2] == 'Oyama Canal' and w[0][0].distance(north) == w[0][0].distance(south) == 0 and w[0][0].intersection(north.union(south)).area < 1
+                assert all(w[0][0].intersection(k).area > .1 for k in (north, south)), 'the canal only touches a lake: a sliver of land, and a shore wall on it, can close its mouth'
         finally: more.shapes = real
 
 def test_standing():
