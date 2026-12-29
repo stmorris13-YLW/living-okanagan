@@ -1,5 +1,5 @@
 import type { Engine } from '../engine/engine.ts';
-import { changedLayers, lendLayers } from '../live/layers.ts';
+import { changedLayers, lendLayers, lentOthers } from '../live/layers.ts';
 import type { Live } from '../live/store.ts';
 import type { Tours } from '../live/tours.ts';
 import type { App } from './app.ts';
@@ -16,7 +16,7 @@ const LONG = 45e3, FEEDS = 10e3;
 
 /** Making a link of what is on the screen, and opening one. The camera is set from a link once, and never again: what is found later opens where the visitor is by then. */
 export class Share {
-  private box = document.getElementById('ui')!.appendChild(h('div', { class: 'linkbox', role: 'status' })); private timer: any; private run = 0;
+  private box = document.getElementById('ui')!.appendChild(h('div', { class: 'linkbox', role: 'status' })); private timer: any; private run = 0; /** a link has been opened in this visit */ linked = false;
   /** what was open once the link had been opened; undefined while it is still being looked for */ private opened: App['sel'] | undefined = undefined;
   constructor(private app: App, private o: Around) { /* the address may be shortened again before the page hears of it */ addEventListener('hashchange', (e) => { const s = new URL(e.newURL).hash, l = readLink(s); if (!l) return; if (location.hash !== s) history.replaceState(null, '', s); this.open(l, true); }); }
 
@@ -24,11 +24,16 @@ export class Share {
   /** The address stays as it came for as long as it is true, so that it can be loaded again or copied; after that it is the view alone. */
   keeps(view: string) { return location.hash.split('&')[0] === view && (this.opened === undefined || this.app.sel === this.opened); }
   open(l: Link, again = false) {
-    const { clock, en } = this.o, run = ++this.run; this.opened = undefined;
-    if (again) { const { app } = this; if (this.o.tours.current) app.tour(null, 0); if (app.ambient) app.setAmbient(false); app.close(); if (app.hood) app.explore(null); app.select(null); en.rig.follow = null; en.rig.snap(l.view); lendLayers(l.layers ?? null); app.layersShown(); if (!clock.isLive) clock.goLive(); }
+    const { clock, en } = this.o, run = ++this.run; this.opened = undefined; this.linked = true;
+    if (again) { const { app } = this; app.leaving(); if (app.year != null) app.today(); if (this.o.tours.current) app.tour(null, 0); if (app.ambient) app.setAmbient(false); app.close(); if (app.hood) app.explore(null); app.select(null); en.rig.follow = null; en.rig.snap(l.view); lendLayers(l.layers ?? null); app.layersShown(); if (!clock.isLive) clock.goLive(); }
+    if (l.layers) void this.tellLayers(run);
     clock.preview = l.look ?? null; clock.setLight(l.light ?? null);
     if (l.thing) void this.seek(l.thing, run); else this.opened = this.app.sel;
   }
+  /** the link's layers are not the visitor's */ private yours = false;
+  /** Whose layers these are, and the way back to one's own: a link may put away what a visitor counts on seeing. */
+  private async tellLayers(run: number) { this.yours = lentOthers(); while (veiled()) await wait(400); this.yours &&= lentOthers(); if (this.yours && run === this.run && !this.box.childElementCount) this.say('This link came with its sender’s choice of layers.', 0, this.mine()); }
+  private mine() { return h('button', { class: 'mine', onclick: () => { this.yours = false; lendLayers(null); this.app.layersShown(); this.say('These are your own layers again.', 5e3); } }, 'Show my layers'); }
   private async seek(id: string, run: number) {
     const { live, en } = this.o, t0 = performance.now(), since = (t: number) => performance.now() - t, feed = id.startsWith('live:'), house = id.startsWith('building:'); let up = 0;
     if (!feed && !house) await Promise.race([this.o.named, wait(LONG)]);
@@ -37,13 +42,13 @@ export class Share {
       const go = this.find(id); if (go) { go(); this.opened = this.app.sel; return; }
       if (live.connected) up ||= performance.now(); if ((!feed && !house) || since(t0) > LONG || (feed && up && since(up) > FEEDS) || (house && en.city.loadedOnce && !en.city.pending && since(t0) > FEEDS)) break; await wait(300);
     }
-    this.opened = this.app.sel; while (veiled()) await wait(400); if (run === this.run) this.say('What this link was sent with could not be found on the map now. This is the view it was sent with.', 20e3);
+    this.opened = this.app.sel; while (veiled()) await wait(400); if (run === this.run) this.say('What this link was sent with could not be found on the map now. This is the view it was sent with.', this.yours ? 0 : 20e3, this.yours ? this.mine() : undefined);
   }
   /** How to open what a lasting name stands for, or null when it is not here. */
   private find(id: string): (() => void) | null {
     const b = readSpot(id); if (b) { const q = this.o.built(b.x, b.z); return q && b.is(q.name) ? () => this.app.select({ t: 'building', ...q }) : null; }
     const s = readStop(id), { rig } = this.o.en;   // a stop has a view of its own, but the link's goes before it
-    if (s) { const t = this.o.tours.tours.find((q) => q.id === s.tour); return t ? () => { const p = { ...rig.pose }, g = { ...rig.goal }; this.app.tour(t.id, s.i); rig.snap(p); Object.assign(rig.goal, g); } : null; }
+    if (s) { const t = this.o.tours.tours.find((q) => q.id === s.tour); return t ? () => { const p = { ...rig.pose }, g = { ...rig.goal }; this.app.tour(t.id, s.i, true); rig.snap(p); Object.assign(rig.goal, g); } : null; }
     const l = id.startsWith('live:') ? this.app.lively().filter(lasts) : this.app.things(); const t = byId(id, l); return t && (() => t.open(true));
   }
 

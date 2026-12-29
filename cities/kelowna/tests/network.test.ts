@@ -58,7 +58,7 @@ describe('the count of buses', () => {
   });
   it('is what the tour tells', () => {
     const t = read('../tours/tours.json').tours.find((q: { id: string }) => q.id === 'valley-connects'), say = (n: string): string => t.stops.find((s: { n: string }) => s.n === n).t, bus = say('By bus, on a weekday'), air = say('The airport'), gap = say('The weekend gap'), [k, v] = net.systems;
-    const vk = pair('Vernon', 'Kelowna'), kw = pair('Kelowna', 'West Kelowna'), kp = pair('Kelowna', 'Penticton'); expect(bus).toContain(`${vk.weekday[0]} buses go from Vernon to Kelowna, ${kw.weekday[0]} from Kelowna to West Kelowna, and ${kp.weekday[0]} all the way`);
+    const vk = pair('Vernon', 'Kelowna'), kw = pair('Kelowna', 'West Kelowna'), kp = pair('Kelowna', 'Penticton'); expect(bus).toContain(`${vk.weekday[0]} buses go from Vernon to UBC Okanagan, on Kelowna’s northern edge, ${kw.weekday[0]} from Kelowna to West Kelowna, and ${kp.weekday[0]} all the way`);
     expect(say('The bridge')).toContain(`${kw.weekday[0]} on a weekday, ${kw.saturday[0]} on a Saturday and ${kw.sunday[0]} on a Sunday`); expect(Math.abs(kw.weekday[0]! - kw.weekday[1]!)).toBeLessThan(2);
     expect(air).toContain(`${k!.airport.weekday!['23']} times on a weekday, both ways together, and ${k!.airport.saturday!['23']} times on a Saturday`); expect(k!.airport.sunday).toEqual({}); expect(v!.airport.sunday).toEqual({ 90: 5 }); expect(air).toContain('only the 90 stops, 5 times');
     expect(gap).toContain('from Kelowna to Penticton there is none all weekend'); expect(day('Kelowna', 'Penticton').slice(1)).toEqual([[0, 0], [0, 0]]); expect(pair('Summerland', 'Penticton').saturday[0]).toBeGreaterThan(0);

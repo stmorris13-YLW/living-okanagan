@@ -58,7 +58,7 @@ en.setQuality(sess('lost') ? 'mini' : pref('quality', 'auto')); en.post.dof = pr
 // first view: the city's own choice, with a wider one for a phone if it gives one
 const OPENING = isPhone() ? CITY.view.openPhone ?? CITY.view.open : CITY.view.open, OPEN_FROM = { dist: OPENING.dist * 1.22, az: OPENING.az - 16, tilt: OPENING.tilt + 5 };
 // a link (ui/link.ts): its view and its layers from the start, the rest once the page is up
-const link = readLink(location.hash); en.rig.snap(link ? link.view : { ...OPENING, ...OPEN_FROM }); if (link?.layers) lendLayers(link.layers);
+const link = readLink(location.hash); en.rig.calm = !!CITY.compass; en.rig.snap(link ? link.view : { ...OPENING, ...OPEN_FROM }); if (link?.layers) lendLayers(link.layers);
 try { await en.city.init((s, k) => prog(s === 'terrain' ? 'Raising the land' : s, 0.12 + 0.36 * k)); } catch (e) { prog('The city files could not be loaded. Retrying shortly.', 0.06); setTimeout(() => location.reload(), 12000); throw e; }
 prog('Finding everyone', 0.5);
 const live = new Live(), fleet = new Fleet(en), world = new World(en, live, fleet), weather = new Weather(en), labels = new Labels(en), clock = new Clock(live, fleet, world); world.time = () => clock.now();
@@ -85,7 +85,7 @@ const radar = () => {
   warm.on = clock.isLive && !!w?.on; burned.on = !!b?.on; if (!burned.on) burned.playing = false; if (warm.on || burned.on) weather.cloudsOn = false;
   loop.set(live.get('radar') as any, clock.isLive && layer('radar').on); if (loop.on) weather.cloudsOn = false;   // drawn clouds would hide the measured ones
 };
-void burned.load().then((any) => { if (!any) return; addLayer({ id: 'burned', name: 'Land that has burned', group: 'Nature', on: false, icon: 'flame', color: '#e0561e', far: 99, note: `${burned.file!.from} to ${burned.file!.to}`, drawn: true }); radar(); });
+const burnedFile = burned.load(); void burnedFile.then((any) => { if (!any) return; addLayer({ id: 'burned', name: 'Land that has burned', group: 'Nature', on: false, icon: 'flame', color: '#e0561e', far: 99, note: `${burned.file!.from} to ${burned.file!.to}`, drawn: true }); radar(); });
 // neighbourhood outline
 const hoodLine = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe9c98c, transparent: true, opacity: 0.9, depthTest: false })); hoodLine.renderOrder = 46; hoodLine.frustumCulled = false; hoodLine.visible = false; en.scene.add(hoodLine);
 let hood: [number, number][] | null = null; const drawHood = (r: [number, number][] | null) => { hood = r; hoodLine.visible = !!r; if (!r) return; const P: number[] = []; for (let i = 0; i + 1 < r.length; i++) { const n = Math.max(1, Math.ceil(Math.hypot(r[i + 1][0] - r[i][0], r[i + 1][1] - r[i][1]) / 40)); for (let k = 0; k < n; k++) for (const f of [k / n, (k + 1) / n]) { const x = r[i][0] + (r[i + 1][0] - r[i][0]) * f, z = -(r[i][1] + (r[i + 1][1] - r[i][1]) * f); P.push(x, en.city.height(x, z) + 3, z); } } hoodLine.geometry.dispose(); hoodLine.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); };
@@ -100,7 +100,7 @@ const outdoors = new Outdoors(en, () => (clock.env('tide') as any)?.levelMsl), o
 const future = new Future(en.scene); void future.load().then((any) => { if (any && app.wantsFuture()) void future.show(true); });
 const tours = new Tours(en.scene, (x, z) => en.city.height(x, z)); const toursFile = tours.load(); void toursFile.then((any) => { if (any) app.arrived(); });
 const past = new PastMaps(en.scene, (x, z) => en.city.height(x, z), () => ({ x: en.rig.pose.x, z: en.rig.pose.z, mpp: en.mpp })); void past.load(); setInterval(() => { if (past.current) past.update(); }, 400);
-const overlays = new Overlays(en.scene, (x, z) => en.city.height(x, z)); void overlays.load().then((any) => { if (any) overlays.sync(); });
+const overlays = new Overlays(en.scene, (x, z) => en.city.height(x, z)); const overlaysFile = overlays.load(); void overlaysFile.then((any) => { if (any) overlays.sync(); });
 /** what the weather is thought to be at the height looked at, where that is well above the city's own station; not from so far out that no one hill is looked at */
 let aloft: { z: number; tempC?: number; snowM?: number; at?: number } | null = null;
 /** what the stations nearest to where you look say, for the line under the title; not from so far out that no one place is looked at */
@@ -146,7 +146,7 @@ const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priorit
 }).catch(() => {});
 live.onEntity.push((e) => { if (clock.isLive) fleet.set(e); }); live.onDrop.push((id) => { if (clock.isLive) fleet.drop(id); }); live.onEnv.push((k) => { if (k === 'radar') radar(); });
 fleet.show = (t) => { const l = layerOfEntity(t.e); return !l || l.on || t.e.id === fleet.selected; };
-const share = new Share(app, { en, live, clock, tours, built: builtAt, named: Promise.all([placed, skiFile, outdoorsFile, golfFile, toursFile]).then(() => new Promise((r) => setTimeout(r))) }); if (link) share.open(link);
+const share = new Share(app, { en, live, clock, tours, built: builtAt, named: Promise.all([placed, skiFile, outdoorsFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); if (link) share.open(link);
 live.start(); void fleet.load().then(() => { if (fleet.tracksFile && (CITY.transit ?? []).some((f) => f.rails?.wire)) { const w = new Wire(en, fleet.tracksFile); en.onFrame.push(() => w.update()); } return fleet.prefill(); }).catch(() => {});
 
 // -------------------------------------------------------------- the world follows the data
@@ -183,8 +183,8 @@ en.onFrame.push((dt, now) => { clock.tick(dt); if (clock.isLive !== wasLive) { w
 // fallback used to drop the screen alone, leaving the camera at its pulled-back start and the welcome unshown.
 function openUp(flySeconds: number) {
   boot.classList.add('out'); setTimeout(() => boot.remove(), 1400);
-  if (!link) en.rig.flyTo(OPENING, flySeconds, true);
-  setTimeout(() => app.welcome(), CITY.text?.notice ? 0 : link ? 2500 : 5200);
+  if (!share.linked) en.rig.flyTo(OPENING, flySeconds, true);
+  setTimeout(() => app.welcome(), CITY.text?.notice ? 0 : share.linked ? 2500 : 5200);
 }
 setTimeout(() => { if (!boot.classList.contains('out')) openUp(2.5); }, 15000);
 

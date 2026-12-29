@@ -17,12 +17,13 @@ describe('the address of a view', () => {
     expect(writeLink(all[2])).toBe(short + '&layers=wind,-bus,o:old-shore&light=17.55&look=autumn&thing=place:city-park@49.885,-119.499');
   });
   it('says so when no layer differs, which is not the same as saying nothing', () => { expect(writeLink({ view, layers: new Map() })).toBe(short + '&layers=0'); expect(readLink(short + '&layers=0')!.layers!.size).toBe(0); expect(readLink(short + '&layers=')!.layers!.size).toBe(0); expect(readLink(short)!.layers).toBeUndefined(); });
+  it('puts no weather alert away', () => expect(readLink(short + '&layers=-weatheralerts,-roads')!.layers).toEqual(new Map([['roads', false]])));
   it('is read after a program has written it over', () => { const l: Link = { view, layers: new Map([['wind', true]]), thing: 'place:a@49.885,-119.499' }; expect(readLink('#' + encodeURIComponent(writeLink(l).slice(1)))).toEqual(l); expect(readLink(writeLink(l).replaceAll(',', '%2C'))).toEqual(l); });
 });
 
 describe('an address nobody made', () => {
   it('that has no view in it opens none', () => { for (const s of ['', '#', '#about', '#1,2,3', '#a,b,c,d,e', '#--1,2,3,4,5', '#1.2.3,4,5,6,7', '#NaN,0,1,1,1', '#Infinity,0,1,1,1', '#1e9,0,1,1,1', '#%,%,%', '#&thing=place:a', '#' + '9'.repeat(5000)]) expect(readLink(s), s.slice(0, 30)).toBeNull(); });
-  it('keeps every number within bounds', () => { const l = readLink('#999999999,-999999999,0,99999,999')!; expect(l.view).toEqual({ x: 3e5, z: -3e5, dist: 100, az: 279, tilt: 89 }); expect(readLink('#0,0,999999999,-1,-90')!.view).toEqual({ x: 0, z: 0, dist: 2e5, az: 359, tilt: -10 }); });
+  it('keeps every number within bounds', () => { const l = readLink('#999999999,-999999999,0,99999,999')!; expect(l.view).toEqual({ x: 3e5, z: -3e5, dist: 100, az: 279, tilt: 89 }); expect(readLink('#0,0,999999999,-1,-90')!.view).toEqual({ x: 0, z: 0, dist: 32e4, az: 359, tilt: -10 }); });
   it('is left out where it is not understood, and the rest is read', () => {
     for (const bad of ['light=25', 'light=-1', 'light=noon', 'light=1e1', 'light=', 'look=storm', 'look=__proto__', 'thing=', 'thing=x', 'thing=<img src=x>', 'thing=place:%00a', 'thing=%E0%A4%A', 'thing=place:' + 'a'.repeat(300), 'more=1', '=', '&&', 'constructor=1']) expect(readLink(`${short}&${bad}`), bad).toEqual({ view });
     expect(readLink(`${short}&layers=wind,<b>,,-,--bus,-bus,${'a'.repeat(99)}&layers=air`)!.layers).toEqual(new Map([['wind', true], ['bus', false]])); expect(readLink(`${short}&layers=${Array.from({ length: 500 }, (_, i) => 'a' + i).join(',')}`)!.layers!.size).toBeLessThanOrEqual(200);
@@ -59,5 +60,33 @@ describe('the layers of a link', () => {
   it('are those that differ from the map’s own choice, whoever sends them', async () => {
     box.set(KEY, JSON.stringify({ bus: false, 'o:sewers': true })); const { addLayer, changedLayers, lendLayers } = await import('../web/src/live/layers.ts'); addLayer(late('o:sewers', false)); expect(changedLayers()).toEqual(new Map([['bus', false], ['o:sewers', true]]));
     lendLayers(new Map([['air', false], ['gone', true]])); expect(changedLayers()).toEqual(new Map([['air', false]]));
+  });
+});
+
+describe('the layers of a tour', () => {
+  beforeEach(() => { box.clear(); vi.resetModules(); box.set('lb.windOff', '1'); });
+  const stop = (o: Record<string, boolean>) => new Map(Object.entries(o));
+  it('are neither saved nor sent, and what lay under them comes back', async () => {
+    box.set(KEY, JSON.stringify({ radar: true })); const { changedLayers, layer, saveLayers, stageLayers } = await import('../web/src/live/layers.ts');
+    stageLayers(stop({ clouds: false, radar: false, wildlife: true })); expect(['clouds', 'radar', 'wildlife'].map((i) => layer(i).on)).toEqual([false, false, true]);
+    saveLayers(); expect(kept()).toMatchObject({ clouds: true, radar: true, wildlife: false }); expect(changedLayers()).toEqual(stop({ radar: true }));
+    stageLayers(stop({ radar: false })); expect(['clouds', 'radar', 'wildlife'].map((i) => layer(i).on)).toEqual([true, false, false]);
+    stageLayers(new Map()); expect(layer('radar').on).toBe(true);
+  });
+  it('give way to what the visitor switches on the way', async () => {
+    const { chooseLayers, layer, saveLayers, stageLayers } = await import('../web/src/live/layers.ts'); stageLayers(stop({ clouds: false, trees: false }));
+    layer('clouds').on = true; saveLayers(); chooseLayers(stop({ trees: false })); stageLayers(new Map()); saveLayers(); expect(kept()).toMatchObject({ clouds: true, trees: false }); expect(layer('trees').on).toBe(false);
+  });
+  it('take back a choice undone, in the tour and after it', async () => {
+    const { chooseLayers, layer, stageLayers } = await import('../web/src/live/layers.ts'), scene = stop({ clouds: false }); stageLayers(scene);
+    chooseLayers(stop({ clouds: true }))(); expect(layer('clouds').on).toBe(false); expect(kept().clouds).toBe(true);
+    const undo = chooseLayers(stop({ clouds: false })); stageLayers(new Map()); undo(); expect(layer('clouds').on).toBe(true); expect(kept().clouds).toBe(true);
+  });
+  it('do not pass for a choice where a link’s layers stand', async () => {
+    box.set(KEY, JSON.stringify({ clouds: false })); const { layer, lendLayers, lentOthers, saveLayers, stageLayers } = await import('../web/src/live/layers.ts');
+    lendLayers(new Map()); expect(layer('clouds').on).toBe(true); expect(lentOthers()).toBe(true); stageLayers(stop({ clouds: false })); layer('sea').on = false; saveLayers(); stageLayers(new Map()); saveLayers(); expect(kept()).toMatchObject({ clouds: false, sea: false });
+  });
+  it('reach a layer that comes late', async () => {
+    const { addLayer, layer, stageLayers } = await import('../web/src/live/layers.ts'); stageLayers(stop({ 'o:net': true })); addLayer(late('o:net', false)); expect(layer('o:net').on).toBe(true); stageLayers(new Map()); expect(layer('o:net').on).toBe(false);
   });
 });

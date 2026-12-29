@@ -50,7 +50,7 @@ describe('Back', () => {
     r.flyTo({ x: 9000 }); settle(r, 1); expect(r.pose.x).toBeGreaterThan(1); expect(r.pose.x).toBeLessThan(8999); r.north(); expect(n).toBe(1);
     r.flyTo(l.back(r.goal)!, undefined, true); settle(r); expect(r.pose.x).toBeCloseTo(0, 0); expect(n).toBe(1); expect(l.size).toBe(0); r.startFollow(() => null); expect(n).toBe(2);
   });
-  it('is there at once for whoever asked for less motion', () => { vi.stubGlobal('matchMedia', () => ({ matches: true })); const r = rig(() => 700); vi.stubGlobal('matchMedia', () => ({ matches: true })); r.flyTo({ x: 9000, az: 90 }); vi.unstubAllGlobals(); expect(r.pose.x).toBe(9000); expect(r.focus.y).toBe(700); settle(r, 0.1); expect(r.pose.x).toBe(9000); });
+  it('is there at once for whoever asked for less motion', () => { vi.stubGlobal('matchMedia', () => ({ matches: true })); const r = rig(() => 700); r.calm = true; vi.stubGlobal('matchMedia', () => ({ matches: true })); r.flyTo({ x: 9000, az: 90 }); vi.unstubAllGlobals(); expect(r.pose.x).toBe(9000); expect(r.focus.y).toBe(700); settle(r, 0.1); expect(r.pose.x).toBe(9000); });
 });
 
 describe('views in groups', () => {

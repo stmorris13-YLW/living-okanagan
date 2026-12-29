@@ -75,18 +75,28 @@ try { if (!localStorage.getItem('lb.windOff')) { const s = JSON.parse(localStora
 try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if ('rail' in s) { s.subway ??= s.rail; s.lightrail ??= s.rail; } /* the old combined layer, before subway and light rail were split */ for (const l of LAYERS) if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ }
 export const layer = (id: string) => LAYERS.find((l) => l.id === id)!;
 /** A layer that arrives after start (a baked overlay): placed before the last row, with the choice the visitor saved for it. */
-export function addLayer(l: Layer) { if (LAYERS.some((x) => x.id === l.id)) return; first.set(l.id, l.on); try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ } if (link) lend(l); const i = LAYERS.findIndex((x) => x.id === 'infra'); LAYERS.splice(i < 0 ? LAYERS.length : i, 0, place(l)); }
+export function addLayer(l: Layer) { if (LAYERS.some((x) => x.id === l.id)) return; first.set(l.id, l.on); try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (l.id in s) l.on = !!s[l.id]; } catch { /* private mode */ } if (link) lend(l); if (scene.has(l.id)) stage(l); const i = LAYERS.findIndex((x) => x.id === 'infra'); LAYERS.splice(i < 0 ? LAYERS.length : i, 0, place(l)); }
 const saved = (): Record<string, unknown> => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } catch { return {}; } };
 /** Keeps what was chosen for layers that are not here now: some come later in a visit, and in some visits not at all. `late` is a new choice for such ones; undefined forgets it. */
 export const saveLayers = (late: Record<string, boolean | undefined> = {}) => { try { localStorage.setItem(KEY, JSON.stringify({ ...saved(), ...late, ...Object.fromEntries(LAYERS.map((l) => [l.id, chosen(l)])) })); } catch { /* private mode */ } };
+
+// A stop of a tour shows some layers and puts others away. That is nobody's choice: it is neither saved nor put into a link, and what lay
+// under it comes back, but for a layer the visitor has switched since.
+let scene = new Map<string, boolean>(); const staged = new Map<string, { was: boolean; to: boolean }>();
+const under = (l: Layer) => { const s = staged.get(l.id); return s && l.on === s.to ? s.was : l.on; };
+const stage = (l: Layer) => { const to = scene.get(l.id)!; staged.set(l.id, { was: l.on, to }); l.on = to; };
+/** Show what a stop asks for, by layer id, in place of what the last one did. A layer that comes later is shown so when it comes. An empty map ends it. */
+export function stageLayers(m: Map<string, boolean>) { for (const l of LAYERS) l.on = under(l); staged.clear(); scene = m; for (const l of LAYERS) if (m.has(l.id)) stage(l); }
 
 // A link shows the layers of whoever sent it. They stand in place of the visitor's own for this visit and are never saved as theirs,
 // but for a layer the visitor has switched since: that is a choice.
 let link: Map<string, boolean> | null = null; const own = new Map<string, boolean>(), sent = (l: Layer) => link!.get(l.id) ?? first.get(l.id) ?? l.on;
 const lend = (l: Layer) => { own.set(l.id, l.on); l.on = sent(l); };
-const chosen = (l: Layer) => { if (!own.has(l.id)) return l.on; if (l.on === sent(l)) return own.get(l.id)!; own.delete(l.id); return l.on; };
+const chosen = (l: Layer) => { const on = under(l); if (!own.has(l.id)) return on; if (on === sent(l)) return own.get(l.id)!; own.delete(l.id); return on; };
 /** Show a link's layers: those that differ from the map's own choice, on or off. Null gives the visitor's back. */
 export function lendLayers(m: Map<string, boolean> | null) { if (link) for (const l of LAYERS) l.on = chosen(l); own.clear(); link = m; if (m) LAYERS.forEach(lend); }
+/** The layers of a link are not as the visitor has them. */
+export const lentOthers = () => LAYERS.some((l) => own.has(l.id) && under(l) !== own.get(l.id));
 /** The map's own choice for a layer; undefined for one that is not here. */
 export const firstOf = (id: string) => first.get(id);
 /**
@@ -94,17 +104,17 @@ export const firstOf = (id: string) => first.get(id);
  * the visitor's own, in a visit that began with a link too, and is saved. What comes back undoes it, unless another link was opened since.
  */
 export function chooseLayers(m: Map<string, boolean | undefined>): () => boolean {
-  const kept = saved(), at = link, sentWas = [...(link ?? [])], was = LAYERS.map((l) => [l, l.on, own.get(l.id)] as const), late: Record<string, boolean | undefined> = {};
-  for (const [id, v] of m) { const l = LAYERS.find((x) => x.id === id); if (l) { if (v !== undefined) { own.delete(id); l.on = v; } } else { late[id] = v; if (v === undefined) link?.delete(id); else link?.set(id, v); } }
+  const kept = saved(), at = link, show = scene, sentWas = [...(link ?? [])], was = LAYERS.map((l) => [l, l.on, own.get(l.id), staged.get(l.id), under(l)] as const), late: Record<string, boolean | undefined> = {};
+  for (const [id, v] of m) { const l = LAYERS.find((x) => x.id === id); if (l) { if (v !== undefined) { own.delete(id); staged.delete(id); l.on = v; } } else { late[id] = v; if (v === undefined) link?.delete(id); else link?.set(id, v); } }
   saveLayers(late);
   return () => {
     if (link !== at) return false; if (link) { link.clear(); for (const [id, v] of sentWas) link.set(id, v); }
-    for (const [l, on, o] of was) { l.on = on; if (o === undefined) own.delete(l.id); else own.set(l.id, o); }
+    for (const [l, on, o, s, low] of was) { if (show === scene) { l.on = on; if (s) staged.set(l.id, s); } else { staged.delete(l.id); l.on = low; } if (o === undefined) own.delete(l.id); else own.set(l.id, o); }
     saveLayers(Object.fromEntries(Object.keys(late).map((id) => [id, kept[id] as boolean | undefined]))); return true;
   };
 }
 /** The layers that are not as the map itself has them, for a link. */
-export const changedLayers = () => new Map(LAYERS.filter((l) => l.on !== first.get(l.id)).map((l) => [l.id, l.on]));
+export const changedLayers = () => new Map(LAYERS.filter((l) => under(l) !== first.get(l.id)).map((l) => [l.id, under(l)]));
 
 /** Which thing in a layer to follow next: a random one first, then each in turn (ids sorted), carrying on from where the
  *  last one would sit if it has since gone. */

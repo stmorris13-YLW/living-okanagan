@@ -27,6 +27,8 @@ const plain = (s: string) => { try { return decodeURIComponent(s); } catch { ret
 const safe = (s: string) => encodeURIComponent(s).replace(/%(3A|40|2C|2F)/g, (c) => plain(c)).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 
 /** The camera alone, in whole metres and degrees. */
+/** the farthest view a link may ask for, in metres: some stops of a tour look from there on a phone */
+export const FARTHEST = 32e4;
 export const viewText = (p: Pose) => `#${[p.x, p.z, p.dist, turn(Math.round(p.az)), p.tilt].map((v) => v.toFixed(0).replace(/^-0$/, '0')).join(',')}`;
 export function writeLink(l: Link): string {
   const q: string[] = []; if (l.layers) q.push('layers=' + ([...l.layers].map(([id, on]) => (on ? '' : '-') + safe(id)).join(',') || '0'));   // none: not left empty, since a program may cut an address off at its last sign
@@ -37,10 +39,11 @@ export function writeLink(l: Link): string {
 export function readLink(hash: string): Link | null {
   let s = hash.replace(/^#/, ''); if (s.length > MOST) s = s.slice(0, 80).split('&')[0]; if (!s.includes('&') && /%26/i.test(s)) s = plain(s);   // written over by a program on the way
   const [first, ...rest] = s.split('&'), m = VIEW.exec(plain(first)); if (!m) return null; const n = m.slice(1).map(Number);
-  const l: Link = { view: { x: hold(n[0], -3e5, 3e5), z: hold(n[1], -3e5, 3e5), dist: hold(n[2], 100, 2e5), az: turn(n[3]), tilt: hold(n[4], -10, 89) } }, q = new Map<string, string>();
+  const l: Link = { view: { x: hold(n[0], -3e5, 3e5), z: hold(n[1], -3e5, 3e5), dist: hold(n[2], 100, FARTHEST), az: turn(n[3]), tilt: hold(n[4], -10, 89) } }, q = new Map<string, string>();
   for (const r of rest) { const i = r.indexOf('='), k = r.slice(0, i); if (i > 0 && !q.has(k)) q.set(k, plain(r.slice(i + 1))); }
   const y = q.get('layers'), h = q.get('light'), look = LOOKS.find((k) => k === q.get('look')), t = q.get('thing');
-  if (y != null) { l.layers = new Map(); for (const e of y.split(',').slice(0, 200)) { const a = LAYER.exec(e); if (a && e !== '0') l.layers.set(a[2], !a[1]); } }
+  // nobody's link puts the weather alerts away
+  if (y != null) { l.layers = new Map(); for (const e of y.split(',').slice(0, 200)) { const a = LAYER.exec(e); if (a && e !== '0' && e !== '-weatheralerts') l.layers.set(a[2], !a[1]); } }
   if (h && /^\d{1,2}(\.\d{1,9})?$/.test(h) && +h <= 24) l.light = +h; if (look) l.look = look; if (t && THING.test(t)) l.thing = t; return l;
 }
 

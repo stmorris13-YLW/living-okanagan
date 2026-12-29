@@ -6,7 +6,7 @@ import type { Live } from '../live/store.ts';
 import type { Fleet, Track } from '../live/fleet.ts';
 import type { World } from '../live/world.ts';
 import { followDist, Legend, legendRows } from './legend.ts';
-import { kindName, LAYERS, layer, layerOfEntity, layerOfEvent, nextToFollow, saveLayers, type Layer } from '../live/layers.ts';
+import { kindName, LAYERS, layer, layerOfEntity, layerOfEvent, nextToFollow, saveLayers, stageLayers, type Layer } from '../live/layers.ts';
 import { airSpeed, altitude, areaSqFt, boatSpeed, height, LOCALE, METRIC, snowDepth, speed, temp } from '../../../shared/units.ts';
 import { ago, dayKey, fDay, fTime, fWhen, h, plainText, safeUrl, svg, small } from './dom.ts';
 import { again, cardFor, foldName, foot, HOOD, MAP, placeCard, row, type Poi, type Telling } from './place.ts';
@@ -59,12 +59,14 @@ export class App {
       h('nav', { class: 'rail', 'aria-label': 'Tools' }, btn('search', I.search, 'Search  /'), btn('layers', I.layers, 'Layers  L'), btn('places', I.places, 'Places & saved views  P'), btn('readings', I.dial, 'Instruments  I'), btn('time', I.moon, 'Time of day & playback  T'), btn('ambient', I.film, 'Ambient mode  M', () => this.setAmbient(!this.ambient)), btn('settings', I.cog, 'Settings'), btn('about', I.info, 'About  ?'), CITY.share ? btn('share', I.share, 'Share this view', () => this.hooks.share?.()) : ''),
       h('section', { class: 'feedbox', 'aria-label': 'City activity' }, h('button', { class: 'feedhead', 'aria-expanded': String(this.feedOpen), onclick: (e: Event) => { this.feedOpen = !this.feedOpen; put('feed', this.feedOpen); (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(this.feedOpen)); this.feedEl.hidden = !this.feedOpen; } }, 'City activity', h('i')), this.feedEl), h('button', { class: 'dx', 'aria-label': 'Close', onclick: () => { const from = document.getElementById('b-' + this.open) ?? this.status; this.close(); from.focus({ preventScroll: true }); } }, svg(I.x, 14)), this.drawer, this.panel, this.bar, this.status, this.keys(), CITY.compass ? this.nav.el : '', this.toast); document.getElementById('b-readings')!.hidden = true;
     this.panel.setAttribute('aria-labelledby', 'panel-name'); for (const e of [this.bar, this.panel, this.drawer]) this.dock.observe(e); addEventListener('resize', () => this.stand()); this.feedEl.hidden = !this.feedOpen; live.onObs.push(() => this.renderFeed()); live.onEvents.push((a, snap) => { this.renderFeed(); if (!snap && this.notify) this.pushNotes(a); }); live.onState.push(() => this.renderStatus()); setInterval(() => { this.renderStatus(); this.renderFeed(); if (this.open === 'sources' || this.open === 'places') return; }, 15000); setInterval(() => this.renderMast(), 1000); clock.onChange.push(() => { this.renderMast(); this.renderBar(); if (this.open === 'time') this.renderTime(); }); live.onEnv.push(() => this.renderMast());
-    en.rig.onLeave = (p) => { if (!this.ambient && !this.hooks.tours?.current) { this.trail.leave(p); this.nav.canBack(true); } }; en.rig.onFollowLost = () => this.refreshPanel(true); addEventListener('keydown', (e) => this.key(e)); let idle: any; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); if (this.ambient) idle = setTimeout(() => document.body.classList.add('idle'), 3500); }; addEventListener('pointermove', wake); addEventListener('keydown', wake); addEventListener('pointerdown', wake);
+    en.rig.onLeave = (p) => { if (!this.ambient && !this.hooks.tours?.current) this.leaving(p); }; en.rig.onFollowLost = () => this.refreshPanel(true); addEventListener('keydown', (e) => this.key(e)); let idle: any; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); if (this.ambient) idle = setTimeout(() => document.body.classList.add('idle'), 3500); }; addEventListener('pointermove', wake); addEventListener('keydown', wake); addEventListener('pointerdown', wake);
     document.addEventListener('visibilitychange', () => (document.hidden ? this.watch.pause() : this.watch.resume())); addEventListener('pagehide', () => this.watch.pause());
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && this.ambient) this.setAmbient(false); }); en.rig.onSent = () => { if (this.still || this.tapped) { this.free(); this.centre(); } }; en.rig.onUser = () => { if (this.still) this.still = 'left'; if (this.ambient) this.cineHold = performance.now() + 25000; }; this.renderMast(); this.renderBar(); this.renderStatus();
   }
   private cineHold = 0; private opts: DisplayOptions; private nav: MapNav; private trail = new Trail();
   private north() { const id = this.riding; this.riding = null; this.en.rig.north(); if (id) this.refreshPanel(true); }
+  /** The map is about to go elsewhere: this is the view to come back to. */
+  leaving(p: Pose = this.en.rig.goal) { this.trail.leave(p); this.nav.canBack(true); }
   /** To the view before the last flight. A tour has a Back of its own. */
   private goBack() { if (this.ambient || this.hooks.tours?.current) return; const rig = this.en.rig, p = this.trail.back(rig.goal), after = !!rig.follow; this.nav.canBack(this.trail.size > 0); if (!p) return; this.riding = null; rig.flyTo(p, undefined, true); if (after) this.refreshPanel(true); }
   say(s: string) { this.toast.textContent = s; this.toast.classList.add('on'); clearTimeout((this.toast as any).t); (this.toast as any).t = setTimeout(() => this.toast.classList.remove('on'), 2800); }
@@ -148,7 +150,7 @@ export class App {
     const rows = legendRows(e, { now: Date.now() + this.live.skew, kind: kindName(e.kind), model: t.model, delayS: e.kind === 'lightrail' && feed?.rails ? feed.rails.delayS ?? 90 : e.kind === 'aircraft' || e.kind === 'helicopter' ? FLIGHT_DELAY_MS / 1000 : undefined, note: feed?.note, coastS: t.coast != null ? t.coast / 1000 : undefined });
     this.floating.update(rows, this.fleet.pos(id), this.en.rig.cam, this.en.canvas.clientWidth, this.en.canvas.clientHeight, 18 + Math.min(60, (this.fleet.scaleOf(t, this.en.mpp) * 12) / Math.max(0.05, this.en.mpp)));
   }
-  tick(now: number) { this.nav.update(now); this.legendFor(); this.radarKey?.update(this.clock.now()); this.burnedKey?.update(); if (now - this.panelT > 900) { this.panelT = now; this.refreshPanel(false); } if (this.ambient && now > this.cineHold && now > this.cineNext) this.cinematic(now); }
+  tick(now: number) { if (CITY.compass) this.nav.update(now); this.legendFor(); this.radarKey?.update(this.clock.now()); this.burnedKey?.update(); if (now - this.panelT > 900) { this.panelT = now; this.refreshPanel(false); } if (this.ambient && now > this.cineHold && now > this.cineNext) this.cinematic(now); }
   private row = row;
   refreshPanel(force: boolean) {
     const s = this.sel; if (!s) return; let body: (Node | null)[] = []; if (s.t === 'entity') { const e = this.live.entities.get(s.id) ?? this.fleet.tracks.get(s.id)?.e; if (!e) { this.panel.replaceChildren(this.xbtn(), h('p', { class: 'gone' }, 'No longer reporting.')); return; } body = this.entity(e); } else if (s.t === 'event') { const e = this.live.events.get(s.id); if (!e) { this.select(null); return; } body = this.event(e); } else if (s.t === 'obs') { const o = this.live.obs.get(s.id) ?? this.clock.pastObs.find((x) => x.id === s.id); if (!o) { this.select(null); return; } body = this.obs(o); } else body = this.place(s);
@@ -374,11 +376,12 @@ export class App {
     const T = this.hooks.tours; if (!T?.tours.length) return [];
     return [h('div', { class: 'dh' }, h('h2', {}, 'Tours')), ...T.tours.map((t) => h('button', { class: 'near tour' + (T.current === t ? ' on' : ''), onclick: () => { this.close(); this.tour(t.id, 0); } }, h('span', {}, t.title), h('em', {}, `${t.stops.length} stops${t.stops.some((q) => q.a) ? ' · narrated' : ''}`))), h('p', { class: 'quiet' }, [...new Set(T.tours.map((t) => t.credit.replace(/\.$/, '')))].filter((c, _, l) => !l.some((o) => o !== c && o.startsWith(c))).join('. ') + '.')];
   }
-  tour(id: string | null, i: number) {
+  /** `linked`: a link opens it, so there is no view to come back to. */
+  tour(id: string | null, i: number, linked = false) {
     const T = this.hooks.tours; if (!T) return; const old = document.getElementById('tourbar');
     if (id == null) { T.start(null); if (old) document.body.removeChild(old); this.stand(); if (this.sel?.t === 'place' && this.sel.tell) this.select(null); this.stage([]); return; }
-    if (T.current?.id !== id) { if (!T.current) { this.trail.leave(this.en.rig.goal); this.nav.canBack(true); } T.start(id); } const t = T.current; if (!t) return; i = Math.max(0, Math.min(t.stops.length - 1, i)); T.at = i; const s = t.stops[i];
-    const said = t.stops.some((q) => q.a); this.stage(s.l ?? [], s.y, s.off);
+    if (T.current?.id !== id) { if (!T.current && !linked) this.leaving(); T.start(id); } const t = T.current; if (!t) return; i = Math.max(0, Math.min(t.stops.length - 1, i)); T.at = i; const s = t.stops[i];
+    const said = t.stops.some((q) => q.a); this.stage(s.l ?? [], s.y, [...T.away(), ...(s.off ?? [])]);
     const v = (small() && s.phone) || s.v; this.en.rig.flyTo({ x: s.x, z: s.z, dist: v?.dist ?? 520, tilt: v?.tilt ?? 52, ...(v?.az != null ? { az: v.az } : {}) });
     this.select({ t: 'place', poi: { n: s.n, k: `${t.title} · stop ${i + 1} of ${t.stops.length}`, x: s.x, z: s.z, w: 0 }, tell: { text: s.t, next: i + 1 < t.stops.length ? s.d : null, img: s.i ? [T.image(t, i)!, s.i[1], s.i[2]] : null, more: s.u, credit: t.credit, end: i + 1 >= t.stops.length, live: s.e, said } }, !s.v);
     const bar = old ?? h('div', { id: 'tourbar', role: 'region', 'aria-label': 'Tour' }); if (!old) { document.body.append(bar); this.dock.observe(bar); } const held = bar.contains(document.activeElement) ? document.activeElement!.textContent : null;
@@ -391,14 +394,12 @@ export class App {
       !said ? null : h('label', { class: 'auto', title: 'Move on when the narration ends' }, h('input', { type: 'checkbox', checked: this.tourAuto, onchange: (e: Event) => { this.tourAuto = (e.target as HTMLInputElement).checked; } }), 'Auto'),
       h('button', { onclick: () => this.tour(null, 0) }, 'End')].filter((q): q is HTMLElement => !!q)); if (held) { const l = [...bar.querySelectorAll('button')].filter((q) => !q.disabled); (l.find((q) => q.textContent === held) ?? l[l.length - 1]).focus(); }
   }
-  private tourAuto = true; private staged = new Map<string, boolean>();
+  private tourAuto = true; private onStage = false;
   /** Switch on what a stop shows and put away what would hide it, and put back what the last one changed. None of it is remembered as the visitor's own choice. */
   private stage(want: string[], year?: number, away: string[] = []) {
-    const to = new Map([...away.map((id) => [id, false] as const), ...want.map((id) => [id, true] as const)]); if (year != null) to.set('burned', true); if (!to.size && !this.staged.size) return;
-    for (const [id, was] of this.staged) if (!to.has(id)) { const l = LAYERS.find((x) => x.id === id); if (l) l.on = was; this.staged.delete(id); }
-    for (const [id, on] of to) { const l = LAYERS.find((x) => x.id === id); if (!l) continue; if (!this.staged.has(id)) this.staged.set(id, l.on); l.on = on; }
+    const to = new Map([...away.map((id) => [id, false] as const), ...want.map((id) => [id, true] as const)]); if (year != null) to.set('burned', true); if (!to.size && !this.onStage) return; this.onStage = to.size > 0; stageLayers(to);
     const b = this.hooks.burned; if (b && year != null) { b.playing = false; b.show(year); }
-    this.world.invalidate(); this.hooks.radar(); this.hooks.overlays?.(); if (!to.size) saveLayers(); if (this.open === 'layers') this.renderLayers();   // saved again at the end: a layer changed in between saved them all as the stop had them
+    this.world.invalidate(); this.hooks.radar(); this.hooks.overlays?.(); if (this.open === 'layers') this.renderLayers();
   }
   /** Under the last stop of a tour: who made the site, and its signup. */
   private tourEnd(): Node[] { const by = CITY.by, f = this.signup('bd-email-tour'); return by && f ? [h('p', { class: 'credits end' }, 'That was the last stop. ', CITY.title, ' is by ', by.url ? this.a(by.name, by.url) : by.name, '.'), f] : []; }
@@ -454,9 +455,10 @@ export class App {
     if (!m && y == null) { if (old) document.body.removeChild(old); return; }
     const el = old ?? h('div', { id: 'pastnote', role: 'status' }); if (!old) document.body.append(el);
     const text = y === Infinity ? ` Buildings approved or rising · ${this.hooks.future?.credit ?? ''}` : m ? ` ${m.photo ? 'Air photograph' : m.name.replace(/\s*\([^)]*\)\s*$/, '')}${y != null && m.year !== y ? ` (${m.year})` : ''} · ${m.credit}` : ' No map of that time for the place in view';
-    const today = () => { if (this.playing) { clearInterval(this.playing); this.playing = null; } this.year = null; void this.en.city.showYear(null); p?.show(null); void this.hooks.future?.show(this.wantsFuture()); this.pastNote(); if (this.open === 'time') this.renderTime(); };
-    el.replaceChildren(h('b', {}, y != null ? this.yearText(y) : String(m!.year)), h('span', {}, text), h('button', { title: 'Back to today', 'aria-label': 'Back to today', onclick: today }, 'Today'));
+    el.replaceChildren(h('b', {}, y != null ? this.yearText(y) : String(m!.year)), h('span', {}, text), h('button', { title: 'Back to today', 'aria-label': 'Back to today', onclick: () => this.today() }, 'Today'));
   }
+
+  today() { if (this.playing) { clearInterval(this.playing); this.playing = null; } this.year = null; void this.en.city.showYear(null); this.hooks.past?.show(null); void this.hooks.future?.show(this.wantsFuture()); this.pastNote(); if (this.open === 'time') this.renderTime(); }
 
   /** The ground as it was mapped or photographed in an earlier year, for the place in view. */
   private renderPast() {
@@ -507,7 +509,7 @@ export class App {
   private pushNotes(a: CityEvent[]) { if (!('Notification' in window) || Notification.permission !== 'granted') return; for (const e of a.filter((x) => x.severity >= 3 || (x.severity === 2 && ['weather-alert', 'emergency-alert', 'transit-alert', 'flood'].includes(x.kind))).slice(0, 3)) { const n = new Notification(e.title, { body: e.detail?.slice(0, 160), tag: e.id }); n.onclick = () => { focus(); this.select({ t: 'event', id: e.id }, true); }; } }
   // ------------------------------------------------------------ ambient
   private cineNext = 0; private cineLast = '';
-  setAmbient(on: boolean) { if (on && !this.ambient && !this.hooks.tours?.current) { this.trail.leave(this.en.rig.goal); this.nav.canBack(true); } this.ambient = on; document.body.classList.toggle('ambient', on); document.body.classList.remove('idle'); this.close(); if (on) { this.select(null); document.documentElement.requestFullscreen?.().catch(() => {}); this.cineNext = 0; this.cineHold = 0; } else { this.en.rig.drift = 0; this.en.rig.follow = null; if (document.fullscreenElement) void document.exitFullscreen(); this.capt.classList.remove('on'); } }
+  setAmbient(on: boolean) { if (on && !this.ambient && !this.hooks.tours?.current) this.leaving(); this.ambient = on; document.body.classList.toggle('ambient', on); document.body.classList.remove('idle'); this.close(); if (on) { this.select(null); document.documentElement.requestFullscreen?.().catch(() => {}); this.cineNext = 0; this.cineHold = 0; } else { this.en.rig.drift = 0; this.en.rig.follow = null; if (document.fullscreenElement) void document.exitFullscreen(); this.capt.classList.remove('on'); } }
   private capt = this.root.appendChild(h('p', { class: 'caption' }));
   private caption(s: string) { this.capt.classList.remove('on'); setTimeout(() => { this.capt.textContent = s; if (this.ambient) this.capt.classList.add('on'); }, 700); }
   private cinematic(now: number) {

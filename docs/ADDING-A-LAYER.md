@@ -61,7 +61,7 @@ All of this is one file for each city, so two people should not work on it at th
 | `cities/<id>/static/city/o/meta.json` | a new `v`, and in `overlays` its `id`, `name`, `color`, and if you like `group` and `note` |
 
 No code. The page adds the row, off at first, with the id `o:<id>`, and fetches the lines when somebody switches it on. Change `v` whenever a file changes, or visitors keep the old one. `cities/kelowna/bake/pipes.mjs` is the example;
-if a script writes the whole of `meta.json`, see that it keeps the entries of the others. The note is the only place where the page says what the lines are and how old: use it.
+its `put()`, from `cities/kelowna/bake/overlays.mjs`, writes the files, keeps the entries of the others and makes the new `v`: use it. The note is the only place where the page says what the lines are and how old: use it.
 
 ### A class of its own
 

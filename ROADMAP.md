@@ -58,4 +58,5 @@ Also worth doing:
 - Vehicles run one reporting interval behind reality (5 to 20 seconds for the MBTA), by design.
 - Flight origin and destination come from community schedules and are sometimes wrong.
 - Some venue coordinates are address-level and capacities are unverified.
+- Where a city has no Share button (all but Kelowna), a link reopens the view but not the selected object.
 - Adapters for paid or keyed services have not run against their live authenticated endpoints.

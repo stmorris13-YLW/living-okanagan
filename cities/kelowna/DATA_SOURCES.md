@@ -1,6 +1,6 @@
 # Data sources
 
-Generated 2026-12-29 13:58 UTC by `npm run registry` from the registry files and a running server. Do not edit by hand; edit the registry.
+Generated 2026-12-29 14:29 UTC by `npm run registry` from the registry files and a running server. Do not edit by hand; edit the registry.
 
 **60 sources investigated.** 21 integrated with no credentials, 3 integrated but waiting for a key, 33 baked into the city, 3 verified but not integrated, 0 restricted by terms or access, 0 unavailable, 0 rejected. At generation time 21 adapters were healthy and 0 were failing.
 
@@ -76,7 +76,7 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [Landmarks: the pages named on their cards](https://github.com/stmorris13-YLW/living-okanagan/tree/main/cities/kelowna/places) | the owners, cities, museums and others … | No licence stated for most: facts only, each card… |  | Not every card names a page of its own. The models are our own readings of written descriptions and published sizes, not measured… |
 | [Season and hours of the ice rink](https://kelowna.ca/node/1290) | City of Kelowna | No licence stated: facts only |  | Whether there is ice today is not known: it depends on the weather. |
 | Season and hours of the ski lifts | Big White Ski Resort, SilverStar Mounta… | No licence stated: facts only |  | Nobody publishes which lifts are running. The pages the hours were read on were not written down. |
-| [Timetables of the buses between towns](https://www.bctransit.com/open-data) | BC Transit | BC Transit Open Data Terms of Use, https://www.bc… | HTTP 200, three files. Trips between 23 pairs of towns on a weekday, a Saturday and a Sunday were counted by two methods, with th… | Counted on 13, 16 and 17 January 2027; holidays differ. The lines have to be made again when a timetable ends, Kelowna's first. T… |
+| [Timetables of the buses between towns](https://www.bctransit.com/open-data) | BC Transit | BC Transit Open Data Terms of Use, https://www.bc… | HTTP 200, three files. Trips between 23 pairs of towns on a weekday, a Saturday and a Sunday were counted by two methods, with th… | Counted on 13, 16 and 17 January 2027; holidays differ, and on Fridays the 97 goes a little more often. A school trip over the br… |
 
 ## Verified, not integrated (3)
 

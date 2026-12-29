@@ -403,7 +403,7 @@
   "status": "baked",
   "shows": ["trees", "courts", "land", "cover", "lamps", "streets", "names"],
   "basis": "recorded",
-  "asOf": "2026-12-23",
+  "asOf": null,
   "credit": "Contains information licensed under the Open Government Licence – City of Kelowna",
   "id": "kelowna-open-data",
   "name": "Trees, street lights, building outlines, zoning, street parking and urban centres",
@@ -735,7 +735,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200: 49 areas in Coldstream and 140 in Lake Country. 27 park pages of Lake Country, the parks page of Coldstream with its list and its parks plan of 2016 (appendix of 2020), and the directory of the regional district were opened. Penticton: HTTP 200, 90 areas; the City's own pages could not be opened"
   },
-  "limitations": "Left out: private, undeveloped and future areas, schools, green strips, trail corridors, beach accesses, and Pixton Beach Park, which the two sources put 650 m apart. Hours, dogs and courts change: each card links to the district's page. The card of a park is a point, not its outline. Penticton: washrooms, lifeguards, boats and hours are not known. Left out: Airport Beach, which the list calls private; Marina Way Lookout, which is no beach; Sudbury Beach, which waits for a decision."
+  "limitations": "Left out: private, undeveloped and future areas, schools, green strips, trail corridors, beach accesses, and Pixton Beach Park, which the two sources put 650 m apart. Hours, dogs and courts change: each card links to the district's page. The card of a park is a point, not its outline. Penticton: washrooms, lifeguards, boats and hours are not known. Left out: Airport Beach, which the list calls private; Marina Way Lookout, which is no beach; Sudbury Beach, which waits for a decision. The list calls Three Mile Beach a swimming area. What the shores of Penticton's beaches are made of is from OpenStreetMap."
  },
  {
   "category": "Geodata",
@@ -756,13 +756,13 @@
   "dataType": "Kind, area and year of each, and that BC Parks looks after it",
   "coverage": "22 of the 25 inside the map",
   "rateLimit": "not published; read once",
-  "updateFrequency": "not stated in what was read",
+  "updateFrequency": "daily, says its record in the catalogue",
   "license": "Open Government Licence - British Columbia",
   "tested": {
    "at": "2026-12-29",
    "result": "HTTP 200 for the list and its catalogue record, which names BC Parks as its publisher. The mark of each card was checked to lie inside the official outline"
   },
-  "limitations": "Three have no card yet: Ellison, Kekuli Bay and Campbell-Brown (docs/DISCOVERY-DATA.md says why). BC Parks' own pages could not be opened from here: the links were found by a web search and were not tested, and the cards give no rules. Who runs a campground for BC Parks is not known here. Names and marks are those already on the map, from OpenStreetMap, but those of Kickininee and Sun-Oka Beach, which stood in the water, were moved to the shore; a mark is not an entrance."
+  "limitations": "Three have no card yet: Ellison, Kekuli Bay and Campbell-Brown (docs/DISCOVERY-DATA.md says why). BC Parks' own pages could not be opened from here: the links were found by a web search and were not tested, and the cards give no rules. Who runs a campground for BC Parks is not known here. Names and marks are those already on the map, from OpenStreetMap, but those of Kickininee and Sun-Oka Beach, which stood in the water, were moved to the shore; a mark is not an entrance. What ecological reserves are for is in the words of the catalogue."
  },
  {
   "category": "Geodata",
@@ -773,7 +773,7 @@
   "status": "baked",
   "shows": ["o:net-highways"],
   "basis": "recorded",
-  "asOf": "2026-12-29",
+  "asOf": "2026-12-24",
   "credit": "Contains information licensed under the Open Government Licence – British Columbia",
   "id": "bc-highway-profiles",
   "name": "Provincial highways",
@@ -817,7 +817,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200, three files. Trips between 23 pairs of towns on a weekday, a Saturday and a Sunday were counted by two methods, with the same 69 results"
   },
-  "limitations": "Counted on 13, 16 and 17 January 2027; holidays differ. The lines have to be made again when a timetable ends, Kelowna's first. Towns are the Province's municipal boundaries, and Naramata a circle. Not compared with the printed timetables.",
+  "limitations": "Counted on 13, 16 and 17 January 2027; holidays differ, and on Fridays the 97 goes a little more often. A school trip over the bridge is counted with the rest. The lines have to be made again when a timetable ends, Kelowna's first. Towns are the Province's municipal boundaries, and Naramata a circle. Not compared with the printed timetables.",
   "adapter": "cities/kelowna/bake/network.mjs"
  },
  {
