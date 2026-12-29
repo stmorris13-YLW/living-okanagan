@@ -281,6 +281,19 @@ Two things to settle on the way:
 Is this measured or recorded, worked out, or made up? A bus on Highway 97; a car beside it; the level of the lake; the temperature colours on a hillside; the picture of the bridge camera; a boat in a marina; a pine on a far hill; The Sails; a sewer; a
 golfer. The answers, in that order: observed, simulated, observed, estimated, observed, simulated, estimated, recorded with a representative shape, recorded, simulated.
 
+### Steps 1 to 4, as built
+
+Built on 29 December 2026 as Q033. Nothing new is on the page but more in the list of sources, and two credits made fuller.
+
+- **The words** are in [known.ts](../shared/known.ts). **A layer is asked after** with `trustOf` in [trust.ts](../web/src/live/trust.ts), and `ageWords` says its age. **How to fill in a record** is in [ADAPTERS.md](ADAPTERS.md#what-a-record-says-for-the-map).
+- **16 new records** are in [map.json](../cities/kelowna/registry/map.json). [The test](../cities/kelowna/tests/trust.test.ts) reads the layers from the page's code and the city's own files, so a new overlay without a record fails.
+- **Different from the proposal**: `basis` may be given by layer, since the weather stations are observed and the wind between them estimated. A sixth field, `asked`, holds the limit of a source that may have nothing to say;
+  with `fresh` beside it, a night without buses is no fault. The part of the ground called `sky` is `weather`, since `sky` is a layer; `landmarks` and `rink` are two more parts.
+- **A layer is as well as its worst source**, and names it.
+- **Limits not in the tables above**: the moon and planets 8 minutes, asteroids 24 hours: what their feeds have today. The weather at the airport has those of the other hourly stations.
+- **Found out since**: the pictures behind the canopy map are of 4 May 2020 where we use it, says its own list; the elevation tiles are here the federal model CDEM, put together in November 2017. When that land was measured is still not known.
+- **Credits**: two were mended. The elevation tiles' terms ask for the Canadian licence to be named, and the canopy map's for its pictures (Vantor).
+
 ## How the steps meet the criteria
 
 | Item | Criterion | Met by |
