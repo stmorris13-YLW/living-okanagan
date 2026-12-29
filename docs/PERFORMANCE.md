@@ -133,7 +133,7 @@ site, the three dots, Disable workflow. The user agreed to it on 29 December 202
 
 | No. | Question | Recommendation |
 |---|---|---|
-| 1 | Will the ten views be run once on a computer with a graphics card? | **Yes, once, after this branch is live.** Only that shows how smooth the map is |
+| 1 | Will the ten views be run once on a computer with a graphics card? | **Yes, once: what was built is live now.** Only that shows how smooth the map is |
 
 ## The other tools
 
