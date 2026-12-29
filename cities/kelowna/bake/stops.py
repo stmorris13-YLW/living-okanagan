@@ -2,13 +2,14 @@
 
   CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/stops.py [--fresh] [--week 20270111]     some seconds; --fresh fetches the timetables again
 
---week is the Monday of an ordinary week, without holidays: Wednesday stands for Monday to Thursday, and Friday is told apart, because more buses run on its evening. The way a stop is counted
+--week is the Monday of an ordinary week, without holidays. Monday to Thursday are counted as one where they are alike; where a route runs on some of them only, its days are named. Friday is told apart, because more buses run on its evening. The way a stop is counted
 is that of docs/BUS-SERVICE.md (cities/kelowna/audit/buses.py): each trip where one can get on, not where it ends. "Often" is the best single route in one direction from 7:00 to 19:00.
+Many routes run at the two peaks only: where the longest wait is more than half as long again as an even one, that wait is kept too, and the card tells it instead of "about every".
 Stops on reserve land are left out (docs/PRODUCT-BACKLOG.md, PD-13): the communities are consulted first. How many is printed, and stands in the file."""
 import collections, csv, datetime, io, json, os, re, sys, urllib.request, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', '..', 'tools', 'bake')]
 SYSTEMS = [('47', 'Kelowna Regional', 'kelowna'), ('14', 'Vernon Regional', 'vernon'), ('15', 'South Okanagan-Similkameen', 'south-okanagan-similkameen')]
-DAYS = (2, 4, 5, 6)     # Wednesday, Friday, Saturday, Sunday, counted from the Monday
+NAMES = ('Mon', 'Tue', 'Wed', 'Thu'); SHOWN = (2, 4, 5, 6)     # Wednesday, Friday, Saturday and Sunday are the dates that the file names
 URL = 'https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds='
 
 def rows(z, name): return csv.DictReader(io.TextIOWrapper(z.open(name), 'utf-8-sig'))
@@ -37,16 +38,32 @@ def departures(z, days):
             for i in on: out[s][way][i].append(at)
     return out, to
 
+def wait(times):
+    """the longest time without a bus between 7:00 and 19:00, [the bus before it, the bus after it], 0 for none in those hours; or 0 where nine buses or more come evenly, or fewer than nine come at all"""
+    d = sorted(t for t in times if 420 <= t < 1140)
+    if len(d) < 9: return 0
+    q = [420, *d, 1140]; i = max(range(len(q) - 1), key=lambda i: q[i + 1] - q[i]); return [q[i] if i else 0, q[i + 1] if i < len(d) else 0] if q[i + 1] - q[i] > 1.5 * 720 / len(d) else 0
+
+def sign(c):
+    """where the buses say they go: two signs are both told, of more the most frequent"""
+    l = [k for k, _ in c.most_common()]; return l[0] if len(l) == 1 else ' or '.join(l) if len(l) == 2 else f'{l[0]} and others'
+
 def lines(ways, heads):
-    """what leaves from one stop: [route, where to, departures on each kind of day, of the first of them from 7:00 to 19:00], and the first and last bus of each kind of day"""
-    L = [[r, heads[r, w].most_common(1)[0][0], [len(d) for d in days], sum(420 <= t < 1140 for t in days[0])] for (r, w), days in ways.items()]
-    L.sort(key=lambda l: (-l[3], -sum(l[2]), int(re.sub(r'\D', '', l[0]) or 0))); every = [sorted(t for d in ways.values() for t in d[i]) for i in range(len(DAYS))]
+    """what leaves from one stop: [route, where to, departures on each kind of day, of the first of them from 7:00 to 19:00, the longest wait if they are uneven, its days if they are not all of Monday to
+    Thursday], and the first and last bus of each kind of day. `ways` has the seven days from Monday"""
+    L, week = [], {}
+    for (r, w), days in ways.items():
+        on = [i for i in range(4) if days[i]]; like = {tuple(sorted(days[i])) for i in on}; assert len(like) < 2, f'route {r}: Monday to Thursday are not alike'
+        first = list(like.pop()) if like else []; week[r, w] = first; l = [r, sign(heads[r, w]), [len(first), *map(len, days[4:])], sum(420 <= t < 1140 for t in first), wait(first), ' and '.join(NAMES[i] for i in on) if len(on) in (1, 2, 3) else '']
+        while not l[-1] and len(l) > 4: l.pop()
+        L.append(l)
+    L.sort(key=lambda l: (-l[3], -sum(l[2]), int(re.sub(r'\D', '', l[0]) or 0))); every = [sorted(t for d in week.values() for t in d)] + [sorted(t for d in ways.values() for t in d[i]) for i in (4, 5, 6)]
     return L, [[d[0], d[-1]] if d else 0 for d in every]
 
 def main(week='20270111', fresh=False):
     import shapely
     from geo import CITY_DIR, ROOT, to_local, N, E, S, W
-    first = datetime.datetime.strptime(week, '%Y%m%d'); assert first.weekday() == 0, 'not a Monday'; days = [(first + datetime.timedelta(i)).strftime('%Y%m%d') for i in DAYS]; G = os.path.join(ROOT, '.geo', 'kelowna'); reserves = os.path.join(G, 'listed', 'reserves.json')
+    first = datetime.datetime.strptime(week, '%Y%m%d'); assert first.weekday() == 0, 'not a Monday'; days = [(first + datetime.timedelta(i)).strftime('%Y%m%d') for i in range(7)]; G = os.path.join(ROOT, '.geo', 'kelowna'); reserves = os.path.join(G, 'listed', 'reserves.json')
     assert os.path.exists(reserves), 'run listed.py first: it fetches the outlines of the reserves'
     land = shapely.union_all([to_local(shapely.from_geojson(json.dumps(f['geometry']))).buffer(0) for f in json.load(open(reserves, encoding='utf8'))['features'] if f['geometry']]); shapely.prepare(land)
     systems, stops, left, read = [], [], collections.Counter(), []
@@ -65,7 +82,7 @@ def main(week='20270111', fresh=False):
             L, ends = lines(out[s['stop_id']], to[s['stop_id']]); stops.append([i, said(s['stop_name']), round(q.x), round(q.y), L, ends])
     stops.sort(key=lambda s: (s[0], s[1], s[2])); row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False)
     with open(os.path.join(CITY_DIR, 'static', 'city', 'stops.json'), 'w', encoding='utf8') as o:
-        o.write('{"note":"made by cities/kelowna/bake/stops.py",\n"read":' + row(min(read)) + ',\n"days":' + row([iso(d) for d in days]) + ',\n"reserve":' + str(left['on reserve land']) + ',\n"systems":' + row(systems) + ',\n"stops":[\n' + ',\n'.join(map(row, stops)) + ']}\n')
+        o.write('{"note":"made by cities/kelowna/bake/stops.py",\n"read":' + row(min(read)) + ',\n"days":' + row([iso(days[i]) for i in SHOWN]) + ',\n"reserve":' + str(left['on reserve land']) + ',\n"systems":' + row(systems) + ',\n"stops":[\n' + ',\n'.join(map(row, stops)) + ']}\n')
     print(len(stops), 'stops', dict(collections.Counter(s[0] for s in stops)), 'left out', dict(left)); return stops
 
 if __name__ == '__main__': main(sys.argv[sys.argv.index('--week') + 1] if '--week' in sys.argv else '20270111', '--fresh' in sys.argv)

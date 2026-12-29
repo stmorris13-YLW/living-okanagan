@@ -52,7 +52,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200: 117 pieces, 94 km; for 50 of the 70 with a name and a length, the line is within 5% of the length"
   },
-  "limitations": "Lengths of ten trails of the map and 16 trails that it had not. What is closed, on reserve land or named in nsyilxcən is left out, and so are trails that OpenStreetMap has under riders' names. No date is published: closures since the day it was read are not known.",
+  "limitations": "Lengths of nine trails of the map and 16 trails that it had not. What is closed, on reserve land or named in nsyilxcən is left out, and so are trails that OpenStreetMap has under riders' names. Where the district lists a trail in pieces, the length is our sum of them; that of the Mission Creek Greenway is without the \"Greenway South\" (1.3 km), which it lists apart. No date is published: closures since the day it was read are not known.",
   "adapter": "cities/kelowna/bake/district.py"
  }
 ]

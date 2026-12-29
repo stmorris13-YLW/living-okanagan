@@ -2,7 +2,7 @@
 
   CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/district.py [--cached]     then tools/bake/outdoors.py --listed
 
-A trail the map has already gets the district's length, difficulty and marks (SAME, matched by hand and tested on the ground). One it has not, and that nobody else's name lies on, is put in with the
+A trail the map has already gets the district's length, difficulty and marks (SAME, matched by hand and tested on the ground, both ways: the map's "Ridge Trail" has a piece 7.5 km from the district's, so it gets nothing). One it has not, and that nobody else's name lies on, is put in with the
 district's own line. Left out: what is closed, on reserve land or named in nsyilxcən (docs/PRODUCT-BACKLOG.md, PD-13), service roads, and what is shorter than 400 m. Read it again in spring: trails close and open."""
 import collections, datetime, json, os, re, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', '..', 'tools', 'bake')]
@@ -10,7 +10,7 @@ URL = 'https://www.rdcogis.com/arcgis/rest/services/DataDownload/RDCO_Parks_Data
 FROM = ['Regional District of Central Okanagan, its designated trails', URL]
 SAME = {   # the map's name: the names of the district's pieces, and its park
     'Ephemeral Pond': (['Ephemeral Pond Trail'], 'Black Mountain'), 'Coyote Trail': (['Coyote Trail'], 'Black Mountain'), 'Hoodoo Trail': (['Hoodoo Trail'], 'Black Mountain'), 'Grasslands Trail': (['Grassland Trail'], 'Black Mountain'),
-    'Ridge Trail': (['Ridge Trail'], 'Black Mountain'), 'Flume Trail': (['Flume Trail'], 'Black Mountain'), 'Mountain Goat': (['Mountain Goat Trail'], 'Goats Peak'), 'Sutherland Hills Loop': (['Sutherland Hills Trail'], 'Mission Creek'),
+    'Flume Trail': (['Flume Trail'], 'Black Mountain'), 'Mountain Goat': (['Mountain Goat Trail'], 'Goats Peak'), 'Sutherland Hills Loop': (['Sutherland Hills Trail'], 'Mission Creek'),
     'Trepanier Creek Greenway': (['Trepanier Creek Greenway'], 'Trepanier Creek Greenway'),
     'Mission Creek Greenway': (['Mission Creek Greenway - Gerstmar to Hollywood', 'Mission Creek Greenway - Lakeshore to Creekside', 'Mission Creek Greenway - Hollywood to Hydraulic Cr'], 'Mission Creek Greenway'),
 }
@@ -46,6 +46,7 @@ def main(cached=False):
     out, left = [], []
     for n, (names, park) in SAME.items():
         l = [q for m in names for q in by[m, park]]; assert l and n in ours, n; g = shapely.union_all([x for _, x in l]); assert g.intersection(ours[n].buffer(25)).length > .9 * g.length, f'{n}: not on the same ground'
+        far = [round(p.distance(g)) for p in shapely.get_parts(ours[n]) if p.distance(g) > 500]; assert not far, f'{n}: a piece of ours lies {far} m from it, and is another trail'
         if all(q['Admin_TrailStatus'] == 'Open' for q, _ in l): out.append(dict(n=n, **facts(l, park)))
         else: left.append((n, 'closed'))
     done = {(m, p) for names, p in SAME.values() for m in names}; called = collections.Counter(n for n, _ in by)

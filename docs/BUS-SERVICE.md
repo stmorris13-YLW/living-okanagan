@@ -19,6 +19,7 @@ South Okanagan until 3 July and Vernon until 31 December.
 A **home** is a building of the size and kind that the [coverage audit](COVERAGE-AUDIT.md) counts as one, so a block of flats counts once or not at all. A stop is **near** within 400 m **in a straight line**. The walk is
 longer, and much longer where a creek, a highway or a hillside lies between. How often a bus comes is the best **single** route in one direction from 7:00 to 19:00, on average: 48 departures are "every 15 min", 24
 "every 30 min" and 12 "every hour". Two routes that share a stop do not come evenly, so they were not added up.
+**The average hides the waits.** Many routes run at the two peaks only: at 479 of the 1,349 stops with nine buses or more in those hours, 454 of them in Kelowna and West Kelowna, the longest wait is more than half as long again as the average. The cards of the stops tell that wait.
 
 ## By town
 
@@ -73,8 +74,8 @@ Not to build: a colour for each home. It would say of one house what is only tru
 
 BC Transit must be named as the source, and its marks not used. The terms are in the source record of the bus positions (`cities/kelowna/registry/sources.json`).
 
-**Built on 29 December 2026** (Q061, Q062): the file, `cities/kelowna/static/city/stops.json`, made by `cities/kelowna/bake/stops.py`, and the layer "Bus stops", off until it is asked for. Of the stops of the three systems, 1,548 are on it: 188 lie off the map, 30 have no
-bus in an ordinary week, and 13 on reserve land are left out until the communities have been consulted (PD-13). A mark is larger where a bus comes more often, in place of a colour, which not everybody can tell apart. Friday is counted apart. The ten stops above are held by
+**Built on 29 December 2026** (Q061, Q062): the file, `cities/kelowna/static/city/stops.json`, made by `cities/kelowna/bake/stops.py`, and the layer "Bus stops", off until it is asked for. Of the stops of the three systems, 1,548 are on it: 198 lie off the map, 20 have no
+bus in an ordinary week, and 13 on reserve land are left out until the communities have been consulted (PD-13). A mark is larger where a bus comes more often, in place of a colour, which not everybody can tell apart. Friday is counted apart, and a route that runs on some of Monday to Thursday only names its days. The ten stops above are held by
 `cities/kelowna/tests/stops.test.ts`. When a timetable ends the card says so; then run `stops.py --fresh`, with `--week` and the Monday of an ordinary week. Step 3 waits: it changes the cards of all places, on which another workstream is at work.
 
 ## Not done

@@ -19,6 +19,14 @@ describe('the bus stops of the valley', () => {
   it('says how often the best route comes, and never adds two up', () => {
     expect(often(['8', 'x', [71, 71, 43, 33], 48])).toBe('A bus about every 15 minutes by route 8, Monday to Thursday from 7:00 to 19:00.'); expect(often(['22', 'x', [15, 15, 12, 9], 10])).toMatch(/^A bus about every 70 minutes/); expect(often(['61', 'x', [5, 5, 0, 0], 1])).toMatch(/^1 bus by route 61/); expect(often(['15', 'night', [2, 2, 2, 0], 0])).toBeNull(); expect(often(undefined)).toBeNull();
   });
+  it('tells the longest wait instead of an even number of minutes where buses run at the peaks only', () => {
+    expect(often(['4', 'x', [11, 11, 0, 0], 10, [527, 922]])).toBe('10 buses by route 4, Monday to Thursday from 7:00 to 19:00, none between 8:47 and 15:22.'); expect(often(['4', 'x', [9, 9, 0, 0], 9, [0, 600]])).toMatch(/, none before 10:00\.$/); expect(often(['4', 'x', [9, 9, 0, 0], 9, [960, 0]])).toMatch(/, none after 16:00\.$/);
+    const l = F.stops.filter((s) => /^K\.L\.O\. Rd at Benvoulin Rd West/.test(s[1])).flatMap((s) => s[4].filter((x) => x[0] === '4')); expect(l).toHaveLength(2); for (const x of l) expect(often(x)).toMatch(/none between 8:\d\d and 15:\d\d/);
+  });
+  it('names the days of a route that does not run on all of Monday to Thursday', () => {
+    const l = F.stops.flatMap((s) => s[4].filter((x) => x[0] === '50').map((x) => x[5])); expect(l.length).toBeGreaterThan(5); expect(new Set(l)).toEqual(new Set(['Mon and Wed'])); const S = new Stops(); S.file = F; const c = S.card(F.stops.findIndex((s) => s[1] === 'Penticton General Hospital' && s[4].length === 1))!.card!();
+    expect(c.text).toBe('1 bus by route 50, on Mon and Wed only, from 7:00 to 19:00.'); expect(Object.fromEntries(c.rows!)).toMatchObject({ 'Route 50': 'Princeton: 1 on Mon and Wed only, 1 Fri, none Sat to Sun', 'First and last': '12:20 to 12:20 on Mon and Wed only, 12:20 to 12:20 Fri, none Sat to Sun' });
+  });
   it('makes a card that names the system and the timetable, and says when that has run out', () => {
     const S = new Stops(); S.file = F; const i = F.stops.findIndex((s) => s[1] === 'Rutland Exchange Bay D'), p = S.card(i, '2027-01-10')!, c = p.card!(); expect(p.k).toBe('Bus stop · Kelowna Regional'); expect(c.site).toBe('https://www.bctransit.com/kelowna/');
     expect(Object.fromEntries(c.rows!)).toMatchObject({ 'Route 8': 'University - To UBCO: 71 Mon to Fri, 43 Sat, 33 Sun', Timetable: '27 December 2026 to 24 April 2027' }); expect(c.text).toBe('A bus about every 13 minutes by route 8, Monday to Thursday from 7:00 to 19:00.'); expect(c.open).toMatch(/Holidays differ/); expect(S.card(i, '2027-04-25')!.card!().open).toMatch(/ended on 24 April 2027/);

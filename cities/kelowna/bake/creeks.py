@@ -4,7 +4,7 @@
 
 The streams of the atlas are drawn from mouth to source, and each carries a code that begins with the code of the stream it runs into. So the way is followed and not guessed: down a stream to its mouth, there to the
 stream of the shorter code, and on, with the lakes it passes, until it leaves the map. The rivers beyond are those whose codes it still carries. Ten places of docs/WATERSHEDS-ASSESSMENT.md are followed each time from the
-stream nearest to them, and have to end where they did there, or nothing is written. The mark stands half way along the creek, off reserve land (docs/PRODUCT-BACKLOG.md, PD-13). A creek whose mouth is off the map is left out."""
+stream nearest to them, and have to end where they did there, or nothing is written. The mark stands half way along the creek, off reserve land, and a creek with more than a fifth of its length on reserves is left out (docs/PRODUCT-BACKLOG.md, PD-13). So is one whose mouth is off the map. The creek's own lakes stand beside its way."""
 import collections, datetime, json, os, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', '..', 'tools', 'bake')]
@@ -68,7 +68,8 @@ def main(cached):
     B = json.load(open(os.path.join(CITY_DIR, 'city.json'), encoding='utf8'))['bounds']; d = os.path.join(ROOT, '.geo', 'kelowna', 'fwa'); os.makedirs(d, exist_ok=True); F = {k: fetch(k, d, cached, B) for k in LAYERS}
     day = datetime.date.fromtimestamp(os.path.getmtime(os.path.join(d, 'streams.json'))).isoformat(); P = lambda f: f['properties']; pts = lambda f: [(round(q[0], 6), round(q[1], 6)) for q in (f['geometry']['coordinates'] if f['geometry']['type'] == 'LineString' else f['geometry']['coordinates'][0])]
     S = [(p['BLUE_LINE_KEY'], p['DOWNSTREAM_ROUTE_MEASURE'], p['LENGTH_METRE'], p['WATERBODY_KEY'], p['GNIS_NAME'], p['FWA_WATERSHED_CODE'], pts(f)) for f in F['streams'] for p in [P(f)]]
-    net = Net(S, {P(f)['WATERBODY_KEY']: P(f)['GNIS_NAME_1'] for f in F['lakes'] if P(f)['GNIS_NAME_1']}); rivers = {short(P(f)['FWA_WATERSHED_CODE']): P(f)['GNIS_NAME'] for f in F['named']}
+    lakes = {P(f)['WATERBODY_KEY']: P(f)['GNIS_NAME_1'] for f in F['lakes'] if P(f)['GNIS_NAME_1']}
+    net = Net(S, lakes); rivers = {short(P(f)['FWA_WATERSHED_CODE']): P(f)['GNIS_NAME'] for f in F['named']}
     L = to_local(np.array([shapely.linestrings(s[6]) for s in S])); tree = shapely.STRtree(L)
     def whole(key, m=0.0): w, code, off = net.way(key, m); return (w + beyond(code, rivers, w)) if off else None
     bad = 0
@@ -76,7 +77,7 @@ def main(cached):
         q = shapely.points(x, y); i = int(tree.query_nearest(q)[0]); w = whole(S[i][0], S[i][1] + S[i][2] * float(shapely.line_locate_point(L[i], q, normalized=True))); rest = iter(w or []); ok = bool(w) and all(m in rest for m in must) and w[-1] == must[-1]; bad += not ok
         print('ok ' if ok else 'BAD', n, f'{L[i].distance(q):.0f} m to the stream:', ' > '.join(w or ['it does not leave the map']))
     if bad: raise SystemExit('not written: a place no longer ends where it did')
-    land = shapely.union_all([to_local(shapely.from_geojson(json.dumps(f['geometry']))).buffer(0) for f in json.load(open(os.path.join(ROOT, '.geo', 'kelowna', 'listed', 'reserves.json'), encoding='utf8'))['features'] if f['geometry']]).buffer(30); shapely.prepare(land)
+    land = shapely.union_all([to_local(shapely.from_geojson(json.dumps(f['geometry']))).buffer(0) for f in json.load(open(os.path.join(ROOT, '.geo', 'kelowna', 'listed', 'reserves.json'), encoding='utf8'))['features'] if f['geometry']]); reserve = land; land = land.buffer(30); shapely.prepare(land)
     box = to_local(shapely.box(B['west'], B['south'], B['east'], B['north'])).buffer(-300); names, out, left = [], [], collections.Counter(); line = collections.defaultdict(list)
     for s, g in zip(S, L): line[s[0]].append((s[1], g))
     at = lambda n: names.index(n) if n in names else (names.append(n) or len(names) - 1)
@@ -84,10 +85,12 @@ def main(cached):
         n, key = P(f)['GNIS_NAME'], P(f)['BLUE_LINE_KEY']; w = whole(key)
         if w is None: left['the mouth is off the map, or it ends in the ground'] += 1; continue
         if WAIT & {n, *w}: left['the name waits, or that of a creek it runs into'] += 1; continue
-        l = [s for s in net.by[key]]; c = np.concatenate([shapely.get_coordinates(shapely.segmentize(g, 50)) for _, g in sorted(line[key], key=lambda x: x[0])]); mid = c[len(c) // 2]; p = shapely.points(c); c = c[~shapely.intersects(land, p) & shapely.contains(box, p)]
+        g = shapely.union_all([g for _, g in line[key]])
+        if g.intersection(reserve).length > .2 * g.length: left['more than a fifth of it on reserve land'] += 1; print('left', n); continue
+        c = np.concatenate([shapely.get_coordinates(shapely.segmentize(g, 50)) for _, g in sorted(line[key], key=lambda x: x[0])]); mid = c[len(c) // 2]; p = shapely.points(c); c = c[~shapely.intersects(land, p) & shapely.contains(box, p)]
         if not len(c): left['on reserve land, or at the edge of the map'] += 1; continue
         x, y = c[np.argmin(((c - mid) ** 2).sum(1))]; w = w[1:] if w[0] == n else w
-        out.append([n, round(x), round(y), round(P(f)['AREA_HA'] / 100, 1), [at(q) for q in w]])
+        out.append([n, round(x), round(y), round(P(f)['AREA_HA'] / 100, 1), [at(q) for q in w], [at(q) for q in dict.fromkeys(lakes[s[3]] for s in net.by[key] if s[3] in lakes) if q != w[0]]])
     with open(os.path.join(CITY_DIR, 'static', 'city', 'creeks.json'), 'w', encoding='utf8') as o: o.write(json.dumps({'read': day, 'names': names, 'creeks': '@'}, separators=(',', ':'), ensure_ascii=False).replace('"@"', '[\n' + ',\n'.join(json.dumps(c, separators=(',', ':'), ensure_ascii=False) for c in out) + ']') + '\n')
     print(len(out), 'creeks;', dict(left)); print(names)
 

@@ -679,7 +679,7 @@ Accepted when:
 | Value and outcome | People choose a walk by length, climb and surface, and see where it goes. |
 | Scope | A connected network of hiking and walking trails, with length, climb, surface and managing body, and a profile for each. |
 | Not included | Turn-by-turn navigation, conditions reports by visitors, difficulty ratings of our own making. |
-| What exists today | Paths are drawn, and 370 named trails have marks and cards. 25 say the length that their owner gives, all of the Central Okanagan district; [elsewhere it waits](DISCOVERY-DATA.md). |
+| What exists today | Paths are drawn, and 370 named trails have marks and cards. 24 say the length that their owner gives, all of the Central Okanagan district; [elsewhere it waits](DISCOVERY-DATA.md). |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-012. Shared: SI-04, SI-07, SI-12. Data: official trail data: not tested |
 | Data | OpenStreetMap by way of Overture, in use. Official trail data of the authorities: leads, not tested. Unofficial trails exist in the map data and need a rule. |
 | Technical | Starts from `outdoors.json` and `web/src/live/trails.ts`. Length and climb are computed from the ground heights. |
@@ -904,7 +904,7 @@ Accepted when:
 | Value and outcome | People see where the water of a place comes from and where it goes. |
 | Scope | Watershed boundaries, the creeks in each, and the path of water from a chosen point to the lake. |
 | Not included | Flood prediction (MAP-038), water licences. |
-| What exists today | Creeks and 25 gauges are on the map. Two layers show the watersheds of 68 creeks and the divides between the rivers, and 274 creeks have a card that says where their water goes. [The assessment](WATERSHEDS-ASSESSMENT.md) has the next steps. |
+| What exists today | Creeks and 25 gauges are on the map. Two layers show the watersheds of 68 creeks and the divides between the rivers, and 266 creeks have a card that says where their water goes. [The assessment](WATERSHEDS-ASSESSMENT.md) has the next steps. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-012. Shared: SI-03, SI-04, SI-09. Data: watershed boundaries: tested, open |
 | Data | The Province's Freshwater Atlas: 401 named watersheds and 27,753 stretches of stream touch the map, under its open licence ([the assessment](WATERSHEDS-ASSESSMENT.md)). |
 | Technical | Outlines fit the overlays as they are; filled areas need an extension of the format. The path of water can be followed along the atlas's streams: only the stretch to the first stream is an estimate. |

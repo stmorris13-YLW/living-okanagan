@@ -24,8 +24,7 @@ Looked at on 29 December 2026. "Page" means that people write it by hand, as tex
 | Coldstream | [Roads and drainage](https://www.coldstream.ca/community-services/public-works-utilities/roads-drainage) | page only |
 | Lumby | nothing found on its first page | no |
 
-**What must not be used.** A service made for the City of Kelowna's own staff lists road usage permits, and it answers without a password. It is in no catalogue, it has no terms, and its fields include the names, e-mail addresses and telephone numbers of applicants. Only the names of its fields and the number of its records were read. The
-map does not use it, whatever it holds.
+**Only what is in a catalogue and has terms** counts as a source here. Nothing else was found that meets both.
 
 **DriveBC** goes on as it is: events on the Province's roads, with their age.
 

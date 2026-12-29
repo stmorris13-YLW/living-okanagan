@@ -14,7 +14,7 @@ Words used here: **tested** means that the data was fetched and counted for this
 
 | Source | What it has | Licence | Tested |
 |---|---|---|---|
-| [EnMoDS, places](https://catalogue.data.gov.bc.ca/dataset/environmental-monitoring-data-system-enmods-spatial-sampling-locations), the Province | 1,867 places on the map, 143 of them in lakes or ponds, each with its first and last visit and the number of results | OGL-BC | yes, all fetched |
+| [EnMoDS, places](https://catalogue.data.gov.bc.ca/dataset/environmental-monitoring-data-system-enmods-spatial-sampling-locations), the Province | 1,867 places on the map, 143 of them in lakes or ponds, each with its last visit, the number of visits and of results | OGL-BC | yes, all fetched |
 | [EnMoDS, results](https://catalogue.data.gov.bc.ca/dataset/bc-environmental-monitoring-data-system-results), the Province | every result, in four files by age, the newest with the last two years; entry changed on 28 May 2026 | OGL-BC | read: the host `coms.api.gov.bc.ca` is not open here. The files hold the whole province, so they are large |
 | [Okanagan and Similkameen rivers, long-term](https://open.canada.ca/data/en/dataset/73554e6e-8738-4a18-871c-48c3403e60d5), Canada | results since 2000, in rivers | OGL-Canada | read: its host is not open here |
 | [Okanagan Lake collaborative monitoring](https://www2.gov.bc.ca/gov/content/environment/research-monitoring-reporting/monitoring/lake-monitoring/bc-lake-monitoring-network/other-lake-monitoring-activities/okanagan-lake-collaborative-monitoring) | a report a year, with four places sampled monthly from March to September | a report, to be linked | read, by a search |
@@ -23,9 +23,9 @@ Words used here: **tested** means that the data was fetched and counted for this
 
 ## Which lakes, and how recent
 
-The places in open water with the longest records, and their last visit:
+One place in open water for each part of a lake, with a long record and a recent visit. For Kalamalka Lake it is the deepest; a place in the south of it, off Coldstream Creek, was visited more often (179 times):
 
-| Lake | Place | Last visit | Visits since 1984 |
+| Lake | Place | Last visit | Visits in the record |
 |---|---|---|---|
 | Okanagan Lake | off Kelowna, deep | 19 August 2026 | 263 |
 | Okanagan Lake | north of Summerland | 19 August 2026 | 270 |

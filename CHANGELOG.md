@@ -16,10 +16,10 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 
 ### Bus stops, park notices and creeks (29 December 2026)
 
-- **Bus stops**: a layer of 1,548 stops of the three bus systems. A card says which routes leave there, how often, and when the first and the last bus goes. The mark is larger where a bus comes more often.
-- **Notices of BC Parks** for the provincial parks on the map, read every half hour: closures, access and works, each with its date and a link. Fire bans stay on the official page, as before.
-- **Trails of the Central Okanagan**: ten say the length, difficulty and marks that the regional district gives, and 16 trails are new.
-- **Creeks, and where they go**: a layer of 274 creeks. A card says which creeks, lakes and rivers the water passes, down to the Columbia or the Fraser.
+- **Bus stops**: a layer of 1,548 stops of the three bus systems. A card says which routes leave there, how often or how long the longest wait is, and when the first and the last bus goes. The mark is larger where more buses come.
+- **Notices of BC Parks** for the provincial parks on the map, read every half hour: closures, access and works, each with its date and a link to the park's page. Fire bans, parking and standing rules stay on the official page.
+- **Trails of the Central Okanagan**: nine say the length, difficulty and marks that the regional district gives, and 16 trails are new.
+- **Creeks, and where they go**: a layer of 266 creeks. A card says which lakes the creek runs through and where its water goes, down to the Columbia or the Fraser. Beyond the edge of the map only rivers are named.
 - **This day in other years**, in Conditions: the usual high and low of the day and its records since about 1900, in four towns, beside the air now.
 - **Four studies**: which sources there are for [the rocks](docs/GEOLOGY-ASSESSMENT.md), for [street works](docs/STREET-WORKS-ASSESSMENT.md) and for [the water of the lakes](docs/WATER-QUALITY-ASSESSMENT.md), and
   [what a visit weighs](docs/PERFORMANCE.md#what-a-visit-weighs), with proposed limits and a test that holds the city's own lists to them.

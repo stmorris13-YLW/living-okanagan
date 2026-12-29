@@ -31,12 +31,12 @@ Words used here: **tested** means that the data was fetched and counted for this
 | Surficial geology, Kelowna, 1:50,000, S. J. Paradis, 2009, Geological Survey of Canada, Open File 6146 | Kelowna only | not read | read: its host is not open to this environment |
 | Geology, Okanagan Watershed, Geological Survey of Canada, Open File 6839 | the valley | not read | read |
 | [Named points of the Freshwater Atlas](https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-named-point-features) | 13 points on the lakes | OGL-BC | yes |
-| [Obstructions of the Freshwater Atlas](https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-obstructions) | 166 sinkholes, 66 dams, 6 rapids, 1 waterfall (B.X. Falls) | OGL-BC | yes |
+| [Obstructions of the Freshwater Atlas](https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-obstructions) | 248: 166 sinkholes, 66 dams, 7 beaver dams, 6 rapids, 1 waterfall (B.X. Falls), 1 artificial and 1 deleted | OGL-BC | yes |
 | [BC Geographical Names](https://catalogue.data.gov.bc.ca/dataset/bc-geographical-names) | – | Access Only: **not to be used** | read |
 
 "Sinkhole" in the atlas marks where a stream goes into the ground on the map sheet. It is not a hole that somebody has seen, and must not be shown as one.
 
-**What the bedrock map says here.** Most of the areas of volcanic rock belong to the Penticton Group, of the Eocene. The Chilcotin Group, younger basalt of the Miocene to Pliocene, has four areas. Beside them are intrusive rocks, mostly Jurassic to Eocene, and older pieces, some
+**What the bedrock map says here.** More than half of the extent of volcanic rock belongs to the Penticton Group, of the Eocene. The Chilcotin Group, younger basalt of the Miocene to Pliocene, has four areas. Beside them are intrusive rocks, mostly Jurassic to Eocene, and older pieces, some
 of the Permian and before.
 
 **At six places with a card**, looked up at the point of the card:

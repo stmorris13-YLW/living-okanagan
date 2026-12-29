@@ -128,9 +128,9 @@ visitor who touches nothing until all is quiet. One run of each size.
 | Compressed | kB |
 |---|---|
 | sewers, water mains, storm drains | 63, 59, 57 |
-| bus stops | 45 |
+| bus stops | 49 |
 | watersheds, bike lanes, shared paths | 38, 34, 20 |
-| the day in other years, creeks | 15, 5 |
+| the day in other years, creeks | 15, 6 |
 | any other | under 10 |
 
 What it does not tell: how long it takes on a real connection (that is in [the list of phone faults](PHONE-FAULTS.md)), or what an hour of moving about costs.
@@ -177,7 +177,7 @@ site, the three dots, Disable workflow. The user agreed to it on 29 December 202
 | No. | Question | Recommendation |
 |---|---|---|
 | 1 | Will the ten views be run once on a computer with a graphics card? | **Yes, once: what was built is live now.** Only that shows how smooth the map is |
-| 2 | Are the [limits for a visit](#limits-as-proposals) right? | **Yes, as they stand**: they leave about a tenth of room, and nothing has to be made smaller for them today |
+| 2 | Are the [limits for a visit](#limits-as-proposals) right? | **Yes, as they stand**: they leave from 4% (a whole visit) to 17% (the city's lists) of room, and nothing has to be made smaller for them today |
 
 ## The other tools
 
