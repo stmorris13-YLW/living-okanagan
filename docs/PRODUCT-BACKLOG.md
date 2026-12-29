@@ -1,9 +1,9 @@
 # Product backlog
 
-The 59 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
+The 63 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
 
 **An entry here is not permission to build it.** Work starts only when its row in the [work queue](WORK-QUEUE.md) says `authorised`. The numbers `MAP-001` to `MAP-057` and the epics are permanent: they
-are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes. MAP-058 and MAP-059 came that way on 25 December 2026.
+are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes. MAP-058 and MAP-059 came that way on 25 December 2026, MAP-060 to MAP-063 on 29 December.
 
 ## What is written where
 
@@ -78,6 +78,9 @@ row and its own yes, as the [programme](GEOGRAPHIC-PROGRAMME.md#how-regional-wor
 | MAP-046, MAP-048 | to be decided with the item | one trial area |
 | MAP-058 | every community the laser survey covers: 107 of the 111 areas | one region's communities at a time (OPP-001) |
 | MAP-059 | all regions | one list for the whole map; then one publisher's outlines at a time (OPP-002) |
+| MAP-060 | all regions | the capability once, with about 30 of the best-known places of all regions; then one region's places at a time |
+| MAP-061, MAP-063 | the whole map | once |
+| MAP-062 | all regions | one source and one rule for all; then one region at a time |
 
 ## Index
 
@@ -195,6 +198,17 @@ Both belong to E02 — Geographic completeness. They stand here so that the numb
 |---|---|---|---|---|---|
 | [MAP-058](#map-058--surveyed-ground-for-the-whole-region) | Surveyed ground for the whole region | P1 | L | assessment first | proposed |
 | [MAP-059](#map-059--places-and-their-official-boundaries) | Places and their official boundaries | P1 | M | assessment first | proposed |
+
+### Added on 29 December 2026
+
+MAP-060 and MAP-062 belong to E03 — Regional discovery, MAP-061 to E01 — Map experience, MAP-063 to E06 — Digital twin experiences.
+
+| ID | Enhancement | Priority | Effort | Suitability | Status |
+|---|---|---|---|---|---|
+| [MAP-060](#map-060--photographs-of-places) | Photographs of places | P1 | M | assessment first | proposed |
+| [MAP-061](#map-061--where-am-i) | Where am I | P1 | M | autonomous | proposed |
+| [MAP-062](#map-062--places-to-eat-and-stay) | Places to eat and stay | P1 | L | assessment first | proposed |
+| [MAP-063](#map-063--postcard-of-a-view) | Postcard of a view | P2 | M | autonomous | proposed |
 
 ## Items
 
@@ -438,7 +452,7 @@ Accepted when:
 | Scope | For each of the 111 areas and the land between them: buildings and their heights, streets, trees, ground, water, places, instruments and close-up detail, each graded by source and method. A ranked list of gaps. |
 | Expected output | A grade for each area and each of the seven [dimensions](GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed), with what could not be measured as "unknown"; the areas by [region](GEOGRAPHIC-PROGRAMME.md#the-areas); the gaps ranked by region, each with its opportunity if there is one; which workstream's work each area has; a recommended order; missing and uncertain data; sources tested apart from leads. Made by a script that only reads, for one named map release and its checksum. |
 | Not included | Closing the gaps; judging a neighbourhood workstream's finished work; new data. |
-| What exists today | No such audit exists. `docs/KELOWNA.md` lists some known gaps: Vernon's and Penticton's trees and lights, West Kelowna's outlines, Skaha Lake's level. |
+| What exists today | [The coverage audit](COVERAGE-AUDIT.md) measures 112 areas and 116 kinds of thing against the live map, and is run again by script. |
 | Depends on | Hard: none. Soft: MAP-049 |
 | Data | The released map, `areas.geojson`, `bake.json`, the registry. Read-only checks of whether better public data exists count as leads until tested. |
 | Technical | A script that only reads, and a report in `docs/`. The result depends on which map is measured: name the release and its checksum, and say which branches will change it. |
@@ -665,7 +679,7 @@ Accepted when:
 | Value and outcome | People choose a walk by length, climb and surface, and see where it goes. |
 | Scope | A connected network of hiking and walking trails, with length, climb, surface and managing body, and a profile for each. |
 | Not included | Turn-by-turn navigation, conditions reports by visitors, difficulty ratings of our own making. |
-| What exists today | Paths are drawn, and 354 named trails have marks and cards. |
+| What exists today | Paths are drawn, and 354 named trails have marks and cards. [What data there is](DISCOVERY-DATA.md) says which lengths are published: the Central Okanagan district lists its own trails, elsewhere it waits. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-012. Shared: SI-04, SI-07, SI-12. Data: official trail data: not tested |
 | Data | OpenStreetMap by way of Overture, in use. Official trail data of the authorities: leads, not tested. Unofficial trails exist in the map data and need a rule. |
 | Technical | Starts from `outdoors.json` and `web/src/live/trails.ts`. Length and climb are computed from the ground heights. |
@@ -715,7 +729,7 @@ Accepted when:
 | Value and outcome | New and existing residents find libraries, schools, clinics, arenas and public washrooms. |
 | Scope | Public facilities across the region by kind, with name, operator and link. |
 | Not included | Private businesses in general, reviews, live availability, emergency directions. |
-| What exists today | Many are searchable from the map data. Marks show courts, arenas, markets, skateparks and dog parks. |
+| What exists today | Many are searchable from the map data. Marks show courts, arenas, markets, skateparks and dog parks. Libraries, community halls and schools have marks since Q041, and six recreation centres and public pools have cards. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-07. Data: municipal facility lists: not tested |
 | Data | OpenStreetMap and Overture, in use; quality by community not measured. Municipal facility lists: leads, not tested. |
 | Technical | Extends the outdoors data and its marks. Kinds are data, not code. |
@@ -739,7 +753,7 @@ Accepted when:
 | Suitability | assessment first |
 | Value and outcome | The things people ask about are on the map, once each and with something worth reading. |
 | Scope | Museums, viewpoints, public art, heritage places and attractions across the valley, with rules for what is included. |
-| Not included | Paid placement, reviews, general shops and restaurants. |
+| Not included | Paid placement, reviews, general shops; places to eat and stay (MAP-062). |
 | What exists today | 87 landmarks with cards, nearly all in Kelowna. Others are names only. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-08. Data: rights to descriptions. Decisions: PD-09 |
 | Data | Published descriptions, credited. Wikipedia text is supported by the engine. |
@@ -765,7 +779,7 @@ Accepted when:
 | Value and outcome | Visitors and residents find where to camp, launch, fish and ski. |
 | Scope | Campgrounds, recreation sites, launches and ski areas with operator, season and booking link. |
 | Not included | Booking, availability, fishing regulations beyond a link. |
-| What exists today | Big White is drawn with lifts and runs. Campgrounds from the map data have marks, with private member camps left out. |
+| What exists today | Big White is drawn with lifts and runs. Campgrounds from the map data have marks, with private member camps left out. The six provincial campgrounds say when they open, what is there and where to book. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-017. Shared: SI-02, SI-07. Data: provincial recreation sites: answered, terms not read; campgrounds: not tested |
 | Data | OpenStreetMap and Overture, in use. The Province's recreation sites were fetched on 25 December 2026 (137 outlines on the map); their terms were not read. Provincial campgrounds: a lead, not tested. |
 | Technical | Another kind in the outdoors data. |
@@ -890,7 +904,7 @@ Accepted when:
 | Value and outcome | People see where the water of a place comes from and where it goes. |
 | Scope | Watershed boundaries, the creeks in each, and the path of water from a chosen point to the lake. |
 | Not included | Flood prediction (MAP-038), water licences. |
-| What exists today | Creeks and 25 gauges are on the map. No watersheds. |
+| What exists today | Creeks and 25 gauges are on the map. Two layers show the watersheds of 68 creeks and the divides between the rivers. [The assessment](WATERSHEDS-ASSESSMENT.md) has the next steps. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-012. Shared: SI-03, SI-04, SI-09. Data: watershed boundaries: tested, open |
 | Data | The Province's Freshwater Atlas: 401 named watersheds and 27,753 stretches of stream touch the map, under its open licence ([the assessment](WATERSHEDS-ASSESSMENT.md)). |
 | Technical | Outlines fit the overlays as they are; filled areas need an extension of the format. The path of water can be followed along the atlas's streams: only the stretch to the first stream is an estimate. |
@@ -939,7 +953,7 @@ Accepted when:
 | Value and outcome | People see how this year compares with the past, here. |
 | Scope | Long records of temperature, precipitation and snow at stations in the valley, against normal. |
 | Not included | Projections of future climate (MAP-048), attribution of single events. |
-| What exists today | Water gauges have a usual range from 30 years. Weather has no history beyond what the server has recorded. |
+| What exists today | Water gauges have a usual range from 30 years. The usual and the record of each day are kept as a file for four towns, and nothing on the page shows them yet. [The assessment](CLIMATE-ASSESSMENT.md). |
 | Depends on | Hard: none. Soft: MAP-026, MAP-051. Data: climate archive: tested, terms already in use |
 | Data | Environment Canada's climate archive has daily records of Kelowna, Vernon, Penticton and Summerland since 1899 to 1907, each joined from three to five stations; a homogenised series ends in 2020 ([the assessment](CLIMATE-ASSESSMENT.md)). |
 | Technical | Baked files made by a script like `usual.mjs`; no large tables in the page. |
@@ -1060,7 +1074,7 @@ Accepted when:
 | Value and outcome | Residents see where buses go, how often, and which areas they do not serve. |
 | Scope | Routes, stops and frequency from the published timetable; walking distance to stops. |
 | Not included | Trip planning; judging the operator's performance. |
-| What exists today | Buses are live on their routes. Routes and stops are not a layer to explore. |
+| What exists today | Buses are live on their routes. Routes and stops are not a layer to explore. [How often the buses come, and for how many homes](BUS-SERVICE.md), is measured. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-051. Shared: SI-03 |
 | Data | BC Transit timetable files, in use for route lines. The operator must be named, and its marks not used. |
 | Technical | Frequency worked out when baking. Three systems share route numbers and must be kept apart. |
@@ -1581,7 +1595,7 @@ Accepted when:
 | Value and outcome | People who cannot use a mouse, or cannot see the map well, can still use it. |
 | Scope | An audit, then fixes: keyboard reach, focus, names for controls, contrast, reduced motion, and a list form of what the map shows. |
 | Not included | Formal certification. |
-| What exists today | Buttons have names, panels can be reached by keyboard, reduced motion is respected in the interface. The scene has no text alternative; the engine's roadmap says so. Cards handle focus. |
+| What exists today | Buttons have names, panels can be opened by keyboard, reduced motion is respected in the interface. The scene has no text alternative. [The audit](ACCESSIBILITY-AUDIT.md) has eleven findings, in order. |
 | Depends on | Hard: none. Soft: MAP-001, MAP-002, MAP-003. Shared: SI-01, SI-02 |
 | Data | None. |
 | Technical | The list form can use `/api/near`. Name the standard to aim for in the audit (WCAG 2.2 AA is suggested, not decided). |
@@ -1672,3 +1686,111 @@ Accepted when:
 - The terms of every set used are recorded before release
 - No reserve, name or outline of a First Nation was added or changed without that community's answer
 - Search, cards, lights and the audit work with the changed outlines
+
+### MAP-060 — Photographs of places
+
+| Field | Value |
+|---|---|
+| Epic | E03 — Regional discovery |
+| Priority and effort | P1, M |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | A visitor who has never been here sees what a place really looks like, and can decide whether to go. The model shows where it is; a photograph shows why. |
+| Scope | One openly licensed photograph on the card of a place, with its maker, licence, year where known, and a link to its page. The best-known places of every region first: beaches, viewpoints, trails, museums, wineries. It loads only when a card is opened. |
+| Not included | Photographs of streets, which the [vision](PRODUCT-VISION.md#in-scope-and-not) leaves out; visitors' own pictures; pictures in which a person can be recognised or that point at a private home; galleries; pictures from tourism or business sites without a licence; places on reserve land before their communities have answered (PD-13); the texts of cards (MAP-022); old photographs (MAP-041); pictures made for tours (MAP-047). |
+| What exists today | No card of a place has a photograph: 399 landmarks in `cities/kelowna/places/`, none with a picture. Photographs come only with live things, such as the highway cameras. The engine can already show a picture from Wikimedia Commons with its maker and licence, but only for buildings in the records of a map, and this map has no such list. Read from the code of `dde8f55`; four cards were opened on the live site as it was at `0fece56`. Both on 29 December 2026. |
+| Depends on | Hard: none. Soft: MAP-003, MAP-022, MAP-049. Shared: SI-02, SI-08. Data: photographs: a search found them, licences not read file by file |
+| Data | Wikimedia Commons, a lead: on 29 December 2026 a web search found categories for Knox Mountain Park, the Myra Canyon trestles, Mission Hill Winery, the SS Sicamous and the Kettle Valley Steam Railway. The licence differs from file to file, so each is read on its own page. How many of the places have a usable picture is not known. |
+| Technical | Extend `wiki()` in `server/src/main.ts`, which fetches a picture 640 px wide and its credit, and the card in `web/src/ui/place.ts`; no second card. The list of files belongs with the places, so that no map release is needed. The server must fetch only what is on that list. Measure what a picture adds to the 5 GB of traffic a month that the host includes. |
+| Existing work | None. It builds on the one card of [WS-TEN](workstreams/WS-TEN.md), on main since 29 December 2026. |
+| To look at | A card with an upright, a wide and a missing picture; on a phone, where the picture must not push the name and the buttons out of sight; a winter day with a summer picture. |
+
+Accepted when:
+
+- The user has seen the first list of about 30 places with their pictures, and agreed it
+- Every picture shows its maker and licence, links to its page, and has a description for those who cannot see it
+- Each picture was checked by eye to show the place it stands for, and its year is given or "not known"
+- Nothing is fetched before a card is opened, and a picture that fails leaves the card whole
+- A place without a usable picture has the card it has today
+- Every region has pictures, or the gap is stated
+
+### MAP-061 — Where am I
+
+| Field | Value |
+|---|---|
+| Epic | E01 — Map experience |
+| Priority and effort | P1, M |
+| Status | proposed |
+| Suitability | autonomous |
+| Value and outcome | Someone standing in the valley sees where they are on the map, and what is around them. |
+| Scope | A button that asks for the visitor's position once it is pressed, shows it with how exact it is, flies there, and lists the nearest places with their distance in a straight line. Switched off as easily as on. |
+| Not included | Routes, directions and travel times, which the [vision](PRODUCT-VISION.md#in-scope-and-not) leaves out; following in the background; keeping or sending positions; notices when something is near. |
+| What exists today | Nothing. The server's header forbids the page to ask for a position (`geolocation=()` in `server/src/main.ts`). Looked up at `dde8f55` on 29 December 2026. |
+| Depends on | Hard: none. Soft: MAP-001, MAP-008. Shared: SI-01 |
+| Data | None beyond the position the browser gives, which stays in the page. |
+| Technical | The header has to allow the page itself, and nobody else. The view is kept in the page's address and goes into a shared link, and a card asks `/api/near` with its coordinates: neither may carry the visitor's position unasked, so what is near is worked out in the page. A phone indoors can be hundreds of metres out. |
+| Existing work | None. The compass and scale of WS-TEN stand where the button would go. |
+| To look at | A real phone, outdoors and indoors; permission refused; a visitor outside the map; day and night. |
+
+Accepted when:
+
+- Nothing is asked before the button is pressed, and a refusal leaves the map as it was, with a line that says so
+- The position never reaches the server, the page's address or a shared link, and a test holds that
+- How exact the position is can be seen, and it goes when it is old or switched off
+- Someone outside the map is told so, and is not flown away
+- Tried on a real iPhone and a real Android phone
+- Other cities ask for nothing unless they switch it on
+
+### MAP-062 — Places to eat and stay
+
+| Field | Value |
+|---|---|
+| Epic | E03 — Regional discovery |
+| Priority and effort | P1, L |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | Visitors find a meal and a bed near what they came to see, and can find the hotel they have booked. |
+| Scope | Restaurants, cafés, hotels, motels, inns and hostels as marks in layers of their own, found by search by name, by kind and by town, each with a card: kind, address, and its own website. A written rule of what is included, the same for all. |
+| Not included | Ratings, reviews, prices, availability, booking, menus, sponsored places or order; holiday homes and rooms in private houses, which would point at a home; general shops; opening hours without a source and date; campgrounds (MAP-023); wineries and breweries, which are there. |
+| What exists today | Wineries, breweries, cideries and campgrounds have marks and cards. On the live site on 29 December 2026 the search "restaurant" found one thing, a stadium, and "hotel" two: a walkway and the Naramata Inn. |
+| Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-022. Shared: SI-02, SI-07. Data: restaurants: not counted or checked; accommodation: an open list, quality not tested |
+| Data | Overture Maps and OpenStreetMap, both in use: how many places to eat and stay they have here, and how many of those have closed, was not counted. The Province's list of HelloBC accommodation has 193 records, in its open "Sites Registry" layer ([what was found](DISCOVERY-DATA.md)); being listed there is a business's choice. |
+| Technical | More kinds in the outdoors data, as the makers of wine and beer are. There may be many in the towns: marks need grouping or a distance at which they appear, and search must still put sights first. Closed businesses need a list that somebody keeps. Whether a map release is needed is for the assessment. |
+| Existing work | The user lifted the exclusion of restaurants from MAP-022 on 29 December 2026 by asking for this. |
+| To look at | Downtown Kelowna and Penticton with the layers on, by day and night and on a phone; a village with one café. |
+
+Accepted when:
+
+- The user has agreed the rule of inclusion, after a count by town and a check of a sample for places that have closed
+- "restaurant", "café" and "hotel", alone or with a town, find what they say
+- No place is ranked, coloured or worded better than another, and the rule is written where visitors can read it
+- No private home is marked
+- Every card names its source and its age, and how to report a closed place
+- With the layers off, the map looks and searches for sights as before
+
+### MAP-063 — Postcard of a view
+
+| Field | Value |
+|---|---|
+| Epic | E06 — Digital twin experiences |
+| Priority and effort | P2, M |
+| Status | proposed |
+| Suitability | autonomous |
+| Value and outcome | A visitor takes home a picture of the view they found, and whoever receives it learns that the map exists. |
+| Scope | One button that makes a picture of the view without the controls, in an upright and a wide form, with the name of the place, the date and light shown, the credits, and the address of the map. Saved to the device, or handed to the phone's own share menu. |
+| Not included | Keeping or sending pictures by the server; posting to social networks; printing and sale; film; pictures made for each link (MAP-007); photographs of places (MAP-060); the visitor's own position. |
+| What exists today | Share copies a link to the view (MAP-007). No picture can be saved except by a screenshot, with the controls in it. |
+| Depends on | Hard: none. Soft: MAP-007, MAP-042. Shared: SI-01 |
+| Data | None new. The credits that the sources ask for, OpenStreetMap's above all, have to be on the picture itself. |
+| Technical | The page does not keep its last frame, so the view is drawn once more for the picture. Labels lie over the canvas as page elements and have to be drawn in, or left out. A phone may lack the memory for a large picture: its size follows the device. |
+| Existing work | `tools/dev/stills.mjs` and `tools/dev/social.mjs` make pictures for the project, not for visitors. The Share button is WS-TEN's. |
+| To look at | Postcards by day, at dusk, at night and in snow, upright and wide, from a real phone and a desktop. |
+
+Accepted when:
+
+- The user has seen the design with four views, and agreed it
+- The picture shows what was on the screen, without controls, and with readable credits
+- A preview of another season or hour says so on the picture
+- Made in the page: nothing is sent to the server
+- Works on a real iPhone and a real Android phone, and where there is no share menu the picture is saved
+- The map runs on as before when making a picture fails

@@ -101,7 +101,7 @@
       { "name": "Cycling", "ids": ["o:cycletracks", "o:bikelanes", "o:sharedpaths"] },
       { "name": "Between the towns", "ids": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday", "o:net-railtrails", "o:net-airports"] },
       { "name": "Weather & sky", "ids": ["weatheralerts", "weatherstations", "radar", "clouds", "wind", "warmth", "airquality", "sky", "infra"] },
-      { "name": "Lakes & creeks", "ids": ["waterlevels", "docks"] },
+      { "name": "Lakes & creeks", "ids": ["waterlevels", "docks", "o:watersheds", "o:divides"] },
       { "name": "Snow & skiing", "ids": ["snowstations", "lifts", "runs"] },
       { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
       { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "play", "discgolf", "dogparks", "skateparks", "arenas", "camps"] },
@@ -162,6 +162,7 @@
   },
   "text": {
     "layers": { "o:net-bus-kelowna": "Buses: Kelowna Regional", "o:net-bus-vernon": "Buses: Vernon Regional", "o:net-bus-south": "Buses: South Okanagan", "o:net-bus-sunday": "Buses on a Sunday", "o:net-bus-no-sunday": "No bus on a Sunday" },
+    "land": "Living Okanagan acknowledges that the valley it shows is the traditional, ancestral, unceded territory of the syilx/Okanagan people.",
     "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, the City of Vernon, the City of Penticton, Westbank First Nation, the Okanagan Indian Band, the Penticton Indian Band or any data provider. Provided as is, with no warranty of any kind. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
     "searchHint": "A street, winery, ski run or bus",
     "short": {"UBCO": "The University of British Columbia Okanagan", "KGH": "Kelowna General Hospital", "VJH": "Vernon Jubilee Hospital", "PRH": "Penticton Regional Hospital", "RCA": "Rotary Centre for the Arts"},

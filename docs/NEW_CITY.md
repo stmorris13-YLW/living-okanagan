@@ -214,6 +214,7 @@ warning that coincides with fallen-tree reports. A city without the file runs fi
   tour: one field named `email`, a hidden `tag` if you give one, posted in a new tab. With `home` set, the form shows only at
   that address, so a copy of your folder published elsewhere does not carry your signup.
 - **`text.notice`.** A notice every visitor has to agree to before using the map, on their first visit and whenever it changes, repeated in About: what your city must not be used for.
+- **`text.land`.** A land acknowledgement, shown near the top of About. Use the words that the people of the place, or its local governments, publish.
 - **The credit.** Every city says "Part of Living World" under its title, linked to the globe at https://world.pja.fyi, and
   About adds "Built on Living Boston". Please keep it: it is how people find the other places. `"credit": false` in `city.json`
   takes it away.

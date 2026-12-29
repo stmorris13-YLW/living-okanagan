@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { toX, toZ } from '../shared/geo.ts';
 import { apart, byId, fold, idOf, lasts, mayTell, Search, shown, slips, type Sort, type Thing } from '../web/src/ui/search.ts';
 
 const T = (n: string, k = 'Park', more: Partial<Thing> = {}): Thing => ({ n, k, sort: 'place', x: 0, z: 0, w: 1, open() {}, ...more });
@@ -77,5 +78,10 @@ describe('a lasting name', () => {
     const later = [at('Oak Park', 40, 0), { ...at('Elm Park', 6150, 90), k: 'Nature reserve' }, at('Elm Park', 10, 0)]; expect(byId(id, later)).toBe(later[1]); expect(byId(idOf(l[0]), later)).toBe(later[2]);
   });
   it('takes one that is of another sort now only when it stands where it was, and the same sort first', () => { const id = idOf(at('Elm', 0, 0)); expect(byId(id, [at('Elm', 300, 0, 'trail')])).not.toBeNull(); expect(byId(id, [at('Elm', 900, 0, 'trail')])).toBeNull(); const s = at('Elm', 400, 0); expect(byId(id, [at('Elm', 0, 0, 'trail'), s])).toBe(s); });
+  it('gives back the very one it was made of, where another of its name is nearer to the rounded place', () => {
+    // the cell of a rounded place is higher than wide: one near its top is further from its middle than one just past its side
+    const mid = idOf(at('Elm Road', 0, 0)).split('@')[1].split(',').map(Number), [x, z] = [toX(mid[1]), toZ(mid[0])], a = at('Elm Road', x, z + 52), b = at('Elm Road', x + 44, z); expect(idOf(a)).not.toBe(idOf(b));
+    for (const l of [[a, b], [b, a]]) for (const t of l) expect(byId(idOf(t), l)).toBe(t);
+  });
   it('says so when there is none any more', () => { expect(byId(idOf(at('Elm', 0, 0)), [at('Elm', 9000, 0), at('Oak', 0, 0)])).toBeNull(); expect(byId('nonsense', [at('Elm', 0, 0)])).toBeNull(); expect(byId('live:feed:9', [T('Bus', 'Bus', { sort: 'live', key: 'feed:8' })])).toBeNull(); });
 });

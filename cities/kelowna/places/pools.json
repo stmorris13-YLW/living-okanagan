@@ -1,0 +1,12 @@
+{
+  "order": 164,
+  "places": [],
+  "landmarks": [
+    {"name": "Active Living Centre", "kind": "Pools and sports, 2026", "at": [15570, 43230], "km": 1.4, "about": "Vernon's new centre, on 43rd Avenue beside Kal Tire Place. It has a 50-metre pool with eight lanes, a warm 25-metre teaching pool, a leisure pool with a slide and a lazy river, a 189-metre indoor track, a double gymnasium and a fitness centre. The map has the ground from before it was finished, so the mark is close to it, not on it.", "link": ["City of Vernon", "https://www.vernon.ca/parks-recreation/active-living-centre"]},
+    {"name": "Vernon Recreation Centre", "kind": "Recreation centre", "at": [15781, 42416], "km": 1.2, "about": "The City's older centre, at 3310 37th Avenue, with a gymnasium, the Creekside Conference Centre and the Halina Senior Citizens Centre. For indoor pools the City pointed to the Active Living Centre on 29 December 2026.", "link": ["City of Vernon", "https://www.vernon.ca/parks-recreation/recreation-facilities/recreation-centre"]},
+    {"name": "Lakeview Pool", "kind": "Outdoor pool for children", "at": [17356, 41953], "km": 0.9, "about": "Known as the Peanut Pool. A wading pool first opened here in 1958; the present one was built new, with a small spray park beside it. Public swims are free.", "link": ["City of Vernon", "https://www.vernon.ca/parks-recreation/recreation-facilities/lakeview-pool"]},
+    {"name": "Lavington Outdoor Pool", "kind": "Outdoor wading pool", "at": [27849, 38253], "km": 0.9, "about": "A shallow pool with lifeguards at 6401 Lavington Way, run by the City of Vernon. Public swims are free.", "link": ["City of Vernon", "https://www.vernon.ca/parks-recreation/recreation-facilities/lavington-outdoor-pool"]},
+    {"name": "Penticton Community Centre", "kind": "Pool and recreation centre", "at": [-7809, -43578], "km": 1.2, "about": "A 10-lane pool, a leisure pool with a lazy river and a slide, a whirlpool, a sauna and a steam room, with a fitness room and the Cleland Community Theatre in the same building.", "link": ["City of Penticton", "https://www.penticton.ca/parks-recreation/recreation-facilities/penticton-community-centre"]},
+    {"name": "Summerland Aquatic and Fitness Centre", "kind": "Pool and fitness centre", "at": [-13204, -31702], "km": 1.0, "about": "The District's indoor pool.", "link": ["District of Summerland", "https://www.summerland.ca/parks-recreation/schedules"]}
+  ]
+}

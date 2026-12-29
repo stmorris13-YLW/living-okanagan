@@ -7,9 +7,8 @@ A to E, by rules written out below and in the report. "?" is what could not be g
 import csv, io, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPORT = os.path.join(HERE, '../../../docs/COVERAGE-AUDIT.md')
 
-# What is being built on branches that are not on main. Written by hand from the branches themselves on 25 December 2026
-UNDER_WAY = {'branch': 'claude/magical-brahmagupta-rc30dv', 'at': '1847d27', 'who': 'WS-NORTHEND',
-             'what': {'North End': ['Heights', 'Close-up', 'Outlines', 'Trees', 'Ground'], **{n: ['Ground'] for n in ('Downtown Kelowna', 'Pandosy Village', 'Capri Landmark', 'Midtown', 'Rutland', 'Lower Mission')}}}
+# What is being built on branches that are not on main, {area: [aspects]}. Written by hand from the branches themselves; none on 29 December 2026, when the map measured had all of them
+UNDER_WAY = {'what': {}}
 
 def step(v, cuts):
     """the letter of a number, by the least it takes for an A, a B, a C and a D"""
@@ -87,7 +86,7 @@ def tables(M):
     T['grades'] = table(['Town', 'Area', 'Homes', *names], [[U[n].get('town') or '', n, f"{U[n]['homes']:,}", *(cell(n, a, G[n][a]) for a in names)] for n in order])
     real = [n for n in U if not between(n)]
     T['spread'] = table(['', *'ABCDE', '?', '-'], [[a, *(sum(G[n][a] == l for n in real) for l in 'ABCDE?-')] for a in names])
-    say = dict(survey='City survey, in the neighbourhoods drawn up close', tagged='a mapper\'s own figure in OpenStreetMap', floors='floors counted', image='estimated by machine from pictures (Microsoft)', default='a default for its size and kind: nothing is known', other='set by a rule for one building, or a model')
+    say = dict(survey='City survey, in the neighbourhoods drawn up close', tagged='a mapper\'s own figure in OpenStreetMap', floors='floors counted', image='estimated by machine from pictures (Microsoft)', default='a default for its size and kind: nothing is known', other='the City\'s survey in the rest of Kelowna, and a few models and rules for one building')
     T['heights'] = table(['Where the height comes from', 'Buildings', 'Share', 'Usual error', 'One in ten is off by more than', 'Leans'], [[say[k], f"{m['buildings']:,}", f"{100 * m['buildings'] / sum(q['buildings'] for q in M['method'].values()):.1f}%", f"{m['off_m']:.1f} m", f"{m['off_p90_m']:.1f} m", 'neither way' if abs(m['bias_m']) < .3 else f"{abs(m['bias_m']):.1f} m too {'high' if m['bias_m'] > 0 else 'low'}"] for k, m in M['method'].items()])
     rows = gaps(M, G); rr, vv = ranked(rows, 2), ranked(rows, 3); where = lambda r: f"{r[0]}: {r[1].lower()}"
     T['residents'] = table(['', 'Gap', 'Score', 'Areas', 'Homes'], [[i + 1, where(r), f'{r[2]:.1f}', len(r[4]), f'{r[5]:,}'] for i, r in enumerate(rr[:15])])

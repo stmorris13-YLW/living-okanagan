@@ -17,7 +17,7 @@ def test_a_height_is_traced_to_its_rule():
     assert t(11.0, None, None, near=True) == 'survey' and t(11.0, None, None) == 'other'      # no rule gives it
     assert t(11.0, 5.1, None, near=True) == 'survey'                                          # surveyed over an estimate
 def test_every_area_is_there_once():
-    names = [n for n, _ in m.areas()]; assert len(names) == 111 and set(names) | set(m.BETWEEN) == set(M['units']) and len(M['units']) == 115
+    names = [n for n, _ in m.areas()]; assert len(names) == 112 and set(names) | set(m.BETWEEN) == set(M['units']) and len(M["units"]) == 116
 def test_every_grade_is_a_letter_or_says_it_is_not():
     for n, q in G.items(): assert set(q) == {a for a, *_ in g.ASPECTS} and set(q.values()) <= set('ABCDE?-'), n
 def test_what_the_laser_survey_did_not_see_is_not_graded():
