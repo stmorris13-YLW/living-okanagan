@@ -91,13 +91,25 @@ def along(geo):
         waters.append((name, water)); out.append((water.buffer(reach).intersection(shapely.union_all([areas[a] for a in where]) if isinstance(where[0], str) else shapely.box(*where)), smooth))
     return out, waters
 
+def shores(geo, names, reach):
+    """lakes with the land up to `reach` metres round them"""
+    import duckdb, shapely
+    from geo import to_local
+    out = []
+    for name in names:
+        got = [shapely.make_valid(to_local(shapely.from_wkb(bytes(b)))) for b, in duckdb.connect().execute(f"select wkb from '{os.path.join(geo, 'overture', 'water.parquet')}' where name = ?", [name]).fetchall()]
+        if not got: raise SystemExit(f'bake.json "lidar_land": no water is called {name}')
+        out.append(shapely.union_all(got).buffer(reach))
+    return out
+
 def pieces(geo):
-    """the pieces of land of bake.json "lidar_land", in local metres"""
+    """the pieces of land of bake.json "lidar_land", in local metres: the neighbourhoods in "areas" and the shores of the lakes in "around", with
+    the land between them"""
     import shapely, shapely.geometry
     from geo import to_local
     said = json.load(open(os.path.join(CITY, 'bake.json'), encoding='utf8')).get('lidar_land', [])
     areas = {f['properties']['name']: shapely.make_valid(to_local(shapely.geometry.shape(f['geometry']))) for f in json.load(open(os.path.join(CITY, 'areas.geojson'), encoding='utf8'))['features']} if said else {}
-    return [shapely.union_all([areas[n] for n in q['areas']]).buffer(q['round'] + q['join'] / 2, quad_segs=4).buffer(-q['join'] / 2, quad_segs=4) for q in said]
+    return [shapely.union_all([areas[n] for n in q['areas']] + shores(geo, *q.get('around', ([], 0)))).buffer(q['round'] + q['join'] / 2, quad_segs=4).buffer(-q['join'] / 2, quad_segs=4) for q in said]
 
 def must():
     """a point in each reserve beside the pieces, bake.json "lidar_land" "reserves": an outline that is missing from the map would let its ground move"""

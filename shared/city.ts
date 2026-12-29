@@ -39,6 +39,11 @@ export interface City {
    * env('tide', { levelMsl }) moves it. Bake again after changing it.
    */
   lake?: { names: string[]; level: number };
+  /**
+   * Other lakes whose level is known, in metres above sea level: from a gauge, surveyed, or estimated, with the `source` it was read in and
+   * its date. Lakes that are joined share an entry. A lake that is not here lies half a metre under the ground at its edge. Bake again after changing it.
+   */
+  lakes?: { names: string[]; level: number; basis: 'gauge' | 'surveyed' | 'estimated'; source: string; date: string }[];
   /** where aircraft are asked for: a point and a radius in nautical miles. Left out, the centre and 40. */
   air?: { lat: number; lon: number; nm: number };
   /** the model drawn for a kind of ship, by AIS class: { "cargo": "bulk" } where cargo ships are mostly bulk carriers */
@@ -275,6 +280,12 @@ export function check(c: any, id: string): City {
   if (c.credit !== undefined && typeof c.credit !== 'boolean') bad('"credit" is true or false');
   if (c.gtm !== undefined && !(typeof c.gtm === 'string' && /^GTM-[A-Z0-9]+$/.test(c.gtm))) bad('"gtm" is a Tag Manager container id, like "GTM-ABC1234"');
   if (c.lake !== undefined && !(Array.isArray(c.lake?.names) && c.lake.names.length && c.lake.names.every((n: unknown) => typeof n === 'string' && n) && num(c.lake.level, -500, 2000))) bad('"lake" needs its "names" and its "level" in metres above sea level');
+  const said = new Set<string>(c.lake?.names ?? []), text = (v: unknown) => typeof v === 'string' && !!v.trim();
+  if (c.lakes !== undefined && !Array.isArray(c.lakes)) bad('"lakes" is a list');
+  for (const l of c.lakes ?? []) {
+    if (!Array.isArray(l?.names) || !l.names.length || !l.names.every(text) || !num(l.level, -500, 9000) || !['gauge', 'surveyed', 'estimated'].includes(l.basis) || !text(l.source) || !text(l.date)) bad('each of "lakes" needs its "names", its "level" in metres above sea level, its "basis" (gauge, surveyed or estimated), its "source" and its "date"');
+    for (const n of l.names) { if (said.has(n)) bad(`"lakes": ${n} has two levels`); said.add(n); }
+  }
   const no = c.text?.notice;
   if (no !== undefined && !(typeof no === 'string' && no.trim())) bad('"text.notice" is a sentence or two of text');
   const at = c.text?.attribution;

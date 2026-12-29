@@ -135,7 +135,7 @@ for g, n, runs_ in inland:
         lo, hi = water_level(p); tidal = False
         if not big_ocean.is_empty and lo < 2.2 and p.area > 3000 and p.distance(big_ocean) < 15:
             tidal = p.buffer(10).intersection(big_ocean).area > 20
-        lvl = None if (hi - lo > 5 and p.area > 60000) else max(0.6, lo - 0.5)
+        known = lake_level(n); lvl = known if known is not None else None if (hi - lo > 5 and p.area > 60000) else max(0.6, lo - 0.5)
         W_ITEMS.append((p, lvl, tidal and not fresh(n), n, runs_))
 names = [w[3] for w in W_ITEMS if w[2]]; log('tidal inland polys', len(names), [x for x in names if x][:20])
 wt_geo = [w[0] for w in W_ITEMS]

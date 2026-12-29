@@ -20,6 +20,10 @@ describe('the map', () => {
     for (const k of ['vehicles', 'trips', 'gtfs'] as const) expect(new Set(CITY.transit?.map((t) => t[k])).size).toBe(3);
   });
   it('draws Skaha Lake with Okanagan Lake: it is lower, and would lie under it', () => { expect(CITY.lake?.names).toEqual(['Okanagan Lake', 'Skaha Lake']); });
+  it('has Kalamalka and Wood Lakes at one level, with the canal that joins them', () => {
+    const l = CITY.lakes?.filter((q) => q.names.includes('Wood Lake')); expect(l).toHaveLength(1);
+    expect(l![0]).toMatchObject({ names: ['Kalamalka Lake', 'Wood Lake', 'Oyama Canal'], level: 391.6, basis: 'surveyed' });
+  });
 });
 
 describe('DriveBC', () => {
