@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { saidIn } from '../../../server/src/core/adapter.ts';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { saidIn, scrubKeys } from '../../../server/src/core/adapter.ts';
+import type { Db } from '../../../server/src/core/db.ts';
 import { feed, net, restore, type Answer } from '../../../tests/_feeds.ts';
 
 /** The Province's map server refuses a good question now and then, and answers it a moment later (docs/FEED-FAILURES.md). */
@@ -36,10 +37,30 @@ describe('BC wildfires, when the map server refuses', () => {
   });
 });
 
+describe('BC wildfires, over a restart and by the log', () => {
+  it('still knows the outlines after the server starts again', async () => {
+    const kv = new Map<string, unknown>(), db = { kvGet: (k: string) => kv.get(k), kvSet: (k: string, v: unknown) => { kv.set(k, JSON.parse(JSON.stringify(v))); }, writeHealth() {} } as unknown as Db;
+    net(good, NOW); await (await feed(FILE, 'wildfires-bc', {}, db)).poll(); restore();
+    net((u) => (/PNTS/.test(u) ? points : refused), NOW + 36e5); const f = await feed(FILE, 'wildfires-bc', {}, db); await f.poll(); const [e] = f.s.events.values(); expect(e.props.polygon).toHaveLength(5); expect(e.t).toBe(Date.parse('2026-08-12T12:00Z'));
+  });
+  it('writes down why it was refused, also when the next try gets through', async () => {
+    let left = 1; net((u) => (left-- > 0 ? refused : good(u)), NOW); const f = await feed(FILE, 'wildfires-bc'); await f.poll();
+    expect(vi.mocked(console.log).mock.calls.flat().join()).toContain('asked again: HTTP 400 openmaps.gov.bc.ca: Feature type pub:NOT_A_LAYER unknown');
+  });
+  it('heeds the list that says when to come back, whichever it is', async () => {
+    net((u) => (/PNTS/.test(u) ? refused : { status: 429, headers: { 'retry-after': '3600' } }), NOW); const f = await feed(FILE, 'wildfires-bc'); await f.poll(); expect(f.r.health.error).toMatch(/^HTTP 429/);
+  });
+});
+
 describe('what an error page says', () => {
   it('leaves out the markup', () => {
     expect(saidIn(REPORT)).toBe('Feature type pub:NOT_A_LAYER unknown');
     expect(saidIn('<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">\n<html><head>\n<title>503 Service Unavailable</title>\n<style>p{a:b}</style></head><body>\n<p>Try later.</p>')).toBe('503 Service Unavailable Try later.');
     expect(saidIn('{"error": "a < b"}')).toBe('{"error": "a < b"}'); expect(saidIn('')).toBe('');
+    expect(saidIn('<a:ExceptionText><![CDATA[bad <b>thing</b>]]></a:ExceptionText>')).toBe('bad thing'); expect(saidIn('<ExceptionText>Encountered &amp;quot;FOO&quot;&#xD;\n at 1</ExceptionText>')).toBe('Encountered "FOO" at 1');
+    expect(saidIn('<ows:Exception exceptionCode="NoApplicableCode"><ows:ExceptionText/></ows:Exception>')).toBe('NoApplicableCode');
+  });
+  it('blanks an access key by any of its names', () => {
+    expect(scrubKeys('no: /v?apikey=abc&x=1 api_key=def client_id=ghi key=jkl')).toBe('no: /v?apikey=…&x=1 api_key=… client_id=… key=…');
   });
 });
