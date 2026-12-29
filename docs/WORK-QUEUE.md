@@ -11,13 +11,13 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Queue ID | Work | Backlog | Mode | State | Authorisation | Waits for |
 |---|---|---|---|---|---|---|
 | Q001 | Regional map coverage audit | MAP-010 | research | complete | authorised by the user, 25 December 2026: grade all 111 areas and the land between them on the released map `living-kelowna-city-35b1cece0c.tar`, as a report and a script that can be run again; branch `claude/coverage-audit`; no application file changes | nothing |
-| Q002 | Data provenance, freshness and observed/estimated framework | MAP-049, MAP-050, MAP-051 | assessment | proposed | not authorised | nothing but the yes, for the assessment |
-| Q003 | Reusable layer architecture assessment | MAP-057 | assessment | proposed | not authorised | nothing but the yes; better after Q002 |
+| Q002 | Data provenance, freshness and observed/estimated framework | MAP-049, MAP-050, MAP-051 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of data sources, freshness and observed or estimated; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing but the yes, for the assessment |
+| Q003 | Reusable layer architecture assessment | MAP-057 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of the shared layer structure; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing but the yes; better after Q002 |
 | Q004 | Universal layer management | MAP-002 | implementation | proposed | not authorised | Q002, Q003 |
 | Q005 | Universal identify and information panels | MAP-003 | implementation | proposed | not authorised | Q002, Q003 |
-| Q006 | Universal map search | MAP-001 | implementation | proposed | not authorised | nothing but the yes; better after Q003 |
+| Q006 | Universal map search | MAP-001 | implementation | in_progress | authorised by the user, 29 December 2026: build the map search, with the shared interface files taken over for it; the test searches are drafted by the agent for the user to check; no merge and no map release; branch `claude/sharp-fermat-eyaz83` | nothing but the yes; better after Q003 |
 | Q007 | Environmental dashboard and comparison | MAP-026, MAP-027 | implementation | proposed | not authorised | Q002, Q005 |
-| Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | proposed | not authorised | better after Q001 |
+| Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | in_progress | authorised by the user, 29 December 2026: the research report on data for the nine discovery items; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | better after Q001 |
 | Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
 | Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
 | Q011 | Penticton's three models: the sign, the ship and the Peach | MAP-011 | implementation | complete | authorised by the user, 25 December 2026: models of the PENTICTON sign, the S.S. Sicamous and the Peach, and the map release that shows them; branch `claude/penticton-models` | nothing |
@@ -27,8 +27,14 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q015 | Vernon's fifteen cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 26 December 2026: fifteen cards and three views of Vernon in `cities/kelowna/places/vernon.json`, without models and without a map release; branch `claude/vernon-landmarks` | the user's merge |
 | Q016 | The map 9 km further north, with SilverStar built like Big White | MAP-011, MAP-022 | implementation | complete | authorised by the user, 26 December 2026: the map's north edge moved about 9 km for SilverStar, built like Big White, beginning with the size of the packed map; on a branch, the map release a yes of its own; branch `claude/silverstar` | the release needs the user's yes |
 | Q017 | Governance hardening: rules and records checked against the repository, for any agent | none: how work is done, not the map | implementation | review | authorised by the user, 29 December 2026: audit the governance and harden it (GOV-01 to GOV-07 and the build skill): reconciliation, GitHub enforcement, merge policy, validation by risk, handovers, branch lifecycle, compliance checks; on an isolated branch, without a merge, a release, a deleted branch or a change to a decision; branch `claude/nifty-cray-dmrtlf` | the user's merge, by hand |
+| Q019 | Performance monitoring: ten fixed views, one command | MAP-054 | implementation | in_progress | authorised by the user, 29 December 2026: build one command that measures ten fixed views, keeps the results and flags slowdowns; no paid service, no tracking of visitors, no merge; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q020 | What happens when a data feed fails | MAP-055 | implementation | in_progress | authorised by the user, 29 December 2026: review every feed for failure, delay and bad data, with a table and tests, and put right what is wrong in the server and the feeds; server, feeds and tests only, page changes are written up and not made; no merge; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q021 | Phone use: a list of faults | MAP-008 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of the map on a phone, on emulated phones only; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q022 | Shorelines and lake levels: what is wrong, and which sources exist | MAP-014 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of shorelines and lake levels; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q023 | Regional transport network: what can be shown together | MAP-034 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of the regional transport network; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
+| Q024 | Places and official boundaries: which exist, on what terms | MAP-059 | assessment | in_progress | authorised by the user, 29 December 2026: the assessment of official place names and boundaries, with nothing about reserves; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 
-Q002, Q003 and Q008 can be authorised today without touching anybody's files: each ends in a report. Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
+Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
 ### Who holds the shared files
 
@@ -138,9 +144,9 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | WS-GOLF wrote "representative" marks and card sources in `place.ts`; the framework takes them in and does not replace them. The protocol already asks that observed, inferred, estimated and simulated stay apart |
 | Before starting | read `shared/model.ts`, `web/src/ui/place.ts`, the registry and `docs/ADAPTERS.md` on main |
 | Mode | assessment |
-| State | proposed |
+| State | in_progress |
 | Readiness | the assessment has no open condition. Building waits for its result. Where it touches cards, not at the same time as Q004, Q005 or Q006 |
-| Authorisation | not authorised |
+| Authorisation | authorised by the user, 29 December 2026: the assessment of data sources, freshness and observed or estimated; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | the three vocabularies in use are compared and one is proposed; every layer on main is listed with its source, basis and age, or "not known"; each proposed step names the files it touches |
 | Handover | the assessment, the list of layers, the decisions the user has to make |
 
@@ -157,9 +163,9 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | Reads the files that WS-GOLF, WS-COURTS, WS-NORTHEND, WS-MISSION, WS-MIDTOWN and WS-BEACHES changed. Changes none |
 | Before starting | fetch, and assess main as it then is: six workstreams came together there on 25 December |
 | Mode | assessment |
-| State | proposed |
+| State | in_progress |
 | Readiness | no open condition for the assessment; better after Q002 |
-| Authorisation | not authorised |
+| Authorisation | authorised by the user, 29 December 2026: the assessment of the shared layer structure; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | the criteria of MAP-057 are met and no application file has changed |
 | Handover | the assessment, whether the rule for the shared files fits, the steps with the risk of each, and what the user has to decide before Q004 |
 
@@ -211,9 +217,9 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | SI-01: WS-COURTS and WS-GOLF have both improved search already; the result is on main. Not at the same time as Q004 or Q005 |
 | Before starting | take over [the shared files](#who-holds-the-shared-files); agree the list of test queries with the user |
 | Mode | implementation |
-| State | proposed |
+| State | in_progress |
 | Readiness | no hard dependency or decision is open. The list of test queries is still to be agreed. It could come before Q004 and Q005 if Q003 takes long |
-| Authorisation | not authorised |
+| Authorisation | authorised by the user, 29 December 2026: build the map search, with the shared interface files taken over for it; the test searches are drafted by the agent for the user to check; no merge and no map release; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | the criteria of MAP-001 are met |
 | Handover | as the protocol asks, with the queries and their results, and what an identifier looks like (MAP-007 needs it) |
 
@@ -248,9 +254,9 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | **the largest overlap in the queue**: courts, trails, docks, makers of drink, camps and markets (WS-COURTS), beaches (WS-BEACHES), golf (WS-GOLF), the Rail Trail. This is a report about data. It builds nothing and proposes no second version |
 | Before starting | read `outdoors.json` and its commit messages; read `cities/kelowna/registry/trails.json` on the Rail Trail branch |
 | Mode | research |
-| State | proposed |
+| State | in_progress |
 | Readiness | no open condition for the report itself; better after Q001 |
-| Authorisation | not authorised |
+| Authorisation | authorised by the user, 29 December 2026: the research report on data for the nine discovery items; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
 | Accepted when | every item has: existing work, sources tested with their terms and the date, coverage by community, gaps, and an answer to "build, wait or drop". No application file has changed |
 | Handover | the report, sources tested and not reachable, and what each item needs before it can be `ready` |
 
@@ -423,6 +429,114 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Authorisation | authorised by the user, 29 December 2026: audit the governance and harden it (GOV-01 to GOV-07 and the build skill): reconciliation, GitHub enforcement, merge policy, validation by risk, handovers, branch lifecycle, compliance checks; on an isolated branch, without a merge, a release, a deleted branch or a change to a decision; branch `claude/nifty-cray-dmrtlf` |
 | Accepted when | the audit can be repeated and finds what is really wrong; documents, workflows and skill state one merge policy; what GitHub does not enforce is fixed or set out for the owner; validation goes by risk; another agent can go on from a handover; every branch has a class or a question; all checks pass; no workstream, backlog item or product feature is changed |
 | Handover | the entry of WS-HARDENING, or `npm run governance -- handover claude/nifty-cray-dmrtlf` |
+
+### Q019
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-054 |
+| Objective | Slowdowns and failures are noticed before visitors complain |
+| Outcome | a repeatable run on ten fixed views, results kept over time, a limit that flags a change for the worse, and a simple check that a site and its feeds are well |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | none known. `tools/dev/perf.mjs`, `soak.mjs` and `loadtest.mjs` exist and are extended, not doubled |
+| Before starting | read the tools in `tools/dev/` |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: build one command that measures ten fixed views, keeps the results and flags slowdowns; no paid service, no tracking of visitors, no merge; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | the criteria of MAP-054 are met |
+| Handover | how to run it, what the machine it ran on can and cannot measure, the first results |
+
+### Q020
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-055 |
+| Objective | When a source fails, the rest of the map works and the visitor knows |
+| Outcome | a table of every source and what happens when it fails, tests with saved failures, faults in the server and the adapters put right |
+| Priority | P1 |
+| Depends on | soft: MAP-050, MAP-054 |
+| Workstreams | Q006 holds the page's shared files meanwhile, so changes to the page are proposed only |
+| Before starting | read `docs/ADAPTERS.md` and `server/src/` |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: review every feed for failure, delay and bad data, with a table and tests, and put right what is wrong in the server and the feeds; server, feeds and tests only, page changes are written up and not made; no merge; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | the criteria of MAP-055 are met, but for what needs a change to the page, which is listed |
+| Handover | the table, the tests, and the changes to the page that are proposed |
+
+### Q021
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-008 |
+| Objective | Know what is wrong on a phone, and in which order to put it right |
+| Outcome | a list of faults by device, rated, with the size and time of the first view on a mobile connection and a plan in small steps |
+| Priority | P1 |
+| Depends on | soft: MAP-002, MAP-003 |
+| Workstreams | Q006 is changing the search on the page meanwhile: the assessment is of main at `d8f419b` |
+| Before starting | fetch; the released map |
+| Mode | assessment |
+| State | in_progress |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the assessment of the map on a phone, on emulated phones only; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | every main task is tried on emulated phones and the faults are listed with pictures or measurements; what only a real device can show is named; no application file has changed |
+| Handover | the list, the measurements, the steps proposed with the files each touches |
+
+### Q022
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-014 |
+| Objective | Know how each lake is drawn now, how it should stand, and what sources say |
+| Outcome | each named lake with its drawn and its published level, places where water and shore do not meet, sources for depth with their terms, and a plan |
+| Priority | P1 |
+| Depends on | soft: MAP-010 |
+| Workstreams | WS-VERNONGROUND is changing the ground round Vernon, and WS-NORTHEND has four commits outside main: read, not changed |
+| Before starting | fetch; read `web/src/engine/water.ts`, `web/src/live/docks.ts`, `tools/bake/beach.py` |
+| Mode | assessment |
+| State | in_progress |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the assessment of shorelines and lake levels; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | every named lake has its drawn level, a published one or "not found", with source, terms and date; no application file has changed |
+| Handover | the table of lakes, sources tested, steps with the shared interfaces each needs |
+
+### Q023
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-034 |
+| Objective | Know what one view of all ways of travelling would need |
+| Outcome | each mode with what the map has now, its source and terms, what is missing, and a plan that says what waits for MAP-002, MAP-035 and MAP-036 |
+| Priority | P1 |
+| Depends on | soft: MAP-002, MAP-020, MAP-035, MAP-036 |
+| Workstreams | none known |
+| Before starting | fetch; the sources in the registries |
+| Mode | assessment |
+| State | in_progress |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the assessment of the regional transport network; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | each mode says whether it is live, scheduled or mapped, with its source, terms and gaps; no application file has changed |
+| Handover | the table of modes, sources tested, steps |
+
+### Q024
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-059 |
+| Objective | Know which places have an official name and outline, and which of them may be used |
+| Outcome | the areas with their official name, kind and whose they are; the published outlines with their terms read; a proposal for keeping official and worked-out outlines apart |
+| Priority | P1 |
+| Depends on | soft: MAP-010, MAP-049. Decision: PD-13 |
+| Workstreams | WS-GEOGRAPHY has the table of areas, WS-COVERAGE measures by the outlines: read, not changed |
+| Before starting | fetch; read PD-13 and [the rule](GEOGRAPHIC-PROGRAMME.md#first-nations) |
+| Mode | assessment |
+| State | in_progress |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the assessment of official place names and boundaries, with nothing about reserves; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` |
+| Accepted when | every area but reserves has its official name or "none found"; the terms of each set were read and quoted, with the date; nothing is said or proposed about reserves; no application file has changed |
+| Handover | the table, the terms, the steps |
 
 ## Conflicts found, for the user to settle
 

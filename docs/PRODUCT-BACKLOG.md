@@ -87,7 +87,7 @@ Search, navigation, layer management, identification, saved locations, measureme
 
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
-| [MAP-001](#map-001--universal-map-search) | Universal map search | P0 | L | autonomous | proposed |
+| [MAP-001](#map-001--universal-map-search) | Universal map search | P0 | L | autonomous | in_progress |
 | [MAP-002](#map-002--central-layer-management-interface) | Central layer management interface | P0 | L | assessment first | proposed |
 | [MAP-003](#map-003--universal-identify-and-information-panels) | Universal identify and information panels | P0 | L | assessment first | proposed |
 | [MAP-004](#map-004--camera-presets-and-navigation) | Camera presets and navigation | P1 | M | autonomous | proposed |
@@ -182,8 +182,8 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 | [MAP-051](#map-051--observed-versus-estimated-visual-language) | Observed versus estimated visual language | P0 | M | assessment first | proposed |
 | [MAP-052](#map-052--data-coverage-and-confidence-indicators) | Data coverage and confidence indicators | P1 | L | assessment first | proposed |
 | [MAP-053](#map-053--layer-loading-and-rendering-optimisation) | Layer loading and rendering optimisation | P1 | L | assessment first | proposed |
-| [MAP-054](#map-054--map-performance-monitoring) | Map performance monitoring | P1 | M | autonomous | proposed |
-| [MAP-055](#map-055--graceful-external-data-failure-handling) | Graceful external data failure handling | P1 | M | autonomous | proposed |
+| [MAP-054](#map-054--map-performance-monitoring) | Map performance monitoring | P1 | M | autonomous | in_progress |
+| [MAP-055](#map-055--graceful-external-data-failure-handling) | Graceful external data failure handling | P1 | M | autonomous | in_progress |
 | [MAP-056](#map-056--accessibility-and-keyboard-navigation) | Accessibility and keyboard navigation | P2 | L | assessment first | proposed |
 | [MAP-057](#map-057--reusable-regional-layer-architecture) | Reusable regional layer architecture | P0 | L | assessment first | proposed |
 
@@ -204,7 +204,7 @@ Both belong to E02 — Geographic completeness. They stand here so that the numb
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P0, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | Anyone can type what they are looking for and get there. One search finds places, streets, facilities, instruments, cameras and events, and says what each result is. |
 | Scope | One index for everything that can be found; results grouped or labelled by kind; ranking that puts well-known and nearby things first; a sensible answer when nothing is found; the same behaviour by keyboard and touch. |
@@ -1526,7 +1526,7 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | Slowdowns and failures are noticed before visitors complain. |
 | Scope | A repeatable performance run on fixed views, results kept over time, and a simple check that the live site and its feeds are well. |
@@ -1551,7 +1551,7 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | When a source fails, the rest of the map works and the visitor knows. |
 | Scope | A review of every feed and on-demand request for failure, delay and bad data; the message shown; tests with saved failures. |
