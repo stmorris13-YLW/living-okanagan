@@ -90,6 +90,7 @@ export function one(r, branch) {
   const added = lines(git(top, 'diff', '-U0', base, head, '--', ':(glob)**/*.test.ts', ':(glob)**/test_*.py')); let file; const skips = new Set();
   for (const l of added) if (l.startsWith('+++ ')) file = l.slice(6); else if (/^\+.*\b(it|test|describe)\.(skip|only|todo)\s*\(|^\+.*@(unittest|pytest\.mark)\.skip/.test(l)) skips.add(file);
   return {
+    reverts: ((s) => s.length > 0 && s.every((x) => x.startsWith('Revert "')))(lines(git(top, 'log', '--no-merges', '--format=%s', `${base}..${head}`))),
     branch: name, head: git(top, 'rev-parse', head), base, files, unsaved: mine ? r.changed.length : 0, deleted: zero(git(top, 'diff', '--name-only', '--diff-filter=D', '-z', base, head)),
     entry, entries: reg.entries, roles: reg.roles, stopped, known, since: files.filter((f) => later.has(f) && riskOf(f) !== 'docs'), skips: [...skips],
     queue: { main: states(onMain), here: states(items(text(QUEUE))), branch: new Map(onMain.map((q) => [q.id, /branch `([^`]+)`/.exec(q.authorisation)?.[1]])) },

@@ -9,7 +9,7 @@ const label = (over: any = {}) => ({ event: 'labeled', label: { name: 'merge-app
 const world = (over: any = {}) => {
   const w = {
     pr: { number: 1, title: 'A bridge', state: 'open', draft: false, base: { ref: 'main', repo: REPO }, head: { sha: 'abc', ref: 'feature/bridge', repo: REPO }, user: { login: 'me' }, labels: [{ name: 'merge-approved' }], changed_files: 1, mergeable: true, ...over.pr },
-    files: over.files ?? ['web/src/a.ts'], run: over.run === null ? [] : [{ status: 'completed', conclusion: 'success', created_at: '2026-12-25T10:06:00Z', ...over.run }],
+    files: over.files ?? ['web/src/a.ts'], run: over.run === null ? [] : [...(over.newer ?? []), { status: 'completed', conclusion: 'success', created_at: '2026-12-25T10:06:00Z', head_branch: 'feature/bridge', head_repository: { full_name: 'me/town' }, pull_requests: [], ...over.run }],
     events: over.events ?? [label()], pushed: over.pushed ?? '2026-12-25T10:00:00Z',
     main: over.main ?? '2026-12-25T09:00:00Z', behind: over.behind ?? 0, register: over.register ?? {}, statuses: over.statuses ?? [], wrote: [] as [string, any][],
   };
@@ -38,6 +38,14 @@ describe('what is merged by itself', () => {
     expect(await why({ run: null })).toMatch(/no checks have run/);
     expect(await why({ run: { status: 'in_progress', conclusion: null } })).toMatch(/running/);
     for (const conclusion of ['failure', 'cancelled', 'timed_out', 'skipped', 'action_required']) expect(await why({ run: { conclusion } })).toMatch(/did not pass/);
+  });
+  it('goes by its own checks, not by those of another pull request with the same commit', async () => {
+    const other = (o: any) => ({ status: 'completed', conclusion: 'success', created_at: '2026-12-25T10:09:00Z', head_branch: 'feature/bridge', head_repository: { full_name: 'me/town' }, pull_requests: [], ...o });
+    for (const o of [{ head_branch: 'feature/else' }, { head_repository: { full_name: 'them/town' } }, { head_repository: null }, { pull_requests: [{ number: 2 }] }]) {
+      expect(await why({ run: { conclusion: 'failure' }, newer: [other(o)] })).toMatch(/did not pass/); // a green one does not stand in for it
+      expect(await why({ newer: [other({ ...o, conclusion: 'action_required' })] })).toBe('merge'); // and a stranger's does not hold it up
+    }
+    expect(await why({ newer: [other({ pull_requests: [{ number: 1 }], conclusion: 'failure' })] })).toMatch(/did not pass/);
   });
   it('leaves drafts, held ones, conflicts and other branches alone', async () => {
     expect(await why({ pr: { draft: true } })).toMatch(/draft/);

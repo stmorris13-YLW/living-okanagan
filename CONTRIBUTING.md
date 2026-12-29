@@ -21,8 +21,8 @@ and their reasons are in [docs/WORKTREE-PROTOCOL.md](docs/WORKTREE-PROTOCOL.md).
 - **Hand over.** Update your entry, down to its last rows. `npm run governance -- check` says what is missing; the same check runs on the pull request.
 - **Ask for integration.** Fetch, merge main if it has moved, run the checks again, and open a pull request to `main` that says what it does to other cities and whether it needs a map
   release. Never push to `main`.
-- **Only the user merges.** They press Merge, or add the label `merge-approved` themselves on GitHub: the pull request is then merged by itself once `check` passes, and goes live. Added by an agent, the label does not count, and
-  no agent adds it. Open a pull request only when the user has asked for it, and keep it a draft, or give it the label `hold`,
+- **Only the user merges.** They press Merge, or add the label `merge-approved` themselves on GitHub: the pull request is then merged by itself once `check` passes, and goes live. Added by an agent through an app, as cloud sessions work, the label does not count, and
+  no agent adds it anywhere. Open a pull request only when the user has asked for it, and keep it a draft, or give it the label `hold`,
   while anything is still open: a look on screen, a map release it needs. When `main` has moved since the checks ran, or something was pushed after the label, it asks for the label again. Left for the user to merge by hand:
   a `tiles.env`, `render.yaml`, the workflows and checks, the rules and hooks, the roles in the register, and anything from someone else. The status `auto-merge` on the pull request says which it is; the
   rules are in [.github/auto-merge.mjs](.github/auto-merge.mjs).

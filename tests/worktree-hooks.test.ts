@@ -185,7 +185,7 @@ describe('main, and other people\'s work', () => {
   });
   it('and the user\'s approval of a merge is not given for them', async () => {
     const r = 'repos/stmorris13-ylw/living-okanagan';
-    await all(me, 'blocked', ['gh pr edit 3 --add-label merge-approved', 'gh pr edit 3 --add-label=merge-approved', 'gh issue edit 3 --add-label "enhancement,merge-approved"', 'gh pr create -l merge-approved -t x -b y', `gh api ${r}/issues/3/labels -f "labels[]=merge-approved"`, `gh api -X PATCH ${r}/issues/3 -f labels=merge-approved`, `curl -X POST https://api.github.com/${r}/issues/3/labels -d '{"labels":["merge-approved"]}'`]);
+    await all(me, 'blocked', ['gh pr edit 3 --add-label merge-approved', 'gh pr edit 3 --add-label=merge-approved', 'gh issue edit 3 --add-label "enhancement,merge-approved"', 'gh pr create -l merge-approved -t x -b y', `gh api ${r}/issues/3/labels -f "labels[]=merge-approved"`, `gh api -X PATCH ${r}/issues/3 -f labels=merge-approved`, `curl -X POST https://api.github.com/${r}/issues/3/labels -d '{"labels":["merge-approved"]}'`, `gh api -X PATCH ${r}/issues/3 -f "labels[]=${'x'.repeat(100)}" -f "labels[]=merge-approved"`]);
     await all(me, 'allowed', ['gh pr edit 3 --add-label hold', 'gh pr create -t "How merge-approved works" -b y', `gh api ${r}/issues/3/labels -f "labels[]=hold"`, `gh api ${r}/issues/3/labels`, `gh api ${r}/issues/3/comments -f body="it waits for you to add the label merge-approved"`, `gh api -X PATCH ${r}/issues/3 -f title="what merge-approved does"`, 'grep -r merge-approved docs']);
   });
   it('another workstream\'s commits are not brought in', async () => {

@@ -11,7 +11,7 @@ export const recorded = (s) => !empty(s) && /\buser\b/i.test(s) && /\b20\d\d\b/.
 const YES = ['authorised', 'in_progress', 'review', 'complete'];
 
 /** `pr`: it is up for integration, so what may still be open while one works has to be there.
- *  c: { branch, files, deleted, entry, entries, roles, queue: { main, here }, since, known, skips, register }
+ *  c: { branch, files, deleted, reverts, entry, entries, roles, queue: { main, here }, since, known, skips, register }
  *  Returns findings, { level: 'error' | 'warn', rule, text, fix }. */
 export function check(c, { pr = false } = {}) {
   const out = [], e = c.entry, add = (level, rule, text, fix) => out.push({ level, rule, text, fix }), late = pr ? 'error' : 'warn';
@@ -19,7 +19,7 @@ export function check(c, { pr = false } = {}) {
   if (!c.files.length) return out;
 
   // GitHub's Revert button names its branch so. Taking something back must not wait for paperwork, and it is still the user who merges
-  if (!e && /^revert-\d+-/.test(c.branch)) { add('warn', 'registered', `\`${c.branch}\` takes a pull request back, and needs no workstream for that.`, 'see that it does only that.'); return out; }
+  if (!e && c.reverts && /^revert-\d+-/.test(c.branch)) { add('warn', 'registered', `\`${c.branch}\` says that it takes a pull request back, which needs no workstream. Whether it does only that was not looked at.`, 'compare it with that pull request before merging.'); return out; }
   if (!e) {
     add(docsOnly ? 'warn' : 'error', 'registered', `No workstream has the branch \`${c.branch}\`.`, `copy ${WORKSTREAMS}/TEMPLATE.md to ${WORKSTREAMS}/WS-NAME.md, fill it in, and push it.`);
     if (docsOnly) return out; // a word put right in a document needs no more than this

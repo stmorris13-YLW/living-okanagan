@@ -70,14 +70,14 @@ describe('a branch that is up for integration', () => {
     expect(found({ rows: { Tests: 'types and all tests pass', Reviewed: undefined } })).toEqual(['warn validated']);
   });
   it('tells an answer from none', () => {
-    for (const s of [undefined, '', '-', 'none', 'none yet', 'no', 'no: nobody could', 'not run', 'nobody yet', 'unknown']) expect(empty(s), s).toBe(true);
-    for (const s of ['No faults found: read by a second agent', 'No failures: 492 passed', 'a second agent']) expect(empty(s), s).toBe(false);
+    for (const s of [undefined, '', '-', 'none', 'none yet', 'no', 'no: nobody could', 'not run', 'nobody yet', 'no one yet', 'no tests run', 'no review yet', 'unknown']) expect(empty(s), s).toBe(true);
+    for (const s of ['No faults found: read by a second agent', 'No failures: 492 passed', 'No tests failed', 'a second agent']) expect(empty(s), s).toBe(false);
   });
   it('does not take the template for an answer', () => {
     const t = parseRegister(read('docs/workstreams/TEMPLATE.md').replace(/^# /, '### ')).entries[0], e = filled({ ...t, f: { ...t.f, branch: '`feature/bridge`', authorisation: YES } }, t);
     expect(e.missing).toEqual(expect.arrayContaining(['Task', 'Owner', 'Owns', 'Interfaces'])); expect(found({ entry: e, files: ['server/src/main.ts'] })).toEqual(expect.arrayContaining(['error registered', 'error handover', 'error validated']));
   });
-  it('lets what GitHub\'s Revert button makes through', () => { expect(found({ entry: null, branch: 'revert-36-claude/wind-off' })).toEqual(['warn registered']); });
+  it('lets what GitHub\'s Revert button makes through', () => { const branch = 'revert-36-claude/wind-off'; expect(found({ entry: null, branch, reverts: true })).toEqual(['warn registered']); expect(found({ entry: null, branch, reverts: false })).toEqual(['error registered']); });
   it('leaves the files of others alone, unless it was agreed', () => {
     const other = entry('WS-OTHER', { Branch: '`feature/other`', Owns: '`web/src/ui/`' }), e = entry('WS-BRIDGE');
     expect(found({ entry: e, entries: [e, other] })).toEqual(['error ownership']);
@@ -205,6 +205,7 @@ describe('in a repository', () => {
     mine({ 'Stopped at': `\`${built.slice(0, 7)}\`` }); save('hand over'); r = tool('check', '--pr'); expect(r.text).toContain('0 to put right'); expect(r.code).toBe(0);
     git(work, 'push', '-q', 'origin', 'feature/bridge'); git(work, 'switch', '-q', '--detach', 'origin/main'); expect(tool('check', '--pr', '--branch', 'feature/bridge').code).toBe(0); // as GitHub runs it
     const h = JSON.parse(tool('handover', 'feature/bridge', '--json').text); expect(h).toMatchObject({ workstream: 'WS-BRIDGE', branch: 'feature/bridge', describes: built.slice(0, 7), changedSince: [], risk: ['shared', 'docs'], done: 'the bridge', readyToIntegrate: 'yes' }); expect(h.files).toEqual(['docs/workstreams/WS-BRIDGE.md', 'shared/a.ts']); expect(h.task.authorisation).toBe(YES);
+    git(work, 'switch', '-q', '-c', 'revert-1-thing', 'origin/main'); put('shared/a.ts', '9\n'); save('Revert "A thing"'); expect(tool('check', '--pr').code).toBe(0); put('shared/b.ts', '1\n'); save('New feature'); expect(tool('check', '--pr').code).toBe(1);
     git(work, 'switch', '-q', 'feature/bridge'); put('shared/a.ts', '3\n'); save('one more thing'); r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toContain('changed after the commit'); expect(r.text).toContain('shared/a.ts');
     expect(tool('handover', '--json').text).toContain('"changedSince": [\n    "shared/a.ts"\n  ]'); expect(git(work, 'status', '--porcelain')).toBe(''); // it only reads
   });

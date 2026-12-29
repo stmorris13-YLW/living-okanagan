@@ -58,7 +58,9 @@ export async function judge(api, n, { wait = 3000 } = {}) {
 
   if (!pr.labels.some((l) => l.name.toLowerCase() === APPROVED)) return no(`waits for your approval: add the label "${APPROVED}" yourself, here on GitHub`);
 
-  const [run] = (await api(`actions/workflows/${CHECK}/runs?event=pull_request&head_sha=${sha}&per_page=1`)).workflow_runs;
+  // the newest of this pull request's own: the same commit may stand in another one, of another branch, base or repository
+  const run = (await api(`actions/workflows/${CHECK}/runs?event=pull_request&head_sha=${sha}&per_page=100`)).workflow_runs
+    .find((r) => r.head_branch === pr.head.ref && r.head_repository?.full_name === repo.full_name && (!r.pull_requests?.length || r.pull_requests.some((p) => p.number === n)));
   if (!run) return no('no checks have run on its last commit');
   if (run.status !== 'completed') return no('its checks are running');
   if (run.conclusion !== 'success') return no(`its checks did not pass (${run.conclusion})`);
