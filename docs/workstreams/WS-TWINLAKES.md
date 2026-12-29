@@ -12,7 +12,7 @@
 | Interfaces | new and optional: `lakes` in a city's `city.json`, a level for a lake with its source, read by the bake (SI-09), as Q022's assessment plans it; and `around` in `lidar_land` of `bake.json`. A city without them is baked as before |
 | Kind | new |
 | Queue item | `Q031` |
-| Authorisation | the user, 29 December 2026, asked whether to build the Kalamalka and Wood Lake fix, on a branch only: "Yep". Not: a pull request, a merge, a map release |
+| Authorisation | the user, 29 December 2026, asked whether to build the Kalamalka and Wood Lake fix, on a branch only: "Yep"; and the same day, asked whether to extend the banks down to the water on Kalamalka and Wood Lakes, on the same branch only: "Yep" (step 5 of the assessment, for these two lakes). Not: a pull request, a merge, a map release |
 | Session | "Geographic programme framework for Living Okanagan", `session_01VtiR9P6qk44DAGujBKXjsw` |
 | Worktree | the session's own container |
 | Agreed shared files | none |
