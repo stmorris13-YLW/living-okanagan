@@ -12,18 +12,18 @@
 | On main | none |
 | Kind | new |
 | Queue item | none: a direct request of the user, one sentence of text |
-| Authorisation | the user, 29 December 2026: "Add in the standard land declaration on the site." Read as the one-sentence acknowledgement that local governments here publish. Not: any other name, place or story of the syilx people (PD-13), a pull request, the merge |
+| Authorisation | the user, 29 December 2026: "Add in the standard land declaration on the site." Read as the one-sentence acknowledgement that local governments here publish. Not: any other name, place or story of the syilx people (PD-13). Later that day: "Yes about is a good place for it. Open a pr", which is a yes to About and to the pull request. Not: the merge |
 | Session | `session_01VtiR9SU6G19CYocPmM3NXy` |
 | Worktree | the session's own container |
 | Agreed shared files | none |
 | Modifies | `shared/city.ts` `cities/kelowna/city.json` `web/src/ui/app.ts` `tests/attribution.test.ts` `docs/NEW_CITY.md` `CHANGELOG.md` |
 | Depends on | nothing. `claude/inspiring-ramanujan-7ibtg3` and `claude/ten-leftovers` change other lines of the same files |
 | Tests | on `c3cc6ce`: typecheck; `CITY=kelowna npm test` and `npm test` (Boston) pass, 1,174 and 876; both builds. About looked at in a browser at the size of a computer and a phone, by day. Not run: a real phone |
-| Next action | someone other than its builder looks at it; then the user says whether to open a pull request |
+| Next action | the user merges the pull request, or says what to change |
 | Stopped at | `c3cc6ce` |
 | Done | a land acknowledgement near the top of About, in Kelowna's `city.json`. The words are the common ones here: the Regional District of Central Okanagan has "traditional, ancestral, and unceded" and "syilx / Okanagan people" in the foot of www.rdco.com (read 29 December 2026) |
 | Not done | none |
-| Reviewed | nobody but its builder |
+| Reviewed | a second agent, which read the whole difference with main, 29 December 2026: no fault in the code, the other cities as before (read, not looked at), the sentence in keeping with the foot of www.rdco.com and outside PD-13. It ran the typecheck and the tests of `attribution` and `city`. One inexact line in the change log, put right |
 | Defects | none known. The Okanagan Nation Alliance's own page on acknowledgements (learn.syilx.org) could not be opened from the cloud session; a search result quotes the same words from it, with "Syilx Okanagan people" |
-| Decisions | none that hold it up. The user may prefer other words, or a line on the map itself as well |
-| Ready to integrate | not yet: `npm run governance -- risk` asks for a look by someone else. The merge is the user's |
+| Decisions | none: About is the place, the user said |
+| Ready to integrate | yes; the merge is the user's |

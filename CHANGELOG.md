@@ -6,7 +6,7 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 
 ### Land acknowledgement (29 December 2026)
 
-- **About opens with a land acknowledgement**: the valley is the traditional, ancestral, unceded territory of the syilx/Okanagan people.
+- **About has a land acknowledgement near its top**: the valley is the traditional, ancestral, unceded territory of the syilx/Okanagan people.
 - **Engine, for any city:** `text.land` in `city.json`. Without it a city looks as before.
 
 ### Campgrounds, pools and watersheds (29 December 2026)
