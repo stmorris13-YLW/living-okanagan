@@ -4,14 +4,15 @@ import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { MAIN, REGISTER, TILES, checkout, distance, entriesIn, git, mineSince, ours, parseRegister, register, ticked } from '../../.claude/hooks/lib/repo.mjs';
+import { MAIN, REGISTER, TILES, WORKSTREAMS, checkout, distance, entriesIn, git, mineSince, ours, parseRegister, register, ticked } from '../../.claude/hooks/lib/repo.mjs';
 import { APPROVED } from '../../.github/auto-merge.mjs';
-import { riskOf } from './policy.mjs';
+import { filled, riskOf } from './policy.mjs';
 
 const run = promisify(execFile), REPO = 'stmorris13-YLW/living-okanagan', SITE = 'https://living-okanagan.onrender.com/city/meta.json';
 const lines = (s) => (s ? s.split('\n').filter(Boolean) : []), zero = (s) => (s ? s.split('\0').filter(Boolean) : []);
 const read = (top, p) => { try { return readFileSync(join(top, p), 'utf8'); } catch { return null; } };
 const remote = (b) => `refs/remotes/origin/${b}`;
+const template = (top) => parseRegister((read(top, `${WORKSTREAMS}/TEMPLATE.md`) ?? '').replace(/^#\s+/, '### ')).entries[0];
 const QUEUE = 'docs/WORK-QUEUE.md', AUTO = '.github/auto-merge.mjs';
 /** every document that tells someone how work reaches main */
 export const POLICY = ['CLAUDE.md', 'AGENTS.md', 'CONTRIBUTING.md', 'docs/WORKTREE-PROTOCOL.md', '.claude/skills/living-ok-build/SKILL.md', '.github/PULL_REQUEST_TEMPLATE.md'];
@@ -48,7 +49,7 @@ export function here(cwd = process.cwd()) {
 
 /** Everything the audit judges */
 export async function everything(r) {
-  const top = r.top, main = remote(MAIN), reg = register(r), text = read(top, REGISTER), at = (p) => git(top, 'show', `${main}:${p}`);
+  const top = r.top, main = remote(MAIN), reg = register(r), like = template(top), text = read(top, REGISTER), at = (p) => git(top, 'show', `${main}:${p}`);
   const [pulls, issues, workflow, onMain, onTiles, site] = await Promise.all([pages('pulls?state=all'), pages('issues?state=all'), github('actions/workflows/auto-merge.yml'), github(`rules/branches/${MAIN}`), github(`rules/branches/${TILES}`), live()]);
   const tree = git(top, 'rev-parse', `${main}^{tree}`), first = new Set(lines(git(top, 'rev-list', '--first-parent', main))), cut = new Set(lines(read(r.common, 'shallow')));
   const names = lines(git(top, 'for-each-ref', '--format=%(refname:lstrip=3) %(objectname) %(committerdate:short)', 'refs/remotes/origin')).map((l) => l.split(' ')).filter(([b]) => ![MAIN, 'HEAD'].includes(b));
@@ -59,11 +60,12 @@ export async function everything(r) {
     const same = ahead > 0 && lines(git(top, 'merge-tree', '--write-tree', main, sha))[0] === tree;
     return { name, sha, date, related: d.base ? true : all.some((c) => cut.has(c)) ? null : false, ahead, behind: d.behind, onMain: ahead === 0 || same, fresh: ahead === 0 && first.has(sha), docsOnly: ahead > 0 && files.length > 0 && files.every((f) => riskOf(f) === 'docs') };
   });
+  const heads = git(top, 'ls-remote', '--heads', 'origin')?.split('\n').map((l) => l.split('refs/heads/')[1]).filter(Boolean) ?? null;
   const env = at('cities/kelowna/tiles.env') ?? '', file = /^CITY_FILE=(.*)$/m.exec(env)?.[1] ?? null, version = /-([0-9a-f]{10})\./.exec(file ?? '')?.[1] ?? null;
-  let stored = git(top, 'ls-tree', '--name-only', remote(TILES)); if (stored === null) stored = (await github(`contents/?ref=${TILES}`))?.map((f) => f.name).join('\n') ?? null;
+  let stored = git(top, 'ls-tree', '--name-only', remote(TILES)); if (stored === null) stored = (await github(`contents?ref=${TILES}`))?.map((f) => f.name).join('\n') ?? null;
   const rulesets = Object.fromEntries([MAIN, TILES].map((b) => [b, JSON.parse(read(top, `.github/rulesets/${b}.json`) ?? '{"rules":[]}').rules]));
   return {
-    branches, entries: reg.entries, roles: reg.roles, standing: standing(text), recorded: recorded(text), queue: queue(read(top, QUEUE)),
+    branches, entries: reg.entries.map((e) => filled(e, like)), roles: reg.roles, heads: heads === null ? null : new Set(heads), standing: standing(text), recorded: recorded(text), queue: queue(read(top, QUEUE)),
     claims: [...entriesIn(top, main).entries, ...entriesIn(top).entries].filter((e) => e.branch).map((e) => [e.id, e.branch]),
     tree: lines(git(top, 'ls-tree', '-r', '--name-only', main)), trees: new Map([...reg.entries.filter((e) => !e.done && e.owns.length).map((e) => [e.branch, lines(git(top, 'ls-tree', '-r', '--name-only', remote(e.branch)))])]),
     pulls: pulls?.map((p) => ({ number: p.number, state: p.state, draft: p.draft, merged: !!p.merged_at, head: p.head.ref, labels: p.labels.map((l) => l.name.toLowerCase()) })) ?? null,
@@ -80,16 +82,18 @@ export function one(r, branch) {
   if (!name) throw new Error('No branch is checked out: name one with --branch.');
   if (!mine && !git(top, 'rev-parse', '-q', '--verify', head)) throw new Error(`origin has no branch ${name} here: run \`git fetch origin\`.`);
   const base = git(top, 'merge-base', remote(MAIN), head); if (!base) throw new Error(`Where ${name} left main cannot be seen: run \`git fetch --unshallow origin\`.`);
-  const reg = register(r), entry = reg.of(name), saved = zero(git(top, 'diff', '--name-only', '-z', base, head)), files = mine ? mineSince(r) : saved;
+  const reg = register(r), like = template(top), had = reg.of(name), entry = had && filled(had, like), saved = zero(git(top, 'diff', '--name-only', '-z', base, head)), files = mine ? mineSince(r) : saved;
   const stopped = ticked(entry?.f['stopped at']).find((x) => /^[0-9a-f]{7,40}$/.test(x)), known = !!stopped && git(top, 'merge-base', '--is-ancestor', stopped, head) !== null;
   const later = known ? new Set([...zero(git(top, 'diff', '--name-only', '-z', stopped, head)), ...(mine ? r.changed.map((f) => f.path) : [])]) : new Set();
-  const text = (p) => (mine ? read(top, p) : git(top, 'show', `${head}:${p}`)), states = (t) => new Map(queue(t).map((q) => [q.id, q.state]));
+  const text = (p) => (mine ? read(top, p) : git(top, 'show', `${head}:${p}`)), items = (t) => queue(t), states = (q) => new Map(q.map((x) => [x.id, x.state])), ids = (t) => parseRegister(t).entries.map((e) => e.id);
+  const onMain = items(git(top, 'show', `${remote(MAIN)}:${QUEUE}`)), before = ids(git(top, 'show', `${base}:${REGISTER}`));
   const added = lines(git(top, 'diff', '-U0', base, head, '--', ':(glob)**/*.test.ts', ':(glob)**/test_*.py')); let file; const skips = new Set();
   for (const l of added) if (l.startsWith('+++ ')) file = l.slice(6); else if (/^\+.*\b(it|test|describe)\.(skip|only|todo)\s*\(|^\+.*@(unittest|pytest\.mark)\.skip/.test(l)) skips.add(file);
   return {
     branch: name, head: git(top, 'rev-parse', head), base, files, unsaved: mine ? r.changed.length : 0, deleted: zero(git(top, 'diff', '--name-only', '--diff-filter=D', '-z', base, head)),
     entry, entries: reg.entries, roles: reg.roles, stopped, known, since: files.filter((f) => later.has(f) && riskOf(f) !== 'docs'), skips: [...skips],
-    queue: { main: states(git(top, 'show', `${remote(MAIN)}:${QUEUE}`)), here: states(text(QUEUE)) }, register: parseRegister(text(REGISTER)).entries.map((e) => e.id),
+    queue: { main: states(onMain), here: states(items(text(QUEUE))), branch: new Map(onMain.map((q) => [q.id, /branch `([^`]+)`/.exec(q.authorisation)?.[1]])) },
+    register: ids(text(REGISTER)).filter((x) => !before.includes(x)), // those from before the register was split are not this branch's doing
     ...distance(top, head),
   };
 }

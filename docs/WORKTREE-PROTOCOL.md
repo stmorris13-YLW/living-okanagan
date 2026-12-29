@@ -93,12 +93,16 @@ that throw away uncommitted work, or commits GitHub does not have, are stopped w
 | a pull request | opening that one; taking it out of draft, or its `hold` off, if they say so | its merge |
 | the merge | that pull request going to `main`, as it was when they approved it, and so live | anything pushed to it afterwards, a map release, the next pull request |
 
-**No agent decides on a merge, or approves one.** The user merges in one of two ways, both by their own hand on GitHub:
+**No agent decides on a merge, or approves one.** The user merges by their own hand on GitHub, in one of two ways:
 
-- **They press Merge.** Always possible, and the only way for what is left to them, below.
+- **They press Merge.** The only way for what is left to them, below. Once `main` is protected, GitHub allows it when the check `passed` has succeeded.
 - **They add the label `merge-approved`.** The workflow `auto-merge` then merges the pull request by itself, once all of this is so **[check]**: it goes from this repository to `main`; it is not a
-  draft and has no `hold`; GitHub's record shows that the owner put the label on themselves, not an agent under their name; nothing was pushed after that; `check` has passed on its last commit, with main as it
-  is now; it does not conflict; and it changes nothing that is left to the user.
+  draft and has no `hold`; GitHub's record shows that the owner put the label on, and not through an app, which is how cloud agents act under their name; nothing was pushed after that, and it was not turned to another base; the
+  checks that the label set off have passed, with main as it is now; it does not conflict; and it changes nothing that is left to the user.
+
+One rule from before stands beside this: the integration owner's session may carry out a merge that the user asked it for, for that pull request, by a question that the user answers **[hook]**. That is the user's decision too, given in words.
+
+**What GitHub cannot tell**: an agent on the owner's own computer that uses the owner's own login or token looks like the owner. There the hooks stop Claude Code, and for any other agent it is a rule and nothing more.
 
 Automatic merging is the user's decision of 25 December 2026. Until the label came in, on the user's request of 29 December 2026 to define what sets it off, any ready pull request was merged, and an agent could open one.
 
@@ -106,7 +110,7 @@ Automatic merging is the user's decision of 25 December 2026. Until the label ca
 - No agent puts `merge-approved` on, for anyone **[hook]**. One that an agent did put on does not count. If something is pushed after the approval, the user takes the label off and puts it on again.
 - Keep a pull request a draft, or label it `hold`, while anything is open: a look on screen, a map release it needs, an agreement with another workstream. The workflow cannot see these.
 - The workflow leaves some to the user, who merges them by hand on GitHub: a `tiles.env`, `render.yaml`, the workflows and governance checks, these rules and the hooks, the roles in the register, and
-  anything from someone else. If main has moved since the checks ran, it waits for "Update branch". The status `auto-merge` on the pull request says why it was left.
+  anything from someone else. If main has moved since the checks ran, it asks for the label again, and that checks it anew. The status `auto-merge` on the pull request says why it was left.
 - No session merges to main itself, unless it is the integration owner and the user says so for that pull request. Everyone else is stopped **[hook]**; the integration owner's
   merge brings up a question to the user **[hook]**.
 - One branch's unfinished work is not merged, pulled or picked into another's **[hook]**.
@@ -214,7 +218,8 @@ deletes a branch, or says so for that branch by name.
 
 Run the audit before asking for integration, after a release, and when records seem to disagree. A record is corrected by whoever keeps it; what conflicts, or needs a decision, goes to the user. What the checks go by is in `tools/governance/`.
 
-They cannot see whether a yes was really given, a review really made, or a test really run: they see that somebody put their name to it, where it can be read and compared. An entry from before these rows existed (Kind: `transition`) is noted, not failed.
+They cannot see whether a yes was really given, a review really made, or a test really run: they see that somebody put their name to it, where it can be read and compared. For work from before the register (Kind: `transition`) what is missing is noted, not failed. Any other entry needs the
+rows for authorisation and handover before its next pull request, also when it was written before 29 December 2026. A draft is told what is missing, and a branch made by GitHub's Revert button needs none of it.
 
 ## Work that began before this
 

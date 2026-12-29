@@ -9,8 +9,8 @@ const label = (over: any = {}) => ({ event: 'labeled', label: { name: 'merge-app
 const world = (over: any = {}) => {
   const w = {
     pr: { number: 1, title: 'A bridge', state: 'open', draft: false, base: { ref: 'main', repo: REPO }, head: { sha: 'abc', ref: 'feature/bridge', repo: REPO }, user: { login: 'me' }, labels: [{ name: 'merge-approved' }], changed_files: 1, mergeable: true, ...over.pr },
-    files: over.files ?? ['web/src/a.ts'], run: over.run === null ? [] : [{ status: 'completed', conclusion: 'success', created_at: '2026-12-25T10:00:00Z', head_branch: 'feature/bridge', ...over.run }, ...(over.runs ?? [])],
-    events: over.events ?? [label()],
+    files: over.files ?? ['web/src/a.ts'], run: over.run === null ? [] : [{ status: 'completed', conclusion: 'success', created_at: '2026-12-25T10:06:00Z', ...over.run }],
+    events: over.events ?? [label()], pushed: over.pushed ?? '2026-12-25T10:00:00Z',
     main: over.main ?? '2026-12-25T09:00:00Z', behind: over.behind ?? 0, register: over.register ?? {}, statuses: over.statuses ?? [], wrote: [] as [string, any][],
   };
   const api = async (path: string, { method = 'GET', body }: any = {}) => {
@@ -18,6 +18,7 @@ const world = (over: any = {}) => {
     if (path.startsWith('pulls?')) return over.none ? [] : [w.pr];
     if (path.includes('/files')) { const page = Number(/&page=(\d+)/.exec(path)![1]); return w.files.slice((page - 1) * 100, page * 100).map((f: any) => (typeof f === 'string' ? { filename: f } : f)); }
     if (path.includes('/events')) { const page = Number(/&page=(\d+)/.exec(path)![1]); return w.events.slice((page - 1) * 100, page * 100); }
+    if (path.startsWith('activity')) { expect(path).toContain('ref=refs%2Fheads%2Ffeature%2Fbridge&'); return w.pushed === 'unknown' ? [] : [{ activity_type: 'push', timestamp: w.pushed }]; }
     if (path.startsWith('pulls/')) return w.pr;
     if (path.includes('/runs')) { expect(path).toContain('head_sha=abc'); return { workflow_runs: w.run }; }
     if (path.endsWith('/status')) return { statuses: w.statuses };
@@ -72,13 +73,16 @@ describe('the user\'s approval', () => {
     expect(await why({ events: [label({ label: { name: 'enhancement' } })] })).toMatch(/does not say who/);
     expect(await why({ events: [...Array.from({ length: 150 }, () => ({ event: 'renamed' })), label()] })).toBe('merge');
   });
-  it('covers what the branch was then, and nothing pushed since', async () => {
-    expect(await why({ events: [label({ created_at: '2026-12-25T09:59:00Z' })] })).toMatch(/changed after you approved/);
-    expect(await why({ events: [label(), { event: 'head_ref_force_pushed', created_at: '2026-12-25T10:06:00Z' }] })).toMatch(/changed after you approved/);
-    // the checks ran again after the approval, on the same commit: it was seen first before
-    expect(await why({ run: { created_at: '2026-12-25T10:06:00Z' }, runs: [{ created_at: '2026-12-25T10:00:00Z', head_branch: 'feature/bridge' }] })).toBe('merge');
-    // the commit was checked earlier, but on another branch
-    expect(await why({ run: { created_at: '2026-12-25T10:06:00Z' }, runs: [{ created_at: '2026-12-25T08:00:00Z', head_branch: 'feature/else' }] })).toMatch(/changed after you approved/);
+  it('covers what the pull request was then, and nothing pushed since', async () => {
+    expect(await why({ pushed: '2026-12-25T10:05:30Z' })).toMatch(/changed after you approved/); expect(await why({ pushed: '2026-12-25T10:05:00Z' })).toMatch(/changed after you approved/); // the same second: cannot be told
+    // a commit that was checked long ago, taken back, and pushed again after the approval: what counts is the push, not the commit's age
+    expect(await why({ pushed: '2026-12-25T10:05:30Z', run: { created_at: '2026-12-25T10:07:00Z' } })).toMatch(/changed after you approved/);
+    expect(await why({ pushed: 'unknown' })).toMatch(/does not say when/);
+    const turned = (created_at: string) => ({ event: 'base_ref_changed', created_at, performed_via_github_app: { slug: 'claude' } });
+    expect(await why({ events: [label(), turned('2026-12-25T10:05:30Z')] })).toMatch(/changed after you approved/); expect(await why({ events: [turned('2026-12-25T10:04:00Z'), label()] })).toBe('merge');
+  });
+  it('waits for the checks it sets off, which join the branch with main as it is', async () => {
+    expect(await why({ run: { created_at: '2026-12-25T10:04:00Z' } })).toMatch(/checks that your approval sets off/); expect(await why({ run: { created_at: '2026-12-25T10:05:00Z' } })).toBe('merge');
   });
   it('does not open what is left to the user, or what is held', async () => {
     expect(await why({ files: ['render.yaml'] })).toMatch(/by hand/); expect(await why({ pr: { draft: true } })).toMatch(/draft/); expect(await why({ run: { conclusion: 'failure' } })).toMatch(/did not pass/);

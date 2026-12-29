@@ -38,8 +38,11 @@ export function audit(f) {
   const open = f.entries.filter((e) => !e.done), id = (e) => e.id;
 
   // ---- main, the branches and the register ----
+  /** a branch that is not here may only not have been fetched: GitHub is asked before it is called gone */
+  const gone = (b) => !at.has(b) && b !== 'main' && !!f.heads && !f.heads.has(b), hidden = (names) => names.filter((b) => !at.has(b) && b !== 'main' && !gone(b));
   area('workstreams', `${plural(f.entries.length, 'entry', 'entries')}, and each names a branch that exists and says of main what is so`, (say) => {
-    for (const e of f.entries) if (e.branch && !at.has(e.branch)) say(e.done ? 'stale' : 'conflict', `${e.id} names the branch ${tick(e.branch)}, which is not on GitHub.`, 'find out whether it was renamed, deleted or never pushed.');
+    const away = hidden(f.entries.map((e) => e.branch).filter(Boolean)); if (away.length) say('unknown', `Not fetched here: ${list(away.map(tick))}.`, 'git fetch origin');
+    for (const e of f.entries) if (e.branch && gone(e.branch)) say(e.done ? 'stale' : 'conflict', `${e.id} names the branch ${tick(e.branch)}, which is not on GitHub.`, 'find out whether it was renamed, deleted or never pushed.');
     const none = f.entries.filter((e) => at.get(e.branch)?.onMain && !at.get(e.branch).fresh && /^none\b/i.test(e.f['on main'] ?? ''));
     if (none.length) say('stale', `"On main: none", but every commit of the branch is on main: ${list(none.map(id))}.`, 'each brings its own entry up to date when it next works, or the user has it done.');
     const lag = f.entries.filter((e) => e.done && at.get(e.branch) && !at.get(e.branch).onMain);
@@ -51,14 +54,15 @@ export function audit(f) {
   area('ownership', 'no file has two owners, and every owned file exists', (say) => {
     open.forEach((a, i) => { for (const b of open.slice(i + 1)) for (const p of a.owns) { const q = b.owns.find((x) => overlap(p, x)); if (q) say('conflict', `${a.id} and ${b.id} both own ${tick(p)}.`, 'the user says which.'); } });
     const by = new Map(); for (const [bid, branch] of f.claims) by.set(branch, (by.get(branch) ?? new Set()).add(bid)); for (const [branch, ids] of by) if (ids.size > 1) say('conflict', `${[...ids].join(' and ')} both name the branch ${tick(branch)}.`, 'one branch belongs to one workstream.');
-    for (const e of open) { const gone = e.owns.filter((p) => !(f.trees.get(e.branch) ?? f.tree).some((x) => matches(x, p)) && !f.tree.some((x) => matches(x, p))); if (gone.length) say('stale', `${e.id} owns ${list(gone.map(tick))}, which does not exist.`, 'correct the row Owns.'); }
+    for (const e of open) { const lost = e.owns.filter((p) => !(f.trees.get(e.branch) ?? f.tree).some((x) => matches(x, p)) && !f.tree.some((x) => matches(x, p))); if (lost.length) say('stale', `${e.id} owns ${list(lost.map(tick))}, which does not exist.`, 'correct the row Owns.'); }
     for (const [role, who] of Object.entries(f.roles)) { const e = f.entries.find((x) => x.id === who); if (e?.done || (who && !e)) say('decision', `The role "${role === 'tiles' ? 'map-release owner' : 'integration owner'}" is with ${who}, which is ${e ? e.status : 'no workstream'}. The hooks still give that branch the role.`, 'name the next one under "Roles" in the register, or write that nobody has it.'); }
   });
   const classes = branches(f);
   area('branches', `each of the ${plural(classes.length, 'branch', 'branches')} has a class`, (say) => {
     const hid = classes.filter((b) => b.shallow); if (hid.length) say('unknown', `This clone is shallow, and hides where these left main: ${list(hid.map((b) => tick(b.name)))}.`, 'git fetch --unshallow origin');
     for (const b of classes) if (b.ask) say('decision', `${tick(b.name)}: ${b.why}.`, `${b.ask} Then ${b.id ? 'its entry, or ' : ''}the table of branches in the register says so.`);
-    for (const name of f.recorded.keys()) if (!at.has(name)) say('stale', `The register's table of branches lists ${tick(name)}, which is not on GitHub.`, 'take the row out, if the user deleted it.');
+    const away = hidden([...f.recorded.keys()]); if (away.length) say('unknown', `Not fetched here: ${list(away.map(tick))}.`, 'git fetch origin');
+    for (const name of f.recorded.keys()) if (gone(name)) say('stale', `The register's table of branches lists ${tick(name)}, which is not on GitHub.`, 'take the row out, if the user deleted it.');
   });
 
   // ---- pull requests, issues and the queue ----
@@ -102,15 +106,16 @@ export function audit(f) {
   });
 
   // ---- how work reaches main ----
-  area('merge policy', `the documents and the automation say the same: nothing merges by itself without "${APPROVED}" from the user's own hand`, (say) => {
-    for (const [doc, text] of f.policy) { const lacks = [APPROVED, HOLD].filter((w) => !text?.includes(w)); if (lacks.length) say('conflict', `${doc} does not mention ${list(lacks.map((w) => `"${w}"`))}, which the automation goes by.`, 'say the same there as in "Integration" in the protocol.'); }
+  area('merge policy', `the automation on main asks for "${APPROVED}" and is switched on, and each document on merging names that label and "${HOLD}". Whether their sentences agree takes reading`, (say) => {
+    for (const [doc, text] of f.policy) { const lacks = [APPROVED, HOLD].filter((w) => !new RegExp(`(?<![\\w-])${w}(?![\\w-])`).test(text ?? '')); if (lacks.length) say('conflict', `${doc} does not mention ${list(lacks.map((w) => `"${w}"`))}, which the automation goes by.`, 'say the same there as in "Integration" in the protocol.'); }
     if (!f.mainApproves) say('decision', `On main, the automation still merges a ready pull request without the user's approval on it. The rule with "${APPROVED}" counts from when it is merged.`, 'merge it by hand, or say that the old rule stays.');
     if (f.workflow === null) say('unknown', 'Whether the workflow auto-merge is switched on could not be looked up.'); else if (f.workflow !== 'active') say('conflict', `The documents describe the workflow auto-merge, and on GitHub it is ${f.workflow}.`, 'switch it on, or say in the protocol that it is off.');
   });
-  for (const [branch, want] of Object.entries(f.rulesets)) area(`protection of ${branch}`, `GitHub enforces: ${list(want.map((r) => r.type))}`, (say) => {
+  for (const [branch, want] of Object.entries(f.rulesets)) area(`protection of ${branch}`, `GitHub enforces what .github/rulesets/${branch}.json asks for: ${list(want.map((r) => r.type))}`, (say) => {
     const have = f.protection?.[branch]; if (!have) return say('unknown', `GitHub did not say how ${tick(branch)} is protected.`);
     const lacks = want.filter((r) => !have.some((h) => h.type === r.type)); if (lacks.length === want.length && !have.length) say('decision', `${tick(branch)} is not protected on GitHub. Nothing but the hooks and good will stops a direct push, a forced push or its deletion.`, `the owner imports .github/rulesets/${branch}.json: Settings > Rules > Rulesets > New ruleset > Import a ruleset.`);
     else if (lacks.length) say('conflict', `GitHub's rules for ${tick(branch)} lack: ${list(lacks.map((r) => r.type))}.`, `compare them with .github/rulesets/${branch}.json.`);
+    for (const r of want) for (const [k, v] of Object.entries(r.parameters ?? {})) { const h = have.find((x) => x.type === r.type)?.parameters?.[k]; if (have.some((x) => x.type === r.type) && k !== 'required_status_checks' && JSON.stringify(h) !== JSON.stringify(v)) say('conflict', `GitHub's rule ${r.type} for ${tick(branch)} has ${k} ${JSON.stringify(h) ?? 'not set'}, not ${JSON.stringify(v)}.`, `change it there, or in .github/rulesets/${branch}.json.`); }
     for (const r of want) { const h = have.find((x) => x.type === r.type), names = (x) => (x?.parameters?.required_status_checks ?? []).map((c) => c.context); const off = h ? names(r).filter((c) => !names(h).includes(c)) : []; if (off.length) say('conflict', `GitHub does not require the check ${list(off.map(tick))} on ${tick(branch)}.`, `compare the rule with .github/rulesets/${branch}.json.`); }
   });
   return { findings: out, branches: classes };

@@ -92,18 +92,20 @@ jobs:
       - if: always()
         run: docker logs app 2>&1 | tail -20 || true
 
-  # Who builds this, on whose word, and what was checked: docs/WORKTREE-PROTOCOL.md. A fork's pull request has no workstream
-  # here, and is merged by hand only.
+  # Who builds this, on whose word, and what was checked: docs/WORKTREE-PROTOCOL.md. A draft is only told what is still
+  # missing. A run started by hand on a branch is judged like a pull request: `passed` means the same however it came about.
+  # A fork's pull request has no workstream here, and is merged by hand only.
   governance:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: The other branches, whose entries are read there. Not `tiles`, which holds the packed maps
         run: git fetch -q --unshallow origin '+refs/heads/*:refs/remotes/origin/*' '^refs/heads/tiles'
-      - run: node tools/governance.mjs check --pr --branch "$BRANCH"
+      - run: node tools/governance.mjs check $AS --branch "$BRANCH"
         env:
-          BRANCH: ${{ github.head_ref }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          AS: ${{ !github.event.pull_request.draft && '--pr' || '' }}
 
   # One name for all of the above, whatever cities there are: what GitHub's protection of main can ask for
   passed:

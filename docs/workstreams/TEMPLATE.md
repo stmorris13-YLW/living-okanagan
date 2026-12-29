@@ -25,4 +25,4 @@
 | Reviewed | who or what other than its builder checked it, and what came out |
 | Defects | faults that are known, or "none known" |
 | Decisions | what the user has to decide, or "none" |
-| Ready to integrate | yes, or no and why |
+| Ready to integrate | no, and why; or yes |

@@ -12,7 +12,7 @@ import { check, overlap, recorded } from '../tools/governance/check.mjs';
 // @ts-expect-error a plain script, without types
 import { POLICY, queue, recorded as table, standing } from '../tools/governance/facts.mjs';
 // @ts-expect-error a plain script, without types
-import { BRANCH, HANDOVER, RISK, classify, commands, riskOf } from '../tools/governance/policy.mjs';
+import { BRANCH, HANDOVER, RISK, classify, commands, empty, filled, riskOf } from '../tools/governance/policy.mjs';
 // @ts-expect-error a plain script, without types
 import { parseRegister } from '../.claude/hooks/lib/repo.mjs';
 
@@ -54,6 +54,7 @@ describe('a branch that is up for integration', () => {
     const rows = { 'Queue item': '`Q004`' }, q = (main?: string, here = main) => ({ rows, queue: { main: new Map(main ? [['Q004', main]] : []), here: new Map(here ? [['Q004', here]] : []) } });
     for (const s of ['proposed', 'ready', 'queued', 'blocked']) expect(found(q(s)), s).toEqual(['error authorised']);
     expect(found(q('authorised'))).toEqual([]); expect(found(q('authorised', 'review'))).toEqual([]);
+    const at = (b: string) => { const x = q('authorised'); return { ...x, queue: { ...x.queue, branch: new Map([['Q004', b]]) } }; }; expect(found(at('feature/bridge'))).toEqual([]); expect(found(at('feature/other'))).toEqual(['warn authorised']);
     expect(found(q('proposed', 'authorised'))).toEqual(['warn authorised']); expect(found(q())).toEqual(['error authorised']); expect(found({ rows: { 'Queue item': undefined } })).toEqual(['warn authorised']);
   });
   it('has a handover, of the commit that it is', () => {
@@ -68,6 +69,15 @@ describe('a branch that is up for integration', () => {
     expect(found({ files: ['docs/KELOWNA.md'], rows: { Tests: undefined } })).toEqual([]);
     expect(found({ rows: { Tests: 'types and all tests pass', Reviewed: undefined } })).toEqual(['warn validated']);
   });
+  it('tells an answer from none', () => {
+    for (const s of [undefined, '', '-', 'none', 'none yet', 'no', 'no: nobody could', 'not run', 'nobody yet', 'unknown']) expect(empty(s), s).toBe(true);
+    for (const s of ['No faults found: read by a second agent', 'No failures: 492 passed', 'a second agent']) expect(empty(s), s).toBe(false);
+  });
+  it('does not take the template for an answer', () => {
+    const t = parseRegister(read('docs/workstreams/TEMPLATE.md').replace(/^# /, '### ')).entries[0], e = filled({ ...t, f: { ...t.f, branch: '`feature/bridge`', authorisation: YES } }, t);
+    expect(e.missing).toEqual(expect.arrayContaining(['Task', 'Owner', 'Owns', 'Interfaces'])); expect(found({ entry: e, files: ['server/src/main.ts'] })).toEqual(expect.arrayContaining(['error registered', 'error handover', 'error validated']));
+  });
+  it('lets what GitHub\'s Revert button makes through', () => { expect(found({ entry: null, branch: 'revert-36-claude/wind-off' })).toEqual(['warn registered']); });
   it('leaves the files of others alone, unless it was agreed', () => {
     const other = entry('WS-OTHER', { Branch: '`feature/other`', Owns: '`web/src/ui/`' }), e = entry('WS-BRIDGE');
     expect(found({ entry: e, entries: [e, other] })).toEqual(['error ownership']);
@@ -89,7 +99,7 @@ describe('a branch that is up for integration', () => {
 const branch = (name: string, over: any = {}) => ({ name, sha: 'abc1234567', date: '2026-12-25', related: true, ahead: 0, behind: 3, onMain: true, fresh: false, docsOnly: false, ...over });
 const out = { onMain: false, ahead: 2 };
 const world = (over: any = {}) => ({
-  branches: [branch('feature/bridge')], entries: [entry('WS-BRIDGE', { Status: 'complete', 'On main': 'all of it (pull request 7)' })], roles: {}, standing: [], recorded: new Map(), claims: [], queue: [], tree: ['web/src/ui/bridge.ts'], trees: new Map(),
+  branches: [branch('feature/bridge')], entries: [entry('WS-BRIDGE', { Status: 'complete', 'On main': 'all of it (pull request 7)' })], roles: {}, heads: new Set(['feature/bridge']), standing: [], recorded: new Map(), claims: [], queue: [], tree: ['web/src/ui/bridge.ts'], trees: new Map(),
   pulls: [{ number: 7, state: 'closed', draft: false, merged: true, head: 'feature/bridge', labels: [] }], issues: [], release: { file: 'm-1.tar', version: '1', live: '1', onTiles: true, told: true },
   policy: [['CLAUDE.md', 'hold, merge-approved']], mainApproves: true, workflow: 'active', rulesets: { main: [{ type: 'deletion' }] }, protection: { main: [{ type: 'deletion' }] }, ...over,
 });
@@ -100,7 +110,9 @@ describe('the audit', () => {
   it('holds the workstreams against the branches', () => {
     const e = (rows: any) => [entry('WS-BRIDGE', rows)];
     expect(finds({ entries: e({ Status: 'active', 'On main': 'none' }) })).toEqual(['stale workstreams', 'decision workstreams']);
-    expect(finds({ branches: [] })).toEqual(['stale workstreams']); expect(finds({ branches: [], entries: e({ 'On main': 'all' }) })).toEqual(['conflict workstreams']);
+    expect(finds({ branches: [], heads: new Set() })).toEqual(['stale workstreams']); expect(finds({ branches: [], heads: new Set(), entries: e({ 'On main': 'all' }) })).toEqual(['conflict workstreams']);
+    for (const heads of [null, new Set(['feature/bridge'])]) expect(finds({ branches: [], heads })).toEqual(['unknown workstreams']); // not fetched is not gone
+    const row = new Map([['tiles', { class: BRANCH.archive, why: 'maps' }]]); expect(finds({ recorded: row })).toEqual(['stale branches']); expect(finds({ recorded: row, heads: new Set(['feature/bridge', 'tiles']) })).toEqual(['unknown branches']);
     expect(finds({ branches: [branch('feature/bridge', out)] })).toEqual(['conflict workstreams', 'decision branches']);
     expect(finds({ standing: [{ branch: 'feature/bridge', sha: 'def4567' }] })).toEqual(['stale workstreams']); expect(finds({ standing: [{ branch: 'feature/bridge', sha: 'abc1234' }] })).toEqual([]);
   });
@@ -125,8 +137,9 @@ describe('the audit', () => {
     const r = world().release; expect(finds({ release: { ...r, onTiles: false } })).toEqual(['conflict release']); expect(finds({ release: { ...r, live: '0' } })).toEqual(['stale release']); expect(finds({ release: { ...r, live: null, onTiles: null } })).toEqual(['unknown release', 'unknown release']);
   });
   it('holds the documents against the automation, and GitHub\'s protection against what it should be', () => {
-    expect(finds({ policy: [['CLAUDE.md', 'a ready one merges by itself']] })).toEqual(['conflict merge policy']); expect(finds({ mainApproves: false })).toEqual(['decision merge policy']); expect(finds({ workflow: 'disabled_manually' })).toEqual(['conflict merge policy']); expect(finds({ workflow: null })).toEqual(['unknown merge policy']);
+    expect(finds({ policy: [['CLAUDE.md', 'a ready one merges by itself']] })).toEqual(['conflict merge policy']); expect(finds({ policy: [['CLAUDE.md', 'the threshold is merge-approved']] })).toEqual(['conflict merge policy']); expect(finds({ mainApproves: false })).toEqual(['decision merge policy']); expect(finds({ workflow: 'disabled_manually' })).toEqual(['conflict merge policy']); expect(finds({ workflow: null })).toEqual(['unknown merge policy']);
     expect(finds({ protection: { main: [] } })).toEqual(['decision protection of main']); expect(finds({ protection: { main: null } })).toEqual(['unknown protection of main']);
+    const pr = (n: number) => [{ type: 'pull_request', parameters: { required_approving_review_count: n } }]; expect(finds({ rulesets: { main: pr(0) }, protection: { main: pr(0) } })).toEqual([]); expect(finds({ rulesets: { main: pr(0) }, protection: { main: pr(1) } })).toEqual(['conflict protection of main']);
     const want = [{ type: 'deletion' }, { type: 'required_status_checks', parameters: { required_status_checks: [{ context: 'passed' }] } }]; expect(finds({ rulesets: { main: want } })).toEqual(['conflict protection of main']);
     expect(finds({ rulesets: { main: want }, protection: { main: [want[0], { type: 'required_status_checks', parameters: { required_status_checks: [{ context: 'old' }] } }] } })).toEqual(['conflict protection of main']);
   });
@@ -166,7 +179,7 @@ describe('what the programs go by', () => {
   });
   it('is checked on every pull request, and all checks meet in the one that protection asks for', () => {
     const yml = read('.github/workflows/check.yml'), jobs = [...yml.split('\njobs:\n')[1]!.matchAll(/^ {2}([\w-]+):$/gm)].map((m) => m[1]);
-    expect(yml).toContain('node tools/governance.mjs check --pr --branch "$BRANCH"'); expect(/\n {2}passed:[\s\S]*?needs: \[([^\]]+)\]/.exec(yml)![1]!.split(', ').sort()).toEqual(jobs.filter((j) => j !== 'passed').sort());
+    expect(yml).toContain('node tools/governance.mjs check $AS --branch "$BRANCH"'); expect(yml).toContain("!github.event.pull_request.draft && '--pr'"); expect(yml).toContain("github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'"); expect(/\n {2}passed:[\s\S]*?needs: \[([^\]]+)\]/.exec(yml)![1]!.split(', ').sort()).toEqual(jobs.filter((j) => j !== 'passed').sort());
     const rules = JSON.parse(read('.github/rulesets/main.json')).rules; expect(rules.find((r: any) => r.type === 'required_status_checks').parameters.required_status_checks[0].context).toBe('passed');
     // everything is opened under the owner's name, and nobody can approve their own: one required review would stop all merging
     expect(rules.find((r: any) => r.type === 'pull_request').parameters).toMatchObject({ required_approving_review_count: 0, allowed_merge_methods: ['merge'] });

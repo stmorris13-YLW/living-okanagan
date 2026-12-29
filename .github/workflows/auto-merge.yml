@@ -18,7 +18,7 @@ on:
         type: boolean
         default: true
 permissions:
-  contents: write       # merge
+  contents: write       # merge, and read when a branch was last pushed to
   pull-requests: write  # merge
   issues: read          # who put the approval on
   statuses: write       # say on the pull request why it is not merged

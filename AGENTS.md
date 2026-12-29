@@ -14,5 +14,5 @@ What is different for you: the hooks that CLAUDE.md speaks of run only in Claude
 
 To build a feature, follow [.claude/skills/living-ok-build/SKILL.md](.claude/skills/living-ok-build/SKILL.md) as a document: where it says `$ARGUMENTS`, read what the user asked for.
 
-You act on GitHub under the user's name. Never merge a pull request, push to `main`, or add the label `merge-approved`: that label is the user's approval, and only their own hand gives it. Open a pull request, take one out of draft or take off its `hold` label
+You act on GitHub under the user's name. Never merge a pull request, push to `main`, or add the label `merge-approved`: that label is the user's approval, and only their own hand gives it, also where GitHub could not tell the difference. (The protocol's exception for an integration owner needs a hook that asks the user, so it is not for you.) Open a pull request, take one out of draft or take off its `hold` label
 only on the user's word.

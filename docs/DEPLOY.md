@@ -87,7 +87,8 @@ They are ready in `.github/rulesets/`, for GitHub to import: on the repository's
 - **"Require branches to be up to date" is off.** `auto-merge` makes sure itself that the checks ran with main as it is. For merges by hand, GitHub shows when a branch is behind: press "Update branch" first.
 - **An automatic merge still works**, because the workflow merges by pull request like anyone. So does the branch `satellites`, which its workflow overwrites and which is left unprotected for that reason.
 - **It cannot tell an agent from the owner.** An agent that merges under the owner's name gets through once the checks pass. The hooks stop Claude Code from that; for others it is a rule, and it shows in the pull request's record.
-- **To undo it**, in an emergency: the same page, the ruleset, Enforcement status > Disabled.
+- **To take a change back**, press Revert on its pull request and merge that when `passed` is green: it needs no workstream.
+- **To undo the protection**, in an emergency: the same page, the ruleset, Enforcement status > Disabled.
 
 Two more settings, under Settings > Actions > General, can be read by the owner only: "Workflow permissions" is best on "Read repository contents", because each workflow here asks for what it needs; and "Allow GitHub Actions to create and approve pull
 requests" is best off.

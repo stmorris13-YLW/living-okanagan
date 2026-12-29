@@ -330,7 +330,7 @@ function api(path, write, body, ctx, tool) { // GitHub's own ways to change main
   const p = m[2].replace(/\?.*$/, ''), at = place(ctx, false, tool); if (!at) return; const { r, branch } = at;
   const ref = /^git\/refs\/heads\/(.+)$/.exec(p)?.[1], named = /\bbranch=([^\s&]+)/.exec(body)?.[1] ?? /"branch"\s*:\s*"([^"]+)"/.exec(body)?.[1];
   if (/^pulls\/[^/]+\/(merge|ccr\/auto_merge)$/.test(p) || p === 'merges' || p === 'merge-upstream') integration(r, branch, `Merging through GitHub (${p})`);
-  else if (/^issues\b/.test(p) && APPROVED.test(body)) approving();
+  else if (/^issues\/[^/]+\/labels\b/.test(p) ? APPROVED.test(body) : /^issues(\/\d+)?$/.test(p) && /\blabels\b[^&]{0,80}merge-approved/i.test(body)) approving();
   else if (ref === MAIN) stop('Moving main through GitHub.', 'use a pull request.');
   else if (ref === TILES) mapRelease(r, branch, 'Moving the tiles branch through GitHub');
   else if (ref && write === 'DELETE') stop(`Deleting the branch ${ref} on GitHub.`, 'leave it to the user.');

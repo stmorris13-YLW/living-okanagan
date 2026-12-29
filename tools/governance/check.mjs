@@ -18,6 +18,8 @@ export function check(c, { pr = false } = {}) {
   const classes = classify(c.files), docsOnly = classes.every((k) => k.risk === 'docs');
   if (!c.files.length) return out;
 
+  // GitHub's Revert button names its branch so. Taking something back must not wait for paperwork, and it is still the user who merges
+  if (!e && /^revert-\d+-/.test(c.branch)) { add('warn', 'registered', `\`${c.branch}\` takes a pull request back, and needs no workstream for that.`, 'see that it does only that.'); return out; }
   if (!e) {
     add(docsOnly ? 'warn' : 'error', 'registered', `No workstream has the branch \`${c.branch}\`.`, `copy ${WORKSTREAMS}/TEMPLATE.md to ${WORKSTREAMS}/WS-NAME.md, fill it in, and push it.`);
     if (docsOnly) return out; // a word put right in a document needs no more than this
@@ -31,6 +33,7 @@ export function check(c, { pr = false } = {}) {
       const main = c.queue.main.get(item), here = c.queue.here.get(item);
       if (!main && !here) add('error', 'authorised', `${item} is not in docs/WORK-QUEUE.md.`, 'name the right item, or write "none" and why.');
       else if (!YES.includes(main) && YES.includes(here)) add('warn', 'authorised', `${item} is authorised in this branch's queue, but not on main (${main ?? 'no such row'}). A branch cannot authorise itself: whoever merges this confirms it.`, 'say so in the pull request.');
+      else if (YES.includes(main) && c.queue.branch?.get(item) && c.queue.branch.get(item) !== c.branch) add('warn', 'authorised', `${item} is authorised for the branch \`${c.queue.branch.get(item)}\`, not for this one.`, 'make sure that the user meant this work too, and say so under Authorisation.');
       else if (!YES.includes(main ?? here)) add('error', 'authorised', `${item} is \`${main ?? here}\` in the queue, which is no permission.`, 'ask the user for their yes to that item and its scope.');
     } else if (blank(e.f['queue item'])) add('warn', 'authorised', `${e.id} does not say which queue item it belongs to.`, 'write its Q number in the row Queue item, or "none" and why.');
 

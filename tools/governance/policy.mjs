@@ -38,7 +38,13 @@ export function commands(files) {
 /** What a handover adds to a workstream's entry. Everything else it needs stands there already, or git knows it. */
 export const HANDOVER = ['Stopped at', 'Done', 'Not done', 'Defects', 'Decisions', 'Ready to integrate'];
 /** nothing there, or a word for nothing. For rows where "none" is no answer */
-export const empty = (s) => blank(s) || /^(none|not|no|nobody)\b/i.test(s.trim());
+export const empty = (s) => blank(s) || !/\w/.test(s) || /^((none|nobody|not)\b|no\s*($|[.,;:(]))/i.test(s.trim());
+/** An entry without what still stands there from the template: that was never filled in */
+export function filled(e, template) {
+  const left = Object.entries(e.f).filter(([k, v]) => !['status', 'kind'].includes(k) && !empty(v) && v === template?.f[k]).map(([k]) => k); if (!left.length) return e;
+  const f = Object.fromEntries(Object.entries(e.f).filter(([k]) => !left.includes(k)));
+  return { ...e, f, missing: [...new Set([...e.missing, ...['Task', 'Branch', 'Owner', 'Owns', 'Interfaces'].filter((k) => left.includes(k.toLowerCase()))])] };
+}
 export { blank, byHand };
 
 /** The classes a branch can be in. The last is never given by a program: it stands in the register, on the user's word */
