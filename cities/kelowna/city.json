@@ -101,7 +101,7 @@
       { "name": "Cycling", "ids": ["o:cycletracks", "o:bikelanes", "o:sharedpaths"] },
       { "name": "Between the towns", "ids": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday", "o:net-railtrails", "o:net-airports"] },
       { "name": "Weather & sky", "ids": ["weatheralerts", "weatherstations", "radar", "clouds", "wind", "warmth", "airquality", "sky", "infra"] },
-      { "name": "Lakes & creeks", "ids": ["waterlevels", "docks"] },
+      { "name": "Lakes & creeks", "ids": ["waterlevels", "docks", "o:watersheds", "o:divides"] },
       { "name": "Snow & skiing", "ids": ["snowstations", "lifts", "runs"] },
       { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
       { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps"] },
