@@ -73,6 +73,14 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Two studies**: which [records of watersheds and streams](docs/WATERSHEDS-ASSESSMENT.md) and of [the climate since 1899](docs/CLIMATE-ASSESSMENT.md) are open, and what could be built from them.
 - **Engine, for any city:** `listed.json` gives the map places from lists of your own ([how](docs/NEW_CITY.md)).
 
+### Streets that sank into the hillside (29 December 2026)
+
+- **Streets, pavements and lawns are whole on slopes.** They take their height at their corners only, and between them the ground folded up through:
+  as pale triangles on a street in Glenmore, and over whole stretches of steep road outside Kelowna, where about 30% of the road lay more than 5 cm under it.
+  The page now holds them against the ground as if they lay a little higher: some 70 cm at the closest zoom, 2 m from 700 m away and more. Nothing moves on screen, and hills hide what is behind them as before.
+- **Still under the ground** in a close view: what lies deeper than that, about 3% of the road outside Kelowna and next to none in it. That needs the map itself to be cut finer there.
+- **Engine, for any city:** no new map is needed. What stands on the ground has to be drawn after the streets: planned buildings, and overhead wires with their poles, now are.
+
 ### Streets where they meet (29 December 2026)
 
 - **Lamp light runs on through a junction at night.** Each street had pools of light of its own, which broke off at hard edges where two streets cross.
