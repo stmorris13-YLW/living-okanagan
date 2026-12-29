@@ -34,7 +34,7 @@ const clockTime = (h: number) => (h === 12 ? 'noon' : `${((h + 11) % 12) + 1} ${
 /** the shade of a July day in words, with the figures it rests on */
 export function shadeWords(s: number[] | undefined, hours: number[], year: number, anew = false): string | null {
   if (!s) return null; const most = Math.max(...s), least = Math.min(...s), w = most < 10 ? 'Next to none' : least >= 60 ? 'Mostly shaded' : least >= 30 ? 'Good' : most >= 50 ? 'At some hours' : 'A little';
-  return `${w} in July: ${s.map((v, i) => `${v}% at ${clockTime(hours[i])}`).join(', ')}. Reckoned from the trees and buildings of ${year}${anew ? ', before this playground was made' : ''}`;
+  return `${w} in July: ${s.map((v, i) => `${v}% at ${clockTime(hours[i])}`).join(', ')}. Reckoned from the trees and buildings of ${year}${anew ? ', before the park was last worked on' : ''}`;
 }
 const flat = (s: number | undefined) => (s === undefined ? null : s < 2 ? 'Level' : s < 5 ? `Nearly level (${s}%)` : `On a slope (${s}%)`);
 /** metres from a point to the outline: less than nothing inside it */

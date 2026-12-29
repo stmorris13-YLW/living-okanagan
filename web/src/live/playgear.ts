@@ -96,7 +96,9 @@ function tower(g: Gear, c: Paint[]): Shape {
   if (g.net) { const h = D[mid], x = X(mid); s.net([x - 0.6, 0.05, q + 1.15], [x + 0.6, 0.05, q + 1.15], [x + 0.6, h, q], [x - 0.6, h, q], 5, 6, RED); open.add(`${mid}+`); }
   else if (n > 1) { const h = D[last], x = X(last); s.pipe(steps(8).map((t): V => [x - 0.4, Math.sin((t * Math.PI) / 2) * (h + 0.7), q + 0.9 * Math.cos((t * Math.PI) / 2)]), 0.03, c[1], 5).pipe(steps(8).map((t): V => [x + 0.4, Math.sin((t * Math.PI) / 2) * (h + 0.7), q + 0.9 * Math.cos((t * Math.PI) / 2)]), 0.03, c[1], 5); for (const t of [0.16, 0.34, 0.52, 0.7]) s.rod([x - 0.4, Math.sin((t * Math.PI) / 2) * (h + 0.7), q + 0.9 * Math.cos((t * Math.PI) / 2)], [x + 0.4, Math.sin((t * Math.PI) / 2) * (h + 0.7), q + 0.9 * Math.cos((t * Math.PI) / 2)], 0.028, c[1], 5); open.add(`${last}+`); }
   if (g.bars) { const x = X(last), y = D[last] + 0.85; for (const e of [-0.35, 0.35]) { s.rod([x + e, y, -q], [x + e, y, -q - 2.6], 0.03, c[0], 6); s.rod([x + e, 0, -q - 2.6], [x + e, y, -q - 2.6], 0.045, c[0], 6); } for (const t of steps(7)) s.rod([x - 0.35, y, -q - 0.2 - t * 2.3], [x + 0.35, y, -q - 0.2 - t * 2.3], 0.02, c[2], 5); open.add(`${last}-`); }
-  D.forEach((h, i) => { if (!open.has(`${i}+`)) rail(X(i), h, q, c[(i + 1) % 3]); if (!open.has(`${i}-`)) rail(X(i), h, -q, c[(i + 2) % 3]); }); return s;
+  D.forEach((h, i) => { if (!open.has(`${i}+`)) rail(X(i), h, q, c[(i + 1) % 3]); if (!open.has(`${i}-`)) rail(X(i), h, -q, c[(i + 2) % 3]); });
+  if (!(g.slides ?? 1)) { const x = X(last) + q; s.box(x, D[last] + 0.1, 0, 0.045, 0.68, B - 0.16, c[(last + 1) % 3]); }   // no slide goes out there: no gap is left
+  return s;
 }
 /** a tube to slide in: closed, with a mouth at either end */
 const tube = (s: Shape, l: V[], k: Paint) => { s.pipe(l, 0.42, k, 12); s.pipe([l[0], mix(l[0], l[1], 0.35)], 0.47, k, 12); const e = l.length - 1; return s.pipe([mix(l[e], l[e - 1], 0.35), l[e]], 0.47, k, 12).ball(...l[e], 0.36, BLACK, 0.36, 0.36, 8); };

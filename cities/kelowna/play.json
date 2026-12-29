@@ -39,7 +39,9 @@
   "prc-city": ["City of Kelowna, redevelopment of Parkinson Recreation Centre", "https://www.kelowna.ca/node/539065"],
   "burne-city": ["City of Kelowna, new Burne Park", "https://www.kelowna.ca/our-community/news-events/news/new-burne-park-provides-key-link-mill-creek-linear-park-vision"],
   "gyro-city": ["City of Kelowna, Boyce-Gyro Beach Park", "https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/boyce-gyro-beach-park"],
-  "tod": ["Okanagan Family Fun, \"Things to do with toddlers\"", "https://okanaganfamilyfun.com/13-things-to-do-with-toddlers-in-the-okanagan/"]
+  "tod": ["Okanagan Family Fun, \"Things to do with toddlers\"", "https://okanaganfamilyfun.com/13-things-to-do-with-toddlers-in-the-okanagan/"],
+  "rut": ["Okanagan Family Fun, Rutland Centennial Park", "https://okanaganfamilyfun.com/business/rutland-centennial-park/"],
+  "row-news": ["Kelowna Capital News, 18 July 2019", "https://www.kelownacapnews.com/news/1-4-million-rowcliffe-park-development-in-kelowna-complete/"]
  },
  "kinds": {
   "swing": ["Swings", "Swings", "swing swings", "A frame with seats on chains. Look at the seats: a bucket seat has leg holes for a toddler, a belt seat is for a child who can hold on.", 7, 3],
@@ -48,7 +50,7 @@
   "pendulum": ["Pendulum swing", "Pendulum swings", "pendulum swing", "Children face one another and swing together.", 4.5, 3.5],
   "hammock": ["Hammock swing", "Hammock swings", "hammock swing", "A swinging net or mat to lie in.", 4, 2.5],
   "tireswing": ["Tire swing", "Tire swings", "tire swing", "A tire hung flat, so that it turns as it swings.", 4, 4],
-  "tower": ["Play structure", "Play structures", "play structure climbing slide deck", "Decks on posts with ways up, ways across and a way down.", 9, 7],
+  "tower": ["Play structure", "Play structures", "play structure climbing slide deck", "Decks on posts, with ways up and ways across, and on many of them a slide down.", 9, 7],
   "tractor": ["Tractor play structure", "Tractor play structures", "tractor farm theme play structure", "A structure made up as a tractor, low to the ground, to climb on and pretend to drive.", 7, 4],
   "bus": ["Bus play structure", "Bus play structures", "bus school bus theme ramp play structure", "A structure made up as a yellow bus.", 7, 4],
   "ogopogo": ["Ogopogo to climb", "Ogopogos to climb", "ogopogo climbing lake monster", "The lake monster, coming up out of the ground in humps to climb over.", 12, 3],
@@ -114,7 +116,7 @@
     {"k": "music", "t": "drums, chimes and tubes. Only one guide tells of them", "maybe": 1}
    ],
    "also": ["Two outdoor ping pong tables", "Basketball courts", "A soccer field"],
-   "src": ["guide", "rut-now", "rut-city", "kguide", "edm"],
+   "src": ["rut", "guide", "rut-now", "rut-city", "kguide", "edm"],
    "facts": {"Washrooms": "In season", "Parking": "On the street"}
   },
   {
@@ -183,6 +185,7 @@
    "id": "rowcliffe",
    "n": "Rowcliffe Park playground",
    "park": "Rowcliffe Park",
+   "opened": "In two stages, 2017 and July 2019",
    "colours": ["#2a7f92", "#e07b2a", "#7a4a9a"],
    "say": "A small, newer playground a few blocks from downtown, with a soft floor all through, saucer swings, and a net that turns with the children on it. One guide warns that there is no shade at all.",
    "best": "Toddlers, one guide says. There is no official age range",
@@ -199,7 +202,7 @@
    ],
    "also": ["A fenced dog park", "A lawn and paths"],
    "facts": {"Shade": "None, one guide says", "Washrooms": "In season", "Parking": "On the street"},
-   "src": ["row", "guide", "moving", "tod"]
+   "src": ["row", "guide", "moving", "tod", "row-news"]
   },
   {
    "id": "strathcona",
@@ -300,7 +303,8 @@
     {"k": "table", "n": 2}
    ],
    "facts": {"Washrooms": "None", "Parking": "On the street only, and little of it", "Shade": "Some"},
-   "src": ["burne", "guide", "burne-city"]
+   "src": ["burne", "guide", "burne-city"],
+   "unsure": "The City's list gives its address as 816 Burne Avenue, the guide as 838."
   },
   {
    "id": "summit",

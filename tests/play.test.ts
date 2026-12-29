@@ -28,7 +28,7 @@ describe('what the card of a playground says', () => {
   });
   it('tells the shade with the figures and the year it rests on', () => {
     expect(shadeWords(undefined, [10, 13, 16], 2018)).toBeNull(); expect(shadeWords([2, 1, 4], [10, 13, 16], 2018)).toBe('Next to none in July: 2% at 10 am, 1% at 1 pm, 4% at 4 pm. Reckoned from the trees and buildings of 2018');
-    expect(shadeWords([70, 60, 90], [10, 12, 16], 2018)).toMatch(/^Mostly shaded.*60% at noon/); expect(shadeWords([5, 5, 5], [10, 13, 16], 2018, true)).toMatch(/of 2018, before this playground was made$/); expect(shadeWords([5, 10, 80], [10, 13, 16], 2018)).toMatch(/^At some hours/);
+    expect(shadeWords([70, 60, 90], [10, 12, 16], 2018)).toMatch(/^Mostly shaded.*60% at noon/); expect(shadeWords([5, 5, 5], [10, 13, 16], 2018, true)).toMatch(/of 2018, before the park was last worked on$/); expect(shadeWords([5, 10, 80], [10, 13, 16], 2018)).toMatch(/^At some hours/);
   });
   it('rounds a distance to what can be meant by it', () => { expect(about(2)).toMatch(/^about /); expect(about(347)).not.toMatch(/347/); });
   it('knows inside from outside', () => { expect(toRing(square, 5, 5)).toBeCloseTo(-5); expect(toRing(square, 13, 5)).toBeCloseTo(3); });

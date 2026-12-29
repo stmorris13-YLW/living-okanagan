@@ -10,7 +10,7 @@ import { readLink, readSpot, readStop, spot, stop, writeLink, type Link } from '
 import { byId, fold, idOf, lasts, type Thing } from './search.ts';
 
 type Building = { id: string; name: string; x: number; z: number; top: number; base: number };
-interface Around { en: Engine; live: Live; clock: Clock; tours: Tours; /** the building that stands at a point, where its tile is here */ built: (x: number, z: number) => Building | null; /** settled when all that stands still has a name */ named: Promise<unknown>; /** the view an address may have in place of this one, which would else tell where the visitor is (locate.ts) */ told?: (p: Pose) => Pose }
+interface Around { en: Engine; live: Live; clock: Clock; tours: Tours; /** the building that stands at a point, where its tile is here */ built: (x: number, z: number) => Building | null; /** settled when all that stands still has a name */ named: Promise<unknown>; /** the view an address may have in place of this one, which would else tell where the visitor is (locate.ts) */ told?: (p: Pose) => Pose; /** what has the page to itself gives it back, with its light, before a link is opened over it */ clear?: () => void }
 const X = 'M6 6l12 12M18 6L6 18', wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), /** the loading screen or the notice still lies over the page */ veiled = () => !!document.querySelector('.boot,.veil');
 /** how long to look for what a link names, in ms: at the longest, and for a live thing once the feeds have answered */
 const LONG = 45e3, FEEDS = 10e3;
@@ -26,7 +26,7 @@ export class Share {
   keeps(view: string) { return location.hash.split('&')[0] === view && (this.opened === undefined || this.app.sel === this.opened); }
   open(l: Link, again = false) {
     const { clock, en } = this.o, run = ++this.run; this.opened = undefined; this.linked = true; clearTimeout(this.timer); this.box.replaceChildren(); this.told = false;
-    if (again) { const { app } = this; app.leaving(); if (app.year != null) app.today(); if (this.o.tours.current) app.tour(null, 0); if (app.ambient) app.setAmbient(false); app.close(); if (app.hood) app.explore(null); app.select(null); en.rig.follow = null; en.rig.snap(l.view); lendLayers(l.layers ?? null); app.layersShown(); if (!clock.isLive) clock.goLive(); }
+    if (again) { this.o.clear?.(); const { app } = this; app.leaving(); if (app.year != null) app.today(); if (this.o.tours.current) app.tour(null, 0); if (app.ambient) app.setAmbient(false); app.close(); if (app.hood) app.explore(null); app.select(null); en.rig.follow = null; en.rig.snap(l.view); lendLayers(l.layers ?? null); app.layersShown(); if (!clock.isLive) clock.goLive(); }
     if (l.layers) void this.tellLayers(run);
     clock.preview = l.look ?? null; clock.setLight(l.light ?? null);
     if (l.thing) void this.seek(l.thing, run); else this.opened = this.app.sel;

@@ -22,7 +22,7 @@ export const fit = (size: number, fov: number, aspect: number) => size / 2 / Mat
  */
 export class Scout {
   private i = -1; private at = -1; private list: Stop[] = []; private bar: HTMLElement | null = null; private pins: HTMLElement[] = []; private pinBox: HTMLElement | null = null; private what!: HTMLElement; private lights: [HTMLElement, Light][] = []; private nav: HTMLElement[] = [];
-  private from: Pose | null = null; private small!: HTMLElement; private was: { light: number | null; preview: Clock['preview']; day: Clock['day'] } | null = null; private light: Light = null; private mid = new THREE.Vector3(); private reach = 20; private put = new THREE.Vector3(); private sent = 0; /** where it was last sent, the window that was for, and the room left above the bar */ private aim: Pose | null = null; private size = ''; private foot = 0; /** the light as it was last put here */ private lit: Clock['day'] | undefined;
+  private from: Pose | null = null; private small!: HTMLElement; private was: { light: number | null; preview: Clock['preview']; day: Clock['day'] } | null = null; private light: Light = null; private mid = new THREE.Vector3(); private reach = 20; private put = new THREE.Vector3(); private sent = 0; /** where it was last sent, the window that was for, and the room left above the bar */ private aim: Pose | null = null; private size = ''; private foot = 0;
   constructor(private parks: PlayParks, private en: Engine, private clock: Clock, private stage: Stage) { document.addEventListener('keydown', (e) => { if (!this.on) return; if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.end(); } else if (!e.metaKey && !e.ctrlKey && !e.altKey && SHUT.has(e.key.toLowerCase())) { e.stopPropagation(); e.preventDefault(); } }, true); }
   get on() { return this.i >= 0; }
   private get calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -39,9 +39,9 @@ export class Scout {
     document.body.append(this.pinBox, this.bar); rig.reach = CLOSE_UP; const d = new Date(c.now()), summer = d.getMonth() >= 4 && d.getMonth() <= 8 && this.en.soft < 0.4 && c.isLive; this.shine(summer ? null : 13); this.go(-1); this.bar.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
   }
   private shine(l: Light) {
-    this.light = l; const c = this.clock, w = this.was!; if (l === null) { c.day = w.day; c.preview = w.preview; c.setLight(w.light); } else { c.day = [7, 15]; c.preview = 'summer'; c.setLight(l); } this.lit = c.day; for (const [b, q] of this.lights) { b.classList.toggle('on', q === l); b.setAttribute('aria-pressed', String(q === l)); }
+    this.light = l; const c = this.clock, w = this.was!; if (l === null) { c.day = w.day; c.preview = w.preview; c.setLight(w.light); } else { c.day = [7, 15]; c.preview = 'summer'; c.setLight(l); } for (const [b, q] of this.lights) { b.classList.toggle('on', q === l); b.setAttribute('aria-pressed', String(q === l)); }
     const f = this.parks.file!, p = f.parks[this.i], k = l === null ? -1 : f.hours.indexOf(l), s = p.m.shade?.[k];
-    this.small.textContent = `Which pieces stand here is as listed; how each one looks, down to its slides and seats, and its place${p.guess ? ', and where in the park this lies,' : ''} are our own reading. ${s !== undefined ? `By the trees and buildings of ${f.flown}${p.m.anew ? ', before this playground was made' : ''}, ${s}% of it is in shade at this hour: go by that rather than by the trees drawn here. ` : l !== null ? 'The shade is that of the trees as drawn. ' : ''}Trees in front are left out. The two people, 1.7 m and 1.1 m tall, are for scale.`; this.level();
+    this.small.textContent = `Which pieces stand here is as listed; how each one looks, down to its slides and seats, and its place${p.guess ? ', and where in the park this lies,' : ''} are our own reading. ${s !== undefined ? `By the trees and buildings of ${f.flown}${p.m.anew ? ', before the park was last worked on' : ''}, ${s}% of it is in shade at this hour in July: go by that rather than by the trees drawn here. ` : l !== null ? 'The shade is that of the trees as drawn. ' : ''}Trees in front are left out. The two people, 1.7 m and 1.1 m tall, are for scale.`; this.level();
   }
   /** room for the bar: the middle of the picture is that of what is left above it */
   private level() { this.foot = this.bar!.offsetHeight + 24; this.en.rig.shift(0, -this.foot / 2); }
@@ -63,7 +63,7 @@ export class Scout {
   /** away: also to the view and the card it was begun from */
   end(away = true) {
     if (!this.on) return; const i = this.i, rig = this.en.rig, c = this.clock, w = this.was!, put = this.light; this.i = -1; this.aim = null; this.sent = 0; this.parks.inside = -1; this.bar?.remove(); this.pinBox?.remove(); this.bar = this.pinBox = null; this.pins = []; document.body.classList.remove('scouting'); this.stage.marks(true);
-    if (put !== null) { if (c.day === this.lit) c.day = w.day; if (c.preview === 'summer') c.preview = w.preview; c.setLight(c.lightOffset === put ? w.light : c.lightOffset); } /* what a link opened meanwhile has put is kept */ rig.far(); rig.drift = 0; rig.shift(0, 0);
+    if (put !== null) { c.day = w.day; c.preview = w.preview; c.setLight(w.light); } /* a link that is opened puts its own after this (share.ts) */ rig.far(); rig.drift = 0; rig.shift(0, 0);
     if (away) { if (this.from) rig.flyTo(this.from, 1.6, true); this.stage.back(i); }
   }
   update() {
