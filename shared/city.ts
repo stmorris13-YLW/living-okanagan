@@ -121,6 +121,7 @@ export interface City {
     /** what the picture shown with a shared link (static/media/social.jpg, 1200 by 630) is of */
     picture?: string;
     searchHint?: string;
+    /** said of a neighbourhood's outline while it is picked, but for those in `not`, whose outline has another maker */ outline?: { says: string; not: string[] };
     /** where building shapes come from, inside the core model and outside it */
     buildingCore?: string; buildingRest?: string;
     form?: string;

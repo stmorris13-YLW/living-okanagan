@@ -20,7 +20,7 @@ The result of [Q024](WORK-QUEUE.md#q024) ([MAP-059](PRODUCT-BACKLOG.md#map-059--
 |---|---|---|
 | 1 | Are the Province's terms accepted for borders and names? The records were opened later on 29 December 2026: see [below](#the-terms) | **yes, said the user on 29 December 2026** |
 | 2 | Should the map show official borders at all, and which: municipalities only, or electoral areas as well? | **the user, 29 December 2026: the ten municipalities, in a layer that starts off**; not before the First Nations concerned have been consulted, where a border touches a reserve |
-| 3 | Should a neighbourhood's outline say in words that this map worked it out? | **yes, said the user on 29 December 2026**: "Drawn by this map from where the houses stand. Not an official boundary." |
+| 3 | Should a neighbourhood's outline say in words that this map worked it out? | **yes, said the user on 29 December 2026**: "Drawn by this map from where the houses stand. Not an official boundary." Built the same day, in the list of places and under City activity. It is left out for the four urban centres whose outlines are the City of Kelowna's own, where it would be untrue, and nothing is said about the reserves (PD-13) |
 | 4 | May seven outlines that lie mostly outside the municipality they seem to belong to stay as they are? | **yes for now, said the user on 29 December 2026**. Lumby and the airport are worth mending in the next map release |
 | 5 | Does the user accept West Kelowna's terms, indemnity included? | **no, not for now, said the user on 29 December 2026**: its data is not used |
 
