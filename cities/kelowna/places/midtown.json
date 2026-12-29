@@ -1,5 +1,6 @@
 {
   "order": 50,
+  "group": "Central Kelowna",
   "places": [
     ["Midtown and Orchard Park", {"x": 4020, "z": 800, "dist": 900, "az": 25, "tilt": 32}]
   ],

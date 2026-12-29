@@ -14,6 +14,21 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
   ([MAP-019](docs/DISCOVERY-DATA.md)). The [coverage audit](docs/COVERAGE-AUDIT.md) was measured again, with SilverStar.
 - **The usual and the record of each day** since about 1900, for four towns, as data only: nothing shows it yet.
 
+### Where it comes from, conditions now, and links that remember (29 December 2026)
+
+- **Layers says where each layer comes from**, how it is known and how old it is. It has a filter, presets with Undo, and groups of the valley's own.
+  Layers the Okanagan does not have are no longer listed.
+- **Everything you click opens the same card**, which says under its name how it is known, how old it is and who it comes from, and says so when
+  a source is late or not answering. Press that line for every source, its link and its licence.
+- **Conditions now** (key `I`) shows what is going on in the valley and what the instruments say, each figure with its age and source, and two or three
+  places side by side, with the station that speaks for each and how far away it is.
+- **Share** copies a link that opens what you see: the view, what is open, the layers, the time of day and the season. Old links still work.
+- **A compass, a scale and Back**, and the named views in groups. Press the compass for north.
+- **How the valley connects**: highways, the buses between towns, where they run on a Sunday, rail trails and airports as layers, and a tour of six stops.
+- **22 provincial parks and reserves and six beaches of Penticton have a card**, with who looks after them and what is not known.
+- **The list of sources is fuller**: every layer has its record, with the time it describes.
+- **Engine, for any city:** `share`, `compass`, `layers`, `cards` and `conditions` in `city.json` turn these on. Without them a city looks as before.
+
 ### Parks, camping, libraries and cycling routes (29 December 2026)
 
 - **114 more parks have a card**: those of Peachland, Summerland, Penticton and Vernon, and the regional parks of the Central Okanagan. Each says what is there where its owner publishes it, who looks after it, and links to them.

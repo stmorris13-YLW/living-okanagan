@@ -261,8 +261,8 @@ Each is a change of its own and **needs a yes of its own**. S is a day's work or
 | 2 | **The records filled in.** About ten new ones, the five fields on the 31 in use; the list of sources made again. A test fails when a layer, an overlay or a part of the ground that this city draws is named by no record, when a record names a layer that does not exist, or when a baked record has no `asOf` | `cities/kelowna/registry/sources.json`, `trails.json`, new `map.json` there; `registry/engine.json`; `cities/kelowna/DATA_SOURCES.md` and `registry/_status.json`, both by `npm run registry`; new `cities/kelowna/tests/trust.test.ts` | SI-11 | MAP-049, MAP-050 | more in the list of sources |
 | 3 | **Credits checked** against `credit` in the records (D6) | `cities/kelowna/city.json`, the test of step 2 | SI-08 | MAP-049 | About, if one is missing |
 | 4 | **One function that answers for a layer**: its sources, basis, what it describes, and current, late or stopped, from the records and the state the page already receives | new `web/src/live/trust.ts`, new `tests/trust.test.ts` | none | all three | nothing |
-| 5 | **Age and health in view**: a line under each layer; the status line of D5 | `web/src/ui/app.ts`, `web/src/style.css` | SI-01 | MAP-050 | yes |
-| 6 | **Signs and words** on the About list, live cards, place cards, notices and the keys; a source on the cards of mountains, runs and lifts; a key for the wind | `web/src/ui/app.ts`, `place.ts`, `keys.ts`, `web/src/main.ts`, `web/src/style.css`, `tests/place.test.ts` | SI-01, SI-02 | MAP-051, MAP-049 | yes |
+| 5 | **Done in Kelowna (Q004, Q007), but for the status line.** **Age and health in view**: a line under each layer; the status line of D5 | `web/src/ui/app.ts`, `web/src/style.css` | SI-01 | MAP-050 | yes |
+| 6 | **Done for cards, notices and layers in Kelowna (Q005).** Not done: the About list and all keys. **Signs and words** on the About list, live cards, place cards, notices and the keys; a source on the cards of mountains, runs and lifts; a key for the wind | `web/src/ui/app.ts`, `place.ts`, `keys.ts`, `web/src/main.ts`, `web/src/style.css`, `tests/place.test.ts` | SI-01, SI-02 | MAP-051, MAP-049 | yes |
 | 7 | **The texts in the agreed words**: About's paragraph; a field instead of a search through prose for about 74 landmarks; layer notes; the moon as estimated, the clouds too | `cities/kelowna/city.json`, `cities/kelowna/places/`, `shared/city.ts`, `web/src/live/layers.ts`, `web/src/live/outdoors.ts`, `server/src/adapters/science/sky.ts`, `cities/kelowna/adapters/env/weather.ts` | SI-03, SI-08 | MAP-051 | yes |
 | 8 | **The test with visitors** (D8), below | a page in `docs/` with the result | none | MAP-051 | nothing |
 
@@ -280,6 +280,19 @@ Two things to settle on the way:
 
 Is this measured or recorded, worked out, or made up? A bus on Highway 97; a car beside it; the level of the lake; the temperature colours on a hillside; the picture of the bridge camera; a boat in a marina; a pine on a far hill; The Sails; a sewer; a
 golfer. The answers, in that order: observed, simulated, observed, estimated, observed, simulated, estimated, recorded with a representative shape, recorded, simulated.
+
+### Steps 1 to 4, as built
+
+Built on 29 December 2026 as Q033. Nothing new is on the page but more in the list of sources, and two credits made fuller.
+
+- **The words** are in [known.ts](../shared/known.ts). **A layer is asked after** with `trustOf` in [trust.ts](../web/src/live/trust.ts), and `ageWords` says its age. **How to fill in a record** is in [ADAPTERS.md](ADAPTERS.md#what-a-record-says-for-the-map).
+- **16 new records** are in [map.json](../cities/kelowna/registry/map.json). [The test](../cities/kelowna/tests/trust.test.ts) reads the layers from the page's code and the city's own files, so a new overlay without a record fails.
+- **Different from the proposal**: `basis` may be given by layer, since the weather stations are observed and the wind between them estimated. A sixth field, `asked`, holds the limit of a source that may have nothing to say;
+  with `fresh` beside it, a night without buses is no fault. The part of the ground called `sky` is `weather`, since `sky` is a layer; `landmarks` and `rink` are two more parts.
+- **A layer is as well as its worst source**, and names it.
+- **Limits not in the tables above**: the moon and planets 8 minutes, asteroids 24 hours: what their feeds have today. The weather at the airport has those of the other hourly stations.
+- **Found out since**: the pictures behind the canopy map are of 4 May 2020 where we use it, says its own list; the elevation tiles are here the federal model CDEM, put together in November 2017. When that land was measured is still not known.
+- **Credits**: two were mended. The elevation tiles' terms ask for the Canadian licence to be named, and the canopy map's for its pictures (Vantor).
 
 ## How the steps meet the criteria
 

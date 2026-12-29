@@ -66,8 +66,7 @@ So a Wednesday stands for a weekday, but not for a Friday night. A layer should 
 
 1. **A file of stops**, made by a script when the timetable changes: for each stop its routes, the departures on a weekday, a Friday, a Saturday and a Sunday, and the first and last bus, with the date of the timetable. About
    1,780 stops. *Small.*
-2. **A layer of stops**, coloured by how often a bus comes, and a card for a stop that says it in words. The three systems must be kept apart: 18 route numbers are used by more than one. *Medium. It changes files that
-   `WS-TEN` is working on, so it comes after that branch.*
+2. **A layer of stops**, coloured by how often a bus comes, and a card for a stop that says it in words. The three systems must be kept apart: 18 route numbers are used by more than one. *Medium.*
 3. **"Near a bus"** on the card of a place: the nearest stop, how far in a straight line, and how often. *Small, after 1.*
 
 Not to build: a colour for each home. It would say of one house what is only true of a circle around it. Walking distance along paths would mend that, and is a piece of work of its own.

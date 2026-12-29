@@ -2,8 +2,8 @@
 
 An audit for MAP-056, Q057 in the [work queue](WORK-QUEUE.md), made on 29 December 2026 on `main` at `0fece56`. Nothing of the page was changed for it.
 
-The page was also run as it is on `WS-TEN`'s branch (`claude/determined-johnson-ipa6h7` at `01b44c1`), which rebuilds the layers panel and more. **Every finding below was there too**, except that the instruments panel
-has gone and with it finding 9. The mending touches the same files (`app.ts`, `style.css`, `main.ts`), so it comes after that branch is on `main`.
+The page was also run as `WS-TEN` rebuilt it (`01b44c1`), with a new layers panel and more, on `main` since later the same day (`dde8f55`). **Every finding below was there too**, except that the instruments panel has gone and
+with it finding 9. So the list holds for the page as it is now.
 
 ## In short
 
@@ -32,7 +32,7 @@ Rated by who is stopped: **high**, someone cannot go on or is misled; **middle**
 | 6 | No ring round the search field | It shows its focus by the colour of a hairline alone | 2.4.7 AA | low | the ring that everything else has |
 | 7 | Nobody can ask what is in view | Search finds places, courts, webcams and gauges by name, and the layers panel follows buses and aircraft. But one must know what to ask for: the scene has a name, "Live three-dimensional map of Kelowna", and nothing that says what is on it | 1.1.1 A | middle | a panel "What is near here", from the list that `/api/near` already gives. It is the list form of the map that MAP-056 asks for |
 | 8 | Three buttons are read out differently from what they show | "Buses & shuttles", "Aircraft" and one more: the number they show is missing from the name | 2.5.3 A | low | put the number in the name |
-| 9 | One link is 23 pixels high instead of 24 | the last line of the instruments | 2.5.8 AA | low | one pixel; gone with `WS-TEN` |
+| 9 | One link is 23 pixels high instead of 24 | the last line of the instruments | 2.5.8 AA | low | one pixel; gone on `main` since `dde8f55` |
 | 10 | The page has no main region | A screen reader cannot jump to the content, and much lies outside any region | advice | low | `<main>` round the stage |
 | 11 | The camera flies even when less motion is asked for | The interface and the radar respect the setting. The engine's camera does not ask for it: flights to a place, tours and ambient mode move as for everyone | 2.3.3, advice (AAA) | middle | jump instead of flying. Ambient mode is only ever started by hand |
 

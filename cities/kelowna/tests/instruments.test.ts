@@ -23,7 +23,7 @@ describe('weather stations', () => {
   it('give the newest reading of each, against the same hour yesterday', () => {
     const l = [f('A', 0, { air_temp: -3.2, rel_hum: 81.4, avg_wnd_spd_pst10mts: 7.2, avg_wnd_dir_pst10mts: 185, 'wnd_snsr_vert_disp-value': '1.53' }), f('A', 1, { air_temp: -4 }), f('A', 24, { air_temp: 1 })], [e, ...rest] = stations(l, keep(new Map(), l, NOW), NOW);
     expect(rest).toHaveLength(0); expect(e).toMatchObject({ id: 'weather-stations:A', kind: 'sensor', basis: 'observed', alt: 450, t: Date.parse(iso(0)) });
-    expect(readings(e)).toEqual({ Air: -3.2, 'Colder than a day ago': 4.2, Wind: 7, Humidity: 81 }); expect(e.props['Wind from the']).toBe('south'); expect(e.props.met).toMatchObject({ c: -3.2, mps: 2, deg: 185, h: 1.53 }); expect(String(e.props.status)).toContain('1.5 m above the ground');
+    expect(readings(e)).toEqual({ Air: -3.2, 'Colder than a day ago': 4.2, Wind: 7, Humidity: 81 }); expect(e.props['Wind from the']).toBe('south'); expect(e.props.met).toMatchObject({ c: -3.2, mps: 2, deg: 185, h: 1.53 }); expect(String(e.props.status)).toContain('1.5 m above the ground'); expect(e.props.place).toEqual({ rough: 1000 }); /* published to a hundredth of a degree */
   });
   it('leave out what a station’s own checks threw out, what is old and what is off the map', () => {
     const bad = f('A', 0, { air_temp: -3, avg_wnd_spd_pst10mts: 90, 'avg_wnd_spd_pst10mts-qa': 0 }); expect(readings(stations([bad], new Map(), NOW)[0])).toEqual({ Air: -3 });
@@ -68,6 +68,7 @@ describe('weather alerts', () => {
     const [a, ...rest] = alerts([f('Central Okanagan', box(-119.6, 49.7, -119.2, 50)), f('North Okanagan', box(-119.4, 50.1, -118.9, 50.3)), f('Coast', box(-124, 48, -123, 49))], NOW); expect(rest).toHaveLength(0);
     expect(a).toMatchObject({ title: 'Special weather statement', place: 'Central Okanagan; North Okanagan', severity: 1, basis: 'observed' }); expect(a.lat).toBeCloseTo(49.85, 0);
   });
+  it('link to the official page for where they are, not for Kelowna', () => { const [a] = alerts([f('North Okanagan', box(-119.4, 50.1, -118.9, 50.3))], NOW); expect(a.url).toBe(`https://weather.gc.ca/en/location/index.html?coords=${a.lat!.toFixed(3)},${a.lon!.toFixed(3)}`); expect(a.lat).toBeCloseTo(50.2, 1); });
   it('leave out what has ended, and weigh a warning over a statement', () => {
     expect(alerts([f('A', box(-119.6, 49.7, -119.2, 50), { status_en: 'ended' }), f('B', box(-119.6, 49.7, -119.2, 50), { expiration_datetime: iso(1) })], NOW)).toEqual([]);
     expect([{ alert_type: 'statement' }, { alert_type: 'warning' }, { risk_colour_en: 'Red' }].map(severity)).toEqual([1, 2, 3]); expect(onMap(box(-124, 48, -123, 49) as any)).toBeUndefined();

@@ -1,5 +1,6 @@
 {
   "order": 60,
+  "group": "Central Kelowna",
   "places": [
     ["H2O Centre and Mission Recreation Park", {"x": 1080, "z": 5560, "dist": 760, "az": 25, "tilt": 34}],
     ["Mission Creek Greenway", {"x": 2480, "z": 4340, "dist": 620, "az": 55, "tilt": 26}],

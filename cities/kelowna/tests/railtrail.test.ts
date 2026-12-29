@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { toX, toZ } from '../../../shared/geo.ts';
 import { cityFiles, type City } from '../../../shared/city.ts';
 import * as THREE from 'three';
-import { addLayer, layer } from '../../../web/src/live/layers.ts';
+import { addLayer, layer, stageLayers } from '../../../web/src/live/layers.ts';
 import { long as length, pathsOf, type Trail } from '../../../web/src/live/trails.ts';
+import { FARTHEST } from '../../../web/src/ui/link.ts';
 import { pieces, Tours, type Tour, type TourPath } from '../../../web/src/live/tours.ts';
 
 const read = (f: string) => JSON.parse(readFileSync(new URL('../static/city/tours/' + f, import.meta.url), 'utf8'));
@@ -58,10 +59,12 @@ describe('a line laid on the ground', () => {
 });
 
 describe('a tour that follows a path', () => {
+  it('and any other looks from no farther than a link can carry', () => expect((read('tours.json').tours as Tour[]).flatMap((t) => t.stops.flatMap((s) => [s.v, s.phone])).filter((v) => v && v.dist > FARTHEST)).toEqual([]));
   it('puts the trails of the map away while it runs, and brings back only what it put away', () => {
     addLayer({ id: 'trails', name: 'Trails', group: 'Nature', on: true, icon: 'walk', color: '#000', far: 99, drawn: true });
     const t = new Tours(new THREE.Scene(), () => 0), stop = { n: 'A', x: 0, z: 0, t: '' }; t.tours = [{ id: 'way', title: '', about: '', credit: '', path: 'none', stops: [stop] }, { id: 'plain', title: '', about: '', credit: '', stops: [stop] }];
-    t.start('plain'); expect(layer('trails').on).toBe(true); t.start('way'); expect(layer('trails').on).toBe(false); t.start('plain'); expect(layer('trails').on).toBe(true);
-    t.start('way'); t.start(null); expect(layer('trails').on).toBe(true); layer('trails').on = false; t.start('way'); t.start(null); expect(layer('trails').on).toBe(false);
+    const go = (id: string | null) => { t.start(id); stageLayers(new Map(t.away().map((l) => [l, false]))); };   // as the page does it
+    go('plain'); expect(layer('trails').on).toBe(true); go('way'); expect(layer('trails').on).toBe(false); go('plain'); expect(layer('trails').on).toBe(true);
+    go('way'); go(null); expect(layer('trails').on).toBe(true); layer('trails').on = false; go('way'); go(null); expect(layer('trails').on).toBe(false);
   });
 });

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { cityFiles } from '../../../shared/city.ts';
 import { toX, toZ } from '../../../shared/geo.ts';
 import { Outdoors } from '../../../web/src/live/outdoors.ts';
-import { byId, fold, idOf, Search, shortFor, shown, type Sort, type Thing } from '../../../web/src/ui/search.ts';
+import { byId, fold, idOf, isReserve, Search, shortFor, shown, type Sort, type Thing } from '../../../web/src/ui/search.ts';
 
 const root = new URL('../../../', import.meta.url), has = (f: string) => existsSync(new URL(f, root)), read = (f: string) => JSON.parse(readFileSync(new URL(f, root), 'utf8')), MAP = 'web/public/city/';
 const here = has(MAP + 'places.json') && read(MAP + 'meta.json').city === 'kelowna';
@@ -31,6 +31,12 @@ describe.skipIf(!here)('on the map that is installed', () => {
   it.each(asked)('%s', (q, n) => { const got = shown(s.find(q).hits, 3).rows.map((r) => fold(r.t.n)); if (n) expect(got).toContain(fold(n)); else expect(got).toEqual([]); });
   // the names that end in a number are First Nations reserves: search finds them as it always did, and nothing by way of them
   it.each(['park tsinstikeptum 9', 'golf course tsinstikeptum', 'winery tsinstikeptum 10', 'drive tsinstikeptum 9', 'tsinstikptum', 'park penticton 1', 'road okanagan 1'])('"%s" finds no more than with a word that means nothing', (q) => { const got = s.find(q).hits.map((h) => h.t.n), none = s.find(q.replace(/\S+(?= 1$)|tsin\S+/, 'qqzzqq')).hits.map((h) => h.t.n); expect(got.filter((n) => !none.includes(n) && !/okanagan|penticton/i.test(n))).toEqual([]); });
+  it('sets no reserve beside another place, nor anything named after one or in one, whichever words find it', () => {
+    const names: string[] = read(MAP + 'meta.json').hoods.map((h: any) => h.n).filter(isReserve), mark = names.map(fold), free = (q: string) => s.find(q).hits.map((h) => h.t).filter((t) => s.comparable(t)); expect(names.length).toBeGreaterThan(0);
+    const asks = [...names, ...names.flatMap((n) => n.split(' ')), ...names.flatMap((n) => [`field ${n}`, `soccer field ${n}`, `beach ${n}`]), 'soccer field', 'softball', 'volleyball', 'park', 'school', 'winery', 'beach', 'drive'];
+    for (const q of asks) for (const t of free(q)) { expect(mark.some((m) => ` ${fold(t.n)} `.includes(` ${m} `)), `${q}: ${t.n}`).toBe(false); expect(names.includes(within(t.x, t.z) ?? ''), `${q}: ${t.n}`).toBe(false); } for (const n of names) expect(shown(s.find(n).hits.filter((h) => s.comparable(h.t)), 6).rows.map((r) => r.t.n).filter((m) => fold(m) === fold(n))).toEqual([]);
+    for (const q of ['Okanagan Lake', 'Big White', 'Penticton', 'Kelowna General Hospital', 'Vernon', 'SilverStar', 'Lumby', 'Bernard Avenue']) expect(shown(s.find(q).hits.filter((h) => s.comparable(h.t)), 6).rows[0]?.t.n, q).toMatch(new RegExp(q, 'i'));
+  });
   it('puts a whole name first, whatever else begins with it', () => { const seen = new Set<string>(), wrong: string[] = []; for (const t of l) { const f = fold(t.n); if (!f || seen.has(f) || seen.size > 1500) continue; seen.add(f); const [h] = s.find(t.n).hits; if (h && fold(h.t.n) !== f && ![...(h.t.also ?? [])].some(([a]) => fold(a) === f)) wrong.push(`${t.n} → ${h.t.n}`); } expect(wrong).toEqual([]); }, 60e3);
   it('every thing is found again by its lasting name', () => { const ids = new Map(l.map((t) => [idOf(t), t])); for (const id of [...ids.keys()].filter((_, i) => i % 40 === 0)) { const t = byId(id, l); expect([id, t && idOf(t)]).toEqual([id, id]); } });
 });

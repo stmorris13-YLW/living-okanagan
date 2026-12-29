@@ -1,5 +1,6 @@
 {
   "order": 160,
+  "group": "Penticton and South Okanagan",
   "places": [
     ["Penticton", {"x": -6900, "z": 43600, "dist": 8000, "az": 0, "tilt": 28}],
     ["PENTICTON sign", {"x": -5570, "z": 41305, "dist": 640, "az": 84, "tilt": 20}],

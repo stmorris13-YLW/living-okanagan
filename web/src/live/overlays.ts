@@ -9,7 +9,7 @@ import { LAYERS, addLayer, type Layer } from './layers.ts';
  * They are drawn over the city and show through it: most of them are under the ground or not there yet. Lines are a few
  * pixels wide whatever the distance, with a faint wider band behind, since a hairline is lost against streets and roofs.
  */
-interface OverlayInfo { id: string; name: string; color: string; group?: Layer['group']; note?: string }
+interface OverlayInfo { id: string; name: string; color: string; group?: string; note?: string }
 
 export class Overlays {
   private objs = new Map<string, THREE.Object3D | 'loading'>(); private v = '';

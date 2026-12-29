@@ -3,7 +3,10 @@
 A feed for one place goes in that city's folder. A feed that works anywhere, taking its place from `city.json` and naming none,
 goes in the engine and reaches every city.
 
+What a new layer needs on the page, step by step, and how to show that it broke nothing: [ADDING-A-LAYER.md](ADDING-A-LAYER.md).
+
 1. Add a record to a file in `cities/<id>/registry/` (or `registry/` for an engine feed). The type is `SourceRecord` in `shared/model.ts`.
+   Say in it what it shows, how that is known and how old it may be: [What a record says for the map](#what-a-record-says-for-the-map).
 2. Add `cities/<id>/adapters/<domain>/<name>.ts` (or `server/src/adapters/...`) that default-exports
    `defineAdapter({ id, intervalMs, poll })` or an array of them. It is discovered automatically; no core changes. Files starting
    with `_` are helpers. A city's feed replaces an engine feed of the same name.
@@ -18,7 +21,7 @@ one, and `server/src/core/adapter.ts` for the contract and shared helpers (`csv`
 
 - **Never fabricate.** No invented endpoints, positions, times or sample data. If a feed is down, throw.
 - `t` is the provider's timestamp, not the fetch time (unless the provider gives none).
-- Set `basis` truthfully: observed / estimated / scheduled / historical / simulated.
+- Set `basis` truthfully: observed / recorded / estimated / scheduled / historical / simulated. What each means is in `shared/known.ts`.
   A published crime report is `historical`. A concert listing is `scheduled`.
 - IDs are stable across polls: `${sourceId}:${nativeId}`.
 - Be a polite client: poll no faster than the data changes or the limits allow. Fetchers do conditional requests for you.
@@ -32,6 +35,26 @@ one, and `server/src/core/adapter.ts` for the contract and shared helpers (`csv`
 - Clip to the city's bounds (`inBounds`) unless it is sky/sea context.
 - Titles are sentence case, concise, and specific: "Orange Line: delays of about 15 minutes", not "ALERT: DELAY".
 - Keep each adapter's live payload bounded (hundreds of items, not tens of thousands). Aggregate or window if necessary.
+
+## What a record says for the map
+
+Six optional fields of a source record answer for a layer: where it comes from, how it is known, how old it is. The page asks for them with
+`trustOf` in `web/src/live/trust.ts`. A record without them stays valid. In a city that fills them in, a test of its own can hold them together: see
+`cities/kelowna/tests/trust.test.ts`, which fails when something the city draws is named by no record.
+
+| Field | What to write | Example |
+|---|---|---|
+| `shows` | the layers it feeds, by id: those of `web/src/live/layers.ts`, `outdoors.ts` and `main.ts`, and `o:<id>` for an overlay. Or a part of the ground, by its id in `GROUND` in `shared/known.ts` | `["bus"]`, `["o:sewers"]`, `["land", "trees"]` |
+| `basis` | how that is known. By layer, where it differs. A thing that carries its own `basis` keeps it | `"observed"`, `{"weatherstations": "observed", "wind": "estimated"}` |
+| `asOf` | for what is written down: the time it describes, as a year, a month, a day or two of them. `null` when you looked and nobody says; never the day you fetched it in place of that, unless the source changes all the time and is a copy of that day | `"2021"`, `"1919/2026"`, `null` |
+| `fresh` | for a feed that always has readings: minutes after which the newest is late, and stopped | `{"late": 90, "stopped": 180}` |
+| `asked` | for a feed that may have nothing to say, such as alerts: minutes without an answer after which it has stopped. With `fresh` as well (buses, which do not run at night) it counts while nothing is out | `30` |
+| `credit` | the words its terms ask to be shown, as they ask for them. They have to stand in `text.credits` in `city.json`, which is written by hand | `"© OpenStreetMap contributors"` |
+
+**How is it known?** Observed: measured, sent by a vehicle, or reported by an authority or an eyewitness, about now. Recorded: surveyed, mapped or written down, as it
+was at the date given. Estimated: worked out from those; a forecast too. Scheduled: announced, not confirmed. Historical: a record of something that
+is over. Simulated: made up by a rule. **Whose form is it?** is another question: *representative* is one real thing whose form we drew ourselves. Is there one real
+thing it stands for? Yes: representative. No: simulated.
 
 For a sensor of your own that answers with JSON, no adapter is needed: [IOT.md](IOT.md).
 

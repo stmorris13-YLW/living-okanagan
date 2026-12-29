@@ -1,0 +1,35 @@
+{
+ "note": "Made by bake/network.mjs from the timetables of BC Transit. Trips are counted in the direction of the pair, then the other way; one that serves both towns without a change counts once.",
+ "asked": "20261229",
+ "days": {"weekday":"20270113","saturday":"20270116","sunday":"20270117"},
+ "systems": [
+  {"id":"bct","from":"20261227","to":"20270424","airport":{"weekday":{"23":73},"saturday":{"23":17},"sunday":{}},"routes":[{"id":"22-KEL","number":"22","name":"Peachland","trips":{"weekday":30,"saturday":24,"sunday":18},"towns":["West Kelowna","Peachland"]},{"id":"23-KEL","number":"23","name":"Lake Country","trips":{"weekday":82,"saturday":58,"sunday":30},"towns":["Lake Country","Kelowna"]},{"id":"97-KEL","number":"97","name":"Okanagan","trips":{"weekday":139,"saturday":77,"sunday":64},"towns":["West Kelowna","Kelowna"]}]},
+  {"id":"bct-vernon","from":"20261227","to":"20271231","airport":{"weekday":{"90":10},"saturday":{"90":8},"sunday":{"90":5}},"routes":[{"id":"1-VER","number":"1","name":"Coldstream/Downtown","trips":{"weekday":24,"saturday":20,"sunday":10},"towns":["Vernon","Coldstream"]},{"id":"6-VER","number":"6","name":"College/Downtown","trips":{"weekday":44,"saturday":40,"sunday":16},"towns":["Vernon","Coldstream"]},{"id":"60-VER","number":"60","name":"Enderby/Vernon","trips":{"weekday":10,"saturday":8,"sunday":0},"towns":["Vernon","Armstrong","Enderby"]},{"id":"61-VER","number":"61","name":"Lumby/Vernon","trips":{"weekday":10,"saturday":0,"sunday":0},"towns":["Lumby","Coldstream","Vernon"]},{"id":"90-VER","number":"90","name":"UBCO/Vernon","trips":{"weekday":20,"saturday":16,"sunday":10},"towns":["Kelowna","Lake Country","Coldstream","Vernon"]}]},
+  {"id":"bct-south-okanagan","from":"20261227","to":"20270703","airport":{"weekday":{},"saturday":{},"sunday":{}},"routes":[{"id":"10-SOS","number":"10","name":"Naramata / Penticton","trips":{"weekday":8,"saturday":6,"sunday":0},"towns":["Penticton","Naramata"]},{"id":"20-SOS","number":"20","name":"Okanagan Falls / Penticton","trips":{"weekday":10,"saturday":0,"sunday":0},"towns":["Okanagan Falls","Penticton"]},{"id":"30-SOS","number":"30","name":"Penticton / Summerland","trips":{"weekday":10,"saturday":10,"sunday":0},"towns":["Summerland","Penticton"]},{"id":"40-SOS","number":"40","name":"Osoyoos / Penticton","trips":{"weekday":4,"saturday":0,"sunday":0},"towns":["Okanagan Falls","Penticton"]},{"id":"70-SOS","number":"70","name":"Kelowna / Penticton","trips":{"weekday":8,"saturday":0,"sunday":0},"towns":["Kelowna","West Kelowna","Summerland","Penticton","Peachland"]}]}
+ ],
+ "pairs": [
+  {"between":["Armstrong","Enderby"],"routes":["60 (bct-vernon)"],"weekday":[4,4],"saturday":[0,0],"sunday":[0,0]},
+  {"between":["Armstrong","Vernon"],"routes":["60 (bct-vernon)"],"weekday":[5,5],"saturday":[4,4],"sunday":[0,0]},
+  {"between":["Coldstream","Kelowna"],"routes":["90 (bct-vernon)"],"weekday":[10,10],"saturday":[8,8],"sunday":[5,5]},
+  {"between":["Coldstream","Lake Country"],"routes":["90 (bct-vernon)"],"weekday":[10,10],"saturday":[8,8],"sunday":[5,5]},
+  {"between":["Coldstream","Lumby"],"routes":["61 (bct-vernon)"],"weekday":[4,4],"saturday":[0,0],"sunday":[0,0]},
+  {"between":["Kelowna","Peachland"],"routes":["70 (bct-south-okanagan)"],"weekday":[2,2],"saturday":[0,0],"sunday":[0,0]},
+  {"between":["Kelowna","Penticton"],"routes":["70 (bct-south-okanagan)"],"weekday":[4,4],"saturday":[0,0],"sunday":[0,0]},
+  {"between":["Kelowna","Summerland"],"routes":["70 (bct-south-okanagan)"],"weekday":[4,4],"saturday":[0,0],"sunday":[0,0]},
+  {"between":["Kelowna","West Kelowna"],"routes":["70 (bct-south-okanagan)","88 (bct)","97 (bct)"],"weekday":[73,72],"saturday":[38,38],"sunday":[32,32]},
+  {"between":["Lake Country","Kelowna"],"routes":["23 (bct)","90 (bct-vernon)"],"weekday":[51,50],"saturday":[37,37],"sunday":[20,20]},
+  {"between":["Peachland","Penticton"],"routes":["70 (bct-south-okanagan)"],"weekday":[2,2],"saturday":[0,0],"sunday":[0,0]},
+  {"between":["Peachland","Summerland"],"routes":["70 (bct-south-okanagan)"],"weekday":[2,2],"saturday":[0,0],"sunday":[0,0]},
+  {"between":["Penticton","Naramata"],"routes":["10 (bct-south-okanagan)"],"weekday":[4,4],"saturday":[3,3],"sunday":[0,0]},
+  {"between":["Penticton","Okanagan Falls"],"routes":["20 (bct-south-okanagan)","40 (bct-south-okanagan)"],"weekday":[7,7],"saturday":[0,0],"sunday":[0,0]},
+  {"between":["Summerland","Penticton"],"routes":["30 (bct-south-okanagan)","70 (bct-south-okanagan)"],"weekday":[9,9],"saturday":[5,5],"sunday":[0,0]},
+  {"between":["Vernon","Coldstream"],"routes":["1 (bct-vernon)","6 (bct-vernon)","61 (bct-vernon)","90 (bct-vernon)"],"weekday":[49,49],"saturday":[38,38],"sunday":[18,18]},
+  {"between":["Vernon","Enderby"],"routes":["60 (bct-vernon)"],"weekday":[4,4],"saturday":[0,0],"sunday":[0,0]},
+  {"between":["Vernon","Kelowna"],"routes":["90 (bct-vernon)"],"weekday":[10,10],"saturday":[8,8],"sunday":[5,5]},
+  {"between":["Vernon","Lake Country"],"routes":["90 (bct-vernon)"],"weekday":[10,10],"saturday":[8,8],"sunday":[5,5]},
+  {"between":["Vernon","Lumby"],"routes":["61 (bct-vernon)"],"weekday":[4,4],"saturday":[0,0],"sunday":[0,0]},
+  {"between":["West Kelowna","Peachland"],"routes":["22 (bct)","70 (bct-south-okanagan)"],"weekday":[17,17],"saturday":[12,12],"sunday":[9,9]},
+  {"between":["West Kelowna","Penticton"],"routes":["70 (bct-south-okanagan)"],"weekday":[4,4],"saturday":[0,0],"sunday":[0,0]},
+  {"between":["West Kelowna","Summerland"],"routes":["70 (bct-south-okanagan)"],"weekday":[4,4],"saturday":[0,0],"sunday":[0,0]}
+ ]
+}

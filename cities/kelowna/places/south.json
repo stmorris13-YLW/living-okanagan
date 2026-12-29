@@ -1,8 +1,9 @@
 {
   "order": 150,
+  "group": "Peachland and Summerland",
   "places": [
     ["Peachland", {"x": -18000, "z": 13300, "dist": 4600, "az": -60, "tilt": 26}],
     ["Summerland", {"x": -12200, "z": 31900, "dist": 6500, "az": 300, "tilt": 30}],
-    ["Naramata", {"x": -7400, "z": 32100, "dist": 5000, "az": 60, "tilt": 28}]
+    ["Naramata", {"x": -7400, "z": 32100, "dist": 5000, "az": 60, "tilt": 28}, "Penticton and South Okanagan"]
   ]
 }

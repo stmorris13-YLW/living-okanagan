@@ -1,5 +1,6 @@
 {
   "order": 70,
+  "group": "Westside",
   "places": [
     ["Bennett Bridge", {"x": -1080, "z": 865, "dist": 2600, "az": 20, "tilt": 22}],
     ["West Kelowna", {"x": -6200, "z": 3100, "dist": 5200, "az": 30, "tilt": 32}],

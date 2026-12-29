@@ -51,11 +51,14 @@ describe('what the city keeps with its code', () => {
     for (const f of burned.fires) { expect(f.ha).toBeGreaterThan(0); expect(f.p.length).toBeGreaterThan(0); }
     const big = burned.fires.find((f) => f.n === 'Okanagan Mountain Park')!, pts = big.p.flatMap((a) => walk(a[0], burned.step)); expect([big.y, Math.round(big.ha / 1000)]).toEqual([2003, 26]); expect(pts.some(([x, z]) => Math.abs(toLat(z) - 49.76) < 0.05 && Math.abs(toLon(x) + 119.45) < 0.1)).toBe(true);
   });
-  it('has a file for each layer it lists', () => { const m = read('o/meta.json'); expect(m.overlays.length).toBe(8); for (const o of m.overlays) { const d = read(`o/${o.id}.json`); expect(d.lines.length, o.id).toBeGreaterThan(o.id === 'divides' ? 5 : 100); expect(d.lines.every((l: number[]) => l.length >= 4 && l.length % 2 === 0)).toBe(true); } });
+  it('has a file for each layer it lists: the pipes, what joins the towns (network.test.ts), cycling (cycling.test.ts) and watersheds (watersheds.test.ts)', () => {
+    const m = read('o/meta.json'); expect(m.overlays.map((o: { id: string }) => o.id)).toEqual(['watermains', 'sewers', 'stormdrains', 'net-highways', 'net-bus-kelowna', 'net-bus-vernon', 'net-bus-south', 'net-bus-sunday', 'net-bus-no-sunday', 'net-railtrails', 'net-airports', 'bikelanes', 'cycletracks', 'sharedpaths', 'watersheds', 'divides']);
+    for (const o of m.overlays) { const d = read(`o/${o.id}.json`); if (o.id === 'net-airports') { expect(d.points).toHaveLength(6); continue; } expect(d.lines.length, o.id).toBeGreaterThan(o.id === 'divides' ? 5 : o.id.startsWith('net-') ? 8 : 100); expect(d.lines.every((l: number[]) => l.length >= 4 && l.length % 2 === 0)).toBe(true); }
+  });
   it('has tours that lead to places on the map and switch on layers that exist', () => {
-    const known = new Set([...LAYERS.map((l) => l.id), 'warmth', 'wind', 'burned', ...read('o/meta.json').overlays.map((o: { id: string }) => 'o:' + o.id)]), feeds = readFileSync(new URL('../registry/sources.json', import.meta.url), 'utf8'), { tours } = read('tours/tours.json'); expect(tours.length).toBe(3);
+    const known = new Set([...LAYERS.map((l) => l.id), 'warmth', 'wind', 'burned', ...read('o/meta.json').overlays.map((o: { id: string }) => 'o:' + o.id)]), feeds = readFileSync(new URL('../registry/sources.json', import.meta.url), 'utf8'), { tours } = read('tours/tours.json'); expect(tours.map((t: { id: string }) => t.id)).toEqual(['valley-now', 'century-of-fire', 'okanagan-rail-trail', 'valley-connects']);
     for (const t of tours) for (const s of t.stops) {
-      expect(inBounds(s.at[0], s.at[1]), s.n).toBe(true); expect(s.t.length, s.n).toBeGreaterThan(40); expect(s.v.tilt).toBeGreaterThanOrEqual(12); for (const l of s.l ?? []) expect(known.has(l), l).toBe(true);
+      expect(inBounds(s.at[0], s.at[1]), s.n).toBe(true); expect(s.t.length, s.n).toBeGreaterThan(40); expect(s.v.tilt).toBeGreaterThanOrEqual(12); for (const l of [...(s.l ?? []), ...(s.off ?? [])]) expect(known.has(l), l).toBe(true); expect((s.off ?? []).filter((l: string) => s.l?.includes(l))).toEqual([]);
       if (s.e) expect(feeds, s.e).toContain(`"id": "${s.e.split(':')[0]}"`); if (s.y) expect(s.y >= burned.from && s.y <= burned.to).toBe(true); if (s.u) expect(s.u).toMatch(/^https:\/\//);
     }
     // the figures told are the figures in the list

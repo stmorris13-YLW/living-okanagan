@@ -147,11 +147,13 @@ The guide describes the local list like this: its boundaries "were sourced from 
 
 **Built on 29 December 2026 ([Q025](WORK-QUEUE.md#q025)): Lake Country and Coldstream, 44 parks.** The web addresses in the Province's list lead to a district's general page. Lake Country has a page for almost every park, which its cards use; Coldstream has one page for all. Pixton Beach Park was left out, because the two sources put it 650 m apart. So was Memorial Park in Lake Country: a card for a park of that name elsewhere is there already, and the map calls this one War Monument Park. For the other towns, look for such pages first: they say more than the list does.
 
+**Built on 29 December 2026 ([Q037](WORK-QUEUE.md#q037)): 22 of the 25 provincial parks, reserves and protected areas.** Kind, area and year come from the Province's open list, which BC Parks publishes. BC Parks' own pages could not be opened from here: the links were found by a web search, and the cards give no rules. Names are those the map had already. **Three wait for the user's word (PD-13)**: Ellison Park, held back [since the list for Vernon](VERNON-LANDMARKS.md#land-that-was-a-reserve), and Kekuli Bay Park and the Campbell-Brown reserve, which lie in the same strip between the two lakes. Whether that history touches them was not found out.
+
 **Before it can be ready:** a list of what stays off (private and future areas), and the links to provincial parks taken from BC Parks' own pages.
 
 ## MAP-018 — Beaches and waterfront discovery
 
-**On the map now.** Kelowna's beaches were done by WS-BEACHES: 16 cards, washrooms, courts and two saved views. They stay as they are. Outside Kelowna only Kal Beach has a card. The base map draws about 146 beaches and names 15.
+**On the map now.** Kelowna's beaches were done by WS-BEACHES: 16 cards, washrooms, courts and two saved views. They stay as they are. Outside Kelowna only Kal Beach had a card before Penticton's (below). The base map draws about 146 beaches and names 15.
 
 **Sources tested**
 
@@ -183,6 +185,15 @@ About half of the drawn beaches (77) touch a park or access in the local list. F
 **Gaps.** Facilities, lifeguards, dog rules and season for every town but Kelowna. They have to be read page by page. No official list of boat launches was found.
 
 **Answer: build, after MAP-017,** one shore at a time in the form of WS-BEACHES. Coldstream or Penticton first (judgement: short lists, much visited).
+
+**Built on 29 December 2026 ([Q038](WORK-QUEUE.md#q038)): Penticton, 6 beaches**, in `cities/kelowna/places/pentictonbeaches.json`: Okanagan, Marina Way, Three Mile and Skaha Lake beaches, and the dog beaches at Three Mile and on Lakeside Road. Each card says whose the beach is, by the Province's list, and its surface, by OpenStreetMap, with the dates. `www.penticton.ca` could still not be opened, so washrooms, lifeguards, boats and hours are "not known" on every card. The addresses of the City's two pages come from the results of a search.
+
+Left out:
+
+- **Airport Beach**: the list calls it private.
+- **Sudbury Beach**: the list calls it local, but its area does not agree with the Province's other outlines (PD-13). It needs an answer from the user first.
+- **Marina Way Lookout**: water access, but no beach.
+- **The sand and the fenced dog beach in Okanagan Lake Park**: drawn on the map, but the list names only the park.
 
 **Before it can be ready:** MAP-017's list in place, and for each town a reading of its beach pages with the date.
 

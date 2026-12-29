@@ -1,5 +1,5 @@
 {
- "v": "3f97fcb537",
+ "v": "b2af1f2dad",
  "overlays": [
   {
    "id": "watermains",
@@ -18,6 +18,62 @@
    "name": "Storm drains",
    "color": "#5fbf9a",
    "note": "475 km"
+  },
+  {
+   "id": "net-highways",
+   "name": "Highways",
+   "color": "#d9603f",
+   "group": "Streets",
+   "note": "mapped: 6, 33, 97, 97A, 97C, as the Province had them on 29 December 2026"
+  },
+  {
+   "id": "net-bus-kelowna",
+   "name": "Buses between towns: Kelowna Regional",
+   "color": "#e0a526",
+   "group": "Streets",
+   "note": "scheduled, timetable from 27 December 2026 to 24 April 2027"
+  },
+  {
+   "id": "net-bus-vernon",
+   "name": "Buses between towns: Vernon Regional",
+   "color": "#d977c0",
+   "group": "Streets",
+   "note": "scheduled, timetable from 27 December 2026 to 31 December 2027"
+  },
+  {
+   "id": "net-bus-south",
+   "name": "Buses between towns: South Okanagan",
+   "color": "#5ab0f2",
+   "group": "Streets",
+   "note": "scheduled, timetable from 27 December 2026 to 3 July 2027"
+  },
+  {
+   "id": "net-bus-sunday",
+   "name": "Buses between towns on a Sunday",
+   "color": "#e0a526",
+   "group": "Streets",
+   "note": "scheduled, all three timetables, from 27 December 2026 to 24 April 2027"
+  },
+  {
+   "id": "net-bus-no-sunday",
+   "name": "No bus between towns on a Sunday",
+   "color": "#e2483d",
+   "group": "Streets",
+   "note": "roads with a bus on weekdays and none within 300 m on a Sunday; scheduled, the same timetables"
+  },
+  {
+   "id": "net-railtrails",
+   "name": "Rail trails",
+   "color": "#3fae8f",
+   "group": "Streets",
+   "note": "mapped, OpenStreetMap of 16 December 2026; what is not open is left out"
+  },
+  {
+   "id": "net-airports",
+   "name": "Airports",
+   "color": "#8b5cf6",
+   "group": "Streets",
+   "note": "mapped, the Province’s list of 20 August 2025: Kelowna, Penticton, Vernon"
   },
   {
    "id": "bikelanes",
