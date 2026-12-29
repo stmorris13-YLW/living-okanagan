@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newest, oldest, told, unreached } from '../web/src/ui/age.ts';
+import { newest, oldest, told, unreached, reading } from '../web/src/ui/age.ts';
 import { metOf } from '../web/src/live/field.ts';
 import { Search, shortFor } from '../web/src/ui/search.ts';
 
@@ -16,4 +16,10 @@ describe('weather warnings', () => {
 it('a short name finds the thing it stands for before what only has it in its name', () => {
   const T = (n: string, w: number) => ({ n, k: 'Place', sort: 'place' as const, x: 0, z: 0, w, also: shortFor(n, { ELM: 'The Elm Tree University', X: 'Oak' }), open() {} }), s = new Search(); s.learn([T('ELM Downtown', 1.4), T('Elmwood', 1.8), T('The Elm Tree University', 1)]);
   expect(shortFor('Oak', { X: 'Oak', Y: 'Oak' })).toEqual([['X', 0.9], ['Y', 0.9]]); expect(shortFor('Pine')).toEqual([]); expect(s.find('elm').hits[0].t.n).toBe('The Elm Tree University');
+});
+
+describe('a reading older than the rest of its instrument', () => {
+  const now = 1.8e12;
+  it('tells its own age, and one that is as new as the rest does not', () => { expect(reading({ value: 48, unit: 'cm', t: now - 3 * 3600e3 }, now)).toMatch(/^48 cm, read 3 h.* ago$/); expect(reading({ value: -4, unit: '°C' }, now)).toBe('-4 °C'); expect(reading({ value: 'calm' }, now)).toBe('calm'); });
+  it('says nothing of an age while a time before it is shown', () => expect(reading({ value: 48, unit: 'cm', t: now + 60e3 }, now)).toBe('48 cm'));
 });

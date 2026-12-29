@@ -4,6 +4,12 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Cards that say what is not known, and a keyboard that keeps its place (29 December 2026)
+
+- **A snow station's card gives the age of each reading** that is older than the newest one, not one age for all.
+- **A landmark whose card names no page says that its source is not known.** It used to say "one or more of 7 sources", most of which had nothing to do with it.
+- **After a press on the map, Tab goes on from the card that opened**, or from where the keyboard was, and no longer from the top of the page.
+
 ### Land acknowledgement (29 December 2026)
 
 - **About has a land acknowledgement near its top**: the valley is the traditional, ancestral, unceded territory of the syilx/Okanagan people.
