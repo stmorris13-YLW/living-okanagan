@@ -36,16 +36,11 @@ def test_holes_in_the_survey_are_left_alone():
 def test_canal_at_oyama():
     g = more.canal_banks(); assert g.is_valid; rows = more.CANAL; assert all(a[2] > b[2] and 8 < a[1] - a[0] < 22 for a, b in zip(rows, rows[1:]))      # north to south, no wider than the survey shows
     north, south = shapely.box(7000, 24966, 9000, 26000), shapely.box(7000, 23000, 9000, 24788)
-    with tempfile.TemporaryDirectory() as d:
-        os.makedirs(d + '/osm'); real, more.shapes = more.shapes, fake()
-        try:
-            for lakes, ok in (([(north, 'lake', 'Kalamalka Lake'), (south, 'lake', 'Wood Lake')], True), ([(north.union(shapely.box(7000, 24860, 9000, 24900)), 'lake', 'Kalamalka Lake'), (south, 'lake', 'Wood Lake')], False)):
-                pickle.dump({'road': [], 'water': lakes, 'area': FARM}, open(d + '/osm/layers.pkl', 'wb'))
-                try: w = more.MORE(d)['water']
-                except RuntimeError: assert not ok; continue
-                assert ok and len(w) == 1 and w[0][2] == 'Oyama Canal' and w[0][0].distance(north) == w[0][0].distance(south) == 0 and w[0][0].intersection(north.union(south)).area < 1
-                assert all(w[0][0].intersection(k).area > .1 for k in (north, south)), 'the canal only touches a lake: a sliver of land, and a shore wall on it, can close its mouth'
-        finally: more.shapes = real
+    w = more.canal(north.union(south)); assert w.distance(north) == w.distance(south) == 0 and w.intersection(north.union(south)).area < 1
+    assert all(w.intersection(k).area > .1 for k in (north, south)), 'the canal only touches a lake: a sliver of land, and a shore wall on it, can close its mouth'
+    try: more.canal(shapely.union_all([north, south, shapely.box(7000, 24860, 9000, 24900)]))
+    except RuntimeError: pass
+    else: raise AssertionError('a canal in two pieces is not refused')
 
 def test_standing():
     name, area = terrain.surveyed()[0]; x, y = area.representative_point().coords[0]

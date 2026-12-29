@@ -24,6 +24,13 @@ def whole(g, away):
 
 def canal_banks(): return shapely.Polygon([(w, n) for w, _, n in CANAL] + [(e, n) for _, e, n in reversed(CANAL)])
 
+def canal(lakes):
+    """The water between the two lakes. It reaches a finger's breadth into both: where the outlines only touch, a sliver of land is left between them,
+    and a shore wall stands on it across the mouth."""
+    g = [g for g in shapely.get_parts(canal_banks().difference(lakes.buffer(-.02))) if g.area > 200]
+    if len(g) != 1: raise RuntimeError('the canal at Oyama no longer joins the two lakes in one piece: see bake/more.py')
+    return g[0]
+
 def MORE(geo):
     from geo import to_local
     # Kettle Valley Legacy, the last 14 acres of the neighbourhood: graded in 2024, and still bare earth when last heard of (Castanet,
@@ -39,10 +46,7 @@ def MORE(geo):
     # crossings raised to the height of the pavement, painted across
     raised = [to_local(g) for g, p in shapes(geo, 'kettle_humps', 'OpenData_Transportation/MapServer/9', ['TYPE'], KETTLE_VALLEY) if p.get('TYPE') == 'Raised Crosswalk']
     lakes = shapely.union_all([r[0] for r in pickle.load(open(os.path.join(geo, 'osm', 'layers.pkl'), 'rb')).get('water', []) if r[2] in ('Kalamalka Lake', 'Wood Lake')])
-    # a finger's breadth into both lakes: where the outlines only touch, a sliver of land is left between them, and a shore wall stands on it across the mouth
-    canal = [g for g in shapely.get_parts(canal_banks().difference(lakes.buffer(-.02))) if g.area > 200]
-    if len(canal) != 1: raise RuntimeError('the canal at Oyama no longer joins the two lakes in one piece: see bake/more.py')
     import gyro, penticton, westside      # a walkway in the park at Gyro Beach; the slope the PENTICTON sign lies on; the nut farm and Telemark
     from measured import MEASURED      # the City's word on how high its buildings are, and which have a tower
-    return {**MEASURED(geo), 'water': [(canal[0], 'canal', 'Oyama Canal', '', '')], 'road': [(shapely.LineString(gyro.WALKWAY), 8, False, False, False, '0', '', '', '', '', '', '', 'footway', '', '')], 'area': [*((g, 'construction', '', '') for g in shapely.get_parts(site) if g.area > 400), (shapely.Polygon(CURLEW).buffer(2), 'playground', '', ''), (penticton.clearing(), 'grass', '', ''), *westside.GROUND(geo)],
+    return {**MEASURED(geo), 'water': [(canal(lakes), 'canal', 'Oyama Canal', '', '')], 'road': [(shapely.LineString(gyro.WALKWAY), 8, False, False, False, '0', '', '', '', '', '', '', 'footway', '', '')], 'area': [*((g, 'construction', '', '') for g in shapely.get_parts(site) if g.area > 400), (shapely.Polygon(CURLEW).buffer(2), 'playground', '', ''), (penticton.clearing(), 'grass', '', ''), *westside.GROUND(geo)],
             'cover': [(q, 'grass') for g in lawn for q in shapely.get_parts(g) if q.area > 300], 'street': [(float(p.x), float(p.y), 'crossing', 'marked/zebra') for p in raised]}
