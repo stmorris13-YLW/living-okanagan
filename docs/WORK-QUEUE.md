@@ -666,7 +666,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | both lakes and the canal at 391.6 m, and the ground round them from the federal laser survey, with streets, buildings, trees and docks laid on it again |
 | Priority | P1 |
 | Depends on | nothing for the branch. A map release for the site |
-| Workstreams | WS-TWINLAKES. The plan is that of the assessment of the lakes on the branch of WS-BATCH, `docs/LAKES-ASSESSMENT.md` there, its steps 1 and 4. WS-NORTHEND has the next map release |
+| Workstreams | WS-TWINLAKES. The plan is that of [the assessment of the lakes](LAKES-ASSESSMENT.md) (Q022), its steps 1 and 4. WS-NORTHEND has the next map release |
 | Before starting | fetch; read that assessment, `water_level()` in `tools/bake/bake.py` and `cities/kelowna/bake/terrain.py`; measure both lakes in the survey |
 | Mode | implementation |
 | State | in_progress |
@@ -674,6 +674,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: Kalamalka and Wood Lakes drawn at the one level the laser survey gives, with Wood Lake's shore brought down to it and the canal at Oyama joining them, and pictures before and after; on a branch only, no map release; branch `claude/twin-lakes` |
 | Accepted when | the two lakes and the canal have one level, with its source; no water lies over dry land and no gap shows at their shores that was not there before; the error of the ground is given before and after; nothing changes away from it; the size of the packed map is known; the tests and the build pass; the user has seen the pictures |
 | Handover | pictures before and after, the errors, the size |
+| Result | so far, the trial map `75bb6e43ff`, not published: 83,135,306 bytes packed (the live one has 83,120,997). Both lakes and the canal lie at 391.6 m. Usual distance of the ground from the survey, before and after: Woodsdale 4.4 and 0.7 m, Oyama 2.2 and 0.8, Winfield 3.8 and 1.2, Okanagan Centre 4.4 and 2.9 (only part of it is in the piece). Nothing else changed, and no reserve. Water lies over no land. One condition is not met: the shore walls end above the water on 15.7 km of Kalamalka's shore, where it was 14.5, and on 1.4 of Wood Lake's, where it was 1.1. That is step 5 of the assessment, and waits for the user |
 
 ## Conflicts found, for the user to settle
 
