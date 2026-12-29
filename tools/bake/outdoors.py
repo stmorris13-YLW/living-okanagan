@@ -343,13 +343,23 @@ def write(f, out):
     with open(f, 'w', encoding='utf8') as o:   # a line to each thing, so that a change to the file can be read
         o.write('{' + ',\n'.join(f'{row(k)}:' + ('[\n' + ',\n'.join(map(row, v)) + ']' if isinstance(v, list) else '{\n' + ',\n'.join(f'{row(a)}:{row(b)}' for a, b in v.items()) + '}' if isinstance(v, dict) else row(v)) for k, v in out.items()) + '}\n')
 
+def owned(T, L):
+    """the trails with what cities/<CITY>/trails.json has. L: [{n, o the list of its owner, l the length it gives, w its park, d how hard its owner calls it, c the colour of its marks; and of a trail the map has not: m, k, p as above, s the list it is from}]. Done twice it comes to the same"""
+    out = [{k: v for k, v in t.items() if k not in 'lwdco'} for t in T if 's' not in t]; at = {t['n']: t for t in out}
+    for q in L:
+        if 's' in q: assert q['n'] not in at, f"{q['n']} is on the map"; out.append(dict(q))
+        else: assert q['n'] in at, f"{q['n']} is not on the map"; at[q['n']].update({k: q[k] for k in 'lwdco' if k in q})
+    return sorted(out, key=lambda t: -t['m'])
+
 def with_listed(out, d):
-    """what is to be written, with the places of cities/<CITY>/listed.json"""
+    """what is to be written, with the places of cities/<CITY>/listed.json and the trails of trails.json"""
+    p = os.path.join(d, 'trails.json'); own = json.load(open(p, encoding='utf8')) if os.path.exists(p) else None
+    if own: out = dict(out, trails=owned(out['trails'], own['trails']), lists={**out.get('lists', {}), **own['from']})
     p = os.path.join(d, 'listed.json')
     if not os.path.exists(p): return out
     L = json.load(open(p, encoding='utf8')); was = {tuple(q) for q in L.get('former', ())}
     said = lambda l: [dict(o, n=L.get('said', {}).get(o['n'], o['n'])) for o in l]   # names the map has wrong
-    return dict(out, visits=listed(said(out['visits']), L), grounds=said(out['grounds']), former=sorted({tuple(q) for q in out['former']} | was), lists={k: [*v, L['read']] for k, v in L['from'].items()}, **({'fires': L['fires']} if 'fires' in L else {}))
+    return dict(out, visits=listed(said(out['visits']), L), grounds=said(out['grounds']), former=sorted({tuple(q) for q in out['former']} | was), lists={**{k: [*v, L['read']] for k, v in L['from'].items()}, **(own['from'] if own else {})}, **({'fires': L['fires']} if 'fires' in L else {}))
 
 TYPES = [('base', 'land_use'), ('base', 'infrastructure'), ('base', 'water'), ('transportation', 'segment'), ('places', 'place')]
 def rows(fresh=False):

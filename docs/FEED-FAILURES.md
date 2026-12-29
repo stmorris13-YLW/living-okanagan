@@ -51,6 +51,7 @@ half an answer), except the timetable and the satellites, tried with no connecti
 | Weather and sky (`K/env/weather.ts`) | 10 min | 20 s | 2.5 h | 3 h from the observation (`:16`) | no figure in the top line, a plain sky |
 | Weather stations (`K/env/stations.ts`) | 10 min | 60 s | 2.5 h | 3 h from the reading (`:58`) | no stations; the temperature colours and wind go with them |
 | Weather warnings (`K/env/alerts.ts`) | 5 min | 20 s | 30 min | 2 h from the last answer, or the warning's own end if sooner (`:39`) | no warning, which looks the same as "none in force": see step 4 |
+| Notices of BC Parks (`K/env/parks.ts`) | 30 min | 20 s | 2 h | 6 h from the last answer | no notices, which looks the same as "none"; the card of a park links to its page |
 | Air quality (`K/env/air.ts`) | 15 min | 20 s | 3 h | 4 h from the reading (`:26`) | no index |
 | Rivers and lake levels (`K/env/water.ts`) | 10 min | 60 s | 2 h | 8 h from the reading (`:60`) | no gauges. The drawn lake keeps its last level: no figure is shown with it |
 | Mountain snow (`K/env/mountain.ts`) | 30 min | 60 s; 20 s for the valley's cold | 5 h | 6 h from the last answer, at most 12 h from the reading (`:53`) | no stations. The snow drawn on the hills stays: see below |

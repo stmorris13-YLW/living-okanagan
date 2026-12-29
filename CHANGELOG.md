@@ -31,6 +31,16 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
   ([MAP-019](docs/DISCOVERY-DATA.md)). The [coverage audit](docs/COVERAGE-AUDIT.md) was measured again, with SilverStar.
 - **The usual and the record of each day** since about 1900, for four towns, as data only: nothing shows it yet.
 
+### Bus stops, park notices and creeks (29 December 2026)
+
+- **Bus stops**: a layer of 1,548 stops of the three bus systems. A card says which routes leave there, how often or how long the longest wait is, and when the first and the last bus goes. The mark is larger where more buses come.
+- **Notices of BC Parks** for the provincial parks on the map, read every half hour: closures, access and works, each with its date and a link to the park's page. Fire bans, parking and standing rules stay on the official page.
+- **Trails of the Central Okanagan**: nine say the length, difficulty and marks that the regional district gives, and 16 trails are new.
+- **Creeks, and where they go**: a layer of 266 creeks. A card says which lakes the creek runs through and where its water goes, down to the Columbia or the Fraser. Beyond the edge of the map only rivers are named.
+- **This day in other years**, in Conditions: the usual high and low of the day and its records since about 1900, in four towns, beside the air now.
+- **Four studies**: which sources there are for [the rocks](docs/GEOLOGY-ASSESSMENT.md), for [street works](docs/STREET-WORKS-ASSESSMENT.md) and for [the water of the lakes](docs/WATER-QUALITY-ASSESSMENT.md), and
+  [what a visit weighs](docs/PERFORMANCE.md#what-a-visit-weighs), with proposed limits and a test that holds the city's own lists to them.
+
 ### Where am I (29 December 2026)
 
 - **Press the target beside the compass** to see where you are, how exactly that is known, and the eight nearest places with their distance in a
@@ -68,6 +78,14 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Roads outside Kelowna lie on the hillside, not under it.** Their corners were not on the ground as the map draws it, and about 7% of the road there lay
   more than 66 cm under it. The corners are on it now, and what is still deeper than 60 cm is cut to follow it: in the 485 squares measured, none is left.
 - **Engine, for any city:** `ease` in `bake.json`. Without it a map is made as before.
+
+### Streets that sank into the hillside (29 December 2026)
+
+- **Streets, pavements and lawns are whole on slopes.** They take their height at their corners only, and between them the ground folded up through:
+  as pale triangles on a street in Glenmore, and over whole stretches of steep road outside Kelowna, where about 30% of the road lay more than 5 cm under it.
+  The page now holds them against the ground as if they lay a little higher: some 70 cm at the closest zoom, 2 m from 700 m away and more. Nothing moves on screen, and hills hide what is behind them as before.
+- **Still under the ground** in a close view: what lies deeper than that, about 3% of the road outside Kelowna and next to none in it. That needs the map itself to be cut finer there.
+- **Engine, for any city:** no new map is needed. What stands on the ground has to be drawn after the streets: planned buildings, and overhead wires with their poles, now are.
 
 ### Streets where they meet (29 December 2026)
 

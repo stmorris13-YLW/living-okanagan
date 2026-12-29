@@ -107,6 +107,49 @@ page's own code, and under 1 % more memory.
 **Does it flag?** With trees drawn a third further out, on purpose, Knox Mountain came out 8 % up in files, 9 % in draw calls and 12 % in triangles, and the
 run ended with 1.
 
+## What a visit weighs
+
+Measured on 29 December 2026 for [Q068](WORK-QUEUE.md#q068), on commit `aa35101` with the released map `c71a60c715`: the built page and its server on one machine, a small program between the two that counted every byte as it was sent, and a new
+visitor who touches nothing until all is quiet. One run of each size.
+
+| | Computer, 1280 × 800 | Phone, 390 × 844 |
+|---|---|---|
+| All of it | **10.1 MB**, 65 files | **9.7 MB**, 47 files |
+| the full heights of the land, `height.bin` | 6.99 | 6.99 |
+| the coarse heights, which come before them so that there is something to see | 0.63 | 0.63 |
+| finer ground, land cover, shore | 0.58 | 0.58 |
+| the squares of the map in view | 0.95 | 0.52 |
+| the city's lists: places, trails, golf, ski, fires, shapes, tours | 0.51 | 0.51 |
+| program, styles, letters | 0.42 | 0.39 |
+| live data | 0.05 | 0.05 |
+
+**Layers cost nothing until they are asked for.** None of the overlays was fetched, nor the bus stops, the creeks or the day in other years. When they are switched on:
+
+| Compressed | kB |
+|---|---|
+| sewers, water mains, storm drains | 63, 59, 57 |
+| bus stops | 49 |
+| watersheds, bike lanes, shared paths | 38, 34, 20 |
+| the day in other years, creeks | 15, 6 |
+| any other | under 10 |
+
+What it does not tell: how long it takes on a real connection (that is in [the list of phone faults](PHONE-FAULTS.md)), or what an hour of moving about costs.
+
+### Limits, as proposals
+
+They hold once the user has approved them (PD-10). The first three are held by a test already, `cities/kelowna/tests/weight.test.ts`, set a little above what is there today, so that it speaks up when a file grows and not before.
+
+| What | Today | Proposed limit | Held by |
+|---|---|---|---|
+| the city's own lists on every visit | 196 kB | 230 kB | the test |
+| any one of them | 144 kB | 160 kB | the test |
+| what one layer or panel fetches when asked for | 63 kB | 70 kB | the test |
+| the program, its styles and letters | 417 kB | 450 kB | `perf.mjs`, by hand |
+| a whole first visit, computer or phone | 10.1 MB | 10.5 MB | by hand, after each map release |
+| the same, without the full heights | 3.1 MB | 3.5 MB | by hand, after each map release |
+
+The largest saving is known: seven of the ten megabytes are the full heights. The map can be seen before they come, so they could wait until somebody comes near enough to the ground. That is work on the engine, and an item of its own.
+
 ## Is the site well?
 
 ```sh
@@ -134,6 +177,7 @@ site, the three dots, Disable workflow. The user agreed to it on 29 December 202
 | No. | Question | Recommendation |
 |---|---|---|
 | 1 | Will the ten views be run once on a computer with a graphics card? | **Yes, once: what was built is live now.** Only that shows how smooth the map is |
+| 2 | Are the [limits for a visit](#limits-as-proposals) right? | **Yes, as they stand**: they leave from 4% (a whole visit) to 17% (the city's lists) of room, and nothing has to be made smaller for them today |
 
 ## The other tools
 
