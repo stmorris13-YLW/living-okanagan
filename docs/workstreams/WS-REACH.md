@@ -16,13 +16,13 @@
 | Session | `session_01VtiR9P2hhsNX2hrf7cb6Pi` |
 | Worktree | the session's own container |
 | Agreed shared files | none needed: looked at on 29 December 2026 after a fetch. No pull request is open. Of the branches that main lacks commits of, only `claude/confident-darwin-qfntw6` (WS-COURTS, "On main: all of it") changes `web/src/ui/app.ts` or `web/src/main.ts`; none changes `share.ts` or `pick.ts` |
-| Modifies | `cities/kelowna/bake/stops.py` `cities/kelowna/bake/test_stops.py` `cities/kelowna/static/city/stops.json` `cities/kelowna/tests/creeks.test.ts` `cities/kelowna/tests/search.test.ts` `cities/kelowna/tests/stops.test.ts` `cities/kelowna/tests/weight.test.ts` `docs/ACCESSIBILITY-AUDIT.md` `docs/SEARCH-QUERIES.md` `docs/WORK-QUEUE.md` `web/index.html` `web/src/live/creeks.ts` `web/src/live/late.ts` `web/src/live/outdoors.ts` `web/src/live/stops.ts` `web/src/main.ts` `web/src/style.css` `web/src/ui/app.ts` `web/src/ui/place.ts` `web/src/ui/search.ts` `web/src/ui/share.ts` |
+| Modifies | `cities/kelowna/bake/stops.py` `cities/kelowna/bake/test_stops.py` `cities/kelowna/static/city/stops.json` `cities/kelowna/tests/creeks.test.ts` `cities/kelowna/tests/search.test.ts` `cities/kelowna/tests/stops.test.ts` `cities/kelowna/tests/weight.test.ts` `docs/ACCESSIBILITY-AUDIT.md` `docs/SEARCH-QUERIES.md` `docs/WORK-QUEUE.md` `tests/map-nav.test.ts` `web/index.html` `web/src/engine/camera.ts` `web/src/live/creeks.ts` `web/src/live/late.ts` `web/src/live/outdoors.ts` `web/src/live/stops.ts` `web/src/main.ts` `web/src/style.css` `web/src/ui/app.ts` `web/src/ui/place.ts` `web/src/ui/search.ts` `web/src/ui/share.ts` |
 | Depends on | nothing |
 | Tests | after each item the tests it touches; the full run comes at the end |
-| Next action | Q075 |
-| Stopped at | `dd6066a` |
-| Done | Q072: bus stops and creeks in search and in links; a stop is known by its system and number, a creek by its name and place; the lists (54 and 6 kB) come with the first letter typed, the layer, or a link; Q073 (the first notice is a dialog; panels take the keyboard and give it back; open state, ring, regions); Q074 (faint text at 58%, the credits and the masthead readable over snow) |
-| Not done | Q075, Q076, Q077, Q078, Q079, Q080, Q081 |
+| Next action | Q076 |
+| Stopped at | `4f6b8ad` |
+| Done | Q072: bus stops and creeks in search and in links; a stop is known by its system and number, a creek by its name and place; the lists (54 and 6 kB) come with the first letter typed, the layer, or a link; Q073 (the first notice is a dialog; panels take the keyboard and give it back; open state, ring, regions); Q074 (faint text at 58%, the credits and the masthead readable over snow); Q075 (a switch for keyboard shortcuts; numbers in button names; no camera motion for who asked for less) |
+| Not done | Q076, Q077, Q078, Q079, Q080, Q081 |
 | Reviewed | none yet |
 | Defects | none known |
 | Decisions | none |

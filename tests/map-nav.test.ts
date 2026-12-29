@@ -53,6 +53,13 @@ describe('Back', () => {
   it('is there at once for whoever asked for less motion', () => { vi.stubGlobal('matchMedia', () => ({ matches: true })); const r = rig(() => 700); r.calm = true; vi.stubGlobal('matchMedia', () => ({ matches: true })); r.flyTo({ x: 9000, az: 90 }); vi.unstubAllGlobals(); expect(r.pose.x).toBe(9000); expect(r.focus.y).toBe(700); settle(r, 0.1); expect(r.pose.x).toBe(9000); });
 });
 
+describe('with less motion asked for', () => {
+  const calm = (on: boolean) => { const r = rig(); r.calm = true; r.snap(pose(0)); vi.stubGlobal('matchMedia', () => ({ matches: on })); return r; };
+  it('is beside what is followed at once, and goes on with it', () => { let x = 9000; const r = calm(true); r.startFollow(() => new THREE.Vector3(x, 0, 0)); r.goal.dist = 700; r.update(0.016); expect([r.pose.x, r.pose.dist]).toEqual([9000, 700]); x = 9100; settle(r); expect(r.pose.x).toBeCloseTo(9100, 0); vi.unstubAllGlobals(); });
+  it('does not turn by itself', () => { for (const on of [true, false]) { const r = calm(on), az = r.pose.az; r.drift = 1; settle(r); if (on) expect(r.pose.az).toBe(az); else expect(r.pose.az).not.toBe(az); vi.unstubAllGlobals(); } });
+  it('comes to what is followed on the way for everyone else', () => { const r = calm(false); r.startFollow(() => new THREE.Vector3(9000, 0, 0)); r.update(0.016); expect(r.pose.x).toBeLessThan(4000); vi.unstubAllGlobals(); });
+});
+
 describe('views in groups', () => {
   const v = (n: string, x: number, g?: string, dist = 1000): View => (g ? [n, { x, z: 0, dist }, g] : [n, { x, z: 0, dist }]);
   it('stand in the order of the files, each group once', () => { expect(grouped([v('a', 0, 'A'), v('b', 0, 'B'), v('c', 0, 'A')]).map(([g, l]) => [g, l.map((q) => q[0])])).toEqual([['A', ['a', 'c']], ['B', ['b']]]); });

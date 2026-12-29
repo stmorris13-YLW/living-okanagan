@@ -42,6 +42,8 @@ Rated by who is stopped: **high**, someone cannot go on or is misled; **middle**
 
 **Mended on 29 December 2026 (Q074):** 5. The faint text went from 40% to 58%, in the green picture mode too. Every line of text in every panel and on cards of six kinds was measured against the pixels really behind it, by day, by night and over snow, on a computer and a phone: 607 and 337 kinds of text, none under what it needs, the faint text 4.5 at its lowest (over snow). The credits, the name of the site and the feed lie on the open map, not on a panel, and failed over snow (2.0 for the credits): the shade behind them is stronger now. A layer with nothing in it is no longer shown at half strength; its count says so.
 
+**Mended on 29 December 2026 (Q075):** 4, 8 and 11. Settings has a switch, "Keyboard shortcuts": off, no letter and no sign does anything, the arrow keys still move the map, the tools are named without their keys, and the choice is kept. The buttons that follow the things of a layer have their number first in their name. For whoever asks for less motion the camera is at once where it goes: flights to a place and the stops of a tour did that on `main` already; now also what is followed, and the picture's shift beside a card. Ambient mode shows still views, one after another, and does not turn. The flight along a golf course is left as it is: it is nothing but motion, and only its own button starts it.
+
 ## The order we suggest
 
 1. **1, 2, 3, 6 and 10 together**, a small change, first of all: they open the page to a keyboard and a screen reader.
