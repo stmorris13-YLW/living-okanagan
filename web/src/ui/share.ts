@@ -10,7 +10,7 @@ import { readLink, readSpot, readStop, spot, stop, writeLink, type Link } from '
 import { byId, fold, idOf, lasts, type Thing } from './search.ts';
 
 type Building = { id: string; name: string; x: number; z: number; top: number; base: number };
-interface Around { en: Engine; live: Live; clock: Clock; tours: Tours; /** the building that stands at a point, where its tile is here */ built: (x: number, z: number) => Building | null; /** settled when all that stands still has a name */ named: Promise<unknown>; /** this view would tell where the visitor is (locate.ts) */ tells?: (p: Pose) => boolean; /** the view the page begins with */ opening: Pose }
+interface Around { en: Engine; live: Live; clock: Clock; tours: Tours; /** the building that stands at a point, where its tile is here */ built: (x: number, z: number) => Building | null; /** settled when all that stands still has a name */ named: Promise<unknown>; /** the view an address may have in place of this one, which would else tell where the visitor is (locate.ts) */ told?: (p: Pose) => Pose }
 const X = 'M6 6l12 12M18 6L6 18', wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), /** the loading screen or the notice still lies over the page */ veiled = () => !!document.querySelector('.boot,.veil');
 /** how long to look for what a link names, in ms: at the longest, and for a live thing once the feeds have answered */
 const LONG = 45e3, FEEDS = 10e3;
@@ -75,7 +75,7 @@ export class Share {
   make(): { url: string; name?: string; not: string[]; /** it is not this view */ moved: boolean } {
     const { clock, en } = this.o, c = this.chosen(), not = [c.not, clock.isLive ? '' : 'The recording is not in the link: it opens on the present.', this.app.year == null ? '' : 'The year is not in the link: it opens on today.'].filter((s): s is string => !!s);
     // a view that would tell where the visitor is does not go into a link: it is moved to what is open, or is the one the address still has
-    const to = c.id ? c.at : undefined, moved = !!this.o.tells?.(en.rig.goal); let view = en.rig.goal; if (moved) { view = to ? { ...view, x: to.x, z: to.z } : readLink(location.hash)?.view ?? this.o.opening; not.push(to ? `Its view is centred on ${c.n}, not on where you are.` : 'Where you are is not in the link: it opens the view from before that.'); }
+    const to = c.id ? c.at : undefined, may = this.o.told?.(en.rig.goal) ?? en.rig.goal, moved = may !== en.rig.goal; let view = may; if (moved) { if (to) view = { ...en.rig.goal, x: to.x, z: to.z }; not.push(to ? `Its view is centred on ${c.n}, not on where you are.` : 'Where you are is not in the link: it opens another view.'); }
     return { url: location.origin + location.pathname + writeLink({ view, layers: changedLayers(), light: clock.lightOffset ?? undefined, look: clock.preview ?? undefined, thing: c.id }), name: c.n, not, moved };
   }
   async send() {

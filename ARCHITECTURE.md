@@ -80,8 +80,9 @@ as a bus, is not put in a link, and the page says so. Every city opens links; th
 **Where am I.** With `"locate": true` in `city.json` a button stands by the compass (`web/src/ui/locate.ts`). Only pressing it asks the browser for
 the visitor's position; without the key the server's header forbids the page to ask at all (`permissions` in `shared/city.ts`). The position
 is held in that one file. It is never stored or put in a request, and what is near is worked out in the page. The camera flies there, though,
-so for the rest of the visit no view whose middle is within about a kilometre of where the visitor was shown goes into the address, and a shared link has the
-view from before, or the place that is open. The pieces of map around it are fetched as for any view, so the server can tell the area looked at,
+so for the rest of the visit no view whose middle is within about a kilometre of where the visitor was shown goes into the address, even one
+that was there before, and a shared link has the last view elsewhere, the opening view, or the place that is open. A view saved there is
+marked, and told no more on another day. Whoever changes what the address or a link holds goes through `Kept.told`. The pieces of map around it are fetched as for any view, so the server can tell the area looked at,
 as it always could. A position older than three minutes goes, and nothing is asked while the page is out of sight.
 
 **The city in a year.** A city may bake, for each vertex of its building tiles, the year its building was built: `years/meta.json`

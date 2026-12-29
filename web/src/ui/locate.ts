@@ -45,6 +45,10 @@ export class Kept {
   add(f: Fix) { const r = 1000 + Math.min(4000, f.acc); if (!this.spots.some((s) => s.r >= r && Math.hypot(s.x - f.x, s.z - f.z) < 100)) this.spots.push({ x: f.x, z: f.z, r }); }
   /** the middle of this view is so near one of them that it would tell it */
   tells(p: Pick<Pose, 'x' | 'z'>) { return this.spots.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + 100); }
+  /** a view that was saved where the visitor was: opened on another day, it is told no more than on the first */
+  mark(p: Pick<Pose, 'x' | 'z'>) { this.add({ x: p.x, z: p.z, acc: 0, at: 0 }); }
+  /** What an address may say of a view: the view, or else the one it had, or else the one the page begins with. */
+  told(p: Pose, had: Pose | undefined, opening: Pose): Pose { return !this.tells(p) ? p : had && !this.tells(had) ? had : opening; }
 }
 
 // ------------------------------------------------------------ on the page
@@ -55,14 +59,15 @@ export interface Host {
   /** is this drawer open; open it, or close it */ open: () => boolean; toggle: () => void;
   /** the places nearest to a point, nearest first */ near: (x: number, z: number, most: number) => Thing[];
   /** the area a point is in, in words, where that is told */ area: (x: number, z: number) => string | null;
+  /** what the visitor is busy with: another word once they have begun something else */ doing: () => string;
   /** the visitor has chosen a place of the list */ go: (t: Thing) => void;
 }
 type State = 'off' | 'asking' | 'on';
 
 export class Locate {
   button = h('button', { class: 'ib here', id: 'b-here', onclick: () => this.press() }, svg(ICON, 24));
-  /** the dot, over the map and under the page */ dot = h('button', { class: 'me', hidden: true, title: 'You are here. What is near', 'aria-label': 'You are here. What is near', onclick: () => { if (!this.host.open()) this.host.toggle(); } }, h('i'));
-  kept = new Kept(); private state: State = 'off'; private fix: Fix | null = null; private watch: number | null = null; private run = 0; private asked = 0; private flown: { at: number; acc: number; goal: Pose } | null = null;
+  /** the dot, over the map and under the page */ dot = h('button', { class: 'me', hidden: true, title: 'You are here. What is near', 'aria-label': 'You are here. What is near', onclick: () => this.openList() }, h('i'));
+  kept = new Kept(); private state: State = 'off'; private fix: Fix | null = null; private watch: number | null = null; private run = 0; private asked = 0; private began = ''; private shown = false; private flown: { at: number; acc: number; goal: Pose } | null = null;
   private ring = new THREE.Group(); private fill: THREE.Mesh; private edge: THREE.LineLoop; private v = new THREE.Vector3(); private said = ''; private into: HTMLElement | null = null; private listed: Fix | null = null; /** takes the last line that was said away */ private hush = () => {};
   constructor(private host: Host, private now: () => number = Date.now) {
     const m = { color: 0x3f8cff, transparent: true, depthTest: false, depthWrite: false }; this.fill = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ ...m, opacity: 0.16, side: THREE.DoubleSide })); this.edge = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ ...m, opacity: 0.85 }));
@@ -72,13 +77,13 @@ export class Locate {
 
   // ------------------------------------------------------------ the button
   /** Off: ask. Elsewhere on the map: back to where one is. There already, or still asking: off. */
-  private press() { if (this.state === 'off') this.begin(); else if (this.state === 'on' && this.fix && !this.there()) this.fly(this.fix); else this.end(); this.name(); }
-  private there() { const g = this.host.en.rig.goal, f = this.fix; return !!f && Math.hypot(g.x - f.x, g.z - f.z) < Math.max(40, g.dist * 0.08); }
+  private press() { if (this.state === 'off') this.begin(); else if (this.state === 'on' && this.fix && !this.there()) this.go(this.fix); else this.end(); this.name(); }
+  private there() { const g = this.host.en.rig.goal, f = this.fix; return !!f && g.dist < this.far(f) * 2.5 && Math.hypot(g.x - f.x, g.z - f.z) < Math.max(40, g.dist * 0.08); }
   private name() {
-    const s = this.state === 'off' ? 'Show where I am' : !this.fix ? 'Looking for where you are. Press to stop' : this.there() ? 'Stop showing where I am' : 'Back to where I am'; if (s === this.said) return;
+    const s = this.state === 'off' ? 'Show where I am' : !this.fix ? 'Looking for where you are. Press to stop' : this.there() ? 'Stop showing where I am' : 'Go to where I am'; if (s === this.said) return;
     this.said = s; this.button.title = s; this.button.setAttribute('aria-label', s); this.button.dataset.state = this.state;
   }
-  private begin() { this.hush(); this.state = 'asking'; this.flown = null; if (!navigator.geolocation) { this.end(whyNot()); return; } this.host.pass('Looking for where you are…'); this.follow(); }
+  private begin() { this.hush(); this.state = 'asking'; this.flown = null; this.shown = false; this.began = this.host.doing(); if (!navigator.geolocation) { this.end(whyNot()); return; } this.host.pass('Looking for where you are…'); this.follow(); }
   /** Off again, as if it had never been asked; what must not be told is still not told. */
   end(why?: string) {
     this.unfollow(); this.state = 'off'; this.fix = this.listed = null; this.ring.visible = false; this.dot.hidden = true; if (this.host.open()) this.host.toggle(); this.name(); if (why) this.hush = this.host.tell(why, 0);
@@ -92,19 +97,23 @@ export class Locate {
   }
   private unfollow() { this.run++; if (this.watch !== null) navigator.geolocation.clearWatch(this.watch); this.watch = null; }
   /** Nothing is asked for while the page is out of sight. */
-  private seen() { if (this.state === 'off') return; if (document.hidden) { this.unfollow(); return; } if (this.fix && this.now() - this.fix.at > OLD) { this.fix = null; this.draw(); } this.follow(); }
+  private seen() { if (this.state === 'off') return; if (document.hidden) { this.unfollow(); return; } if (this.fix && this.now() - this.fix.at > OLD) { this.fix = null; this.draw(); this.list(); } this.follow(); this.name(); }
   private take(p: GeolocationPosition) {
-    const f = fixOf(p.coords, this.now()); this.asked = f?.at ?? this.asked;
+    // a device may hand over one it has kept; a clock that makes no sense is not asked
+    const now = this.now(), age = now - p.timestamp, f = fixOf(p.coords, age > 0 && age < 864e5 ? p.timestamp : now); this.asked = now; if (f && now - f.at > OLD) return;
     if (!f) { this.end('You are outside this map, so it stays where it is.'); return; }
     const first = this.state === 'asking'; this.state = 'on'; this.fix = f; this.kept.add(f); this.draw();
     const g = this.host.en.rig.goal, w = this.flown, still = w && g.x === w.goal.x && g.z === w.goal.z && g.dist === w.goal.dist;
-    if (first) { this.fly(f); if (!this.host.open()) this.host.toggle(); }
+    // whoever has begun something else while the device was looking is not taken from it
+    if (first) { if (this.host.doing() === this.began) this.go(f); else this.host.pass('Found. Press the button to go to where you are.'); }
     else if (w && still && f.at - w.at < 30e3 && f.acc < w.acc / 2) this.fly(f, true);   // a phone begins with a rough one: the map comes closer with it, unless it has been moved since
     this.list(); this.name();
   }
+  private go(f: Fix) { this.fly(f); if (!this.shown && !this.host.open()) this.host.toggle(); this.shown = true; }
+  /** how far off to look at it from: the whole ring is in the picture */
+  private far(f: Fix) { const { rig } = this.host.en, across = Math.tan((rig.cam.fov * Math.PI) / 360) * Math.min(1, rig.cam.aspect); return Math.min(60000, Math.max(1500, (f.acc * (small() ? 2.4 : 1.5)) / across)); }
   private fly(f: Fix, quiet = false) {
-    const { rig } = this.host.en, across = Math.tan((rig.cam.fov * Math.PI) / 360) * Math.min(1, rig.cam.aspect), dist = Math.min(60000, Math.max(1500, (f.acc * (small() ? 2.4 : 1.5)) / across));
-    rig.flyTo({ x: f.x, z: f.z, dist, tilt: Math.max(38, rig.goal.tilt) }, undefined, quiet); if (!quiet || this.flown) this.flown = { at: quiet ? this.flown!.at : f.at, acc: f.acc, goal: { ...rig.goal } };
+    const { rig } = this.host.en; rig.flyTo({ x: f.x, z: f.z, dist: this.far(f), tilt: Math.max(38, rig.goal.tilt) }, undefined, quiet); if (!quiet || this.flown) this.flown = { at: quiet ? this.flown!.at : f.at, acc: f.acc, goal: { ...rig.goal } };
   }
 
   // ------------------------------------------------------------ on the map
@@ -120,6 +129,10 @@ export class Locate {
     this.edge.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P.slice(-SIDES * 3), 3));
   }
   private high(x: number, z: number) { return Math.max(0, this.host.en.city.height(x, z)); }
+  private at = [-1e3, -1e3];
+  /** Was the dot pressed? The map asks: the dot itself lets every finger and wheel through to it. */
+  hit(x: number, y: number, room: number) { return !this.dot.hidden && Math.hypot(x - this.at[0], y - this.at[1]) < room; }
+  openList() { if (!this.host.open()) this.host.toggle(); }
   /** Every frame. */
   update() {
     if (this.state === 'off') return; const f = this.fix, { en } = this.host, t = this.now();
@@ -128,18 +141,21 @@ export class Locate {
     if (t - Math.max(f.at, this.asked) > STALE && !document.hidden) this.follow();   // some devices say nothing while one stands still
     const bare = document.body.matches('.ambient,.bare'), c = en.r.domElement, cam = en.rig.cam, v = this.v.set(f.x, this.high(f.x, f.z), f.z).project(cam), out = bare || v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1;
     this.ring.visible = !bare && f.acc / en.mpp > 13; if (this.dot.hidden !== out) this.dot.hidden = out;
-    if (!out) this.dot.style.transform = `translate(${(((v.x + 1) / 2) * c.clientWidth).toFixed(1)}px,${(((1 - v.y) / 2) * c.clientHeight).toFixed(1)}px)`; this.name();
+    if (!out) { this.at = [((v.x + 1) / 2) * c.clientWidth, ((1 - v.y) / 2) * c.clientHeight]; this.dot.style.transform = `translate(${this.at[0].toFixed(1)}px,${this.at[1].toFixed(1)}px)`; } this.name();
   }
 
   // ------------------------------------------------------------ the drawer
-  render(drawer: HTMLElement) { this.into = h('div'); this.listed = null; drawer.replaceChildren(h('div', { class: 'dh' }, h('h2', {}, 'You are here'), h('button', { onclick: () => this.end() }, 'Switch off')), this.into, h('p', { class: 'quiet' }, 'Distances are in a straight line. Your position stays in this page: it is not sent, not kept, and left out of a link you share.')); this.list(true); }
-  /** Written again only when the visitor has gone some way, or it is known better, or more places have come. */
+  render(drawer: HTMLElement) { this.into = h('div'); this.listed = null; drawer.replaceChildren(h('div', { class: 'dh' }, h('h2', {}, 'Where you are'), h('button', { onclick: () => this.end() }, 'Switch off')), this.into, h('p', { class: 'quiet' }, 'Distances are in a straight line. Your position stays in this page: it is not sent, not kept, and left out of a link you share.')); this.list(true); }
+  private line = h('p');
+  /** The line says when it was, every time. The list is written again only when the visitor has gone some way, or it is known better, or more places have come. */
   list(anew = false) {
-    const f = this.fix, el = this.into, was = this.listed; if (!f || !el?.isConnected) return; if (!anew && was && Math.hypot(f.x - was.x, f.z - was.z) < 20 && Math.abs(f.acc - was.acc) < Math.max(5, was.acc * 0.2)) return; this.listed = f;
-    const { host } = this, a = f.acc > ROUGH ? null : host.area(f.x, f.z), l = f.acc > ROUGH ? [] : host.near(f.x, f.z, MOST), had = el.contains(document.activeElement) ? [...el.querySelectorAll('button')].indexOf(document.activeElement as HTMLButtonElement) : -1;
+    const f = this.fix, el = this.into, was = this.listed; if (!el?.isConnected) return; if (!f) { this.listed = null; this.line.textContent = 'Looking for where you are…'; el.replaceChildren(this.line); return; }
+    const a = f.acc > ROUGH ? null : this.host.area(f.x, f.z), says = `${a ? `${a[0].toUpperCase()}${a.slice(1)}. ` : ''}Right to within about ${exactly(f.acc)}, at ${fTime(f.at)}.`; if (this.line.textContent !== says) this.line.textContent = says;
+    if (!anew && was && Math.hypot(f.x - was.x, f.z - was.z) < 20 && Math.abs(f.acc - was.acc) < Math.max(5, was.acc * 0.2)) return; this.listed = f;
+    const { host } = this, l = f.acc > ROUGH ? [] : host.near(f.x, f.z, MOST), had = el.contains(document.activeElement) ? [...el.querySelectorAll('button')].indexOf(document.activeElement as HTMLButtonElement) : -1;
     const more: Node[] = f.acc > ROUGH ? [h('p', { class: 'quiet' }, 'That is too rough to say what is near you. A phone outdoors knows it better.')] : !l.length ? [h('p', { class: 'quiet' }, 'The places of the map are still loading.')]
       : [h('div', { class: 'dh' }, h('h2', {}, 'Nearest places')), h('ul', { class: 'res' }, ...l.map((t) => h('li', {}, h('button', { onclick: () => host.go(t) }, h('span', {}, t.n), h('em', {}, `${off(f, t)} · ${t.k}`)))))];
-    el.replaceChildren(h('p', { role: 'status' }, `${a ? `${a[0].toUpperCase()}${a.slice(1)}. ` : ''}Right to within about ${exactly(f.acc)}, at ${fTime(f.at)}.`), ...more);
+    el.replaceChildren(this.line, ...more);
     if (had >= 0) (el.querySelectorAll('button')[had] as HTMLElement | undefined)?.focus({ preventScroll: true });
   }
 }
