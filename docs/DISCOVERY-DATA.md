@@ -38,7 +38,7 @@ None is to be dropped. A list of beaches by community is under MAP-018.
 | 2 | Which businesses count as places to discover (MAP-022, MAP-025)? | places one can visit, such as museums, galleries and gardens. Not services one books: tours, spas, rentals |
 | 3 | Which item is built first? | MAP-017: a manager and a link for the parks, in Lake Country and Coldstream first. The map names 14 of their 82 there |
 
-The licence of the parks list, which was open when this was first written, is settled [below](#the-licences-behind-the-answers). Stories on cards stay with PD-09.
+**The user agreed to all three on 29 December 2026**, and with the third gave the yes to build MAP-017 for Lake Country and Coldstream. The licence of the parks list, which was open when this was first written, is settled [below](#the-licences-behind-the-answers). Stories on cards stay with PD-09.
 
 ## How this was counted
 

@@ -87,7 +87,7 @@
   "coverage": "Highways 97, 97A, 97C, 6 and 33; not city streets",
   "rateLimit": "not published; polled every 3 min",
   "updateFrequency": "minutes for incidents; twice a day for winter road conditions",
-  "license": "Open Government Licence – British Columbia (as reported; re-read before going public)",
+  "license": "Open Government Licence - British Columbia (https://catalogue.data.gov.bc.ca/dataset/open511-drivebc-api, read 2026-12-29)",
   "tested": {
    "at": "2026-12-23",
    "result": "HTTP 200, 3 events in the bounds: compact snow and slippery sections on the highways"
@@ -135,7 +135,7 @@
   "coverage": "The map, Vernon to Penticton, and about 40 km around it",
   "rateLimit": "not published; polled every 15 min",
   "updateFrequency": "several times a day in fire season",
-  "license": "Open Government Licence – British Columbia (as reported; re-read before going public)",
+  "license": "Open Government Licence - British Columbia (https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-locations-current, read 2026-12-29)",
   "tested": {
    "at": "2026-12-23",
    "result": "HTTP 200; 96 fires of 2026 in the wider area, all out, so none shown; 21 perimeters"
@@ -279,7 +279,7 @@
   "coverage": "Ten stations from 807 to 1,870 m on and around the map; six stand on it. Beaverdell, on a cold valley floor, is shown but not used to estimate the hills",
   "rateLimit": "not published; polled every 30 min",
   "updateFrequency": "hourly",
-  "license": "Open Government Licence – British Columbia (linked from the dataset's record on open.canada.ca, read 2026-12-23; re-read before going public)",
+  "license": "Open Government Licence – British Columbia (https://catalogue.data.gov.bc.ca/dataset/automated-snow-weather-station-locations, read 2026-12-29)",
   "tested": {
    "at": "2026-12-23",
    "result": "HTTP 200: 75 cm at Mission Creek (1,780 m), 60 cm at Whiterocks Mountain (1,800 m), 18 cm at Oyama Lake (1,360 m)"

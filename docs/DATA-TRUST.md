@@ -13,7 +13,7 @@ How each statement is known: **looked at** means seen on the live site on 29 Dec
 - **The words clash.** "Representative" means two things, and boats are "simulated" on their card and "representative" in About. There is no word at all for the largest part of the map: what somebody surveyed or wrote down.
 - **"Live" means "it answered", not "it is recent".** A feed that answers with old readings counts as well. The status light turns amber only when 6 of the 21 feeds have failed.
 - **The registry is the right place for all of it.** It needs five optional fields, about ten records for things the map uses and the registry does not have, and one test.
-- **Four small steps, which change next to nothing on the page, would be enough for Q004 and Q005 to begin** ([steps 1 to 4](#the-steps)). Two credits need mending whatever is decided: see [credits](#credits).
+- **Four small steps, which change next to nothing on the page, would be enough for Q004 and Q005 to begin** ([steps 1 to 4](#the-steps)). Two credits needed mending and are mended: see [credits](#credits).
 
 ## The vocabularies in use
 
@@ -222,28 +222,33 @@ file is touched, and one test can see both ends. The 24 layers that nothing fill
 
 ### Credits
 
-The credits in About are written by hand in `city.json`. Compared with the registry by script and by eye, two do not agree with what the record says the terms ask for:
+The credits in About are written by hand in `city.json`. Compared with the registry by script and by eye, two did not agree with what the record says the terms ask for. **Both were put right on 29 December 2026, on this branch, at the user's word:**
 
-- **Open Waters AIS** asks for credit by name. The page asks it for vessels every 20 seconds and names it only in the list of sources. No vessel was received at the time of the look, so nothing has been shown without credit that we know of.
-- **Copernicus Sentinel**, for the PENTICTON sign: the record asks for "2025-2026", the credits say "(2026)".
+- **Open Waters AIS** was not named. Its [licence page](https://openwaters.io/ais/faq/license/) and [terms](https://openwaters.io/terms/) were read that day. Use without earning is free, a website without advertising included; the credit has to be shown wherever its data is. The credit is now there in the words the page prescribes. No vessel had been received here.
+- **Copernicus Sentinel**: the credits said "(2026)", the record of the PENTICTON sign asks for "2025-2026". They now say that.
 
-The terms of these two were **not opened** for this; the records are the evidence. The one for Open Waters is in Boston's registry, which all cities share. It begins "Free personal use, beta": its terms should be read when the credit is added. Toronto's map already credits it.
+Two things in those terms come due soon:
 
-Three records, `drivebc`, `wildfires-bc` and `mountain-snow`, still say of their licence "re-read before going public", and the site is public. **They were looked up in the Province's catalogue on 29 December 2026: [DriveBC's events](https://catalogue.data.gov.bc.ca/dataset/open511-drivebc-api), [wildfires](https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-locations-current) and [snow stations](https://catalogue.data.gov.bc.ca/dataset/automated-snow-weather-station-locations) are all under the Open Government Licence - British Columbia.** Only the note in the records is out of date.
+- **From 1 February 2027 Open Waters refuses a request that does not name the app, its version and an address** ([its rule](https://openwaters.io/terms/user-agent/)). Our server says `open-data-client/1.0` unless `USER_AGENT` is set where it runs ([http.ts](../server/src/core/http.ts)). Whether it is set on Render was not looked at. This concerns Boston and Toronto more than the Okanagan.
+- From 1 January 2027 AISHub's positions may be shown with credit but not passed on as data. aisstream.io shuts down on 31 December 2026.
+
+Three records, `drivebc`, `wildfires-bc` and `mountain-snow`, said of their licence "re-read before going public", and the site is public. **They were looked up in the Province's catalogue on 29 December 2026: [DriveBC's events](https://catalogue.data.gov.bc.ca/dataset/open511-drivebc-api), [wildfires](https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-locations-current) and [snow stations](https://catalogue.data.gov.bc.ca/dataset/automated-snow-weather-station-locations) are all under the Open Government Licence - British Columbia.** The records now say so. `DATA_SOURCES.md`, which is made from them, follows with the next `npm run registry`.
 
 ## What you have to decide
 
+D1, D2, D5, D7 and D9 were agreed by the user on 29 December 2026. That settles the rules; each step that builds one still needs a yes. For D3, D4 and D6 the recommendation stands until the step that needs it. D8 is open.
+
 | | Question | Recommended |
 |---|---|---|
-| D1 | The seven words above, with "Recorded" as the new one? | Yes. "Mapped" was the other candidate; it does not fit a tree in a list or a date in a book |
-| D2 | Parked cars and boats are "simulated", not "representative"? | Yes: one rule, and the word a visitor misreads least |
+| D1 | The seven words above, with "Recorded" as the new one? | Yes. "Mapped" was the other candidate; it does not fit a tree in a list or a date in a book. **Agreed** |
+| D2 | Parked cars and boats are "simulated", not "representative"? | Yes: one rule, and the word a visitor misreads least. **Agreed** |
 | D3 | How far do the marks go on the map itself? **(a)** in words and signs on cards, layers, keys and the status line; **(b)** also a dotted rim round marks that are not observed; **(c)** a view that colours the whole map by how it is known | (a) now. (b) would change almost nothing here, since nearly every mark is observed or recorded. (c) is worth having, and belongs to MAP-052 |
 | D4 | The limits for late and stopped in the tables? | Yes, to begin with, and look at them again after a month |
-| D5 | When does the status light turn amber? | As soon as one feed that a switched-on layer needs has stopped, with its name: "20 of 21 sources · buses stopped". Today it takes six |
+| D5 | When does the status light turn amber? | As soon as one feed that a switched-on layer needs has stopped, with its name: "20 of 21 sources · buses stopped". Today it takes six. **Agreed** |
 | D6 | Credits made from the registry, or written by hand and checked against it? | Checked. Some terms prescribe a sentence, and a paragraph made by a program reads badly |
-| D7 | May Q004 and Q005 begin after steps 1 to 4, before all of MAP-051 is done? | Yes. "Every layer and card uses it" can only be met by changing the layer list and the cards, which is what those two items do. Waiting for all of it would be waiting in a circle |
+| D7 | May Q004 and Q005 begin after steps 1 to 4, before all of MAP-051 is done? | Yes. "Every layer and card uses it" can only be met by changing the layer list and the cards, which is what those two items do. Waiting for all of it would be waiting in a circle. **Agreed** |
 | D8 | Who are the new visitors for the small test, and what counts as passed? | Five people who have not seen the map, found by you. Passed when each gets 8 of 10. An agent cannot stand in for them |
-| D9 | The two credits, and the note in the three records: mend them now? | Yes, by themselves, before anything else. It is two phrases in `city.json` and three lines in `sources.json` |
+| D9 | The two credits, and the note in the three records: mend them now? | **Done**, at the user's word |
 
 ## The steps
 
@@ -251,7 +256,7 @@ Each is a change of its own and **needs a yes of its own**. S is a day's work or
 
 | | Step | Files | Shared | Serves | Seen on the page |
 |---|---|---|---|---|---|
-| 0 | Mend the two credits and the three notes (D9) | `cities/kelowna/city.json`, `cities/kelowna/registry/sources.json` | SI-08, SI-11 | MAP-049 | About |
+| 0 | **Done.** Mend the two credits and the three notes (D9) | `cities/kelowna/city.json`, `cities/kelowna/registry/sources.json` | SI-08, SI-11 | MAP-049 | About |
 | 1 | **The words and the fields.** `recorded` in `Basis`, and the note on `simulated` there put right; the five fields; the list of words with meaning and sign in one new file; how to use them in the guide for whoever adds data | `shared/model.ts`, new `shared/known.ts`, `docs/ADAPTERS.md`, new `tests/known.test.ts` | SI-11 | all three | nothing |
 | 2 | **The records filled in.** About ten new ones, the five fields on the 31 in use; the list of sources made again. A test fails when a layer, an overlay or a part of the ground that this city draws is named by no record, when a record names a layer that does not exist, or when a baked record has no `asOf` | `cities/kelowna/registry/sources.json`, `trails.json`, new `map.json` there; `registry/engine.json`; `cities/kelowna/DATA_SOURCES.md` and `registry/_status.json`, both by `npm run registry`; new `cities/kelowna/tests/trust.test.ts` | SI-11 | MAP-049, MAP-050 | more in the list of sources |
 | 3 | **Credits checked** against `credit` in the records (D6) | `cities/kelowna/city.json`, the test of step 2 | SI-08 | MAP-049 | About, if one is missing |
