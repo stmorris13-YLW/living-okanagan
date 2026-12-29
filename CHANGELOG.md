@@ -4,6 +4,14 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Streets that sank into the hillside (29 December 2026)
+
+- **Streets, pavements and lawns are whole on slopes.** They take their height at their corners only, and between them the ground folded up through:
+  as pale triangles on a street in Glenmore, and over whole stretches of steep road outside Kelowna, where about 30% of the road lay more than 5 cm under it.
+  The page now holds them against the ground as if they lay a little higher: 40 cm close up, 2 m at most from afar. Nothing moves on screen, and hills hide what is behind them as before.
+- **Still under the ground** in a close view: what lies deeper than that, about 6% of the road outside Kelowna and next to none in it. That needs the map itself to be cut finer there.
+- **Engine, for any city:** no new map is needed.
+
 ### Where it comes from, conditions now, and links that remember (29 December 2026)
 
 - **Layers says where each layer comes from**, how it is known and how old it is. It has a filter, presets with Undo, and groups of the valley's own.

@@ -7,7 +7,7 @@
 | Branch | `claude/ground-through-roads` |
 | Owner | the session `session_01VtiR9PH7sCyCzsGznpF7rG` |
 | Owns | none |
-| Interfaces | none known yet: how the bake lays streets on the ground, perhaps |
+| Interfaces | how the page draws what is laid on the ground, for every city |
 | On main | none |
 | Kind | new |
 | Queue item | none: left over from WS-JUNCTIONS, which names it under Defects |
@@ -15,10 +15,10 @@
 | Session | "Junctions", `session_01VtiR9PH7sCyCzsGznpF7rG` |
 | Worktree | the session's own container |
 | Agreed shared files | none |
-| Modifies | `tools/bake/bake.py` `CHANGELOG.md` |
-| Depends on | a map release, if the fix is in the bake |
+| Modifies | `web/src/engine/ground.ts` `CHANGELOG.md` |
+| Depends on | nothing: no map release |
 | Tests | none yet |
-| Next action | trace the cause |
+| Next action | a second agent reads the change |
 | Stopped at | `3667c08` |
 | Done | nothing yet |
 | Not done | all of it |
