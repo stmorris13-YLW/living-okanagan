@@ -94,7 +94,7 @@ Every layer of the Province below was asked at `https://openmaps.gov.bc.ca/geo/p
 
 **On the map now.** 462 names of parks and 56 of nature reserves. Of the 25 provincial parks and reserves in the map, one has a card, Rattlesnake Point in Kalamalka Lake Park.
 
-**Built since** (WS-DISCOVERY, 29 December 2026, Q043 to Q045, after the counts here): cards of 102 parks in Peachland (20), Summerland (19), Penticton (27) and Vernon (36), and of 15 regional parks. Each says who looks after it and links to that body. Names, places and sizes come from the Province's list of local parks; what a park has comes from the towns' and the Regional District's own pages, read through a search engine because the sites could not be opened. A size is given only where nothing better was found.
+**Built since** (WS-DISCOVERY, 29 December 2026, Q043 to Q045, after the counts here): cards of 99 parks in Peachland (20), Summerland (18), Penticton (26) and Vernon (35), and of 15 regional parks. Each says who looks after it and links to that body. Names, places and sizes come from the Province's list of local parks; what a park has comes from the towns' and the Regional District's own pages, read through a search engine because the sites could not be opened. The Regional District's pages were read on 29 December 2026. A size with "about" is that of the Province's outline, and is given only for small parks: for Giant's Head and Conkle Mountain the outline is much larger than what the District publishes, so the cards of large parks give the owner's figure or none.
 
 What was left out of the four towns, and why:
 
@@ -104,9 +104,9 @@ What was left out of the four towns, and why:
 | Schools, cemeteries, golf, halls, museums, the events centre | all of them | no parks; many have a mark of their own kind |
 | On reserve land, or touching it | Airport Beach, Sudbury Beach, Penticton Rose Garden, Summerland Rodeo Grounds, Ellis Creek Pathway | decision PD-13 |
 | Beaches of Penticton, and dog beaches | Okanagan Beach, Skaha Lake Beach, Marina Way, Three Mile and others | Q038 of WS-TEN |
-| Already on the map with a card or a mark | Polson Park, Ikeda Japanese Garden, SS Sicamous Park, Leir House, FB Jacques Park, Nanaimo Square, BMX Ranger | nothing is there twice |
+| Already on the map with a card or a mark | the dog beach at Peach Orchard, Polson Park, Ikeda Japanese Garden, SS Sicamous Park, Leir House, FB Jacques Park, Nanaimo Square, BMX Ranger | nothing is there twice |
 | Not the town's to show | DND Army Camp, Truman D. Locheed Park (provincial) | military; Q037 of WS-TEN |
-| Not clear enough | Star Park, Airport Lands, S. Vernon STP, Skaha Lake Middle, Greenwood Drive Parklet, Rotary Point, BX Park | no page of the owner that tells what it is, or where |
+| Not clear enough | Campbell Mountain (who manages it), BX Trail (which stretch is the City's, and whether dogs must be on a leash there), Star Park, Airport Lands, S. Vernon STP, Skaha Lake Middle, Greenwood Drive Parklet, Rotary Point, BX Park | no page of the owner that tells what it is, or where |
 
 Vernon's own site names a few parks that the Province's list lacks, Civic Memorial Park and Creekside Park among them. They have no card, for want of an outline.
 
@@ -282,7 +282,7 @@ At least 11 of the 26 "recreation centres" are fields of the military camp in Ve
 
 **On the map now.** 189 cards; 166 have a text and 108 a link. Kelowna has 138 of them. **Peachland, Summerland, Lumby, Rural south and Rural east have none**, Lake Country has one. The [coverage audit](COVERAGE-AUDIT.md) found names for 408 of the 831 sights it looked at.
 
-**Built since** (Q048, Q049): 24 cards of places: Peachland 4, Summerland 7, Naramata 7, Lumby 6, beside the parks above. A hall, a library or a park that people ask about has its own mark, so it is not told again. Positions come from the base map, the Province's open lists or a published waymark; facts from the page each card links to, or from the town's museum. Not carded, for want of an official source: Lumby's murals, Monashee Family Park, Naramata's Spirit Park, the Adams Bird Sanctuary.
+**Built since** (Q048, Q049): 24 cards of places: Peachland 4, Summerland 7, Naramata 7, Lumby 6, beside the parks above. A hall, a library or a park that people ask about has its own mark, so it is not told again. Positions come from the base map, the Province's open lists or a published waymark; facts from the page each card links to, or from the town's museum. Not carded, for want of an official source: Lumby's murals, Monashee Family Park, Naramata's Spirit Park.
 
 **Sources tested**
 

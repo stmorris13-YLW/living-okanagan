@@ -32,6 +32,8 @@ Counted from the daily records, up to 27 December 2026. "Days" is the share of a
 | Penticton | 1 April 1907 | 99.0% | 99.0% | 98.9% | 98.9% | 1907, 1908, 1910, 1911, 1993 |
 | Summerland | 1 July 1907 | 99.8% | 99.8% | 96.7% | 73.8% | 1907 |
 
+The five shares are counted on the stations joined for the highs (next table). On those, snowfall was last measured on 15 December 2013 in Kelowna, 31 October 1999 in Vernon and 31 May 2001 in Summerland. The years in point 6 above are those of the service's own chain of stations for snowfall, which goes on to other stations. The shares of that chain were not counted.
+
 Longest hole in the highs: Kelowna 487 days (to 30 September 2005), Penticton 90 (to 28 February 1911), Vernon 31 (to 31 January 1924), Summerland 7 (to 31 March 1995).
 
 ### The stations behind each

@@ -6,7 +6,7 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 
 ### Parks, camping, libraries and cycling routes (29 December 2026)
 
-- **117 more parks have a card**: those of Peachland, Summerland, Penticton and Vernon, and the regional parks of the Central Okanagan. Each says what is there where its owner publishes it, who looks after it, and links to them.
+- **114 more parks have a card**: those of Peachland, Summerland, Penticton and Vernon, and the regional parks of the Central Okanagan. Each says what is there where its owner publishes it, who looks after it, and links to them.
 - **Peachland, Summerland, Naramata and Lumby can be explored**: 24 cards of museums, old buildings, a steam railway, gardens, galleries and trails.
 - **105 places to camp**, 22 more than before. Cards tell the number of pitches, and a closure with the day it was listed. A button leads to the fire bans of the day; the map itself never says whether fires are allowed.
 - **Libraries, community halls and schools** have marks of their own, each kind with its own sign, to be switched on under Layers.
