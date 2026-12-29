@@ -13,10 +13,10 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q001 | Regional map coverage audit | MAP-010 | research | complete | authorised by the user, 25 December 2026: grade all 111 areas and the land between them on the released map `living-kelowna-city-35b1cece0c.tar`, as a report and a script that can be run again; branch `claude/coverage-audit`; no application file changes | nothing |
 | Q002 | Data provenance, freshness and observed/estimated framework | MAP-049, MAP-050, MAP-051 | assessment | complete | authorised by the user, 29 December 2026: the assessment of data sources, freshness and observed or estimated; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q003 | Reusable layer architecture assessment | MAP-057 | assessment | complete | authorised by the user, 29 December 2026: the assessment of the shared layer structure; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q004 | Universal layer management | MAP-002 | implementation | authorised | authorised by the user, 29 December 2026: the Layers panel, with source, basis and age for each layer, a filter and presets; the city names its own groups (L4) and hides what it does not have (L5); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q002, Q003 |
-| Q005 | Universal identify and information panels | MAP-003 | implementation | authorised | authorised by the user, 29 December 2026: one card structure for everything one clicks, with basis, source and age, and the picking order written down and tested; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q002, Q003 |
+| Q004 | Universal layer management | MAP-002 | implementation | review | authorised by the user, 29 December 2026: the Layers panel, with source, basis and age for each layer, a filter and presets; the city names its own groups (L4) and hides what it does not have (L5); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q002, Q003 |
+| Q005 | Universal identify and information panels | MAP-003 | implementation | review | authorised by the user, 29 December 2026: one card structure for everything one clicks, with basis, source and age, and the picking order written down and tested; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q002, Q003 |
 | Q006 | Universal map search | MAP-001 | implementation | complete | authorised by the user, 29 December 2026: build the map search, with the shared interface files taken over for it; the test searches are drafted by the agent for the user to check; no merge and no map release; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q007 | Environmental dashboard and comparison | MAP-026, MAP-027 | implementation | authorised | authorised by the user, 29 December 2026: the dashboard of present conditions, and two or three places side by side; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q002, Q005 |
+| Q007 | Environmental dashboard and comparison | MAP-026, MAP-027 | implementation | review | authorised by the user, 29 December 2026: the dashboard of present conditions, and two or three places side by side; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q002, Q005 |
 | Q008 | Regional discovery data assessment | MAP-017 to MAP-025 | research | complete | authorised by the user, 29 December 2026: the research report on data for the nine discovery items; a document only, no application file changes; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q009 | Penticton recognisable: which landmarks, from which sources | MAP-011, MAP-022 | assessment | complete | authorised by the user, 25 December 2026: a list of about ten landmarks of Penticton with their sources, for the user to agree; a document only, no application file changes; branch `claude/geographic-programme` | nothing |
 | Q010 | Penticton's ten cards and three views | MAP-011, MAP-022 | implementation | complete | authorised by the user, 25 December 2026: ten cards and three views of Penticton in `cities/kelowna/city.json`, without models and without a map release; branch `claude/penticton-cards` | nothing |
@@ -41,13 +41,13 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q030 | The first visit: a line that moves, and a trial of coarse heights | MAP-008 | implementation | complete | authorised by the user, 29 December 2026: a loading line that moves while the heights come, and a trial, in pictures only, of a coarse height file shown first; on the branch, no map release; branch `claude/sharp-fermat-eyaz83` | nothing |
 | Q031 | Kalamalka and Wood Lakes at one level | MAP-014, MAP-058 | implementation | complete | authorised by the user, 29 December 2026: Kalamalka and Wood Lakes drawn at the one level the laser survey gives, with Wood Lake's shore brought down to it and the canal at Oyama joining them, and pictures before and after; then, the same day, the banks of both lakes brought down to the water where the shore is steep; then a pull request to main, and one map release with it, up to a pull request that the user merges; branch `claude/twin-lakes` | nothing |
 | Q032 | The first visit: coarse heights first, the full ones after | MAP-008 | implementation | complete | authorised by the user, 29 December 2026: coarse heights shown first and the full ones after, built on the branch, then a pull request to main without merging; no map release; branch `claude/sharp-fermat-eyaz83` | nothing |
-| Q033 | What every layer rests on: words, records, credits and ages | MAP-049, MAP-050, MAP-051 | implementation | authorised | authorised by the user, 29 December 2026: steps 1 to 4 of the assessment: the agreed words, the source records filled in, credits checked against them, and one function that answers for a layer; the limits for late and stopped as proposed (D4), marks on cards, layers and keys only (D3), credits by hand and checked (D6); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | nothing |
-| Q034 | How to add a layer, and a test that holds what is there | MAP-057 | implementation | authorised | authorised by the user, 29 December 2026: steps 1 and 2 of the assessment: how a layer is added, written down, and a test and a script that hold the present list; no common framework (L1); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | nothing |
-| Q035 | A link opens what the sender saw | MAP-007 | implementation | authorised | authorised by the user, 29 December 2026: links that carry the view, the thing selected, the layers, the time of day and the season, and a Share button; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q006 |
-| Q036 | Views in groups, compass, scale and Back | MAP-004 | implementation | authorised | authorised by the user, 29 December 2026: the named views in groups, a compass, a scale and a way back to the view before; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | nothing |
-| Q037 | The provincial parks: who manages them, and a link | MAP-017 | implementation | authorised | authorised by the user, 29 December 2026: cards for the 25 provincial parks on the map, with who manages each and a link: step 2 of the order suggested; no new outlines; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q008 |
-| Q038 | The public beaches of Penticton | MAP-018 | implementation | authorised | authorised by the user, 29 December 2026: cards for the public beaches of Penticton, in the form of the Kelowna ones: step 5 of the order suggested; no new outlines; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q008 |
-| Q039 | How the valley connects: the network and a short tour | MAP-034 | implementation | authorised | authorised by the user, 29 December 2026: steps 1 and 2 of the assessment: highways, buses between towns, rail trails and airports as overlays, and a short tour of them; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q023 |
+| Q033 | What every layer rests on: words, records, credits and ages | MAP-049, MAP-050, MAP-051 | implementation | review | authorised by the user, 29 December 2026: steps 1 to 4 of the assessment: the agreed words, the source records filled in, credits checked against them, and one function that answers for a layer; the limits for late and stopped as proposed (D4), marks on cards, layers and keys only (D3), credits by hand and checked (D6); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | nothing |
+| Q034 | How to add a layer, and a test that holds what is there | MAP-057 | implementation | review | authorised by the user, 29 December 2026: steps 1 and 2 of the assessment: how a layer is added, written down, and a test and a script that hold the present list; no common framework (L1); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | nothing |
+| Q035 | A link opens what the sender saw | MAP-007 | implementation | review | authorised by the user, 29 December 2026: links that carry the view, the thing selected, the layers, the time of day and the season, and a Share button; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q006 |
+| Q036 | Views in groups, compass, scale and Back | MAP-004 | implementation | review | authorised by the user, 29 December 2026: the named views in groups, a compass, a scale and a way back to the view before; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | nothing |
+| Q037 | The provincial parks: who manages them, and a link | MAP-017 | implementation | review | authorised by the user, 29 December 2026: cards for the 25 provincial parks on the map, with who manages each and a link: step 2 of the order suggested; no new outlines; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q008 |
+| Q038 | The public beaches of Penticton | MAP-018 | implementation | review | authorised by the user, 29 December 2026: cards for the public beaches of Penticton, in the form of the Kelowna ones: step 5 of the order suggested; no new outlines; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q008 |
+| Q039 | How the valley connects: the network and a short tour | MAP-034 | implementation | review | authorised by the user, 29 December 2026: steps 1 and 2 of the assessment: highways, buses between towns, rail trails and airports as overlays, and a short tour of them; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` | Q023 |
 | Q040 | Camping: pitches, closures and the recreation sites that are missing | MAP-023 | implementation | review | authorised by the user, 29 December 2026: what the open provincial list gives for the campgrounds on the map (pitches, closure notes), and the recreation sites that are missing: step 4 of the order suggested; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
 | Q041 | Libraries, community halls and the schools that are missing | MAP-021 | implementation | review | authorised by the user, 29 December 2026: libraries, community halls and the schools that the map does not name, from the open provincial lists: step 6 of the order suggested; no clinics; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
 | Q042 | Kelowna's cycling network by kind | MAP-020 | implementation | review | authorised by the user, 29 December 2026: Kelowna's painted lanes, separated lanes and shared paths as layers of their own, from the City's open list: step 8 of the order suggested; Kelowna only; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | Q008 |
@@ -208,7 +208,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | SI-01 and SI-03: WS-GOLF and WS-COURTS. Not at the same time as Q005 or Q006 |
 | Before starting | take over [the shared files](#who-holds-the-shared-files), as they then stand on main |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | the user said on 29 December 2026 that it may build on what it waits for while that is on the same branch, before it is on main |
 | Authorisation | authorised by the user, 29 December 2026: the Layers panel, with source, basis and age for each layer, a filter and presets; the city names its own groups (L4) and hides what it does not have (L5); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the criteria of MAP-002 are met |
@@ -226,7 +226,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | **SI-02: WS-GOLF has already written the shared card for places**, and WS-COURTS's places use it; both are on main. Q005 continues from it and writes no second one |
 | Before starting | take over [the shared files](#who-holds-the-shared-files), as they then stand on main |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | the user said on 29 December 2026 that it may build on what it waits for while that is on the same branch, before it is on main |
 | Authorisation | authorised by the user, 29 December 2026: one card structure for everything one clicks, with basis, source and age, and the picking order written down and tested; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the criteria of MAP-003 are met |
@@ -263,7 +263,7 @@ At the handover, bring the region's file and the opportunity up to date as well.
 | Workstreams | none active. The instruments work is finished and on main; this extends it |
 | Before starting | check that the feeds are well (`/api/sources`); choose with the user what belongs in the summary |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | the user said on 29 December 2026 that it may build on what it waits for while that is on the same branch, before it is on main |
 | Authorisation | authorised by the user, 29 December 2026: the dashboard of present conditions, and two or three places side by side; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the criteria of MAP-026 and MAP-027 are met |
@@ -740,7 +740,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-TEN, with nine others beside it. WS-NORTHEND and WS-TWINLAKES have open branches; their files are left alone |
 | Before starting | fetch; read what it builds on |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: steps 1 to 4 of the assessment: the agreed words, the source records filled in, credits checked against them, and one function that answers for a layer; the limits for late and stopped as proposed (D4), marks on cards, layers and keys only (D3), credits by hand and checked (D6); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | every layer, overlay and drawn part of the ground names a record, and a test fails when one does not; each baked record says what year it describes; credits are checked; other cities pass without changes to their data |
@@ -758,7 +758,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-TEN, with nine others beside it. WS-NORTHEND and WS-TWINLAKES have open branches; their files are left alone |
 | Before starting | fetch; read what it builds on |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: steps 1 and 2 of the assessment: how a layer is added, written down, and a test and a script that hold the present list; no common framework (L1); no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the guide names the files for each way and what not to touch; the test fails when a layer is renamed, moved or lost; nothing on the page has changed |
@@ -776,7 +776,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-TEN, with nine others beside it. WS-NORTHEND and WS-TWINLAKES have open branches; their files are left alone |
 | Before starting | fetch; read what it builds on |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: links that carry the view, the thing selected, the layers, the time of day and the season, and a Share button; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the criteria of MAP-007 are met |
@@ -794,7 +794,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-TEN, with nine others beside it. WS-NORTHEND and WS-TWINLAKES have open branches; their files are left alone |
 | Before starting | fetch; read what it builds on |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the named views in groups, a compass, a scale and a way back to the view before; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | the criteria of MAP-004 are met |
@@ -812,7 +812,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-TEN, with nine others beside it. WS-NORTHEND and WS-TWINLAKES have open branches; their files are left alone |
 | Before starting | fetch; read what it builds on |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: cards for the 25 provincial parks on the map, with who manages each and a link: step 2 of the order suggested; no new outlines; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | every card names the manager and an official link, or says "not known"; no park has two cards; nothing is said of First Nations land, names or stories that has not been permitted (PD-13) |
@@ -830,7 +830,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-TEN, with nine others beside it. WS-NORTHEND and WS-TWINLAKES have open branches; their files are left alone |
 | Before starting | fetch; read what it builds on |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: cards for the public beaches of Penticton, in the form of the Kelowna ones: step 5 of the order suggested; no new outlines; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | every facility has a source and a date; private shore is never shown as public; no beach is described twice; what could not be found out is said |
@@ -848,7 +848,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-TEN, with nine others beside it. WS-NORTHEND and WS-TWINLAKES have open branches; their files are left alone |
 | Before starting | fetch; read what it builds on |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: steps 1 and 2 of the assessment: highways, buses between towns, rail trails and airports as overlays, and a short tour of them; no merge, no pull request, no map release; branch `claude/determined-johnson-ipa6h7` |
 | Accepted when | each mode says how it is known, with source and date; the three bus systems are told apart; what is not shown is named; the script for pipes keeps the new layers |
