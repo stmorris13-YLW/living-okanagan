@@ -23,8 +23,8 @@
     {"name": "Kelowna City Hall", "kind": "City hall", "at": [36, 83], "km": 1.2},
     {"name": "Kasugai Gardens", "kind": "Japanese garden", "at": [103, 89], "km": 1.0, "link": ["City of Kelowna, open data", "https://opendata.kelowna.ca/"]},
     {"name": "City Park", "kind": "Park", "at": [-420, -430], "km": 4.0, "link": ["City of Kelowna, open data", "https://opendata.kelowna.ca/"]},
-    {"name": "Hot Sands Beach", "kind": "Beach", "at": [-549, -482], "km": 2.0},
-    {"name": "City Park Water Park", "kind": "Splash pad", "at": [-450, -292], "km": 1.2, "about": "The spray features are representative: nobody publishes where each one stands."},
-    {"name": "City Park playground", "kind": "Playground", "at": [-509, -387], "km": 1.0, "about": "The play equipment is representative."}
+    {"name": "Hot Sands Beach", "kind": "Beach", "at": [-549, -482], "km": 2.0, "link": ["Okanagan Family Fun", "https://okanaganfamilyfun.com/business/kelowna-city-park/"]},
+    {"name": "City Park Water Park", "kind": "Splash pad", "at": [-450, -292], "km": 1.2, "about": "The spray features are representative: nobody publishes where each one stands.", "link": ["Okanagan Family Fun", "https://okanaganfamilyfun.com/business/city-park-water-park/"]},
+    {"name": "City Park playground", "kind": "Playground", "at": [-509, -387], "km": 1.0, "about": "The play equipment is representative.", "link": ["Okanagan Family Fun", "https://okanaganfamilyfun.com/business/kelowna-city-park/"]}
   ]
 }

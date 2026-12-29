@@ -79,6 +79,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q068 | What a visit weighs, and a guard on it | MAP-053 | assessment | review | authorised by the user, 29 December 2026: what the page fetches at first and for each layer, measured, with proposed limits and a test that says when a file outgrows them; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | none |
 | Q069 | Water quality of the lakes: is there a source? | MAP-029 | assessment | review | authorised by the user, 29 December 2026: whether measurements of the lakes are published, how often and on what terms; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | none |
 | Q070 | Sources for the landmarks downtown and on its waterfront | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the first part of MAP-064, sources for the 16 landmarks downtown and on its waterfront that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/downtown-sources` | nothing |
+| Q071 | Sources for the landmarks of Rutland and the North End | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the second part of MAP-064, sources for the landmarks of Rutland and the North End that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/rutland-sources` | Q070 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -1452,6 +1453,24 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: the first part of MAP-064, sources for the 16 landmarks downtown and on its waterfront that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/downtown-sources` |
 | Accepted when | the criteria of MAP-064 are met for the 16 downtown and on its waterfront: named, or on the list of those not found |
 | Handover | the entry of WS-DOWNTOWNSOURCES, and [LANDMARK-SOURCES.md](LANDMARK-SOURCES.md) |
+
+### Q071
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-064 |
+| Objective | Whoever opens the card of a landmark in Rutland or the North End learns where its facts come from |
+| Outcome | a page named on each card for which one was opened, and a list of the others with where to look; the same for three left over from Q070 |
+| Priority | P2 |
+| Depends on | Q070 |
+| Workstreams | WS-RUTLANDSOURCES. WS-PLAY changes `cities/kelowna/places/rutland.json`: that file waits for it |
+| Before starting | fetch; look at the branches that change `cities/kelowna/places/` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the second part of MAP-064, sources for the landmarks of Rutland and the North End that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/rutland-sources` |
+| Accepted when | the criteria of MAP-064 are met for the six: named, or on the list of those not found |
+| Handover | the entry of WS-RUTLANDSOURCES, and [LANDMARK-SOURCES.md](LANDMARK-SOURCES.md) |
 
 ## Conflicts found, for the user to settle
 
