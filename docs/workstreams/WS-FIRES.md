@@ -25,5 +25,5 @@
 | Not done | why the Province's server refuses is not known: the old log had cut the reason off. A refusal that lasts longer than the three tries still fails the poll. A second source, the ArcGIS copy named in the BC Data Catalogue, was not tried: its host is closed to this session |
 | Reviewed | a second agent read `41ac65b` and found one middling and six small faults; five are put right in `fd38e38`, which nobody but the builder has read |
 | Defects | after 2 hours without perimeters the feed is called "error" though the fires are fresh; fires from such a poll are not kept over a restart |
-| Decisions | none |
-| Ready to integrate | yes, after the user's look; the merge is theirs |
+| Decisions | main and this branch each added an entry at the top of `CHANGELOG.md`: keep both, one after the other? |
+| Ready to integrate | no: the pull request is a draft until that conflict is settled with the user |

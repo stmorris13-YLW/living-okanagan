@@ -4,7 +4,7 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
-### Wildfires that keep coming (29 December 2026)
+### A steadier wildfire feed (29 December 2026)
 
 - **The wildfire feed gets over a refusal.** The Province's map server turns a good question down now and then. It is asked again within seconds, not
   after 2 to 15 minutes, and fires are shown even when their perimeters do not come.
