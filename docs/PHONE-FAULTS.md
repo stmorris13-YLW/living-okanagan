@@ -20,13 +20,13 @@ size, touch and name. Nothing is said of smoothness, because the page was drawn 
 
 The user said yes to steps 1 to 3, the list of keys and the first half of step 7 on 29 December 2026. They are on the branch `claude/sharp-fermat-eyaz83` and **not live**. Everything below this part tells of the page as it was before.
 
-**Mended:** faults 1, 2, 3, 10, 15 to 20, 22 to 26. Links inside a sentence, and the credit line, stay small on purpose.
+**Mended:** faults 1, 2, 3, 10 and 15 to 27. Links inside a sentence, and the credit line, stay small on purpose.
 
 - **Upright**, a panel takes half the screen at most. **On its side**, on every phone, panels and cards stand at the right and the bars at the left.
 - **Every panel has a cross** beside its name, and a tap on the free map closes it.
-- **The middle of the map moves** to what a card or a panel leaves of it, in a tour and when following a bus too.
+- **The middle of the map moves** to what a card or a panel leaves of it, in a tour and when following a bus too. After a tap on the map itself the picture stays still, and moves only when the card came to lie over what was tapped.
 - **The line on the loading picture** follows the download of the heights. On a connection of 8 Mbit/s it moved evenly for the seven seconds they took.
-- **44 px** for every button, switch, row, slider and box, wherever a finger is used: tablets too. A computer with a mouse was compared box by box, at 1280 x 800 and 1000 x 760: nothing moved, but for the list of keys, which is back.
+- **44 px** for every button, switch, row, slider and box, wherever a finger is used: tablets too. A phone under 352 px wide, of which there are few, has no room for film mode beside the others. A computer with a mouse was compared box by box, at 1280 x 800, 1000 x 760 and 1024 x 500: nothing moved, but for the list of keys, which is back.
 
 | Map left, in per cent | Small iPhone, before | now | Android, before | now |
 |---|---|---|---|---|
@@ -39,7 +39,8 @@ The user said yes to steps 1 to 3, the list of keys and the first half of step 7
 | on its side: a tour | 31 | 51 | 63 | 58 |
 
 Measured in Chromium with the same devices, live feeds off; the bus was a made-up one. In every case tried the place asked for was seen beside its card: a card and a
-tour's stop, on the small iPhone and the Android both ways up, and on the large iPhone on its side. **Not tried on a real phone.**
+tour's stop, on the small iPhone and the Android both ways up, and on the large iPhone on its side.
+A second person's check found eleven faults more in the first version, among them a double tap that lost its bus and a list of keys run into one line on phones. They are mended and were tried again. **Not tried on a real phone.**
 
 ## What you have to decide
 

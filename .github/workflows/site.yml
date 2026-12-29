@@ -20,4 +20,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Is the site well?
-        run: node tools/dev/site.mjs https://living-okanagan.onrender.com || [ $? -eq 1 ]
+        run: node tools/dev/site.mjs https://living-okanagan.onrender.com --only-ill

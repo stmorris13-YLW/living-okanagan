@@ -93,13 +93,14 @@ body.hide-ui .floatlegend{display:none}
 /* a phone (small() in ui/dom.ts). Upright, a panel takes half the screen and the map keeps the rest; on its side, whatever its size, panels stand at the right as on a computer. Up to 560 px wide it counts as upright however low it is: a keyboard may have taken the height. The map moves its middle to what is left (App.centre) */
 .dx{display:none;top:74px;right:16px}
 @media(max-width:760px) and (min-height:431px),(max-width:560px){
-body:has(.drawer:not([hidden])) .drawer{top:62px;right:12px;max-width:none;max-height:max(50vh,min(240px,calc(100vh - 70px)))}.dx{top:62px;right:12px}.mast{top:70px}
+body:has(.drawer:not([hidden])) .drawer,body:has(.drawer:not([hidden])):has(.panel:not([hidden])) .drawer{top:62px;right:12px;max-width:none;max-height:max(50vh,min(240px,calc(100vh - 70px)))}.dx{top:62px;right:12px}.mast{top:70px}
 body:has(.drawer:not([hidden])) :is(.mast,.feedbox){visibility:hidden}
 }
 @media(max-height:430px) and (min-width:561px){
-.panel,.drawer,.d-sources,.d-readings{width:min(318px,46vw)}.panel,.panel.place,body:has(.drawer:not([hidden])) .drawer{top:74px;max-height:calc(100vh - 88px)}.drawer:not([hidden])~.panel{display:none}
-.tbar,.tbar.mini,#tourbar{left:12px;right:auto;bottom:46px;transform:none;width:auto;max-width:calc(54vw - 34px)}#tourbar{justify-content:flex-start;flex-wrap:nowrap;gap:6px;padding:6px 8px 6px 14px}#tourbar:has(audio){flex-wrap:wrap}#tourbar .tt{flex:1 1 60px}
-.attrib{bottom:3px}body:has(.panel:not([hidden]),.drawer:not([hidden])) .attrib{left:12px;transform:none;width:auto;max-width:calc(54vw - 34px);text-align:left;white-space:normal;line-height:1.3}
+.panel,.drawer,.d-sources,.d-readings{width:min(318px,46vw)}.panel,.panel.place,body:has(.drawer:not([hidden])) .drawer,body:has(.drawer:not([hidden])):has(.panel:not([hidden])) .drawer{top:74px;max-height:calc(100vh - 88px)}.drawer:not([hidden])~.panel{display:none}
+.tbar,.tbar.mini,#tourbar{left:12px;right:auto;bottom:46px;transform:none;width:auto;max-width:calc(54vw - 34px)}#tourbar{justify-content:flex-start;flex-wrap:nowrap;gap:6px;padding:6px 8px 6px 14px}#tourbar:has(audio),.tbar:not(.mini){flex-wrap:wrap}#tourbar .tt{flex:1 1 60px}
+.attrib{bottom:3px;white-space:normal;line-height:1.3;max-width:calc(100vw - 24px)}.status{bottom:34px}.feedbox{bottom:62px}body:has(.panel:not([hidden]),.drawer:not([hidden])) .attrib{left:12px;transform:none;width:auto;max-width:calc(54vw - 34px);text-align:left}
+.keys,body:has(.tbar:not([hidden])) .keys,body:has(#tourbar) .keys{left:auto;right:12px;bottom:46px;transform:none;align-items:flex-end}.key,.key.wide{width:min(300px,44vw)}body:has(.key:not([hidden])) .feedbox{visibility:hidden}
 body:has(.panel:not([hidden])) .keys,body:has(.drawer:not([hidden])) .keys{display:none}body:has(.panel:not([hidden]),.drawer:not([hidden]),.tbar:not([hidden]),#tourbar) :is(.feedbox,.status){visibility:hidden}
 }
 /* room for a finger: 44 px for whatever is pressed, but for links inside a sentence */
@@ -108,9 +109,15 @@ body:has(.panel:not([hidden])) .keys,body:has(.drawer:not([hidden])) .keys{displ
 .drawer>:first-child:is(.dh,input){position:sticky;top:-18px;z-index:1;background:#181c21}.drawer>.dh:first-child{width:auto;margin:-18px -20px 0;padding:0 56px 0 20px;min-height:44px;align-items:center}.drawer>input:first-child{width:calc(100% + 40px);margin:-18px -20px 0;padding:0 60px 0 20px;height:48px}
 .ib,.x,.key .kl button{width:44px;height:44px}@media(min-width:761px) and (min-height:431px){.panel,.drawer{top:74px}}.x{right:4px;top:4px}.kick{padding-right:34px}.panel h2{margin-right:32px}
 .dh button,.chips button,.acts button,.acts a,.near,.ev button,.dep,.src summary,.more,.lk,.feedhead,.status,#tourbar button,.tbar button,.nl input,.nl input[type=submit],.card .acts button{min-height:44px}
-.dh button,.chips button,.acts button,.acts a,.more,.lk,.status,.tbar button,.quietly summary{display:inline-flex;align-items:center}.dh button{min-width:44px;justify-content:flex-end}.chips button{padding:0 14px}.near,.ev button{align-items:center}.quietly summary{min-height:44px}
+.dh button,.chips button,.acts button,.acts a,.more,.lk,.status,.tbar button,.quietly summary{display:inline-flex;align-items:center}.tbar button,#pastnote button{min-width:44px;min-height:44px;justify-content:center}#tourbar audio{height:44px}#tourbar .auto{min-height:44px}#tourbar .auto input{width:20px;height:20px}.dh button{min-width:44px;justify-content:flex-end}.chips button{padding:0 14px}.near,.ev button{align-items:center}.quietly summary{min-height:44px}
 .ly{min-height:44px;padding:0}.ly input{width:34px;height:20px;border-radius:10px}.ly input:after{width:16px;height:16px;border-radius:50%}.ly input:checked:after{transform:translateX(14px)}.ly .cnt{min-width:44px;min-height:44px;justify-content:flex-end;margin:0}
 .sv .del{width:44px}#tourbar button{min-width:44px;padding:0 14px}input[type=range]{height:44px}
 }
+/* on a tablet the keys of the map stand clear of the bar, which is taller there */
+@media(pointer:coarse) and (min-width:761px) and (min-height:431px){body:has(.tbar:not([hidden])) .keys,body:has(#tourbar) .keys{bottom:calc(62px + var(--dock,84px))}}
+/* the card tells the same as the box beside the bus, and there is no room for both */
+@media(max-width:760px),(max-height:430px){body:has(.panel:not([hidden])) .floatlegend{display:none}}
 /* eight buttons side by side on the smallest phone */
 @media(max-width:760px) and (min-height:431px),(max-width:560px){.rail{left:6px;right:6px;gap:0;padding:2px}.ib{flex:1 1 0;width:auto;max-width:56px}}
+@media(max-width:370px){.rail{left:0;right:0;border-radius:0;padding:2px 0}}@media(max-width:351px){#b-ambient{display:none}}
+@media(max-width:560px){.tbar:not(.mini){flex-wrap:wrap;gap:0 8px}.tbar .pt{flex:1;min-width:0}.tbar:not(.mini) input{flex:1 1 calc(100% - 60px)}}
