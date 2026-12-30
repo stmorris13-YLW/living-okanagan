@@ -24,3 +24,8 @@ describe('a file', () => {
 
 it('moves one up or down, and not past the end', () => { const l = [view('a'), view('b'), view('c')]; expect(shifted(l, 1, -1).map((s) => s.n).join('')).toBe('bac'); expect(shifted(l, 0, -1)).toBe(l); expect(shifted(l, 2, 1)).toBe(l); expect(l.map((s) => s.n).join('')).toBe('abc'); });
 it('finds a saved place again in a map of a later release, where its coordinates have moved a little', () => { const was = { n: 'Gyro Beach', sort: 'place' as const, x: 500, z: 2500 }, id = idOf(was), now = { ...was, x: 540, z: 2460 }; expect(byId(id, [now])).toBe(now); expect(byId(id, [{ ...was, n: 'Boyce-Gyro Beach' }])).toBeNull(); });
+describe('what a review found', () => {
+  const at = (o: Partial<Saved['p']> = {}): Saved['p'] => ({ x: 100, z: 200, dist: 900, az: 10, tilt: 40, ...o });
+  it('keeps two views from one spot that look different ways, and not the same one twice', () => { const a = { n: 'V', p: at() }, l = [a, { n: 'V', p: at({ az: 190 }) }, { n: 'V', p: at({ tilt: 70 }) }]; expect(join([], l).came).toBe(3); expect(join([a], [{ n: 'V', p: at({ az: 370 }) }]).came).toBe(0); });
+  it('keeps a view saved far out, where an aircraft was followed', () => { expect(entry({ n: 'Far', p: at({ x: 60000 }) })?.p.x).toBe(60000); expect(entry({ n: 'Off the earth', p: at({ x: 2e5 }) })).toBeNull(); });
+});

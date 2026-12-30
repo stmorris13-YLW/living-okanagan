@@ -174,9 +174,9 @@ if (locate) { app.locates(locate); document.body.insertBefore(locate.dot, docume
 /** the map by itself, for a tool or a flight */
 const clearFor = () => { if (tours.current) app.tour(null, 0); if (app.ambient) app.setAmbient(false); app.close(); app.select(null); world.hover = fleet.hover = null; canvas.title = ''; canvas.classList.remove('hit', 'named'); };
 // measuring, in the page alone; it takes the presses on the map for itself while it is on
-const measure = CITY.measure ? new Measure({ en, rule: CITY.measure, name: CITY.title ?? CITY.name, clear: () => clearFor(), busy: () => app.busy, hood: (x, z) => app.hoodAt(x, z), foot: (el) => app.footed(el) }) : null;
+const measure = CITY.measure ? new Measure({ en, rule: CITY.measure, name: CITY.title ?? CITY.name, clear: () => { flights?.end(); clearFor(); }, busy: () => app.busy, hood: (x, z) => app.hoodAt(x, z), foot: (el) => app.footed(el) }) : null;
 if (measure) { app.tool(measure.button); en.onFrame.push(() => measure.update()); }
-const flights = CITY.flights ? new Flights({ en, clear: () => { const at = { ...en.rig.goal }; clearFor(); en.rig.onLeave?.(at); }, busy: () => app.busy || !!document.querySelector('dialog[open]'), over: () => !!tours.current || document.body.matches('.scouting,.ambient,.measuring'), foot: (el) => app.footed(el) }) : null;
+const flights = CITY.flights ? new Flights({ en, clear: () => { const at = { ...en.rig.goal }; measure?.end(); clearFor(); en.rig.onLeave?.(at); }, busy: () => app.busy || !!document.querySelector('dialog[open]'), over: () => !!tours.current || document.body.matches('.scouting,.ambient,.measuring'), foot: (el) => app.footed(el) }) : null;
 if (flights) { app.flies(flights); en.onFrame.push((dt) => flights.update(dt)); }
 // a picture of the view to take home; it is made here and sent nowhere
 const postcard = CITY.postcard ? new Postcard({ en, name: () => app.viewName(), light: () => previewOf(clock), at: () => clock.now(), past: () => !clock.isLive, year: () => app.year, tells: () => !!locate?.kept.tells(en.rig.goal), say: (s) => share.say(s, 9000, undefined, 'b-postcard'), before: () => { flights?.pause(); measure?.end(); if (!tours.current) app.close(); } }) : null;

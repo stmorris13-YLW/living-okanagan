@@ -12,5 +12,5 @@
 .measuring :is(.keys,.feedbox,.status,section.card){visibility:hidden}
 body:has(.tbar:not([hidden])) .ruler,body:has(#tourbar) .ruler{bottom:78px}
 @media(max-width:760px) and (min-height:431px),(max-width:560px){.ruler{left:12px;right:12px;bottom:12px;transform:none;width:auto;padding:10px 13px 9px}.ruler .told{margin:7px 0}body:has(.tbar:not([hidden])) .ruler,body:has(#tourbar) .ruler{bottom:98px}}
-@media(max-height:430px){.ruler{left:12px;bottom:10px;transform:none;width:min(380px,54vw)}.ruler .not{display:none}.ruler .told{min-height:0;margin:6px 0}.ruler output{font-size:20px}}
+@media(max-height:430px){.ruler{left:12px;bottom:10px;transform:none;width:min(380px,54vw)}.ruler .not{margin-top:4px;font-size:11px}.ruler .told{min-height:0;margin:6px 0}.ruler output{font-size:20px}}
 @media(pointer:coarse){.ruler button{min-height:44px;min-width:44px}}

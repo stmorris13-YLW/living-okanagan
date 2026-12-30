@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import './measure.css';
 import { toLat, toLon } from '../../../shared/geo.ts';
 import { LOCALE, METRIC } from '../../../shared/units.ts';
-import type { City } from '../../../shared/city.ts';
+import { CITY, type City } from '../../../shared/city.ts';
 import { U } from '../engine/env.ts';
 import type { Engine } from '../engine/engine.ts';
 import { h, svg } from './dom.ts';
@@ -34,6 +34,8 @@ export function crosses(l: { x: number; z: number }[]): boolean {
 }
 /** 1, 2 or 5 and noughts, never less than `v` */
 const up = (v: number) => { const e = 10 ** Math.floor(Math.log10(v) + 1e-9), k = v / e; return (k <= 1 + 1e-9 ? 1 : k <= 2 + 1e-9 ? 2 : k <= 5 + 1e-9 ? 5 : 10) * e; };
+/** an area that a figure may be out by, in round numbers of the unit it is given in, never less than it is */
+const giveArea = (a: number, metric = METRIC) => { const [u, t] = metric ? (a < 1e4 ? [1, 'm²'] : a < 1e6 ? [1e4, 'ha'] : [1e6, 'km²']) : a < ACRE ? [FT ** 2, 'sq ft'] : a < MILE ** 2 ? [ACRE, 'acres'] : [MILE ** 2, 'sq mi']; const v = up(Math.max(1, a) / (u as number)); return `${v.toLocaleString(LOCALE)} ${v === 1 && t === 'acres' ? 'acre' : t}`; };
 /** `v` with no more places than an error of `off` leaves true */
 const num = (v: number, off: number) => { const s = 10 ** Math.floor(Math.log10(Math.max(off, 1e-6)) + 1e-9), d = Math.max(0, Math.round(-Math.log10(s))); return (Math.round(v / s) * s).toLocaleString(LOCALE, { maximumFractionDigits: d, minimumFractionDigits: d }); };
 const FT = 0.3048, MILE = 1609.344, ACRE = 4046.8564224;
@@ -53,19 +55,21 @@ export const areaOff = (l: Spot[]) => { const n = l.length; return (along([...l,
 export const heightOff = (r: Rule, surveyed: boolean, slope: number) => r.right[surveyed ? 0 : 1][slope < 0.05 ? 0 : 1];
 
 /** What is said of a measurement: the figure, and the line under it. */
-export function told(mode: Mode, l: Spot[], o: { /** the ground at a point */ high?: (p: Spot) => number; surveyed?: boolean; slope?: number; water?: number | null; loading?: boolean; rule: Rule; metric?: boolean }): { big: string; small: string; part?: boolean } {
+export function told(mode: Mode, l: Spot[], o: { /** the ground at a point */ high?: (p: Spot) => number; surveyed?: boolean; slope?: number; water?: number | null; loading?: boolean; /** past the edge of the land the map has */ out?: boolean; /** not known (yet) whether it is water */ wet?: 'asked' | 'failed' | null; rule: Rule; metric?: boolean }): { big: string; small: string; part?: boolean } {
   const n = l.length, M = o.metric ?? METRIC;
   if (mode === 'line') {
-    if (n < 2) return { big: '', small: n ? 'Now the next point.' : 'Press where the line begins.', part: true }; const off = lineOff(l);
+    if (n < 2) return { big: '', small: n ? 'Now the next point.' : 'Press where the line begins. Points lie on the ground, not on roofs.', part: true }; const off = lineOff(l);
     return { big: length(along(l), off, M), small: `In ${n > 2 ? 'straight lines from point to point' : 'a straight line'}, not along the roads. To within about ${give(off, M)}, as the points were set.` };
   }
   if (mode === 'area') {
-    if (n < 3) return { big: '', small: !n ? 'Press at the corners, one after another.' : `${n === 1 ? 'Two more corners' : 'One more corner'}, at least.`, part: true }; if (crosses(l)) return { big: '', small: 'The outline crosses itself, so it has no one area. Take the last point back.', part: true };
-    const a = inside(l), off = areaOff(l), round = along([...l, l[0]]); return { big: surface(a, off, M), small: `${length(round, lineOff([...l, l[0]]), M)} round. To within about ${surface(up(off), up(off), M)}, as the points were set. As flat land: a slope has more.` };
+    if (n < 3) return { big: '', small: !n ? 'Press at the corners, one after another. They lie on the ground, not on roofs.' : `${n === 1 ? 'Two more corners' : 'One more corner'}, at least.`, part: true }; if (crosses(l)) return { big: '', small: 'The outline crosses itself, so it has no one area. Take the last point back.', part: true };
+    const a = inside(l), off = areaOff(l), round = along([...l, l[0]]); return { big: surface(a, off, M), small: `${length(round, lineOff([...l, l[0]]), M)} round. To within about ${giveArea(off, M)}, as the points were set. As flat land: a slope has more.` };
   }
   if (!n) return { big: '', small: 'Press where you want the height of the ground.', part: true }; if (o.loading) return { big: '', small: 'The heights are still loading.', part: true };
+  if (o.out) return { big: '', small: 'The map has no heights out here. Its land ends before this point.', part: true };
+  if (o.wet === 'asked') return { big: '', small: 'Looking whether this is water…', part: true };
   if (o.water != null) return { big: `${num(M ? o.water : o.water / FT, 1)} ${M ? 'm' : 'ft'}`, small: 'This is water: the height above sea level at which its surface is drawn, not its depth. The real level goes up and down.' };
-  const off = heightOff(o.rule, !!o.surveyed, o.slope ?? 0), v = o.high!(l[0]); return { big: `${num(M ? v : v / FT, 1)} ${M ? 'm' : 'ft'}`, small: `Above sea level: the ground, not a roof or a treetop. Read from ${o.surveyed ? o.rule.survey : o.rule.rest}, and likely right to within ${M ? off : Math.ceil(off / FT)} ${M ? 'm' : 'ft'}.` };
+  const off = Math.round(heightOff(o.rule, !!o.surveyed, o.slope ?? 0) + (o.slope ?? 0) * l[0].off) /* on a slope a point set a little off is higher or lower */, v = o.high!(l[0]); return { big: `${num(M ? v : v / FT, 1)} ${M ? 'm' : 'ft'}`, small: `Above sea level: the ground, not a roof or a treetop. Read from ${o.surveyed ? o.rule.survey : o.rule.rest}, and likely right to within ${M ? off : Math.ceil(off / FT)} ${M ? 'm' : 'ft'}.${o.wet === 'failed' ? ' Whether this is water could not be looked up.' : ''}` };
 }
 export const NOT = 'Not for navigation, building or boundaries.';
 
@@ -79,7 +83,7 @@ export interface Bench {
 export class Measure {
   button = h('button', { class: 'ib rule', id: 'b-measure', title: 'Measure a distance, an area or a height', 'aria-label': 'Measure a distance, an area or a height', 'aria-pressed': 'false', onclick: () => (this.on ? this.end() : this.start()) }, svg(ICON, 22));
   on = false; mode: Mode = 'line'; spots: Spot[] = []; private bar: HTMLElement | null = null; private big = h('output'); private small = h('p'); private tabs: HTMLElement[] = []; private undo!: HTMLButtonElement; private copy!: HTMLButtonElement; private stage: SVGSVGElement | null = null; private seen = ''; private v = new THREE.Vector3();
-  private asked = 0; private water: number | null = null; private say = '';
+  private asked = 0; private water: number | null = null; private wet: 'asked' | 'failed' | null = null; private back: ReturnType<typeof setTimeout> | undefined; private say = '';
   constructor(private o: Bench) {
     const c = o.en.canvas, mine = (e: Event) => { e.stopImmediatePropagation(); };   // on the map itself, before the listeners that open a card: main.ts knows nothing of this
     c.addEventListener('click', (e) => { if (!this.on) return; mine(e); if (!o.en.rig.wasDrag) this.press(e.clientX, e.clientY, matchMedia('(pointer: coarse)').matches ? 8 : 3); }, true);
@@ -99,27 +103,30 @@ export class Measure {
   /** The points stay when it is a line that becomes an area, or the other way round. */
   private turn(m: Mode) { if (m !== this.mode && (m === 'height' || this.mode === 'height')) this.spots = []; this.mode = m; this.tabs.forEach((b, i) => { const y = MODES[i][0] === m; b.classList.toggle('on', y); b.setAttribute('aria-pressed', String(y)); }); this.changed(); }
   private press(cx: number, cy: number, px: number) {
-    const { en } = this.o, g = en.city.ground(en.rig.ray(cx, cy)); if (!g) return; const s: Spot = { x: g.x, z: g.z, off: Math.max(2, en.mpp * px) };
-    if (this.mode === 'height') this.spots = [s]; else if (this.spots.length < MOST) this.spots.push(s); this.changed();
+    const { en } = this.o, g = en.city.ground(en.rig.ray(cx, cy)); if (!g) return;
+    // how far the ground moves when the press is a little off: far more up and down than across, in a flat view or far away
+    const off = [[0, -px], [0, px], [-px, 0], [px, 0]].map(([a, b]) => { const q = en.city.ground(en.rig.ray(cx + a, cy + b)); return q ? Math.hypot(q.x - g.x, q.z - g.z) : en.rig.pose.dist; }); const s: Spot = { x: g.x, z: g.z, off: Math.max(2, en.mpp * px, ...off) };
+    if (this.mode === 'height') this.spots = [s]; else if (this.spots.length < MOST) this.spots.push(s); else { this.small.textContent = `${MOST} points are the most. Take one back to set another.`; return; } this.changed();
   }
   private high(x: number, z: number) { return this.o.en.city.height(x, z); }
   private slope(p: Spot) { const d = 15, g = (a: number, b: number) => this.high(p.x + a, p.z + b); return Math.hypot(g(d, 0) - g(-d, 0), g(0, d) - g(0, -d)) / (2 * d); }
+  private outside(p: Spot) { const b = CITY.bounds, la = toLat(p.z), lo = toLon(p.x); return la < b.south || la > b.north || lo < b.west || lo > b.east; }
   private changed() {
-    const p = this.spots[0], run = ++this.asked, { city } = this.o.en; this.water = null; this.tell();
+    const p = this.spots[0], run = ++this.asked, { city } = this.o.en; this.water = null; this.wet = this.mode === 'height' && p && city.exact && !this.outside(p) ? 'asked' : null; this.tell();
     if (this.mode !== 'height' || !p) return; if (!city.exact) city.whenExact(() => { if (run === this.asked && this.on) this.changed(); });
-    city.onWater(p.x, p.z).then((wet) => { if (!wet || run !== this.asked) return; const big = U.uTide.value, y = this.high(p.x, p.z); this.water = y < big + 0.5 ? big : (city.water(p.x, p.z, 400) ?? y); this.tell(); }, () => {});
+    if (!this.wet) return; city.onWater(p.x, p.z).then((wet) => { if (run !== this.asked) return; this.wet = null; if (!wet) { this.tell(); return; } const big = U.uTide.value, y = this.high(p.x, p.z); this.water = y < big + 0.5 ? big : (city.water(p.x, p.z, 400) ?? y); this.tell(); }, () => { if (run === this.asked) { this.wet = 'failed'; this.tell(); } });
   }
   private tell() {
-    const p = this.spots[0], t = told(this.mode, this.spots, { rule: this.o.rule, high: (q) => this.high(q.x, q.z), surveyed: !!p && this.o.rule.surveyed.includes(this.o.hood(p.x, p.z) ?? ''), slope: p && this.slope(p), water: this.water, loading: !this.o.en.city.exact });
+    const p = this.spots[0], t = told(this.mode, this.spots, { rule: this.o.rule, high: (q) => this.high(q.x, q.z), surveyed: !!p && this.o.rule.surveyed.includes(this.o.hood(p.x, p.z) ?? ''), slope: p && this.slope(p), water: this.water, wet: this.wet, out: !!p && this.outside(p), loading: !this.o.en.city.exact });
     this.big.textContent = t.big; this.big.hidden = !t.big; this.small.textContent = t.small; this.undo.disabled = !this.spots.length; this.copy.disabled = !t.big; this.say = `${{ line: 'Distance', area: 'Area', height: 'Height of the ground' }[this.mode]}: ${t.big}. ${t.small} Measured on ${this.o.name}. ${NOT}`; this.seen = '';
   }
-  private async copied() { const was = this.copy.textContent; try { await navigator.clipboard.writeText(this.say); this.copy.textContent = 'Copied'; } catch { this.copy.textContent = 'The browser did not allow it'; } setTimeout(() => { this.copy.textContent = was; }, 2500); }
+  private async copied() { clearTimeout(this.back); try { await navigator.clipboard.writeText(this.say); this.copy.textContent = 'Copied'; } catch { this.copy.textContent = 'The browser did not allow it'; } this.back = setTimeout(() => { this.copy.textContent = 'Copy'; }, 2500); }
 
   // ------------------------------------------------------------ on the map
   /** Every frame; nothing is drawn while neither the map nor the points move. */
   update() {
     if (!this.on) return; if (document.body.matches('.scouting,.ambient')) { this.end(); return; } const { en } = this.o, cam = en.rig.cam, w = en.canvas.clientWidth, hh = en.canvas.clientHeight;
-    const key = `${this.spots.length}${this.mode}${w}x${hh}${cam.matrixWorldInverse.elements.map((v) => v.toFixed(4)).join()}${cam.projectionMatrix.elements[0].toFixed(4)}${en.city.exact}${this.big.textContent}`; if (key === this.seen) return; this.seen = key;
+    const key = `${this.spots.length}${this.mode}${w}x${hh}${cam.matrixWorldInverse.elements.map((v) => v.toFixed(4)).join()}${[0, 8, 9].map((i) => cam.projectionMatrix.elements[i].toFixed(4)).join()}${en.city.exact}${this.big.textContent}`; if (key === this.seen) return; this.seen = key;
     const at = (x: number, z: number): [number, number] | null => { const v = this.v.set(x, Math.max(0, this.high(x, z), 0) + 1, z).applyMatrix4(cam.matrixWorldInverse); if (v.z > -cam.near) return null; v.applyMatrix4(cam.projectionMatrix); return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * hh]; };
     /** a side as it lies over the land, hills and all */
     const side = (a: Spot, b: Spot) => { const n = Math.min(80, Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / Math.max(30, en.mpp * 12)))); let d = '', pen = false; for (let i = 0; i <= n; i++) { const p = at(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n); if (!p) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`; pen = true; } return d; };

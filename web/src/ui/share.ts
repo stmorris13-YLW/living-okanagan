@@ -51,7 +51,7 @@ export class Share {
     this.opened = this.app.sel; while (veiled()) await wait(400); if (run !== this.run) return; const others = lentOthers(); this.told ||= others; this.say(gone, others ? 0 : 20e3, others ? this.mine() : undefined); if (others) await this.whileLent(run);
   }
   /** Opens a place that the visitor saved (saved.ts), or says that the map has it no more. */
-  bring(id: string) { const run = ++this.run; clearTimeout(this.timer); this.box.replaceChildren(); this.opened = undefined; void this.seek(id, run, 'What you saved here is no longer on the map. This is the view it was saved with.'); }
+  bring(id: string) { const run = ++this.run; clearTimeout(this.timer); this.box.replaceChildren(); this.opened = undefined; if (lentOthers()) { this.told = false; void this.tellLayers(run); } void this.seek(id, run, 'What you saved here is no longer on the map. This is the view it was saved with.'); }
   /** Those of these names that nothing on the map has now. A building is known only near by, and a live thing once its feed has come: of those nothing is said. */
   private all = false; gone(ids: string[]): string[] { const l = ids.filter((id) => !id.startsWith('live:') && !id.startsWith('building:')); if (!this.all || !l.length) return []; const t = this.app.things(); return l.filter((id) => !readStop(id) && !byId(id, t)); }
   /** How to open what a lasting name stands for, or null when it is not here. */
