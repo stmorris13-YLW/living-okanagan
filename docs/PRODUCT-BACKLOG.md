@@ -128,7 +128,7 @@ Parks, beaches, trails, cycling, community amenities, points of interest, campin
 | [MAP-021](#map-021--community-amenities-and-facilities) | Community amenities and facilities | P1 | M | assessment first | proposed |
 | [MAP-022](#map-022--regional-points-of-interest) | Regional points of interest | P2 | M | assessment first | proposed |
 | [MAP-023](#map-023--camping-and-outdoor-recreation) | Camping and outdoor recreation | P2 | M | assessment first | proposed |
-| [MAP-024](#map-024--agriculture-orchards-and-vineyards) | Agriculture, orchards and vineyards | P2 | L | assessment first | proposed |
+| [MAP-024](#map-024--agriculture-orchards-and-vineyards) | Agriculture, orchards and vineyards | P2 | L | assessment first | in_progress |
 | [MAP-025](#map-025--tourism-and-destination-discovery) | Tourism and destination discovery | P2 | L | assessment first | proposed |
 
 ### E04 — Environmental intelligence
@@ -141,7 +141,7 @@ Environmental conditions, location comparisons, watersheds, lake ecosystems, wat
 | [MAP-027](#map-027--location-based-environmental-comparison) | Location-based environmental comparison | P1 | M | autonomous | in_progress |
 | [MAP-028](#map-028--watershed-and-drainage-explorer) | Watershed and drainage explorer | P2 | L | assessment first | proposed |
 | [MAP-029](#map-029--lake-ecosystem-and-water-quality) | Lake ecosystem and water quality | P2 | L | assessment first | proposed |
-| [MAP-030](#map-030--historical-climate-explorer) | Historical climate explorer | P2 | L | assessment first | proposed |
+| [MAP-030](#map-030--historical-climate-explorer) | Historical climate explorer | P2 | L | assessment first | in_progress |
 | [MAP-031](#map-031--wildfire-landscape-recovery) | Wildfire landscape recovery | P2 | L | assessment first | proposed |
 | [MAP-032](#map-032--environmental-anomaly-detection) | Environmental anomaly detection | P2 | L | assessment first | proposed |
 | [MAP-033](#map-033--seasonal-landscape-simulation) | Seasonal landscape simulation | P3 | XL | assessment first | proposed |
@@ -158,7 +158,7 @@ Transport, transit, roads, utilities, floodplains, stormwater, development activ
 | [MAP-037](#map-037--regional-utility-infrastructure) | Regional utility infrastructure | P2 | XL | human decision | proposed |
 | [MAP-038](#map-038--floodplain-and-stormwater-geography) | Floodplain and stormwater geography | P2 | L | human decision | proposed |
 | [MAP-039](#map-039--development-and-construction-tracker) | Development and construction tracker | P3 | XL | human decision | proposed |
-| [MAP-040](#map-040--urban-tree-and-canopy-intelligence) | Urban tree and canopy intelligence | P2 | L | assessment first | proposed |
+| [MAP-040](#map-040--urban-tree-and-canopy-intelligence) | Urban tree and canopy intelligence | P2 | L | assessment first | in_progress |
 
 ### E06 — Digital twin experiences
 
@@ -170,7 +170,7 @@ Historical maps, seasonal and day/night experiences, geographic comparisons, aut
 | [MAP-042](#map-042--daynight-and-seasonal-experiences) | Day/night and seasonal experiences | P2 | L | autonomous | in_progress |
 | [MAP-043](#map-043--historical-geographic-comparison) | Historical geographic comparison | P2 | L | assessment first | proposed |
 | [MAP-044](#map-044--automated-regional-flyovers) | Automated regional flyovers | P2 | M | autonomous | in_progress |
-| [MAP-045](#map-045--interactive-terrain-cross-sections) | Interactive terrain cross-sections | P3 | L | autonomous | proposed |
+| [MAP-045](#map-045--interactive-terrain-cross-sections) | Interactive terrain cross-sections | P3 | L | autonomous | in_progress |
 | [MAP-046](#map-046--immersive-street-level-exploration) | Immersive street-level exploration | P3 | XL | human decision | proposed |
 | [MAP-047](#map-047--guided-regional-storytelling) | Guided regional storytelling | P2 | L | human decision | proposed |
 | [MAP-048](#map-048--scenario-based-environmental-visualisation) | Scenario-based environmental visualisation | P3 | XL | human decision | proposed |
@@ -184,7 +184,7 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 | [MAP-049](#map-049--unified-data-provenance-framework) | Unified data provenance framework | P0 | M | assessment first | in_progress |
 | [MAP-050](#map-050--data-freshness-and-health-indicators) | Data freshness and health indicators | P0 | M | autonomous | in_progress |
 | [MAP-051](#map-051--observed-versus-estimated-visual-language) | Observed versus estimated visual language | P0 | M | assessment first | in_progress |
-| [MAP-052](#map-052--data-coverage-and-confidence-indicators) | Data coverage and confidence indicators | P1 | L | assessment first | proposed |
+| [MAP-052](#map-052--data-coverage-and-confidence-indicators) | Data coverage and confidence indicators | P1 | L | assessment first | in_progress |
 | [MAP-053](#map-053--layer-loading-and-rendering-optimisation) | Layer loading and rendering optimisation | P1 | L | assessment first | proposed |
 | [MAP-054](#map-054--map-performance-monitoring) | Map performance monitoring | P1 | M | autonomous | in_progress |
 | [MAP-055](#map-055--graceful-external-data-failure-handling) | Graceful external data failure handling | P1 | M | autonomous | in_progress |
@@ -206,9 +206,9 @@ MAP-060 and MAP-062 belong to E03 — Regional discovery, MAP-061 to E01 — Map
 
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
-| [MAP-060](#map-060--photographs-of-places) | Photographs of places | P1 | M | assessment first | proposed |
+| [MAP-060](#map-060--photographs-of-places) | Photographs of places | P1 | M | assessment first | in_progress |
 | [MAP-061](#map-061--where-am-i) | Where am I | P1 | M | autonomous | in_progress |
-| [MAP-062](#map-062--places-to-eat-and-stay) | Places to eat and stay | P1 | L | assessment first | proposed |
+| [MAP-062](#map-062--places-to-eat-and-stay) | Places to eat and stay | P1 | L | assessment first | in_progress |
 | [MAP-063](#map-063--postcard-of-a-view) | Postcard of a view | P2 | M | autonomous | in_progress |
 | [MAP-064](#map-064--a-source-for-every-landmark) | A source for every landmark | P2 | M | autonomous | in_progress |
 
@@ -1322,7 +1322,7 @@ Accepted when:
 | Value and outcome | People draw a line and see the shape of the land beneath it. |
 | Scope | A profile along a drawn line with heights, lake surface and named features. |
 | Not included | Geology below ground, unless MAP-016 provides it. |
-| What exists today A line that is measured shows the ground under it: heights, lakes, and how much taller it is drawn than it is. A point on it is a point on the map. Named places along the line are not shown. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
+| What exists today | A line that is measured shows the ground under it: heights, lakes, and how much taller it is drawn than it is. A point on it is a point on the map. Named places along the line are not shown. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
 | Depends on | Hard: MAP-006. Soft: MAP-012, MAP-014. Shared: SI-04 |
 | Data | The heights the map is built from; lake depth only where MAP-014 finds a source. |
 | Technical | Shares the line tool of MAP-006 and the heights of MAP-012. |
