@@ -1,4 +1,4 @@
-import { defineAdapter, ts, plain, redact } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, ts, listOf, plain, redact } from '../../../../server/src/core/adapter.ts';
 import { inBounds, type CityEvent } from '../../../../shared/model.ts';
 
 const ZONES = 'MAZ005,MAZ006,MAZ007,MAZ013,MAZ014,MAZ015,MAZ016,MAZ018,MAZ019,MAC009,MAC017,MAC021,MAC023,MAC025,ANZ230,ANZ231,ANZ251';
@@ -12,7 +12,7 @@ const alerts = defineAdapter({
   async poll(ctx) {
     const d = await ctx.json(`https://api.weather.gov/alerts/active?zone=${ZONES}`, { headers: { accept: 'application/geo+json' } });
     const ev: CityEvent[] = [], seen = new Set<string>();
-    for (const f of d.features ?? []) {
+    for (const f of listOf(d.features, 'warnings')) {
       const p = f.properties; if (p.status !== 'Actual' || p.messageType === 'Cancel' || CIVIL.test(p.event)) continue;
       const end = ts(p.ends) ?? ts(p.expires); if (end && end < Date.now()) continue;
       const start = ts(p.onset) ?? ts(p.effective), name: string = p.event, where = plain(p.areaDesc, 120);
@@ -45,7 +45,7 @@ const lsr = defineAdapter({
     const iso = (t: number) => new Date(t).toISOString().slice(0, 16) + 'Z';
     const now = Date.now(), d = await ctx.json(`https://mesonet.agron.iastate.edu/geojson/lsr.geojson?wfos=BOX&sts=${iso(Math.floor(now / 6e5) * 6e5 - 24 * 3600e3)}&ets=${iso(Math.floor(now / 6e5) * 6e5 + 6e5)}`, { timeoutMs: 40000 });
     const ev: CityEvent[] = [], seen = new Set<string>();
-    for (const f of d.features ?? []) {
+    for (const f of listOf(d.features, 'warnings')) {
       const p = f.properties, [lon, lat] = f.geometry?.coordinates ?? []; if (p.wfo !== 'BOX' || lat == null || !inBounds(lat, lon, 0.05)) continue;
       const t = ts(p.valid), kind = String(p.typetext ?? ''), mag = p.magf ?? p.magnitude; if (!t) continue;
       const id = `storm-reports:${p.type}-${t}-${lat.toFixed(2)}-${lon.toFixed(2)}`; if (seen.has(id)) continue; seen.add(id);

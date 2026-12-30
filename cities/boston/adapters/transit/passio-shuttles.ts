@@ -21,7 +21,8 @@ export default defineAdapter({
     await Promise.all(FEEDS.map(async (f) => {
       const base = `https://passio3.com/${f.slug}/passioTransit/gtfs`;
       try {
-        const d = vehiclePositions(await ctx.buffer(`${base}/realtime/vehiclePositions`, { timeoutMs: 12e3 })), now = Date.now();
+        const raw = await ctx.buffer(`${base}/realtime/vehiclePositions`, { timeoutMs: 12e3 }); if (!raw.length) throw new Error('an empty answer in place of the vehicle positions');
+        const d = vehiclePositions(raw), now = Date.now();
         let rt = routes.get(f.slug);
         if (d.vehicles.length && (!rt || now - rt.at > 24 * 3600e3)) {
           const r = await ctx.buffer(`${base}/google_transit.zip`).then(gtfsRoutes).catch(() => rt?.r ?? {});
