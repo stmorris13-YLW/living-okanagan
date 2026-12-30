@@ -24,7 +24,7 @@ describe('what the page says of a place', () => {
   const say = (n: string) => hoodNote(g, n);
   it('says what it is and whose', () => { expect(say('Rutland')).toBe('A neighbourhood in Kelowna. Official name: Rutland.'); expect(say('Wilden')).toBe('A neighbourhood in Kelowna. No official name was found.'); });
   it('gives the official name where another is in use', () => expect(say("Carr's Landing")).toBe('A neighbourhood in Lake Country. Official name: Carrs.'));
-  it('says where one lies in several, the largest part first', () => { expect(say('Middleton Mountain')).toBe('A neighbourhood, mostly in Coldstream, partly in Vernon and North Okanagan electoral area C. No official name was found.'); expect(say('Winfield')).toBe('A neighbourhood in Lake Country and Kelowna. Official name: Winfield.'); });
+  it('says where one lies in several, the largest part first', () => { expect(say('Middleton Mountain')).toBe('A neighbourhood. The outline drawn here lies mostly in Coldstream, partly in Vernon and North Okanagan electoral area C. No official name was found.'); expect(say('Winfield')).toBe('A neighbourhood in Lake Country and Kelowna. Official name: Winfield.'); });
   it('calls a municipality by its kind, and its outline no border', () => expect(say('Coldstream')).toBe('A district municipality. The outline is its middle, not its border. Official name: Coldstream.'));
   it('says nothing of a place that is not in the list', () => expect(say('Nowhere')).toBeNull());
 });

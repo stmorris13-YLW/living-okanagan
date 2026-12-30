@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CITY } from '../../../shared/city.ts';
 import { toX, toZ } from '../../../shared/geo.ts';
+import { nameOf, widthOf, type OverlayInfo } from '../../../web/src/live/overlays.ts';
 // @ts-expect-error: a script without types
 import { put } from '../bake/overlays.mjs';
 // @ts-expect-error: a script without types
@@ -71,7 +72,13 @@ describe('what each line is', () => {
     const line: Line = [[0, 0], [4000, 0]], n = (l: Line) => { const q = near(45); q.add(l); return q; }; const got = sorted([line], [['a', n(line)], ['b', n([[2000, 0], [4000, 0]])], ['x', n([[1000, -500], [1000, 500]])]]) as [Line, string[]][];
     expect(got.map(([, w]) => w)).toEqual([['a'], ['a', 'b']]); expect(got[0]![0].at(-1)![0]).toBeGreaterThan(1900); expect(got[0]![0].at(-1)![0]).toBeLessThan(2050); expect(got.at(-1)![0].at(-1)).toEqual([4000, 0]);
   });
-  it('has no exchange on a reserve, and the bridge where it is', () => { const f = file('nodes'), i = f.list.findIndex((t) => /Bridge/.test(t.n)); expect(f.points!.slice(2 * i, 2 * i + 2).map((v, k) => Math.abs(v - (k ? -toZ(PLACE.bridge[0]) : toX(PLACE.bridge[1]))) < 600)).toEqual([true, true]); expect(f.list.length).toBeLessThanOrEqual(10); });
+  it('tells whole lines apart by their width too, and holds what is about a Sunday to its day', () => {
+    const l = read('meta.json').overlays as (OverlayInfo & { id: string })[], of = (id: string) => l.find((o) => o.id === 'net-' + id)!; expect(widthOf(of('highways'))).toBeGreaterThanOrEqual(2 * widthOf(of('railtrails'))); expect([of('bus-sunday').day, of('bus-no-sunday').day, of('bus-kelowna').day]).toEqual([2, 0, undefined]);
+  });
+  it('never says "weekdays only" of a bus that runs on a Saturday, nor "no Sunday bus" where one runs', () => {
+    const o = (read('meta.json').overlays as OverlayInfo[]).find((q) => q.id === 'net-bus-no-sunday')!, f = file('bus-no-sunday'); for (const w of f.who!) { const n = nameOf(o, w.map((k) => ({ n: f.list[k].n }))); expect(n).toMatch(/^No Sunday bus here: bus(es)? \d/); expect(n).not.toMatch(/weekday/i); }
+  });
+  it('has ten exchanges at most, and the bridge where it is', () => { const f = file('nodes'), i = f.list.findIndex((t) => /Bridge/.test(t.n)); expect(f.points!.slice(2 * i, 2 * i + 2).map((v, k) => Math.abs(v - (k ? -toZ(PLACE.bridge[0]) : toX(PLACE.bridge[1]))) < 600)).toEqual([true, true]); expect(f.list.length).toBeLessThanOrEqual(10); });
 });
 
 describe('the count of buses', () => {

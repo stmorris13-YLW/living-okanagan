@@ -211,7 +211,7 @@ What is there comes from the City of Vernon's list of beaches, which covers both
 Left out:
 
 - **Sandy (Pet) Beach**, as the base map names it: it is in Ellison Provincial Park, which keeps its plain mark (PD-13).
-- **Named by a road or an address only, and not placed by guess**: Kennedy Lane, Rocky, Travistock, Beachcomber Bay, Peters Road, White Point Road and Lakeshore Road in and near Vernon; Shady, Jameson, Mint and the Railway beaches on Westkal Road; Cave and Cliff beaches and the pet beach at Rattlesnake Point in the park; Hurlburt Park. The Province's list has three outlines called West Kal Lake Access that may be three of these: neither list says which. An address service of the Province would settle most of them (`geocoder.api.gov.bc.ca`, not open to this work).
+- **Named by a road or an address only, and not placed by guess**: Tronson Road Boat Launch, Kennedy Lane, Rocky, Travistock, Beachcomber Bay, Peters Road, White Point Road and Lakeshore Road in and near Vernon; Westkal Beach (on Coldstream's page on dogs), Shady, Jameson, Mint and the Railway beaches on Westkal Road; Cave and Cliff beaches and the pet beach at Rattlesnake Point in the park; Hurlburt Park. The Province's list has three outlines called West Kal Lake Access that may be three of these: neither list says which. An address service of the Province would settle most of them (`geocoder.api.gov.bc.ca`, not open to this work).
 
 **Before it can be ready:** MAP-017's list in place, and for each town a reading of its beach pages with the date.
 
@@ -275,8 +275,8 @@ our own lines and names inside those parks. It must be read again in spring, as 
 decision 1. The map has 370 named trails now.
 
 **How much a trail climbs, built on 30 December 2026** ([Q103](WORK-QUEUE.md#q103)). The card of a trail says how far it goes up and down and shows the ground along it, marked as estimated. It is reckoned on the page, from the
-ground of the map (`web/src/live/climb.ts`): a height every 10 m of the way, evened out over 100 m, and a turn counts once it comes to 10 m. Where a trail is broken it is told of the longest stretch, and the card says so: 78 of 370.
-20 are nearly level. Nothing is rated.
+ground of the map (`web/src/live/climb.ts`): a height every 10 m of the way, evened out over 100 m, and a turn counts once it comes to 10 m. Pieces of a trail that touch are joined first.
+Where a trail is still in pieces it is told of one stretch without a break, and the card says so: 54 of 370. 20 are nearly level. Nothing is rated.
 
 Beside what the bodies in charge publish:
 
@@ -287,10 +287,11 @@ Beside what the bodies in charge publish:
 | CN Trail | 223 m over 2.0 km | 183 m over 1.9 km | BC Parks |
 | Divide Lake Trail | 983 m over 9.8 km | 1,070 m over 11 km | BC Parks |
 | Lochview Trail | 110 m over 1.5 km | about 95 m of difference over 1.5 km | City of Kelowna |
-| Boulder Trail | 176 m over the longest stretch, 3.7 km | 383 m over 4.9 km | BC Parks |
+| Boulder Trail | 176 m over one stretch, 3.7 km | 383 m over 4.9 km | BC Parks |
 
-Four of the five that can be compared are within 16%, and the CN Trail is 22% over. The Boulder Trail cannot be compared: the map has it in two pieces. The figures of BC Parks are from its trail report for Okanagan Mountain Park, and
-the City's from its page on the Lochview Road beach access. **Neither page could be opened from here: the figures were read in a search engine's extracts on 30 December 2026** and have to be checked against the pages. They are
+Of the five that can be compared, four are within 16% of those figures and the CN Trail is 22% over: a comparison with extracts, not a proof. The Boulder Trail cannot be compared: the map has it in two pieces. The figures of BC Parks are from its trail report for Okanagan Mountain Park, and
+the City's from its page on the Lochview Road beach access. **Neither page could be opened from here: the figures were read in a search engine's extracts on 30 December 2026** and have to be checked against the pages. BC Parks' open data service,
+which could be opened, gives no climbs, and other lengths under some of the same names: 6 km for "Good's Basin Trail", 3 km for "Old C.N. Trail", 5 km to Divide Lake by the Mountain Goat Trail. It measures from car park or junction to junction. They are
 used only for this comparison and its test (`cities/kelowna/tests/climb.test.ts`), and are not shown on the map.
 
 What it cannot see: the ground has a height every 31 m, so a trestle reads as a dip, and a railway cut into a steep side wavers. The Okanagan Rail Trail's longest stretch comes out at 97 m up and 61 m down over 29 km, which is

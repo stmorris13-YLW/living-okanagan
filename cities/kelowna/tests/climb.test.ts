@@ -7,6 +7,7 @@ import { climbOf } from '../../../web/src/live/climb.ts';
 import type { Trail } from '../../../web/src/live/trails.ts';
 
 const MAP = new URL('../../../web/public/city/', import.meta.url).pathname, trails = JSON.parse(readFileSync(new URL('../static/city/outdoors.json', import.meta.url), 'utf8')).trails as Trail[];
+/** The figures were read in a search engine's extracts and not on the pages themselves, which are closed to this work: see docs/DISCOVERY-DATA.md. */
 /** name, metres long and metres of climb as published, and how far ours may be off in metres of climb: BC Parks' trail report for Okanagan Mountain Park, and the City of Kelowna's page for the last */
 const TOLD: [string, number, number, number][] = [['Mountain Goat Trail', 4600, 540, 25], ["Goode's Basin Trail", 2300, 270, 25], ['CN Trail', 1900, 183, 45], ['Divide Lake Trail', 11000, 1070, 90], ['Lochview Trail', 1500, 95, 45]];
 

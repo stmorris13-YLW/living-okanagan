@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { faded } from '../web/src/ui/age.ts';
 import { chipOf } from '../web/src/ui/chips.ts';
 import { digits, extent, isTrace } from '../web/src/ui/spark.ts';
-import { against, airStory, instruments, ticks } from '../web/src/ui/readings.ts';
+import { against, airStory, airTold, instruments, ticks } from '../web/src/ui/readings.ts';
 import { span, tint } from '../web/src/live/warmth.ts';
 import { run } from '../web/src/live/wind.ts';
 import { layerOfEntity } from '../web/src/live/layers.ts';
@@ -30,6 +30,10 @@ describe('the instruments panel', () => {
   const m = (name: string, y: number, c: number) => ({ id: name, name, x: 0, z: 0, y, c });
   it('says which way up the air is', () => {
     const low = [m('A', 350, -8), m('B', 400, -7), m('C', 450, -7)]; expect(airStory([...low, m('D', 1500, 1), m('E', 1800, 2)])).toMatch(/^Upside down/); expect(airStory([...low, m('D', 1500, -14), m('E', 1800, -16)])).toMatch(/^Colder with height/); expect(airStory([...low, m('D', 1500, -7), m('E', 1800, -7)])).toMatch(/^About the same/); expect(airStory(low)).toMatch(/^From .* at A to .* at [BC]\.$/);
+  });
+  it('leaves out of the sentence what is too old, and says how many that is', () => {
+    const l = [m('A', 350, -8), m('B', 400, -7), m('C', 450, -7), m('Old', 1800, 9)], old = (...n: string[]) => (q: { name: string }) => n.includes(q.name); expect(airTold(l, old())).toEqual([airStory(l)]);
+    expect(airTold(l, old('Old'))).toEqual([airStory(l.slice(0, 3)), expect.stringMatching(/^One reading is over two hours old: .*not in what is said above/)]); expect(airTold(l, old('Old', 'A'))).toEqual([expect.stringMatching(/^2 readings are .*too few/)]);
   });
   it('compares with what is usual', () => { expect([0.5, 2, 9].map((v) => against(v, [1, 3])!.word)).toEqual(['below usual', 'usual', 'above usual']); expect(against(1)).toBeNull(); });
   it('has round marks on its axes', () => { expect(ticks(-9.2, -1.5)).toEqual([-8, -6, -4, -2]); expect(ticks(300, 1900, 4)).toEqual([500, 1000, 1500]); });

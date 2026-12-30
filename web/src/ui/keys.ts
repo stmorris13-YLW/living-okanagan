@@ -3,7 +3,7 @@ import type { Burned } from '../live/burned.ts';
 import { ember, yearOf } from '../live/burned.ts';
 import type { RadarLoop } from '../live/radar.ts';
 import { ago, fTime, h, svg } from './dom.ts';
-import type { Overlays } from '../live/overlays.ts';
+import { widthOf, type Overlays } from '../live/overlays.ts';
 import { basisMark } from './known-lines.ts';
 
 /** The keys to what is laid over the land, at the foot of the page while it is on: the radar's hour, the years of wildfire, the wind. Each says how it is known; `KEY_BASIS` is held to the source records by a test. */
@@ -67,14 +67,14 @@ export class WindKey {
 const DAY = ['a weekday', 'a Saturday', 'a Sunday'];
 /** The lines that are read together: each that is on, drawn as it is on the map, how thick stands for how often, and what is missing. */
 export class NetKey {
-  el = h('div', { class: 'key net', hidden: true, role: 'group' }); private was = '';
+  el = h('div', { class: 'key net', hidden: true, role: 'group' }); private was = ''; private ids = ''; private n = 0; private day = 0;
   /** folded at first on a phone, where it would hide what it explains */ private box = h('details', matchMedia('(max-width:760px),(max-height:430px)').matches ? {} : { open: true });
   constructor(private o: Pick<Overlays, 'key' | 'shown' | 'today'>, off: () => void) { this.el.append(this.box, button('Switch these lines off', X, off)); }
   update() {
     const l = this.o.shown(), k = this.o.key; this.el.hidden = !l || !k; if (!l || !k) { this.was = ''; return; }
-    const day = this.o.today, key = `${l.map((q) => q.info.id)}|${day}`; if (key === this.was) return; this.was = key; const timed = l.some((q) => q.info.dash);
+    /* what day it is on the map is asked for when the lines change, and otherwise once a second or so */ const ids = l.map((q) => q.info.id).join(); if (ids !== this.ids || this.n++ % 60 === 0) this.day = this.o.today; this.ids = ids; const day = this.day, key = `${ids}|${day}`; if (key === this.was) return; this.was = key; const timed = l.some((q) => q.info.dash);
     const line = (w: number, dash: boolean, color?: string) => { const s = h('i', { class: 'kd', 'aria-hidden': 'true' }); s.style.borderTop = `${w}px ${dash ? 'dashed' : 'solid'} ${color ?? 'currentColor'}`; return s; };
-    this.el.setAttribute('aria-label', k.name); this.box.replaceChildren(h('summary', { class: 'kt' }, k.name), h('ul', {}, ...l.map((q) => h('li', {}, line(3, !!q.info.dash, q.color), h('span', {}, q.name)))),
-      h('p', {}, ...(l.some((q) => !q.info.dash) ? [basisMark('recorded'), ': whole lines. '] : []), ...(timed ? [basisMark('scheduled'), `: broken lines, for ${DAY[day]}. `, ...(k.often ?? []).flatMap((w, i) => [line([4.4, 3, 1.8][i], true), ` ${w}${i < 2 ? ', ' : ''}`]), '; faint, none that day.'] : [])), ...(k.missing ? [h('small', {}, k.missing)] : []));
+    this.el.setAttribute('aria-label', k.name); this.box.replaceChildren(h('summary', { class: 'kt' }, k.name), h('ul', {}, ...l.map((q) => h('li', {}, line(q.info.dash ? 3 : widthOf(q.info), !!q.info.dash, q.color), h('span', {}, q.name)))),
+      h('p', {}, ...(l.some((q) => !q.info.dash) ? [basisMark('recorded'), ': whole lines. '] : []), ...(timed ? [basisMark('scheduled'), `: broken lines, for ${DAY[day]}${l.some((q) => q.info.day !== undefined) ? ', but for those with a day in their name' : ''}. `, ...(k.often ?? []).flatMap((w, i) => [line([4.4, 3, 1.8][i], true), ` ${w}${i < 2 ? ', ' : ''}`]), '; faint, none that day.'] : [])), ...(k.missing ? [h('small', {}, k.missing)] : []));
   }
 }

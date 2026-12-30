@@ -38,7 +38,8 @@
     ],
     "ask": "https://www.drivebc.ca/"
    },
-   "slot": 0
+   "slot": 0,
+   "wide": 4
   },
   {
    "id": "net-bus-kelowna",
@@ -109,7 +110,7 @@
   {
    "id": "net-bus-sunday",
    "name": "Buses between towns on a Sunday",
-   "color": "#e0a526",
+   "color": "#f2eee5",
    "group": "Streets",
    "note": "scheduled, all three timetables, from 27 December 2026 to 24 April 2027",
    "card": {
@@ -126,7 +127,8 @@
     "ask": "https://www.bctransit.com/"
    },
    "slot": -2,
-   "dash": true
+   "dash": true,
+   "day": 2
   },
   {
    "id": "net-bus-no-sunday",
@@ -136,8 +138,8 @@
    "note": "roads with a bus on weekdays and none within 300 m on a Sunday; scheduled, the same timetables",
    "card": {
     "k": "A road without a bus between towns on a Sunday",
-    "one": "Weekdays only: bus ",
-    "many": "Weekdays only: buses ",
+    "one": "No Sunday bus here: bus ",
+    "many": "No Sunday bus here: buses ",
     "say": "Buses in both directions together, on an ordinary day of the timetable. A holiday may differ.",
     "from": [
      [
@@ -148,7 +150,8 @@
     "ask": "https://www.bctransit.com/"
    },
    "slot": 3,
-   "dash": true
+   "dash": true,
+   "day": 0
   },
   {
    "id": "net-railtrails",
@@ -167,7 +170,8 @@
      ]
     ]
    },
-   "slot": 0
+   "slot": 0,
+   "wide": 2
   },
   {
    "id": "net-airports",

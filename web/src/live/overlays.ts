@@ -13,11 +13,12 @@ import { LAYERS, addLayer, type Layer } from './layers.ts';
  * A file may say what its lines are: `list` has the things, `who` the numbers of those that each line (or point) belongs to. With `card`
  * in meta.json a press on one opens a card. `slot` draws a layer so many places to the right of its road, so that those which share
  * one lie side by side; `dash` draws it broken; and a thing with `per`, how often it goes on a weekday, a Saturday and a Sunday, is
- * drawn thicker the more often it goes today.
+ * drawn thicker the more often it goes today; `day` holds a layer that is about one day to that day. `wide` is how many pixels wide a line
+ * without a `per` is, so that two layers of whole lines differ by more than their colour.
  */
 export interface Thing { n: string; /** a line of its card */ r?: [string, string]; per?: [number, number, number] }
 export interface OverlayCard { /** what it is */ k: string; /** the name of all of them */ name?: string; /** before the name of one, or the names of several */ one?: string; many?: string; say?: string; from?: From; /** where to ask what is not told here */ ask?: string }
-export interface OverlayInfo { id: string; name: string; color: string; group?: string; note?: string; card?: OverlayCard; slot?: number; dash?: boolean }
+export interface OverlayInfo { id: string; name: string; color: string; group?: string; note?: string; card?: OverlayCard; slot?: number; dash?: boolean; wide?: number; day?: number }
 /** The key to layers that are read together: their ids in its order, from how many a day a line is thick and from how many middling, and what is missing. */
 export interface OverlayKey { name: string; ids: string[]; thick: [number, number]; /** the same in words, and for less than both */ often?: [string, string, string]; missing?: string }
 interface File { lines?: number[][]; points?: number[]; who?: number[][]; list?: Thing[] }
@@ -28,9 +29,11 @@ interface Built { o: THREE.Object3D; info: OverlayInfo; file: File; ends: Float3
 
 /** pixels between lines that lie side by side */ export const APART = 5;
 /** how wide a line is, by how often something goes: not today, seldom, now and then, often */ const WIDE = [1.5, 1.8, 3, 4.4], PLAIN = 2.6;
+/** how wide the lines of a layer are that say nothing of how often */
+export const widthOf = (o: OverlayInfo) => o.wide ?? PLAIN;
 /** 0 when nothing goes, 1 seldom, 2 from the second limit, 3 from the first */
 export const often = (n: number, [thick, some]: [number, number]) => (n <= 0 ? 0 : n >= thick ? 3 : n >= some ? 2 : 1);
-/** The name of what a line belongs to: "Highway 97", "Buses 22 and 97", "Mission Creek and Hydraulic Creek". */
+/** The name of what a line belongs to: "Highway 97", "Buses 22 and 97", "North Creek and South Creek". */
 export function nameOf(info: OverlayInfo, things: Thing[]): string {
   const c = info.card!, n = [...new Set(things.map((t) => t.n))]; return c.name ?? (n.length ? (n.length > 1 ? (c.many ?? '') : (c.one ?? '')) + (n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0]) : info.name);
 }
@@ -81,7 +84,7 @@ export class Overlays {
   /** Each frame: dashes keep their length on the screen, in steps so that they do not crawl while one zooms; and on another day other lines are thick. */
   update(mpp: number) {
     const step = 2 ** Math.round(Math.log2(Math.max(0.05, mpp))); if (step !== this.dash) { const was = this.fine; this.dash = step; for (const m of this.dashed) m.dashScale = 1 / step; if (this.fine !== was) for (const [id, b] of this.objs) if (b !== 'loading' && beside(b.info)) { if (b.o.visible) void this.redo(id); else this.drop(id); } }
-    if (this.tick++ % 60) return; const day = this.day(); for (const [id, b] of this.objs) if (b !== 'loading' && b.day !== day && b.o.visible && b.file.list?.some((t) => t.per)) void this.redo(id);
+    if (this.tick++ % 60) return; const today = this.day(); for (const [id, b] of this.objs) if (b !== 'loading' && b.day !== (b.info.day ?? today) && b.o.visible && b.file.list?.some((t) => t.per)) void this.redo(id);
   }
 
   /** how many metres a corner may be off, for the lines that lie beside a road or are broken: none from near by */ private get fine() { return this.dash < 8 ? 0 : this.dash * 1.5; }
@@ -118,7 +121,7 @@ export class Overlays {
   }
   private async build(l: Layer): Promise<Built | null> {
     try {
-      const d = await this.file(l.overlay!), info = this.info.get(l.overlay!)!; if (!d) return null; this.tell(info.id, d); const day = this.day(), limits = this.key?.thick ?? [1, 1];
+      const d = await this.file(l.overlay!), info = this.info.get(l.overlay!)!; if (!d) return null; this.tell(info.id, d); const day = info.day ?? this.day(), limits = this.key?.thick ?? [1, 1];
       const g = new THREE.Group(), col = new THREE.Color(l.color), ends: number[] = [], line: number[] = [], by = new Map<number, number[]>();
       // long runs are cut every 40 m so they follow the ground instead of cutting through hills
       const off = beside(info) ? this.fine : 0, piece = Math.max(40, off * 4);
@@ -127,7 +130,7 @@ export class Overlays {
         for (let i = 0; i + 3 < s.length; i += 2) { const k = Math.max(1, Math.ceil(Math.hypot(s[i + 2] - s[i], s[i + 3] - s[i + 1]) / piece)); for (let j = 0; j < k; j++) { line.push(li); for (const f of [j / k, (j + 1) / k]) at(s[i] + (s[i + 2] - s[i]) * f, s[i + 1] + (s[i + 3] - s[i + 1]) * f); } }
       });
       const order = 45 + [...this.info.keys()].indexOf(info.id) * 1e-3;   // the same order everywhere, that of the list
-      for (const [c, P] of by) { const geo = new LineSegmentsGeometry().setPositions(P); if (info.dash) run(geo, P); for (const [w, a, dash] of [[info.slot === undefined ? 7 : 5, c === 0 ? 0.08 : 0.22, false], [c < 0 ? PLAIN : WIDE[c], c === 0 ? 0.45 : 0.96, !!info.dash]] as [number, number, boolean][]) { const m = new LineSegments2(geo, this.line(col, w, a, info, dash)); m.renderOrder = order; m.frustumCulled = false; g.add(m); } }
+      for (const [c, P] of by) { const geo = new LineSegmentsGeometry().setPositions(P); if (info.dash) run(geo, P); for (const [w, a, dash] of [[info.slot === undefined ? 7 : 5, c === 0 ? 0.08 : 0.22, false], [c < 0 ? widthOf(info) : WIDE[c], c === 0 ? 0.45 : 0.96, !!info.dash]] as [number, number, boolean][]) { const m = new LineSegments2(geo, this.line(col, w, a, info, dash)); m.renderOrder = order; m.frustumCulled = false; g.add(m); } }
       const Q: number[] = []; for (let i = 0; i + 1 < (d.points?.length ?? 0); i += 2) { const x = d.points![i], n = d.points![i + 1]; Q.push(x, this.height(x, -n) + 3, -n); }
       if (Q.length) { const m = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)), new THREE.PointsMaterial({ color: col, size: 8, sizeAttenuation: false, transparent: true, opacity: 0.95, depthTest: false })); m.renderOrder = 46; m.frustumCulled = false; g.add(m); }
       return { o: g, info, file: d, ends: new Float32Array(ends), line: new Uint32Array(line), day };

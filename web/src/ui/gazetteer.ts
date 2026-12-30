@@ -13,5 +13,6 @@ export function hoodNote(g: Gazetteer, n: string): string | null {
   const p = Object.hasOwn(g.areas, n) ? g.areas[n] : null; if (!p) return null; const a = `${/^[aeiou]/.test(p.kind) ? 'An' : 'A'} ${p.kind}`, name = p.name ? `Official name: ${p.name}.` : 'No official name was found.';
   if (/^(city|town|village|.*municipality)$/.test(p.kind)) return `${a}. The outline is its middle, not its border. ${name}`;
   const l = p.in.filter(([, s]) => s === undefined || s >= 5), told = l.map(([w]) => w); if (!told.length) return `${a}. ${name}`;
-  return `${a}${l.length > 1 && l[0][1] !== undefined ? `, ${l[0][1] > 50 ? 'mostly' : 'partly'} in ${told[0]}, partly in ${and(told.slice(1))}` : ` in ${and(told)}`}. ${name}`;
+  // the outline is mostly the map's own, and may run wider than the place: so it is said of the outline
+  return `${a}${l.length > 1 && l[0][1] !== undefined ? `. The outline drawn here lies ${l[0][1] > 50 ? 'mostly' : 'partly'} in ${told[0]}, partly in ${and(told.slice(1))}` : ` in ${and(told)}`}. ${name}`;
 }

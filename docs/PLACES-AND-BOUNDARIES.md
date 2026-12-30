@@ -48,11 +48,11 @@ One row for each area of `cities/kelowna/areas.geojson` that is within this item
 | East Hill | none found | neighbourhood | North Okanagan C 60%, Vernon 40% |
 | Ellison Landing | none found | neighbourhood | Vernon |
 | Foothills | none found | neighbourhood | North Okanagan C 53%, North Okanagan B 29%, Vernon 18% |
-| Harwood | none found | neighbourhood | Vernon 58%, North Okanagan C 42% |
+| Harwood | none found | neighbourhood | Vernon 59%, North Okanagan C 41% |
 | Kedleston | Kedleston: Locality, 11403 | locality | North Okanagan C 96%, Vernon 2% |
 | Lavington | Lavington: Community, 6007 | neighbourhood | Coldstream 95%, North Okanagan D 5% |
 | Lumby | Lumby: Village, 18676 | village, its middle | North Okanagan D 54%, Lumby 46% |
-| Middleton Mountain | none found; the hill is Mount Middleton | neighbourhood | Coldstream 66%, Vernon 25%, North Okanagan C 9% |
+| Middleton Mountain | none found; the hill is Mount Middleton | neighbourhood | Coldstream 64%, Vernon 26%, North Okanagan C 10% |
 | Mission Hill | none found | neighbourhood | Vernon |
 | North Vernon | none found | neighbourhood | North Okanagan B 53%, North Okanagan C 34%, Vernon 12% |
 | Okanagan Landing | Okanagan Landing: Community, 6226 | neighbourhood | Vernon; its edge: left to PD-13 |
@@ -271,7 +271,7 @@ These are the middles of towns under the towns' names. None can be shown as the 
 | East Hill | 60% | Vernon | 2.0 km |
 | Lumby | 54% | Lumby | 2.3 km |
 
-Then Harwood 42%, Middleton Mountain 34%, Lakestone 13%, Trépanier 11%, Wiltse and Poplar Grove 11%, The Cliffs and Gallagher's Canyon 10%, and eight more under 8%. Lakestone's 13% lies in Kelowna. For the airport it is the outline that is wide: it follows buildings round about, not the airfield.
+Then Harwood 41%, Middleton Mountain 36%, Lakestone 13%, Trépanier 11%, Wiltse and Poplar Grove 11%, The Cliffs and Gallagher's Canyon 10%, and eight more under 8%. Lakestone's 13% lies in Kelowna. For the airport it is the outline that is wide: it follows buildings round about, not the airfield.
 
 **Names against their official points.** The 42 names above, and Westbank for Westbank Centre, each have a point. 28 of the 43 labels stand within 500 m of it. Okanagan Landing's stands 3.3 km away, though the point is inside its outline. Two outlines miss their point by far: **Benvoulin** (2.3 km; the point lies 1.4 km outside our outline; `areas.py` knows it and trusts the streets) and **Braeloch** (2.0 km and 1.5 km; nothing in the code explains it). Lakeview Heights' and Westbank's points lie 0.7 and 0.6 km outside the outlines.
 

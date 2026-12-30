@@ -1,6 +1,6 @@
 // The climb of a trail, reckoned from the ground (web/src/live/climb.ts), and how it is told (web/src/ui/climb.ts)
 import { describe, expect, it } from 'vitest';
-import { along, climbOf, even, upDown, type Climb } from '../web/src/live/climb.ts';
+import { along, climbOf, even, through, upDown, type Climb } from '../web/src/live/climb.ts';
 import { climbWords, room } from '../web/src/ui/climb.ts';
 import { METRIC } from '../shared/units.ts';
 import type { Trail } from '../web/src/live/trails.ts';
@@ -26,12 +26,16 @@ describe('the climb of a trail', () => {
   it('is that of the longest open stretch where the trail is broken, and not told of a very short one', () => {
     const t = trail([0, 1000], [1500, 4500]), r = climbOf({ ...t, x: [[5000, 0, 5000, 0]] }, (x) => x * 0.1)!; expect([r.m, r.all]).toEqual([3000, 4000]); expect(Math.round(r.up)).toBe(300); expect(climbOf(trail([0, 200]), () => 0)).toBeNull();
   });
+  it('goes on through pieces that touch, whichever way each was drawn, and over no gap', () => {
+    const p = (a: number, b: number): [number, number][] => [[a, 0], [b, 0]]; expect(through([p(0, 100), p(300, 102), p(-50, 0), p(320, 900)]).map((q) => q[0]).sort((a, b) => a - b)).toEqual([320, 900]); expect(through([p(0, 100), p(300, 102), p(-50, 0)]).map((q) => q[0]).sort((a, b) => a - b)).toEqual([-50, 0, 0, 100, 102, 300]);
+    expect(through([])).toEqual([]); const r = climbOf(trail([0, 1000], [1000, 2500]), (x) => x * 0.1)!; expect([r.m, r.all, Math.round(r.up)]).toEqual([2500, 2500, 250]);
+  });
   it('reads the ground along the line, at both ends too', () => { const a = along([[0, 0], [30, 0], [30, 25]], (x, z) => x - z); expect(a.y[0]).toBe(0); expect(a.y.at(-1)).toBeCloseTo(55); expect(a.step).toBeCloseTo(55 / 6); expect(even([0, 3, 0, 3, 0], 1)).toEqual([0, 1, 2, 1, 0]); });
 });
 describe('what is said', () => {
   it.runIf(METRIC)('rounds to ten metres, names the end it starts from, and says of what stretch it is told', () => {
     expect(climbWords(c({}))).toBe('About 550 m up along 4.6 km, from the lower end.'); expect(climbWords(c({ up: 286, down: 12 }))).toBe('About 290 m up and 10 m down along 4.6 km, from the lower end.');
-    expect(climbWords(c({ up: 4, down: 6 }))).toBe('Nearly level along 4.6 km.'); expect(climbWords(c({ loop: true, up: 130, down: 131 }))).toContain('It comes back to where it began.'); expect(climbWords(c({ m: 3700, all: 5300 }))).toContain('its longest stretch without a break (5.3 km in all)');
+    expect(climbWords(c({ up: 4, down: 6 }))).toBe('Nearly level along 4.6 km.'); expect(climbWords(c({ loop: true, up: 130, down: 131 }))).toContain('It comes back to where it began.'); expect(climbWords(c({ m: 3700, all: 5300 }))).toContain('one stretch of it without a break');
   });
   it('shows a level trail as level', () => { expect(room([400, 410])).toEqual([375, 435]); expect(room([400, 900])).toEqual([400, 900]); });
 });

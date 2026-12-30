@@ -9,7 +9,7 @@ const NS = 'http://www.w3.org/2000/svg', W = 278, H = 92, L = 4, R = 4, T = 16, 
 export const rise = (m: number) => (METRIC ? `${(Math.round(m / 10) * 10).toLocaleString(LOCALE)} m` : `${(Math.round((m * 3.281) / 50) * 50).toLocaleString(LOCALE)} ft`);
 /** The climb in a sentence. */
 export function climbWords(c: Climb): string {
-  const part = c.m < c.all * 0.9, way = `${far(c.m)}${part ? `, its longest stretch without a break (${far(c.all)} in all)` : ''}`, up = c.up >= 10, down = c.down >= 10;
+  const part = c.m < c.all * 0.9, way = `${far(c.m)}${part ? `, one stretch of it without a break` : ''}`, up = c.up >= 10, down = c.down >= 10;
   if (!up && !down) return `Nearly level along ${way}.`; if (c.loop) return `About ${rise(c.up)} up, and down again, along ${way}. It comes back to where it began.`;
   return `About ${up ? `${rise(c.up)} up${down ? ` and ${rise(c.down)} down` : ''}` : `${rise(c.down)} down`} along ${way}, from the lower end.`;
 }

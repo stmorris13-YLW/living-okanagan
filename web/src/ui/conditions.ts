@@ -14,7 +14,8 @@ import { ageOf, ageWords, sourceRecords, trustOf, type LiveState } from '../live
 import { knownBy } from './card.ts';
 import { ago, fWhen, h, safeUrl } from './dom.ts';
 import { basisMark, shortName, sourceWords } from './known-lines.ts';
-import { against, airChart, airStory, instruments } from './readings.ts';
+import { faded } from './age.ts';
+import { against, airChart, airTold, instruments } from './readings.ts';
 import { settle } from './settle.ts';
 import { digits } from './spark.ts';
 
@@ -158,7 +159,7 @@ export class Conditions {
     };
     const row = (s: Station, v: string, more?: string | null) => { const k = this.thing(s.source, s.t); return this.row('r:' + s.id, s.name, v, this.small(k, false), () => this.o.go(s.id), more, k.ill); };
     const air = by.temp.map((s) => ({ ...s, c: s.v, at: s.t })), sig = air.map((m) => m.id + m.c + m.t).join();
-    group('temp', 'Air temperature', SHOWS.temp, by.temp.sort((p, q) => q.v - p.v).map((s) => row(s, minus(temp(s.v)), altitude(s.y))), 4, air.length > 2 ? [h('p', { class: 'story' }, airStory(air)), h('div', { 'data-k': 'chart:' + sig, 'data-still': '' }, airChart(air, (m) => this.o.go(m.id), (m) => `, read ${ago(live.now() - m.at!)} ago`)), h('p', { class: 'story' }, 'The dots are observed. The line between them is estimated.'), h('label', { class: 'ly', 'data-k': 'warm' }, h('input', { type: 'checkbox', checked: this.o.warm(), onchange: (e: Event) => this.o.setWarm((e.target as HTMLInputElement).checked) }), h('i'), h('span', {}, 'Colour the land by it'))] : [], by.gone.temp);
+    group('temp', 'Air temperature', SHOWS.temp, by.temp.sort((p, q) => q.v - p.v).map((s) => row(s, minus(temp(s.v)), altitude(s.y))), 4, air.length > 2 ? [...airTold(air, (m) => !!faded(m.at!, now)).map((t) => h('p', { class: 'story' }, t)), h('div', { 'data-k': 'chart:' + sig, 'data-still': '' }, airChart(air, (m) => this.o.go(m.id), (m) => `, read ${ago(live.now() - m.at!)} ago`, (m) => !!faded(m.at!, now))), h('p', { class: 'story' }, 'The dots are observed. The line between them is estimated.'), h('label', { class: 'ly', 'data-k': 'warm' }, h('input', { type: 'checkbox', checked: this.o.warm(), onchange: (e: Event) => this.o.setWarm((e.target as HTMLInputElement).checked) }), h('i'), h('span', {}, 'Colour the land by it'))] : [], by.gone.temp);
     group('wind', 'Wind', SHOWS.wind, by.wind.sort((p, q) => q.v - p.v).map((s) => row(s, windWords(s.v, s.deg), low(s))), 5, [], by.gone.wind);
     const wet = (layers.get('waterlevels') ?? []).map((e) => ({ e, over: !!this.over(e.source, readAt(e), e.expires) })), water = wet.filter((x) => !x.over).map(({ e }) => ({ e, a: against(reading(e)!.value, e.props.usual as [number, number] | undefined) }));
     group('water', 'Lakes, rivers and creeks', ['waterlevels'], water.map(({ e }) => { const k = this.thing(e.source, e.t); return this.row('r:' + e.id, e.label, firstOf(e), this.small(k, false), () => this.o.go(e.id), a(e), k.ill); }), 6, water.length ? [h('p', { class: 'story' }, `${water.filter((x) => x.a?.mark === '▼').length} below usual for the month, ${water.filter((x) => x.a?.mark === '●').length} usual, ${water.filter((x) => x.a?.mark === '▲').length} above. For ${water.filter((x) => !x.a).length} it is not known.`)] : [], wet.filter((x) => x.over).map(({ e }) => ({ name: e.label, t: readAt(e) })));

@@ -24,8 +24,8 @@ describe('where a line is on the screen', () => {
 describe('a press', () => {
   afterEach(() => { vi.unstubAllGlobals(); for (let i = LAYERS.length; i--; ) if (LAYERS[i].overlay) LAYERS.splice(i, 1); });
   const files: Record<string, unknown> = {
-    meta: { v: '1', key: { name: 'All', ids: ['bus', 'road'], thick: [56, 14] }, overlays: [road, { ...road, id: 'bus', name: 'Buses', slot: 2, dash: true, card: { k: 'Bus', one: 'Bus ' } }, { id: 'pipe', name: 'Pipes', color: '#0000ff' }, { ...road, id: 'dots', name: 'Dots', card: { k: 'Dot' } }] },
-    road: { lines: [[0, -100, 0, 100]], who: [[0]], list: [{ n: '97' }] }, bus: { lines: [[0, -100, 0, 100]], who: [[0]], list: [{ n: '1', per: [60, 0, 0] }] }, pipe: { lines: [[-100, 50, 100, 50]] }, dots: { points: [60, -60], who: [[0]], list: [{ n: 'A dot' }] },
+    meta: { v: '1', key: { name: 'All', ids: ['bus', 'road'], thick: [56, 14] }, overlays: [road, { ...road, id: 'sunday', name: 'On a Sunday', dash: true, day: 2 }, { ...road, id: 'bus', name: 'Buses', slot: 2, dash: true, card: { k: 'Bus', one: 'Bus ' } }, { id: 'pipe', name: 'Pipes', color: '#0000ff' }, { ...road, id: 'dots', name: 'Dots', card: { k: 'Dot' } }] },
+    road: { lines: [[0, -100, 0, 100]], who: [[0]], list: [{ n: '97' }] }, bus: { lines: [[0, -100, 0, 100]], who: [[0]], list: [{ n: '1', per: [60, 0, 0] }] }, sunday: { lines: [[0, -100, 0, 100]], who: [[0]], list: [{ n: '1', per: [60, 0, 0] }] }, pipe: { lines: [[-100, 50, 100, 50]] }, dots: { points: [60, -60], who: [[0]], list: [{ n: 'A dot' }] },
   };
   /** seen from straight above, north up, one metre to a pixel, the middle of the map at 200, 200 */
   const open = async (on: string[], day = 0) => {
@@ -42,4 +42,5 @@ describe('a press', () => {
     const { o, scene, now, at } = await open(['bus']), wide = () => { let w = 0; scene.traverse((q) => { const m = (q as THREE.Mesh).material as unknown as { dashed?: boolean; linewidth: number } | undefined; if (m?.dashed) w = m.linewidth; }); return w; }; expect(wide()).toBe(4.4);
     now.day = 2; o.update(1); await vi.waitFor(() => expect(wide()).toBe(1.5)); expect(scene.children).toHaveLength(1); o.update(200); await new Promise((r) => setTimeout(r, 20)); expect(scene.children).toHaveLength(1); expect(at(200 + 2 * APART, 180)).toBe('Bus 1');
   });
+  it('holds a layer that is about one day to that day', async () => { const { scene } = await open(['sunday']); let w = 0; scene.traverse((q) => { const m = (q as THREE.Mesh).material as unknown as { dashed?: boolean; linewidth: number } | undefined; if (m?.dashed) w = m.linewidth; }); expect(w).toBe(1.5); });
 });

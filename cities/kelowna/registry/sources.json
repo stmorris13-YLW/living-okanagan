@@ -752,19 +752,19 @@
   "asOf": "2026-12-30",
   "id": "beach-pages",
   "name": "Public beaches of West Kelowna, Vernon and Coldstream: the lists and pages of the two cities and the district",
-  "provider": "City of West Kelowna; City of Vernon; District of Coldstream",
+  "provider": "City of West Kelowna; City of Vernon; District of Coldstream; BC Parks",
   "docs": "https://www.westkelownacity.ca/city-hall/freedom-of-information/disclaimer-privacy-policy/",
   "endpoint": "https://www.westkelownacity.ca/parks-and-facilities/",
   "dataType": "facts for the cards in cities/kelowna/places/westbeaches.json and northbeaches.json, in our own words, with a link on each card. No text, picture or outline of theirs is copied; where a beach is comes from the Province's list of local parks, for two of Vernon's from OpenStreetMap, and for three bays of Kalamalka Lake Park from the Province's list of names",
-  "coverage": "West Kelowna: 19 cards, of 25 places the City lists as beaches. Vernon and Coldstream: 10 cards; the City of Vernon lists some 35 places with a beach for both and for the country round them",
+  "coverage": "West Kelowna: 19 cards, of 25 places the City lists as beaches. Vernon and Coldstream: 10 cards. Kalamalka Lake Park: 3 cards, from what BC Parks' open data service says of the park (https://bcparks.api.gov.bc.ca/api/protected-areas); the City of Vernon lists some 35 places with a beach for both and for the country round them",
   "rateLimit": "none published; read once",
   "updateFrequency": "as they change them",
-  "license": "No licence stated by any of the three; West Kelowna's disclaimer promises no accuracy",
+  "license": "No licence stated by the two cities and the district; BC Parks' data service is under the Open Government Licence - British Columbia; West Kelowna's disclaimer promises no accuracy",
   "tested": {
    "at": "2026-12-30",
-   "result": "HTTP 200: West Kelowna's list and its 25 pages, Vernon's list of beaches, and Coldstream's pages on boat launches and on dogs were opened"
+   "result": "HTTP 200: West Kelowna's list and its 25 pages, Vernon's list of beaches, Coldstream's pages on boat launches and on dogs, and BC Parks' record of Kalamalka Lake Park were opened"
   },
-  "limitations": "What a page does not say is \"not known\" on the card: hours and lifeguards on all of them. Dogs, washrooms and seasons change. Left out: Rotary Beach, 5 m from a reserve (PD-13); Aberdeen Park, which the Province's list calls private; Gellatly Landing, Powers Point and Sunnyside, for which no outline was found at the water; CNR Wharf, which has a card. The dog beach on Gellatly Bay has no page of its own and lies 78 m from a reserve. Vernon's and Coldstream's lists name a dozen small accesses by an address or a road only: they are not placed by guess, and docs/DISCOVERY-DATA.md names them."
+  "limitations": "What a page does not say is \"not known\" on the card: hours and lifeguards on all of them. Dogs, washrooms and seasons change. Left out: Rotary Beach, 5 m from a reserve (PD-13); Aberdeen Park, which the Province's list calls private; Tronson Road Boat Launch, in Vernon's list, and Westkal Beach, on Coldstream's page on dogs, which are named by a road or an address only; Gellatly Landing, Powers Point and Sunnyside, for which no outline was found at the water; CNR Wharf, which has a card. The dog beach on Gellatly Bay has no page of its own and lies 78 m from a reserve. Vernon's and Coldstream's lists name a dozen small accesses by an address or a road only: they are not placed by guess, and docs/DISCOVERY-DATA.md names them."
  },
  {
   "category": "Geodata",
