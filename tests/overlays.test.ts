@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { APART, coarse, nameOf, often, overlayCard, Overlays, toPiece, type OverlayInfo } from '../web/src/live/overlays.ts';
+import { forDay, forToday } from '../web/src/ui/keys.ts';
 import { LAYERS } from '../web/src/live/layers.ts';
 
 const card = { k: 'Highway', one: 'Highway ', many: 'Highways ', say: 'Something.', from: [['Who says so', 'https://example.org/']] as [string, string][], ask: 'https://example.org/ask' }, road: OverlayInfo = { id: 'road', name: 'Roads', color: '#ff0000', card };
@@ -19,6 +20,13 @@ describe('where a line is on the screen', () => {
   it('lies to the right of the way it runs, where it is drawn beside its road', () => { expect(toPiece(10, 50, 0, 100, 0, 0, 10)).toBe(0); expect(toPiece(-10, 50, 0, 0, 0, 100, 10)).toBe(0); expect(toPiece(10, 50, 0, 0, 0, 100, 10)).toBe(20); });
   it('keeps its ends and the corners that matter when it is seen from far off', () => { expect(coarse([0, 0, 50, 3, 100, 0, 100, 100], 5)).toEqual([0, 0, 100, 0, 100, 100]); expect(coarse([0, 0, 50, 3, 100, 0], 1)).toHaveLength(6); expect(coarse([0, 0, 9, 9], 50)).toEqual([0, 0, 9, 9]); });
   it('is thick by how often something goes', () => { expect([0, 1, 13, 14, 55, 56, 90].map((n) => often(n, [56, 14]))).toEqual([0, 1, 1, 2, 2, 3, 3]); });
+});
+
+describe('the key of the lines', () => {
+  it('says for which day each is drawn', () => {
+    const bus = { dash: true }, sunday = { dash: true, day: 2 }, none = { dash: true, day: 0 }; expect([bus, sunday, none, { day: 0 }].map(forDay)).toEqual(['', ' (Sunday service)', ' (weekday service)', '']);
+    expect(forToday([bus, {}], 1)).toBe('for a Saturday'); expect(forToday([bus, none], 1)).toBe('for a Saturday, or the service beside the name'); expect(forToday([sunday, none, {}], 1)).toBe('for the service beside the name');
+  });
 });
 
 describe('a press', () => {

@@ -75,8 +75,11 @@ describe('what each line is', () => {
   it('tells whole lines apart by their width too, and holds what is about a Sunday to its day', () => {
     const l = read('meta.json').overlays as (OverlayInfo & { id: string })[], of = (id: string) => l.find((o) => o.id === 'net-' + id)!; expect(widthOf(of('highways'))).toBeGreaterThanOrEqual(2 * widthOf(of('railtrails'))); expect([of('bus-sunday').day, of('bus-no-sunday').day, of('bus-kelowna').day]).toEqual([2, 0, undefined]);
   });
+  /** a point every 50 m or so along a line */
+  const walk = (l: number[]) => { const out: [number, number][] = []; for (let i = 0; i + 3 < l.length; i += 2) { const n = Math.ceil(Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]) / 50) || 1; for (let k = 0; k <= n; k++) out.push([l[i] + ((l[i + 2] - l[i]) * k) / n, l[i + 1] + ((l[i + 3] - l[i + 1]) * k) / n]); } return out; };
   it('never says "weekdays only" of a bus that runs on a Saturday, nor "no Sunday bus" where one runs', () => {
     const o = (read('meta.json').overlays as OverlayInfo[]).find((q) => q.id === 'net-bus-no-sunday')!, f = file('bus-no-sunday'); for (const w of f.who!) { const n = nameOf(o, w.map((k) => ({ n: f.list[k].n }))); expect(n).toMatch(/^No Sunday bus here: bus(es)? \d/); expect(n).not.toMatch(/weekday/i); }
+    const run = file('bus-sunday').lines!.flatMap((l) => walk(l)); let near = Infinity; for (const l of f.lines!) for (const [x, y] of walk(l)) for (const [a, b] of run) near = Math.min(near, Math.hypot(a - x, b - y)); expect(near).toBeGreaterThan(200);
   });
   it('has ten exchanges at most, and the bridge where it is', () => { const f = file('nodes'), i = f.list.findIndex((t) => /Bridge/.test(t.n)); expect(f.points!.slice(2 * i, 2 * i + 2).map((v, k) => Math.abs(v - (k ? -toZ(PLACE.bridge[0]) : toX(PLACE.bridge[1]))) < 600)).toEqual([true, true]); expect(f.list.length).toBeLessThanOrEqual(10); });
 });

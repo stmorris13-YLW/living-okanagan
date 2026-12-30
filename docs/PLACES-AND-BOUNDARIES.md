@@ -42,31 +42,31 @@ One row for each area of `cities/kelowna/areas.geojson` that is within this item
 | Beachcomber Bay | Beachcomber Bay: Community, 19536 | neighbourhood | Vernon |
 | Bella Vista | none found | neighbourhood | Vernon |
 | Bella Vista West | none found | neighbourhood | Vernon; its edge: left to PD-13 |
-| Blue Jay | none found | neighbourhood | North Okanagan B 77%, Vernon 23% |
+| Blue Jay | none found | neighbourhood | North Okanagan B 77%, Vernon 22% |
 | Coldstream | Coldstream: District Municipality, 18063 | district municipality, its middle | Coldstream |
 | Downtown Vernon | none found | neighbourhood | Vernon |
 | East Hill | none found | neighbourhood | North Okanagan C 60%, Vernon 40% |
 | Ellison Landing | none found | neighbourhood | Vernon |
 | Foothills | none found | neighbourhood | North Okanagan C 53%, North Okanagan B 29%, Vernon 18% |
 | Harwood | none found | neighbourhood | Vernon 59%, North Okanagan C 41% |
-| Kedleston | Kedleston: Locality, 11403 | locality | North Okanagan C 96%, Vernon 2% |
-| Lavington | Lavington: Community, 6007 | neighbourhood | Coldstream 95%, North Okanagan D 5% |
+| Kedleston | Kedleston: Locality, 11403 | locality | North Okanagan C 97%, North Okanagan B 2%, Vernon 2% |
+| Lavington | Lavington: Community, 6007 | neighbourhood | Coldstream 94%, North Okanagan D 6% |
 | Lumby | Lumby: Village, 18676 | village, its middle | North Okanagan D 54%, Lumby 46% |
 | Middleton Mountain | none found; the hill is Mount Middleton | neighbourhood | Coldstream 64%, Vernon 26%, North Okanagan C 10% |
 | Mission Hill | none found | neighbourhood | Vernon |
-| North Vernon | none found | neighbourhood | North Okanagan B 53%, North Okanagan C 34%, Vernon 12% |
+| North Vernon | none found | neighbourhood | North Okanagan B 53%, North Okanagan C 35%, Vernon 13% |
 | Okanagan Landing | Okanagan Landing: Community, 6226 | neighbourhood | Vernon; its edge: left to PD-13 |
 | Parker Cove | none found | locality | left to PD-13 |
 | Polson | none found | neighbourhood | Vernon 92%, North Okanagan C 8% |
 | Predator Ridge | none found; a ridge 3.1 km away has the name (39657) | neighbourhood | Vernon |
 | Roxborough by the Creek | none found | neighbourhood | North Okanagan B 66%, Vernon 34% |
-| The Cliffs | none found | neighbourhood | Vernon 90%, Coldstream 10% |
+| The Cliffs | none found | neighbourhood | Vernon 89%, Coldstream 11% |
 | The Commonage | none found | neighbourhood | Vernon 95%, North Okanagan B 5% |
 | The Terraces | none found | neighbourhood | Vernon |
 | West Vernon | none found | neighbourhood | Vernon |
 | **REG-02, Lake Country** | | | |
 | Carr's Landing | Carrs: Community, 5926 | neighbourhood | Lake Country |
-| Lakestone | none found | neighbourhood | Lake Country 87%, Kelowna 13% |
+| Lakestone | none found | neighbourhood | Lake Country 86%, Kelowna 14% |
 | Okanagan Centre | Okanagan Centre: Community, 6224 | neighbourhood | Lake Country |
 | Oyama | Oyama: Community, 6097 | neighbourhood | Lake Country |
 | Winfield | Winfield: Community, 6521 | neighbourhood | Lake Country and Kelowna; its edge: left to PD-13 |
@@ -84,8 +84,8 @@ One row for each area of `cities/kelowna/areas.geojson` that is within this item
 | Gallagher's Canyon | none found | neighbourhood | Kelowna 90%, Central Okanagan East 10% |
 | Glenmore | none found | neighbourhood | Kelowna |
 | Guisachan | none found | neighbourhood | Kelowna |
-| Kelowna Airport | none found | airport | Central Okanagan East 76%, Kelowna 24% |
-| Kettle Valley | none found | neighbourhood | Kelowna 98%, Central Okanagan East 2% |
+| Kelowna Airport | none found | airport | Central Okanagan East 75%, Kelowna 25% |
+| Kettle Valley | none found | neighbourhood | Kelowna 97%, Central Okanagan East 3% |
 | Kirschner Mountain | none found | neighbourhood | Kelowna |
 | Lower Mission | none found | neighbourhood | Kelowna |
 | Magic Estates | none found | neighbourhood | Kelowna |
@@ -101,7 +101,7 @@ One row for each area of `cities/kelowna/areas.geojson` that is within this item
 | Southeast Kelowna | none found | neighbourhood | Kelowna |
 | Southridge | none found | neighbourhood | Kelowna |
 | The Ponds | none found | neighbourhood | Kelowna |
-| Tower Ranch | none found | neighbourhood | Kelowna 94%, Central Okanagan East 6% |
+| Tower Ranch | none found | neighbourhood | Kelowna 93%, Central Okanagan East 7% |
 | UBC Okanagan | none found | neighbourhood | Kelowna |
 | Upper Mission | none found | neighbourhood | Kelowna |
 | Wilden | none found | neighbourhood | Kelowna |
@@ -125,11 +125,11 @@ One row for each area of `cities/kelowna/areas.geojson` that is within this item
 | Wilson Landing | Wilson Landing: Locality, 6518 | locality | Central Okanagan West |
 | **REG-05, Peachland** | | | |
 | Peachland | Peachland: District Municipality, 7277 | district municipality, its middle | Peachland |
-| Trépanier | Trépanier: Community, 6471 | neighbourhood | Peachland 89%, Central Okanagan West 11% |
+| Trépanier | Trépanier: Community, 6471 | neighbourhood | Peachland 88%, Central Okanagan West 12% |
 | **REG-06, Summerland** | | | |
 | Crescent Beach | Crescent Beach: Community, 12877 | neighbourhood | Summerland |
 | Faulder | Faulder: Railway Point, 18971 | locality | Okanagan-Similkameen F |
-| Garnet Valley | Garnet Valley: Community, 39613 | neighbourhood | Summerland 94%, Okanagan-Similkameen F 6% |
+| Garnet Valley | Garnet Valley: Community, 39613 | neighbourhood | Summerland 93%, Okanagan-Similkameen F 7% |
 | Prairie Valley | Prairie Valley: Community, 22766 | neighbourhood | Summerland |
 | Summerland | Summerland: District Municipality, 20267 | district municipality, its middle | Summerland |
 | Trout Creek | Trout Creek: Community, 28473 | neighbourhood | Summerland |
@@ -143,7 +143,7 @@ One row for each area of `cities/kelowna/areas.geojson` that is within this item
 | South Penticton | none found | neighbourhood | Penticton |
 | Uplands | none found | neighbourhood | Penticton |
 | West Bench | West Bench: Community, 26052 | locality | Okanagan-Similkameen F; its edge: left to PD-13 |
-| Wiltse | none found | neighbourhood | Penticton 89%, Okanagan-Similkameen D 11% |
+| Wiltse | none found | neighbourhood | Penticton 88%, Okanagan-Similkameen D 11% |
 | **REG-08, Mountains and rural landscapes** | | | |
 | Beaverdell | Beaverdell: Community, 7217 | locality | Kootenay Boundary E |
 | Big White | Big White: Recreational Community, 46504 | resort | Kootenay Boundary E |
@@ -259,7 +259,7 @@ The City's lines reach up to 5 m past ours, because `areas.py` thins an outline 
 
 These are the middles of towns under the towns' names. None can be shown as the town's border.
 
-**Neighbourhoods across a municipal line.** No official outline exists to compare them with, only the border they cross. More than half outside:
+**Neighbourhoods across a municipal line.** No official outline exists to compare them with, only the border they cross. The shares here were measured before the script of the table of areas was written, and may differ from it by a point or two. More than half outside:
 
 | Area | Outside | Of which municipality | Beyond the line |
 |---|---|---|---|

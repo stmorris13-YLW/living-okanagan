@@ -291,8 +291,7 @@ Beside what the bodies in charge publish:
 
 Of the five that can be compared, four are within 16% of those figures and the CN Trail is 22% over: a comparison with extracts, not a proof. The Boulder Trail cannot be compared: the map has it in two pieces. The figures of BC Parks are from its trail report for Okanagan Mountain Park, and
 the City's from its page on the Lochview Road beach access. **Neither page could be opened from here: the figures were read in a search engine's extracts on 30 December 2026** and have to be checked against the pages. BC Parks' open data service,
-which could be opened, gives no climbs, and other lengths under some of the same names: 6 km for "Good's Basin Trail", 3 km for "Old C.N. Trail", 5 km to Divide Lake by the Mountain Goat Trail. It measures from car park or junction to junction. They are
-used only for this comparison and its test (`cities/kelowna/tests/climb.test.ts`), and are not shown on the map.
+which could be opened, gives no climbs, and other lengths under some of the same names: 6 km for "Good's Basin Trail", 3 km for "Old C.N. Trail", 5 km to Divide Lake by the Mountain Goat Trail. It measures from car park or junction to junction. The figures in the table are used only for this comparison and its test (`cities/kelowna/tests/climb.test.ts`), and are not shown on the map.
 
 What it cannot see: the ground has a height every 31 m, so a trestle reads as a dip, and a railway cut into a steep side wavers. The Okanagan Rail Trail's longest stretch comes out at 97 m up and 61 m down over 29 km, which is
 more than its bed can really have. The card says that bridges, cuttings and steps are not in it.

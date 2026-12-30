@@ -34,6 +34,7 @@ describe('the instruments panel', () => {
   it('leaves out of the sentence what is too old, and says how many that is', () => {
     const l = [m('A', 350, -8), m('B', 400, -7), m('C', 450, -7), m('Old', 1800, 9)], old = (...n: string[]) => (q: { name: string }) => n.includes(q.name); expect(airTold(l, old())).toEqual([airStory(l)]);
     expect(airTold(l, old('Old'))).toEqual([airStory(l.slice(0, 3)), expect.stringMatching(/^One reading is over two hours old: .*not in what is said above/)]); expect(airTold(l, old('Old', 'A'))).toEqual([expect.stringMatching(/^2 readings are .*too few/)]);
+    const hill = [m('H', 1250, -6), m('I', 1400, -7), m('J', 1900, -10)]; expect(airTold([...l.slice(0, 2), ...hill], old('A', 'B')).join(), 'no hill is called the valley floor').not.toMatch(/valley floor/);
   });
   it('compares with what is usual', () => { expect([0.5, 2, 9].map((v) => against(v, [1, 3])!.word)).toEqual(['below usual', 'usual', 'above usual']); expect(against(1)).toBeNull(); });
   it('has round marks on its axes', () => { expect(ticks(-9.2, -1.5)).toEqual([-8, -6, -4, -2]); expect(ticks(300, 1900, 4)).toEqual([500, 1000, 1500]); });

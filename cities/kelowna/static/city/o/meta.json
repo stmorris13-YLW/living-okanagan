@@ -140,7 +140,7 @@
     "k": "A road without a bus between towns on a Sunday",
     "one": "No Sunday bus here: bus ",
     "many": "No Sunday bus here: buses ",
-    "say": "Buses in both directions together, on an ordinary day of the timetable. A holiday may differ.",
+    "say": "The counts are of the whole route, both directions together, on an ordinary day of the timetable. This stretch has no bus on a Sunday, even where the route has one elsewhere. A holiday may differ.",
     "from": [
      [
       "BC Transit, open data",
