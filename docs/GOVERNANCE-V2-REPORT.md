@@ -42,18 +42,18 @@ These six entries belong to other workstreams. They were changed on the user's r
 
 ## Branch inventory
 
-70 branches beside `main`, this one among them, on 30 December 2026 (UTC), with main at `dc48f02`. Other sessions were pushing and merging while this was written, so the numbers move: `npm run governance -- branches` gives them as they are.
+70 branches beside `main`, this one among them, on 30 December 2026 (UTC), with main at `e5c925b`. Other sessions were pushing and merging while this was written (pull requests 88 and 89 were merged during it), so the numbers move: `npm run governance -- branches` gives them as they are.
 
 | Class | Number | |
 |---|---|---|
-| Merged and retained | 62 | every commit is on main; for one, `claude/phone-sharpness`, merging it would change nothing, and its own commit is not there |
-| Active | 3 | this branch; `claude/epic-gates-4vcdz5` (WS-CLARITY), which appeared during this work; `claude/youthful-volta-ir1d8a`, which WS-TOOLS merged as pull request 89 during this work and which has a new commit since |
-| Awaiting integration | 2 | `claude/shore-trial` (WS-SHORETRIAL, pull request 88), `claude/four-areas-sources` (WS-FOURAREAS, pull request 80; Q082) |
+| Merged and retained | 63 | every commit is on main; for one, `claude/phone-sharpness`, merging it would change nothing, and its own commit is not there |
+| Active | 3 | this branch; `claude/epic-gates-4vcdz5` (WS-CLARITY), which appeared during this work; `claude/youthful-volta-ir1d8a` (WS-TOOLS), merged as pull request 89 during this work, with new commits since |
+| Awaiting integration | 1 | `claude/four-areas-sources` (WS-FOURAREAS, pull request 80; Q082) |
 | Recovery/archive | 3 | `tiles`, `satellites`, `archive/recovered-work` |
 
-**No branch with work that main lacks was touched by this workstream**: neither the three that were there when it began (`claude/youthful-volta-ir1d8a`, which its own workstream has merged since, `claude/four-areas-sources`, `claude/shore-trial`) nor those that came since. Nothing was reset, merged, picked, renamed or deleted on any branch.
+**No branch with work that main lacks was touched by this workstream**: neither the three that were there when it began (`claude/youthful-volta-ir1d8a` and `claude/shore-trial`, which their own workstreams have merged since, and `claude/four-areas-sources`) nor those that came since. Nothing was reset, merged, picked, renamed or deleted on any branch.
 
-**A proposal, and no permission:** for 43 of the 62 merged branches nothing speaks against deleting them: every commit is on main, no pull request is open, and the workstream is finished or there is none. The command lists them by name. Of the other 19, 16 belong to workstreams that are not complete (the paused ones, those awaiting acceptance, and WS-GOVERNANCE); two, `kelowna` and `claude/adoring-newton-c7prjg`, stand on main itself with no workstream and no pull request, which is also how a session that has not begun looks; and `claude/phone-sharpness` holds a commit that is not itself on main.
+**A proposal, and no permission:** for 44 of the 63 merged branches nothing speaks against deleting them: every commit is on main, no pull request is open, and the workstream is finished or there is none. The command lists them by name. Of the other 19, 16 belong to workstreams that are not complete (the paused ones, those awaiting acceptance, and WS-GOVERNANCE); two, `kelowna` and `claude/adoring-newton-c7prjg`, stand on main itself with no workstream and no pull request, which is also how a session that has not begun looks; and `claude/phone-sharpness` holds a commit that is not itself on main. A shallow clone proposes none.
 
 ## What only the owner can do
 
