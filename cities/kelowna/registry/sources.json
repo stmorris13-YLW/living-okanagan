@@ -1089,7 +1089,7 @@
   "shows": ["stay"],
   "basis": "recorded",
   "asOf": "2025-06-16",
-  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "credit": "Contains information licensed under the Open Government License – Destination BC",
   "id": "hellobc-accommodations",
   "name": "Places to stay that list themselves with HelloBC",
   "provider": "Destination BC, by way of the Province of British Columbia",
@@ -1099,7 +1099,7 @@
   "coverage": "the whole map: 191 records, used for the names, kinds and addresses of the places Overture has too, and for one it has not",
   "rateLimit": "one request by hand, about once a year",
   "updateFrequency": "not said; every record is dated 16 June 2025",
-  "license": "The catalogue says two things: this entry names an Open Government Licence of Destination BC, whose text could not be opened; the same records are in the Sites Registry under the Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc",
+  "license": "Open Government License – Destination BC, version 1, read on 30 December 2026: any lawful use, commercial too, with the credit line it asks for. https://www.destinationbc.ca/content/uploads/2019/04/OGL-DestinationBC.pdf",
   "tested": {
    "at": "2026-12-30",
    "result": "HTTP 200, 191 records"
