@@ -12,3 +12,10 @@ describe('a postcard', () => {
   it('breaks its lines, and ends with dots what has no room', () => { const by = (s: string) => s.length; expect(lines('one two three four', 9, by)).toEqual(['one two', 'three', 'four']); expect(lines('one two three four', 9, by, 2)).toEqual(['one two', 'three…']); expect(lines('Verylongwordindeed', 6, by, 1)).toEqual(['Veryl…']); expect(lines('', 5, by)).toEqual([]); });
   it('sends nothing: there is no request in it', () => { expect(readFileSync(new URL('../web/src/ui/postcard.ts', import.meta.url), 'utf8')).not.toMatch(/fetch\(|sendBeacon|XMLHttpRequest|WebSocket/); });
 });
+
+describe('what a review found', () => {
+  const at = Date.UTC(2026, 11, 29, 20), made = Date.UTC(2026, 11, 30, 20);
+  it('says that a recording is one, also in another light', () => { const s = when({ ...w, at, made, past: true, light: 'dusk, 17:36' }); expect(s).toMatch(/^Recorded .*29/); expect(s).toMatch(/shown in a preview of dusk, 17:36$/); });
+  it('gives a preview the day on which it was made', () => { expect(when({ ...w, at, made, light: 'dusk, 17:36' })).toMatch(/Made .*30/); });
+  it('leaves the visitor’s own position out of the picture, and puts it back after', () => { const e = readFileSync(new URL('../web/src/engine/engine.ts', import.meta.url), 'utf8'), m = readFileSync(new URL('../web/src/main.ts', import.meta.url), 'utf8'); expect(m).toContain("if (locate) en.unseen.push(locate['ring'])"); expect(m).toContain('en.unseen.push(hoodLine)'); const f = e.indexOf('for (const f of this.onFrame) f(dt, now)'), hide = e.indexOf('for (const o of this.unseen) o.visible = false'); expect(f).toBeGreaterThan(0); expect(hide).toBeGreaterThan(f); expect(m).toMatch(/tells: \(\) => .*rig\.pose.*rig\.goal/); });
+});

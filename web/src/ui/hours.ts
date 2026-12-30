@@ -40,18 +40,24 @@ let last: { day: string; o: Record<Named, number> } | null = null; const today =
 const set = (c: Clock, look: Look, k: Named | null) => { c.day = null; c.preview = look; c.lightOffset = k ? today(c)[k] : c.lightOffset; c.fire(); };
 /** The name of the light stays when the season is changed: golden hour in summer is not at the hour of golden hour in winter. */
 export function turnTo(c: Clock, look: Look) { const k = c.lightOffset == null ? null : namedAt(c.lightOffset, today(c)); set(c, look, k); }
+let fresh: { in: HTMLElement; live: boolean; now: () => void } | null = null;
+/** Brings the part of the drawer that shows the light up to date without drawing it anew: the finger and the keyboard stay where they are. False where the whole drawer has to be drawn. */
+export function freshen(drawer: HTMLElement, c: Clock): boolean { if (!fresh || !drawer.contains(fresh.in) || fresh.live !== c.isLive) return false; fresh.now(); return c.isLive || fresh.in.contains(document.activeElement) || !!fresh.in.querySelector(':active'); }
 /** The first part of the Time drawer. */
-export function lightPart(c: Clock, again: () => void): Node[] {
-  const o = today(c), on = c.lightOffset == null ? null : namedAt(c.lightOffset, o), chip = (n: string, y: boolean, f: () => void) => h('button', { class: y ? 'on' : '', 'aria-pressed': String(y), onclick: () => { f(); again(); } }, n), shown = !!c.preview || c.lightOffset != null;
-  const line = h('p', { class: 'quiet lt', role: 'status' }), tell = () => { line.textContent = !c.preview && c.lightOffset == null ? `This is the light of now, by the real sun over ${CITY.name}.` : 'A preview of light and season. Vehicles, readings and events are still those of now.'; }; tell();
-  const time = h('output', {}, fTime(c.lightTime())), now = new Date(c.now()).getUTCMonth(), month = (l: NonNullable<Look>) => dayOf(l)?.[0] ?? 0, off = (l: NonNullable<Look>) => { const d = Math.abs(month(l) - 1 - now); return Math.min(d, 12 - d); };
-  return [
-    h('div', { class: 'dh' }, h('h2', {}, 'Light and season'), h('button', { class: shown ? 'now' : 'on', onclick: () => { backToNow(c); again(); } }, 'As it is now')), line,
-    h('div', { class: 'chips', role: 'group', 'aria-label': 'Light' }, ...NAMES.map(([k, n]) => chip(n, on === k, () => set(c, c.preview, k)))),
-    h('div', { class: 'chips', role: 'group', 'aria-label': 'Season and weather' }, ...LOOKS.map(([n, l]) => chip(n, c.preview === l, () => turnTo(c, l)))),
-    h('label', { class: 'hour' }, h('span', {}, 'Any hour'), h('input', { type: 'range', min: 0, max: 24, step: 0.05, value: String(c.lightHour()), 'aria-label': 'Hour of the light', oninput: (e: Event) => { c.setLight(+(e.target as HTMLInputElement).value); time.textContent = fTime(c.lightTime()); tell(); }, onchange: again }), time),
-    h('p', { class: 'quiet' }, 'Together: ', ...PAIRS.filter(([, l]) => off(l) > 1).slice(0, 4).flatMap(([n, l, k], i) => [i ? ' · ' : '', h('button', { class: 'lk', onclick: () => { set(c, l, k); again(); } }, n)])),
-  ];
+export function lightPart(c: Clock): Node[] {
+  const chips: [HTMLElement, () => boolean][] = [], chip = (n: string, on: () => boolean, f: () => void) => { const b = h('button', { onclick: f }, n); chips.push([b, on]); return b; }, named = () => (c.lightOffset == null ? null : namedAt(c.lightOffset, today(c)));
+  const line = h('p', { class: 'quiet lt', role: 'status' }), time = h('output', {}), hour = h('input', { type: 'range', min: 0, max: 24, step: 0.05, 'aria-label': 'Hour of the light', oninput: () => c.setLight(+hour.value) }), back = h('button', { onclick: () => backToNow(c) }, 'As it is now');
+  const month = new Date(c.now()).getUTCMonth(), off = (l: NonNullable<Look>) => { const d = Math.abs((dayOf(l)?.[0] ?? 0) - 1 - month); return Math.min(d, 12 - d); };
+  const box = h('div', { class: 'light' }, h('div', { class: 'dh' }, h('h2', {}, 'Light and season'), back), line,
+    h('div', { class: 'chips', role: 'group', 'aria-label': 'Light' }, ...NAMES.map(([k, n]) => chip(n, () => named() === k, () => set(c, c.preview, k)))),
+    h('div', { class: 'chips', role: 'group', 'aria-label': 'Season and weather' }, ...LOOKS.map(([n, l]) => chip(n, () => c.preview === l, () => turnTo(c, l)))),
+    h('label', { class: 'hour' }, h('span', {}, 'Any hour'), hour, time),
+    h('p', { class: 'quiet' }, 'Together: ', ...PAIRS.filter(([, l]) => off(l) > 1).slice(0, 4).flatMap(([n, l, k], i) => [i ? ' · ' : '', h('button', { class: 'lk', onclick: () => set(c, l, k) }, n)])));
+  const now = () => {
+    const shown = !!c.preview || c.lightOffset != null, says = c.isLive ? (shown ? 'A preview of light and season. Vehicles, readings and events are still those of now.' : `This is the light of now, by the real sun over ${CITY.name}.`) : shown ? 'A preview of light and season over a recording. What moves and what is read is of the time recorded, not of this light.' : 'This is the light at the time of the recording, by the real sun.';
+    if (line.textContent !== says) line.textContent = says; for (const [b, on] of chips) { const y = on(); b.classList.toggle('on', y); b.setAttribute('aria-pressed', String(y)); } back.className = shown || !c.isLive ? 'now' : 'on'; time.textContent = fTime(c.lightTime()); if (!hour.matches(':active')) hour.value = String(c.lightHour());
+  };
+  now(); fresh = { in: box, live: c.isLive, now }; return [box];
 }
 /** What is previewed now, in words; empty when nothing is. */
 export const previewOf = (c: Clock) => (c.preview || c.lightOffset != null ? previewed(c.preview, c.lightOffset, fTime(c.lightTime()), today(c)) : '');

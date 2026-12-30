@@ -79,6 +79,7 @@ export class CameraRig {
   /** Moves the middle of the picture on the screen: right and down, in its pixels. */
   shift(x: number, y: number) { this.to = { x, y }; }
   get shifted(): [number, number] { return [this.to.x, this.to.y]; }
+  /** the same as it is now, while it may still be on its way */ get offset(): [number, number] { return [this.off.x, this.off.y]; }
   /** the map as it always is again: also what it was sent to meanwhile is no nearer than that lets it be */
   far() { this.reach = FAR_OFF; for (const p of [this.goal, this.fly?.b]) if (p) { p.dist = Math.max(p.dist, FAR_OFF.dist); p.tilt = Math.max(p.tilt, FAR_OFF.tilt); } }
   private place() {

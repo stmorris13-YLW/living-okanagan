@@ -25,6 +25,8 @@ export class Way {
     this.m = this.k.map((v, i) => v.map((c, q) => { if (!i || i === n - 1) return 0; const a = (c - this.k[i - 1][q]) / (T[i] - T[i - 1]), b = (this.k[i + 1][q] - c) / (T[i + 1] - T[i]); if (q < 2) return (a * (T[i + 1] - T[i]) + b * (T[i] - T[i - 1])) / (T[i + 1] - T[i - 1]); return a * b <= 0 ? 0 : (2 * a * b) / (a + b); }));
   }
   get long() { return this.at[this.at.length - 1]; }
+  /** the view that is nearest in time: the one whose name is shown */
+  near(t: number) { const i = this.leg(t); return i < this.at.length - 1 && this.at[i + 1] - t < t - this.at[i] ? i + 1 : i; }
   /** the last view that has been passed */
   leg(t: number) { let i = 0; while (i < this.at.length - 1 && this.at[i + 1] <= t + 1e-6) i++; return i; }
   pose(t: number): Pose {
@@ -40,7 +42,7 @@ export interface Host { en: Engine; /** the map to itself, and a way back to the
 export class Flights {
   list: Course[] = []; now: Course | null = null; private way!: Way; private t = 0; private going = false; private pace = 0; private put: Pose | null = null; /** on its way back to the curve */ private back = false;
   private bar: HTMLElement | null = null; private name = h('b'); private what = h('span', { 'aria-live': 'polite' }); private play!: HTMLButtonElement; private prev!: HTMLButtonElement; private next!: HTMLButtonElement; private done = h('i');
-  constructor(private o: Host) { document.addEventListener('visibilitychange', () => { if (document.hidden && this.going) this.pause(); }); addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.now && !o.busy()) { e.stopImmediatePropagation(); this.end(); } }, true); }
+  constructor(private o: Host) { o.en.canvas.addEventListener('pointerdown', () => { if (this.going) this.pause(); }, true); document.addEventListener('visibilitychange', () => { if (document.hidden && this.going) this.pause(); }); addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.now && !o.busy()) { e.stopImmediatePropagation(); this.end(); } }, true); }
   private asked: Promise<void> | null = null; /** fetched when the list is first looked at */ load() { return (this.asked ??= this.fetch()); }
   private async fetch() { try { const r = await fetch('/city/flights.json', { priority: 'low' }); if (r.ok) this.list = ((await r.json()) as { flights: Course[] }).flights; } catch { /* a city without them */ } }
   minutes(c: Course) { return Math.max(1, Math.round(new Way(c.marks).long / 60)); }
@@ -56,13 +58,13 @@ export class Flights {
   pause() { this.going = false; this.back = false; this.pace = 0; const { rig } = this.o.en; if (this.put && this.held()) rig.snap({ ...rig.pose }); this.put = null; this.tell(); }
   resume() { if (!this.now) return; if (this.t >= this.way.long) this.t = 0; this.going = this.back = true; this.pace = 0; this.to(this.way.pose(this.t)); this.tell(); }
   /** to the view before or after this one */
-  private go(by: number) { const i = this.way.leg(this.t), n = by > 0 ? i + 1 : this.t - this.way.at[i] > 3 ? i : i - 1; this.t = this.way.at[Math.min(this.way.at.length - 1, Math.max(0, n))]; this.pace = 0; this.to(this.way.pose(this.t)); this.back = this.going; if (!this.going) this.put = null; this.tell(); }
+  private go(by: number) { const i = this.way.leg(this.t), n = by > 0 ? i + 1 : this.t - this.way.at[i] > 3 ? i : i - 1; this.t = this.way.at[Math.min(this.way.at.length - 1, Math.max(0, n))]; this.pace = 0; this.to(this.way.pose(this.t)); this.back = this.going; this.tell(); }
   /** Over. The camera stays where it is. */
-  end() { if (!this.now) return; const had = this.bar!.contains(document.activeElement); if (this.going) this.pause(); this.now = null; this.bar!.remove(); this.bar = null; this.o.foot(null); if (had) document.getElementById('b-places')?.focus({ preventScroll: true }); }
+  end() { if (!this.now) return; const had = this.bar!.contains(document.activeElement); this.pause(); /* also a move to the next view, where that was all */ this.now = null; this.bar!.remove(); this.bar = null; this.o.foot(null); if (had) document.getElementById('b-places')?.focus({ preventScroll: true }); }
   /** nobody but this has moved the map */
   private held() { const g = this.o.en.rig.goal, p = this.put; return !!p && !this.o.en.rig.follow && Math.hypot(g.x - p.x, g.z - p.z) < 1 && Math.abs(g.dist / p.dist - 1) < 1e-3 && Math.abs(g.tilt - p.tilt) < 0.05 && Math.abs(((g.az - p.az + 540) % 360) - 180) < 0.05; }
   private tell() {
-    if (!this.now) return; const i = this.way.leg(this.t), over = this.t >= this.way.long; let n = ''; for (let k = i; k >= 0 && !n; k--) n = this.now.marks[k].n ?? ''; if (this.what.textContent !== n) this.what.textContent = n;
+    if (!this.now) return; const i = this.way.leg(this.t), over = this.t >= this.way.long; let n = ''; for (let k = this.way.near(this.t); k >= 0 && !n; k--) n = this.now.marks[k].n ?? ''; if (this.what.textContent !== n) this.what.textContent = n;
     const s = this.going ? 'Pause' : over ? 'Fly it again' : this.t ? 'Go on' : 'Fly'; if (this.play.textContent !== s) this.play.textContent = s; this.prev.disabled = !this.t; this.next.disabled = i >= this.way.at.length - 1; this.done.style.transform = `scaleX(${(this.t / this.way.long).toFixed(4)})`;
   }
   update(dt: number) {

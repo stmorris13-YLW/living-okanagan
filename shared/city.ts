@@ -333,7 +333,7 @@ export function check(c: any, id: string): City {
   const sh = c.text?.short, wa = c.text?.warnings;
   if (sh !== undefined && !(sh && typeof sh === 'object' && !Array.isArray(sh) && Object.values(sh).every((x) => typeof x === 'string' && x))) bad('"text.short" is { short name: name on the map }');
   if (wa !== undefined && !(wa && typeof wa.source === 'string' && typeof wa.name === 'string' && web(wa.url))) bad('"text.warnings" is { source, name, url }');
-  const at = c.text?.attribution;
+  const at = c.text?.attribution; if (c.postcard && !(Array.isArray(at) && at.length)) bad('"postcard" needs "text.attribution": the picture has to carry the credits');
   if (at !== undefined && !(Array.isArray(at) && at.every((x: unknown) => (typeof x === 'string' && x) || (Array.isArray(x) && typeof x[0] === 'string' && x[0] && web(x[1]))))) bad('"text.attribution" is a list of strings and [text, https address] pairs');
   for (const f of c.transit ?? []) {
     const r = f?.rails; if (r === undefined) continue;
