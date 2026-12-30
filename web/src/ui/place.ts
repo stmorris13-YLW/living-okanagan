@@ -1,4 +1,5 @@
 import type { City } from '../../../shared/city.ts';
+import { licence, type Photo } from '../live/photos.ts';
 import { fold } from './search.ts';
 import { METRIC } from '../../../shared/units.ts';
 import { h, safeUrl, svg } from './dom.ts';
@@ -42,7 +43,7 @@ export function foot(...lines: (Kid[] | '' | 0 | null | undefined | false)[]): H
 }
 
 /** What the card needs of the app: what its buttons do, and what is known of the building the place is. */
-export interface Around { go: () => void; done: () => void; fold: () => void; /** how it is known, how old that is and who says so: see card.ts */ known?: Kid; tell?: Telling; live?: Kid[]; end?: Kid[]; rows?: Node[]; parts?: Kid[]; foot?: Kid[][] }
+export interface Around { go: () => void; done: () => void; fold: () => void; /** how it is known, how old that is and who says so: see card.ts */ known?: Kid; tell?: Telling; /** a photograph of the place */ photo?: Kid; live?: Kid[]; end?: Kid[]; rows?: Node[]; parts?: Kid[]; foot?: Kid[][] }
 /** The parts of any card. What is left out is not there. */
 export interface Laid {
   /** what it is */ kick: Kid[]; name: string; /** a class for the name */ as?: string; known?: Kid;
@@ -64,6 +65,10 @@ export function laid(o: Laid): Node[] {
     o.fold ? h('button', { class: 'fold', hidden: true, onclick: o.fold }, h('span'), svg(FOLD, 13)) : null,
   ] as Kid[]).filter(Boolean) as Node[];
 }
+/** A photograph of a place, with what its licence asks for: who made it, the licence, and that it was changed. A picture that does not come takes its words with it. */
+export const photoOf = ([, , , file, width, height, what, by, terms, year, page, cut]: Photo): HTMLElement => h('figure', { class: 'photo' },
+  h('img', { src: `/city/photos/${file}.webp`, alt: what, width, height, loading: 'lazy', decoding: 'async', onerror: (e: Event) => (e.target as HTMLElement).parentElement?.remove() }),
+  h('figcaption', {}, `${what}, ${year}. `, link(`Photograph: ${by}`, page), ', ', link(terms.toLowerCase().startsWith('public') ? 'public domain' : terms, licence(terms)), cut ? ', cut and made smaller' : ', made smaller'));
 /** The card of a place: when it is open is said under what is told of it, and the small print is what is drawn without being known and who says so. */
 export function placeCard(p: Poi, o: Around): Node[] {
   const c = p.card?.() ?? {}, t = o.tell, say = (t?.text ?? c.text ?? '').split(/\n\n+/).filter(Boolean), open = c.open === null ? ASK : c.open, site = safeUrl(c.site);
@@ -72,7 +77,7 @@ export function placeCard(p: Poi, o: Around): Node[] {
     : foot(c.drawn && [c.drawn], c.from?.length && ['From ', ...links(c.from)], !p.card && p.drawn && [p.drawn], !p.card && p.from && ['Name and kind from ', ...links(p.from, ' or ')], ...(o.foot ?? []));
   return laid({
     kick: [p.k + (c.shape ? ` · ${c.shape === 'partly' ? 'partly representative' : 'representative shape'}` : '')], name: p.n, known: o.known,
-    top: [t?.img && h('img', { class: 'stopimg', src: t.img[0], alt: t.img[1] || '', loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).remove() })],
+    top: [t?.img && h('img', { class: 'stopimg', src: t.img[0], alt: t.img[1] || '', loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).remove() }), o.photo],
     say: say.map((q) => h('p', {}, q)), open, live: o.live,
     acts: t ? undefined : [...(c.acts ?? []).map(([n, f, first]) => h('button', { class: first ? 'pri' : '', onclick: () => { f(); o.done(); } }, n)), h('button', { onclick: o.go }, 'Go there'), site ? h('a', { href: site, target: '_blank', rel: 'noopener noreferrer' }, 'Website', svg(OUT, 11, 'out')) : null, ...(c.last ?? []).map(([n, f]) => h('button', { onclick: () => { f(); o.done(); } }, n))],
     rows, parts: o.parts, small, end: o.end, fold: t ? undefined : o.fold,

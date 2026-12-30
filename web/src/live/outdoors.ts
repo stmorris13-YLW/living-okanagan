@@ -9,6 +9,7 @@ import { both, MAP, type From, type Poi } from '../ui/place.ts';
 import { addLayer, layer, type Layer } from './layers.ts';
 import { heights, long, namesAt, nearestTrail, pathsOf, rankOf, Trails, type Trail } from './trails.ts';
 import { CREEKS, Creeks } from './creeks.ts';
+import { type Photo, Photos } from './photos.ts';
 import { STAY, Stays } from './stay.ts';
 import { Lakes, WATER, type LakeWater } from './lakes.ts';
 import { type BusNear, rides, STOPS, Stops } from './stops.ts';
@@ -60,6 +61,9 @@ export class Outdoors {
   /** What the samples of a lake's water say, for its card: the first card that asks fetches them. Null until they are there, and for any other place. */
   samples(p: Poi): LakeWater | null { if (p.k !== WATER || !this.lakes.names.includes(p.n)) return null; void this.lakes.load(() => this.found()); return this.lakes.water(p.n); }
   private lakes = new Lakes(CITY.sampled);
+  /** The photograph of a place, for its card: the first card that asks fetches the list of them. Null until it is there, and for a place without one. */
+  photo(p: Poi): Photo | null { if (!CITY.photos || p.sort) return null; void this.photos.load(() => this.found()); return this.photos.of(p); }
+  private photos = new Photos();
   /** what has come of them, for the search and for links */
   lates(): Poi[] { return Object.values(this.later).flatMap((l) => l.of.poi()); }
   file: OutdoorsFile | null = null; trails: Trails | null = null; private courts: Courts | null = null; private docks: Docks | null = null; private source: From = MAP;
