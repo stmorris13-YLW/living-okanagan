@@ -148,7 +148,7 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
   of `lidar_land`, because the elevation tiles' ground had been lifted to keep it dry beside the higher lake. The river between the lakes falls from one to the other (`rivers` in `bake.json`: a point on a river that has no
   name in the map's data, and the lake it runs to). **The ground of the reserves is not surveyed**, nor the 60 m round it:
   the west bank of the river and part of the lake's west shore lie on Penticton 1 and keep the heights of the elevation tiles. The bake had raised that low ground by up to
-  4.2 m to stand clear of the old level, and that alone came off: about 140 ha, 24 ha of it within 400 m of the lake and the rest on the flat by the river. Left as it was, a bank would stand along 3.3 km of the lake.
+  4.2 m to stand clear of the old level, and that alone came off, by the user's decision of 30 December 2026: about 140 ha, 24 ha of it within 400 m of the lake and the rest on the flat by the river. Left as it was, a bank would stand along 3.3 km of the lake.
 - **The creek and the watershed of a gauge** come from `bake/gauges.mjs`, run by hand when a gauge is added; **the samples of the lakes' water** from `bake/lakes.py --fresh`, about once a year (2 GB, of which 6 kB are kept).
 - **What is usual for water** is the middle half of each month's averages over the last 30 years, for the 19 gauges with at least ten years of
   them, in `adapters/env/_usual.json`. `node cities/kelowna/bake/usual.mjs` makes it again; once every few years is enough.
