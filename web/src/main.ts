@@ -60,6 +60,8 @@ prog('Laying out the streets', 0.06);
 /** Shown when the city cannot run here: the film, and a way to try anyway. */
 function fallback(why: string, retry: boolean): never {
   const f = h('div', { class: 'fall' }, h('video', { src: '/media/preview.mp4', poster: '/media/poster.jpg', autoplay: true, muted: true, loop: true, playsInline: true }), h('div', {}, h('h1', {}, CITY.title), h('p', {}, why), retry ? h('button', { onclick: () => { try { sessionStorage.setItem('lb.force', '1'); sessionStorage.removeItem('lb.lost'); } catch { /* ignore */ } location.reload(); } }, 'Try it anyway') : null), attributionEl(CITY));
+  // no film, or none that this browser can read: the still stays, where the city has one, and nothing is promised
+  f.querySelector('video')!.addEventListener('error', () => { f.querySelector('p')!.textContent = why.replace(/ Here is a short film of .*$/, ''); });
   f.querySelector('video')!.muted = true; document.body.append(f); boot.remove(); (window as any).lb = { fallback: why }; throw new Error(why);
 }
 const sess = (k: string) => { try { return sessionStorage.getItem('lb.' + k); } catch { return null; } };
