@@ -92,16 +92,16 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q081 | Water quality of the lakes | MAP-029 | implementation | review | authorised by the user, 29 December 2026: the Province's results tested first, then a card for each of the five lakes only if they hold up (docs/WATER-QUALITY-ASSESSMENT.md); links to the yearly reports if the host is not approved. The user approved the host coms.api.gov.bc.ca the same day; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
 | Q082 | Sources for the landmarks of the beaches, Pandosy, the Mission and Kettle Valley | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the third part of MAP-064, the sources found for 35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley, and three cards corrected by them; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/four-areas-sources` | Q071 |
 | Q083 | Kinsmen without sand, and the washrooms at Tugboat Bay as washrooms, in the map itself | MAP-064 | implementation | review | authorised by the user, 30 December 2026: prepare the three fixes on a new branch from main, without baking or publishing a map; to be asked again before any pull request; no merge, no map release; branch `claude/shore-map-fixes` | Q082 |
-| Q094 | The status line names a feed that has stopped | MAP-050 | implementation | in_progress | authorised by the user, 30 December 2026: the status light turns amber as soon as one feed that a switched-on layer needs has stopped, and names it (D5 of docs/DATA-TRUST.md); one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
-| Q095 | The agreed words in About, on the keys and on landmarks | MAP-051 | implementation | in_progress | authorised by the user, 30 December 2026: what is left of steps 6 and 7 of docs/DATA-TRUST.md: the words and signs in About and on every key, and a field for the form of a landmark in place of a search through prose; not the test with visitors (D8); one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
-| Q096 | A press on a line of an overlay opens a card | MAP-003 | implementation | in_progress | authorised by the user, 30 December 2026: highways, buses between towns, rail trails, cycling routes and watersheds open a card in the shared form when they are pressed; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
-| Q097 | The list of places: official name, kind, whose it is | MAP-059 | implementation | in_progress | authorised by the user, 30 December 2026: steps 2 and 3 of docs/PLACES-AND-BOUNDARIES.md: the gazetteer as data with its test, and its words in the page; no borders drawn, no reserve; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
-| Q098 | The network of the valley, legible | MAP-034 | implementation | in_progress | authorised by the user, 30 December 2026: step 4 of docs/TRANSPORT-NETWORK.md: lines side by side, whole for mapped and dashed for scheduled, a fixed order, and a key with the gaps in it; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
-| Q099 | The public beaches of West Kelowna | MAP-018 | implementation | in_progress | authorised by the user, 30 December 2026: cards for the public beaches of West Kelowna (REG-04), in the form of Q038, from the official lists and pages; none on or beside a reserve; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
-| Q100 | The public beaches of Vernon and Coldstream | MAP-018 | implementation | in_progress | authorised by the user, 30 December 2026: cards for the public beaches of Vernon and Coldstream (REG-01) that have none, in the form of Q038, from the official lists and pages; none on or beside a reserve; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
-| Q101 | Heights against the right lake, and depth said to be estimated | MAP-014 | implementation | in_progress | authorised by the user, 30 December 2026: steps 2 and 9 of docs/LAKES-ASSESSMENT.md as far as they need no map release: a height is told above the lake it belongs to, and the page says that depth and lake beds are estimated; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
-| Q102 | No old reading without its age | MAP-055 | implementation | in_progress | authorised by the user, 30 December 2026: numbers 3 and 7 of the page in docs/FEED-FAILURES.md, and its next steps 5 and 6: old figures on the map faded and with their age, one more try for a radar picture, an end for the model weather, the air rule, and the guide for adapters; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
-| Q103 | Climb and a profile for each trail | MAP-019 | implementation | in_progress | authorised by the user, 30 December 2026: the climb along each named trail and its profile, worked out from the ground of the map and marked as estimated; no rating of our own; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
+| Q094 | The status line names a feed that has stopped | MAP-050 | implementation | review | authorised by the user, 30 December 2026: the status light turns amber as soon as one feed that a switched-on layer needs has stopped, and names it (D5 of docs/DATA-TRUST.md); one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
+| Q095 | The agreed words in About, on the keys and on landmarks | MAP-051 | implementation | review | authorised by the user, 30 December 2026: what is left of steps 6 and 7 of docs/DATA-TRUST.md: the words and signs in About and on every key, and a field for the form of a landmark in place of a search through prose; not the test with visitors (D8); one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
+| Q096 | A press on a line of an overlay opens a card | MAP-003 | implementation | review | authorised by the user, 30 December 2026: highways, buses between towns, rail trails, cycling routes and watersheds open a card in the shared form when they are pressed; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
+| Q097 | The list of places: official name, kind, whose it is | MAP-059 | implementation | review | authorised by the user, 30 December 2026: steps 2 and 3 of docs/PLACES-AND-BOUNDARIES.md: the gazetteer as data with its test, and its words in the page; no borders drawn, no reserve; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
+| Q098 | The network of the valley, legible | MAP-034 | implementation | review | authorised by the user, 30 December 2026: step 4 of docs/TRANSPORT-NETWORK.md: lines side by side, whole for mapped and dashed for scheduled, a fixed order, and a key with the gaps in it; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
+| Q099 | The public beaches of West Kelowna | MAP-018 | implementation | review | authorised by the user, 30 December 2026: cards for the public beaches of West Kelowna (REG-04), in the form of Q038, from the official lists and pages; none on or beside a reserve; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
+| Q100 | The public beaches of Vernon and Coldstream | MAP-018 | implementation | review | authorised by the user, 30 December 2026: cards for the public beaches of Vernon and Coldstream (REG-01) that have none, in the form of Q038, from the official lists and pages; none on or beside a reserve; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
+| Q101 | Heights against the right lake, and depth said to be estimated | MAP-014 | implementation | review | authorised by the user, 30 December 2026: steps 2 and 9 of docs/LAKES-ASSESSMENT.md as far as they need no map release: a height is told above the lake it belongs to, and the page says that depth and lake beds are estimated; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
+| Q102 | No old reading without its age | MAP-055 | implementation | review | authorised by the user, 30 December 2026: numbers 3 and 7 of the page in docs/FEED-FAILURES.md, and its next steps 5 and 6: old figures on the map faded and with their age, one more try for a radar picture, an end for the model weather, the air rule, and the guide for adapters; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
+| Q103 | Climb and a profile for each trail | MAP-019 | implementation | review | authorised by the user, 30 December 2026: the climb along each named trail and its profile, worked out from the ground of the map and marked as estimated; no rating of our own; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -1722,7 +1722,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLARITY. WS-TOOLS (its own ten items, on `claude/youthful-volta-ir1d8a`) also changes `web/src/ui/app.ts`, `web/src/main.ts`, `shared/city.ts` and `cities/kelowna/city.json`: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: the status light turns amber as soon as one feed that a switched-on layer needs has stopped, and names it (D5 of docs/DATA-TRUST.md); one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` |
 | Accepted when | the last open criterion of MAP-050 is met: a stopped feed is visible without opening a card |
@@ -1740,7 +1740,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLARITY. WS-TOOLS (its own ten items, on `claude/youthful-volta-ir1d8a`) also changes `web/src/ui/app.ts`, `web/src/main.ts`, `shared/city.ts` and `cities/kelowna/city.json`: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: what is left of steps 6 and 7 of docs/DATA-TRUST.md: the words and signs in About and on every key, and a field for the form of a landmark in place of a search through prose; not the test with visitors (D8); one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` |
 | Accepted when | every layer, key and card uses the one list of terms; a test holds it |
@@ -1758,7 +1758,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLARITY. WS-TOOLS (its own ten items, on `claude/youthful-volta-ir1d8a`) also changes `web/src/ui/app.ts`, `web/src/main.ts`, `shared/city.ts` and `cities/kelowna/city.json`: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: highways, buses between towns, rail trails, cycling routes and watersheds open a card in the shared form when they are pressed; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` |
 | Accepted when | the picking order names overlays, and is tested; what still opens nothing is listed with the reason |
@@ -1776,7 +1776,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLARITY. WS-TOOLS (its own ten items, on `claude/youthful-volta-ir1d8a`) also changes `web/src/ui/app.ts`, `web/src/main.ts`, `shared/city.ts` and `cities/kelowna/city.json`: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: steps 2 and 3 of docs/PLACES-AND-BOUNDARIES.md: the gazetteer as data with its test, and its words in the page; no borders drawn, no reserve; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` |
 | Accepted when | every area within MAP-059 has its official name or "none found", its kind and whose it is, with source and date |
@@ -1794,7 +1794,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLARITY. WS-TOOLS (its own ten items, on `claude/youthful-volta-ir1d8a`) also changes `web/src/ui/app.ts`, `web/src/main.ts`, `shared/city.ts` and `cities/kelowna/city.json`: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: step 4 of docs/TRANSPORT-NETWORK.md: lines side by side, whole for mapped and dashed for scheduled, a fixed order, and a key with the gaps in it; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` |
 | Accepted when | each mode can be read alone and together, by more than colour |
@@ -1812,7 +1812,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLARITY. WS-TOOLS (its own ten items, on `claude/youthful-volta-ir1d8a`) also changes `web/src/ui/app.ts`, `web/src/main.ts`, `shared/city.ts` and `cities/kelowna/city.json`: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: cards for the public beaches of West Kelowna (REG-04), in the form of Q038, from the official lists and pages; none on or beside a reserve; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` |
 | Accepted when | the criteria of MAP-018 are met for West Kelowna, or the gap is stated |
@@ -1830,7 +1830,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLARITY. WS-TOOLS (its own ten items, on `claude/youthful-volta-ir1d8a`) also changes `web/src/ui/app.ts`, `web/src/main.ts`, `shared/city.ts` and `cities/kelowna/city.json`: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: cards for the public beaches of Vernon and Coldstream (REG-01) that have none, in the form of Q038, from the official lists and pages; none on or beside a reserve; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` |
 | Accepted when | the criteria of MAP-018 are met for Vernon and Coldstream, or the gap is stated |
@@ -1848,7 +1848,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLARITY. WS-TOOLS (its own ten items, on `claude/youthful-volta-ir1d8a`) also changes `web/src/ui/app.ts`, `web/src/main.ts`, `shared/city.ts` and `cities/kelowna/city.json`: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: steps 2 and 9 of docs/LAKES-ASSESSMENT.md as far as they need no map release: a height is told above the lake it belongs to, and the page says that depth and lake beds are estimated; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` |
 | Accepted when | no card compares a height with the wrong lake; depth is marked as estimated |
@@ -1866,7 +1866,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLARITY. WS-TOOLS (its own ten items, on `claude/youthful-volta-ir1d8a`) also changes `web/src/ui/app.ts`, `web/src/main.ts`, `shared/city.ts` and `cities/kelowna/city.json`: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: numbers 3 and 7 of the page in docs/FEED-FAILURES.md, and its next steps 5 and 6: old figures on the map faded and with their age, one more try for a radar picture, an end for the model weather, the air rule, and the guide for adapters; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` |
 | Accepted when | the last open criterion of MAP-055 is met: no failure leaves an old figure without its age |
@@ -1884,7 +1884,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLARITY. WS-TOOLS (its own ten items, on `claude/youthful-volta-ir1d8a`) also changes `web/src/ui/app.ts`, `web/src/main.ts`, `shared/city.ts` and `cities/kelowna/city.json`: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: the climb along each named trail and its profile, worked out from the ground of the map and marked as estimated; no rating of our own; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` |
 | Accepted when | climb is marked as estimated, and compared with published figures where there are some |
