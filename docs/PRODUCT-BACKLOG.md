@@ -104,8 +104,8 @@ Search, navigation, layer management, identification, saved locations, measureme
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-001](#map-001--universal-map-search) | Universal map search | P0 | L | autonomous | in_progress |
-| [MAP-002](#map-002--central-layer-management-interface) | Central layer management interface | P0 | L | assessment first | in_progress |
-| [MAP-003](#map-003--universal-identify-and-information-panels) | Universal identify and information panels | P0 | L | assessment first | in_progress |
+| [MAP-002](#map-002--central-layer-management-interface) | Central layer management interface | P0 | L | assessment first | complete |
+| [MAP-003](#map-003--universal-identify-and-information-panels) | Universal identify and information panels | P0 | L | assessment first | complete |
 | [MAP-004](#map-004--camera-presets-and-navigation) | Camera presets and navigation | P1 | M | autonomous | in_progress |
 | [MAP-005](#map-005--saved-locations-and-bookmarks) | Saved locations and bookmarks | P2 | M | autonomous | in_progress |
 | [MAP-006](#map-006--distance-area-and-elevation-measurement) | Distance, area and elevation measurement | P2 | M | autonomous | in_progress |
@@ -194,7 +194,7 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-049](#map-049--unified-data-provenance-framework) | Unified data provenance framework | P0 | M | assessment first | complete |
-| [MAP-050](#map-050--data-freshness-and-health-indicators) | Data freshness and health indicators | P0 | M | autonomous | in_progress |
+| [MAP-050](#map-050--data-freshness-and-health-indicators) | Data freshness and health indicators | P0 | M | autonomous | complete |
 | [MAP-051](#map-051--observed-versus-estimated-visual-language) | Observed versus estimated visual language | P0 | M | assessment first | in_progress |
 | [MAP-052](#map-052--data-coverage-and-confidence-indicators) | Data coverage and confidence indicators | P1 | L | assessment first | in_progress |
 | [MAP-053](#map-053--layer-loading-and-rendering-optimisation) | Layer loading and rendering optimisation | P1 | L | assessment first | proposed |
@@ -283,12 +283,12 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P0, L |
-| Status | in_progress |
+| Status | complete |
 | Suitability | assessment first |
 | Value and outcome | People can see what the map can show, switch it on or off, and understand what each layer is, how it is known and how fresh it is. |
 | Scope | One panel for all layers: groups that suit this region, a filter, presets for common purposes, a line on source, basis and freshness for each, and the remembered choice. |
 | Not included | New data layers themselves; uploading one's own layers; editing data; a layer-ordering tool. |
-| What exists today | The Layers panel (key `L`) says under each layer where it comes from, how it is known and how old it is, with every source, its link and licence a press away. It has a filter, presets with Undo, and groups that the city names itself; layers a city does not have can be hidden. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. In Kelowna so far; the other cities keep their list. |
+| What exists today | The Layers panel (key `L`) says under each layer where it comes from, how it is known and how old it is, with every source, its link and licence a press away. It has a filter, presets with Undo, and groups that the city names itself; layers a city does not have can be hidden. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. In Kelowna so far; the other cities keep their list. Accepted by the user on 30 December 2026, after [the check of each criterion](TOP-PRIORITY-CHECK.md). |
 | Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-03 |
 | Data | Needs each layer's source record and health, which `registry/` and `/api/sources` already hold for feeds. |
 | Technical | Extend `LAYERS` in `web/src/live/layers.ts` within the boundaries Q003 recommends. `LAYERS` is shared by every city: names and groups for this one belong in `city.json`. |
@@ -309,12 +309,12 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P0, L |
-| Status | in_progress |
+| Status | complete |
 | Suitability | assessment first |
 | Value and outcome | Click anything and get the same kind of answer: what it is, what is known, how it is known, how old that is and who says so. |
 | Scope | One panel shape for every kind of feature; a stated order for what a click selects when things overlap; basis, source and age in the same place on each; related actions; what is near. |
 | Not included | New facts about features; editing; comments or reviews by visitors. |
-| What exists today | In Kelowna everything one clicks opens the same card, with one line under the name for how it is known, how old that is and who says so; pressed, it lists every source. What a click selects, and in which order, is in [ARCHITECTURE.md](../ARCHITECTURE.md) and has a test. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. Highways, buses between towns, rail trails, airports, cycling routes and watersheds open the same card where they are pressed: built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. The pipes do not, until PD-05 is decided. The other cities keep their cards. |
+| What exists today | In Kelowna everything one clicks opens the same card, with one line under the name for how it is known, how old that is and who says so; pressed, it lists every source. What a click selects, and in which order, is in [ARCHITECTURE.md](../ARCHITECTURE.md) and has a test. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. Highways, buses between towns, rail trails, airports, cycling routes and watersheds open the same card where they are pressed: built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. The pipes do not, until PD-05 is decided. The other cities keep their cards. Accepted by the user on 30 December 2026, after [the check of each criterion](TOP-PRIORITY-CHECK.md). |
 | Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-02 |
 | Data | Needs source and basis for baked features, which today are described for the map as a whole and not for each feature. |
 | Technical | **Start from `web/src/ui/place.ts`; do not write another card.** What remains is to bring live things, buildings and overlays to the same structure, and to state the picking order. Text from feeds goes through `textContent`, as now. |
@@ -1480,12 +1480,12 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P0, M |
-| Status | in_progress |
+| Status | complete |
 | Suitability | autonomous |
 | Value and outcome | People can tell at a glance whether what they see is current. |
 | Scope | The age of each layer and figure, with limits for "current", "late" and "stopped" by source; a summary for the whole map. |
 | Not included | Alerting staff (MAP-054); fixing feeds. |
-| What exists today | Each baked record says what time it describes, or that it is not known; each live one has limits after which it is late or stopped. Shown under each layer and on each card in Kelowna. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026. The line at the foot of the page names what has stopped (D5): built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. The limits are to be looked at again at the end of January 2027 (D4). |
+| What exists today | Each baked record says what time it describes, or that it is not known; each live one has limits after which it is late or stopped. Shown under each layer and on each card in Kelowna. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026. The line at the foot of the page names what has stopped (D5): built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. The limits are to be looked at again at the end of January 2027 (D4). Accepted by the user on 30 December 2026, after [the check of each criterion](TOP-PRIORITY-CHECK.md). |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-11 |
 | Data | `/api/sources`; dates of baked sources need to be collected. |
 | Technical | Extends the status line and cards. A baked date belongs in the source record. |

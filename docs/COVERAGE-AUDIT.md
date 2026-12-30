@@ -282,7 +282,7 @@ The survey outside the neighbourhoods drawn up close is counted one step lower t
 | Lights | the City's list, 8 or more to the km: A. Set at even spaces by the map, or 3 to 8 to the km: C | | | | | |
 | Trees | within 25 m of a house. A and B: trees listed one by one, as a share of the treetops the laser saw. C to E: all trees drawn against treetops | 50% | 25% | 0.5 to 1.5 | 0.25 to 3 | other |
 | Ground | the usual error in its shape, against the laser. One grade less if it all lies more than 3 m high or low | 0.5 m | 1 m | 2 m | 3.5 m | more |
-| Water | share of lakes and larger creeks drawn. Never an A: depth and banks are estimates. Skaha Lake is drawn about 4 m high, so its shore gets a C at best | | 75% | 50% | 25% | less |
+| Water | share of lakes and larger creeks drawn. Never an A: depth and banks are estimates. The shore of a big lake drawn more than 3 m too high or low gets a C at best: until 30 December 2026 that was Skaha Lake's | | 75% | 50% | 25% | less |
 | Places | share of the sights in Overture's list whose name is on the map within 250 m, where there are three or more | 80% | 60% | 40% | 20% | less |
 | Instruments | weather, river or lake gauge and camera within 5 km, air quality within 10 km, a bus route within 400 m of half the homes: how many of the five | 5 | 4 | 3 | 2 | less |
 | Close-up | drawn as a detailed neighbourhood, and its landmarks: with three or more, A; detailed, B; three landmarks, C; one, or street furniture throughout, D; none, E | | | | | |
