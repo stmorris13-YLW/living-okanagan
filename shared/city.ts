@@ -348,6 +348,7 @@ export function check(c: any, id: string): City {
     if (!Array.isArray(l?.names) || !l.names.length || !l.names.every(text) || !num(l.level, -500, 9000) || !['gauge', 'surveyed', 'estimated'].includes(l.basis) || !text(l.source) || !text(l.date)) bad('each of "lakes" needs its "names", its "level" in metres above sea level, its "basis" (gauge, surveyed or estimated), its "source" and its "date"');
     for (const n of l.names) { if (said.has(n)) bad(`"lakes": ${n} has two levels`); said.add(n); }
     if (l.sheet !== undefined && !(c.lake && Array.isArray(l.sheet) && l.sheet.length === 4 && l.sheet.every((v: unknown) => num(v, -500000, 500000)) && l.sheet[0] < l.sheet[2] && l.sheet[1] < l.sheet[3])) bad('"sheet" of a lake is [west, south, east, north] in metres from the centre, in a city that has a "lake"');
+    else if (l.sheet !== undefined && l.level >= c.lake.level) bad('a lake with a "sheet" lies lower than "lake"');
   }
   if ((c.lakes ?? []).filter((l: any) => l.sheet).length > 1) bad('only one of "lakes" can have a "sheet"');
   if (c.shores !== undefined && (!c.shores || typeof c.shores !== 'object' || Array.isArray(c.shores))) bad('"shores" is a list of outlines by the name of the lake');

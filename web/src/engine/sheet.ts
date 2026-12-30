@@ -14,6 +14,9 @@ export const standsAt = (x: number, z: number, tide: number, p: Pool | null = PO
 /** The same at rest, with no gauge heard. */
 export const restsAt = (x: number, z: number, c: Pick<City, 'lake'> = CITY, p: Pool | null = POOL) => standsAt(x, z, c.lake?.level ?? 0, p);
 
+/** What the water is mirrored about, which can be one level only: that of the pool if more of the open water in view is the pool's, by the points seen of it. */
+export function mirrorOf(seen: { x: number; z: number }[], tide: number, p: Pool | null = POOL) { if (!p) return tide; let n = 0; for (const q of seen) n += standsAt(q.x, q.z, NaN, p) === p.level ? 1 : -1; return n > 0 ? p.level : tide; }
+
 /** Flat squares over `half` metres each way, none larger than `step`, cut along the edges of the pool so that the two parts meet without a gap: the corners as x, z, and the triangles of the open water and of the pool, seen from above. */
 export function squares(half: number, step: number, p: Pool | null = POOL): { at: number[]; open: number[]; pool: number[] } {
   const n = Math.ceil((2 * half) / step), cuts = (own: number[]) => [...new Set([...Array.from({ length: n + 1 }, (_, i) => -half + (i * 2 * half) / n), ...own.map((v) => Math.min(half, Math.max(-half, v)))])].sort((u, v) => u - v);

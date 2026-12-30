@@ -28,6 +28,11 @@ def test_each_of_two_lakes_has_beaches_at_its_own_level():
     assert abs(at(f, 0, 370) - at(one, 0) + 4.2) < .1 and at(f, -34, 370) < LEVEL - 6.2 and at(f, 16, 370) > LEVEL - 4.2, (at(f, 0, 370), at(one, 0)); assert all(at(f, x) == at(one, x) for x in (-34, -6, 0, 6, 14))
     drowned = shapely.union_all(f.lower(by=99)); assert drowned.contains(Point(3, 0)) and not drowned.contains(Point(20, 370))
 
+def test_when_a_lake_goes_down_the_ground_by_it_only_sinks_and_by_no_more():
+    """the same shore with its lake 4.2 m lower, where nobody measured: no point rises, on the beach or behind it, and none sinks by more than the lake"""
+    n, x = np.mgrid[0:40, 0:40] * 31.25 - 625; land = np.where(x <= 0, -9, 101 + x / 400); f = lambda level: B.Fine([SAND], LAKE, level, lambda boxes: [], np.maximum(land - 3, level + np.where(x <= 0, 0, 1.15)), -625.0, -625.0, 31.25)
+    x, n = np.meshgrid(np.linspace(-60, 200, 131), np.linspace(-200, 200, 101)); d = f(LEVEL - 4.2)(x, n) - f(LEVEL)(x, n); assert d.max() < .1 and d.min() > -4.3 and d.min() < -4, (d.min(), d.max())
+
 def test_the_rest_of_the_map_keeps_its_own_heights():
     f = fine(); x, n = np.meshgrid(np.linspace(-500, 500, 21), np.linspace(-500, 500, 21)); away = shapely.distance(shapely.points(x, n), SAND) > 150
     assert (f(x, n)[away] == 103).all() and fine(sands=()).z.shape[0] == 0 and at(fine(sands=()), 5) == 103

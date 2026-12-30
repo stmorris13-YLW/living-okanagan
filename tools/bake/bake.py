@@ -88,16 +88,17 @@ else:
 # a creek whose water was surveyed: bake/terrain.py, CREEKS(geo, x0, n1) -> [(row, column, its level, weight 0 to 1, where its bed is)]. The bed lies
 # at the water's level and the ground runs down to it, in place of a bed as high as its banks and a guess at the water (surface(), below)
 RUNS = hook('terrain').CREEKS(GEO, GX0, N_END) if hasattr(hook('terrain'), 'CREEKS') else []; low_ = np.zeros(land10.shape, bool)
-# ground that stays as it was when a lake beside it goes down: bake/terrain.py, KEPT(geo, x0, n1, shape) -> 0 to 1 for each square, 1 where nothing changes
+# ground that keeps the heights of the elevation tiles beside a lower lake, with no survey and no bed of a river cut in it: bake/terrain.py,
+# KEPT(geo, x0, n1, shape) -> 0 to 1 for each square. What this script itself had raised there, to stand clear of the upper lake, comes off with the lake
 KEEP = hook('terrain').KEPT(GEO, GX0, N_END, land10.shape) if POOL and hasattr(hook('terrain'), 'KEPT') else None
 if KEEP is not None:
-    was = np.maximum(ndimage.gaussian_filter(land10, 0.9), 1.15 + LAKE_LEVEL); was[wet & lake] = LAKE_LEVEL
+    was = np.maximum(ndimage.gaussian_filter(land10, 0.9), 1.15 + LV10); was[wet & lake] = np.broadcast_to(LV10, was.shape)[wet & lake]
 for r, c, z, w, bed in RUNS:
     s_ = np.s_[r:r + z.shape[0], c:c + z.shape[1]]; land10[s_] += np.where(bed, (z - land10[s_]) * w, 0); low_[s_] |= ndimage.binary_dilation(bed & (w > .5), iterations=2)
 land10 = ndimage.gaussian_filter(land10, 0.9)
 land10 = np.maximum(land10, np.where(low_, .5, 1.15) + (0 if LAKE_LEVEL is None else LV10))   # dry land stands clear of the water, whatever the elevation tiles say
 if LAKE_LEVEL is not None: land10[wet & lake] = np.broadcast_to(LV10, land10.shape)[wet & lake]   # boats float at the lake's level, not at the height of the nearest cliff
-if KEEP is not None: land10 += (was - land10) * KEEP; log('ground kept as it was', int((KEEP == 1).sum()), 'squares of 10 m'); del was
+if KEEP is not None: land10 += (was - land10) * KEEP; log('ground kept at the heights of the elevation tiles', int((KEEP == 1).sum()), 'squares of 10 m'); del was
 gx = GX0 + np.arange(GW) * CELL; gn = GN0 + np.arange(GH) * CELL
 HG = ndimage.map_coordinates(land10, np.meshgrid((N_END - gn) / 10 - .5, (gx - GX0) / 10 - .5, indexing='ij'), order=1, mode='nearest').astype('f4')
 HG = np.round(HG * Q) / Q
@@ -120,8 +121,9 @@ def patch_at(tx, ty): return next((p for p in PATCH if p.tile(tx, ty)), None)
 LOWG = ndimage.minimum_filter(ndimage.gaussian_filter(HG, 1), 13); LOWG = ndimage.gaussian_filter(LOWG, 4)
 BANKG = ndimage.gaussian_filter(ndimage.minimum_filter(ndimage.gaussian_filter(HG, .7), 5), 1.6)   # the foot of the banks of a creek
 # A tile holds heights as 16-bit sixteenths of a metre, up to 2,047 m. Where the land goes higher they are counted from BASE,
-# the lowest ground of the map (meta.json "base"; 0 where the map fits without).
-BASE = float(math.floor(HG.min())) if HG.max() > 1950 else 0.0
+# the lowest ground of the map (meta.json "base"; 0 where the map fits without). By a second, lower lake the ground lies below BASE: it stays
+# with the main lake, or a page that is open while a new map goes live would add the old one to tiles counted from the new, and stand them metres off.
+BASE = float(math.floor(max(HG.min(), LAKE_LEVEL) if POOL else HG.min())) if HG.max() > 1950 else 0.0
 if HG.max() - BASE > 2030: raise SystemExit(f'the map rises {HG.max() - BASE:.0f} m, more than the 2,030 m a tile can hold: narrow the bounds')
 log('height grid', HG.shape, float(HG.min()), float(HG.max()), 'base', BASE)
 def coarse(x, n):

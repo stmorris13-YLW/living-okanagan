@@ -166,7 +166,7 @@ def LAND(geo, x0, n1):
     return out
 
 def KEPT(geo, x0, n1, shape):
-    """how much each square of the 10 m grid stays as it was when Skaha Lake goes down to its own level: 1 on a reserve and MARGIN round it, fading over FADE metres"""
+    """how much each square of the 10 m grid keeps the heights of the elevation tiles by Skaha Lake, without the survey: 1 on a reserve and MARGIN round it, fading over FADE metres"""
     from geo import POOL
     from rasterio.features import rasterize
     from rasterio.transform import Affine

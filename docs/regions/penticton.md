@@ -64,7 +64,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Dimensions | A |
 | Backlog | MAP-014 |
 | On the map now | Built by [WS-SKAHA](../workstreams/WS-SKAHA.md), live with its map release: 337.8 m, with its shore, beach, docks and the river that falls to it. Its gauge is on the map. 42% of the lake lies inside the map |
-| Missing or weak | It does not follow its gauge. On Penticton 1 the ground is still the old one, so a bank stands at the water there, until the community was asked (PD-13) |
+| Missing or weak | It does not follow its gauge. On Penticton 1 the shore has the heights of the elevation tiles and no survey (PD-13) |
 | Sources and terms | Water Survey of Canada, in use |
 | Accuracy | The gauge is named for Okanagan Falls, at the south end: its zero has to be found before a level can be drawn |
 | Depends on | SI-04, SI-09. One function for a lake's level: still open in `INTEGRATION.md`, point 6. WS-COURTS planned it and has not begun |

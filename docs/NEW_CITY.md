@@ -44,7 +44,7 @@ Then check what it guessed:
   `basis` one of `gauge`, `surveyed` and `estimated`. Lakes that are joined share an entry. Any other lake lies half a metre under the ground
   at its edge, so where that ground is wrong the lake is too. Beside a lake in this list the banks reach down
   into the water however steep they are, and those over 4 m high are drawn as bare stone. Bake again after changing it, and see that the ground beside it fits.
-  **`sheet`** in one entry, `[west, south, east, north]` in metres from the centre, is for a second big lake, lower or higher than the first: within that box the open water,
+  **`sheet`** in one entry, `[west, south, east, north]` in metres from the centre, is for a second big lake, lower than the first: within that box the open water,
   the floor of the land, the beaches and the docks are counted from its level, and the lake is drawn with waves and a bed like the first. Let the box end on the land between
   the two. The page and the map have to go live together: the shore is baked for the level. Kelowna's Skaha Lake is the example (`web/src/engine/sheet.ts`, `lake_at` in `tools/bake/geo.py`).
 - **`shores`.** The outlines of the lakes in `lake` and `lakes`, by name, coarse: `{ "Wood Lake": [x, n, x, n, ...] }` in metres from the centre. A

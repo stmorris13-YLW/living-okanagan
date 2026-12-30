@@ -153,8 +153,8 @@ def test_a_river_falls_from_one_lake_to_the_other():
         finally: terrain.rivers, terrain.survey, terrain.along = kept
     j = int((115 - X0) // 10) - c; v = z[(N1 - np.arange(-43100, -47900, -100)) // 10 - r, j]; assert (np.diff(v) <= 1e-6).all() and abs(v[0] - (338 + 4900 * .0006 - terrain.LOWER)) < .1 and abs(v[-1] - 338.06 + terrain.LOWER) < .1, v
 
-def test_what_stays_when_the_lake_goes_down():
-    """on a reserve by the lower lake, and 60 m round it, every square stays as it was; the change comes in over 250 m from there, and nothing is kept elsewhere"""
+def test_what_keeps_the_old_heights_when_the_lake_goes_down():
+    """on a reserve by the lower lake, and 60 m round it, every square keeps the heights of the elevation tiles; the change comes in over 250 m from there, and nothing is kept elsewhere"""
     here, north = shapely.box(-9000, -47000, -8000, -46000), shapely.box(-9000, 1000, -8000, 2000); real, terrain.reserves = terrain.reserves, lambda geo: [g.buffer(terrain.MARGIN) for g in (here, north)]
     try: k = terrain.KEPT('', X0, N1, (11100, 7000))
     finally: terrain.reserves = real

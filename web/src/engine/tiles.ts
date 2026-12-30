@@ -7,7 +7,7 @@ import { CITY } from '../../../shared/city.ts';
 import { toX, toZ } from '../../../shared/geo.ts';
 import { buildingMaterial, depthMaterial } from './buildings.ts';
 import { waterMaterial, shore } from './water.ts';
-import { POOL, squares } from './sheet.ts';
+import { POOL, mirrorOf, squares } from './sheet.ts';
 import { inside } from './inside.ts';
 import { decodeHeight, type Sections } from './codec.ts';
 import { landOf, type Land } from './land.ts';
@@ -156,12 +156,18 @@ export class City {
     const m = this.meta, g = this.grid; r = relief(g.metres, g.w, g.h, (cx - size / 2 - m.gx0) / g.cell, (-cz - size / 2 - m.gn0) / g.cell, size / g.cell); if (!this.exact) { r.lo -= SLACK; r.hi += SLACK; } this.reliefs.set(k, r); return r;
   }
   waterInView = true; private shoreData: Uint8Array | null = null; private shoreBox = [0, 0, 1, 1, 1, 1]; private ray = new THREE.Raycaster();
-  /** Is open sea on screen? Tested at a few points against the shore raster. */
-  private seaInView(cam: THREE.PerspectiveCamera) {
-    const d = this.shoreData; if (!d) return true; const [x0, z0, w, h, nw, nh] = this.shoreBox, v = new THREE.Vector2(), p = new THREE.Vector3();
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) { this.ray.setFromCamera(v.set((i + 0.5) / 3 - 1, (j + 0.5) / 2 - 1), cam); const r = this.ray.ray; if (r.direction.y > -0.02) continue; p.copy(r.origin).addScaledVector(r.direction, (U.uTide.value - r.origin.y) / r.direction.y); const u = Math.floor(((p.x - x0) / w) * nw), q = Math.floor(((p.z - z0) / h) * nh); if (u < 0 || q < 0 || u >= nw || q >= nh || d[q * nw + u] > 0) return true; }
-    return false;
+  /** The open water on screen, at up to `most` of a few points tested against the shore raster; null if there is none yet. */
+  private seaSeen(cam: THREE.PerspectiveCamera, most: number): { x: number; z: number }[] | null {
+    const d = this.shoreData; if (!d) return null; const [x0, z0, w, h, nw, nh] = this.shoreBox, v = new THREE.Vector2(), out: { x: number; z: number }[] = [];
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 6 && out.length < most; i++) {
+      this.ray.setFromCamera(v.set((i + 0.5) / 3 - 1, (j + 0.5) / 2 - 1), cam); const r = this.ray.ray; if (r.direction.y > -0.02) continue; const k = (U.uTide.value - r.origin.y) / r.direction.y, x = r.origin.x + r.direction.x * k, z = r.origin.z + r.direction.z * k;
+      const u = Math.floor(((x - x0) / w) * nw), q = Math.floor(((z - z0) / h) * nh); if (u < 0 || q < 0 || u >= nw || q >= nh || d[q * nw + u] > 0) out.push({ x, z });
+    }
+    return out;
   }
+  private seaInView(cam: THREE.PerspectiveCamera) { const s = this.seaSeen(cam, 1); return !s || s.length > 0; }
+  /** The level the water in view is mirrored about. */
+  mirror(cam: THREE.PerspectiveCamera) { return mirrorOf((POOL && this.seaSeen(cam, 99)) || [], U.uTide.value); }
   /** Scene objects for a loaded tile, hidden until chosen. */
   private build(t: Tile, d: Decoded) {
     const { head, s } = d; t.bytes = d.bytes; if (d.lines) this.ways.set(`${t.tx}_${t.ty}`, d.lines);

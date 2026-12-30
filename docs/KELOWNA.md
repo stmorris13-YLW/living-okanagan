@@ -146,8 +146,9 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
 - **Skaha Lake** has a level of its own, 337.8 m: the surface the laser survey of 2018 found, less what the survey reads too high on Okanagan Lake. It does not follow its gauge, whose zero is not
   published where we looked. South of the box's edge (`sheet` in `city.json`, 43 km south of the centre) everything is counted from it. The ground of Penticton round it comes from the survey, as a second piece
   of `lidar_land`, because the elevation tiles' ground had been lifted to keep it dry beside the higher lake. The river between the lakes falls from one to the other (`rivers` in `bake.json`: a point on a river that has no
-  name in the map's data, and the lake it runs to). **The ground of the reserves stays as it was**, with 60 m round it: the west bank of the river and part of the lake's west shore lie on Penticton 1, so a
-  bank stands there between the old ground and the lower water.
+  name in the map's data, and the lake it runs to). **The ground of the reserves is not surveyed**, nor the 60 m round it:
+  the west bank of the river and part of the lake's west shore lie on Penticton 1 and keep the heights of the elevation tiles. The bake had raised that shore by up to
+  4.2 m to stand clear of the old level; that alone came off, by the user's decision of 30 December 2026, or a bank would stand along 3.3 km of the lake.
 - **The creek and the watershed of a gauge** come from `bake/gauges.mjs`, run by hand when a gauge is added; **the samples of the lakes' water** from `bake/lakes.py --fresh`, about once a year (2 GB, of which 6 kB are kept).
 - **What is usual for water** is the middle half of each month's averages over the last 30 years, for the 19 gauges with at least ten years of
   them, in `adapters/env/_usual.json`. `node cities/kelowna/bake/usual.mjs` makes it again; once every few years is enough.
