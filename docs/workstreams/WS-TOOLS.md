@@ -25,3 +25,4 @@
 | Not done | nothing is built from the five assessments: each ends with decisions for the user. None of the tools was tried on a real phone. How large a postcard a weak phone can make is set by its drawing limit, not measured |
 | Reviewed | two agents that built none of it, 30 December 2026. The first, on measuring and saved places: 14 findings, all put right or answered. The second, on light, flights, postcards and the engine: 17 findings, all put right; the worst was that the circle round the visitor's own position could land on a postcard |
 | Defects | none known. The circle round the visitor is kept out of a picture from `main.ts`, as `locate.ts` belongs to WS-VISITOR |
+| Decisions | settled by the user, 30 December 2026: a postcard carries the address of the live site, not that of the copy it is made on ("Can we change the local host thing"); the design of the postcards is agreed ("The postcards look great"). Open: those at the end of each assessment |
