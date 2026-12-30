@@ -55,3 +55,13 @@ export class CityTrees {
     }) };
   }
 }
+
+/**
+ * A press where the list may still be on its way. It waits a moment, and then opens what else lies there. Where that was nothing, it says that it is looking and tries once more when the list has come,
+ * unless the visitor has pressed elsewhere, moved the map or opened something since: `still` tells.
+ */
+export async function pressed(wait: Promise<void> | null, o: { open: () => void; empty: () => boolean; still: () => boolean; found: () => boolean; looking: () => void }, ms = 1200): Promise<void> {
+  if (!wait) return o.open(); let here = false; const come = wait.then(() => { here = true; });
+  await Promise.race([come, new Promise((r) => setTimeout(r, ms))]); if (!o.still()) return; o.open(); if (here || !o.empty()) return;
+  o.looking(); await come; if (o.still() && o.empty() && o.found()) o.open();
+}

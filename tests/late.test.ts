@@ -12,3 +12,4 @@ it('is asked for again at once by a link, and twice', async () => {
   await l.load(done, true); expect(f).toHaveBeenCalledTimes(3);
 });
 it('is fetched once for two who ask together', async () => { const f = answers(true, true), l = new L(); await Promise.all([l.load(() => {}), l.load(() => {}, true)]); expect(f).toHaveBeenCalledTimes(1); });
+it('is busy while it is on its way, and no longer when it has come or was refused', async () => { answers(false, true); const l = new L(); expect(l.busy).toBe(false); const p = l.load(() => {}); expect(l.busy).toBe(true); await p; expect(l.busy).toBe(false); const q = l.load(() => {}, true); expect(l.busy).toBe(true); await q; expect(l.busy).toBe(false); expect(l.file).toEqual([1]); });
