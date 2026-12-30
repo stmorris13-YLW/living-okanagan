@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { Engine, SoftwareOnly } from './engine/engine.ts';
 import { isPhone } from './engine/device.ts';
 import { U } from './engine/env.ts';
-import { applySky, phenology } from './engine/sky.ts';
+import { applySky, blossom, phenology } from './engine/sky.ts';
 import { Weather } from './engine/weather.ts';
 import { Live } from './live/store.ts';
 import { Fleet } from './live/fleet.ts';
@@ -20,6 +20,8 @@ import { setRecords } from './live/trust.ts';
 import { ofThing } from './live/thing-trust.ts';
 import { byDay, Golf } from './live/golf.ts';
 import { pick } from './ui/pick.ts';
+import { CityTrees } from './live/citytrees.ts';
+import { treeUniforms } from './engine/trees.ts';
 import { App, VIEWS, type Poi } from './ui/app.ts';
 import { Clock } from './ui/clock.ts';
 import { Labels, type Place } from './ui/labels.ts';
@@ -215,7 +217,7 @@ function sky(dt: number) {
   if (en.city.top) { const y0 = Math.max(en.city.base, CITY.lake?.level ?? 0), step = Math.max(20, (en.city.top - y0) / (SLOTS - 1)), ez = 1 - Math.exp(-dt * 1.2); U.uSnowY.value.set(y0, step); for (let i = 0; i < SLOTS; i++) { cur.snow[i] += (depth(y0 + step * i) - cur.snow[i]) * ez; cur.frost[i] += (Math.max(0, frost?.(y0 + step * i) ?? 0) - cur.frost[i]) * ez; } U.uSnowAt.value.set(cur.snow); U.uFrost.value.set(cur.frost); }
   const pr = w.precipMmH ?? 0, wet = snowing ? 0.25 : Math.min(1, pr > 0 ? 0.55 + pr * 0.15 : w.wx === 'rain' || w.wx === 'thunder' ? 0.5 : 0);
   cur.wet += (wet - cur.wet) * (wet > cur.wet ? k : k * 0.15); cur.cloud += ((w.cloud ?? 0.3) - cur.cloud) * k; cur.vis += ((w.visibilityM ?? 16000) - cur.vis) * k; const season = clock.preview === 'spring' ? { leaf: 0.7, autumn: 0, spring: 1, grass: 0.9 } : clock.preview === 'summer' ? { leaf: 1, autumn: 0, spring: 0, grass: 1 } : clock.preview === 'autumn' ? { leaf: 0.95, autumn: 1, spring: 0, grass: 0.8 } : clock.preview === 'snow' ? { leaf: 0, autumn: 1, spring: 0, grass: 0.2 } : ph;
-  const s = applySky(t, { ...w, cloud: cur.cloud, visibilityM: cur.vis }, { ...season, wet: cur.wet }); en.night = s.night; en.soft = 1 - S(-1, 9, s.alt); en.exposure = 1.16 + 0.55 * (1 - S(2, 30, s.alt)) + 0.2 * S(0, -10, s.alt) + 0.3 * S(-6, 1, s.alt) * (1 - S(6, 18, s.alt)); U.uHour.value = hourIn(t); weather.rain = snowing ? 0 : Math.min(1, pr > 0 ? 0.25 + pr * 0.11 : w.wx === 'rain' || w.wx === 'thunder' ? 0.22 : 0); weather.snow = snowing ? Math.min(1, 0.25 + (w.snowMmH ?? 0.5) * 0.2) : 0; const lt: any = clock.env('lightning'); weather.lightning = clock.preview ? 0 : w.wx === 'thunder' || lt?.active ? 1 : 0; const tide: any = clock.env('tide'); U.uTide.value += ((tide?.levelMsl ?? CITY.lake?.level ?? 0) - U.uTide.value) * k; const sea: any = clock.env('sea'); if (sea?.waveM != null && !clock.preview) U.uWave.value = Math.min(1, U.uWave.value * 0.5 + sea.waveM * 0.2);
+  const s = applySky(t, { ...w, cloud: cur.cloud, visibilityM: cur.vis }, { ...season, wet: cur.wet, bloom: clock.preview === 'spring' ? (CITY.blossom ? 1 : 0) : season === ph ? blossom(t) : 0 }); en.night = s.night; en.soft = 1 - S(-1, 9, s.alt); en.exposure = 1.16 + 0.55 * (1 - S(2, 30, s.alt)) + 0.2 * S(0, -10, s.alt) + 0.3 * S(-6, 1, s.alt) * (1 - S(6, 18, s.alt)); U.uHour.value = hourIn(t); weather.rain = snowing ? 0 : Math.min(1, pr > 0 ? 0.25 + pr * 0.11 : w.wx === 'rain' || w.wx === 'thunder' ? 0.22 : 0); weather.snow = snowing ? Math.min(1, 0.25 + (w.snowMmH ?? 0.5) * 0.2) : 0; const lt: any = clock.env('lightning'); weather.lightning = clock.preview ? 0 : w.wx === 'thunder' || lt?.active ? 1 : 0; const tide: any = clock.env('tide'); U.uTide.value += ((tide?.levelMsl ?? CITY.lake?.level ?? 0) - U.uTide.value) * k; const sea: any = clock.env('sea'); if (sea?.waveM != null && !clock.preview) U.uWave.value = Math.min(1, U.uWave.value * 0.5 + sea.waveM * 0.2);
   // representative traffic volume: typical curve by hour, pulled toward observed road speeds when a feed provides them
   const hr = hourIn(clock.now()), i = Math.floor(hr), base = TRAFFIC[i % 24] + (TRAFFIC[(i + 1) % 24] - TRAFFIC[i % 24]) * (hr - i), dow = new Date(clock.now()).getDay(); typical += (base * (dow === 0 || dow === 6 ? 0.78 : 1) - typical) * k; let obs = 0, n = 0; for (const e of live.entities.values()) if (e.kind === 'roadsegment' && typeof e.props.ratio === 'number') { obs += e.props.ratio as number; n++; } U.uTraffic.value = n > 5 ? typical * 0.5 + (1.15 - obs / n) * 0.6 : typical; U.uTrafficOn.value = layer('traffic').on ? 1 : 0; U.uXray.value += (fleet.xray - U.uXray.value) * (1 - Math.exp(-dt * 4)); weather.update(dt, w);
 }
@@ -235,14 +237,17 @@ canvas.addEventListener('pointermove', (e) => { if (e.buttons || scout.on || per
 /** The place with a card whose name is written under the pointer, or near it: a finger is given more room. Names are the last thing asked about, after whatever stands there. */
 const told = (p: Place) => cardFor(app.poi, p.n, p.x, p.z) ?? (p.cls === 'peak' ? app.poi.find((q) => q.of && q.n === p.n && q.x === p.x && q.z === p.z)?.of : null) ?? app.lakeAt(p.n, p.x, p.z), named = (x: number, y: number) => { const p = labels.at(x, y, matchMedia('(pointer: coarse)').matches ? 15 : 5, (q) => !!told(q)); return p && told(p); };
 canvas.addEventListener('pointermove', (e) => { if (!e.buttons && !scout.on) canvas.classList.toggle('named', !!named(...at(e))); });
-canvas.addEventListener('click', (e) => { if (scout.on) return; if (!en.rig.wasDrag && locate?.hit(...at(e), matchMedia('(pointer: coarse)').matches ? 22 : 15)) locate.openList(); else if (!en.rig.wasDrag) app.tap(e.clientX, e.clientY, en.city.ground(en.rig.ray(e.clientX, e.clientY)), () => choose(e)); });
-/** What a press opens where things lie over one another: the order is in ui/pick.ts. */
+canvas.addEventListener('click', (e) => { if (scout.on) return; if (!en.rig.wasDrag && locate?.hit(...at(e), matchMedia('(pointer: coarse)').matches ? 22 : 15)) locate.openList(); else if (!en.rig.wasDrag) { const tap = () => app.tap(e.clientX, e.clientY, en.city.ground(en.rig.ray(e.clientX, e.clientY)), () => choose(e)), run = ++pressed, t = treesAt(e), wait = t && cityTrees!.want(t.g, t.ray.direction); if (!wait) tap(); else void Promise.race([wait, new Promise((r) => setTimeout(r, 1200))]).then(() => { if (run === pressed) tap(); }); } });
+/** What a press opens where things lie over one another: the order is in ui/pick.ts. Close to the ground, the first press in a square of the city's trees waits a moment for their list, and never long. */
+const cityTrees = CITY.treelist ? new CityTrees() : null; let pressed = 0;
+const treesAt = (e: MouseEvent) => { if (!cityTrees || !layer('trees')?.on || en.mpp > 0.8) return null; const ray = en.rig.ray(e.clientX, e.clientY), g = en.city.ground(ray); return g && { ray, g }; };
 const choose = (e: MouseEvent) => {
   const [x, y] = at(e), covers = app.covers; if (covers) app.close(); const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, ground = () => en.city.ground(en.rig.ray(e.clientX, e.clientY));
   const q = pick({
     mark: () => world.pick(x, y), vehicle: () => fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight),
     line: () => overlays.at(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight, matchMedia('(pointer: coarse)').matches ? 13 : 6),
     building: () => { const b = ray && en.city.pick(ray); return b && { ...b, dist: ray!.origin.distanceTo(b.point) }; }, planned: () => ray && future.pick(ray), name: () => named(x, y),
+    tree: () => { const t = treesAt(e), h = t && cityTrees!.hit(t.ray.origin, t.ray.direction, t.g, (a, b) => en.city.height(a, b), treeUniforms.uCut.value); return h && { ...h, poi: cityTrees!.card(h.trees)! }; },
     course: () => { const g = layer('golf')?.on && en.mpp < 14 ? ground() : null, l = g && golf.hit(g.x, g.z); return l && app.poi.find((p) => p.card && p.x === l.x && p.z === l.z); },
     trail: () => { const w = en.mpp < 60 ? ground() : null; return w && outdoors.trailAt(w.x, w.z, Math.max(4, en.mpp * 9)); },
   }, covers);
@@ -251,6 +256,7 @@ const choose = (e: MouseEvent) => {
   else if (q.what === 'vehicle') app.select({ t: 'entity', id: q.hit.e.id });
   else if (q.what === 'planned') { const { m } = q.hit; app.select({ t: 'building', name: m.n, x: (m.b[0] + m.b[2]) / 2, z: (m.b[1] + m.b[3]) / 2, top: m.b[5], base: m.b[4], kick: m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: m.p } }); }
   else if (q.what === 'building') { const b = q.hit; app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); }
+  else if (q.what === 'tree') app.select({ t: 'place', poi: q.hit.poi });
   else app.select({ t: 'place', poi: q.hit });
 };
 canvas.addEventListener('dblclick', (e) => { if (scout.on) return; const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }, undefined, true); });

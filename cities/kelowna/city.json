@@ -89,6 +89,15 @@
   "hours": true,
   "flights": true,
   "postcard": true,
+  "stay": {
+    "report": "https://github.com/stmorris13-YLW/living-okanagan/issues/new",
+    "rule": "A hotel, motel, resort, inn or hostel is on this map when Overture Maps is at least 95% sure of it, or the Province’s HelloBC list has it too, and it has an address. Private homes, bed and breakfasts and holiday homes are left out, and so is what stands on a First Nations reserve or within 50 m of one. Nobody can pay to be here, and none is ranked.",
+    "list": { "says": "the Province’s HelloBC, as of June 2025", "from": ["HelloBC accommodations, Destination BC (June 2025)", "https://catalogue.data.gov.bc.ca/dataset/hellobc-accommodations-listing"] }
+  },
+  "photos": true,
+  "coverage": true,
+  "blossom": ["04-14", "04-23", "05-05", "05-15"],
+  "treelist": { "by": "the City of Kelowna", "from": ["City of Kelowna, Tree Inventory", "https://opendata.kelowna.ca/"] },
   "measure": { "survey": "the federal laser survey of 2018", "rest": "the national elevation model, which is coarser", "right": [[1, 3], [4, 6]],
     "surveyed": ["Kettle Valley", "Downtown Kelowna", "Pandosy Village", "Capri Landmark", "Midtown", "Rutland", "Lower Mission", "Downtown Vernon", "Alexis Park", "Amblands", "BX Creek Estates", "Bella Vista", "Bella Vista West", "Blue Jay", "Coldstream", "East Hill", "Foothills", "Harwood", "Kedleston", "Lavington", "Middleton Mountain", "Mission Hill", "North Vernon", "Polson", "Roxborough by the Creek", "The Cliffs", "The Terraces", "West Vernon", "Adventure Bay", "Beachcomber Bay", "Predator Ridge", "The Commonage", "Ellison Landing", "Oyama", "Woodsdale"] },
   "cards": true,
@@ -106,7 +115,7 @@
       { "name": "Okanagan Lake", "of": "river-gauges:08NM083" },
       { "name": "Snow, Mission Creek station", "of": "mountain-snow:2F05P", "what": "snow" }
     ],
-    "usual": { "file": "climate.json", "source": "eccc-climate-days", "towns": { "Kelowna": [49.8863, -119.4966], "Vernon": [50.2671, -119.272], "Penticton": [49.4991, -119.5937], "Summerland": [49.6006, -119.6778] } }
+    "usual": { "file": "climate.json", "long": "longyears.json", "source": "eccc-climate-days", "towns": { "Kelowna": [49.8863, -119.4966], "Vernon": [50.2671, -119.272], "Penticton": [49.4991, -119.5937], "Summerland": [49.6006, -119.6778] } }
   },
   "layers": {
     "groups": [
@@ -116,9 +125,9 @@
       { "name": "Weather & sky", "ids": ["weatheralerts", "weatherstations", "radar", "clouds", "wind", "warmth", "airquality", "sky", "infra"] },
       { "name": "Lakes & creeks", "ids": ["waterlevels", "docks", "creeks", "o:watersheds", "o:divides"] },
       { "name": "Snow & skiing", "ids": ["snowstations", "lifts", "runs"] },
-      { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
+      { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets", "farms", "o:farmland"] },
       { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "play", "discgolf", "dogparks", "skateparks", "arenas", "camps", "parknotices"] },
-      { "name": "City life", "ids": ["libraries", "halls", "schools"] },
+      { "name": "City life", "ids": ["stay", "libraries", "halls", "schools"] },
       { "name": "Nature", "ids": ["trees", "wildlife", "burned", "air-sensors"] },
       { "name": "Under the ground", "ids": ["o:watermains", "o:sewers", "o:stormdrains"] }
     ],
@@ -192,7 +201,7 @@
       "says": "Drawn by this map from where the houses stand. Not an official boundary.",
       "not": ["Capri Landmark", "Midtown", "Downtown Kelowna", "Pandosy Village", "Tsinstikeptum 9", "Tsinstikeptum 10", "Okanagan 1", "Penticton 1"]
     },
-    "form": "Streets, buildings, lifts and ski runs are recorded: by OpenStreetMap, by Overture and by the towns. In the City of Kelowna the street trees and street lights are recorded in the City's own inventories, and the trees are drawn by species; everywhere else the lights are estimated, set out along the streets. Downtown the kerbs come from the City's street parking map, and most heights from its survey of 2021; in the rest of the valley most heights are estimated. The forests follow the Province's ecosystem map, zone by zone; how many trees, and how tall, is estimated. Snow on the ground is observed at stations between 460 m and 1,870 m, and estimated between and above them; which lakes are frozen is estimated from the cold so far. Okanagan Lake stands where its gauge has it. How deep the lakes are is estimated: the colour of the big ones follows the distance to the shore, and the beds at the beaches are representative. The clouds, the wind and the air temperature over the land are estimated from what the stations report, and so are the outlines of neighbourhoods, from where the houses stand. Street cars, parked cars, boats, golfers, skaters and the chairs on the lifts are simulated. Windows, colours, awnings, balconies and rooftop units are representative, and so are the landmarks whose cards say so.",
+    "form": "Streets, buildings, lifts and ski runs are recorded: by OpenStreetMap, by Overture and by the towns. In the City of Kelowna the street trees and street lights are recorded in the City's own inventories, and the trees are drawn by species; everywhere else the lights are estimated, set out along the streets. Downtown the kerbs come from the City's street parking map, and most heights from its survey of 2021; in the rest of the valley most heights are estimated. The forests follow the Province's ecosystem map, zone by zone; how many trees, and how tall, is estimated. Fruit trees blossom together in spring, by the usual time and not by what was seen this year. Snow on the ground is observed at stations between 460 m and 1,870 m, and estimated between and above them; which lakes are frozen is estimated from the cold so far. Okanagan Lake stands where its gauge has it. How deep the lakes are is estimated: the colour of the big ones follows the distance to the shore, and the beds at the beaches are representative. The clouds, the wind and the air temperature over the land are estimated from what the stations report, and so are the outlines of neighbourhoods, from where the houses stand. Street cars, parked cars, boats, golfers, skaters and the chairs on the lifts are simulated. Windows, colours, awnings, balconies and rooftop units are representative, and so are the landmarks whose cards say so.",
     "depth": "How deep the lake is, is estimated: the colour of the water follows the distance to the shore, not a survey. The lake's bed at a beach is representative.",
     "buildingRest": "Footprint: OpenStreetMap and Overture. Height: downtown, mostly the City of Kelowna's 2021 survey; elsewhere recorded where known, otherwise estimated from the kind of building. Sculptures and a few landmarks are our own models, from published descriptions.",
     "attribution": [
@@ -306,6 +315,9 @@
         "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
       ],
       ", the Open Government License – District of Lake Country, the Open Government Licence – Regional District of Central Okanagan and the Open Government Licence – City of Penticton. ",
+      "Places to stay: Overture Maps and HelloBC. Contains information licensed under the ",
+      ["Open Government License – Destination BC", "https://www.destinationbc.ca/content/uploads/2019/04/OGL-DestinationBC.pdf"],
+      ". ",
       "Aircraft: ",
       [
         "adsb.fi",
@@ -332,6 +344,10 @@
         "iNaturalist",
         "https://www.inaturalist.org/"
       ],
+      ". Photographs of places: ",
+      ["Wikimedia Commons", "https://commons.wikimedia.org/"],
+      ", with their makers and licences on the cards. When fruit usually ripens: ",
+      ["Province of British Columbia (2015)", "https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/animal-and-crops/crop-production/tree_fruit_blossom_and_harvest_schedule.pdf"],
       ". ",
       "Engine: ",
       [

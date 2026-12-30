@@ -91,6 +91,8 @@ export interface City {
    * grass stays green.
    */
   seasons?: 'north' | 'south' | 'evergreen';
+  /** when fruit trees and others that flower usually blossom: the days, as "MM-DD", when it begins, when all are in flower, when that ends and when it is over. Left out, they turn with the rest of spring. */
+  blossom?: [string, string, string, string];
   /**
    * When the ski lifts turn, for a place whose tiles have some. No lift company publishes which are running at this minute,
    * so the chairs go round by these hours and are marked simulated: first and last day of the season (YYYY-MM-DD), the usual
@@ -116,13 +118,18 @@ export interface City {
    * `glance`: the instruments told of first, by id. `what` is "c" or "wind" for a weather station and "snow" for a snow station; left out, its first reading.
    * `usual`: the day in other years: its file under static/city (web/src/live/climate.ts), the record of its source, and the middle of each town in it, as [latitude, longitude].
    */
-  conditions?: { watch: { source: string; name: string; none: string; page: [string, string] }[]; glance: { name: string; of: string; what?: 'c' | 'wind' | 'snow' }[]; usual?: { file: string; source: string; towns: Record<string, [number, number]> } };
+  conditions?: { watch: { source: string; name: string; none: string; page: [string, string] }[]; glance: { name: string; of: string; what?: 'c' | 'wind' | 'snow' }[]; usual?: { file: string; source: string; towns: Record<string, [number, number]>; /** the mean of every year, mended by its source: its file, fetched when it is unfolded (web/src/ui/longyears.ts) */ long?: string } };
   /** true shows a compass, a scale and Back to the view before a flight (web/src/ui/compass.ts, back.ts) */
   compass?: boolean;
   /** true shows a button that asks the visitor's browser where they are, and shows that on the map; it stays in the page (web/src/ui/locate.ts). Without it the page may not ask at all: see `permissions` below. */
   locate?: boolean;
   /** true adds a button that makes a postcard of the view, in the page alone (web/src/ui/postcard.ts) */
   postcard?: boolean;
+  /** With this a press on a tree of the city's own inventory opens a card (web/src/live/citytrees.ts): who keeps the list, as in "Recorded by …", and the list's name and page. The list lies in /city/trees/. */
+  /** where a visitor can say that a place to stay has closed: a page that takes `title` and `body` in its address (cities/<city>/static/city/stay.json has the places) */ stay?: { report: string; /** the rule by which a place is on the map, on every card */ rule: string; /** a second list beside Overture's: how a card names it, and its page */ list?: { says: string; from: [string, string] } };
+  /** the city has photographs of places: cities/<city>/static/city/photos/ */ photos?: true;
+  /** the city has words on how much its map knows of each area: cities/<city>/static/city/coverage.json, made again with every map (cities/kelowna/audit/known.py) */ coverage?: true;
+  treelist?: { by: string; from: [string, string] };
   /** true where the city has flights over the region, in /city/flights.json (web/src/live/flights.ts) */
   flights?: boolean;
   /** true names the hours of the light (dawn, golden hour, dusk) and shows a season by the sun of its middle, not by today's (web/src/ui/hours.ts) */
@@ -387,6 +394,7 @@ export function check(c: any, id: string): City {
       for (const r of d.readings) { if (!text(r?.name) || !text(r.path)) bad(`${w}: each reading needs a "name" and a "path"`); if ([r.times, r.plus].some((v) => v !== undefined && !num(v, -1e6, 1e6)) || (r.unit !== undefined && typeof r.unit !== 'string')) bad(`${w}: "times" and "plus" are numbers and "unit" is text`); const u = r.as === 'air' ? ['°C', '°F'] : r.as === 'wind' ? ['m/s', 'km/h', 'mph', 'kn'] : r.as === 'windFrom' ? ['°'] : r.as === undefined ? null : bad(`${w}: "as" is "air", "wind" or "windFrom"`); if (u && !u.includes(r.unit)) bad(`${w}: a reading used as "${r.as}" needs its "unit" to be one of ${u.join(', ')}`); }
     }
   }
+  if (c.blossom !== undefined && !(Array.isArray(c.blossom) && c.blossom.length === 4 && c.blossom.every((d: unknown, i: number, l: unknown[]) => typeof d === 'string' && /^(0\d|1[0-2])-[0-3]\d$/.test(d) && (!i || String(l[i - 1]) < d)))) bad('"blossom" is four days in their order, each as "MM-DD"');
   if (c.seasons !== undefined && !['north', 'south', 'evergreen'].includes(c.seasons)) bad('"seasons" is "north", "south" or "evergreen"');
   return c as City;
 }
