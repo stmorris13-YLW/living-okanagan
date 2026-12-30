@@ -291,7 +291,7 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Region | REG-01, REG-02, REG-04, REG-05, REG-06, REG-07 |
 | Dimensions | D, A |
 | Backlog | MAP-018 |
-| On the map now | Beach ground from OpenStreetMap. Beach shapes, washrooms and cards are in Kelowna only, by WS-BEACHES |
+| On the map now | Beach ground from OpenStreetMap. Beach shapes and washrooms are in Kelowna only, by WS-BEACHES. Cards: Kelowna, Penticton (Q038), Lake Country's beach parks (Q025), the larger beaches of Peachland and Summerland, West Kelowna (Q099) |
 | Missing or weak | Shape, facilities and a card for the public beaches of the other lakeshore communities |
 | Sources and terms | OpenStreetMap, in use. Facts: municipal and provincial web pages, each cited; not collected |
 | Accuracy | Beaches move with the level of the lake. Kelowna's contours do not exist elsewhere |
@@ -301,7 +301,7 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Geographic importance | High: four large lakes and their shore are the valley's heart |
 | Value to residents | High: every summer day |
 | Value to visitors | High: the first question of most summer visitors |
-| Gap today | High: cards for Kelowna's beaches only |
+| Gap today | Medium: the towns have cards; the rural shores and the small accesses at the ends of roads have none, and hours and lifeguards are mostly not known |
 | Visual impact | Medium: sand, shallows and lawns |
 | Data: availability and confidence | Medium: public access to the water is listed for every lakeside community, thinly for Vernon ([DISCOVERY-DATA.md](DISCOVERY-DATA.md)); facts to be read from each authority's own pages |
 | Complexity | Medium: the method exists for Okanagan Lake |

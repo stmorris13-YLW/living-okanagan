@@ -195,6 +195,15 @@ Left out:
 - **Marina Way Lookout**: water access, but no beach.
 - **The sand and the fenced dog beach in Okanagan Lake Park**: drawn on the map, but the list names only the park.
 
+**Built on 30 December 2026 ([Q099](WORK-QUEUE.md#q099)): West Kelowna, 17 beaches and 2 boat launches**, in `cities/kelowna/places/westbeaches.json`. Where each is comes from the Province's list; what is there comes from the City's own page of that beach, read the same day: sand or stones, washrooms, dogs, a place for a kayak. The City lists 25 places as beaches. The other six:
+
+- **Rotary Beach**: its outline lies 5 m from a reserve, so it waits with the others of PD-13. The dog beach beside it (78 m) has no page of its own and waits too.
+- **Aberdeen Park**: the City calls it a waterfront park, the Province's list calls it private. No card until one of them is put right.
+- **Gellatly Landing Park, Powers Point Park and Sunnyside Beach Access**: no outline that reaches the water was found.
+- **CNR Wharf**: it has a card already.
+
+Not known for any of them: hours and lifeguards.
+
 **Before it can be ready:** MAP-017's list in place, and for each town a reading of its beach pages with the date.
 
 ## MAP-019 — Hiking and walking network

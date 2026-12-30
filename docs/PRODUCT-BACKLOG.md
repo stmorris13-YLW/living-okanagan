@@ -198,7 +198,7 @@ Both belong to E02 — Geographic completeness. They stand here so that the numb
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-058](#map-058--surveyed-ground-for-the-whole-region) | Surveyed ground for the whole region | P1 | L | assessment first | proposed |
-| [MAP-059](#map-059--places-and-their-official-boundaries) | Places and their official boundaries | P1 | M | assessment first | proposed |
+| [MAP-059](#map-059--places-and-their-official-boundaries) | Places and their official boundaries | P1 | M | assessment first | in_progress |
 
 ### Added on 29 December 2026
 
@@ -656,7 +656,7 @@ Accepted when:
 | Value and outcome | People find a beach that suits them: sand or stones, washrooms, dogs, boat launch. |
 | Scope | Finding and comparing public beaches and waterfront access along all lakes in the map, using shapes and facts that exist. |
 | Not included | Drawing Kelowna's beaches, washrooms and launches, which WS-BEACHES does; lifeguard or water-safety advice. |
-| What exists today | Six public beaches of Penticton have a card, each saying what is not known, such as lifeguards and washrooms. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Sudbury Beach waits for the user. WS-BEACHES has cards for ten Kelowna beaches and washrooms on its branch. |
+| What exists today | Six public beaches of Penticton have a card, each saying what is not known, such as lifeguards and washrooms. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Sudbury Beach waits for the user. WS-BEACHES has cards for ten Kelowna beaches and washrooms on its branch. West Kelowna's 17 public beaches and 2 boat launches have a card each, from the City's own page of each (Q099). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, not yet on main. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010, MAP-029, MAP-051. Shared: SI-02, SI-07, SI-08, SI-09. Data: beach facts outside Kelowna: not collected |
 | Data | Facts for beaches outside Kelowna are not collected. Water quality for swimming: see MAP-029. |
 | Technical | A view over facts held by WS-BEACHES; agree on their format with it before starting. |
