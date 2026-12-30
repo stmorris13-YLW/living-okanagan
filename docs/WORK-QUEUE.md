@@ -126,8 +126,8 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q115 | Vernon's cycling network by kind | MAP-020 | implementation | proposed | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" | the user's yes, and a source that can be used |
 | Q116 | Penticton's cycling network by kind | MAP-020 | implementation | proposed | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" | the user's yes, and a source that can be used |
 | Q117 | West Kelowna's cycling network by kind | MAP-020 | implementation | proposed | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" | the user's yes, and a source that can be used |
-| Q118 | Skaha Lake at its real level | MAP-014 | implementation | review | authorised by the user, 30 December 2026: step 6 of docs/LAKES-ASSESSMENT.md: level, shore, beach, docks and a channel that falls, with one map release, shared with Q119; the user merges; branch `claude/fervent-newton-q6tuib` | nothing |
-| Q119 | The likely orchards of Kelowna drawn as orchards | MAP-024 | implementation | review | authorised by the user, 30 December 2026: step 6 of docs/FARMLAND-ASSESSMENT.md, for the 237 fields the survey found tall plants on, in the map release of Q118; the user merges; branch `claude/fervent-newton-q6tuib` | Q118, for the release |
+| Q118 | Skaha Lake at its real level | MAP-014 | implementation | complete | authorised by the user, 30 December 2026: step 6 of docs/LAKES-ASSESSMENT.md: level, shore, beach, docks and a channel that falls, with one map release, shared with Q119; the user merges; branch `claude/fervent-newton-q6tuib` | nothing |
+| Q119 | The likely orchards of Kelowna drawn as orchards | MAP-024 | implementation | complete | authorised by the user, 30 December 2026: step 6 of docs/FARMLAND-ASSESSMENT.md, for the 237 fields the survey found tall plants on, in the map release of Q118; the user merges; branch `claude/fervent-newton-q6tuib` | nothing |
 | Q120 | What is left of the highest-priority items | MAP-001, MAP-002, MAP-003, MAP-050, MAP-051 | assessment | merged | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` | nothing |
 | Q121 | The quiet west shore: cards and views | MAP-017, MAP-018, MAP-022 | implementation | merged | authorised by the user, 30 December 2026: OPP-404: cards and saved views from Bear Creek to Killiney Beach, from official pages; no map release; nothing on or beside a reserve; the user merges; branch `claude/west-shore` | nothing |
 | Q122 | Feeds and tests that nobody had tried | MAP-055 | implementation | merged | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` | nothing |
@@ -2429,11 +2429,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-SKAHA. WS-BEACHES is paused and its work is on main |
 | Before starting | fetch; look at the open branches |
 | Mode | implementation |
-| State | review |
+| State | complete |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: step 6 of docs/LAKES-ASSESSMENT.md: level, shore, beach, docks and a channel that falls, with one map release, shared with Q119; the user merges; branch `claude/fervent-newton-q6tuib` |
 | Accepted when | the criteria of MAP-014 that this scope touches are met, or the gap is stated |
 | Handover | the entry of WS-SKAHA |
+| Result | on main and live since 30 December 2026 (pull request 114, `0e7908a`, map `bf6e420a76`), accepted by the user on 30 December 2026 |
 
 ### Q119
 
@@ -2447,11 +2448,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-SKAHA |
 | Before starting | fetch; look at the open branches |
 | Mode | implementation |
-| State | review |
+| State | complete |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: step 6 of docs/FARMLAND-ASSESSMENT.md, for the 237 fields the survey found tall plants on, in the map release of Q118; the user merges; branch `claude/fervent-newton-q6tuib` |
 | Accepted when | the 215 are drawn as orchards, the other fields are unchanged, and the page says that this is estimated |
 | Handover | the entry of WS-SKAHA |
+| Result | on main and live since 30 December 2026 (pull request 114, `0e7908a`, map `bf6e420a76`), accepted by the user on 30 December 2026 |
 
 ### Q120
 
