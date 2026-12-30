@@ -9,7 +9,7 @@ import { toX, toZ } from '../../../shared/geo.ts';
 // @ts-expect-error: a script without types
 import { put } from '../bake/overlays.mjs';
 // @ts-expect-error: a script without types
-import { apart, between, inside, near, once, thin, timetable } from '../bake/network.mjs';
+import { alike, apart, between, inside, near, once, sorted, thin, timetable } from '../bake/network.mjs';
 
 const O = fileURLToPath(new URL('../static/city/o/', import.meta.url)), read = (f: string, dir = O) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
 type Line = [number, number][];
@@ -23,7 +23,7 @@ const PLACE = { vernon: [50.267, -119.272], bridge: [49.8803, -119.5105], peachl
 
 describe('the layers of what joins the towns', () => {
   it('are off until asked for, stand together, and say how each is known and from when', () => {
-    const l = read('meta.json').overlays.filter((o: { id: string }) => o.id.startsWith('net-')); expect(l).toHaveLength(8);
+    const l = read('meta.json').overlays.filter((o: { id: string }) => o.id.startsWith('net-')); expect(l).toHaveLength(9);
     for (const o of l) { expect(o.group).toBe('Streets'); expect(o.note, o.id).toMatch(o.id.startsWith('net-bus') ? /scheduled/ : /^mapped/); if (o.id !== 'net-bus-no-sunday') expect(o.note, o.id).toMatch(/\b20\d\d\b/); expect(o.color).toMatch(/^#[0-9a-f]{6}$/); }
   });
   it('lie on the map, and the highways reach its edge north, south, east and west', () => {
@@ -44,6 +44,34 @@ describe('the layers of what joins the towns', () => {
     mine.forEach((l, i) => { const o = flat(own.open[i]!); expect([l[0], l.at(-1)]).toEqual([o[0], o.at(-1)]); expect(km([l])).toBeCloseTo(km([o]), 0); const n = near(10); n.add(o); for (const q of l) expect(n.has(q)).toBe(true); });
     const g = flat(own.gap[0]!), n = near(20); for (const l of lines('railtrails')) n.add(l); expect(n.has(g[Math.floor(g.length / 2)]!)).toBe(false);
   });
+});
+
+describe('what each line is', () => {
+  type F = { lines?: number[][]; points?: number[]; who: number[][]; list: { n: string; r?: [string, string]; per?: number[] }[] }; const file = (id: string) => read(`net-${id}.json`) as F, IDS = ['highways', 'bus-kelowna', 'bus-vernon', 'bus-south', 'bus-sunday', 'bus-no-sunday', 'railtrails', 'airports', 'nodes'];
+  it('is said of every line and every dot, by things that are in the list', () => {
+    for (const id of IDS) { const f = file(id); expect(f.who, id).toHaveLength(f.lines?.length ?? f.points!.length / 2); for (const w of f.who) { expect(w.length, id).toBeGreaterThan(0); for (const k of w) expect(f.list[k]?.n, id).toBeTruthy(); } }
+    expect(new Set(file('highways').list.map((t) => t.n))).toEqual(new Set(['6', '33', '97', '97A', '97C'])); expect(file('railtrails').list.map((t) => t.n)).toEqual(['Okanagan Rail Trail', 'Kettle Valley Rail Trail']);
+  });
+  it('has the number of buses that the count has, for each route', () => {
+    const count = new Map(net.systems.flatMap((s) => s.routes.map((r) => [r.number, Object.values(r.trips)] as const))); let n = 0;
+    for (const id of ['bus-kelowna', 'bus-vernon', 'bus-south', 'bus-sunday', 'bus-no-sunday']) for (const t of file(id).list) { expect(t.per, `${id} ${t.n}`).toEqual(count.get(t.n)); n++; if (id === 'bus-sunday') expect(t.per![2]).toBeGreaterThan(0); } expect(n).toBeGreaterThan(20);
+  });
+  it('names the routes where they go: three over the bridge, one of them only on weekdays, and none of Vernon there', () => {
+    const over = (id: string) => { const f = file(id), set = new Set<string>(); f.lines!.forEach((l, i) => { const n = near(100); n.add(pts(l)); if (n.has([toX(PLACE.bridge[1]), -toZ(PLACE.bridge[0])])) for (const k of f.who[i]!) set.add(f.list[k]!.n); }); return [...set].sort(); };
+    expect(over('bus-kelowna')).toEqual(['97']); expect(over('bus-south')).toEqual(['70']); expect(over('bus-vernon')).toEqual([]); expect(over('bus-sunday')).toEqual(['97']); expect(over('highways')).toEqual(['97']);
+  });
+  it('is drawn beside the others, each system in a place of its own, and only what comes from a timetable is broken', () => {
+    const l = read('meta.json').overlays.filter((o: { id: string }) => o.id.startsWith('net-') && !/airports|nodes/.test(o.id)) as { id: string; slot: number; dash?: boolean }[], at = (id: string) => l.find((o) => o.id === 'net-' + id)!.slot;
+    for (const o of l) expect(!!o.dash, o.id).toBe(o.id.startsWith('net-bus')); expect(new Set(['highways', 'bus-kelowna', 'bus-vernon', 'bus-south', 'bus-sunday', 'bus-no-sunday'].map(at)).size).toBe(6);
+  });
+  it('runs the way the line beside it runs, so that beside it is the same side of it', () => {
+    const a: [Line, unknown][] = [[[[0, 0], [0, 1000]], []]], b: [Line, unknown][] = [[[[20, 900], [20, 100]], []], [[[5000, 900], [5000, 0]], []]]; alike([a, b]); expect(a[0]![0][0]).toEqual([0, 0]); expect(b[0]![0][0]).toEqual([20, 100]); expect(b[1]![0][0]).toEqual([5000, 0]);
+  });
+  it('is cut where the routes along it change, and not at a mere crossing', () => {
+    const line: Line = [[0, 0], [4000, 0]], n = (l: Line) => { const q = near(45); q.add(l); return q; }; const got = sorted([line], [['a', n(line)], ['b', n([[2000, 0], [4000, 0]])], ['x', n([[1000, -500], [1000, 500]])]]) as [Line, string[]][];
+    expect(got.map(([, w]) => w)).toEqual([['a'], ['a', 'b']]); expect(got[0]![0].at(-1)![0]).toBeGreaterThan(1900); expect(got[0]![0].at(-1)![0]).toBeLessThan(2050); expect(got.at(-1)![0].at(-1)).toEqual([4000, 0]);
+  });
+  it('has no exchange on a reserve, and the bridge where it is', () => { const f = file('nodes'), i = f.list.findIndex((t) => /Bridge/.test(t.n)); expect(f.points!.slice(2 * i, 2 * i + 2).map((v, k) => Math.abs(v - (k ? -toZ(PLACE.bridge[0]) : toX(PLACE.bridge[1]))) < 600)).toEqual([true, true]); expect(f.list.length).toBeLessThanOrEqual(10); });
 });
 
 describe('the count of buses', () => {

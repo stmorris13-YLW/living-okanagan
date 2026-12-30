@@ -801,7 +801,7 @@
   "observedLatency": null,
   "class": "static",
   "status": "baked",
-  "shows": ["o:net-highways"],
+  "shows": ["o:net-highways", "o:net-nodes"],
   "basis": "recorded",
   "asOf": "2026-12-24",
   "credit": "Contains information licensed under the Open Government Licence – British Columbia",
@@ -829,8 +829,8 @@
   "observedLatency": null,
   "class": "static",
   "status": "baked",
-  "shows": ["busstops", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday"],
-  "basis": "scheduled",
+  "shows": ["busstops", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday", "o:net-nodes"],
+  "basis": {"busstops": "scheduled", "o:net-bus-kelowna": "scheduled", "o:net-bus-vernon": "scheduled", "o:net-bus-south": "scheduled", "o:net-bus-sunday": "scheduled", "o:net-bus-no-sunday": "scheduled", "o:net-nodes": "recorded"},
   "asOf": "2026-12-27",
   "credit": "BC Transit is the source of the data",
   "id": "bct-timetables",
@@ -847,7 +847,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200, three files. Trips between 23 pairs of towns on a weekday, a Saturday and a Sunday were counted by two methods, with the same 69 results"
   },
-  "limitations": "Counted on 13, 16 and 17 January 2027; holidays differ, and on Fridays the 97 goes a little more often. A school trip over the bridge is counted with the rest. The lines have to be made again when a timetable ends, Kelowna's first. Towns are the Province's municipal boundaries, and Naramata a circle. Not compared with the printed timetables.",
+  "limitations": "Counted on 13, 16 and 17 January 2027; holidays differ, and on Fridays the 97 goes a little more often. A school trip over the bridge is counted with the rest. The lines have to be made again when a timetable ends, Kelowna's first. Towns are the Province's municipal boundaries, and Naramata a circle. Not compared with the printed timetables. Of the exchanges, one that stood on a reserve by the Province's outlines would be left out.",
   "adapter": "cities/kelowna/bake/network.mjs"
  },
  {

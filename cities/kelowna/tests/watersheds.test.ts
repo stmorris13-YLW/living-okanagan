@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { decodeHeight } from '../../../shared/heights.ts';
 // @ts-expect-error a script without types
-import { edges, straight, thin } from '../bake/watersheds.mjs';
+import { edges, ridges, straight, thin } from '../bake/watersheds.mjs';
 // @ts-expect-error a script without types
 import { size, watershed } from '../bake/gauges.mjs';
 import { GAUGES, gauges, merge } from '../adapters/env/water.ts';
@@ -22,6 +22,10 @@ describe('making them', () => {
   it('draws a ridge that two of them share once, and leaves out what is off the map', () => {
     const a: Pt[] = [[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]], b: Pt[] = [[10, 0], [10, 10], [20, 10], [20, 0], [10, 0]], all = edges([a, b], () => true) as Pt[][], n = all.flatMap((l) => l.slice(1).map((q, i) => [l[i], q].map(String).sort().join(' ')));
     expect(n.length).toBe(7); expect(new Set(n).size).toBe(7); expect((edges([a, b], ([x]: Pt) => x < 5) as Pt[][]).flat().some(([x]) => x > 10)).toBe(false);
+  });
+  it('knows what lies on the two sides of a ridge, and ends a line where that changes', () => {
+    const a: Pt[] = [[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]], b: Pt[] = [[10, 0], [10, 10], [20, 10], [20, 0], [10, 0]], got = ridges([[a, 'a'], [b, 'b']], () => true) as [Pt[], string[]][]; expect(got.map(([, w]) => [...w].sort().join())).toEqual(expect.arrayContaining(['a', 'a,b', 'b'])); expect(got.find(([, w]) => w.length === 2)![0]).toHaveLength(2);
+    for (const id of ['watersheds', 'divides']) { const f = JSON.parse(text(`${O}${id}.json`)) as { lines: number[][]; who: number[][]; list: { n: string }[] }; expect(f.who).toHaveLength(f.lines.length); for (const w of f.who) { expect([1, 2]).toContain(w.length); for (const k of w) expect(f.list[k].n).toBeTruthy(); } }
   });
   it('leaves out corners that matter little, and none that matter', () => { expect(thin([[0, 0], [50, 5], [100, 0], [100, 100]], 20)).toEqual([[0, 0], [100, 0], [100, 100]]); expect(thin([[0, 0], [50, 50], [0, 0]], 20)).toHaveLength(3); });
 });
