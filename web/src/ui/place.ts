@@ -12,6 +12,7 @@ export interface PlaceCard {
   /** what to say of it, a blank line between paragraphs */ text?: string;
   /** when it is open, in words; null where that is not known and a visitor has to ask; left out where the question does not arise */ open?: string | null;
   /** what can be done here, before "Go there" and "Website"; true for the first thing to press */ acts?: [string, () => void, true?][];
+  /** and what is seldom wanted, after them */ last?: [string, () => void][];
   /** its own site */ site?: string;
   rows?: [string, string | number | null | undefined][];
   /** what is drawn here without being known: simulated, guessed, our own model */ drawn?: string;
@@ -19,7 +20,7 @@ export interface PlaceCard {
   /** how far off to look at it from, in metres */ dist?: number;
 }
 /** A place that can be searched for and opened. */
-export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** the sort of thing it is, for a name that lasts, where it is no plain place: see idOf in search.ts */ sort?: 'area' | 'run' | 'lift' | 'stop' | 'creek'; /** the number its source gives it, where that lasts */ key?: string; /** what more the search says under its name */ s?: string; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi; /** the layers, or parts of the ground, whose source records answer for it; left out, that of the names on the map */ layers?: string[]; /** as in PlaceCard, for a place with no card */ drawn?: string }
+export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** the sort of thing it is, for a name that lasts, where it is no plain place: see idOf in search.ts */ sort?: 'area' | 'run' | 'lift' | 'stop' | 'creek' | 'stay'; /** the number its source gives it, where that lasts */ key?: string; /** what more the search says under its name */ s?: string; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi; /** the layers, or parts of the ground, whose source records answer for it; left out, that of the names on the map */ layers?: string[]; /** as in PlaceCard, for a place with no card */ drawn?: string }
 /** What a tour says at one of its stops. */
 export interface Telling { text: string; next?: string | null; /** address, description, credit */ img?: [string, string, string] | null; /** a page to read */ more?: string | null; credit?: string; /** the last stop */ end?: boolean; /** a live thing told with it, by id */ live?: string; /** the tour has recordings */ said?: boolean }
 
@@ -73,7 +74,7 @@ export function placeCard(p: Poi, o: Around): Node[] {
     kick: [p.k + (c.shape ? ` · ${c.shape === 'partly' ? 'partly representative' : 'representative shape'}` : '')], name: p.n, known: o.known,
     top: [t?.img && h('img', { class: 'stopimg', src: t.img[0], alt: t.img[1] || '', loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).remove() })],
     say: say.map((q) => h('p', {}, q)), open, live: o.live,
-    acts: t ? undefined : [...(c.acts ?? []).map(([n, f, first]) => h('button', { class: first ? 'pri' : '', onclick: () => { f(); o.done(); } }, n)), h('button', { onclick: o.go }, 'Go there'), site ? h('a', { href: site, target: '_blank', rel: 'noopener noreferrer' }, 'Website', svg(OUT, 11, 'out')) : null],
+    acts: t ? undefined : [...(c.acts ?? []).map(([n, f, first]) => h('button', { class: first ? 'pri' : '', onclick: () => { f(); o.done(); } }, n)), h('button', { onclick: o.go }, 'Go there'), site ? h('a', { href: site, target: '_blank', rel: 'noopener noreferrer' }, 'Website', svg(OUT, 11, 'out')) : null, ...(c.last ?? []).map(([n, f]) => h('button', { onclick: () => { f(); o.done(); } }, n))],
     rows, parts: o.parts, small, end: o.end, fold: t ? undefined : o.fold,
   });
 }

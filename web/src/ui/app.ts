@@ -47,8 +47,8 @@ import { type View, viewList } from './views.ts';
 import { apart, idOf, isReserve, mayTell, Search, shortFor, shown, type Thing } from './search.ts';
 /** as long as the second tap of a double tap may take, in ms */
 const TWICE = 450;
-/** how much a stop or a creek counts for beside a street (0.8) and a place (1 or more), where the words fit all of them */
-const LATE: Record<string, number> = { stop: 0.5, creek: 0.9 };
+/** how much a stop, a creek or a place to stay counts for beside a street (0.8) and a place (1 or more), where the words fit all of them */
+const LATE: Record<string, number> = { stop: 0.5, creek: 0.9, stay: 0.7 };
 const TEXT = CITY.text ?? {};
 /** The signup belongs to the city's own address: a copy published somewhere else does not show it. */
 const AT_HOME = (() => { if (!CITY.home) return true; try { return [new URL(CITY.home).hostname, 'localhost', '127.0.0.1'].includes(location.hostname); } catch { return false; } })();
@@ -432,7 +432,7 @@ export class App {
     for (const e of this.live.events.values()) l.push({ n: e.title, k: layerOfEvent(e)?.name ?? 'Event', get s() { return [e.place, e.start ? fWhen(e.start) : ''].filter(Boolean).join(' · '); }, sort: 'event', key: e.id, x: e.lon != null ? toX(e.lon) : Infinity, z: e.lat != null ? toZ(e.lat) : Infinity, w: 0.85, also: [[e.place ?? '', 0.6]], open: () => this.select({ t: 'event', id: e.id }, true) });
     return l;
   }
-  private learnt() { if (!this.known) { this.known = true; const l = this.things(), creeks = new Set(l.filter((t) => t.sort === 'creek').map((t) => t.n)); this.search.learn(l.filter((t) => t.sort !== 'water' || !creeks.has(t.n)) /* a creek with a card stands for its name on the map */, this.hoods.map((d) => d.n)); } }
+  private learnt() { if (!this.known) { this.known = true; const l = this.things(), creeks = new Set(l.filter((t) => t.sort === 'creek').map((t) => t.n)), told = new Set(l.filter((t) => t.sort === 'place').map((t) => t.n)); this.search.learn(l.filter((t) => (t.sort !== 'water' || !creeks.has(t.n)) /* a creek with a card stands for its name on the map */ && (t.sort !== 'stay' || !told.has(t.n)) /* and a landmark for the hotel it is */), this.hoods.map((d) => d.n)); } }
   private renderSearch() {
     const inp = h('input', { type: 'search', placeholder: 'A place, route, flight, vessel or event', 'aria-label': 'Search', autocomplete: 'off', spellcheck: false, enterkeyhint: 'go' }), out = h('ul', { class: 'res', 'aria-label': 'Results' }), say = h('p', { class: 'hint', role: 'status' }), hint = TEXT.searchHint ?? 'Try a street, a place, a flight or a route.'; let first: Thing | null = null, room = 14;
     const go = (t: Thing) => { this.close(); t.open(); }, run = () => {

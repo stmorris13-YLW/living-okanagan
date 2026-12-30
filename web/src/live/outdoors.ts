@@ -9,6 +9,7 @@ import { both, MAP, type From, type Poi } from '../ui/place.ts';
 import { addLayer, layer, type Layer } from './layers.ts';
 import { heights, long, namesAt, nearestTrail, pathsOf, rankOf, Trails, type Trail } from './trails.ts';
 import { CREEKS, Creeks } from './creeks.ts';
+import { STAY, Stays } from './stay.ts';
 import { Lakes, WATER, type LakeWater } from './lakes.ts';
 import { type BusNear, rides, STOPS, Stops } from './stops.ts';
 import type { Spot } from './world.ts';
@@ -51,7 +52,7 @@ export const paved = (h: number) => (h > 0.9 ? 'Paved' : h > 0.55 ? 'Mostly pave
 export const bareName = (n: string) => plainText(n).replace(/&/g, 'and').replace(/\b(ltd|inc|co|company|limited|corp)\b\.?/g, '').replace(/\s+/g, ' ').trim();
 
 export class Outdoors {
-  /** marks that come when something needs them, by the first word of their ids; `found` is told when there are more */ private later = { stop: { layer: STOPS, of: new Stops() }, creek: { layer: CREEKS, of: new Creeks() } }; found: () => void = () => {};
+  /** marks that come when something needs them, by the first word of their ids; `found` is told when there are more */ private later = { stop: { layer: STOPS, of: new Stops() }, creek: { layer: CREEKS, of: new Creeks() }, stay: { layer: STAY, of: new Stays() } }; found: () => void = () => {};
   /** Fetches the marks that come late, once: all, or those of one sort. A city without their layer has none. */
   want(sort?: string, /** for a link, which is opened once: see late.ts */ now = false): Promise<boolean> { const l = Object.entries(this.later).filter(([k, l]) => (!sort || k === sort) && layer(l.layer)); return Promise.all(l.map(([, { layer: id, of }]) => of.load(() => { layer(id).n = of.count; this.found(); }, now))).then(() => l.every(([, q]) => !!q.of.file)); }
   /** The buses near a place, for its card: the first card that asks fetches the stops, and until they are there, or in a city without them, there is nothing to say. */
@@ -76,6 +77,7 @@ export class Outdoors {
     add('libraries', 'Libraries', 'City life', 'book', '#5b6fa8', 9, visits('libraries')); add('halls', 'Community halls', 'City life', 'venue', '#8a5f7a', 8, visits('halls')); add('schools', 'Schools', 'City life', 'flag', '#4f7f8a', 2.6, visits('schools'));
     const has = (l: string) => CITY.layers?.groups?.some((g) => g.ids.includes(l)); if (has(STOPS)) add(STOPS, 'Bus stops', 'Moving', 'bus', '#b8862a', 9, undefined, 'scheduled; larger where a bus comes more often', false);
     if (has(CREEKS)) add(CREEKS, 'Creeks, and where they go', 'Nature', 'drop', '#2f7fa0', 60, undefined, 'larger where more land drains into it', false);
+    if (has(STAY)) add(STAY, 'Places to stay', 'City life', 'bed', '#5d5aa0', 9, undefined, 'hotels, motels, resorts and hostels, by one rule', false);
     const s = this.en.scene; this.docks = new Docks(this.en, f.tiles); s.add(this.docks.group);
     this.en.city.whenExact(() => { this.trails = new Trails(f.trails, h); s.add(this.trails.group); }); this.en.city.whenExact(() => { this.courts = new Courts(f.courts, h, f.masts); s.add(this.courts.group); }); return f;
   }
@@ -141,7 +143,7 @@ export class Outdoors {
     return { id: `trail:${i}`, n: t.n, k: t.k === 'cycle' ? 'Cycling and walking path' : 'Trail', x, z: -n, w: 0.5 * rankOf(t.m), layers: ['trails'], card: () => { if (this.en.city.exact) ends ??= heights(t, (a, b) => this.en.city.height(a, b)); return { dist: Math.min(9000, Math.max(1500, t.m * 0.5)), open: 'Closures and conditions are not known here.', rows: [['Length, as its owner lists it', t.l && far(t.l)], ['Length on this map', t.s ? null : far(t.m)], ['In', t.w && t.w !== t.n ? t.w : null], ['Rated', t.d && `${t.d}, by its owner`], ['Marks', t.c], ['Not open', t.x && `${far(pathsOf(t, t.x).reduce((s, p) => s + long(p), 0))} of it, dashed here`], ['Surface', t.h === undefined ? null : paved(t.h)], ['Lowest point', ends ? `${tall(ends[0])} above the sea` : null], ['Highest point', ends ? `${tall(ends[1])} above the sea` : null]], drawn: t.s ? undefined : 'All the ways mapped under this name are counted.', from: [...(t.s ? [] : this.source), ...(t.o ? this.list(t.o) : [])] }; } };
   }
   /** the place of a mark, with its card */
-  card(id: string): Poi | null { const [k, i] = id.split(':'), n = +i; if (k === 'stop' || k === 'creek') return this.later[k].of.card(n); return this.own.get(id) ?? (!this.file ? null : k === 'maker' ? this.maker(n) : k === 'marina' ? this.marina(n) : k === 'visit' ? this.visit(n) : k === 'ground' ? this.ground(n) : k === 'trail' ? this.trail(n) : null); }
+  card(id: string): Poi | null { const [k, i] = id.split(':'), n = +i; if (k === 'stop' || k === 'creek' || k === 'stay') return this.later[k].of.card(n); return this.own.get(id) ?? (!this.file ? null : k === 'maker' ? this.maker(n) : k === 'marina' ? this.marina(n) : k === 'visit' ? this.visit(n) : k === 'ground' ? this.ground(n) : k === 'trail' ? this.trail(n) : null); }
   /** the trail under the pointer, there; near: how many metres off still counts */
   trailAt(x: number, z: number, near: number): Poi | null { if (!this.trails || !layer('trails')?.on) return null; const i = nearestTrail(this.trails.list, x, z, near); return i < 0 ? null : { ...this.card(`trail:${i}`)!, x, z }; }
   /** picked: the mark whose card is open */
