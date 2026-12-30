@@ -903,7 +903,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200: all 12 found"
   },
-  "limitations": "Not drawn: they only say in which town a bus stop stands, to count the buses of o:net-bus-sunday and the rest.",
+  "limitations": "Not drawn: they say in which town a bus stop stands, to count the buses of o:net-bus-sunday and the rest, and, with the electoral areas of the regional districts (ABMS_ELECTORAL_AREAS_SP, the same terms, read 2026-12-30), in whose bounds each neighbourhood lies (static/city/gazetteer.json).",
   "adapter": "cities/kelowna/bake/network.mjs"
  },
  {

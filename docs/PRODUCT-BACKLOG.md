@@ -1669,12 +1669,12 @@ Accepted when:
 |---|---|
 | Epic | E02 — Geographic completeness |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | A place is called what it is called, lies where it lies, and nobody mistakes an outline we drew for an official one. |
 | Scope | One list of the valley's places: official name and its source, kind of place, whose it is, and its official outline where one is published. The outlines worked out by the map are kept apart and marked. Municipal neighbourhood outlines where their terms allow. |
 | Not included | Drawing a border nobody publishes; property lines; the borders of First Nations' territories; anything about reserves before their communities have been consulted (PD-13). |
-| What exists today | 111 areas in `areas.geojson`: four outlines from the City of Kelowna, two from OpenStreetMap, the rest worked out from where houses stand. Their municipality, kind and official name were looked up for [the table of areas](GEOGRAPHIC-PROGRAMME.md#the-areas). |
+| What exists today | 111 areas in `areas.geojson`: four outlines from the City of Kelowna, two from OpenStreetMap, the rest worked out from where houses stand. Their municipality, kind and official name were looked up for [the table of areas](GEOGRAPHIC-PROGRAMME.md#the-areas). 106 areas have an entry with official name, kind and municipality, made by a script from the Province's open Gazetteer and legal borders; the picked neighbourhood says it, search finds the official name, and an outline the map drew itself is broken: built by [WS-CLARITY](workstreams/WS-CLARITY.md), not yet on main. No official border is drawn. |
 | Depends on | Hard: none. Soft: MAP-010, MAP-049. Shared: SI-06, SI-08. Data: terms of the Province's boundary sets: not read; municipal neighbourhood outlines: not tested. Decisions: PD-13 |
 | Data | Municipalities, regional districts and electoral areas of the Province of BC: open, [terms read on 29 December 2026](PLACES-AND-BOUNDARIES.md). BC Geographical Names itself is "Access Only"; the Gazetteer is open. West Kelowna's outlines are not to be used, the user decided. |
 | Technical | `areas.geojson` feeds the bake, the lights, the close-up settings and the audit. Changing an outline needs a map release and changes the audit's grades. A new area needs its region in the same commit. |

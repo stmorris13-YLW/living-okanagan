@@ -288,7 +288,7 @@ Then Harwood 42%, Middleton Mountain 34%, Lakestone 13%, Trépanier 11%, Wiltse 
 | File | Holds | Read by |
 |---|---|---|
 | `areas.geojson`, as now | where the houses of a name stand. Never called official | the bake, the audit |
-| new, `cities/kelowna/gazetteer.json` | for each area: official name or "none found", number, kind, whose, `outline`: `worked out` or `official`, source, date | the app, a test |
+| `cities/kelowna/static/city/gazetteer.json` | for each area: official name or null, kind, whose, `outline`: `worked out` or `official`, source, date | the app, a test |
 | new, `cities/kelowna/static/city/borders.json` | the Province's borders, thinned, with publisher, date and address | the app, as a layer |
 
 - Extra fields in `areas.geojson` would be lost: `bake/areas.py` writes the whole file again with `name` and `at` alone (line 108).
@@ -334,8 +334,8 @@ Each needs a yes of its own. None is begun.
 | | Step | Files and shared interfaces | Release | The user decides |
 |---|---|---|---|---|
 | 1 | **Settle the terms**: done for the Province on 29 December 2026. Still open: the City of Kelowna's licence text, and whether Urban Centre is under it. The credit for names is put right | `registry/sources.json` (SI-11). Meets MAP-049 | no | nothing. An agent writes to nobody |
-| 2 | **The gazetteer**: the table above as data, with its test. Nothing shows yet | new `cities/kelowna/gazetteer.json`, new test (beside SI-08) | no | the yes |
-| 3 | **Say it in words**: the picked neighbourhood says that its outline is worked out, with official name, kind and municipality; the line becomes broken; Coldstream is no hamlet | `web/src/main.ts`, `web/src/ui/app.ts` (SI-01), `web/src/ui/place.ts` (SI-02), `shared/city.ts` | no | question 3 and the wording |
+| 2 | **The gazetteer**: the table above as data, with its test. *Built on 30 December 2026, [WS-CLARITY](workstreams/WS-CLARITY.md)*: `bake/gazetteer.mjs` makes it from the Gazetteer and the Province's borders, and the test holds it to the table. It is in `static/city/`, where the page can fetch it | new `cities/kelowna/static/city/gazetteer.json`, new test (beside SI-08) | no | the yes |
+| 3 | **Say it in words** (*built on 30 December 2026, WS-CLARITY*): the picked neighbourhood says that its outline is worked out, with official name, kind and municipality; the line becomes broken; Coldstream is no hamlet | `web/src/main.ts`, `web/src/ui/app.ts` (SI-01), `web/src/ui/place.ts` (SI-02), `shared/city.ts` | no | question 3 and the wording |
 | 4 | **Municipal borders as a layer**, off until chosen, with date and credit | new `bake/borders.mjs`, new `static/city/borders.json`; `web/src/live/layers.ts`, `overlays.ts` (SI-03); `sources.json` (SI-11); `city.json` credits (SI-08) | no | question 2, after step 1 and with what is left to PD-13 settled |
 | 5 | **Look at the odd ones**: Braeloch, Lumby and the airport, against a map and the streets. A short document, or three changed outlines | `bake/areas.py`, `areas.geojson` (SI-06), `test_bake.py` | yes, with the next one due anyway | question 4 |
 | 6 | **West Kelowna's own neighbourhoods**, then Vernon's and Penticton's: read the terms, compare, only then decide | nothing at first; later as step 5 | later | question 5. [OPP-402](regions/westside.md#opp-402--west-kelownas-own-neighbourhoods-and-city-data) |

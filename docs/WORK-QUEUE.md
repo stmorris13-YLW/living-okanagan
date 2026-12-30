@@ -1770,7 +1770,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 |---|---|
 | Backlog | MAP-059 |
 | Objective | A resident finds the place under its proper name and learns which municipality it is in |
-| Outcome | `cities/kelowna/gazetteer.json` with a test, read by the page |
+| Outcome | `cities/kelowna/static/city/gazetteer.json` with a test, read by the page |
 | Priority | P1 |
 | Depends on | nothing |
 | Workstreams | WS-CLARITY. WS-TOOLS (its own ten items, on `claude/youthful-volta-ir1d8a`) also changes `web/src/ui/app.ts`, `web/src/main.ts`, `shared/city.ts` and `cities/kelowna/city.json`: whoever is second keeps both |
