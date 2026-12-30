@@ -21,6 +21,7 @@ o:net-bus-sunday     off       Between the towns  Buses on a Sunday             
 o:net-bus-no-sunday  off       Between the towns  No bus on a Sunday                  o/meta.json
 o:net-railtrails     off       Between the towns  Rail trails                         o/meta.json
 o:net-airports       off       Between the towns  Airports                            o/meta.json
+o:net-nodes          off       Between the towns  Bus exchanges and the bridge        o/meta.json
 weatheralerts        on        Weather & sky      Weather alerts
 weatherstations      on        Weather & sky      Weather stations
 radar                off       Weather & sky      Precipitation radar

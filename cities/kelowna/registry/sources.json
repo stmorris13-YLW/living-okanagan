@@ -749,6 +749,32 @@
   "status": "baked",
   "shows": ["landmarks"],
   "basis": "recorded",
+  "asOf": "2026-12-30",
+  "id": "beach-pages",
+  "name": "Public beaches of West Kelowna, Vernon and Coldstream: the lists and pages of the two cities and the district",
+  "provider": "City of West Kelowna; City of Vernon; District of Coldstream; BC Parks",
+  "docs": "https://www.westkelownacity.ca/city-hall/freedom-of-information/disclaimer-privacy-policy/",
+  "endpoint": "https://www.westkelownacity.ca/parks-and-facilities/",
+  "dataType": "facts for the cards in cities/kelowna/places/westbeaches.json and northbeaches.json, in our own words, with a link on each card. No text, picture or outline of theirs is copied; where a beach is comes from the Province's list of local parks, for two of Vernon's from OpenStreetMap, and for three bays of Kalamalka Lake Park from the Province's list of names",
+  "coverage": "West Kelowna: 19 cards, of 25 places the City lists as beaches. Vernon and Coldstream: 10 cards. Kalamalka Lake Park: 3 cards, from what BC Parks' open data service says of the park (https://bcparks.api.gov.bc.ca/api/protected-areas); the City of Vernon lists some 35 places with a beach for both and for the country round them",
+  "rateLimit": "none published; read once",
+  "updateFrequency": "as they change them",
+  "license": "No licence stated by the two cities and the district; BC Parks' data service is under the Open Government Licence - British Columbia; West Kelowna's disclaimer promises no accuracy",
+  "tested": {
+   "at": "2026-12-30",
+   "result": "HTTP 200: West Kelowna's list and its 25 pages, Vernon's list of beaches, Coldstream's pages on boat launches and on dogs, and BC Parks' record of Kalamalka Lake Park were opened"
+  },
+  "limitations": "What a page does not say is \"not known\" on the card: hours and lifeguards on all of them. Dogs, washrooms and seasons change. Left out: Rotary Beach, 5 m from a reserve (PD-13); Aberdeen Park, which the Province's list calls private; Tronson Road Boat Launch, in Vernon's list, and Westkal Beach, on Coldstream's page on dogs, which are named by a road or an address only; Gellatly Landing, Powers Point and Sunnyside, for which no outline was found at the water; CNR Wharf, which has a card. The dog beach on Gellatly Bay has no page of its own and lies 78 m from a reserve. Vernon's and Coldstream's lists name a dozen small accesses by an address or a road only: they are not placed by guess, and docs/DISCOVERY-DATA.md names them."
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": ["landmarks"],
+  "basis": "recorded",
   "asOf": "2017/2026",
   "credit": "Contains information licensed under the Open Government Licence – British Columbia, the Open Government License – District of Lake Country, the Open Government Licence – Regional District of Central Okanagan and the Open Government Licence – City of Penticton",
   "id": "local-parks",
@@ -801,7 +827,7 @@
   "observedLatency": null,
   "class": "static",
   "status": "baked",
-  "shows": ["o:net-highways"],
+  "shows": ["o:net-highways", "o:net-nodes"],
   "basis": "recorded",
   "asOf": "2026-12-24",
   "credit": "Contains information licensed under the Open Government Licence – British Columbia",
@@ -829,8 +855,8 @@
   "observedLatency": null,
   "class": "static",
   "status": "baked",
-  "shows": ["busstops", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday"],
-  "basis": "scheduled",
+  "shows": ["busstops", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday", "o:net-nodes"],
+  "basis": {"busstops": "scheduled", "o:net-bus-kelowna": "scheduled", "o:net-bus-vernon": "scheduled", "o:net-bus-south": "scheduled", "o:net-bus-sunday": "scheduled", "o:net-bus-no-sunday": "scheduled", "o:net-nodes": "recorded"},
   "asOf": "2026-12-27",
   "credit": "BC Transit is the source of the data",
   "id": "bct-timetables",
@@ -847,7 +873,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200, three files. Trips between 23 pairs of towns on a weekday, a Saturday and a Sunday were counted by two methods, with the same 69 results"
   },
-  "limitations": "Counted on 13, 16 and 17 January 2027; holidays differ, and on Fridays the 97 goes a little more often. A school trip over the bridge is counted with the rest. The lines have to be made again when a timetable ends, Kelowna's first. Towns are the Province's municipal boundaries, and Naramata a circle. Not compared with the printed timetables.",
+  "limitations": "Counted on 13, 16 and 17 January 2027; holidays differ, and on Fridays the 97 goes a little more often. A school trip over the bridge is counted with the rest. The lines have to be made again when a timetable ends, Kelowna's first. Towns are the Province's municipal boundaries, and Naramata a circle. Not compared with the printed timetables. Of the exchanges, one that stood on a reserve by the Province's outlines would be left out.",
   "adapter": "cities/kelowna/bake/network.mjs"
  },
  {
@@ -903,7 +929,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200: all 12 found"
   },
-  "limitations": "Not drawn: they only say in which town a bus stop stands, to count the buses of o:net-bus-sunday and the rest.",
+  "limitations": "Not drawn: they say in which town a bus stop stands, to count the buses of o:net-bus-sunday and the rest, and, with the electoral areas of the regional districts (ABMS_ELECTORAL_AREAS_SP, the same terms, read 2026-12-30), in whose bounds each neighbourhood lies (static/city/gazetteer.json).",
   "adapter": "cities/kelowna/bake/network.mjs"
  },
  {
@@ -1244,7 +1270,7 @@
   "docs": "https://catalogue.data.gov.bc.ca/dataset/local-and-regional-greenspaces",
   "endpoint": "https://openmaps.gov.bc.ca/geo/pub/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=pub:WHSE_BASEMAPPING.GBA_LOCAL_REG_GREENSPACES_SP",
   "dataType": "GeoJSON, areas",
-  "coverage": "Peachland, Summerland, Penticton, Vernon and the regional parks of the Central Okanagan",
+  "coverage": "Peachland, Summerland, Penticton, West Kelowna, Vernon, Coldstream and the regional parks of the Central Okanagan",
   "rateLimit": "a few requests by hand, about once a year",
   "updateFrequency": "2026, by the date on the records",
   "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
@@ -1343,6 +1369,34 @@
   },
   "limitations": "It says where a stream runs, not whether there is water in it. Pipes, ditches and water that is taken out are not in it. Creeks with more than a fifth of their length on reserves, and those that seem to be named in nsyilxcən, are left out. A creek that only touches a reserve is on the map, with its mark at least 30 m outside. Beyond the edge of the map only rivers are named.",
   "adapter": "cities/kelowna/bake/creeks.py"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": ["wineries", "docks"],
+  "basis": "recorded",
+  "asOf": "2026-12-30",
+  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "id": "bc-freshwater-atlas-lakes",
+  "name": "Outlines of the four large lakes",
+  "provider": "GeoBC, Province of British Columbia (Freshwater Atlas)",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-lakes",
+  "endpoint": "https://openmaps.gov.bc.ca/geo/pub/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=pub:WHSE_BASEMAPPING.FWA_LAKES_POLY",
+  "dataType": "GeoJSON, areas; kept coarse, to about 250 m, as `shores` in city.json",
+  "coverage": "Okanagan, Skaha, Kalamalka and Wood lakes",
+  "rateLimit": "one request by hand",
+  "updateFrequency": "seldom",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-30",
+   "result": "HTTP 200: the four lakes, with two ponds of the same name as Wood Lake, which are left out"
+  },
+  "limitations": "Nothing is drawn from it. It says which lake a place is near, so that a card tells its height above that one. Skaha Lake has an outline and no level here, because the map draws it higher than it is.",
+  "adapter": "cities/kelowna/city.json"
  },
  {
   "category": "Environment",

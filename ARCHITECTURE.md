@@ -163,18 +163,19 @@ Where things lie over one another, a click opens the first of these that is ther
 
 1. **A mark** (`mark`): a thing or an event from a feed, or a place such as a winery or a court. The nearest one whose circle, a third larger than drawn, holds the pointer.
 2. **A vehicle** (`vehicle`): a bus, train, plane or boat within 18 pixels, the nearest first.
-3. **A planned building** (`planned`), if it stands before the one that is there today. Buildings are asked about closer than 5 m a pixel.
-4. **A building** (`building`), the first the eye meets. If a place with a card has its name, that card opens.
-5. **A tree** (`tree`) of the city's own inventory, if it stands before the building behind it: closer than 0.8 m a pixel, with the Trees layer on. Only a city with `treelist` has them, and a tree that is not on the list opens nothing: its place and kind are the map's estimate.
-6. **A written name** (`name`) of a place that has a card, within 5 pixels, or 15 for a finger. So a landmark without a building opens by its name.
-7. **A golf course** (`course`), pressed on anywhere inside its outline: the smallest there, closer than 14 m a pixel, with its layer on.
-8. **A trail** (`trail`), within 9 pixels, closer than 60 m a pixel, with its layer on.
+3. **A line of an overlay** (`line`), or a dot of one, within 6 pixels, or 13 for a finger, the nearest first, with its layer on. They are drawn over the city, so they come before what lies under them. Only a layer whose list says what its card is: highways, buses between towns, rail trails, airports, cycling routes and watersheds.
+4. **A planned building** (`planned`), if it stands before the one that is there today. Buildings are asked about closer than 5 m a pixel.
+5. **A building** (`building`), the first the eye meets. If a place with a card has its name, that card opens.
+6. **A tree** (`tree`) of the city's own inventory, if it stands before the building behind it: closer than 0.8 m a pixel, with the Trees layer on. Only a city with `treelist` has them, and a tree that is not on the list opens nothing: its place and kind are the map's estimate.
+7. **A written name** (`name`) of a place that has a card, within 5 pixels, or 15 for a finger. So a landmark without a building opens by its name.
+8. **A golf course** (`course`), pressed on anywhere inside its outline: the smallest there, closer than 14 m a pixel, with its layer on.
+9. **A trail** (`trail`), within 9 pixels, closer than 60 m a pixel, with its layer on.
 
 Nothing there closes the card that is open. On a phone a press beside an open panel puts the panel away, and then opens only a mark or a vehicle. A double click follows a vehicle, or else moves closer.
 
 **Drawn, but not selectable:**
 
-- every overlay, that is each layer whose id begins with `o:`: pipes, highways, bus routes, rail trails, airports and whatever is added that way. Its source, basis and age are in the Layers panel;
+- an overlay, that is a layer whose id begins with `o:`, whose list in `o/meta.json` gives it no `card`. In Kelowna those are the pipes: what may be told of them is an open question for the user (PD-05), so only the Layers panel speaks of them; and the edge of the farmland, whose name in that panel says all there is to say;
 - pictures on the land: `radar`, `wind`, `warmth`, `burned`;
 - ski `lifts` and `runs`: search opens their cards;
 - `traffic`, which is simulated, and `clouds`;

@@ -5,6 +5,7 @@ import { LOCALE, METRIC } from '../../../shared/units.ts';
 import { CITY, type City } from '../../../shared/city.ts';
 import { U } from '../engine/env.ts';
 import type { Engine } from '../engine/engine.ts';
+import { lakeBy } from '../live/shores.ts';
 import { h, svg } from './dom.ts';
 import { Profile } from './profile.ts';
 
@@ -55,8 +56,12 @@ export const areaOff = (l: Spot[]) => { const n = l.length; return (along([...l,
 /** How far out a height is: what the ground was read from, and how steep it is there. Nine in ten were nearer, in the check that the figures come from (docs/KELOWNA.md). */
 export const heightOff = (r: Rule, surveyed: boolean, slope: number) => r.right[surveyed ? 0 : 1][slope < 0.05 ? 0 : 1];
 
+/** How high the water stands at a point: the lake that the gauge moves by its gauge, another lake that the city knows by its own level, or 'unsure' where the map has it at the wrong height; any other water as the map draws it. The outlines of the lakes are coarse: by the shore the water belongs to the lake if the map has it about as high, and a creek or a pond beside it does not. */
+export function surfaceAt(x: number, z: number, o: { tide: number; ground: number; drawn: () => number | null | undefined }, c: Pick<City, 'lake' | 'lakes' | 'shores'> = CITY): number | 'unsure' {
+  const near = c.shores ? lakeBy(x, -z, c, 1000) : null, lies = near && !near.main && near.level !== undefined ? near.level : c.lake?.level, l = near && (near.off === 0 && !near.main || Math.abs(o.ground - (lies ?? NaN)) < 0.75) ? near : null; if (l) return l.main ? o.tide : (l.level ?? 'unsure'); return o.ground < o.tide + 0.5 ? o.tide : (o.drawn() ?? o.ground);
+}
 /** What is said of a measurement: the figure, and the line under it. */
-export function told(mode: Mode, l: Spot[], o: { /** the ground at a point */ high?: (p: Spot) => number; surveyed?: boolean; slope?: number; water?: number | null; loading?: boolean; /** past the edge of the land the map has */ out?: boolean; /** not known (yet) whether it is water */ wet?: 'asked' | 'failed' | null; rule: Rule; metric?: boolean }): { big: string; small: string; part?: boolean } {
+export function told(mode: Mode, l: Spot[], o: { /** the ground at a point */ high?: (p: Spot) => number; surveyed?: boolean; slope?: number; water?: number | 'unsure' | null; loading?: boolean; /** past the edge of the land the map has */ out?: boolean; /** not known (yet) whether it is water */ wet?: 'asked' | 'failed' | null; rule: Rule; metric?: boolean }): { big: string; small: string; part?: boolean } {
   const n = l.length, M = o.metric ?? METRIC;
   if (mode === 'line') {
     if (n < 2) return { big: '', small: n ? 'Now the next point.' : 'Press where the line begins. Points lie on the ground, not on roofs.', part: true }; const off = lineOff(l);
@@ -69,6 +74,7 @@ export function told(mode: Mode, l: Spot[], o: { /** the ground at a point */ hi
   if (!n) return { big: '', small: 'Press where you want the height of the ground.', part: true }; if (o.loading) return { big: '', small: 'The heights are still loading.', part: true };
   if (o.out) return { big: '', small: 'The map has no heights out here. Its land ends before this point.', part: true };
   if (o.wet === 'asked') return { big: '', small: 'Looking whether this is water…', part: true };
+  if (o.water === 'unsure') return { big: '', small: 'This is water. The map draws this lake at another height than it has, so no height is told here.' };
   if (o.water != null) return { big: `${num(M ? o.water : o.water / FT, 1)} ${M ? 'm' : 'ft'}`, small: 'This is water: the height above sea level at which its surface is drawn, not its depth. The real level goes up and down.' };
   const off = Math.round(heightOff(o.rule, !!o.surveyed, o.slope ?? 0) + (o.slope ?? 0) * l[0].off) /* on a slope a point set a little off is higher or lower */, v = o.high!(l[0]); return { big: `${num(M ? v : v / FT, 1)} ${M ? 'm' : 'ft'}`, small: `Above sea level: the ground, not a roof or a treetop. Read from ${o.surveyed ? o.rule.survey : o.rule.rest}, and likely right to within ${M ? off : Math.ceil(off / FT)} ${M ? 'm' : 'ft'}.${o.wet === 'failed' ? ' Whether this is water could not be looked up.' : ''}` };
 }
@@ -84,7 +90,7 @@ export interface Bench {
 export class Measure {
   button = h('button', { class: 'ib rule', id: 'b-measure', title: 'Measure a distance, an area or a height', 'aria-label': 'Measure a distance, an area or a height', 'aria-pressed': 'false', onclick: () => (this.on ? this.end() : this.start()) }, svg(ICON, 22));
   on = false; mode: Mode = 'line'; spots: Spot[] = []; private bar: HTMLElement | null = null; private big = h('output'); private small = h('p'); private tabs: HTMLElement[] = []; private undo!: HTMLButtonElement; private copy!: HTMLButtonElement; private stage: SVGSVGElement | null = null; private seen = ''; private v = new THREE.Vector3();
-  private asked = 0; private water: number | null = null; private wet: 'asked' | 'failed' | null = null; private back: ReturnType<typeof setTimeout> | undefined; private say = '';
+  private asked = 0; private water: number | 'unsure' | null = null; private wet: 'asked' | 'failed' | null = null; private back: ReturnType<typeof setTimeout> | undefined; private say = '';
   private profile = new Profile({ high: (x, z) => (this.outside({ x, z }) ? null : this.high(x, z)), wet: (l) => this.o.en.city.onWaterAll(l), pick: () => {} });
   /** which point of the line lies nearest to a place on the screen, within a finger's width */
   private nearest(cx: number, cy: number): number { const r = this.o.en.canvas.getBoundingClientRect(), m = this.o.en.rig.cam; let b = -1, d = 24; this.profile.s.forEach((p, i) => { const q = this.put(p.x, p.z, m, r.width, r.height), e = q ? Math.hypot(q[0] - cx + r.left, q[1] - cy + r.top) : 99; if (e < d) { d = e; b = i; } }); return b; }
@@ -118,7 +124,7 @@ export class Measure {
   private changed() {
     const p = this.spots[0], run = ++this.asked, { city } = this.o.en; this.water = null; this.wet = this.mode === 'height' && p && city.exact && !this.outside(p) ? 'asked' : null; this.profile.set(this.mode === 'line' && city.exact ? this.spots : null); this.tell();
     if (this.mode === 'area' || !p) return; if (!city.exact) city.whenExact(() => { if (run === this.asked && this.on) this.changed(); });
-    if (this.mode !== 'height' || !this.wet) return; city.onWater(p.x, p.z).then((wet) => { if (run !== this.asked) return; this.wet = null; if (!wet) { this.tell(); return; } const big = U.uTide.value, y = this.high(p.x, p.z); this.water = y < big + 0.5 ? big : (city.water(p.x, p.z, 400) ?? y); this.tell(); }, () => { if (run === this.asked) { this.wet = 'failed'; this.tell(); } });
+    if (this.mode !== 'height' || !this.wet) return; city.onWater(p.x, p.z).then((wet) => { if (run !== this.asked) return; this.wet = null; if (!wet) { this.tell(); return; } this.water = surfaceAt(p.x, p.z, { tide: U.uTide.value, ground: this.high(p.x, p.z), drawn: () => city.water(p.x, p.z, 400) }); this.tell(); }, () => { if (run === this.asked) { this.wet = 'failed'; this.tell(); } });
   }
   private tell() {
     const p = this.spots[0], t = told(this.mode, this.spots, { rule: this.o.rule, high: (q) => this.high(q.x, q.z), surveyed: !!p && this.o.rule.surveyed.includes(this.o.hood(p.x, p.z) ?? ''), slope: p && this.slope(p), water: this.water, wet: this.wet, out: !!p && this.outside(p), loading: !this.o.en.city.exact });

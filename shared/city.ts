@@ -44,6 +44,12 @@ export interface City {
    * its date. Lakes that are joined share an entry. A lake that is not here lies half a metre under the ground at its edge. Bake again after changing it.
    */
   lakes?: { names: string[]; level: number; basis: 'gauge' | 'surveyed' | 'estimated'; source: string; date: string }[];
+  /**
+   * The shores of the lakes a height or a level is told of, by name: x, n, x, n in metres from the centre, a coarse outline (a few hundred metres off is
+   * fine). A place is told its height above the lake it is near, and nothing of a lake 40 km away. Only the first of the names in `lake` has the level that
+   * is given there; a further one is drawn with it, and is told no level. Left out, every place is near `lake`.
+   */
+  shores?: Record<string, number[]>;
   /** where aircraft are asked for: a point and a radius in nautical miles. Left out, the centre and 40. */
   air?: { lat: number; lon: number; nm: number };
   /** the model drawn for a kind of ship, by AIS class: { "cargo": "bulk" } where cargo ships are mostly bulk carriers */
@@ -157,7 +163,7 @@ export interface City {
    * out), found by search and by a press near the name, and told of on one card, which is also that of a building or a hand-built
    * model of the same name.
    */
-  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** the rock it is made of, by the map in `rocks` */ rock?: string; /** who else is named in that line, and their page */ rockToo?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative'; /** it lies on the ground, as letters on a hillside do: its card gives no height */ lies?: true; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
+  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** the rock it is made of, by the map in `rocks` */ rock?: string; /** who else is named in that line, and their page */ rockToo?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative' | /* some of it was measured or mapped, and some is a reading */ 'partly'; /** it lies on the ground, as letters on a hillside do: its card gives no height */ lies?: true; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
   labels?: {
     /** names drawn on water and other open ground: [name, x, z, most kilometres of camera distance it shows at] */
     water?: [string, number, number, number][];
@@ -174,8 +180,11 @@ export interface City {
     /** the feed of weather warnings, by id, whose silence has to be said, and where the warnings themselves are */ warnings?: { source: string; name: string; url: string };
     /** said of a neighbourhood's outline while it is picked, but for those in `not`, whose outline has another maker */ outline?: { says: string; not: string[] };
     /** where building shapes come from, inside the core model and outside it */
+    /** said on the card of a lake: how deep it is and what its bed is like is estimated, or who measured it */ depth?: string;
     buildingCore?: string; buildingRest?: string;
     form?: string;
+    /** after the description in About: what moves here, how it is known and how far behind it is, in the words of shared/known.ts */
+    about?: string;
     /** the Sources paragraph: strings, and [label, address] pairs for links */
     credits?: (string | [string, string])[];
     /** a short credit line kept on the map at all times, the same way: [["© OpenStreetMap contributors", "https://…"], "City of Toronto"] */
@@ -337,9 +346,12 @@ export function check(c: any, id: string): City {
     if (!Array.isArray(l?.names) || !l.names.length || !l.names.every(text) || !num(l.level, -500, 9000) || !['gauge', 'surveyed', 'estimated'].includes(l.basis) || !text(l.source) || !text(l.date)) bad('each of "lakes" needs its "names", its "level" in metres above sea level, its "basis" (gauge, surveyed or estimated), its "source" and its "date"');
     for (const n of l.names) { if (said.has(n)) bad(`"lakes": ${n} has two levels`); said.add(n); }
   }
+  if (c.shores !== undefined && (!c.shores || typeof c.shores !== 'object' || Array.isArray(c.shores))) bad('"shores" is a list of outlines by the name of the lake');
+  for (const [n, l] of Object.entries(c.shores ?? {})) { if (!Array.isArray(l) || l.length < 6 || l.length % 2 || !l.every((v) => num(v, -500000, 500000))) bad(`"shores": ${n} needs at least three points, each as metres east and metres north of the centre`); if (!said.has(n)) bad(`"shores": ${n} is in neither "lake" nor "lakes"`); }
   const no = c.text?.notice;
   if (no !== undefined && !(typeof no === 'string' && no.trim())) bad('"text.notice" is a sentence or two of text');
   const land = c.text?.land;
+  if (c.text?.about !== undefined && !(typeof c.text.about === 'string' && c.text.about.trim())) bad('"text.about" is a sentence or two of text');
   if (land !== undefined && !(typeof land === 'string' && land.trim())) bad('"text.land" is a sentence or two of text');
   const sh = c.text?.short, wa = c.text?.warnings;
   if (sh !== undefined && !(sh && typeof sh === 'object' && !Array.isArray(sh) && Object.values(sh).every((x) => typeof x === 'string' && x))) bad('"text.short" is { short name: name on the map }');
@@ -368,7 +380,7 @@ export function check(c: any, id: string): City {
     && (s.at === undefined || (Array.isArray(s.at) && s.at.length === 2 && s.at.every(Number.isFinite))) && (s.then === undefined || (Array.isArray(s.then) && s.then.length === 2 && day(s.then[0]) && hrs(s.then[1])))
     && (s.nights === undefined || (num(s.nights?.until, 0, 24) && names(s.nights.lifts) && Array.isArray(s.nights.days) && s.nights.days.every((d: unknown) => Number.isInteger(d) && num(d, 0, 6)) && (s.nights.also ?? []).every(day)));
   if (c.ski !== undefined && !(Array.isArray(c.ski) ? c.ski.length > 0 && c.ski.every((s: any) => hill(s) && s.at) : hill(c.ski))) bad('"ski" needs a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first; "lifts" gives hours by name, "then" other hours from a date on, "nights" the lifts, the hour and the days (0 is Sunday) of night skiing. Of several hills each needs "at"');
-  if (c.landmarks !== undefined && !(Array.isArray(c.landmarks) && c.landmarks.every((m: any) => typeof m?.name === 'string' && m.name && typeof m.kind === 'string' && m.kind && Array.isArray(m.at) && m.at.length === 2 && m.at.every(Number.isFinite) && (m.km === undefined || m.km > 0) && (m.about === undefined || typeof m.about === 'string') && (m.drawn === undefined || typeof m.drawn === 'string') && (m.shape === undefined || m.shape === 'representative') && (m.link === undefined || (Array.isArray(m.link) && typeof m.link[0] === 'string' && web(m.link[1])))))) bad('"landmarks" is a list, each with a "name", a "kind" and its place "at" [metres east, metres north]; "km", "about", "link" [text, https address], "drawn" and "shape" ("representative") are optional');
+  if (c.landmarks !== undefined && !(Array.isArray(c.landmarks) && c.landmarks.every((m: any) => typeof m?.name === 'string' && m.name && typeof m.kind === 'string' && m.kind && Array.isArray(m.at) && m.at.length === 2 && m.at.every(Number.isFinite) && (m.km === undefined || m.km > 0) && (m.about === undefined || typeof m.about === 'string') && (m.drawn === undefined || typeof m.drawn === 'string') && (m.shape === undefined || m.shape === 'representative' || m.shape === 'partly') && (m.link === undefined || (Array.isArray(m.link) && typeof m.link[0] === 'string' && web(m.link[1])))))) bad('"landmarks" is a list, each with a "name", a "kind" and its place "at" [metres east, metres north]; "km", "about", "link" [text, https address], "drawn" and "shape" ("representative" or "partly") are optional');
   if (c.look !== undefined && c.look !== 'natural') bad('"look" is "natural", or left out');
   if (c.rinks !== undefined && !(Array.isArray(c.rinks) && c.rinks.every((r: any) => typeof r?.name === 'string' && r.name && [r.at, r.size].every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) && r.size[0] >= r.size[1] && r.size[1] > 4 && Number.isFinite(r.bearing) && Array.isArray(r.season) && r.season.length === 2 && r.season.every(day) && r.season[0] < r.season[1] && hrs(r.hours)))) bad('"rinks" is a list of rinks, each with a "name", its middle "at" [metres east, metres north], its "size" [length, width], the "bearing" of its length, a "season" of two dates (YYYY-MM-DD) and "hours" of two decimal hours, the earlier first');
   if (c.devices !== undefined) {

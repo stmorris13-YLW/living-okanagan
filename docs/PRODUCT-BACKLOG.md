@@ -111,7 +111,7 @@ Regional coverage, neighbourhood detail, terrain, buildings, shorelines, vegetat
 | [MAP-011](#map-011--neighbourhood-detail-expansion) | Neighbourhood detail expansion | P1 | XL | assessment first | proposed |
 | [MAP-012](#map-012--terrain-and-elevation-explorer) | Terrain and elevation explorer | P2 | L | assessment first | proposed |
 | [MAP-013](#map-013--regional-building-intelligence) | Regional building intelligence | P2 | XL | assessment first | proposed |
-| [MAP-014](#map-014--shoreline-and-lake-geography-improvements) | Shoreline and lake geography improvements | P1 | L | assessment first | proposed |
+| [MAP-014](#map-014--shoreline-and-lake-geography-improvements) | Shoreline and lake geography improvements | P1 | L | assessment first | in_progress |
 | [MAP-015](#map-015--forest-and-vegetation-detail) | Forest and vegetation detail | P2 | L | assessment first | proposed |
 | [MAP-016](#map-016--geological-and-natural-features) | Geological and natural features | P3 | L | assessment first | proposed |
 
@@ -123,7 +123,7 @@ Parks, beaches, trails, cycling, community amenities, points of interest, campin
 |---|---|---|---|---|---|
 | [MAP-017](#map-017--regional-parks-and-conservation) | Regional parks and conservation | P1 | M | assessment first | in_progress |
 | [MAP-018](#map-018--beaches-and-waterfront-discovery) | Beaches and waterfront discovery | P1 | M | assessment first | in_progress |
-| [MAP-019](#map-019--hiking-and-walking-network) | Hiking and walking network | P1 | L | assessment first | proposed |
+| [MAP-019](#map-019--hiking-and-walking-network) | Hiking and walking network | P1 | L | assessment first | in_progress |
 | [MAP-020](#map-020--cycling-and-active-transportation) | Cycling and active transportation | P1 | L | assessment first | proposed |
 | [MAP-021](#map-021--community-amenities-and-facilities) | Community amenities and facilities | P1 | M | assessment first | proposed |
 | [MAP-022](#map-022--regional-points-of-interest) | Regional points of interest | P2 | M | assessment first | proposed |
@@ -198,7 +198,7 @@ Both belong to E02 — Geographic completeness. They stand here so that the numb
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-058](#map-058--surveyed-ground-for-the-whole-region) | Surveyed ground for the whole region | P1 | L | assessment first | proposed |
-| [MAP-059](#map-059--places-and-their-official-boundaries) | Places and their official boundaries | P1 | M | assessment first | proposed |
+| [MAP-059](#map-059--places-and-their-official-boundaries) | Places and their official boundaries | P1 | M | assessment first | in_progress |
 
 ### Added on 29 December 2026
 
@@ -277,7 +277,7 @@ Accepted when:
 | Value and outcome | Click anything and get the same kind of answer: what it is, what is known, how it is known, how old that is and who says so. |
 | Scope | One panel shape for every kind of feature; a stated order for what a click selects when things overlap; basis, source and age in the same place on each; related actions; what is near. |
 | Not included | New facts about features; editing; comments or reviews by visitors. |
-| What exists today | In Kelowna everything one clicks opens the same card, with one line under the name for how it is known, how old that is and who says so; pressed, it lists every source. What a click selects, and in which order, is in [ARCHITECTURE.md](../ARCHITECTURE.md) and has a test. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Lines and dots of overlays still open nothing. The other cities keep their cards. |
+| What exists today | In Kelowna everything one clicks opens the same card, with one line under the name for how it is known, how old that is and who says so; pressed, it lists every source. What a click selects, and in which order, is in [ARCHITECTURE.md](../ARCHITECTURE.md) and has a test. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Highways, buses between towns, rail trails, airports, cycling routes and watersheds open the same card where they are pressed: built by [WS-CLARITY](workstreams/WS-CLARITY.md), not yet on main. The pipes do not, until PD-05 is decided. The other cities keep their cards. |
 | Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-02 |
 | Data | Needs source and basis for baked features, which today are described for the map as a whole and not for each feature. |
 | Technical | **Start from `web/src/ui/place.ts`; do not write another card.** What remains is to bring live things, buildings and overlays to the same structure, and to state the picking order. Text from feeds goes through `textContent`, as now. |
@@ -552,12 +552,12 @@ Accepted when:
 |---|---|
 | Epic | E02 — Geographic completeness |
 | Priority and effort | P1, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | The lakes, which the region is known for, look and behave as they do. |
 | Scope | Shores of all lakes in the map, each at its own level; depth where it is published; shoreline types; islands, points and creek mouths. |
 | Not included | Beaches, washrooms and launches (WS-BEACHES); docks and marinas (WS-COURTS); swimming advice. |
-| What exists today | Okanagan Lake follows its gauge. Skaha Lake is drawn as part of the same lake, about 3.4 m too high. Wood and Kalamalka Lakes, one water, are drawn 1.5 m apart, and of 150 lakes surveyed by laser 113 are more than 1 m out: [the assessment](LAKES-ASSESSMENT.md). Depth is only an estimate from the distance to shore. |
+| What exists today | Okanagan Lake follows its gauge. Skaha Lake is drawn as part of the same lake, about 3.4 m too high. Wood and Kalamalka Lakes, one water, are drawn 1.5 m apart, and of 150 lakes surveyed by laser 113 are more than 1 m out: [the assessment](LAKES-ASSESSMENT.md). Depth is only an estimate from the distance to shore, and the page says so. A card tells a height above the lake the place is near, by its name, and none near Skaha Lake or in the hills (Q101). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, not yet on main. |
 | Depends on | Hard: none. Soft: MAP-010. Shared: SI-04, SI-05, SI-09. Data: lake depths: no source verified |
 | Data | Lake level from the Water Survey of Canada, in use. Levels of 158 waters: the federal laser survey. Depth: scanned maps under the open licence of the Province, not opened yet ([sources](LAKES-ASSESSMENT.md#sources-tested)). |
 | Technical | One lake level for the whole engine today. WS-COURTS and WS-BEACHES each need a level for each lake; that has to be one function, agreed before this starts. |
@@ -656,7 +656,7 @@ Accepted when:
 | Value and outcome | People find a beach that suits them: sand or stones, washrooms, dogs, boat launch. |
 | Scope | Finding and comparing public beaches and waterfront access along all lakes in the map, using shapes and facts that exist. |
 | Not included | Drawing Kelowna's beaches, washrooms and launches, which WS-BEACHES does; lifeguard or water-safety advice. |
-| What exists today | Six public beaches of Penticton have a card, each saying what is not known, such as lifeguards and washrooms. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Sudbury Beach waits for the user. WS-BEACHES has cards for ten Kelowna beaches and washrooms on its branch. |
+| What exists today | Six public beaches of Penticton have a card, each saying what is not known, such as lifeguards and washrooms. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Sudbury Beach waits for the user. WS-BEACHES has cards for ten Kelowna beaches and washrooms on its branch. West Kelowna's 17 public beaches and 2 boat launches have a card each, from the City's own page of each (Q099). Vernon, Coldstream and Kalamalka Lake Park have 10 beaches and 3 launches with a card (Q100). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, not yet on main. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010, MAP-029, MAP-051. Shared: SI-02, SI-07, SI-08, SI-09. Data: beach facts outside Kelowna: not collected |
 | Data | Facts for beaches outside Kelowna are not collected. Water quality for swimming: see MAP-029. |
 | Technical | A view over facts held by WS-BEACHES; agree on their format with it before starting. |
@@ -676,12 +676,12 @@ Accepted when:
 |---|---|
 | Epic | E03 — Regional discovery |
 | Priority and effort | P1, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | People choose a walk by length, climb and surface, and see where it goes. |
 | Scope | A connected network of hiking and walking trails, with length, climb, surface and managing body, and a profile for each. |
 | Not included | Turn-by-turn navigation, conditions reports by visitors, difficulty ratings of our own making. |
-| What exists today | Paths are drawn, and 370 named trails have marks and cards. 24 say the length that their owner gives, all of the Central Okanagan district; [elsewhere it waits](DISCOVERY-DATA.md). |
+| What exists today | Paths are drawn, and 370 named trails have marks and cards. 24 say the length that their owner gives, all of the Central Okanagan district; [elsewhere it waits](DISCOVERY-DATA.md). Each card shows the climb and the heights along the trail, reckoned from the ground of the map and marked as estimated (Q103, by [WS-CLARITY](workstreams/WS-CLARITY.md), 30 December 2026, not yet on main). |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-012. Shared: SI-04, SI-07, SI-12. Data: official trail data: not tested |
 | Data | OpenStreetMap by way of Overture, in use. Official trail data of the authorities: leads, not tested. Unofficial trails exist in the map data and need a rule. |
 | Technical | Starts from `outdoors.json` and `web/src/live/trails.ts`. Length and climb are computed from the ground heights. |
@@ -1052,7 +1052,7 @@ Accepted when:
 | Value and outcome | People understand how the region connects: roads, buses, airports, paths and water. |
 | Scope | One view of all modes with their main nodes and connections between communities. |
 | Not included | Trip planning; live detail that belongs to MAP-035 and MAP-036. |
-| What exists today | Highways, buses between towns in three systems, where a bus runs on a Sunday, rail trails and airports as layers, each with its source and date, and a tour of six stops, "valley-connects". Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Beside them the live buses, aircraft and highway conditions there were. |
+| What exists today | Highways, buses between towns in three systems, where a bus runs on a Sunday, rail trails and airports as layers, each with its source and date, and a tour of six stops, "valley-connects". Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Beside them the live buses, aircraft and highway conditions there were. They lie side by side where they share a road, a bus line broken and thicker the more often one goes, with six named nodes and a key that names what is missing: built by [WS-CLARITY](workstreams/WS-CLARITY.md), not yet on main. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-020, MAP-035, MAP-036. Shared: SI-03. Data: intercity services: no source verified |
 | Data | BC Transit, DriveBC and OpenStreetMap, in use. Intercity buses: no usable source, and [the assessment](TRANSPORT-NETWORK.md) says why. The user decided on 29 December 2026 to leave them as a gap that is named. |
 | Technical | A combination of layers that exist, on the MAP-002 foundation. |
@@ -1447,7 +1447,7 @@ Accepted when:
 | Value and outcome | People can tell at a glance whether what they see is current. |
 | Scope | The age of each layer and figure, with limits for "current", "late" and "stopped" by source; a summary for the whole map. |
 | Not included | Alerting staff (MAP-054); fixing feeds. |
-| What exists today | Each baked record says what time it describes, or that it is not known; each live one has limits after which it is late or stopped. Shown under each layer and on each card in Kelowna. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. The one line on the state of all feeds (D5) is not built. The limits are to be looked at again at the end of January 2027 (D4). |
+| What exists today | Each baked record says what time it describes, or that it is not known; each live one has limits after which it is late or stopped. Shown under each layer and on each card in Kelowna. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026. The line at the foot of the page names what has stopped (D5): built by [WS-CLARITY](workstreams/WS-CLARITY.md), not yet on main. The limits are to be looked at again at the end of January 2027 (D4). |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-11 |
 | Data | `/api/sources`; dates of baked sources need to be collected. |
 | Technical | Extends the status line and cards. A baked date belongs in the source record. |
@@ -1472,7 +1472,7 @@ Accepted when:
 | Value and outcome | Nobody mistakes a guess for a measurement. |
 | Scope | One vocabulary and one look for observed, estimated, scheduled, historical, simulated and representative, on cards, layers, legends and the map itself. |
 | Not included | New data; changing what is estimated. |
-| What exists today | Six words for how a thing is known, with a sign each, in `shared/known.ts`: observed, recorded, estimated, scheduled, historical, simulated. They stand on cards, layers and keys, not on the map's surface (D3). Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Not done: the signs in About and on the keys everywhere, the texts in the agreed words, and the test with visitors: steps 6 to 8 of [the assessment](DATA-TRUST.md#the-steps). |
+| What exists today | Six words for how a thing is known, with a sign each, in `shared/known.ts`: observed, recorded, estimated, scheduled, historical, simulated. They stand on cards, layers and keys, not on the map's surface (D3). Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026. About, every key, and the texts of landmarks speak in them too: built by [WS-CLARITY](workstreams/WS-CLARITY.md), not yet on main. Not done: the test with visitors, step 8 of [the assessment](DATA-TRUST.md#the-steps), which is the user's to hold (D8). |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-02, SI-11 |
 | Data | None. |
 | Technical | Join two vocabularies: `Basis` in `shared/model.ts` and `shape` in `place.ts`. The certainty of notices (observed, correlation, inferred) is a third. |
@@ -1572,7 +1572,7 @@ Accepted when:
 | Value and outcome | When a source fails, the rest of the map works and the visitor knows. |
 | Scope | A review of every feed and on-demand request for failure, delay and bad data; the message shown; tests with saved failures. |
 | Not included | New sources; paid fallbacks. |
-| What exists today | Feeds are isolated, back off, keep the last good result and expire, counted from the reading. Every feed was tried with eight kinds of bad answer: [what happens when a feed fails](FEED-FAILURES.md). Built by [WS-BATCH](workstreams/WS-BATCH.md), live since 29 December 2026. The page still shows some figures without their age. |
+| What exists today | Feeds are isolated, back off, keep the last good result and expire, counted from the reading. Every feed was tried with eight kinds of bad answer: [what happens when a feed fails](FEED-FAILURES.md). Built by [WS-BATCH](workstreams/WS-BATCH.md), live since 29 December 2026. A figure on the map over two hours old is faint and says its age, and a radar picture that fails is asked for once more (Q102). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, not yet on main. |
 | Depends on | Hard: none. Soft: MAP-050, MAP-054 |
 | Data | Saved responses, including broken ones. |
 | Technical | Adapter tests in the style of `cities/kelowna/tests/`. No contact with providers in tests. |
@@ -1669,12 +1669,12 @@ Accepted when:
 |---|---|
 | Epic | E02 — Geographic completeness |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | A place is called what it is called, lies where it lies, and nobody mistakes an outline we drew for an official one. |
 | Scope | One list of the valley's places: official name and its source, kind of place, whose it is, and its official outline where one is published. The outlines worked out by the map are kept apart and marked. Municipal neighbourhood outlines where their terms allow. |
 | Not included | Drawing a border nobody publishes; property lines; the borders of First Nations' territories; anything about reserves before their communities have been consulted (PD-13). |
-| What exists today | 111 areas in `areas.geojson`: four outlines from the City of Kelowna, two from OpenStreetMap, the rest worked out from where houses stand. Their municipality, kind and official name were looked up for [the table of areas](GEOGRAPHIC-PROGRAMME.md#the-areas). |
+| What exists today | 112 areas in `areas.geojson`: four outlines from the City of Kelowna, two from OpenStreetMap, the rest worked out from where houses stand. Their municipality, kind and official name were looked up for [the table of areas](GEOGRAPHIC-PROGRAMME.md#the-areas). 106 areas have an entry with official name, kind and municipality, made by a script from the Province's open Gazetteer and legal borders; the picked neighbourhood says it, search finds the official name, and an outline the map drew itself is broken: built by [WS-CLARITY](workstreams/WS-CLARITY.md), not yet on main. No official border is drawn. |
 | Depends on | Hard: none. Soft: MAP-010, MAP-049. Shared: SI-06, SI-08. Data: terms of the Province's boundary sets: not read; municipal neighbourhood outlines: not tested. Decisions: PD-13 |
 | Data | Municipalities, regional districts and electoral areas of the Province of BC: open, [terms read on 29 December 2026](PLACES-AND-BOUNDARIES.md). BC Geographical Names itself is "Access Only"; the Gazetteer is open. West Kelowna's outlines are not to be used, the user decided. |
 | Technical | `areas.geojson` feeds the bake, the lights, the close-up settings and the audit. Changing an outline needs a map release and changes the audit's grades. A new area needs its region in the same commit. |

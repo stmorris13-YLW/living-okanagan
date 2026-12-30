@@ -3,6 +3,8 @@ import type { Ripe } from '../live/farms.ts';
 import { licence, type Photo } from '../live/photos.ts';
 import { fold } from './search.ts';
 import { METRIC } from '../../../shared/units.ts';
+import type { Climb } from '../live/climb.ts';
+import { climbPart } from './climb.ts';
 import { h, safeUrl, svg } from './dom.ts';
 
 /** Where a thing was read: the words, and the page if there is one. */
@@ -17,6 +19,7 @@ export interface PlaceCard {
   /** and what is seldom wanted, after them */ last?: [string, () => void][];
   /** its own site */ site?: string;
   rows?: [string, string | number | null | undefined][];
+  /** how much a way climbs, with the heights along it: an estimate, and shown as one */ climb?: Climb | null;
   /** what is drawn here without being known: simulated, guessed, our own model */ drawn?: string;
   /** where the facts were read */ from?: From;
   /** how far off to look at it from, in metres */ dist?: number;
@@ -83,7 +86,7 @@ export function placeCard(p: Poi, o: Around): Node[] {
     top: [t?.img && h('img', { class: 'stopimg', src: t.img[0], alt: t.img[1] || '', loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).remove() }), o.photo],
     say: say.map((q) => h('p', {}, q)), open, live: o.live,
     acts: t ? undefined : [...(c.acts ?? []).map(([n, f, first]) => h('button', { class: first ? 'pri' : '', onclick: () => { f(); o.done(); } }, n)), h('button', { onclick: o.go }, 'Go there'), site ? h('a', { href: site, target: '_blank', rel: 'noopener noreferrer' }, 'Website', svg(OUT, 11, 'out')) : null, ...(c.last ?? []).map(([n, f]) => h('button', { onclick: () => { f(); o.done(); } }, n))],
-    rows, parts: o.parts, small, end: o.end, fold: t ? undefined : o.fold,
+    rows, parts: [c.climb && climbPart(c.climb), ...(o.parts ?? [])], small, end: o.end, fold: t ? undefined : o.fold,
   });
 }
 /** What the button that opens a short card is called, by what it opens; null when there is nothing to open. */
@@ -95,9 +98,9 @@ export function cardFor(l: Poi[], name: string, x: number, z: number, near = 500
 }
 /** The landmark that a peak's name stands for: the peak itself, or the park on it. Its point may be at a trailhead, some way from the top. */
 export const onPeak = (n: string, x: number, z: number, marks: Poi[]): Poi | undefined => marks.filter((m) => fold(m.n).startsWith(fold(n)) && Math.hypot(m.x - x, m.z - z) < 800).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
-/** The card of a landmark from the city's own list. One that does not say so in "shape" is taken at the word of its text: that its shape is a reading, not a survey, or that something else there is representative, is said beside its kind too. */
+/** The card of a landmark from the city's own list. Whose form is drawn is said in "shape", and beside its kind; a test holds the text and the field together. */
 export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null, rocks?: City['rocks']): PlaceCard {
-  const told = `${m.about ?? ''} ${m.drawn ?? ''}`; return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(told) ? 'representative' : /\brepresentative\b/i.test(told) ? 'partly' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, lies: m.lies, ...(m.rock ? { rows: [['Rock', m.rock]] } : {}), from: m.link || m.rock ? [...(m.link ? [m.link] : []), ...(m.rock && rocks ? [rocks, ...(m.rockToo ? [m.rockToo] : [])] : [])] : undefined };
+  return { shape: m.shape, text: m.about, open: open ?? undefined, drawn: m.drawn, lies: m.lies, ...(m.rock ? { rows: [['Rock', m.rock]] } : {}), from: m.link || m.rock ? [...(m.link ? [m.link] : []), ...(m.rock && rocks ? [rocks, ...(m.rockToo ? [m.rockToo] : [])] : [])] : undefined };
 }
 /** The card of a place that two lists tell of: what the first says goes first, and nothing the second knows is left out. */
 export function both(a: PlaceCard, b: PlaceCard): PlaceCard {
