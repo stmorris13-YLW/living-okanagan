@@ -15,7 +15,7 @@
 | Session | `session_01VtiR9S6BsxU6hh634NPs27` |
 | Worktree | the session's own container |
 | Agreed shared files | none |
-| Modifies | `web/src/main.ts` `web/src/ui/app.ts` `web/src/live/late.ts` `web/src/live/citytrees.ts` `web/src/live/outdoors.ts` `docs/WORK-QUEUE.md` |
+| Modifies | `web/src/main.ts` `web/src/ui/app.ts` `web/src/live/late.ts` `web/src/live/citytrees.ts` `web/src/live/outdoors.ts` `cities/kelowna/tests/weight.test.ts` `docs/WORK-QUEUE.md` |
 | Depends on | nothing |
 | Tests | not yet |
 | Next action | make the two fixes |
