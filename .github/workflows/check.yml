@@ -74,6 +74,29 @@ jobs:
       - name: Compose file is valid
         run: docker compose config -q
 
+  # The bake's own tests, each one there is. They need no map and no download: what they measure they make up, or it is in the
+  # repository. About two minutes, most of it Kelowna's test_terrain.py.
+  bake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/bake/requirements.txt
+      - run: pip install -q -r tools/bake/requirements.txt
+      - name: Every test of the bake
+        env:
+          PYTHONPATH: tools/bake
+        run: |
+          bad=''
+          for f in tools/bake/test_*.py cities/*/bake/test_*.py; do
+            case $f in cities/*) city=${f#cities/}; export CITY=${city%%/*};; esac
+            echo "::group::$f"; python "$f" || bad="$bad $f"; echo '::endgroup::'
+          done
+          if [ -n "$bad" ]; then echo "::error::did not pass:$bad"; exit 1; fi
+
   image:
     runs-on: ubuntu-latest
     steps:
@@ -110,7 +133,7 @@ jobs:
   # One name for all of the above, whatever cities there are: what GitHub's protection of main can ask for
   passed:
     if: always()
-    needs: [cities, city, scripts, image, governance]
+    needs: [cities, city, scripts, bake, image, governance]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed, or had nothing to do here
