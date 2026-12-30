@@ -74,7 +74,7 @@ export function report(scans, ours, { without = [], failed = [], onlyNew = false
   }
   const sources = {}; for (const [, i] of rows) if (i.area === 'Sources') (sources[`${i.in[0]}:${i.path}`] ??= []).push(i.text()); const names = Object.keys(sources).sort();
   if (names.length) out.push('## Sources in use', '', 'By the registry that has the record, with its licence, limits and address.', '', ...names.map((n) => `- \`${n}\`: ${sources[n].join('; ')}`), '');
-  const odd = scans.filter((s) => s.shared < 20);
+  const odd = scans.filter((s) => s.shared < 20 && !(onlyNew && s.was === s.commit));
   if (odd.length) out.push('## Built another way', '', 'Not made from the shared engine, so nothing above compares them. Read their README and change log.', '', ...odd.map((s) => `- ${s.label}: \`${s.dir}\``), '');
   if (without.length) out.push('## No code published', '', 'Only what the list says of them.', '', ...without.map((p) => `- ${p.city}, ${plain(p.title)} (${plain(p.url)}): ${plain(p.summary, 400)}`), '');
   out.push('## Where it was read', '', '| Repository | Commit | Date | Own change log | Other branches |', '|---|---|---|---|---|',
@@ -111,10 +111,12 @@ async function keysAt(dir, sha) {
   } catch { return undefined; }
 }
 
+/** what a project without code is noted under */
+const bare = (p) => `${p.city}: ${p.title}`;
 async function main(argv) {
-  const where = join(DIR, 'read.json'), seen = existsSync(SEEN) ? JSON.parse(readFileSync(SEEN, 'utf8')) : { read: {} };
+  const fewer = argv.includes('--new'), where = join(DIR, 'read.json'), seen = existsSync(SEEN) ? JSON.parse(readFileSync(SEEN, 'utf8')) : { read: {} };
   if (argv.includes('seen')) {
-    const r = JSON.parse(readFileSync(where, 'utf8')); writeFileSync(SEEN, JSON.stringify({ on: r.on, read: { ...seen.read, ...r.read } }, null, 1) + '\n'); console.log(`${SEEN}: ${Object.keys(r.read).length} branches noted as read on ${r.on}.`); return;
+    const r = JSON.parse(readFileSync(where, 'utf8')); writeFileSync(SEEN, JSON.stringify({ on: r.on, read: { ...seen.read, ...r.read } }, null, 1) + '\n'); console.log(`${SEEN}: ${Object.keys(r.read).length} branches and places without code noted as read on ${r.on}.`); return;
   }
   const res = await fetch(LIST, { signal: AbortSignal.timeout(30e3) }); if (!res.ok) throw new Error(`${LIST}: HTTP ${res.status}`);
   const own = /github\.com\/([\w.-]+\/[\w.-]+?)(?:\.git)?\s*$/.exec(await git(['remote', 'get-url', 'origin']))?.[1].toLowerCase(), all = projects(await res.json(), own);
@@ -133,8 +135,8 @@ async function main(argv) {
     } catch (e) { failed.push(`${slug}: ${plain(e.message)}`); }
   });
   scans.sort((a, b) => a.label.localeCompare(b.label)); const out = join(DIR, 'found.md');
-  writeFileSync(out, report(scans, ours, { without: all.filter((p) => !p.repo), failed: failed.sort(), onlyNew: argv.includes('--new'), date }));
-  writeFileSync(where, JSON.stringify({ on: date, read: Object.fromEntries(scans.map((s) => [s.label, s.commit])) }));
+  writeFileSync(out, report(scans, ours, { without: all.filter((p) => !p.repo && !(fewer && seen.read[bare(p)])), failed: failed.sort(), onlyNew: fewer, date }));
+  writeFileSync(where, JSON.stringify({ on: date, read: Object.fromEntries([...scans.map((s) => [s.label, s.commit]), ...all.filter((p) => !p.repo).map((p) => [bare(p), 'no code'])]) }));
   const moved = scans.filter((s) => s.was && s.was !== s.commit).length, fresh = scans.filter((s) => !s.was).length;
   console.log(`${all.length} projects on the list, ${scans.length} branches read (${fresh} for the first time, ${moved} changed since the last report), ${failed.length} remarks.\n${out}`);
   if (failed.length) console.log(failed.map((f) => `  ${f}`).join('\n'));

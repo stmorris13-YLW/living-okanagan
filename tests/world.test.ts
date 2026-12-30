@@ -57,6 +57,10 @@ describe('the report', () => {
     const r = report([at('m/t@a', { ...police, ...fire }, { was: 'old', before: new Set(['adapters/safety/police.ts']) })], ours, { date: 'today', onlyNew: true });
     expect(r).toContain('Fires.'); expect(r).not.toContain('Police calls.');
   });
+  it('does not name one again that is built another way and has not changed', () => {
+    const odd = (was: string) => report([at('a/b@main', {}, { shared: 0, was })], ours, { date: 'today', onlyNew: true });
+    expect(odd('abcdef0123')).not.toContain('Built another way'); expect(odd('old')).toContain('Built another way');
+  });
   it('names what could not be read, what has no code, and what is built another way', () => {
     const r = report([at('a/b@main', {}, { shared: 0 })], ours, { date: 'today', failed: ['x/y: gone'], without: [{ city: 'zurich', title: 'Z', url: 'https://z', summary: 'S' }] });
     expect(r).toContain('- x/y: gone'); expect(r).toContain('- zurich, Z (https://z): S'); expect(r).toMatch(/Built another way[\s\S]*a\/b@main/);

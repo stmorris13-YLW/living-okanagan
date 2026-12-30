@@ -1,9 +1,10 @@
 # Product backlog
 
-The 64 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
+The 67 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
 
 **An entry here is not permission to build it.** Work starts only when its row in the [work queue](WORK-QUEUE.md) says `authorised`. The numbers `MAP-001` to `MAP-057` and the epics are permanent: they
-are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes. MAP-058 and MAP-059 came that way on 25 December 2026, MAP-060 to MAP-064 on 29 December.
+are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes. MAP-058 and MAP-059 came that way on 25 December 2026, MAP-060 to MAP-064 on 29 December. MAP-065 to MAP-067 were proposed on 30 December
+by the agent `world-scout`, from [what other cities have built](OTHER-CITIES.md).
 
 ## What is written where
 
@@ -82,6 +83,9 @@ row and its own yes, as the [programme](GEOGRAPHIC-PROGRAMME.md#how-regional-wor
 | MAP-061, MAP-063 | the whole map | once |
 | MAP-064 | Kelowna, where the landmarks without a source are | one neighbourhood at a time, downtown and its waterfront first |
 | MAP-062 | all regions | one source and one rule for all; then one region at a time |
+| MAP-065 | Kelowna first, where the towers and the City's survey are; then the other towns | the palette once; then about ten buildings at a time, downtown first |
+| MAP-066 | the whole map | once |
+| MAP-067 | all regions; kokanee where the Province counted them | the panel once, with one source at a time |
 
 ## Index
 
@@ -211,6 +215,16 @@ MAP-060 and MAP-062 belong to E03 — Regional discovery, MAP-061 to E01 — Map
 | [MAP-062](#map-062--places-to-eat-and-stay) | Places to eat and stay | P1 | L | assessment first | in_progress |
 | [MAP-063](#map-063--postcard-of-a-view) | Postcard of a view | P2 | M | autonomous | in_progress |
 | [MAP-064](#map-064--a-source-for-every-landmark) | A source for every landmark | P2 | M | autonomous | in_progress |
+
+### Added on 30 December 2026
+
+Proposed by the agent `world-scout`. MAP-065 belongs to E02 — Geographic completeness, MAP-066 to E06 — Digital twin experiences, MAP-067 to E04 — Environmental intelligence.
+
+| ID | Enhancement | Priority | Effort | Suitability | Status |
+|---|---|---|---|---|---|
+| [MAP-065](#map-065--recognisable-buildings) | Recognisable buildings | P1 | L | assessment first | proposed |
+| [MAP-066](#map-066--when-the-sun-reaches-a-place) | When the sun reaches a place | P2 | M | autonomous | proposed |
+| [MAP-067](#map-067--what-the-season-usually-brings) | What the season usually brings | P2 | M | assessment first | proposed |
 
 ## Items
 
@@ -483,7 +497,7 @@ Accepted when:
 | Not included | Areas that already have a workstream; photographic textures; private yards and interiors. |
 | What exists today | Downtown and Pandosy Village are released. Seven further areas are built on branches: North End and Knox, Mission Creek, Midtown and Benvoulin, Kettle Valley, the beaches, Rutland, and golf courses across the valley. |
 | Depends on | Hard: none. Soft: MAP-010, MAP-053, MAP-057. Shared: SI-05, SI-06, SI-08. Data: open data of municipalities other than Kelowna: not established |
-| Data | City of Kelowna open data for Kelowna. Outside it, what each municipality publishes, and on what terms, is not established. The City's aerial photographs have no stated licence and are not used, not even to trace. |
+| Data | City of Kelowna open data for Kelowna. Outside it, what each municipality publishes, and on what terms, is not established. The City's aerial photographs have no stated licence and are not used, not even to trace. Lead, 30 December 2026: Living Kansas City gives every house a roof form from a laser survey, with how well it fits ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Follows the pattern in `docs/KELOWNA.md` (`detail` in `bake.json`, `bake/landmarks.py`, `landmarks` in `city.json`). Each neighbourhood is its own workstream and its own register entry. |
 | Existing work | **Largest overlap.** WS-PANDOSY, WS-NORTHEND, WS-MISSION, WS-MIDTOWN, WS-BEACHES, WS-KETTLE and `claude/rutland` deliver parts of it already. This item is only for what comes after them. |
 | To look at | Day, night, summer, winter and a phone, beside the neighbouring area. |
@@ -534,7 +548,7 @@ Accepted when:
 | Not included | Owners' names, assessed values and anything about residents; interiors. |
 | What exists today | Building cards give height, ground height and neighbourhood. The engine can show public records for each building (Boston does); this map has no such file. |
 | Depends on | Hard: MAP-003, MAP-049. Soft: MAP-051. Shared: SI-02, SI-06. Data: building records: no source verified; reuse terms unknown |
-| Data | No source of building records for the Okanagan has been verified. Whether BC assessment data may be reused at all has to be established first. Heritage registers are a lead, not tested. |
+| Data | No source of building records for the Okanagan has been verified. Whether BC assessment data may be reused at all has to be established first. Of the heritage registers, only Kelowna's was opened. Lead, 30 December 2026: "Hus för hus" in Stockholm says of each building where its year comes from, and gives only the decade for private houses; Kelowna's open heritage registry has 215 names and outlines, but no years ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Uses the engine's record layer (`r/meta.json`, `web/src/live/records.ts`). Fields of Boston's that show owners or values must stay unused. |
 | Existing work | WS-PANDOSY and WS-MIDTOWN change how buildings are shaped; WS-GOLF changed how a building's card joins a place's. |
 | To look at | Cards for a house, a tower, a heritage building and one with no record. |
@@ -733,7 +747,7 @@ Accepted when:
 | Not included | Private businesses in general, reviews, live availability, emergency directions. |
 | What exists today | Many are searchable from the map data. Marks show courts, arenas, markets, skateparks and dog parks. Libraries, community halls and schools have marks since Q041, and six recreation centres and public pools have cards. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-07. Data: municipal facility lists: not tested |
-| Data | OpenStreetMap and Overture, in use; quality by community not measured. Municipal facility lists: leads, not tested. |
+| Data | OpenStreetMap and Overture, in use; quality by community not measured. Municipal facility lists: leads, not tested. Lead, 30 December 2026: Living Kansas City marks fire halls and police stations; the Province's open list First Responders has 64 records here ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Extends the outdoors data and its marks. Kinds are data, not code. |
 | Existing work | WS-COURTS (`outdoors.json`: courts, arenas, markets) and WS-MIDTOWN, WS-MISSION (recreation centres). |
 | To look at | Dense downtown and a small community. |
@@ -832,7 +846,7 @@ Accepted when:
 | Not included | Advertising, booking, sponsored ranking, accommodation prices. |
 | What exists today | Views, landmarks and two tours. Nothing by theme or season. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-009, MAP-022. Shared: SI-02. Data: event listings: no feed verified |
-| Data | Places from MAP-017 to MAP-024. Event listings: no feed verified for this region. |
+| Data | Places from MAP-017 to MAP-024. Event listings: no feed verified for this region. Lead, 30 December 2026: Living Windsor-Essex reads its tourism board's calendar, and Living Eindhoven, whose calendars forbid that, shows permits and entries checked by hand; no feed with terms was found here ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Lists in data over existing places; no new kind of place. |
 | Existing work | Builds on WS-COURTS and WS-GOLF. Overlaps none. |
 | To look at | Summer and winter lists on a phone. |
@@ -908,7 +922,7 @@ Accepted when:
 | Not included | Flood prediction (MAP-038), water licences. |
 | What exists today | Creeks and 25 gauges are on the map. Two layers show the watersheds of 68 creeks and the divides between the rivers, and 266 creeks have a card that says where their water goes. [The assessment](WATERSHEDS-ASSESSMENT.md) has the next steps. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-012. Shared: SI-03, SI-04, SI-09. Data: watershed boundaries: tested, open |
-| Data | The Province's Freshwater Atlas: 401 named watersheds and 27,753 stretches of stream touch the map, under its open licence ([the assessment](WATERSHEDS-ASSESSMENT.md)). |
+| Data | The Province's Freshwater Atlas: 401 named watersheds and 27,753 stretches of stream touch the map, under its open licence ([the assessment](WATERSHEDS-ASSESSMENT.md)). Lead, 30 December 2026: Living Phoenix draws a river with more streaks when its gauge reports more water, and grey when the gauge is silent ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Outlines fit the overlays as they are; filled areas need an extension of the format. The path of water can be followed along the atlas's streams: only the stretch to the first stream is an estimate. |
 | Existing work | WS-MISSION and WS-NORTHEND are changing creek beds and creek water. |
 | To look at | Whole valley and one creek from source to mouth. |
@@ -932,7 +946,7 @@ Accepted when:
 | Not included | Advice on whether to swim or drink; our own quality index. |
 | What exists today | Lake level and gauges only. |
 | Depends on | Hard: MAP-050. Soft: MAP-014, MAP-028. Shared: SI-09. Data: water quality: places tested, open; results not tested |
-| Data | The Province publishes its samples under its open licence: 143 places in lakes and ponds were counted, eight with long records. The results were not fetched, as their host is not open here. [The assessment](WATER-QUALITY-ASSESSMENT.md). |
+| Data | The Province publishes its samples under its open licence: 143 places in lakes and ponds were counted, eight with long records. The results were not fetched, as their host is not open here. [The assessment](WATER-QUALITY-ASSESSMENT.md). Lead, 30 December 2026: Living Monterey Bay and a Living Sydney show the official samples of each beach ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Samples are occasional. They must be shown with their date and never as "now". |
 | Existing work | WS-BEACHES for beach cards. |
 | To look at | Card with an old and a recent sample. |
@@ -1054,7 +1068,7 @@ Accepted when:
 | Not included | Trip planning; live detail that belongs to MAP-035 and MAP-036. |
 | What exists today | Highways, buses between towns in three systems, where a bus runs on a Sunday, rail trails and airports as layers, each with its source and date, and a tour of six stops, "valley-connects". Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Beside them the live buses, aircraft and highway conditions there were. They lie side by side where they share a road, a bus line broken and thicker the more often one goes, with six named nodes and a key that names what is missing: built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-020, MAP-035, MAP-036. Shared: SI-03. Data: intercity services: no source verified |
-| Data | BC Transit, DriveBC and OpenStreetMap, in use. Intercity buses: no usable source, and [the assessment](TRANSPORT-NETWORK.md) says why. The user decided on 29 December 2026 to leave them as a gap that is named. |
+| Data | BC Transit, DriveBC and OpenStreetMap, in use. Intercity buses: no usable source, and [the assessment](TRANSPORT-NETWORK.md) says why. The user decided on 29 December 2026 to leave them as a gap that is named. Lead, 30 December 2026: Living Vancouver shows shared scooters and Living Boston charging points for cars; a public list of feeds names one for Lime in Kelowna, which could not be opened ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | A combination of layers that exist, on the MAP-002 foundation. |
 | Existing work | Q023: [what can be shown together](TRANSPORT-NETWORK.md). It found bus lines cut off at the edge of the map; put right by [WS-BATCH](workstreams/WS-BATCH.md), on the map only with a release. |
 | To look at | Valley view with all modes; legible at a glance. |
@@ -1177,7 +1191,7 @@ Accepted when:
 | Not included | Applicants' personal details, small residential permits, opinion. |
 | What exists today | The engine can show future buildings and development events (Boston does). This map has neither. A few buildings under construction are modelled by hand. |
 | Depends on | Hard: MAP-049, MAP-050. Soft: MAP-013. Data: permits and projects: no source verified. Decisions: PD-07 |
-| Data | No permit or development feed is verified for the region. Status goes out of date quickly. |
+| Data | No permit or development feed is verified for the region. Status goes out of date quickly. Lead, 30 December 2026: Living Halifax adds buildings newer than its laser survey from building permits, with the height approved, and Living Eindhoven those that have a permit; Kelowna's open data has no permits ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Uses the engine's `future/` layer and `development` events. |
 | Existing work | WS-MIDTOWN models the new Parkinson centre as a frame; UBCO Downtown is on main. |
 | To look at | A street with existing, rising and proposed buildings. |
@@ -1225,7 +1239,7 @@ Accepted when:
 | Not included | Rebuilding lost buildings in 3D; text recognition of maps. |
 | What exists today | The engine has the chooser and the layer for this (Boston uses it), and a slider for buildings by year. This map has no historical maps and no building dates. |
 | Depends on | Hard: MAP-049, MAP-051. Soft: MAP-026, MAP-050. Data: historical maps and photographs: archives and terms unknown. Decisions: PD-09, PD-10 |
-| Data | **The deciding question**: which archives hold maps of the Okanagan, and on what terms. None has been contacted or tested. |
+| Data | **The deciding question**: which archives hold maps of the Okanagan, and on what terms. None has been contacted or tested. Lead, 30 December 2026: Living Belgium shows air photographs of earlier years without copying them, a tile at a time from their owner ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Uses `past/maps.json` and `pastmaps.ts`. Images are relayed or hosted, which counts against the traffic limit of the host. |
 | Existing work | None known. |
 | To look at | Three periods at one place, on a phone and a desktop. |
@@ -1349,7 +1363,7 @@ Accepted when:
 | Not included | Street photographs, faces, number plates, interiors, virtual-reality headsets. |
 | What exists today | The camera can go low, and ride along with a bus. Detail holds up only in areas drawn close up. |
 | Depends on | Hard: MAP-053. Soft: MAP-011, MAP-013. Shared: SI-10. Decisions: PD-08 |
-| Data | No imagery. Relies on MAP-011. |
+| Data | No imagery. Relies on MAP-011. Lead, 30 December 2026: Living Toronto lets a visitor ride in the driver's seat of a live bus or aircraft ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | The renderer is tuned for a miniature seen from above; near views need finer textures, collision and more memory. |
 | Existing work | Depends on the quality of every neighbourhood workstream. |
 | To look at | A walk through each detailed neighbourhood. |
@@ -1373,7 +1387,7 @@ Accepted when:
 | Not included | Automatically written stories, stories of living people without consent, Indigenous stories without permission. |
 | What exists today | Two written tours: the valley now (8 stops) and a century of wildfire (9 stops). A third, along the Okanagan Rail Trail (9 stops), is on `claude/nice-newton-yh9198` and not live. |
 | Depends on | Hard: none. Soft: MAP-009, MAP-041, MAP-049. Shared: SI-08, SI-12. Data: rights to texts and pictures. Decisions: PD-09 |
-| Data | Sources and rights for each text and picture. |
+| Data | Sources and rights for each text and picture. Lead, 30 December 2026: Living Belgium says on a street's card whom it is named after, from OpenStreetMap and Wikidata, and Living Eindhoven gives monuments and works of art on a building's card ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Tours are data (`tours.json`); little new code. The work is editorial. |
 | Existing work | The Rail Trail branch adds a tour and lets tours follow a real path. This item is for the stories after it. |
 | To look at | Each stop on a phone and a desktop. |
@@ -1524,7 +1538,7 @@ Accepted when:
 | Not included | Changing the renderer; lower quality for everyone. |
 | What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. The released map is one file of 77 MB, and a visit begins with 9.7 to 10.1 MB, of which 7.0 are the full heights. [What a visit weighs](PERFORMANCE.md#limits) has the limits that the user agreed to on 29 December 2026, and a test holds the city's own lists to them. |
 | Depends on | Hard: none. Soft: MAP-054, MAP-057. Shared: SI-10. Decisions: PD-10 |
-| Data | Measurements from MAP-054, on the released map. |
+| Data | Measurements from MAP-054, on the released map. Lead, 30 December 2026: Living Kansas City keeps a new layer out of sight until the graphics driver is ready for it, so that the page does not stand still ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Measure first how the release of 25 December changed things: it added ground, trees, courts and cards at once, and its own notes put opening the map and flying downtown on a phone at about 10.5 MB instead of 9.2. |
 | Existing work | WS-NORTHEND's finer ground, WS-COURTS's courts and WS-GOLF's turf all add drawing cost. |
 | To look at | Paired pictures, and a slow flight across the valley. |
@@ -1599,7 +1613,7 @@ Accepted when:
 | Not included | Formal certification. |
 | What exists today | Buttons have names, panels can be opened by keyboard, reduced motion is respected in the interface. The scene has no text alternative. [The audit](ACCESSIBILITY-AUDIT.md) has eleven findings, in order. |
 | Depends on | Hard: none. Soft: MAP-001, MAP-002, MAP-003. Shared: SI-01, SI-02 |
-| Data | None. |
+| Data | None. Lead, 30 December 2026: Living Belgium has a plain page for one place, without the map, for screen readers and old phones ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | The list form can use `/api/near`. Name the standard to aim for in the audit (WCAG 2.2 AA is suggested, not decided). |
 | Existing work | WS-GOLF changed focus handling and text contrast on cards. |
 | To look at | Keyboard-only and screen-reader runs, recorded. |
@@ -1821,3 +1835,79 @@ Accepted when:
 - Each card says nothing that its page contradicts, and nothing new without a source
 - No page is named that was not opened, and the day it was read is recorded
 - A test counts the landmarks without a source, and fails when there are more than before
+
+### MAP-065 — Recognisable buildings
+
+| Field | Value |
+|---|---|
+| Epic | E02 — Geographic completeness |
+| Priority and effort | P1, L |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | Someone who looks for a building they know finds it, and knows it by its shape and colour. |
+| Scope | A list of about 30 buildings that people know, for the user to agree, each judged: right as it is, wrong colour, or wrong shape. Colours and finishes by building. Towers whose steps come from the laser survey, and models by hand for the few that need one. Downtown Kelowna first. |
+| Not included | Copies of photographs or of anybody's 3D models; interiors; private houses; buildings on reserve land before their communities have answered (PD-13); the close detail of a whole neighbourhood (MAP-011); years and facts on cards (MAP-013). |
+| What exists today | More than 60 models built by hand, most of them sculptures, playgrounds, washrooms and halls. Of the towers, Landmark 6, Landmark 7 and UBCO Downtown have one. The others are their outline drawn up to a height, some with a lower part, in a colour that follows from their kind; `landmarks` in `cities/kelowna/bake.json` gives a few low buildings a material by name. There is no list that says which buildings look wrong. Read from the code at `c360b07` on 30 December 2026, not looked at on screen. |
+| Depends on | Hard: none. Soft: MAP-053, MAP-060. Shared: SI-05, SI-06, SI-08, SI-10. Data: colours: no source but photographs and descriptions |
+| Data | The City's Building Outlines 2021 (Open Government Licence - Kelowna), in use, opened on 30 December 2026: 17 outlines of 40 m or more and 35 of 25 m or more, once seven with an impossible height are left out. The federal laser survey of 2018, in use: what is newer is not in it. For colours, openly licensed photographs as a reference only, as in [PHOTOGRAPHS-ASSESSMENT.md](PHOTOGRAPHS-ASSESSMENT.md). Models here were made so far from written descriptions and not from photographs ([KELOWNA.md](KELOWNA.md)), so this needs the user's yes. |
+| Technical | Living Toronto does it without a new tile format: a building's wall colour is a number, and the numbers from 32 up are read from a palette that comes with the map. New numbers go into [SHARED-NUMBERS.md](SHARED-NUMBERS.md) first; from 128 up they have a meaning here already. It allows each model 5,000 triangles near by, 1,500 at middle distance and 200 far off, and at most 5% more time for a picture. Its code is under the MIT licence. Needs a map release. |
+| Existing work | Seen in Living Toronto and Living Vancouver: where, in [OTHER-CITIES.md](OTHER-CITIES.md). Here `cities/kelowna/bake/kit.py` builds models, and `measured.py` finds the tower in a large building from the laser survey. |
+| To look at | Each building before and after from the same spot, by day and at night, beside a photograph; downtown from the bridge; a phone. |
+
+Accepted when:
+
+- The user has agreed the list before any model is made
+- Each building on it has a verdict, its sources and the day they were read
+- No photograph, and nothing traced from one, is in the repository or on the map
+- A form that is not measured says so on its card
+- The time for a picture downtown, before and after, is written down, and stays within the limit agreed
+
+### MAP-066 — When the sun reaches a place
+
+| Field | Value |
+|---|---|
+| Epic | E06 — Digital twin experiences |
+| Priority and effort | P2, M |
+| Status | proposed |
+| Suitability | autonomous |
+| Value and outcome | Somebody who picks a beach, a patio, a campsite or their own street learns from when to when the sun can shine there, today or on another day. |
+| Scope | For a place or a spot one points at: when the sun comes over the hills and buildings around it, and when it goes, for a day one chooses. A line on the card, and the light of the map set to that hour. Says that it is worked out, and that clouds are not in it. |
+| Not included | A forecast of sunshine; advice on heat or sunburn; figures for solar panels; a list of patios. |
+| What exists today | The map draws the real sun and its shadows, at any hour and in any season. Playgrounds can be seen in the shade of 10 am, 1 pm and 4 pm in July (`web/src/ui/scout.ts`). Nothing says when the sun comes or goes at a place. Read from the code at `c360b07` on 30 December 2026. |
+| Depends on | Hard: none. Soft: MAP-042, MAP-051, MAP-058. Shared: SI-01, SI-02, SI-04 |
+| Data | None new: the ground and the buildings of the map, and the sun it works out (`web/src/engine/sky.ts`). Hills beyond the edge of the map are missing, so a place near the edge has to say so. |
+| Technical | From the spot, the height of the skyline in every direction is worked out once; then each minute of any day is one comparison. Living Eindhoven does it so in the page, for buildings and trees. Here the hills come first, and they are far off: the whole map's heights are in the page already. The height of the ground is in error by several metres in places, and trees are partly estimated: a trial says how many minutes that makes. |
+| Existing work | `skyline.ts` and `sun.ts` of Living Eindhoven, under the MIT licence: where, in [OTHER-CITIES.md](OTHER-CITIES.md). |
+| To look at | A beach on each side of the lake, a street between towers and a place at the edge of the map, in June and in December, on a phone; and the drawn shadow at the minute named. |
+
+Accepted when:
+
+- For five places the time agrees with the shadow drawn on the map to within five minutes
+- At two places somebody has looked outdoors, and the difference is written down
+- The words say "worked out", and that clouds are left out
+- Nothing is worked out before somebody asks, and the map does not stand still meanwhile
+
+### MAP-067 — What the season usually brings
+
+| Field | Value |
+|---|---|
+| Epic | E04 — Environmental intelligence |
+| Priority and effort | P2, M |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | A visitor or a resident sees what can usually be seen in the valley at this time of year, and when to come back for the rest. |
+| Scope | A short list for the present week, and for any other: fish that spawn, birds that come and go, blossom and fruit. Each with its usual weeks, the years they come from and where on the map to look, by lake or park. Kokanee first. |
+| Not included | What is there today, which only a sighting can say; exact places of rare or nesting animals; fishing advice; what kokanee mean to the syilx Okanagan people, before PD-09 is answered. |
+| What exists today | The usual blossom and harvest of six fruits, as "usually" and never "now"; orchards that bloom from mid April to mid May; wildlife that people reported in the last 48 hours; a card for the kokanee spawning channel on Mission Creek. Nothing for fish or birds by season. Read from the backlog and the registry on 30 December 2026. |
+| Depends on | Hard: none. Soft: MAP-025, MAP-051. Shared: SI-02, SI-03. Data: birds by week: no source opened |
+| Data | Opened on 30 December 2026: the Province's [Kokanee Shore Spawner Data](https://catalogue.data.gov.bc.ca/dataset/kokanee-shore-spawner-data-okanagan-region) (Open Government Licence - British Columbia): 9,517 counts along the shores from 1974 to 2018, none later. On Okanagan Lake those with a date were made between 11 October and 5 November. It says when somebody counted, not when the fish came, and it leaves out the creeks. In use: iNaturalist, and the Province's table of fruit. Leads, not opened: iNaturalist's counts by week; eBird's records by way of GBIF. |
+| Technical | A small file made by a script once a year. Reports of birds measure how many people look as much as how many birds there are: Living Sydney therefore shows a bird's share of a week's records against its share of the year's. |
+| Existing work | `calendar.ts` of Living Sydney, under the MIT licence: where, in [OTHER-CITIES.md](OTHER-CITIES.md). The fruit is Q108. |
+| To look at | The list in October, January and May, on a phone. |
+
+Accepted when:
+
+- Every entry names its source and the years it comes from
+- "Usually" stands on every entry, and "now" on none
+- No place is given more exactly than a lake, a stretch of shore or a park
+- A week for which nothing is known says so
