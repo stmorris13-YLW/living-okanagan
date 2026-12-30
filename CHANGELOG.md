@@ -6,10 +6,10 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 
 ### Ten more: found, read and reached (30 December 2026)
 
-- **Bus stops and creeks are in the search**, a stop by its name or its number, and a shared link opens their cards again.
+- **Bus stops and creeks are in the search**, a stop by its name or its number, and a shared link opens their cards again. Stops on the roads through reserves are not in it, until the communities have been asked.
 - **Near a bus**: the card of a place says which stop is nearest, how far it is in a straight line, and how often a bus comes there by the timetable.
-- **How the water of five lakes has done**: the cards of Okanagan, Skaha, Kalamalka, Wood and Ellison Lakes tell how far down one could see and how much phosphorus there was, each spring and late summer, some since 1970. They are the Province's samples,
-  held against its own reports, and say nothing of today. A press on a lake's name opens its card.
+- **How the water of five lakes has done**: the cards of Okanagan, Skaha, Kalamalka, Wood and Ellison Lakes tell how far down one could see and how much phosphorus there was, each spring and late summer, some since 1970. They are the Province's samples
+  and say nothing of today. Those of Okanagan, Kalamalka and Wood Lakes agree with the yearly reports on them; for Skaha and Ellison Lakes no report was found. A press on a lake's name opens its card.
 - **River gauges name their creek and the size of its watershed.** Six hills name their rock, by the Province's bedrock map; Knox Mountain has a card for it.
 - **Road works**: the map says that it shows highways only, and links to the page of each of eight towns.
 - **With a keyboard or a screen reader**: the first notice keeps the keyboard until it is answered; panels take it when they open and give it back when they close; buttons say whether their panel is open; the search shows where the keyboard is. The keyboard shortcuts can

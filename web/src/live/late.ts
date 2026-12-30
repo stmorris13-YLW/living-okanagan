@@ -7,7 +7,7 @@ export abstract class Late<T> {
   constructor(private url: string) {}
   /** settled when the list is here, or when it could not be had; `done` is called when it has come */
   load(done: () => void, /** a link is opened once: it asks though the last time failed, and once more if this fails too */ now = false): Promise<void> {
-    if (now && !this.file) return this.fetch(done).then(() => (this.file ? undefined : new Promise((r) => setTimeout(r, 800)).then(() => this.fetch(done))));
+    if (now && !this.file) return this.fetch(done).then(() => (this.file ? undefined : new Promise((r) => setTimeout(r, 800)).then(() => (this.file ? undefined : this.fetch(done)))));
     if (this.file || performance.now() < this.not) return Promise.resolve(); return this.fetch(done);
   }
   private fetch(done: () => void): Promise<void> {
