@@ -232,6 +232,12 @@ export class City {
     const tx = Math.floor(x / 1000), ty = Math.floor(-z / 1000), k = `${tx}_${ty}`; if (!this.have.g?.has(k)) return false;
     const { s } = await this.decode(`/city/g/${k}.bin?v=${this.version}`); return !!s.wp && inside(s.wp, s.wi, (x - tx * 1000 - 500) * 16, (z + ty * 1000 + 500) * 16);
   }
+  /** The same for many points: each tile is read once, six at a time. */
+  async onWaterAll(l: { x: number; z: number }[]): Promise<boolean[]> {
+    const out = l.map(() => false), by = new Map<string, number[]>(), d = this.shoreData, [x0, z0, w, h, nw, nh] = this.shoreBox; if (!d) throw new Error('no shore');
+    l.forEach(({ x, z }, n) => { const i = Math.floor(((x - x0) / w) * nw), j = Math.floor(((z - z0) / h) * nh); if (i >= 0 && j >= 0 && i < nw && j < nh && d[j * nw + i] >= 4) { out[n] = true; return; } const k = `${Math.floor(x / 1000)}_${Math.floor(-z / 1000)}`; if (this.have.g?.has(k)) (by.get(k) ?? by.set(k, []).get(k)!).push(n); });
+    const todo = [...by]; await Promise.all(Array.from({ length: 6 }, async () => { for (let q; (q = todo.pop()); ) { const [k, at] = q, [tx, ty] = k.split('_').map(Number), { s } = await this.decode(`/city/g/${k}.bin?v=${this.version}`); if (s.wp) for (const n of at) out[n] = inside(s.wp, s.wi, (l[n].x - tx * 1000 - 500) * 16, (l[n].z + ty * 1000 + 500) * 16); } })); return out;
+  }
   /** The boats a tile brings with it, as x, z, x, z. */
   moored(tx: number, ty: number): number[] { return this.boats.get(`${tx}_${ty}`) ?? []; }
   private get(kind: string, tx: number, ty: number): Tile | null {

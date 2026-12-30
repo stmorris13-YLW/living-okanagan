@@ -1,5 +1,7 @@
 {
   "note": "Read by cities/kelowna/bake/farms.py. The City's licences of the kind Farm Retail, read one by one on 30 December 2026. take: [how the licence's name begins, the name to show, what it sells in the licence's words, the kind]. leave: [name, why]. Not named here: four licences under a person's name, one that may be, and one that has only a number. A farm that asks to be left out goes to leave; one that has closed too.",
+  "from": [["City of Kelowna, business licences", "https://opendata.kelowna.ca/"]],
+  "says": "Licensed by the City of Kelowna for farm retail, by its list as read on",
   "take": [
     ["ALICE'S FLOWERS", "Alice's Flowers & Produce", "", "Fruit stand"],
     ["ANDERSON FARMS", "Anderson Farms", "", "Fruit stand"],
@@ -51,6 +53,7 @@
     ["WILD BLOOM NURSERY", "a nursery"]
   ],
   "seasons": {
+    "part": "central",
     "from": ["Province of British Columbia, Tree Fruit Blossom & Harvest Schedule (2015)", "https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/animal-and-crops/crop-production/tree_fruit_blossom_and_harvest_schedule.pdf"],
     "parts": {
       "central": {"blossom": "mid April to early May", "harvest": [["Cherries", "early July to early August"], ["Apricots", "late July to early August"], ["Peaches", "late July to August"], ["Pears", "mid August to mid September"], ["Apples", "September to late October"]]},

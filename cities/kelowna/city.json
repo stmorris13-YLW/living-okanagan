@@ -113,7 +113,7 @@
       { "name": "Weather & sky", "ids": ["weatheralerts", "weatherstations", "radar", "clouds", "wind", "warmth", "airquality", "sky", "infra"] },
       { "name": "Lakes & creeks", "ids": ["waterlevels", "docks", "creeks", "o:watersheds", "o:divides"] },
       { "name": "Snow & skiing", "ids": ["snowstations", "lifts", "runs"] },
-      { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
+      { "name": "Food & drink", "ids": ["wineries", "breweries", "cideries", "distilleries", "markets", "farms", "o:farmland"] },
       { "name": "Outdoors & sport", "ids": ["trails", "golf", "courts", "play", "discgolf", "dogparks", "skateparks", "arenas", "camps", "parknotices"] },
       { "name": "City life", "ids": ["stay", "libraries", "halls", "schools"] },
       { "name": "Nature", "ids": ["trees", "wildlife", "burned", "air-sensors"] },
@@ -327,6 +327,10 @@
         "iNaturalist",
         "https://www.inaturalist.org/"
       ],
+      ". Photographs of places: ",
+      ["Wikimedia Commons", "https://commons.wikimedia.org/"],
+      ", with their makers and licences on the cards. When fruit usually ripens: ",
+      ["Province of British Columbia (2015)", "https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/animal-and-crops/crop-production/tree_fruit_blossom_and_harvest_schedule.pdf"],
       ". ",
       "Engine: ",
       [

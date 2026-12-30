@@ -1,4 +1,5 @@
 import type { City } from '../../../shared/city.ts';
+import type { Ripe } from '../live/farms.ts';
 import { licence, type Photo } from '../live/photos.ts';
 import { fold } from './search.ts';
 import { METRIC } from '../../../shared/units.ts';
@@ -21,7 +22,7 @@ export interface PlaceCard {
   /** how far off to look at it from, in metres */ dist?: number;
 }
 /** A place that can be searched for and opened. */
-export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** the sort of thing it is, for a name that lasts, where it is no plain place: see idOf in search.ts */ sort?: 'area' | 'run' | 'lift' | 'stop' | 'creek' | 'stay'; /** the number its source gives it, where that lasts */ key?: string; /** what more the search says under its name */ s?: string; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi; /** the layers, or parts of the ground, whose source records answer for it; left out, that of the names on the map */ layers?: string[]; /** as in PlaceCard, for a place with no card */ drawn?: string }
+export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** the sort of thing it is, for a name that lasts, where it is no plain place: see idOf in search.ts */ sort?: 'area' | 'run' | 'lift' | 'stop' | 'creek' | 'stay' | 'farm'; /** the number its source gives it, where that lasts */ key?: string; /** what more the search says under its name */ s?: string; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi; /** the layers, or parts of the ground, whose source records answer for it; left out, that of the names on the map */ layers?: string[]; /** as in PlaceCard, for a place with no card */ drawn?: string }
 /** What a tour says at one of its stops. */
 export interface Telling { text: string; next?: string | null; /** address, description, credit */ img?: [string, string, string] | null; /** a page to read */ more?: string | null; credit?: string; /** the last stop */ end?: boolean; /** a live thing told with it, by id */ live?: string; /** the tour has recordings */ said?: boolean }
 
@@ -69,6 +70,8 @@ export function laid(o: Laid): Node[] {
 export const photoOf = ([, , , file, width, height, what, by, terms, year, page, cut]: Photo): HTMLElement => h('figure', { class: 'photo' },
   h('img', { src: `/city/photos/${file}.webp`, alt: what, width, height, loading: 'lazy', decoding: 'async', onerror: (e: Event) => (e.target as HTMLElement).parentElement?.remove() }),
   h('figcaption', {}, `${what}, ${year}. `, link(`Photograph: ${by}`, page), ', ', link(terms.toLowerCase().startsWith('public') ? 'public domain' : terms, licence(terms)), cut ? ', cut and made smaller' : ', made smaller'));
+/** When fruit is usually ripe here: "usually" in every line, as nothing here knows this year. */
+export const ripePart = (r: Ripe): Kid[] => [h('h3', {}, 'Usually ripe'), h('dl', {}, ...r.rows.map(([f, when]) => row(f, when))), h('p', { class: 'quiet' }, `Averages for this part of the valley, which change from year to year; not what is for sale today. Fruit trees usually blossom from ${r.blossom.replace(' to ', ' until ')}.`)];
 /** The card of a place: when it is open is said under what is told of it, and the small print is what is drawn without being known and who says so. */
 export function placeCard(p: Poi, o: Around): Node[] {
   const c = p.card?.() ?? {}, t = o.tell, say = (t?.text ?? c.text ?? '').split(/\n\n+/).filter(Boolean), open = c.open === null ? ASK : c.open, site = safeUrl(c.site);

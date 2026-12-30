@@ -1,5 +1,5 @@
 {
- "v": "b2af1f2dad",
+ "v": "28c569acab",
  "overlays": [
   {
    "id": "watermains",
@@ -109,6 +109,13 @@
    "color": "#e0567a",
    "group": "Nature",
    "note": "where the water parts for the Okanagan, the Shuswap, the Kettle and their neighbours"
+  },
+  {
+   "id": "farmland",
+   "name": "Farmland kept for farming",
+   "color": "#c9b23f",
+   "group": "Nature",
+   "note": "the Agricultural Land Reserve, as read on 30 December 2026: where farming is protected, not that anything is farmed. Not drawn on First Nations reserves"
   }
  ]
 }

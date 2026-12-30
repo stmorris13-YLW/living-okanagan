@@ -5,7 +5,7 @@ import { plainText } from './dom.ts';
  * What search knows and how it chooses, apart from the page so that it can be tested without one. app.ts says what there is to find
  * (places, streets, areas, water, tours, and whatever the feeds have now) and what opening it does; this file reads the words.
  */
-export type Sort = 'place' | 'street' | 'area' | 'water' | 'trail' | 'run' | 'lift' | 'tour' | 'stop' | 'creek' | 'stay' | 'live' | 'event';
+export type Sort = 'place' | 'street' | 'area' | 'water' | 'trail' | 'run' | 'lift' | 'tour' | 'stop' | 'creek' | 'stay' | 'farm' | 'live' | 'event';
 export interface Thing {
   /** its name, and in words what it is */ n: string; k: string; /** what more to say under its name: the stop a bus is near */ s?: string; sort: Sort; x: number; z: number;
   /** how much it counts for when others fit the words as well */ w: number;

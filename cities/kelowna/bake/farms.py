@@ -4,13 +4,19 @@
 
 Which licences become marks was decided by reading them, in cities/kelowna/farms.json (docs/FARMLAND-ASSESSMENT.md): a stand, a shop or a farm gate for the public, never under a person's name. A licence that nobody has read yet
 is counted here and not shown. Licence numbers are not kept. Penticton, Summerland and Naramata have no row in the Province's table, so their markets are told no season. Run listed.py first: it fetches the outlines of the reserves."""
-import datetime, json, os, sys
+import datetime, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', '..', 'tools', 'bake')]
 LAYER, KIND = 'OpenData_Planning_and_other/MapServer/5', '%Farm Retail%'
+ALL = ['Cherries', 'Apricots', 'Peaches', 'Pears', 'Apples']
 
 def address(a):
     """"3652 EAST KELOWNA RD" -> "3652 East Kelowna Rd": McCulloch keeps its second capital, and K.L.O. its points"""
     return ' '.join('Mc' + w[2:].capitalize() if w.startswith('MC') and len(w) > 4 else w if '.' in w or w[0].isdigit() else w.capitalize() for w in a.split())
+
+def fruit(name, kind, sells):
+    """the fruits it names, or 1 for all that grow here where it is a stand or an orchard that names none, or 0"""
+    said = [q for q in ALL if q.lower() in sells.lower()]
+    return said or int(bool(re.search('fruit|orchard|farm gate', f'{name} {kind} {sells}', re.I)))
 
 def main(fresh=False):
     import shapely, urllib.parse, urllib.request
@@ -27,10 +33,10 @@ def main(fresh=False):
         if not r: print('no licence any more:', name); continue
         p = to_local(shapely.from_geojson(json.dumps(r['geometry']))).representative_point()
         if land.intersects(p): print('on a reserve, left out:', name); continue
-        out.append([name, kind, round(p.x), round(p.y), address(r['properties']['LICENSE_LOCATION']) + ', Kelowna', sells, *when])
+        out.append([name, kind, round(p.x), round(p.y), address(r['properties']['LICENSE_LOCATION']) + ', Kelowna', sells, when[0] if when else '', fruit(name, kind, sells)])
     known = [q[0] for q in own['take'] + own['leave']]; new = sum(1 for r in rows if not any(r['properties']['NAME'].startswith(k) for k in known))
     row = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=False); s = own['seasons']
-    with open(os.path.join(CITY_DIR, 'static', 'city', 'farms.json'), 'w', encoding='utf8') as o: o.write('{"note":"made by cities/kelowna/bake/farms.py",\n"read":' + row(read) + ',\n"farms":[\n' + ',\n'.join(map(row, out)) + '\n],\n"seasons":' + row(s) + '}\n')
+    with open(os.path.join(CITY_DIR, 'static', 'city', 'farms.json'), 'w', encoding='utf8') as o: o.write('{"note":"made by cities/kelowna/bake/farms.py",\n"read":' + row(read) + ',\n"from":' + row(own['from']) + ',\n"says":' + row(own['says']) + ',\n"farms":[\n' + ',\n'.join(map(row, out)) + '\n],\n"seasons":' + row(s) + '}\n')
     print(len({r['properties']['NAME'] for r in rows}), 'licences,', len(out), 'shown,', new, 'rows neither taken nor left by name (a person\'s name, or not read yet)'); return out
 
 if __name__ == '__main__': main('--fresh' in sys.argv)

@@ -43,6 +43,8 @@ breweries            on        Food & drink       Breweries                     
 cideries             on        Food & drink       Cideries                            outdoors.json
 distilleries         on        Food & drink       Distilleries                        outdoors.json
 markets              on        Food & drink       Farmers markets                     outdoors.json
+farms                off       Food & drink       Farm stands                         outdoors.json
+o:farmland           off       Food & drink       Farmland kept for farming           o/meta.json
 trails               on        Outdoors & sport   Walking & cycling trails            outdoors.json
 golf                 on        Outdoors & sport   Golf courses                        where the map has golf
 courts               on        Outdoors & sport   Courts & playing fields             outdoors.json
