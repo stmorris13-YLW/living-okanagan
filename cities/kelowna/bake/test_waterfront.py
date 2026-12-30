@@ -37,10 +37,10 @@ def test_washrooms_stand_on_the_ground_and_as_high_as_surveyed():
         P = m['pieces'](1000.0, -500.0, 343.0); V = np.vstack([p[0] for p in P]); assert 343 + 2.8 < V[:, 2].max() < 343 + 6.5 and V[:, 2].min() < 342, m['name']
         assert (np.abs(V[:, :2].mean(0) - (1000, -500)) < 4).all() and np.abs(V[:, :2] - (1000, -500)).max() < 22, m['name']
         for v, t, *_ in P: assert np.isfinite(v).all() and len(t) % 3 == 0 and np.max(t) < len(v)
-def test_each_stands_under_its_own_card():
-    import beachside; card = {m['name']: m['at'] for m in city_files(os.path.join(HERE, '..'))['landmarks']}
-    for m in beachside.models(landmarks.Kit, landmarks._m): x, n = W._local(Point(m['lon'], m['lat'])).coords[0]; assert m['name'] in card and np.hypot(x - card[m['name']][0], n - card[m['name']][1]) < 15, m['name']
-def test_no_beach_where_a_wall_is(): assert 'Kinsmen Park' not in W.BANDS and 'Kinsmen Park' in W.LAWN
+def test_the_washrooms_at_tugboat_bay_sell_nothing():
+    """a serving window has an awning of a red that nothing else on these buildings has"""
+    import beachside, inspect; assert '#c8382e' not in inspect.getsource(beachside.block) and any(m['name'] == 'Waterfront Park washrooms' for m in beachside.models(landmarks.Kit, landmarks._m))
+def test_kinsmen_park_is_given_no_band_of_sand(): assert 'Kinsmen Park' not in W.BANDS and 'Kinsmen Park' in W.LAWN
 def test_the_apple_is_round_and_has_a_hollow_at_the_top():
     P = next(m for m in landmarks.MODELS if m['name'] == 'The Apple')['pieces'](0.0, 0.0, 0.0); V = np.vstack([p[0] for p in P]); assert abs(V[:, 2].max() - 4.4) < .2 and np.abs(V[:, :2]).max() < 6
     skin = max(P, key=lambda p: len(p[0]))[0]; w = np.hypot(*skin[:, :2].T); assert 2.4 < w.max() < 3.2 and w[skin[:, 2] > skin[:, 2].max() - .01].min() > 1

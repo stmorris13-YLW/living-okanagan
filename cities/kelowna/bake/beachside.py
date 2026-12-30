@@ -21,7 +21,7 @@ def door(k, wall, at, colour=DOOR):
 def shower(k, x, y):
     """an outdoor shower for sandy feet, on its own square of paving"""
     k.block(x - 1, y - 1, x + 1, y + 1, 0, .07, '#a9a49a'); k.tube([(x, y, 0), (x, y, 2.3), (x + .35, y, 2.42), (x + .55, y, 2.3)], .07, STEEL, 6); k.disc(x + .55, y, .15, 2.17, 2.3, STEEL, 8)
-def block(Kit, outline, high, face, doors, wall=BLOCK, top=DARK, roof='flat', rise=0.0, eave=.7, showers=(), hatches=0):
+def block(Kit, outline, high, face, doors, wall=BLOCK, top=DARK, roof='flat', rise=0.0, eave=.7, showers=()):
     """a washroom: solid walls set in under the eaves, a strip of vents, and doors on the long wall that faces nearest to `face`, in degrees from east"""
     def pieces(x, n, g):
         k = Kit(); p = Polygon(outline); w = p.buffer(-eave, join_style='mitre'); at = high - max(rise, .3); f = np.array([math.cos(math.radians(face)), math.sin(math.radians(face))])
@@ -29,11 +29,9 @@ def block(Kit, outline, high, face, doors, wall=BLOCK, top=DARK, roof='flat', ri
         for s in sides(w):
             if s[3] > 1.6: panel(k, s, s[3] / 2, s[3] - .8, at - .62, at - .22, '#33383b', .04)
         k.add(part_solid(p, at, high, roof, rise or None, floor=True, below=0), top)
-        front = max(sides(w), key=lambda s: s[2] @ f * min(s[3], 9)); step = front[3] / (doors + hatches)
-        for i in range(doors + hatches):
-            m = step * (i + .5)
-            if i < doors: door(k, front, m - .3)
-            else: panel(k, front, m, min(2.4, step * .8), 1.05, 2.2, '#2b2f31', .1); panel(k, front, m, min(2.7, step * .9), .95, 1.08, STEEL, .5); panel(k, front, m, min(2.7, step * .9), 2.3, 2.45, '#c8382e', 1.1)
+        front = max(sides(w), key=lambda s: s[2] @ f * min(s[3], 9)); step = front[3] / doors
+        for i in range(doors):
+            door(k, front, step * (i + .5) - .3)
         for a, b in showers: shower(k, a, b)
         return k.set(x, n, g)
     return pieces
