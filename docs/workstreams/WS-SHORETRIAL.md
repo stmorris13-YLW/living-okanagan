@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Task | a trial bake of the tiles round Kinsmen Park and Tugboat Bay, to see whether the shore stands above a full lake |
-| Status | active |
+| Task | the shore at Kinsmen Park for the next map release: a trial bake, the lawn above a full lake, and walls that follow the ground |
+| Status | awaiting decision |
 | Branch | `claude/shore-trial` |
 | Owner | the session `session_01VtiR9S6BsxU6hh634NPs27` |
 | Owns | none |
@@ -17,12 +17,12 @@
 | Agreed shared files | none |
 | Modifies | `tools/bake/beach.py` `tools/bake/bake.py` `tools/bake/test_beach.py` `cities/kelowna/bake/waterfront.py` `cities/kelowna/bake/test_waterfront.py` `docs/changes/2026-12-30-shoretrial.md`, and `docs/workstreams/WS-SHOREFIXES.md` (this session's own, closed after its merge) |
 | Depends on | nothing |
-| Tests | none of the suites: no code is changed. 30 December 2026: 18 tiles (`-1,-4,1,1`) baked twice from the same downloads, with the code of `533efef` (before pull request 85) and of `4d49362` (after it), measured, and looked at in software drawing with the lake at 341.26, 342.0 and 342.48 m. The first gives the same figures at Kinsmen as the installed map `0358e5ae8e` |
-| Next action | the two fixes, then the trial tiles again |
-| Stopped at | `4d49362` |
-| Done | the trial. The sand is gone, and the washrooms have three doors and no serving windows. **At a full lake (342.48 m) 730 m² of lawn lie under water, up to about 12 m inland.** At 342.0 m and below no lawn does |
-| Not done | the fix; a bake of the whole map |
-| Reviewed | nobody yet |
-| Defects | 1. The lawn: the map has it at 342.1 to 342.7 m by the water, the 1 m laser survey (HRDEM) at 343.0 to 343.5 m from about 4 m inland, so the flood is a fault of the map. 2. A gap of 72 m² without ground behind the wall, up to 4 m wide, mostly towards the north end of the park: water shows through. Its cause is not looked into |
+| Tests | 30 December 2026: types; Kelowna 1383 passed, 2 skipped; Boston 943 and 25; both page builds; all 29 `test_*.py` of the bake, on the final code. 18 tiles (`-1,-4,1,1`) baked from the same downloads before and after, measured, and looked at in software drawing with the lake at 341.26, 342.0 and 342.48 m. No bake of the whole map, none of another city, no phone |
+| Next action | the user decides on the sand at the north end; then the merge, which is theirs |
+| Stopped at | `58a694b` |
+| Done | At a full lake 52 m² of lawn lie under water, 730 before: about half passes into the beach on purpose, and about 25 m² are a low spot in the survey itself. In the two Kinsmen tiles the ground is over 15 cm off the top of a wall on 0.1% of the points measured, 24% before; in all 18 on 1.3%, 20% before. The ground tiles are 0.9% larger. The washrooms at Tugboat Bay are right |
+| Not done | the sand at the north end; the walls along Knox Mountain and part of the North End; a release |
+| Reviewed | an agent that had not built it, on the version before the last. Its findings on `rims`, `upon` and the tests are put right. The corrected version was tested, baked and looked at, not reviewed again |
+| Defects | 1. With the lake low, as it is now (341.26 m), sand still shows along some 60 m of the north end of Kinsmen Park and ends square: the bed of the next beach is drawn 46 m past its end. 2. Older than this work: in the tiles with finer ground (x 0 to 2, y 1 to 4) walls are up to 12 m off the drawn ground, by the reviewer's calculation; not looked at on screen. The "gap of 72 m²" of the first trial was a misreading: the outline of the park reaches into the lake |
 | Decisions | none |
-| Ready to integrate | no: records only |
+| Ready to integrate | as code yes, for the map no: the first defect shows as soon as a map with this is released |

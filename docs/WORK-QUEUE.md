@@ -81,7 +81,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q070 | Sources for the landmarks downtown and on its waterfront | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the first part of MAP-064, sources for the 16 landmarks downtown and on its waterfront that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/downtown-sources` | nothing |
 | Q071 | Sources for the landmarks of Rutland and the North End | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the second part of MAP-064, sources for the landmarks of Rutland and the North End that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/rutland-sources` | Q070 |
 | Q082 | Sources for the landmarks of the beaches, Pandosy, the Mission and Kettle Valley | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the third part of MAP-064, the sources found for 35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley, and three cards corrected by them; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/four-areas-sources` | Q071 |
-| Q083 | Kinsmen without sand, and the washrooms at Tugboat Bay as washrooms, in the map itself | MAP-064 | implementation | review | authorised by the user, 30 December 2026: prepare the three fixes on a new branch from main, without baking or publishing a map; to be asked again before any pull request; no merge, no map release; branch `claude/shore-map-fixes` | Q082 |
+| Q083 | Kinsmen without sand, and the washrooms at Tugboat Bay as washrooms, in the map itself | MAP-064 | implementation | review | authorised by the user, 30 December 2026: prepare the three fixes on a new branch from main, without baking or publishing a map; to be asked again before any pull request; no merge, no map release; branch `claude/shore-map-fixes`, merged (85). Later that day: a trial bake, then the lawn above a full lake and the slit behind the wall, nothing published; branch `claude/shore-trial` | Q082 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -1501,14 +1501,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | the bake draws no band of sand at Kinsmen Park; the model on the washrooms at Tugboat Bay has their name and no serving windows |
 | Priority | P2 |
 | Depends on | Q082 |
-| Workstreams | WS-SHOREFIXES. WS-MISSION, paused, has changed `cities/kelowna/bake/landmarks.py`, not these files |
+| Workstreams | WS-SHOREFIXES, WS-SHORETRIAL. WS-MISSION, paused, has changed `cities/kelowna/bake/landmarks.py`, not these files |
 | Before starting | fetch; look at the branches that change `cities/kelowna/bake/` |
 | Mode | implementation |
 | State | review |
 | Readiness | no hard dependency is open |
-| Authorisation | authorised by the user, 30 December 2026: prepare the three fixes on a new branch from main, without baking or publishing a map; to be asked again before any pull request; no merge, no map release; branch `claude/shore-map-fixes` |
+| Authorisation | authorised by the user, 30 December 2026: prepare the three fixes on a new branch from main, without baking or publishing a map; to be asked again before any pull request; no merge, no map release; branch `claude/shore-map-fixes`. Later that day: a trial bake, then the lawn above a full lake and the slit behind the wall, nothing published; branch `claude/shore-trial` |
 | Accepted when | the next map release shows it, looked at on screen, and the two cards no longer call their drawing wrong |
-| Handover | the entry of WS-SHOREFIXES |
+| Handover | the entry of WS-SHORETRIAL |
 
 ## Conflicts found, for the user to settle
 
