@@ -54,7 +54,7 @@ export class Drivers {
   /** May it go, d metres from the line where it would wait? */
   private may(c: Car, i: number, d: number, now = false): boolean {
     const w = c.plan[i], n = w.node, arm = w.from.to, D0 = d + w.from.hold; if (c.leave.includes(w)) { // leave ends with the green, for one that still can stop
-      if (arm.phase === null || c.path === w || d < 0.2) return true; const t = RoadNet.shows(arm.phase, this.time); if (t === 0 || (c.v * c.v) / (2 * d) > 3.2) return true; this.release(c, w); return false; }
+      const left = d + 0.7; /* to the line itself */ if (arm.phase === null || c.path === w || left <= 0) return true; const t = RoadNet.shows(arm.phase, this.time); if (t === 0 || (c.v * c.v) / (2 * left) > 3.2) return true; this.release(c, w); return false; }
     if (n.arms.length < 2) return true; const lone = n.arms.length === 2 && w.meets.size === 0; if (lone) return true;
     let lit = false; if (arm.phase !== null) { const t = RoadNet.shows(arm.phase, this.time); if (t === 2 || (t === 1 && d > 0 && (c.v * c.v) / (2 * Math.max(d, 0.1)) < 3)) return false; lit = true; }
     else if (arm.stop && !n.signal && c.halted < 0.7) return false;

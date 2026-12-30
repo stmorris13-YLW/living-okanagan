@@ -55,6 +55,11 @@ function drive(n: RoadNet, secs: number, seed = 3) {
 }
 describe('the drivers', () => {
   it('stop at red, go on at green, and do not run into each other', () => { const r = drive(cross({ signals: [0, 0] }), 200); expect(r.red).toBe(0); expect(r.hit).toBe(0); expect(r.waited).toBeGreaterThan(20); expect(r.longest).toBeLessThan(2 * CYCLE); });
+  it('lose their leave with the green while they stand at the line', () => {
+    const n = cross({ signals: [0, 0] }), d = new Drivers(n, CAR, 1), l = lanesOf(n).find((q) => q.to.phase !== null)!; let t = 0; while (RoadNet.shows(l.to.phase!, t) !== 0) t += 0.5; d.time = t;
+    const c = d.spawn(l, l.len / 2)!; for (let i = 0; i < 400 && !(c.leave.length && c.path === l); i++) d.step(0.05); expect(c.leave.length).toBeGreaterThan(0);
+    c.s = l.len - l.hold - c.nose - 0.75; c.v = 0; while (RoadNet.shows(l.to.phase!, t) !== 2) t += 0.5; d.time = t; for (let i = 0; i < 100; i++) d.step(0.05); expect(c.path).toBe(l); expect(c.s + c.nose).toBeLessThanOrEqual(l.len - l.hold);
+  });
   it('stop at a stop sign before they go', () => { const r = drive(cross({ stops: [0, 14, 0, -14] }), 120); expect(r.stop).toBe(0); expect(r.waited).toBeGreaterThan(0); expect(r.longest).toBeLessThan(90); });
   it('stay in number near what the streets would have', () => { const { d } = drive(cross({ signals: [0, 0] }), 60), want = lanesOf(d.net).reduce((s, l) => s + (l.len / 1000) * DENSITY[AVENUE], 0); expect(d.cars.length).toBeGreaterThan(want * 0.6); expect(d.cars.length).toBeLessThan(want * 1.4 + 4); });
   it('are fewer than half of the 18 to a kilometre of lane there used to be on an avenue', () => { expect(DENSITY[AVENUE]).toBeLessThan(9.2); expect(DENSITY[STREET]).toBeLessThan(2.9); });
