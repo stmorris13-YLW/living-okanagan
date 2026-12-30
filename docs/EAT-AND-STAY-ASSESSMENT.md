@@ -1,6 +1,6 @@
 # Places to eat and stay: is the data good enough?
 
-Assessment for Q089, [MAP-062](PRODUCT-BACKLOG.md#map-062--places-to-eat-and-stay). Made on 30 December 2026. Nothing in the application was changed.
+Assessment for Q089, [MAP-062](PRODUCT-BACKLOG.md#map-062--places-to-eat-and-stay). Made on 30 December 2026. Nothing in the application was changed for it.
 
 Words used here: **measured** means counted for this document from data that was fetched. **Read** means that only a catalogue entry or a search result was seen. **Judgement** is mine. Unmarked numbers are measured.
 
@@ -137,7 +137,7 @@ The City of Kelowna publishes its [active business licences](https://opendata.ke
 | Overture places from Foursquare | Apache 2.0, written in each row | asks for its licence text, its notice and a word on changes. The rule leaves 5 such rows, all hotels or motels |
 | Overture places from AllThePlaces | CC0 | none asked |
 | OpenStreetMap | ODbL | not used here. Overture says that its places hold none of it |
-| HelloBC accommodation | **the catalogue says two things** | its [own entry](https://catalogue.data.gov.bc.ca/dataset/hellobc-accommodations-listing) names the "Open Government Licence - Destination BC". The same 193 records are in the [Sites Registry](https://catalogue.data.gov.bc.ca/dataset/sites-registry-open-government-licence-), under the Open Government Licence - British Columbia. The text of the first could not be opened |
+| HelloBC accommodation | **the catalogue says two things** | its [own entry](https://catalogue.data.gov.bc.ca/dataset/hellobc-accommodations-listing) names the "Open Government Licence - Destination BC". The same 193 records are in the [Sites Registry](https://catalogue.data.gov.bc.ca/dataset/sites-registry-open-government-licence-), under the Open Government Licence - British Columbia. The text of the first could not be opened then. **Read on 30 December 2026, later:** it allows any lawful use with its credit line, which the page shows. The list has 191 records for this map |
 | Business licences of Kelowna | Open Government Licence, City of Kelowna | its text could not be opened |
 
 Overture's page on licences could not be opened either: what it asks for Foursquare is from a search result.
@@ -223,6 +223,10 @@ The rule is not clean. "Big White Ski Resort" passes as a place to stay, a few h
 **The card**: kind, address, its own web page where the address of the page fits the name (572 of 709 and 90 of 125), "Listed by Overture Maps, release of 16 December 2026. We have not checked that it is open.", and a link to report it closed. No telephone numbers, no e-mail addresses, no hours.
 
 ## Steps, each small
+
+**The places to stay were built on 30 December 2026** ([Q105](WORK-QUEUE.md#q105)), alone, as recommended below: 118 of them. The names differ from this table: `cities/kelowna/bake/stay.py`, `cities/kelowna/stay.json` for what
+was decided by hand, `cities/kelowna/static/city/stay.json`, `web/src/live/stay.ts` and `cities/kelowna/tests/stay.test.ts`. Most are in two sources; 18 are from Overture alone, and those were looked at by hand too. No bed and breakfasts and no homes are in it, and none on
+or beside a reserve. The card has the way to report one that has closed. Places to eat wait for decision 5.
 
 No map release is needed: the lists are kept with the code, as `outdoors.json` is.
 

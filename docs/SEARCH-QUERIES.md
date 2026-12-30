@@ -100,6 +100,8 @@ Under each name stands what it is. A street, and anything that shares its name w
 | Events, closures, alerts | yes, while a feed reports them |
 | Bus stops | yes, by name or by number. Each says which bus goes from it and where to, since the two sides of a street share a name. They weigh less than streets and places. The 13 on reserve land are not in the list, nor are the 68 on roads through it |
 | Creeks | yes, 266 of them. Each says where its water goes first |
+| Hotels, motels, resorts, inns and hostels | yes, 118 of them, by name, kind and town: `hotel vernon`, `royal anne`, `motel penticton`. A sight goes before them |
+| Farm stands of Kelowna | yes, 40 of them: `fruit stand`, or by name |
 | Shops and restaurants | no: the map does not have them, except where one is a landmark |
 | Buildings with a name of their own | no: the names are in the map's tiles, which are loaded only where you look. The well-known ones are landmarks or places |
 | Land that has burned | no: 9 of the 631 fires have a name, and the layer shows one year at a time |
@@ -109,7 +111,7 @@ Under each name stands what it is. A street, and anything that shares its name w
 | Maps and photographs of earlier years | no: they are chosen by year, under Time |
 | Trees, clouds, radar, wind, warmth, simulated traffic | no: nothing there has a name |
 
-The lists of the bus stops and the creeks (54 and 6 kB) are fetched when the first letter is typed, when their layer is switched on, or when a link names one of them: never on a visit that does none of these.
+The lists of the bus stops, the creeks, the places to stay and the farm stands (54, 6, 6 and 2 kB) are fetched when the first letter is typed, when their layer is switched on, or when a link names one of them: never on a visit that does none of these.
 
 ## Lasting identifiers
 
@@ -119,6 +121,7 @@ Each thing that is found has an identifier, for links (MAP-007) and bookmarks (M
 |---|---|---|
 | `sort:name@latitude,longitude` | whatever the map itself holds. The sort is `place`, `street`, `area`, `water`, `trail`, `run`, `lift` or `creek` | `place:knox-mountain@49.916,-119.480` |
 | `sort:its own number` | what a feed or a file has numbered: `live`, `event` and `tour` | `live:drivebc-webcams:149` |
+| `stay:key`, `farm:key` | a place to stay, by a key of its own in the list; a farm stand, by its name in small letters | `stay:05e222f0` |
 | `stop:system-number` | a bus stop: the number BC Transit gives it. Two systems share 21 stops, under one number, so the system stands before it | `stop:kelowna-102861` |
 
 The map gives its places no numbers, and the numbers of marks inside the page (`maker:12`) change when a list does, so neither would last. A name and a place do. `byId()` looks for the same name nearest to where it was: within 2 km, or 500 m if it has become another sort of thing. So it still works when a point has moved, a kind has other words or the order has changed. If there is nothing, it says so, and a link can tell the visitor.
