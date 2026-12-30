@@ -116,6 +116,12 @@ export interface City {
   /** true shows a button that asks the visitor's browser where they are, and shows that on the map; it stays in the page (web/src/ui/locate.ts). Without it the page may not ask at all: see `permissions` below. */
   locate?: boolean;
   /**
+   * With this the map can be measured: a distance, an area, the height of the ground (web/src/ui/measure.ts). `surveyed`: the neighbourhoods whose ground is from a
+   * survey; `survey` and `rest`: what the ground is read from there and elsewhere, in words that follow "Read from"; `right`: how far out a height is, in metres, on
+   * level ground and on a slope, first where it is surveyed and then elsewhere. Those have to come from a check against something better than the map.
+   */
+  measure?: { surveyed: string[]; survey: string; rest: string; right: [[number, number], [number, number]] };
+  /**
    * The Layers panel: with this it shows source, basis and age, a filter and the presets (web/src/ui/layers-panel.ts); without it, the plain list.
    * `groups` names the groups and what stands in each, in order; a layer in none keeps the group it came with. `hide` leaves out rows of the
    * table in layers.ts that a feed would fill and this city has none for. A preset switches on its own layers and off the others, but for those in `keep`.

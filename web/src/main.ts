@@ -28,6 +28,7 @@ import { Wire } from './live/wire.ts';
 import { GRADE, Ski, liftKind } from './live/ski.ts';
 import { Outdoors } from './live/outdoors.ts';
 import { PlayParks } from './live/play.ts';
+import { Measure } from './ui/measure.ts';
 import { Scout } from './ui/scout.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
@@ -166,6 +167,9 @@ const share: Share = new Share(app, { en, live, clock, tours, built: builtAt, to
 // where the visitor is, once they press for it: main.ts and share.ts only ask it which views would tell that
 const locate = CITY.locate ? new Locate({ en, tell: (s, ms) => share.say(s, ms, undefined, 'b-here'), pass: (s) => app.say(s), open: () => app.isOpen('here'), toggle: () => app.toggle('here'), near: (x, z, n) => app.placesNear(x, z, n), area: (x, z) => app.areaOf(x, z), doing: () => app.doing(), go: (t) => { app.close(); t.open(); } }) : null;
 if (locate) { app.locates(locate); document.body.insertBefore(locate.dot, document.getElementById('ui')); }
+// measuring, in the page alone; it takes the presses on the map for itself while it is on
+const measure = CITY.measure ? new Measure({ en, rule: CITY.measure, name: CITY.title ?? CITY.name, clear: () => { if (tours.current) app.tour(null, 0); if (app.ambient) app.setAmbient(false); app.close(); app.select(null); world.hover = fleet.hover = null; canvas.title = ''; canvas.classList.remove('hit', 'named'); }, busy: () => app.busy, hood: (x, z) => app.hoodAt(x, z), foot: (el) => app.footed(el) }) : null;
+if (measure) { app.tool(measure.button); en.onFrame.push(() => measure.update()); }
 live.start(); void fleet.load().then(() => { if (fleet.tracksFile && (CITY.transit ?? []).some((f) => f.rails?.wire)) { const w = new Wire(en, fleet.tracksFile); en.onFrame.push(() => w.update()); } return fleet.prefill(); }).catch(() => {});
 
 // -------------------------------------------------------------- the world follows the data
@@ -232,4 +236,4 @@ const choose = (e: MouseEvent) => {
 };
 canvas.addEventListener('dblclick', (e) => { if (scout.on) return; const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }, undefined, true); });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
-en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, play, scout, share, locate };
+en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, play, scout, share, locate, measure };
