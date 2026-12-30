@@ -3,26 +3,26 @@
 | Field | Value |
 |---|---|
 | Task | the map release with the shore at Kinsmen Park and along Knox Mountain: build the whole map, compare it with the live one, correct two cards, and show the user the result before anything is published |
-| Status | active |
-| Branch | `claude/shorerelease-role`, for the role; the release itself is on `claude/kinsmen-knox-release` |
+| Status | awaiting decision |
+| Branch | `claude/kinsmen-knox-release` |
 | Owner | the session `session_01VtiR9S6BsxU6hh634NPs27` |
 | Owns | none |
-| Interfaces | none |
-| On main | none |
+| Interfaces | `lay.tops` in the bake looks for the ground up to 12 m off its expected height, 1.5 before |
+| On main | the role (pull request 96) |
 | Kind | new |
 | Queue item | `Q083` |
 | Authorisation | the user, 30 December 2026: "Yes" to preparing the map release, with nothing published before they approve it; then, after the comparison and the pictures, "Do it" to this release: a pull request that names this workstream as map-release owner for this one map and, once they have merged it, publishing the map file and opening the release pull request, with the two cards. Q083 is the item it finishes. Not: a merge, which is the user's, or any other release |
 | Session | `session_01VtiR9S6BsxU6hh634NPs27` |
 | Worktree | the session's own container |
 | Agreed shared files | none |
-| Modifies | `docs/WORKTREE-REGISTER.md` (the role), `tests/governance.test.ts` (the one line that says who has it) |
-| Depends on | the role of map-release owner, which counts once it stands on main |
-| Tests | on `b93d12a`: types, Kelowna 1591 passed and 3 skipped, Boston 1076 passed and 36 skipped, the Kelowna build |
-| Next action | the user merges the pull request that gives the role; then package, publish, check the download, and open the release |
-| Stopped at | `b93d12a` |
-| Done | the role, for one release |
-| Not done | the release: the map is built, compared and looked at, on `claude/kinsmen-knox-release`, whose record says how; it is not packed or published |
-| Reviewed | none yet |
-| Defects | none known of the role; those of the map are told on its branch |
-| Decisions | none: the user said yes to the release |
-| Ready to integrate | the role: yes. The rest: no, the cards go live only together with the map |
+| Modifies | `cities/kelowna/places/beaches.json` `tools/bake/lay.py` `tools/bake/test_lay.py` `docs/WORK-QUEUE.md`, and `docs/workstreams/WS-SHORETRIAL.md` (this session's own, closed after its merge); `cities/kelowna/tiles.env`; `cities/kelowna/audit/` `cities/kelowna/static/city/coverage.json` `docs/COVERAGE-AUDIT.md`, by their own programs; `docs/PRODUCT-BACKLOG.md` |
+| Depends on | nothing |
+| Tests | on `e4a97e2` (the types, the builds and the bake's tests on `b95e9f4`, before three documents changed), with the published map installed by `get-city.sh`: types; Kelowna 1647 passed, 3 skipped; Boston 1109 passed, 36 skipped; both builds; 31 bake test files; the audit's own 15. The download has the checksum in `tiles.env`, and what it unpacks to is the map that was reviewed. Looked at with it: Kinsmen Park at a low and a full lake, Tugboat Bay, Knox Mountain. With builds before it, the same there: a cliff on the west shore, two creek banks, and in winter by day and night on a phone's screen. Not looked at: a real phone, the largest gap left |
+| Next action | the user merges the release by hand; then look at the live site and give the role back |
+| Stopped at | `e4a97e2` |
+| Done | the map `7613a7fb88` is on `tiles`; `tiles.env` names it; the two cards; walls that follow the ground on cliffs; the coverage comparison made again for this map: no word on the page changes, and grades change only by beach cards that others have added since |
+| Not done | the look at the live site, and the role back to nobody, after the merge |
+| Reviewed | `e4a97e2`, by second-agent: the whole release is fit to merge. The file on `tiles` downloads as pinned and is the map that was reviewed, and every change of the coverage figures is explained; four words and figures in the documents, put right. The bake, the cards and the map itself were reviewed at `4854640` and have not changed since; before that a comparison with the live map found two stretches of wall 9 m above the ground at a creek, put right too |
+| Defects | 1.6 km of wall in 1504 end more than 15 cm under the ground, 2.3 m at worst (live: 194 km); 59 m stand above it, 0.5 m at worst (live: 277 km). About 31 m² of lawn at Kinsmen lies up to 13 cm under a full lake. Walls by creeks and small lakes of no known level: 44 km end above the water, 46 on the live map, but not the same ones: some 5.6 km do so newly and 7.5 km no longer, 31 m above at worst of those that were opened (live: 16 m there). Looked at in two of the three places named, where the bank looks no worse than on the live map. In the north of the outline of Kinsmen Park about 14 m² of the next beach still show at a full lake |
+| Decisions | the merge of the release |
+| Ready to integrate | yes |
