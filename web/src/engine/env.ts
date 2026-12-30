@@ -16,14 +16,14 @@ export const U = {
   uNoise: { value: null as THREE.Texture | null }, uHeight: { value: null as THREE.Texture | null }, uHeightBox: { value: new THREE.Vector4(0, 0, 1, 1) },
   /** the slope of the ground where a city knows it better than the rest (finer.ts), and where that is */ uFine: { value: null as THREE.Texture | null }, uFineBox: { value: new THREE.Vector4(1e9, 1e9, 1, 1) }, /** what covers it: under trees, bare rock, green, open country */ uCover: { value: null as THREE.Texture | null }, uCoverBox: { value: new THREE.Vector4(1e9, 1e9, 1, 1) },
   uCloudOff: { value: new THREE.Vector2() }, uCloud: f(0.2), uWind: { value: new THREE.Vector2(1, 0) }, uTide: f(CITY.lake?.level ?? 0), uWave: f(0.4),
-  uRefl: f(0), uReflOn: f(0), uReflTex: { value: null as THREE.Texture | null }, uRes: { value: new THREE.Vector2(1, 1) }, uTraffic: f(0.5), uTrafficOn: f(1), uXray: f(0), uPx: f(0.001), uMoonDir: v3(-0.4, 0.5, 0.2), uMoon: f(0), uFlash: f(0), uPlain: f(0), /** 1 for a city that asks to look as it does from the air (city.json "look") */ uLook: f(CITY.look === 'natural' ? 1 : 0),
+  uRefl: f(0), uReflOn: f(0), uReflTex: { value: null as THREE.Texture | null }, uRes: { value: new THREE.Vector2(1, 1) }, uTraffic: f(0.5), uXray: f(0), uPx: f(0.001), uMoonDir: v3(-0.4, 0.5, 0.2), uMoon: f(0), uFlash: f(0), uPlain: f(0), /** 1 for a city that asks to look as it does from the air (city.json "look") */ uLook: f(CITY.look === 'natural' ? 1 : 0),
   /** a colour laid over the land (web/src/live/warmth.ts), as strong as its alpha times uWarmOn */ uWarm: { value: null as THREE.Texture | null }, uWarmOn: f(0),
 };
 
 export const COMMON_FRAG = /* glsl */ `
 precision highp float; precision highp sampler2D; precision highp sampler2DShadow;
 uniform vec3 uSunDir,uSunCol,uSkyCol,uGndCol,uHorizon,uZenith,uFogCol,uMoonDir;
-uniform float uFogDen,uHaze,uFocusDist,uNight,uLamps,uTime,uHour,uWet,uLeaf,uAutumn,uSpring,uBloom,uGrass,uShadowOn,uShadowTexel,uShadowWorld,uCloud,uXray,uPx,uMoon,uFlash,uPlain,uTraffic,uTrafficOn,uTide,uWave,uRefl,uReflOn,uTreeFar,uEvergreen,uGrown,uBeach,uEast,uLook; uniform float uSnowAt[8],uFrost[8]; uniform vec2 uSnowY;
+uniform float uFogDen,uHaze,uFocusDist,uNight,uLamps,uTime,uHour,uWet,uLeaf,uAutumn,uSpring,uBloom,uGrass,uShadowOn,uShadowTexel,uShadowWorld,uCloud,uXray,uPx,uMoon,uFlash,uPlain,uTraffic,uTide,uWave,uRefl,uReflOn,uTreeFar,uEvergreen,uGrown,uBeach,uEast,uLook; uniform float uSnowAt[8],uFrost[8]; uniform vec2 uSnowY;
 uniform vec2 uCloudOff,uWind; uniform vec4 uHeightBox,uFineBox;
 uniform sampler2DShadow uShadowMap; uniform sampler2D uNoise,uHeight,uFine,uWarm; uniform float uWarmOn; uniform mat4 uShadowMat;
 // true where a 4 km far tile must give way to a loaded 1 km tile. Integer maths, because floating-point powers of two are not exact on every GPU.

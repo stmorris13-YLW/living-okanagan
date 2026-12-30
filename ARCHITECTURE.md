@@ -131,7 +131,13 @@ Boston's are made by `cities/boston/bake/fetch_records.py` and `records.py`, the
   view, so no flight outruns the ground. Mid and far building tiles carry the real, vertex-clustered form of every tower, so the
   skyline never collapses to boxes. LRU eviction under a byte budget.
 - **ground**: one shader for all surfaces. Overlays use painter's order with no depth writes. Lane markings, a hierarchy of street
-  light (arterials bright, side streets dim, park paths dark) and representative cars are procedural.
+  light (arterials bright, side streets dim, park paths dark) are procedural.
+- **traffic**: simulated cars in the lanes of the baked streets, near the ground only. `engine/lanes.ts` reads the middle lines out of a ground
+  tile, `live/roadnet.ts` joins them into lanes, junctions, roundabouts and sets of lights, `live/drivers.ts` drives (it follows, stops at red, at
+  stop signs and before crossings, and gives way), and `live/traffic.ts` draws it and keeps the number near the hour's. The signal posts in the tiles
+  show the light the drivers obey. A city may bring its signals and stop signs in `static/city/signals.json`; without it the posts in its tiles are used.
+  The shapes, moving and parked, are in `engine/vehicles.ts`, one table that the shader looks corners up in. Buses are observed: they keep to
+  their lane and the others keep clear of them, but they go where they were reported, whatever a simulated light shows.
 - **buildings**: facades, windows and occupancy by hour are procedural; the form is measured. Beyond window range a facade still
   shows its floors as bands, lit floor by floor at night. Named landmarks from the City's model get their known material
   (the gilded State House dome, the Hancock's mirror glass, white steeples, the CITGO sign).
@@ -206,7 +212,7 @@ and its source record says when that is late; a place answers with the records o
 
 ## What is not observed
 
-Cars on streets (labeled simulated), window lights, street-lamp pools outside Boston, tree species, roof pitch of small houses outside
+Cars on streets and the timing of traffic lights (labeled simulated), window lights, street-lamp pools outside Boston, tree species, roof pitch of small houses outside
 Boston, and lane counts where OSM has none. These are representative and never presented as data.
 
 ## Failure behaviour
