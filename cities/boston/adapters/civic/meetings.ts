@@ -1,4 +1,4 @@
-import { defineAdapter, localTime, plain, ts, xmlAll, xmlText, type AdapterContext } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, localTime, plain, ts, feedItems, xmlText, type AdapterContext } from '../../../../server/src/core/adapter.ts';
 import type { CityEvent } from '../../../../shared/model.ts';
 import { firstSeen } from '../culture/_events.ts';
 import { matchVenue } from '../culture/_venues.ts';
@@ -15,7 +15,7 @@ const notices = defineAdapter({
   intervalMs: HOUR,
   async poll(ctx) {
     const out: CityEvent[] = [], now = Date.now();
-    for (const { inner: x } of xmlAll(await ctx.text('https://www.boston.gov/rss/public-notices'), 'item')) {
+    for (const { inner: x } of feedItems(await ctx.text('https://www.boston.gov/rss/public-notices'))) {
       const html = xmlText(x, 'description').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'), start = ts(/<time datetime="([^"]+)"/.exec(html)?.[1]), link = xmlText(x, 'link');
       if (!start || start < now - 6 * HOUR || start > now + 21 * DAY) continue;
       const a = plain((/<p class="address"[\s\S]*?<\/p>/.exec(html)?.[0] ?? '').replace(/<br\s*\/?>/g, ', '), 140).replace(/ ?, ?(, ?)*/g, ', ').replace(/, United States$/, '');
@@ -49,7 +49,7 @@ const arlington = defineAdapter({
   intervalMs: 6 * HOUR,
   async poll(ctx) {
     const out: CityEvent[] = [], now = Date.now();
-    for (const { inner: x } of xmlAll(await ctx.text('https://www.arlingtonma.gov/Home/Components/RssFeeds/RssFeed/View?ctID=6&cateIDs='), 'item')) {
+    for (const { inner: x } of feedItems(await ctx.text('https://www.arlingtonma.gov/Home/Components/RssFeeds/RssFeed/View?ctID=6&cateIDs='))) {
       const m = /^(.*)\((\d+)\/(\d+)\/(\d{4}) (\d+):(\d\d) (AM|PM)/.exec(plain(xmlText(x, 'title'), 200)); if (!m || /cancel/i.test(m[1])) continue;
       const start = localTime(`${m[4]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')} ${(+m[5] % 12) + (m[7] === 'PM' ? 12 : 0)}:${m[6]}`), link = xmlText(x, 'link');
       if (!start || start < now - 6 * HOUR || start > now + 14 * DAY) continue;
@@ -80,7 +80,7 @@ const news = ([['boston-gov-news', 'https://www.boston.gov/rss/news', 'City of B
   intervalMs: 30 * 60e3,
   async poll(ctx: AdapterContext) {
     const out: CityEvent[] = [];
-    for (const { inner: x } of xmlAll(await ctx.text(url), 'item')) {
+    for (const { inner: x } of feedItems(await ctx.text(url))) {
       const t = ts(xmlText(x, 'pubDate')), title = plain(plain(xmlText(x, 'title')), 130), link = xmlText(x, 'link'); if (!t || Date.now() - t > 10 * DAY) continue;
       const urgent = /snow emergency|parking ban|heat emergency|cold emergency|boil water|shelter|evacuat/i.test(title);
       out.push({ id: `${id}:${xmlText(x, 'guid').split(' ')[0] || link}`, kind: urgent ? 'emergency-alert' : 'news', source: id, title, detail: who, t, severity: urgent ? 2 : 0, basis: 'observed', url: link, expires: t + (urgent ? 3 : 10) * DAY, props: {} });

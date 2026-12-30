@@ -1,4 +1,4 @@
-import { localDate, localTime, defineAdapter, plain, ts } from '../../../../server/src/core/adapter.ts';
+import { localDate, localTime, defineAdapter, listOf, plain, ts } from '../../../../server/src/core/adapter.ts';
 import { inBounds, type CityEvent, type Entity } from '../../../../shared/model.ts';
 import { ckan } from '../civic/_util.ts';
 import { blur, DAY, geocode, HOODS, HOUR, title, type P } from './_util.ts';
@@ -64,7 +64,7 @@ const advisories = defineAdapter({
   async poll(ctx) {
     const d = await ctx.json(J + 'post?filter[t][condition][path]=title&filter[t][condition][operator]=STARTS_WITH&filter[t][condition][value]=Traffic%20Advisory&sort=-created&page[limit]=3&fields[node--post]=title,created,changed,body,path');
     const out = new Map<string, CityEvent>(), now = Date.now();
-    for (const p of d.data ?? []) {
+    for (const p of listOf(d.data, 'advisories')) {
       const a = p.attributes, t = ts(a.changed ?? a.created); if (!t || now - t > 21 * DAY) continue;
       for (const e of parseAdvisory(a.body?.processed ?? a.body?.value ?? '', t)) {
         const start = e.from ? localTime(e.from + ' 00:00') : undefined, end = e.open || !e.to ? undefined : localTime(e.to + ' 00:00')! + DAY - 1;
@@ -110,14 +110,14 @@ const status = defineAdapter({
     }
     if (!Object.keys(env).length) throw new Error('no current city status messages');
     const a = await ctx.json(J + 'emergency_alert?page[limit]=10&sort=-changed&fields[node--emergency_alert]=title,changed,field_date_range,path');
-    for (const x of a.data ?? []) {
+    for (const x of listOf(a.data, 'alerts')) {
       const p = x.attributes, r = p.field_date_range, s = ts(r?.value), e = ts(r?.end_value), t = ts(p.changed) ?? now;
       if (!/snow|parking ban/i.test(p.title) || !s || s > now || (e ? e < now : now - t > 4 * DAY)) continue;
       const over = /\bend(s|ed|ing)\b|lifted/i.test(p.title);
       out.push({ id: 'boston-city-status:alert-' + x.id, kind: 'snow-emergency', source: 'boston-city-status', basis: 'observed', title: plain(p.title, 110), t, start: s, end: e, severity: over ? 1 : 3, url: 'https://www.boston.gov/managing-winter-and-snow', expires: now + HOUR, props: { status: over ? 'Ending' : 'In effect' } });
       if (!over) env['Snow emergency'] = plain(p.title, 110);
     }
-    ctx.env('cityServices', { date: localDate(now), snowEmergency: !!env['Snow emergency'], ...env }, now);
+    ctx.env('cityServices', { date: localDate(now), snowEmergency: !!env['Snow emergency'], ...env }, now, 'observed', now + HOUR);
     ctx.setEvents(out);
   },
 });

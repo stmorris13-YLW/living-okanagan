@@ -1,4 +1,4 @@
-import { defineAdapter, ts, plain, redact, xmlAll } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, ts, listOf, plain, redact, xmlAll } from '../../../../server/src/core/adapter.ts';
 import { inBounds, type CityEvent, type Entity } from '../../../../shared/model.ts';
 
 /** RIPE Atlas: how many of the volunteers' measurement probes around Boston are online. Counts only; hosts are private people. */
@@ -8,8 +8,8 @@ const atlas = defineAdapter({
   async poll(ctx) {
     const q = 'https://atlas.ripe.net/api/v2/probes/?latitude__gte=42.15&latitude__lte=42.58&longitude__gte=-71.34&longitude__lte=-70.74&page_size=200&fields=id,asn_v4,is_anchor,status_since';
     const [on, off] = [await ctx.json(q + '&status=1'), await ctx.json(q + '&status=2')], now = Date.now();
-    const dropped = (off.results ?? []).filter((p: any) => now - p.status_since * 1000 < 3600e3), asn = new Map<number, number>(); for (const p of on.results) if (p.asn_v4) asn.set(p.asn_v4, (asn.get(p.asn_v4) ?? 0) + 1);
-    ctx.env('internet', { probesOnline: on.count, droppedLastHour: dropped.length, networks: asn.size, anchors: on.results.filter((p: any) => p.is_anchor).length }, now);
+    const dropped = listOf(off.results, 'probes').filter((p: any) => now - p.status_since * 1000 < 3600e3), asn = new Map<number, number>(); for (const p of on.results) if (p.asn_v4) asn.set(p.asn_v4, (asn.get(p.asn_v4) ?? 0) + 1);
+    ctx.env('internet', { probesOnline: on.count, droppedLastHour: dropped.length, networks: asn.size, anchors: on.results.filter((p: any) => p.is_anchor).length }, now, 'observed', now + 2 * 3600e3);
     const share = dropped.length / Math.max(1, on.count + dropped.length);
     ctx.setEvents(dropped.length >= 4 && share > 0.2 ? [{ id: 'ripe-atlas:drop-' + Math.floor(now / 36e5), kind: 'internet-outage', source: 'ripe-atlas', title: `${dropped.length} of ${on.count + dropped.length} Boston internet probes went offline within an hour`, detail: 'Measurement probes lose contact when their network or power fails. A few always do; this many is unusual.', t: now, severity: share > 0.4 ? 2 : 1, basis: 'observed', url: 'https://atlas.ripe.net/', expires: now + 2 * 3600e3, props: { share: Math.round(share * 100) / 100 } }] : []);
   },
@@ -21,13 +21,16 @@ const ioda = defineAdapter({
   async poll(ctx) {
     const now = Math.floor(Date.now() / 1000), B = 'https://api.ioda.inetintel.cc.gatech.edu/v2', REGION = 4408; // Massachusetts
     const [e, s] = await Promise.all([ctx.json(`${B}/outages/events?from=${now - 864e2}&until=${now}&entityType=region&entityCode=${REGION}&limit=20`, { timeoutMs: 40000 }), ctx.json(`${B}/signals/raw/region/${REGION}?from=${now - 6 * 3600}&until=${now}&maxPoints=40`, { timeoutMs: 40000 })]);
+    if (e.data === undefined || s.data === undefined) throw new Error('IODA sent no data'); // null is its word for none
     const sig: Record<string, unknown> = {}; let t = 0;
     for (const g of (s.data ?? []).flat()) {
       if (!['bgp', 'ping-slash24', 'merit-nt'].includes(g.datasource)) continue;
       const v = (g.values ?? []) as (number | null)[]; for (let i = v.length - 1; i >= 0; i--) if (typeof v[i] === 'number') { sig[{ bgp: 'bgpPrefixes24', 'ping-slash24': 'activeBlocks24', 'merit-nt': 'telescope' }[g.datasource as 'bgp']!] = Math.round(v[i] as number); t = Math.max(t, (g.from + i * g.step) * 1000); break; }
     }
-    ctx.env('reachability', { region: 'Massachusetts', ...sig, source: 'IODA, Georgia Tech' }, t || now * 1000);
-    ctx.setEvents((e.data ?? []).map((x: any): CityEvent => ({ id: `ioda:${x.datasource}-${x.start}`, kind: 'internet-outage', source: 'ioda', title: 'Internet disruption detected in Massachusetts', detail: `Signal: ${x.datasource}. Lasted ${Math.round(x.duration / 60)} minutes so far.`, t: x.start * 1000, start: x.start * 1000, end: (x.start + x.duration) * 1000, severity: x.score > 10000 ? 2 : 1, basis: 'observed', url: `https://ioda.inetintel.cc.gatech.edu/region/${REGION}`, expires: (x.start + x.duration) * 1000 + 6 * 36e5, props: { signal: x.datasource } })));
+    ctx.env('reachability', { region: 'Massachusetts', ...sig, source: 'IODA, Georgia Tech' }, t || now * 1000, 'observed', (t || now * 1000) + 6 * 36e5);
+    // an outage that goes on may have no length yet
+    const long = (x: any): number => (Number.isFinite(x.duration) ? x.duration : 0);
+    ctx.setEvents((e.data ?? []).map((x: any): CityEvent => ({ id: `ioda:${x.datasource}-${x.start}`, kind: 'internet-outage', source: 'ioda', title: 'Internet disruption detected in Massachusetts', detail: `Signal: ${x.datasource}.${long(x) ? ` Lasted ${Math.round(long(x) / 60)} minutes so far.` : ''}`, t: x.start * 1000, start: x.start * 1000, end: long(x) ? (x.start + long(x)) * 1000 : undefined, severity: x.score > 10000 ? 2 : 1, basis: 'observed', url: `https://ioda.inetintel.cc.gatech.edu/region/${REGION}`, expires: (x.start + long(x)) * 1000 + 6 * 36e5, props: { signal: x.datasource } })));
   },
 });
 
@@ -38,11 +41,12 @@ const cloudflare = defineAdapter({
   async poll(ctx) {
     const d = await ctx.json('https://api.cloudflare.com/client/v4/radar/annotations/outages?location=US&dateRange=7d&limit=20', { headers: { authorization: 'Bearer ' + ctx.secret('CLOUDFLARE_RADAR_TOKEN') } });
     // national list: keep only what names this region
-    ctx.setEvents((d.result?.annotations ?? []).filter((a: any) => /Massachusetts|Boston|New England/i.test(`${a.scope} ${a.description}`)).map((a: any): CityEvent => ({ id: 'cloudflare-radar:' + a.id, kind: 'internet-outage', source: 'cloudflare-radar', title: `Internet outage: ${plain(a.scope || a.asnsDetails?.[0]?.name || 'Massachusetts', 80)}`, detail: plain(a.description, 300), t: ts(a.startDate) ?? Date.now(), start: ts(a.startDate), end: ts(a.endDate), severity: 2, basis: 'observed', url: 'https://radar.cloudflare.com/outage-center', props: { cause: a.outage?.outageCause } })));
+    ctx.setEvents(listOf(d.result?.annotations, 'outages').filter((a: any) => /Massachusetts|Boston|New England/i.test(`${a.scope} ${a.description}`)).map((a: any): CityEvent => ({ id: 'cloudflare-radar:' + a.id, kind: 'internet-outage', source: 'cloudflare-radar', title: `Internet outage: ${plain(a.scope || a.asnsDetails?.[0]?.name || 'Massachusetts', 80)}`, detail: plain(a.description, 300), t: ts(a.startDate) ?? Date.now(), start: ts(a.startDate), end: ts(a.endDate), severity: 2, basis: 'observed', expires: (ts(a.endDate) ?? ts(a.startDate) ?? Date.now()) + 7 * 864e5, url: 'https://radar.cloudflare.com/outage-center', props: { cause: a.outage?.outageCause } })));
   },
 });
 
 /** Campus backbones: are MIT, Harvard, BU and Northeastern still visible to the world's route collectors? */
+const LASTS = 24 * 36e5; // RIPEstat counts every 8 h and is up to 12 h behind: any less, and what it says is over before it is read
 const bgp = defineAdapter({
   id: 'ripestat-bgp',
   intervalMs: 60 * 60e3,
@@ -52,9 +56,9 @@ const bgp = defineAdapter({
       const d = (await ctx.json(`https://stat.ripe.net/data/routing-status/data.json?resource=${as}`, { timeoutMs: 45000 })).data, v = d.visibility?.v4, q = ts(d.query_time + 'Z') ?? Date.now(); t = Math.max(t, q);
       const share = v?.total_ris_peers ? v.ris_peers_seeing / v.total_ris_peers : undefined;
       out.push({ as, name, visible: share === undefined ? undefined : Math.round(share * 1000) / 1000, prefixes4: d.announced_space?.v4?.prefixes, neighbours: d.observed_neighbours });
-      if (share !== undefined && v.total_ris_peers > 50 && share < 0.5) ev.push({ id: `ripestat-bgp:${as}-${Math.floor(q / 36e5)}`, kind: 'internet-outage', source: 'ripestat-bgp', title: `${name} network has partly vanished from the global internet`, detail: `Only ${Math.round(share * 100)}% of RIPE route collectors can see ${as}.`, t: q, severity: 2, basis: 'observed', url: `https://stat.ripe.net/${as}`, expires: q + 3 * 36e5, props: {} });
+      if (share !== undefined && v.total_ris_peers > 50 && share < 0.5) ev.push({ id: `ripestat-bgp:${as}-${Math.floor(q / 36e5)}`, kind: 'internet-outage', source: 'ripestat-bgp', title: `${name} network has partly vanished from the global internet`, detail: `Only ${Math.round(share * 100)}% of RIPE route collectors can see ${as}.`, t: q, severity: 2, basis: 'observed', url: `https://stat.ripe.net/${as}`, expires: q + LASTS, props: {} });
     }
-    ctx.env('routing', { networks: out }, t); ctx.setEvents(ev);
+    ctx.env('routing', { networks: out }, t, 'observed', t + LASTS); ctx.setEvents(ev);
   },
 });
 
@@ -76,8 +80,9 @@ const wspr = defineAdapter({
   async poll(ctx) {
     const q = `SELECT band,countIf(rx_loc LIKE 'FN42%') AS heard,countIf(tx_loc LIKE 'FN42%') AS sent,max(distance) AS km,max(time) AS t FROM wspr.rx WHERE time>now()-3600 AND (rx_loc LIKE 'FN42%' OR tx_loc LIKE 'FN42%') GROUP BY band ORDER BY heard DESC LIMIT 14 FORMAT JSON`;
     const d = await ctx.json('https://db1.wspr.live/?query=' + encodeURIComponent(q)), rows = d.data ?? []; if (!rows.length) throw new Error('no WSPR spots for FN42');
+    const t = Date.parse(rows.map((r: any) => r.t).sort().at(-1).replace(' ', 'T') + 'Z');
     const name = (b: number) => ({ '-1': 'LF', 0: 'MF', 1: '160 m', 3: '80 m', 5: '60 m', 7: '40 m', 10: '30 m', 14: '20 m', 18: '17 m', 21: '15 m', 24: '12 m', 28: '10 m', 50: '6 m', 70: '4 m', 144: '2 m' } as Record<string, string>)[String(b)] ?? `${b} MHz`;
-    ctx.env('radio', { grid: 'FN42', window: '1 h', heard: rows.reduce((s: number, r: any) => s + +r.heard, 0), farthestKm: Math.max(...rows.map((r: any) => +r.km)), bands: rows.map((r: any) => ({ band: name(+r.band), heard: +r.heard, sent: +r.sent, farthestKm: +r.km })) }, Date.parse(rows.map((r: any) => r.t).sort().at(-1).replace(' ', 'T') + 'Z'));
+    ctx.env('radio', { grid: 'FN42', window: '1 h', heard: rows.reduce((s: number, r: any) => s + +r.heard, 0), farthestKm: Math.max(...rows.map((r: any) => +r.km)), bands: rows.map((r: any) => ({ band: name(+r.band), heard: +r.heard, sent: +r.sent, farthestKm: +r.km })) }, t, 'observed', t + 3 * 36e5);
   },
 });
 
@@ -86,10 +91,11 @@ const cityWeb = defineAdapter({
   intervalMs: 10 * 60e3,
   async poll(ctx) {
     const x = await ctx.text('https://api.openstreetmap.org/api/0.6/changesets?bbox=-71.34,42.15,-70.74,42.58&closed=true'), ev: CityEvent[] = [];
+    if (!/<\/osm>/.test(x)) throw new Error('OpenStreetMap sent no whole list');
     for (const c of xmlAll(x, 'changeset')) {
       const a = c.attrs, t = ts(a.closed_at), s = +a.min_lat, n = +a.max_lat, w = +a.min_lon, e = +a.max_lon; if (!t || Date.now() - t > 12 * 36e5 || !(n - s < 0.06 && e - w < 0.08) || !inBounds((s + n) / 2, (w + e) / 2)) continue;
       const note = redact(plain(xmlAll(c.inner, 'tag').find((g) => g.attrs.k === 'comment')?.attrs.v, 120)), k = +a.changes_count;
-      ev.push({ id: 'osm-changesets:' + a.id, kind: 'other', source: 'osm-changesets', title: `OpenStreetMap edited: ${k} change${k === 1 ? '' : 's'}`, detail: note || undefined, lat: Math.round(((s + n) / 2) * 1e4) / 1e4, lon: Math.round(((w + e) / 2) * 1e4) / 1e4, t, severity: 0, basis: 'observed', url: `https://www.openstreetmap.org/changeset/${a.id}`, expires: t + 12 * 36e5, props: { layer: 'web', changes: k } });
+      ev.push({ id: 'osm-changesets:' + a.id, kind: 'other', source: 'osm-changesets', title: `OpenStreetMap edited${k ? `: ${k} change${k === 1 ? '' : 's'}` : ''}`, detail: note || undefined, lat: Math.round(((s + n) / 2) * 1e4) / 1e4, lon: Math.round(((w + e) / 2) * 1e4) / 1e4, t, severity: 0, basis: 'observed', url: `https://www.openstreetmap.org/changeset/${a.id}`, expires: t + 12 * 36e5, props: { layer: 'web', changes: k || undefined } });
     }
     ctx.setEvents(ev.slice(0, 60));
   },

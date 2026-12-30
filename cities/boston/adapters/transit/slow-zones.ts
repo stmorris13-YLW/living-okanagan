@@ -17,8 +17,8 @@ export default defineAdapter({
       const days = Math.round((end - start) / 86400e3), sec = Math.round(z.latest_delay ?? z.delay), line = z.color === 'Mattapan' ? 'Mattapan Line' : `${z.color} Line`;
       out.push({
         id: `transit-slow-zones:${z.fr_id}-${z.to_id}`, kind: 'transit-alert', source: 'transit-slow-zones', title: `${line}: trains about ${sec} seconds slow from ${a.name} to ${b.name}`,
-        detail: `Slower than the usual ${Math.round(z.baseline)} seconds for ${days} days, according to TransitMatters.`, lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2, place: `${a.name} to ${b.name}`,
-        t, start, severity: sec >= 45 ? 1 : 0, basis: 'estimated', url: 'https://dashboard.transitmatters.org/', props: { effect: 'slow zone', seconds: sec, days, path: [[a.lat, a.lon], [b.lat, b.lon]], color: net.lines[a.lines.find((l) => b.lines.includes(l)) ?? '']?.color },
+        detail: `Slower than ${Number.isFinite(z.baseline) ? `the usual ${Math.round(z.baseline)} seconds` : 'usual'} for ${days} days, according to TransitMatters.`, lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2, place: `${a.name} to ${b.name}`,
+        t, start, expires: t + 7 * 86400e3, severity: sec >= 45 ? 1 : 0, basis: 'estimated', url: 'https://dashboard.transitmatters.org/', props: { effect: 'slow zone', seconds: sec, days, path: [[a.lat, a.lon], [b.lat, b.lon]], color: net.lines[a.lines.find((l) => b.lines.includes(l)) ?? '']?.color },
       });
     }
     ctx.setEvents(out);

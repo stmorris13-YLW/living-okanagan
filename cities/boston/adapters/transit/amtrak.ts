@@ -13,6 +13,7 @@ export default defineAdapter({
   requires: ['AMTRAKER_PERMISSION'],
   async poll(ctx) {
     const d = await ctx.json<Record<string, any[]>>('https://api-v3.amtraker.com/v3/trains'), out: Entity[] = [], now = Date.now();
+    if (!Object.values(d).every(Array.isArray)) throw new Error('Amtraker sent something that is not a list of trains'); // an error comes as a success too
     for (const x of Object.values(d).flat()) {
       if (x.providerShort !== 'AMTK' || x.lat == null || !inBounds(x.lat, x.lon, 0.3) || x.trainState === 'Completed') continue;
       // trains waiting to leave carry their departure time here, which can be in the future
