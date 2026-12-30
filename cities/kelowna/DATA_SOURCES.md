@@ -2,7 +2,7 @@
 
 Generated 2026-12-30 13:52 UTC by `npm run registry` from the registry files and a running server. Do not edit by hand; edit the registry.
 
-**82 sources investigated.** 22 integrated with no credentials, 3 integrated but waiting for a key, 54 baked into the city, 3 verified but not integrated, 0 restricted by terms or access, 0 unavailable, 0 rejected. At generation time 16 adapters were healthy and 6 were failing.
+**83 sources investigated.** 22 integrated with no credentials, 3 integrated but waiting for a key, 55 baked into the city, 3 verified but not integrated, 0 restricted by terms or access, 0 unavailable, 0 rejected. At generation time 16 adapters were healthy and 6 were failing.
 
 Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulated*. "Age" is how old the newest observation was when we last heard from the source. Full fields (endpoints, limits, licenses, caveats) are in the registry files and in the app under data sources.
 
@@ -41,7 +41,7 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [Weather radar](https://geo.weather.gc.ca/geomet?service=WMS&version=1.3.0&request=GetCapabilities&layer=RADAR_1KM_RSNO) | Environment and Climate Change Canada | near-real-time | ok | 4 min | 175 ms | Environment and Climate Change Canada Data Services End-use… | The same echoes are published twice, read as snow and as rain; which is shown follows the temperature on the valley floor, so snow on the h… |
 | [Weather stations of the Okanagan](https://api.weather.gc.ca/collections/swob-realtime) | Environment and Climate Change Canada, … | near-real-time | ok | 11 min | 380 ms | Environment and Climate Change Canada Data Services End-use… | 19 of the 25 are the Ministry of Agriculture's: their wind is measured 1.5 m above the ground, where it is lighter than at the usual 10 m, … |
 
-## Baked into the city (54)
+## Baked into the city (55)
 
 | Source | Provider | License | Result | Limitations |
 |---|---|---|---|---|
@@ -83,6 +83,7 @@ Classes: *live*, *near-real-time*, *scheduled*, *historical*, *static*, *simulat
 | [Terrain Tiles (Terrarium)](https://github.com/tilezen/joerd/tree/master/docs) | Mapzen, a Linux Foundation project; her… | open, attribution required, https://github.com/ti… | HTTP 200: a tile at Kelowna and one at Vernon, both made from CDEM sheets, both last changed 11 November 2017 | When the land was measured is not known. Up to 10 m out in places, so parts of the towns stand on the laser survey instead. |
 | [The mean temperature of each year in four towns, homogenised](https://api.weather.gc.ca/collections/ahccd-annual) | Environment and Climate Change Canada | Environment and Climate Change Canada Data Servic… | HTTP 200, 471 rows; ten figures compared by hand | Mended by Environment and Climate Change Canada where a station was moved or replaced, so it is no plain reading. Seven years are… |
 | [The usual and the record of each day](https://api.weather.gc.ca/collections/climate-daily) | Environment and Climate Change Canada | Environment and Climate Change Canada Data Servic… | HTTP 200: the temperatures of all 1,464 days (366 in four towns) agree with the service's own list, but for one that was taken fr… | Shown in Conditions, as the day in other years. Each town's record is joined from several stations over a century, so it tells of… |
+| [The west shore from Bear Creek to Killiney Beach: parks, beaches and boat launches](https://www.rdcogis.com/arcgis/rest/services/DataDownload/RDCO_Parks_Data_Download/MapServer/9) | BC Parks, Province of British Columbia;… | Open Government Licence - British Columbia; Open … | HTTP 200: BC Parks' records of Bear Creek, Fintry and Fintry Protected Area with their notices, and the Regional District's data … | bcparks.ca itself could not be opened from here, so the links to it were not tested. Facilities, dogs and closures change. Lifegu… |
 | [Trees, street lights, building outlines, zoning, street parking and urban centres](https://opendata.kelowna.ca/) | City of Kelowna | Open Government Licence – City of Kelowna | about 24,600 trees, 16,800 lights, and 767 building outlines matched downtown | Buildings finished since the 2021 survey have no surveyed height. The parking lines say where a kerb is, not which stalls are ful… |
 | [Water mains, sewers and storm drains](https://opendata.kelowna.ca/) | City of Kelowna | Open Government Licence - Kelowna, https://apps.k… | HTTP 200: 5,839 + 11,175 + 10,072 mains, active ones kept | Mains in service only, to about a metre: no private connections, valves or hydrants. Not for digging: call before you dig. West K… |
 | [Watershed outlines](https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-named-watersheds) | GeoBC, Province of British Columbia (Fr… | Open Government Licence - British Columbia, https… | HTTP 200: 68 creeks that run straight into the Okanagan's lakes and river, and 6 groups of rivers | Drawn from maps at 1:20,000 and thinned to 20 m: near a flat divide the line may lie to one side of it. It says nothing of how mu… |
