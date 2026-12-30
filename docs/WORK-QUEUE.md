@@ -122,7 +122,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q111 | Orchards in blossom | MAP-024, MAP-042 | implementation | complete | authorised by the user, 30 December 2026: the orchard trees of the map bloom together in spring, before their leaves; no map release; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q112 | How the four towns have warmed: the long records | MAP-030 | implementation | complete | authorised by the user, 30 December 2026: step 3 of docs/CLIMATE-ASSESSMENT.md: the homogenised yearly temperatures of the four towns, with what "homogenised" means; no forecast; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q113 | What the map knows of a place, and how sure it is | MAP-052 | implementation | complete | authorised by the user, 30 December 2026: steps 1 to 4 of docs/COVERAGE-CONFIDENCE-ASSESSMENT.md: the rule as a script and its words where a neighbourhood is opened; no hatching, nothing about reserves; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
-| Q120 | What is left of the highest-priority items | MAP-001, MAP-002, MAP-003, MAP-050, MAP-051 | assessment and records | in_progress | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` | nothing |
+| Q120 | What is left of the highest-priority items | MAP-001, MAP-002, MAP-003, MAP-050, MAP-051 | assessment | in_progress | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` | nothing |
 | Q122 | Feeds and tests that nobody had tried | MAP-055 | implementation | in_progress | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
@@ -2349,7 +2349,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Depends on | nothing |
 | Workstreams | WS-CLOSEOUT |
 | Before starting | fetch; look at the open branches |
-| Mode | assessment and records |
+| Mode | assessment |
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` |
