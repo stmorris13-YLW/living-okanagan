@@ -9,15 +9,15 @@ West Kelowna with Westbank, the two Tsinstikeptum reserves, and the communities 
 | Areas | 19: Tsinstikeptum 9, Tsinstikeptum 10, Gellatly, Westbank Centre, Green Bay, Glenrosa, La Casa, Fintry, West Kelowna Estates / Rose Valley, South Boucherie, Smith Creek, Shannon Lake, Casa Loma, Boucherie Centre, Lakeview Heights, Traders Cove, Killiney Beach, Wilson Landing, Ewings Landing |
 | Why these | Eleven areas lie wholly in the City of West Kelowna. Two are reserves of Westbank First Nation. The six along the shore lie in the electoral area Central Okanagan West, which Traders Cove shares with West Kelowna |
 | Places that are no area | Fintry and Bear Creek provincial parks, Fintry Protected Area, Rose Valley and Shannon lakes, Nahun and Caesars (place names on the west shore with no area) |
-| On the map now | Twelve views of the west side, 20 landmark cards, 19 cards for public beaches and boat launches in West Kelowna (Q099) and five models: M.V. Pendozi, the CNR Wharf, Mission Hill's bell tower, Telemark's chalet and Julia's Junction (Q013). 59 courts, 4 golf courses, 22 makers of drink, 4 campgrounds, 4 marinas, 1 water gauge, and 72 named trails that pass through |
+| On the map now | Twelve views of the west side, 20 landmark cards, 19 cards for public beaches and boat launches in West Kelowna (Q099) and five models: M.V. Pendozi, the CNR Wharf, Mission Hill's bell tower, Telemark's chalet and Julia's Junction (Q013). On the west shore from Bear Creek to Killiney Beach, [ten cards and six views](../WESTSHORE-PLACES.md) more (Q121, built on 30 December 2026, not yet on main). 59 courts, 4 golf courses, 22 makers of drink, 4 campgrounds, 4 marinas, 1 water gauge, and 72 named trails that pass through |
 | Finished work on main | Golf courses (WS-GOLF), courts, trails and marks (WS-COURTS), wildfire outlines |
 | On other branches | none |
 | Workstreams | WS-WESTSIDE: twenty landmarks with their views, five models, and five places drawn close up (Q013) |
-| Weak or missing | No card for the small communities up the west shore, from Traders Cove to Ewings Landing. The forest burned in 2023 is drawn whole. No municipal data: the city's server refused every connection |
+| Weak or missing | The small communities up the west shore have views and cards for their parks and beaches (Q121, not yet on main), but none tells of a community itself: no official page was found. The forest burned in 2023 is drawn whole. No municipal data: the city's server refused every connection |
 | Accuracy | Ground from tiles of about 10 m; the laser survey covers every area. Neighbourhood outlines are worked out, not the city's |
 | Look at | Mount Boucherie from the lake; Westbank Centre; the burned slopes above Traders Cove; Fintry |
 | Confidence of this profile | Medium |
-| Next action | none begun: the [twenty landmarks](../WESTSIDE-LANDMARKS.md) of OPP-401 are done (Q013) |
+| Next action | none begun: the [twenty landmarks](../WESTSIDE-LANDMARKS.md) of OPP-401 are done (Q013), and OPP-404 is built (Q121), not yet on main |
 
 Counts are of the files on `main` at `6168a3d`, 25 December 2026. Trails and makers of drink are counted where they stand or pass, so a trail can count in two regions.
 
@@ -47,7 +47,7 @@ Of 16,738 buildings, 30% have a default height, 70% a machine's estimate and 0% 
 | A — Terrain and natural geography | Present but requiring improvement | relief is there; burned forest is drawn as it was in 2020 |
 | B — Built environment | Incomplete | no surveyed heights, no landmark cards |
 | C — Transport and connectivity | Present but requiring improvement | streets 99% drawn; buses live. Paths, bridges and cycling were not measured |
-| D — Community and destinations | Incomplete | marks; cards for landmarks (Q013) and for West Kelowna's public beaches (Q099); none north of the city |
+| D — Community and destinations | Incomplete | marks; cards for landmarks (Q013) and for West Kelowna's public beaches (Q099); north of the city, cards for the parks, beaches and heritage of the west shore (Q121, not yet on main) |
 | E — Agriculture and land use | Present but requiring improvement | vineyard ground without crops |
 | F — Infrastructure | Missing | no pipes, no flood map |
 | G — Time and environmental change | Incomplete | the fire's outline, not its effect; no history |
@@ -138,8 +138,8 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Region | REG-04 |
 | Dimensions | A, D |
 | Backlog | MAP-017, MAP-018, MAP-022 |
-| On the map now | Six small communities from Traders Cove to Killiney Beach as houses and names. No view, no card |
-| Missing or weak | Bear Creek and Fintry parks, the delta and the shore road as places; a view for this shore |
+| On the map now | Six small communities from Traders Cove to Killiney Beach as houses and names. [Ten cards and six views](../WESTSHORE-PLACES.md), and five park cards filled out (Q121), not yet on main |
+| Missing or weak | The histories of the communities; Cinnabar Creek and Pine Point, whose access is not clear |
 | Sources and terms | BC parks (Province of BC, tested). Building outlines with heights from the Regional District of Central Okanagan: tested by the audit, terms not read |
 | Accuracy | Ground is coarse until OPP-001 reaches it |
 | Depends on | SI-08 |
@@ -148,13 +148,13 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Geographic importance | High: about 28 km of shore, as the crow flies, that nobody has worked on |
 | Value to residents | Medium: few live there, all year |
 | Value to visitors | High: two provincial parks on the lake |
-| Gap today | High: no view and no card |
+| Gap today | High: no view and no card on main until Q121 is merged |
 | Visual impact | Medium: wild shore and canyons |
 | Data: availability and confidence | Medium: park outlines tested; facts to be collected |
 | Complexity | Medium: cards easy, terrain coarse |
 | Reuse | Medium: a pattern for rural shores |
 | Suggested priority | Next |
-| Next action | a list of places with their source |
+| Next action | the user merges Q121; look again at Bear Creek's canyon trail when BC Parks opens it |
 
 ### OPP-405 — The wineries of the west bench
 
