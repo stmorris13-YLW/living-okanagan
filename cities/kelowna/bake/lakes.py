@@ -17,6 +17,9 @@ FILES = {'now': '84ed1220-bd51-40a8-9f29-d916144e2dfe', 'y2': '6edecb56-d06a-4b2
 URL = 'https://coms.api.gov.bc.ca/api/v1/object/%s?download=proxy'
 LAKES = [('Okanagan Lake', [('0500236', 'Off Kelowna'), ('0500454', 'North of Summerland'), ('0500730', 'North of Okanagan Centre'), ('0500239', 'Armstrong Arm')]), ('Skaha Lake', [('0500615', 'Opposite Gillies Creek')]),
          ('Kalamalka Lake', [('0500847', 'Deep basin')]), ('Wood Lake', [('0500848', 'Deep basin')]), ('Ellison Lake', [('0500265', 'Middle of the lake')])]
+ABOUT = {'by': ['Province of British Columbia, EnMoDS', 'https://catalogue.data.gov.bc.ca/dataset/bc-environmental-monitoring-data-system-results'],     # what the page says of the source, and where it sends people for what a sample does not say
+         'note': 'The Province marks most of its results as preliminary.',
+         'ask': [['Beaches: Interior Health', 'https://www.interiorhealth.ca/health-and-wellness/environmental-health-and-hazards/public-beaches'], ['Invasive mussels: Province of British Columbia', 'https://www2.gov.bc.ca/gov/content/invasive-mussels']]}
 PLACES = {i for _, l in LAKES for i, _ in l}
 CLARITY, PHOSPHORUS = 'Extinction Depth (len.)', 'Phosphorus Total (fl. conc.)'     # the first is what the Province calls the depth at which a white disc is lost to sight
 SEASONS = [('0301', '0430', 0), ('0815', '0930', -1)]     # which of several samples counts: the first of spring, the last of late summer
@@ -73,7 +76,7 @@ if __name__ == '__main__':
     if '--fresh' in sys.argv or not all(os.path.exists(os.path.join(GEO, f + '.csv')) for f in FILES): fetch()
     rows = [r for f in FILES for r in csv.DictReader(open(os.path.join(GEO, f + '.csv'), encoding='utf-8-sig'))]; left = collections.Counter()
     read = datetime.date.fromtimestamp(os.path.getmtime(os.path.join(GEO, 'now.csv'))).isoformat() if '--fresh' in sys.argv else (json.load(open(OUT))['read'] if os.path.exists(OUT) else '2026-12-29')
-    d = build(rows, read, left); open(OUT, 'w', encoding='utf8').write('{"read":%s,"lakes":[\n' % json.dumps(d['read']) + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in d['lakes']) + '\n]}\n')
+    d = build(rows, read, left); open(OUT, 'w', encoding='utf8').write(json.dumps({'read': d['read'], **ABOUT}, ensure_ascii=False)[:-1] + ',"lakes":[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in d['lakes']) + '\n]}\n')
     for k, v in left.most_common(): print(f'left out, {k}: {v}')
     for x in d['lakes']:
         for p in x['at']: print(x['n'], '|', p['n'], '| clarity', [len(q) for q in p['c']], 'years, last', p['c'][1][-1], '| phosphorus', [len(q) for q in p['p']], p['p'][1][-1])

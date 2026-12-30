@@ -37,7 +37,5 @@ export function lakePart(w: LakeWater): Kid[] {
   const many = w.at.length > 1;
   return [h('div', { class: 'lakewater' }, h('h3', {}, many ? `Samples of its water, at ${w.at.length} places` : 'Samples of its water'),
     ...w.at.flatMap((q) => [many ? h('h4', {}, q.n) : h('p', { class: 'quiet' }, `${q.n}.`), h('dl', {}, last('Clarity', 'm', newest(q.c)), last('Phosphorus', 'µg/L', newest(q.p))), ...(many ? [h('details', {}, h('summary', {}, 'Over the years'), ...charts(q))] : charts(q))]),
-    h('p', { class: 'quiet' }, 'Clarity is how far down a white disc can be seen. Phosphorus is what algae grow on. One sample each spring (March or April) and one late in the summer: they do not tell how the water is today. The Province marks most of its results as preliminary.'))];
+    h('p', { class: 'quiet' }, 'Clarity is how far down a white disc can be seen. Phosphorus is what algae grow on. One sample each spring (March or April) and one late in the summer: they do not tell how the water is today. ' + w.note))];
 }
-/** where to ask what a sample does not say */
-export const WATER_LINKS: [string, string][] = [['Beaches: Interior Health', 'https://www.interiorhealth.ca/health-and-wellness/environmental-health-and-hazards/public-beaches'], ['Invasive mussels: Province of British Columbia', 'https://www2.gov.bc.ca/gov/content/invasive-mussels']];

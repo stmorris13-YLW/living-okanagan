@@ -1185,7 +1185,7 @@
   "status": "baked",
   "shows": ["lakewater"],
   "basis": "historical",
-  "asOf": "1973/2026",
+  "asOf": "1970/2026",
   "credit": "Contains information licensed under the Open Government Licence – British Columbia",
   "id": "bc-enmods-lakes",
   "name": "Samples of the water of five lakes",
