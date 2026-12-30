@@ -185,7 +185,7 @@ describe('a round', () => {
 
 /** Several pull requests on a GitHub that remembers: what is merged moves main, and checks that are started end by themselves. */
 const town = (prs: any[], { fail = [] as string[], refuse = /^$/, status = 403, times = 1e9, after = false } = {}) => {
-  const did: string[] = [], statuses: Record<string, any[]> = {}, pushes: Record<string, any[]> = {}, commits: Record<string, any> = {}, runs: any[] = [];
+  const held: string[] = [], did: string[] = [], statuses: Record<string, any[]> = {}, pushes: Record<string, any[]> = {}, commits: Record<string, any> = {}, runs: any[] = [];
   let tip = 1, clock = Date.parse('2026-12-25T11:00:00Z'); const now = () => new Date((clock += 1000)).toISOString();
   const all = prs.map((o, i) => {
     const n = i + 1, ref = `feature/${n}`, sha = `s${n}`;
@@ -199,7 +199,7 @@ const town = (prs: any[], { fail = [] as string[], refuse = /^$/, status = 403, 
   };
   const does = async (path: string, { method = 'GET', body }: any = {}): Promise<any> => {
     const n = Number(/^(?:pulls|issues)\/(\d+)/.exec(path)?.[1]), pr = all.find((p) => p.number === n)!, sha = /head_sha=(\w+)/.exec(path)?.[1];
-    if (path === 'merges') { const p = all.find((x) => x.head.ref === body.base)!, to = `${p.head.sha}m${tip}`; commits[to] = { sha: to, author: { login: 'github-actions[bot]' }, parents: [{ sha: p.head.sha }, { sha: `main${tip}` }] }; pushes[body.base].unshift({ activity_type: 'push', actor: { login: 'github-actions[bot]' }, before: p.head.sha, after: to, timestamp: now() }); p.head.sha = to; p.has = tip; did.push(`main into ${p.number}`); return commits[to]; }
+    if (path === 'merges') { const p = all.find((x) => x.head.ref === body.base)!, to = `${p.head.sha}m${tip}`; commits[to] = { sha: to, author: { login: 'github-actions[bot]' }, parents: [{ sha: p.head.sha }, { sha: `main${tip}` }] }; pushes[body.base].unshift({ activity_type: 'push', actor: { login: 'github-actions[bot]' }, before: p.head.sha, after: to, timestamp: now() }); p.head.sha = to; p.has = tip; held.push(to); did.push(`main into ${p.number}`); return commits[to]; }
     if (path.startsWith('statuses/')) { (statuses[path.slice(9)] ??= []).unshift(body); if (body.context === 'passed') did.push(`${path.slice(9)} ${body.state}`); return null; }
     if (path.endsWith('/dispatches')) { if (body.ref === 'main') return null; const p = all.find((x) => x.head.ref === body.ref)!; runs.unshift({ event: 'workflow_dispatch', actor: { login: 'github-actions[bot]' }, status: 'completed', conclusion: fail.includes(body.ref) ? 'failure' : 'success', created_at: now(), head_sha: p.head.sha, head_branch: p.head.ref, head_repository: REPO, html_url: 'https://run' }); return null; }
     if (path.endsWith('/merge')) { // as the protection of main has it: all of main, and "passed" from the checks of a pull request or as a status
@@ -212,7 +212,8 @@ const town = (prs: any[], { fail = [] as string[], refuse = /^$/, status = 403, 
     if (path.startsWith('pulls/')) return { ...pr, head: { ...pr.head } };
     if (path.startsWith('activity')) return pushes[decodeURIComponent(/ref=([^&]+)/.exec(path)![1]).slice(11)];
     if (path.includes('/runs?event=workflow_dispatch')) return { workflow_runs: runs.filter((r) => r.event === 'workflow_dispatch') };
-    if (sha) return { workflow_runs: runs.filter((r) => r.head_sha === sha) };
+    // for a push of a workflow's, GitHub notes a run for the pull request that it never starts, newer than the one asked for
+    if (sha) return { workflow_runs: [...held.filter((x) => x === sha).map(() => ({ event: 'pull_request', actor: { login: 'github-actions[bot]' }, status: 'completed', conclusion: 'action_required', created_at: '2026-12-25T23:00:00Z', head_sha: sha, head_branch: all.find((p) => sha.startsWith(`s${p.number}m`))!.head.ref, head_repository: REPO, pull_requests: [] })), ...runs.filter((r) => r.head_sha === sha)] };
     if (path.endsWith('/status')) return { statuses: statuses[path.split('/')[1]] ?? [] };
     if (path === 'commits/main') return { sha: `main${tip}` };
     if (path.startsWith('commits/')) return commits[path.slice(8)] ?? { author: { login: 'me' }, parents: [] };

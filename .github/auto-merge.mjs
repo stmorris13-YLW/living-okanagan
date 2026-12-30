@@ -71,10 +71,11 @@ function apart(pr) {
 }
 
 /** The newest checks of this pull request's own last commit. The same commit may stand in another one, of another branch, base or
- *  repository. Those that this workflow started count too: they ran on the branch alone, which holds all of main or is not merged. */
+ *  repository. Those that this workflow started count too: they ran on the branch alone, which holds all of main or is not merged.
+ *  For its push GitHub also notes a run that waits for someone's leave and never began (`action_required`): that one says nothing. */
 async function checks(api, pr) {
   const { workflow_runs: runs } = await api(`actions/workflows/${CHECK}/runs?head_sha=${pr.head.sha}&per_page=100`);
-  return runs.find((r) => r.head_branch === pr.head.ref && r.head_repository?.full_name === pr.base.repo.full_name
+  return runs.find((r) => !(r.actor?.login === ROBOT && r.conclusion === 'action_required') && r.head_branch === pr.head.ref && r.head_repository?.full_name === pr.base.repo.full_name
     && (r.event === 'pull_request' ? !r.pull_requests?.length || r.pull_requests.some((p) => p.number === pr.number) : started(r)));
 }
 const started = (r) => r.event === 'workflow_dispatch' && r.actor?.login === ROBOT;

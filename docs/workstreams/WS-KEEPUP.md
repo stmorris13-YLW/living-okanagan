@@ -16,7 +16,7 @@
 | Session | "Branch update blocking merges", `session_01VtiR9PcsksUqbn2wKyP68d` |
 | Worktree | the session's own container |
 | Agreed shared files | `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` (WS-GOVERNANCE, the user's yes of 30 December 2026 to changing the written rules for this) |
-| Modifies | `.github/auto-merge.mjs` `.github/workflows/auto-merge.yml` `.github/workflows/check.yml` `.github/workflows/keepup-trial.yml` (temporary) `tests/auto-merge.test.ts` `CLAUDE.md` `CONTRIBUTING.md` `docs/WORKTREE-PROTOCOL.md` `docs/DEPLOY.md` `docs/changes/2026-12-30-keepup.md` |
+| Modifies | `.github/auto-merge.mjs` `.github/workflows/auto-merge.yml` `.github/workflows/check.yml` `tests/auto-merge.test.ts` `CLAUDE.md` `CONTRIBUTING.md` `docs/WORKTREE-PROTOCOL.md` `docs/DEPLOY.md` `docs/changes/2026-12-30-keepup.md` |
 | Depends on | nothing. Pull request 98 (WS-ENFORCE) changes none of these files |
 | Tests | at `db4dafd`: types clean; `CITY=kelowna npm test` 1609 passed and 67 skipped (they need the baked map); `npm test` 1135 passed and 36 skipped; both builds built. 24 breaks put into the script and the workflow at `4c79281` were each caught by a test. Not yet tried on GitHub itself |
 | Next action | the trial on GitHub by `keepup-trial.yml`, on this pull request and on `hold`; then that file is taken out |
