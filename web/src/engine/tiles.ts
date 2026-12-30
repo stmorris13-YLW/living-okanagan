@@ -7,6 +7,7 @@ import { CITY } from '../../../shared/city.ts';
 import { toX, toZ } from '../../../shared/geo.ts';
 import { buildingMaterial, depthMaterial } from './buildings.ts';
 import { waterMaterial, shore } from './water.ts';
+import { POOL, squares } from './sheet.ts';
 import { inside } from './inside.ts';
 import { decodeHeight, type Sections } from './codec.ts';
 import { landOf, type Land } from './land.ts';
@@ -97,8 +98,9 @@ export class City {
       shore.uShore.value = st; shore.uShoreBox.value.set(x, z, w, hh);
     } catch { /* sea still renders, without depth tint */ }
     // in 4 km squares: across a triangle hundreds of kilometres long, depth is too coarse on some machines, and the water covers low shores
-    const sg = new THREE.PlaneGeometry(260000, 260000, 65, 65); sg.rotateX(-Math.PI / 2); { const a = sg.getAttribute('position'), q = new Float32Array(a.count * 4); for (let i = 0; i < a.count; i++) q.set([a.getX(i), a.getY(i), a.getZ(i), 0], i * 4); sg.setAttribute('pos4', new THREE.BufferAttribute(q, 4)); }
-    this.sea = new THREE.Mesh(sg, this.mats.sea); this.sea.frustumCulled = false; this.sea.renderOrder = 9; /* after the land, so hidden water costs nothing */ this.group.add(this.sea);
+    const sq = squares(130000, 4000), at4 = new Float32Array(sq.at.length * 2), at3 = new Float32Array(sq.at.length * 1.5); for (let i = 0; i < sq.at.length / 2; i++) { at4.set([sq.at[i * 2], 0, sq.at[i * 2 + 1], 0], i * 4); at3.set([sq.at[i * 2], 0, sq.at[i * 2 + 1]], i * 3); }
+    const p4 = new THREE.BufferAttribute(at4, 4), p3 = new THREE.BufferAttribute(at3, 3), flat = (ix: number[]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', p3); g.setAttribute('pos4', p4); g.setIndex(ix); const o = new THREE.Mesh(g, this.mats.sea); o.frustumCulled = false; o.renderOrder = 9; /* after the land, so hidden water costs nothing */ this.group.add(o); return o; };
+    this.sea = flat(sq.open); if (POOL) flat(sq.pool).position.y = POOL.level;   // a lower lake stands at its own height (sheet.ts)
     this.outside();
   }
   /** Of a large map, every fourth height, in a tenth of the time: false where the server has no such file, or the map is small. The whole follows once the first view is there. */

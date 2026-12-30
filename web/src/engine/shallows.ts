@@ -8,12 +8,12 @@ import { COMMON_FRAG, COMMON_VERT, U } from './env.ts';
  */
 const V = COMMON_VERT + /* glsl */ `
 attribute vec4 pos4,attr; varying vec3 vW; varying float vBed,vOut,vStone;
-void main(){ vec4 A=floor(attr*255.+.5), w=modelMatrix*vec4(pos4.xyz,1.); vBed=w.y; vStone=A.x; vOut=A.w/255.; w.y=uTide+.012; vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+void main(){ vec4 A=floor(attr*255.+.5), w=modelMatrix*vec4(pos4.xyz,1.); vBed=w.y; vStone=A.x; vOut=A.w/255.; w.y=stands(w.xz)+.012; vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const F = COMMON_FRAG + /* glsl */ `
 varying vec3 vW; varying float vBed,vOut,vStone;
 void main(){
   if(uRefl>.5) discard;
-  float d=uTide-vBed; if(d<-.02) discard;
+  float d=stands(vW.xz)-vBed; if(d<-.02) discard;
   float px=max(length(dFdx(vW)),length(dFdy(vW))), fine=1.-smoothstep(.25,2.5,px); vec2 p=vW.xz, w=uWind;
   ${'' /* small waves run up the sand and draw back: the edge itself moves a hand's breadth */}
   float swash=(noise(p*.021+w*uTime*.004)-.5)*.10+sin(uTime*.55+noise(p*.013)*18.)*.022*(.5+uWave); d+=swash; if(d<.004) discard;

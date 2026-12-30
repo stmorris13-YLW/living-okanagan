@@ -24,6 +24,18 @@ LAKE_NAMES, LAKE_LEVEL = set(LAKE.get('names', [])), LAKE.get('level')
 # the level of the other lakes that city.json "lakes" knows, each from its source; None for one that is not there
 _LEVELS = {n: float(q['level']) for q in CITY.get('lakes', []) for n in q['names']}
 def lake_level(name): return _LEVELS.get(name)
+# a second lake drawn as the city's own is, at a level of its own: `sheet` is the part of the map where water and land are counted from it
+POOL = next(((*(float(v) for v in q['sheet']), float(q['level'])) for q in CITY.get('lakes', []) if q.get('sheet')), None)
+LAKE_NAMES |= {n for q in CITY.get('lakes', []) if q.get('sheet') for n in q['names']}
+POOL_STEP = 300.0      # metres inside the box over which the least height of the land goes down from the one lake's to the other's: a step there would show as a bank
+def in_pool(x, n, pool=None):
+    """how far a point is in the box of the lower lake: 0 outside, 1 from POOL_STEP metres inside on"""
+    q = pool or POOL; x, n = np.asarray(x, 'f8'), np.asarray(n, 'f8')
+    if q is None: return np.zeros(np.broadcast(x, n).shape)
+    t = np.clip(np.minimum(np.minimum(x - q[0], q[2] - x), np.minimum(n - q[1], q[3] - n)) / POOL_STEP, 0, 1); return t * t * (3 - 2 * t)
+def lake_at(x, n, pool=None, level=None):
+    """what the big water stands at, at a point: the level of the city's lake, or of the lower one in its box. Between the two it falls as in_pool() says, on land, for neither lake lies there"""
+    q = pool or POOL; a = LAKE_LEVEL if level is None else level; f = in_pool(x, n, q); return np.full(f.shape, a, 'f8') if q is None else a + (q[4] - a) * f
 TILE = 1000
 def fwd(lon, lat): return (np.asarray(lon) - LON0) * M_LON, (np.asarray(lat) - LAT0) * M_LAT
 def inv(x, n): return np.asarray(x) / M_LON + LON0, np.asarray(n) / M_LAT + LAT0

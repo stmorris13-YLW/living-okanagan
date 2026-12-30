@@ -146,7 +146,9 @@ def LAND(geo, x0, n1):
     from rasterio.features import rasterize
     from rasterio.transform import Affine
     from scipy import ndimage
-    out = []; all_ = pieces(geo); kept = reserves(geo) if all_ else []
+    from geo import GH, GW, GX0, GN0
+    grid = shapely.box(GX0, GN0, GX0 + (GW - 1) * 31.25, GN0 + (GH - 1) * 31.25).buffer(-FADE - CELL)      # a lake may run on past the edge of the map
+    out = []; all_ = pieces(geo); kept = reserves(geo) if all_ else []; all_ = [shapely.intersection(g, grid) for g in all_]
     for area in all_:
         a, b, c, d = area.buffer(FADE).bounds; c0, c1, r0, r1 = int((a - x0) // CELL), int((c - x0) // CELL) + 1, int((n1 - d) // CELL), int((n1 - b) // CELL) + 1; shape = r1 - r0, c1 - c0; at = Affine(CELL, 0, x0 + c0 * CELL, 0, -CELL, n1 - r0 * CELL)
         on = lambda gs, **k: rasterize([(g, 1) for g in gs], out_shape=shape, transform=at, dtype='u1', **k).astype(bool) if gs else np.zeros(shape, bool)
@@ -161,6 +163,19 @@ def LAND(geo, x0, n1):
         far = lambda m: ndimage.distance_transform_edt(~m) * CELL if m.any() else np.full(shape, np.inf); within = lambda m: 1 - fade(far(m))
         have = ndimage.gaussian_filter(known.astype(float), SMOOTH); z = ndimage.gaussian_filter(np.where(known, z, 0.0), SMOOTH) / np.maximum(have, 1e-6)
         w = np.where(known, fade(far(on([area]))) * within(on(near(kept), all_touched=True)) * within(~known), 0.0); out.append((r0, c0, z, w))
+    return out
+
+def KEPT(geo, x0, n1, shape):
+    """how much each square of the 10 m grid stays as it was when Skaha Lake goes down to its own level: 1 on a reserve and MARGIN round it, fading over FADE metres"""
+    from geo import POOL
+    from rasterio.features import rasterize
+    from rasterio.transform import Affine
+    from scipy import ndimage
+    import shapely
+    n0 = POOL[3] + FADE; r0 = max(int((n1 - n0) // CELL), 0); out = np.zeros(shape, 'f4'); near = [g for g in reserves(geo) if g.intersects(shapely.box(*POOL[:4]))]
+    if not near or r0 >= shape[0]: return out
+    on = rasterize([(g, 1) for g in near], out_shape=(shape[0] - r0, shape[1]), transform=Affine(CELL, 0, x0, 0, -CELL, n1 - r0 * CELL), dtype='u1', all_touched=True).astype(bool)
+    if on.any(): out[r0:] = fade(ndimage.distance_transform_edt(~on) * CELL)
     return out
 
 def GROUND(geo, x0, n1):
@@ -181,6 +196,20 @@ def GROUND(geo, x0, n1):
         out.append((r0, c0, z, w))
     return out
 
+def rivers(geo):
+    """the rivers of bake.json "rivers", whose water falls from one lake to another: [(shape, the lake it runs to)]. Each is known by a point on it, for this map's data gives its water no name"""
+    import duckdb, shapely
+    from geo import to_local
+    said = json.load(open(os.path.join(CITY, 'bake.json'), encoding='utf8')).get('rivers', []); path = os.path.join(geo, 'overture', 'water.parquet'); out = []
+    if not said or not os.path.exists(path): return out
+    all_ = [(n, shapely.make_valid(to_local(shapely.from_wkb(bytes(b))))) for n, b in duckdb.connect().execute(f"select name, wkb from '{path}'").fetchall()]
+    for q in said:
+        run = [g for n, g in all_ if g.intersects(shapely.Point(*q['at']))]; to = [g for n, g in all_ if n == q['to']]
+        if len(run) != 1 or not to: raise SystemExit(f'bake.json "rivers": no water at {q["at"]}, or no {q["to"]}')
+        out.append((run[0], shapely.union_all(to)))
+    return out
+def RIVERS(geo): return [g for g, _ in rivers(geo)]
+
 def downstream(wet, start):
     """how far the water runs from each wet square to the nearest of `start`, in squares; inf where it does not get there"""
     from scipy.sparse import coo_matrix
@@ -193,7 +222,7 @@ def downstream(wet, start):
     return out
 
 def CREEKS(geo, x0, n1):
-    """the running water of "lidar_along" as the survey found it, on the same 10 m grid: [(row, column, its level, how much that counts,
+    """the running water of "lidar_along", and the "rivers", as the survey found it, on the same 10 m grid: [(row, column, its level, how much that counts,
     where its bed is)]. A laser sees the top of the water, not the bed. The level only ever falls on the way to the lake: what logs, bridges
     and gaps add to it is evened out."""
     import shapely
@@ -204,8 +233,8 @@ def CREEKS(geo, x0, n1):
     from rasterio.features import rasterize
     from rasterio.transform import Affine
     bands, waters = along(geo); lake = shapely.union_all([g for n, g in waters if n in LAKE_NAMES]); out = []; fine = CELL / 2
-    for (area, _), (name, water) in zip(bands, waters):
-        if name in LAKE_NAMES: continue
+    todo = [(area, name, water, lake) for (area, _), (name, water) in zip(bands, waters) if name not in LAKE_NAMES] + [(run.buffer(2 * SIDE), 'the river', run, to) for run, to in rivers(geo)]
+    for area, name, water, lake in todo:
         a, b, c, d = area.bounds; c0, c1, r0, r1 = int((a - x0) // CELL) - 1, int((c - x0) // CELL) + 2, int((n1 - d) // CELL) - 1, int((n1 - b) // CELL) + 2; run = shapely.intersection(water, shapely.box(a, b, c, d))
         on = lambda g, r, c, h, w, cell, **k: rasterize([(g, 1)], out_shape=(h, w), transform=Affine(cell, 0, x0 + c * cell, 0, -cell, n1 - r * cell), dtype='u1', **k).astype(bool)
         X, N = np.meshgrid(x0 + (np.arange(2 * c0, 2 * c1) + .5) * fine, n1 - (np.arange(2 * r0, 2 * r1) + .5) * fine); path = os.path.join(geo, 'misc', f'creek_{r0}_{c0}_{r1}_{c1}.npy')

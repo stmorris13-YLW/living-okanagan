@@ -74,6 +74,8 @@ describe('files', () => {
     expect(ok({ lakes: [] })).toBe(true); expect(ok({ lakes: [l, { ...l, names: ['C Lake'], basis: 'estimated' }] })).toBe(true);
     for (const wrong of [{ names: [] }, { names: [''] }, { level: '391' }, { basis: 'guess' }, { source: ' ' }, { date: undefined }]) expect(ok({ lakes: [{ ...l, ...wrong }] }), JSON.stringify(wrong)).toBe(false);
     expect(ok({ lakes: l })).toBe(false); expect(ok({ lakes: [l, { ...l, names: ['B Lake'] }] })).toBe(false); expect(ok({ lake: { names: ['A Lake'], level: 342 }, lakes: [l] })).toBe(false);
+    const lake = { names: ['Big Lake'], level: 400 }, low = { ...l, sheet: [-9000, -9000, 9000, -3000] }; expect(ok({ lake, lakes: [low] })).toBe(true); expect(ok({ lake: undefined, lakes: [low] })).toBe(false); expect(ok({ lake, lakes: [low, { ...low, names: ['C Lake'] }] })).toBe(false);
+    for (const sheet of [[0, 0, 1], [9000, -9000, -9000, -3000], [-9000, -3000, 9000, -9000], ['a', 0, 1, 1], {}]) expect(ok({ lake, lakes: [{ ...l, sheet }] }), JSON.stringify(sheet)).toBe(false);
   });
   it('refuses a signup or a credit it cannot use', () => {
     const base = JSON.parse(readFileSync(join(ROOT, 'cities/seattle/city.json'), 'utf8')), ok = (extra: object) => { try { check({ ...base, ...extra }, 'seattle'); return true; } catch { return false; } };

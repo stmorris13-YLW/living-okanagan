@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CITY } from '../../../shared/city.ts';
+import { POOL } from './sheet.ts';
 
 /** Uniforms shared by reference across every material in the city. */
 const v3 = (x = 0, y = 0, z = 0) => ({ value: new THREE.Vector3(x, y, z) });
@@ -18,7 +19,10 @@ export const U = {
   uCloudOff: { value: new THREE.Vector2() }, uCloud: f(0.2), uWind: { value: new THREE.Vector2(1, 0) }, uTide: f(CITY.lake?.level ?? 0), uWave: f(0.4),
   uRefl: f(0), uReflOn: f(0), uReflTex: { value: null as THREE.Texture | null }, uRes: { value: new THREE.Vector2(1, 1) }, uTraffic: f(0.5), uTrafficOn: f(1), uXray: f(0), uPx: f(0.001), uMoonDir: v3(-0.4, 0.5, 0.2), uMoon: f(0), uFlash: f(0), uPlain: f(0), /** 1 for a city that asks to look as it does from the air (city.json "look") */ uLook: f(CITY.look === 'natural' ? 1 : 0),
   /** a colour laid over the land (web/src/live/warmth.ts), as strong as its alpha times uWarmOn */ uWarm: { value: null as THREE.Texture | null }, uWarmOn: f(0),
+  /** a lake with a level of its own (sheet.ts): west, north, east and south of its part of the map, and how high it stands; and the level the reflections are mirrored about */ uPool: { value: POOL ? new THREE.Vector4(POOL.x0, POOL.z0, POOL.x1, POOL.z1) : new THREE.Vector4(1, 1, 0, 0) }, uPoolY: f(POOL?.level ?? 0), uMirror: f(CITY.lake?.level ?? 0),
 };
+/** how high the open water stands at a point */
+const STANDS = /* glsl */ `uniform vec4 uPool; uniform float uPoolY; float stands(vec2 p){ return p.x>=uPool.x&&p.y>=uPool.y&&p.x<uPool.z&&p.y<uPool.w?uPoolY:uTide; }`;
 
 export const COMMON_FRAG = /* glsl */ `
 precision highp float; precision highp sampler2D; precision highp sampler2DShadow;
@@ -28,8 +32,9 @@ uniform vec2 uCloudOff,uWind; uniform vec4 uHeightBox,uFineBox;
 uniform sampler2DShadow uShadowMap; uniform sampler2D uNoise,uHeight,uFine,uWarm; uniform float uWarmOn; uniform mat4 uShadowMat;
 // true where a 4 km far tile must give way to a loaded 1 km tile. Integer maths, because floating-point powers of two are not exact on every GPU.
 bool farMasked(vec2 L,float mask){ vec2 c=floor((vec2(L.x,-L.y)+2000.)/1000.); if(c.x<0.||c.x>3.||c.y<0.||c.y>3.) return false; int b=int(c.y)*4+int(c.x); return ((int(mask+.5)>>b)&1)==1; }
+${STANDS} uniform float uMirror;
 // the mirrored pass for water reflections keeps only what stands above the water
-#define REFLCLIP if(uRefl>.5&&vW.y<uTide+.05) discard;
+#define REFLCLIP if(uRefl>.5&&vW.y<uMirror+.05) discard;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
@@ -78,7 +83,7 @@ vec3 terrainN(vec2 xz,float k){
 // the ground where it is known better: how it falls to the east and to the south, how far it stands above the ground about it (-1 to 1, a hollow to a ridge), and how much of this to go by
 vec4 finer(vec2 xz){ vec2 uv=(xz-uFineBox.xy)/uFineBox.zw, q=min(uv,1.-uv)*uFineBox.zw; vec3 t=(texture(uFine,uv).rgb*255.-128.)/127.; return vec4(t.xy*2.5,t.z,smoothstep(15.,100.,min(q.x,q.y))); }
 `;
-export const COMMON_VERT = /* glsl */ `precision highp float; uniform float uTime,uTide;`;
+export const COMMON_VERT = /* glsl */ `precision highp float; uniform float uTime,uTide; ${STANDS}`;
 
 /** Tileable value-noise texture: cheap clouds, water and surface variation. */
 export function makeNoise(n = 256): THREE.DataTexture {

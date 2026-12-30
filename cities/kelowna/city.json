@@ -18,8 +18,7 @@
   },
   "lake": {
     "names": [
-      "Okanagan Lake",
-      "Skaha Lake"
+      "Okanagan Lake"
     ],
     "level": 342
   },
@@ -34,6 +33,16 @@
       "basis": "surveyed",
       "source": "HRDEM Mosaic, Natural Resources Canada: the surface of both lakes in the laser survey, 391.86 m, less the 0.24 m between its zero and the lake gauge's",
       "date": "2018"
+    },
+    {
+      "names": [
+        "Skaha Lake"
+      ],
+      "level": 337.8,
+      "basis": "surveyed",
+      "source": "HRDEM Mosaic, Natural Resources Canada: the surface of the lake in the laser survey, 338.0 to 338.1 m, less the 0.24 m between its zero and the lake gauge's",
+      "date": "2018",
+      "sheet": [-130000, -130000, 130000, -43000]
     }
   ],
   "shores": {
@@ -201,7 +210,7 @@
       "says": "Drawn by this map from where the houses stand. Not an official boundary.",
       "not": ["Capri Landmark", "Midtown", "Downtown Kelowna", "Pandosy Village", "Tsinstikeptum 9", "Tsinstikeptum 10", "Okanagan 1", "Penticton 1"]
     },
-    "form": "Streets, buildings, lifts and ski runs are recorded: by OpenStreetMap, by Overture and by the towns. In the City of Kelowna the street trees and street lights are recorded in the City's own inventories, and the trees are drawn by species; everywhere else the lights are estimated, set out along the streets. Downtown the kerbs come from the City's street parking map, and most heights from its survey of 2021; in the rest of the valley most heights are estimated. The forests follow the Province's ecosystem map, zone by zone; how many trees, and how tall, is estimated. Fruit trees blossom together in spring, by the usual time and not by what was seen this year. Snow on the ground is observed at stations between 460 m and 1,870 m, and estimated between and above them; which lakes are frozen is estimated from the cold so far. Okanagan Lake stands where its gauge has it. How deep the lakes are is estimated: the colour of the big ones follows the distance to the shore, and the beds at the beaches are representative. The clouds, the wind and the air temperature over the land are estimated from what the stations report, and so are the outlines of neighbourhoods, from where the houses stand. Street cars, parked cars, boats, golfers, skaters and the chairs on the lifts are simulated. Windows, colours, awnings, balconies and rooftop units are representative, and so are the landmarks whose cards say so.",
+    "form": "Streets, buildings, lifts and ski runs are recorded: by OpenStreetMap, by Overture and by the towns. In the City of Kelowna the street trees and street lights are recorded in the City's own inventories, and the trees are drawn by species; everywhere else the lights are estimated, set out along the streets. Downtown the kerbs come from the City's street parking map, and most heights from its survey of 2021; in the rest of the valley most heights are estimated. The forests follow the Province's ecosystem map, zone by zone; how many trees, and how tall, is estimated. In Kelowna some fields that are recorded as vineyards are drawn as orchards: that is estimated, from how tall their plants stood in the laser survey of 2018. Fruit trees blossom together in spring, by the usual time and not by what was seen this year. Snow on the ground is observed at stations between 460 m and 1,870 m, and estimated between and above them; which lakes are frozen is estimated from the cold so far. Okanagan Lake stands where its gauge has it. Skaha, Kalamalka and Wood Lakes stand where the laser survey of 2018 found them, whatever they do since. How deep the lakes are is estimated: the colour of the big ones follows the distance to the shore, and the beds at the beaches are representative. The clouds, the wind and the air temperature over the land are estimated from what the stations report, and so are the outlines of neighbourhoods, from where the houses stand. Street cars, parked cars, boats, golfers, skaters and the chairs on the lifts are simulated. Windows, colours, awnings, balconies and rooftop units are representative, and so are the landmarks whose cards say so.",
     "depth": "How deep the lake is, is estimated: the colour of the water follows the distance to the shore, not a survey. The lake's bed at a beach is representative.",
     "buildingRest": "Footprint: OpenStreetMap and Overture. Height: downtown, mostly the City of Kelowna's 2021 survey; elsewhere recorded where known, otherwise estimated from the kind of building. Sculptures and a few landmarks are our own models, from published descriptions.",
     "attribution": [

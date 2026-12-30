@@ -27,6 +27,7 @@ import { DisplayOptions } from './options.ts';
 import { attributionEl } from './attribution.ts';
 import { FLIGHT_DELAY_MS } from '../live/flight.ts';
 import { CITY, ENGINE } from '../../../shared/city.ts';
+import { restsAt } from '../engine/sheet.ts';
 import { recordOf, type BuildingRecord, type RecordsMeta } from '../live/records.ts';
 import type { PastMaps } from '../live/pastmaps.ts';
 import type { Future } from '../live/future.ts';
@@ -376,7 +377,7 @@ export class App {
   private view = { id: '', i: 0 }; private looking = ''; private viewOf(id: string) { return this.view.id === id ? this.view.i : 0; }
   /** Stand where a camera stands and look where it looks, so that the picture and the model can be compared. */
   look(e: Entity, heading: number) {
-    this.looking = e.id; const x = toX(e.lon), z = toZ(e.lat), a = (heading * Math.PI) / 180, far = 360, fx = x + Math.sin(a) * far, fz = z - Math.cos(a) * far, y = (u: number, v: number) => Math.max(this.en.city.height(u, v), CITY.lake?.level ?? 0);
+    this.looking = e.id; const x = toX(e.lon), z = toZ(e.lat), a = (heading * Math.PI) / 180, far = 360, fx = x + Math.sin(a) * far, fz = z - Math.cos(a) * far, y = (u: number, v: number) => Math.max(this.en.city.height(u, v), restsAt(u, v));
     const tilt = (Math.asin(Math.max(-0.1, Math.min(0.5, (y(x, z) + 42 - y(fx, fz)) / far))) * 180) / Math.PI; this.en.rig.flyTo({ x: fx, z: fz, dist: far, az: heading, tilt });
   }
   private layersPanel: LayersPanel | null = null;

@@ -3,6 +3,7 @@ import { COMMON_FRAG, COMMON_VERT, U } from '../engine/env.ts';
 import type { Engine } from '../engine/engine.ts';
 import { propDepth, propGeometry, propMaterial } from '../engine/props.ts';
 import { CITY } from '../../../shared/city.ts';
+import { restsAt } from '../engine/sheet.ts';
 
 /**
  * Docks and what is tied up at them. The docks are the map's; the planks, the piles, the boats and the lifts they hang in are what
@@ -44,7 +45,7 @@ export class DockShape {
   geometry(): THREE.BufferGeometry { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.at, 3)); g.setAttribute('q', new THREE.Float32BufferAttribute(this.q, 2)); g.setAttribute('lv', new THREE.Float32BufferAttribute(this.lv, 3)); g.setIndex(this.ix); g.computeBoundingSphere(); g.boundingSphere!.center.y += this.lv[0] ?? 0; g.boundingSphere!.radius += 8; return g; }
 }
 
-const V = COMMON_VERT + 'attribute vec2 q; attribute vec3 lv; varying vec3 vW; varying vec2 vQ; varying float vOf; void main(){ float l=lv.x; if(lv.y>.5&&abs(l-uTide)<3.) l=uTide; vec4 w=vec4(position.x,position.y+l,position.z,1.); vW=w.xyz; vQ=q; vOf=lv.z; gl_Position=projectionMatrix*viewMatrix*w; }';
+const V = COMMON_VERT + 'attribute vec2 q; attribute vec3 lv; varying vec3 vW; varying vec2 vQ; varying float vOf; void main(){ float l=lv.x; float on=stands(position.xz); if(lv.y>.5&&abs(l-on)<3.) l=on; vec4 w=vec4(position.x,position.y+l,position.z,1.); vW=w.xyz; vQ=q; vOf=lv.z; gl_Position=projectionMatrix*viewMatrix*w; }';
 const F = COMMON_FRAG + /* glsl */ `varying vec3 vW; varying vec2 vQ; varying float vOf;
 void main(){ REFLCLIP vec3 N=normalize(cross(dFdx(vW),dFdy(vW))), V=normalize(cameraPosition-vW); if(dot(N,V)<0.) N=-N; int k=int(vOf+.5); float px=max(length(dFdx(vQ)),length(dFdy(vQ))), n=noise(vW.xz*.09), near=smoothstep(.10,.02,px); vec3 a, e=vec3(0.);
   if(k==0||k==4){ float b=vQ.x/.145, id=floor(b), r=h11(id+floor(vW.x*.02)*7.); vec3 wood=mix(vec3(.300,.235,.165),vec3(.350,.325,.285),smoothstep(.3,.7,n)); if(k==4) wood=mix(vec3(.33,.31,.28),vec3(.40,.385,.355),n); a=wood*mix(1.,.80+.36*r,near)*(1.-.55*smoothstep(.42,.49,abs(fract(b)-.5))*near); if(k==4) e=vec3(1.,.80,.55)*uLamps*.55*exp(-pow((fract(vQ.x/9.)-.5)*9.,2.)*.35); }
@@ -58,7 +59,7 @@ export class Docks {
   group = new THREE.Group(); private built = new Map<string, Built>(); private keys: { k: string; tx: number; ty: number }[]; private shapes = new Map<number, THREE.BufferGeometry[]>(); private due = 0;
   constructor(private en: Engine, private tiles: Record<string, DockTile>) { this.keys = Object.keys(tiles).map((k) => { const [tx, ty] = k.split('_').map(Number); return { k, tx, ty }; }); }
   /** The water a dock stands in: the big lake's own height, or that of the lake the tile draws there; undefined until that is known. */
-  private level(x: number, z: number, inland: boolean) { const big = CITY.lake?.level ?? 0; if (!inland) return big; const w = this.en.city.water(x, z); return w === undefined ? undefined : w ?? big; }
+  private level(x: number, z: number, inland: boolean) { const big = restsAt(x, z); if (!inland) return big; const w = this.en.city.water(x, z); return w === undefined ? undefined : w ?? big; }
   private build(k: string, tx: number, ty: number): Built | null {
     const T = this.tiles[k], shape = new DockShape(), cx = tx * 1000 + 500, cz = -(ty * 1000 + 500), lines: { p: [number, number][]; y: number; f: number }[] = [];
     if (this.en.city.water(cx, cz) === undefined && (T.d ?? []).some((d) => d[0] & INLAND)) return null;
@@ -67,7 +68,7 @@ export class Docks {
     const had = this.en.city.moored(tx, ty), of = new Map<number, number[]>(), base = this.en.city.base, b = T.b ?? [];
     for (let i = 0; i + 2 < b.length; i += 3) {
       const x = b[i] / 16 + cx, z = cz - b[i + 1] / 16, kind = Math.floor(b[i + 2] / 512); let near: (typeof lines)[number] | null = null, d = 40; for (const l of lines) for (const [px, pn] of l.p) { const q = Math.hypot(px - x, -pn - z) - (l.p.length > 1 ? 0 : 4); if (q < d) { d = q; near = l; } }
-      const y = near ? near.y : CITY.lake?.level ?? 0; if (near && !(near.f & MARINA) && kind === 1 && h1(x, z) < 0.45) shape.lift(x, z, ((b[i + 2] % 512) / 512) * Math.PI * 2, y);
+      const y = near ? near.y : restsAt(x, z); if (near && !(near.f & MARINA) && kind === 1 && h1(x, z) < 0.45) shape.lift(x, z, ((b[i + 2] % 512) / 512) * Math.PI * 2, y);
       let twice = false; for (let j = 0; j < had.length && !twice; j += 2) twice = Math.hypot(had[j] - x, had[j + 1] - z) < 5; if (twice) continue; const a = of.get(kind) ?? []; a.push(b[i], Math.round((y - base) * 16), -b[i + 1], b[i + 2]); of.set(kind, a);
     }
     const out: Built = { deck: null, boats: [], had: had.length };
