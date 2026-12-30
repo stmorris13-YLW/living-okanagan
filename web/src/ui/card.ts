@@ -11,11 +11,11 @@ export interface Thing {
   /** what it is */ kick: Kid[]; name: string; /** a class for the name */ as?: string;
   /** its picture, a score */ top?: Kid[]; /** in sentences */ say?: Kid[];
   /** left out: it has no list of facts */ rows?: Kid[]; /** under the facts: a day's readings, what it rests on */ parts?: Kid[];
-  /** left out: nothing can be done */ acts?: Kid[]; /** the small print */ note?: string | null;
+  /** left out: nothing can be done */ acts?: Kid[]; /** the small print */ note?: string | null; /** more of it, with links: only where a city has cards */ foot?: Kid[] | false;
 }
 /** As every city had it before the one structure. */
 export const plainThing = (t: Thing, by: Node): Node[] => [h('p', { class: 'kick' }, ...t.kick), h('h2', t.as ? { class: t.as } : {}, t.name), ...(t.top ?? []), ...(t.say ?? []), t.rows && h('dl', {}, ...t.rows), ...(t.parts ?? []), t.acts && h('div', { class: 'acts' }, ...t.acts), by, t.note ? h('p', { class: 'note' }, t.note) : null].filter(Boolean) as Node[];
-export const liveCard = (t: Thing, by: Node, fold?: () => void): Node[] => laid({ ...t, known: by, small: foot(t.note && [t.note]), fold });
+export const liveCard = (t: Thing, by: Node, fold?: () => void): Node[] => laid({ ...t, known: by, small: foot(t.note && [t.note], t.foot), fold });
 
 /** the cards whose sources a visitor has opened */
 const opened = new WeakSet<object>();

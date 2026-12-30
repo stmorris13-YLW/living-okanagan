@@ -120,7 +120,7 @@ export interface City {
    * `groups` names the groups and what stands in each, in order; a layer in none keeps the group it came with. `hide` leaves out rows of the
    * table in layers.ts that a feed would fill and this city has none for. A preset switches on its own layers and off the others, but for those in `keep`.
    */
-  layers?: { groups?: { name: string; ids: string[] }[]; hide?: string[]; presets?: { name: string; on: string[] }[]; keep?: string[] };
+  layers?: { groups?: { name: string; ids: string[] }[]; hide?: string[]; presets?: { name: string; on: string[] }[]; keep?: string[]; /** what some layers leave out, and the pages that tell it: said under the first of them in the panel, and on the cards of all their events */ elsewhere?: { on: string[]; say: string; pages: [string, string][] }[] };
   /** The city's own instruments, each read from an https address that answers with JSON: see Device below and docs/IOT.md. Shown by a feed named `devices`, which needs a source record of that name. */
   devices?: Device[];
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;

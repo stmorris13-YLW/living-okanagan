@@ -34,3 +34,6 @@ Looked at on 29 December 2026. "Page" means that people write it by hand, as tex
 2. **Ask the City of Kelowna** whether the road report can be published as open data, without the applicants. The user would have to ask: no agent writes to anyone.
 3. **Read the terms and the data behind Penticton's dashboard**, if the user opens that host.
 4. **Do not copy the pages by hand.** Works change within days. An old closure on the map is worse than none.
+
+**Recommendation 1, built on 30 December 2026** (Q077): under "Street work & construction" in the Layers panel, and at the foot of the card of every road event, the page says that it shows highways only and links to the pages of eight towns. The addresses stand in
+`city.json` (`layers.elsewhere`). Six of them answered on that day. Kelowna's site turns programs away, and West Kelowna's is not open to this environment: its address, https://www.westkelownacity.ca/city-services/roads-sidewalks-and-street-lights/road-report/, is from a web search, so open both once by hand.

@@ -6,6 +6,7 @@ import { trustOf, type LayerTrust } from '../live/trust.ts';
 import { iconPath } from '../live/world.ts';
 import { h, plainText, svg } from './dom.ts';
 import { knownLine, sourceList, sourceWords } from './known-lines.ts';
+import { links } from './place.ts';
 
 /**
  * The Layers drawer. A city with `layers` in its city.json gets its own groups, a filter, presets, and for each layer its source, how it is
@@ -63,8 +64,14 @@ export class LayersPanel {
     const id = 'ly-' + l.id, known = h('span', { class: 'known', id: id + '-k' }), more = h('div', { class: 'more-src', id: id + '-m', hidden: true });
     const box = h('input', { type: 'checkbox', 'data-k': 'on:' + l.id, 'aria-describedby': id + '-k', onchange: () => { l.on = box.checked; this.undo = null; this.o.changed(); this.sync(); this.tell(); } });
     const src = h('button', { class: 'src-of', 'data-k': 'src:' + l.id, 'aria-controls': id + '-m', onclick: () => { if (this.more.has(l.id)) this.more.delete(l.id); else this.more.add(l.id); this.sync(); } });
-    const row = h('div', { class: 'lyr' }, h('div', { class: 'top' }, h('label', { class: 'ly' }, box, l.overlay ? h('i', { class: 'sw', style: `--c:${l.color}` }) : svg(iconPath(l.icon), 17), h('span', {}, l.name)), this.o.count(l, n)), h('div', { class: 'sub' }, known, src), more);
+    const row = h('div', { class: 'lyr' }, h('div', { class: 'top' }, h('label', { class: 'ly' }, box, l.overlay ? h('i', { class: 'sw', style: `--c:${l.color}` }) : svg(iconPath(l.icon), 17), h('span', {}, l.name)), this.o.count(l, n)), h('div', { class: 'sub' }, known, src), more, this.elsewhere(l));
     this.lines.push({ l, box, row, known, src, more, n }); return row;
+  }
+
+  /** what the layer leaves out, and who tells it */
+  private elsewhere(l: Layer): HTMLElement | '' {
+    const e = CITY.layers!.elsewhere?.find((q) => q.on[0] === l.id), k = 'else:' + l.id; if (!e) return '';
+    return h('div', { class: 'else' }, h('p', {}, e.say), h('details', { open: this.set.get(k) ?? false, ontoggle: (ev: Event) => this.set.set(k, (ev.target as HTMLDetailsElement).open) }, h('summary', { 'data-k': k }, 'The pages of the towns'), h('p', {}, ...links(e.pages, ' '))));
   }
 
   // ------------------------------------------------------------ kept true while it is open
