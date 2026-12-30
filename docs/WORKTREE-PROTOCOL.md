@@ -90,7 +90,7 @@ that throw away uncommitted work, or commits GitHub does not have, are stopped w
 | The user's yes to | allows | does not allow |
 |---|---|---|
 | the work: a request, or an item `authorised` in the queue | building it on its own branch and pushing that; its pull request, as below | its merge; taking off `hold` |
-| the merge | that pull request going to `main`, as it was when they approved it, and so live | anything pushed to it afterwards, a map release, the next pull request |
+| the merge | that pull request going to `main`, as it was when they approved it, joined with what main is by then, and so live | anything pushed to it afterwards, a map release, the next pull request |
 
 **What a yes to the work covers, without asking again** (the user's decision of 30 December 2026; until then each pull request needed a yes of its own):
 
@@ -99,6 +99,9 @@ that throw away uncommitted work, or commits GitHub does not have, are stopped w
   not say so: numbers that must be unique, a file that a script makes (make it again), and any `tiles.env`;
 - taking it out of draft, once its checks have passed, `npm run governance -- check --pr` finds nothing to put right, nothing is open, and it can merge with main as it is at that moment: [CONTRIBUTING.md](../CONTRIBUTING.md#working-on-living-okanagan) has the command. If a check fails after that, make it a draft again. If main
   moves and it conflicts again, put that right in the same way.
+
+**A ready pull request that has only fallen behind is not the user's to update, and not yours.** After each merge the workflow `auto-merge` brings main into every one that is ready, whose checks passed and that does not conflict, and has it checked again **[check]**. So never ask the user to
+press "Update branch", unless the status `auto-merge` on it says that the workflow could not; say instead what is left for them. It pushes to your branch, too: before you go on with one that is ready, `git fetch origin <your branch>` and `git merge origin/<your branch>`.
 
 **If `merge-approved` is on it already, ask first.** Leaving draft would then put it live, and a push would undo the user's approval, so that they have to give it again.
 
@@ -109,8 +112,8 @@ Where a hook or another page asks for the user's agreement to bring main in, a y
 
 - **They press Merge.** The only way for what is left to them, below. Once `main` is protected, GitHub allows it when the check `passed` has succeeded.
 - **They add the label `merge-approved`.** The workflow `auto-merge` then merges the pull request by itself, once all of this is so **[check]**: it goes from this repository to `main`; it is not a
-  draft and has no `hold`; GitHub's record shows that the owner put the label on, and not through an app, which is how cloud agents act under their name; nothing was pushed after that, and it was not turned to another base; the
-  checks that the label set off have passed, with main as it is now; it does not conflict; and it changes nothing that is left to the user.
+  draft and has no `hold`; GitHub's record shows that the owner put the label on, and not through an app, which is how cloud agents act under their name; nothing was pushed after that but main, brought in by the workflow itself, and it was not turned to another base; the
+  checks since the label have passed, with main as it is now; it does not conflict; and it changes nothing that is left to the user. Several may have the label at once: they are merged one after the other.
 
 One rule from before stands beside this: the integration owner's session may carry out a merge that the user asked it for, for that pull request, by a question that the user answers **[hook]**. That is the user's decision too, given in words.
 
@@ -119,10 +122,10 @@ One rule from before stands beside this: the integration owner's session may car
 Automatic merging is the user's decision of 25 December 2026. Until the label came in, on the user's request of 29 December 2026 to define what sets it off, any ready pull request was merged, and an agent could open one.
 
 - Nothing is pushed to `main` directly **[hook]**. Work reaches it by a pull request.
-- No agent puts `merge-approved` on, for anyone **[hook]**. One that an agent did put on does not count. If something is pushed after the approval, the user takes the label off and puts it on again.
+- No agent puts `merge-approved` on, for anyone **[hook]**. One that an agent did put on does not count. If something else than main is pushed after the approval, or main by any other hand than the workflow's, the user takes the label off and puts it on again.
 - Keep a pull request a draft, or label it `hold`, while anything is open: a look on screen, a map release it needs, an agreement with another workstream. The workflow cannot see these.
 - The workflow leaves some to the user, who merges them by hand on GitHub: a `tiles.env`, `render.yaml`, the workflows and governance checks, these rules and the hooks, the roles in the register, and
-  anything from someone else. If main has moved since the checks ran, it asks for the label again, and that checks it anew. The status `auto-merge` on the pull request says why it was left.
+  anything from someone else. It keeps these up with main as well, so that they need only press Merge. The status `auto-merge` on the pull request says why it was left.
 - No session merges to main itself, unless it is the integration owner and the user says so for that pull request. Everyone else is stopped **[hook]**; the integration owner's
   merge brings up a question to the user **[hook]**.
 - One branch's unfinished work is not merged, pulled or picked into another's **[hook]**.

@@ -8,7 +8,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
   push:
     branches: [main]
-  workflow_dispatch: # auto-merge.yml asks for this on main, because its merges start no workflow by themselves
+  workflow_dispatch: # auto-merge.yml asks for this, on main and on a branch it brought main into: what it pushes starts no workflow by itself
 permissions:
   contents: read
 concurrency:
