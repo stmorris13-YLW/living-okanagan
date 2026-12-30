@@ -354,7 +354,7 @@ Libraries and schools are complete as far as the lists go. **Halls are not**: th
 | Recreation centres | 26 | Vernon 13, Kelowna 4, Penticton 4, West Kelowna 3, Lake Country 1, Summerland 1 | not measured |
 | Hospitals | 3 | | 3 |
 | Urgent care, walk-in clinics | 5 and 10 | | not measured |
-| Visitor centres | 8 | one in or near each of the towns but Coldstream | not measured. Licence of Destination BC, not opened |
+| Visitor centres | 8 | one in or near each of the towns but Coldstream | not measured. Licence of Destination BC, not opened then; read on 30 December 2026: see above |
 | Playgrounds (OpenStreetMap) | 199 | Kelowna 57, Vernon 44, Penticton 27, West Kelowna 20, Summerland 13, Lake Country 9, Rural north 8, Coldstream 7, Rural south 7, Rural centre 4, Peachland 2, Lumby 1 | drawn, not marked. ODbL |
 
 At least 11 of the 26 "recreation centres" are fields of the military camp in Vernon, so this list needs reading by hand.
@@ -484,7 +484,7 @@ MAP-017 comes first because its list also carries MAP-018. Each step is small an
 
 | Step | What | Files | Shared |
 |---|---|---|---|
-| 1 | Read the catalogue pages and write the terms down. **Done on 29 December 2026**, but for Destination BC's licence | this file | none |
+| 1 | Read the catalogue pages and write the terms down. **Done on 29 December 2026**, but for Destination BC's licence, read a day later | this file | none |
 | 2 | MAP-017: manager and link for the 25 provincial parks | one new file in `cities/kelowna/places/` | SI-08; SI-11 for the source |
 | 3 | MAP-017: names and links of local parks, Lake Country and Coldstream first | the same folder | SI-08, SI-02 if the card needs a line for the manager |
 | 4 | MAP-023: pitches, operator and the missing recreation sites | `cities/kelowna/outdoors.json`, `tools/bake/outdoors.py` | SI-07 |

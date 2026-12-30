@@ -2189,7 +2189,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 |---|---|
 | Backlog | MAP-024 |
 | Objective | People see which land is kept for farming |
-| Outcome | an overlay started by hand, with words that say what it is and what it is not. They stand in the Layers panel; a press on the line opens no card |
+| Outcome | an overlay started by hand, with a card that says what it is and what it is not. **Built without the card:** the words stand in the Layers panel, and a press on the line opens nothing |
 | Priority | P2 |
 | Depends on | nothing |
 | Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
