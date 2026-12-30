@@ -93,7 +93,7 @@ as it always could. A position older than three minutes goes, and nothing is ask
 - `"flights": true`: flights over the region from `/city/flights.json` (`web/src/live/flights.ts`), fetched when Places is first opened. A flight is a
   list of views with one smooth curve through them. Whatever moves the map ends its hold, and the camera stays where it is.
 - `"postcard": true`: a picture of the view to save or hand on (`web/src/ui/postcard.ts`). The page keeps no frame, so `Engine.still()` draws one more
-  at the size needed and puts the map back, also when it fails. A view that would tell where the visitor is makes no postcard.
+  at the size needed and puts the map back, also when it fails. A view that would tell where the visitor is makes no postcard. The address on it is the city's `home`, or without one that of the page.
 
 `App.tool()` puts a tool's button by the compass, and `App.footed()` lets the page make room for its bar. **Saved views** (`web/src/ui/saved.ts`) are kept
 in the browser as `lb.views`: a name, a view, and perhaps the lasting id of a place. The visitor can save the list as a file and add it elsewhere.

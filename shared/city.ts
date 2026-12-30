@@ -188,7 +188,7 @@ export interface City {
   repo?: string;
   /** who made this city's site: shown as "by <name>" under the title and in About, linked when there is a `url` */
   by?: { name: string; url?: string };
-  /** the address this city is published at. The signup form is shown only there (and on localhost), so a copy elsewhere does not carry it. */
+  /** the address this city is published at. The signup form is shown only there (and on localhost), so a copy elsewhere does not carry it. A postcard carries this address. */
   home?: string;
   /**
    * An email signup, shown in About and at the end of a tour. It is a plain form posted to `action` in a new tab, with one

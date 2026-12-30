@@ -11,6 +11,8 @@ import { dayKey, fTime, h, svg } from './dom.ts';
  * data it is. It is made in the page and goes nowhere unless the visitor saves or hands it on. In a city with `postcard`.
  */
 export type Form = 'wide' | 'upright';
+/** the address on the card: where the city is published, not where this copy of the page happens to run */
+export const address = (url: string) => { const u = new URL(url); return u.host + u.pathname.replace(/\/$/, ''); };
 export interface Words { name: string; area: string; /** what is previewed, empty for the light of now */ light: string; at: number; /** when the card was made, where that is another time */ made?: number; past?: boolean; year?: number | null }
 
 // ------------------------------------------------------------ apart from the page, so that it can be tested without one
@@ -75,7 +77,7 @@ export async function paint(c: HTMLCanvasElement, shot: HTMLCanvasElement, f: Fo
   await Promise.all([`500 60px ${SERIF}`, `400 30px ${SANS}`].map((s) => document.fonts.load(s).catch(() => [])));
   const S = SIZE[f], P = picture(f), q = Math.min(1, Math.max(0.6, shot.width / P.w)); c.width = Math.round(S.w * q); c.height = Math.round(S.h * q); const g = c.getContext('2d'); if (!g) throw new Error('no canvas'); g.scale(q, q); g.fillStyle = PAPER; g.fillRect(0, 0, S.w, S.h); g.imageSmoothingQuality = 'high'; g.drawImage(shot, S.m, S.m, P.w, P.h);
   const up = f === 'upright', wide = (font: string) => (s: string) => { g.font = font; return g.measureText(s).width; }, put = (t: string, x: number, y: number, font: string, col: string, right = false) => { g.font = font; g.fillStyle = col; g.textAlign = right ? 'right' : 'left'; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); }, L = S.m + 4, R = S.w - S.m - 4, top = S.m + P.h;
-  const big = `500 ${up ? 58 : 60}px ${SERIF}`, mid = `400 ${up ? 28 : 29}px ${SANS}`, fine = `400 ${up ? 21.5 : 22}px ${SANS}`, own = `500 ${up ? 32 : 34}px ${SERIF}`, host = location.host + location.pathname.replace(/\/$/, ''), side = Math.max(wide(own)(CITY.title), wide(mid)(host));
+  const big = `500 ${up ? 58 : 60}px ${SERIF}`, mid = `400 ${up ? 28 : 29}px ${SANS}`, fine = `400 ${up ? 21.5 : 22}px ${SANS}`, own = `500 ${up ? 32 : 34}px ${SERIF}`, host = address(CITY.home ?? location.origin + location.pathname), side = Math.max(wide(own)(CITY.title), wide(mid)(host));
   const room = R - L - side - 50; put(lines(o.name || CITY.title, room, wide(big), 1)[0] ?? '', L, top + 72, big, INK); const twice = o.name === CITY.title; if (!twice) put(CITY.title, R, top + 62, own, INK, true); put(host, R, top + (twice ? 66 : 101), mid, DIM, true);
   let y = top + 117; for (const l of lines([o.area, when(o)].filter(Boolean).join(' · '), room, wide(mid), 2)) { put(l, L, y, mid, DIM); y += 38; }
   const by = lines(attribution(CITY).map((a) => (typeof a === 'string' ? a : a[0]).replace(/ /g, '\u00a0')).join(' · '), R - L, wide(fine), 3).map((l) => l.replace(/^· | ·$/g, '')); by.forEach((l, i) => put(l, L, S.h - 30 - (by.length - 1 - i) * 29, fine, DIM));

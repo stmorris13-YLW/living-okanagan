@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { CITY } from '../shared/city.ts';
 import { describe, expect, it } from 'vitest';
-import { cut, density, fileName, lines, picture, SIZE, when, type Form, type Words } from '../web/src/ui/postcard.ts';
+import { address, cut, density, fileName, lines, picture, SIZE, when, type Form, type Words } from '../web/src/ui/postcard.ts';
 
 const FORMS: Form[] = ['wide', 'upright'], w: Words = { name: 'Knox Mountain Park', area: 'Kelowna', light: '', at: Date.UTC(2026, 6, 15, 19, 5) };
 describe('a postcard', () => {
@@ -18,4 +19,5 @@ describe('what a review found', () => {
   it('says that a recording is one, also in another light', () => { const s = when({ ...w, at, made, past: true, light: 'dusk, 17:36' }); expect(s).toMatch(/^Recorded .*29/); expect(s).toMatch(/shown in a preview of dusk, 17:36$/); });
   it('gives a preview the day on which it was made', () => { expect(when({ ...w, at, made, light: 'dusk, 17:36' })).toMatch(/Made .*30/); });
   it('leaves the visitor’s own position out of the picture, and puts it back after', () => { const e = readFileSync(new URL('../web/src/engine/engine.ts', import.meta.url), 'utf8'), m = readFileSync(new URL('../web/src/main.ts', import.meta.url), 'utf8'); expect(m).toContain("if (locate) en.unseen.push(locate['ring'])"); expect(m).toContain('en.unseen.push(hoodLine)'); const f = e.indexOf('for (const f of this.onFrame) f(dt, now)'), hide = e.indexOf('for (const o of this.unseen) o.visible = false'); expect(f).toBeGreaterThan(0); expect(hide).toBeGreaterThan(f); expect(m).toMatch(/tells: \(\) => .*rig\.pose.*rig\.goal/); });
+  it('carries the address of the city, not of the machine it is made on', () => { expect(address('https://living-city.example/')).toBe('living-city.example'); expect(address('https://a.example/map/')).toBe('a.example/map'); if (CITY.postcard) expect(CITY.home).toMatch(/^https:/); });
 });
