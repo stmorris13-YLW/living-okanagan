@@ -1,4 +1,4 @@
-import { localTime, defineAdapter, ts, type AdapterContext } from '../../../../server/src/core/adapter.ts';
+import { localTime, defineAdapter, listOf, ts, type AdapterContext } from '../../../../server/src/core/adapter.ts';
 import type { CityEvent } from '../../../../shared/model.ts';
 import { firstSeen } from './_events.ts';
 import { matchVenue } from './_venues.ts';
@@ -30,7 +30,7 @@ const mlb = defineAdapter({
     const d = (t: number) => new Date(t).toISOString().slice(0, 10), now = Date.now();
     const r = await ctx.json(`https://statsapi.mlb.com/api/v1/schedule?sportId=1&teamId=111&hydrate=linescore&startDate=${d(now - DAY)}&endDate=${d(now + 10 * DAY)}`);
     const out: CityEvent[] = [];
-    for (const day of r.dates ?? []) for (const g of day.games) {
+    for (const day of listOf(r.dates, 'days')) for (const g of day.games) {
       if (g.teams.home.team.id !== 111 || !ts(g.gameDate)) continue;
       const s = g.status.abstractGameState, state = s === 'Live' ? 'live' : s === 'Final' ? 'final' : 'pre', l = g.linescore;
       out.push(make('mlb-statsapi', g.gamePk, 'MLB', 'Boston Red Sox', g.teams.away.team.name, g.status.startTimeTBD ? localTime(g.officialDate)! : ts(g.gameDate)!, g.venue?.name ?? 'Fenway Park', state,
@@ -44,7 +44,7 @@ const nhl = defineAdapter({
   async poll(ctx: AdapterContext) {
     if (!due('nhl')) return ctx.alive();
     const r = await ctx.json('https://api-web.nhle.com/v1/scoreboard/BOS/now'), out: CityEvent[] = [], now = Date.now();
-    for (const day of r.gamesByDate ?? []) for (const g of day.games) {
+    for (const day of listOf(r.gamesByDate, 'days')) for (const g of day.games) {
       const start = ts(g.startTimeUTC); if (g.homeTeam.abbrev !== 'BOS' || !start || start < now - DAY || start > now + 10 * DAY) continue;
       const state = /LIVE|CRIT/.test(g.gameState) ? 'live' : /OFF|FINAL/.test(g.gameState) ? 'final' : 'pre', p = g.periodDescriptor;
       out.push(make('nhl-web', g.id, 'NHL', 'Boston Bruins', g.awayTeam.name?.default ?? g.awayTeam.commonName?.default ?? g.awayTeam.abbrev, start, g.venue?.default ?? 'TD Garden', state,

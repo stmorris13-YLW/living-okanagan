@@ -17,7 +17,7 @@ const mix = defineAdapter({
     const period = rows[0].period, t = Date.parse(period + ':00:00Z'), now = rows.filter((r: any) => r.period === period);
     const fuels = Object.fromEntries(now.filter((r: any) => r.value != null).map((r: any) => [FUEL[r.fueltype] ?? r['type-name'], +r.value])), total = Object.values(fuels).reduce((a: number, b: any) => a + Math.max(0, b), 0) as number;
     const clean = ['Hydro', 'Wind', 'Solar', 'Nuclear'].reduce((a, k) => a + Math.max(0, (fuels[k] as number) ?? 0), 0);
-    ctx.env('grid', { region: 'New England', fuelsMw: fuels, generationMw: total, carbonFreeShare: total ? Math.round((clean / total) * 100) / 100 : undefined, sources: ['EIA-930 hourly grid monitor'] }, t);
+    ctx.env('grid', { region: 'New England', fuelsMw: fuels, generationMw: total, carbonFreeShare: total ? Math.round((clean / total) * 100) / 100 : undefined, sources: ['EIA-930 hourly grid monitor'] }, t, 'observed', t + 72 * 3600e3);
   },
 });
 
@@ -30,8 +30,8 @@ const isone = defineAdapter({
     const [g, l] = await Promise.all([ctx.json(`${B}/genfuelmix/current`, { headers }), ctx.json(`${B}/fiveminutesystemload/current`, { headers }).catch(() => null)]);
     const rows = [g.GenFuelMixes?.GenFuelMix].flat().filter(Boolean); if (!rows.length) throw new Error('ISO-NE returned no fuel mix');
     const fuels = Object.fromEntries(rows.map((r: any) => [r.FuelCategory, +r.GenMw])), total = Object.values(fuels).reduce((a: number, b: any) => a + Math.max(0, b), 0) as number, load = [l?.FiveMinSystemLoads?.FiveMinSystemLoad ?? l?.FiveMinSystemLoad].flat()[0];
-    const clean = ['Hydro', 'Wind', 'Solar', 'Nuclear'].reduce((a, k) => a + Math.max(0, (fuels[k] as number) ?? 0), 0);
-    ctx.env('grid', JSON.parse(JSON.stringify({ region: 'New England', fuelsMw: fuels, generationMw: total, loadMw: load?.LoadMw, carbonFreeShare: total ? Math.round((clean / total) * 100) / 100 : undefined, sources: ['ISO New England web services'] })), ts(rows[0].BeginDate) ?? Date.now());
+    const clean = ['Hydro', 'Wind', 'Solar', 'Nuclear'].reduce((a, k) => a + Math.max(0, (fuels[k] as number) ?? 0), 0), t = ts(rows[0].BeginDate) ?? Date.now();
+    ctx.env('grid', JSON.parse(JSON.stringify({ region: 'New England', fuelsMw: fuels, generationMw: total, loadMw: load?.LoadMw, carbonFreeShare: total ? Math.round((clean / total) * 100) / 100 : undefined, sources: ['ISO New England web services'] })), t, 'observed', t + 3 * 3600e3);
   },
 });
 

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { defineAdapter, distM, plain, ts } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, distM, listOf, plain, ts } from '../../../../server/src/core/adapter.ts';
 import { BOUNDS, inBounds, type CityEvent, type Entity } from '../../../../shared/model.ts';
 import { pb } from '../../../../server/src/adapters/transit/_gtfs.ts';
 import { HOUR, type P } from './_util.ts';
@@ -62,6 +62,7 @@ const tomtomFlow = defineAdapter({
       } catch (e: any) { if (e?.status === 401 || e?.status === 403 || e?.status === 429) throw new Error(`TomTom HTTP ${e.status}`); err = e; }
     }
     if (!ok) throw new Error('TomTom: ' + String((err as any)?.message ?? 'no tiles').replace(/key=[^&\s]+/g, 'key=…'));
+    if (!lines.length) throw new Error('TomTom: no road in any tile'); // empty tiles are no answer: there is always a road
     const rank: Record<string, number> = { Motorway: 4, 'International road': 4, 'Major road': 2, 'Secondary road': 1 };
     lines.sort((a, b) => b.m * (rank[String(b.l.props.road_type)] ?? 1) * (1.6 - Number(b.l.props.traffic_level ?? 1)) - a.m * (rank[String(a.l.props.road_type)] ?? 1) * (1.6 - Number(a.l.props.traffic_level ?? 1)));
     ctx.setEntities([...new Map(lines.slice(0, 900).map(({ l }): [string, Entity] => {
@@ -81,7 +82,7 @@ const tomtomIncidents = defineAdapter({
     const fields = '{incidents{type,geometry{type,coordinates},properties{id,iconCategory,magnitudeOfDelay,events{description},startTime,endTime,from,to,length,delay,roadNumbers,timeValidity,lastReportTime}}}', now = Date.now();
     const d = await ctx.json(`https://api.tomtom.com/traffic/services/5/incidentDetails?bbox=${BBOX}&fields=${encodeURIComponent(fields)}&language=en-US&timeValidityFilter=present&key=${ctx.secret('TOMTOM_API_KEY')}`);
     const out: CityEvent[] = [];
-    for (const x of d.incidents ?? []) {
+    for (const x of listOf(d.incidents, 'incidents')) {
       const p = x.properties, g = x.geometry, c: [number, number][] = g?.type === 'Point' ? [g.coordinates] : g?.coordinates ?? []; if (!c.length || !p.id) continue;
       const path = c.map(([lo, la]): P => [la, lo]), [lat, lon] = middle(path), [name, kind] = ICON[p.iconCategory] ?? ['Incident', 'traffic']; if (!inBounds(lat, lon)) continue;
       const mins = Math.round((p.delay ?? 0) / 60); if (p.iconCategory === 6 && mins < 3) continue;
@@ -102,7 +103,7 @@ const hereFlow = defineAdapter({
     if (ctx.secret('TOMTOM_API_KEY')) return ctx.setEntities([]);
     const d = await ctx.json(`https://data.traffic.hereapi.com/v7/flow?in=bbox:${BBOX}&locationReferencing=shape&functionalClasses=1,2,3&apiKey=${ctx.secret('HERE_API_KEY')}`, { timeoutMs: 40e3 });
     const t = ts(d.sourceUpdated) ?? Date.now(), out: { e: Entity; w: number }[] = [];
-    for (const r of d.results ?? []) {
+    for (const r of listOf(d.results, 'roads')) {
       const f = r.currentFlow, path = (r.location?.shape?.links ?? []).flatMap((l: any) => (l.points ?? []).map((p: any): P => [p.lat, p.lng])) as P[]; if (!f || path.length < 2 || !(f.freeFlow > 0)) continue;
       const p = thin(path, 40), c = middle(p); if (!inBounds(c[0], c[1])) continue;
       const closed = f.traversability === 'closed', ratio = closed ? 0 : Math.min(1, Math.round((f.speed / f.freeFlow) * 100) / 100);
@@ -120,7 +121,7 @@ const hereIncidents = defineAdapter({
   async poll(ctx) {
     if (ctx.secret('TOMTOM_API_KEY')) return ctx.setEvents([]);
     const d = await ctx.json(`https://data.traffic.hereapi.com/v7/incidents?in=bbox:${BBOX}&locationReferencing=shape&lang=en-US&apiKey=${ctx.secret('HERE_API_KEY')}`, { timeoutMs: 40e3 }), now = Date.now(), out: CityEvent[] = [];
-    for (const r of d.results ?? []) {
+    for (const r of listOf(d.results, 'roads')) {
       const i = r.incidentDetails, path = (r.location?.shape?.links ?? []).flatMap((l: any) => (l.points ?? []).map((p: any): P => [p.lat, p.lng])) as P[]; if (!i?.id || !path.length) continue;
       const [lat, lon] = middle(path); if (!inBounds(lat, lon)) continue;
       out.push({ id: 'here-incidents:' + i.id, kind: i.roadClosed ? 'road-closure' : HERE[i.type] ?? 'traffic', source: 'here-incidents', basis: 'observed', title: plain(i.summary?.value ?? i.description?.value ?? i.type, 110), detail: plain(i.description?.value, 300) || undefined, lat, lon, t: ts(i.entryTime) ?? ts(i.startTime) ?? now, start: ts(i.startTime), end: ts(i.endTime), severity: i.roadClosed || i.criticality === 'critical' ? 2 : i.criticality === 'major' ? 1 : 0, expires: now + 2 * HOUR, props: { path: path.length > 1 ? thin(path) : undefined, attribution: '© HERE' } });

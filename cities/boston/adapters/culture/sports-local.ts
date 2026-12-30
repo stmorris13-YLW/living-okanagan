@@ -1,4 +1,4 @@
-import { defineAdapter, localDate, localTime, ical, plain, ts, xmlAll, xmlText, type AdapterContext } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, localDate, localTime, ical, plain, ts, feedItems, xmlText, type AdapterContext } from '../../../../server/src/core/adapter.ts';
 import type { CityEvent } from '../../../../shared/model.ts';
 import { firstSeen } from './_events.ts';
 import { matchVenue } from './_venues.ts';
@@ -21,9 +21,9 @@ const college = SCHOOLS.map(([sid, host, name, home, color]) => defineAdapter({
   intervalMs: 3 * 3600e3,
   async poll(ctx: AdapterContext) {
     const now = Date.now(), out: CityEvent[] = [], id = `sports-${sid}`;
-    // SIDEARM intermittently serves a header-only file
+    // SIDEARM intermittently serves a header-only file; one without its last line was cut off
     let cal: ReturnType<typeof ical> = [];
-    for (let i = 0; i < 4 && !cal.length; i++) { if (i) await new Promise((r) => setTimeout(r, 3000)); cal = ical(await ctx.text(`https://${host}/calendar.ashx/calendar.ics`, { timeoutMs: 40000 })); }
+    for (let i = 0; i < 4 && !cal.length; i++) { if (i) await new Promise((r) => setTimeout(r, 3000)); const x = await ctx.text(`https://${host}/calendar.ashx/calendar.ics`, { timeoutMs: 40000 }); cal = /END:VCALENDAR/.test(x) ? ical(x) : []; }
     if (!cal.length) throw new Error('empty calendar');
     for (const e of cal) {
       if (!e.start || e.start < now - 12 * 3600e3 || e.start > now + 10 * DAY) continue;
@@ -53,7 +53,7 @@ const carbon = VENUES.map(([id, url]) => defineAdapter({
   intervalMs: 3 * 3600e3,
   async poll(ctx: AdapterContext) {
     const now = Date.now(), out: CityEvent[] = [];
-    for (const { inner } of xmlAll(await ctx.text(url), 'item')) {
+    for (const { inner } of feedItems(await ctx.text(url))) {
       const head = inner.replace(/<description>[\s\S]*?<\/description>/, ''), start = ts(xmlText(head, 'ev:startdate')), title = plain(plain(xmlText(head, 'title')), 100), link = xmlText(head, 'link');
       let end = ts(xmlText(head, 'ev:enddate')); if (!start || !title) continue; if (end && end <= start) end = undefined;
       if (start > now + 10 * DAY || (end ?? start + 4 * 3600e3) < now - 6 * 3600e3) continue;
@@ -72,7 +72,7 @@ const sinclair = defineAdapter({
   intervalMs: 6 * 3600e3,
   async poll(ctx) {
     const now = Date.now(), out: CityEvent[] = [], v = matchVenue('The Sinclair')!;
-    for (const { inner } of xmlAll(await ctx.text('https://www.sinclaircambridge.com/events/rss'), 'item')) {
+    for (const { inner } of feedItems(await ctx.text('https://www.sinclaircambridge.com/events/rss'))) {
       const m = /^(.*?)\s+on ([A-Z][a-z]{2}) (\d+), (\d{4})\s*$/s.exec(plain(xmlText(inner, 'title'), 200)); if (!m) continue;
       const mon = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[2]) / 3 + 1, start = localTime(`${m[4]}-${String(mon).padStart(2, '0')}-${m[3].padStart(2, '0')} 00:00`), link = xmlText(inner, 'link');
       if (!start || start + DAY < now || start > now + 8 * DAY || /Postponed|Cancel/i.test(xmlText(inner, 'description'))) continue;

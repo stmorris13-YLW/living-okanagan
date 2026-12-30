@@ -26,7 +26,7 @@ export default defineAdapter({
       const j = await ctx.json(`${WMS}&request=GetFeatureInfo&query_layers=ldn_lightning_strike_density&info_format=application/json&x=${c.x}&y=${c.y}${view}`), v = +Object.values(j.features?.[0]?.properties ?? {})[0]!;
       if (v > 0) sure.push({ ...c, density: v });
     }
-    const n = sure[0]; ctx.env('lightning', { active: sure.length > 0, paintedCells: cells.length, nearestKm: n ? Math.round(n.km) : undefined, bearing: n ? Math.round(bearing(CENTER.lat, CENTER.lon, n.lat, n.lon)) : undefined, window: '15 minutes ending at t', points: sure.map((c) => [Math.round(c.lat * 100) / 100, Math.round(c.lon * 100) / 100]) }, t);
+    const n = sure[0]; ctx.env('lightning', { active: sure.length > 0, paintedCells: cells.length, nearestKm: n ? Math.round(n.km) : undefined, bearing: n ? Math.round(bearing(CENTER.lat, CENTER.lon, n.lat, n.lon)) : undefined, window: '15 minutes ending at t', points: sure.map((c) => [Math.round(c.lat * 100) / 100, Math.round(c.lon * 100) / 100]) }, t, 'observed', t + 60 * 60e3);
     const ev: CityEvent[] = sure.filter((c) => c.km < 60).map((c) => ({ id: `nowcoast-lightning:${c.x}-${c.y}`, kind: 'lightning', source: 'nowcoast-lightning', title: 'Lightning within the past 15 minutes', detail: 'NOAA strike-density grid, 8 km cells. The position is the cell, not a strike.', lat: c.lat, lon: c.lon, t, severity: c.km < 20 ? 2 : 1, basis: 'observed', expires: t + 45 * 60e3, props: { cellKm: 8, density: Math.round(c.density * 100) / 100 } }));
     ctx.setEvents(ev);
   },

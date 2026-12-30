@@ -1,4 +1,4 @@
-import { localDate, localTime, defineAdapter, plain, redact, ts, xmlAll, xmlText } from '../../../../server/src/core/adapter.ts';
+import { localDate, localTime, defineAdapter, plain, redact, ts, feedItems, xmlText } from '../../../../server/src/core/adapter.ts';
 import { inBounds, type CityEvent, type Entity } from '../../../../shared/model.ts';
 import { soda } from '../civic/_util.ts';
 import { blur, centroid, crossings, DAY, geocode, HOUR, title, type P } from './_util.ts';
@@ -113,9 +113,9 @@ const brookline = defineAdapter({
   id: 'brookline-alerts',
   intervalMs: 20 * 60e3,
   async poll(ctx) {
-    const xml = await ctx.text('https://www.brooklinema.gov/RSSFeed.aspx?ModID=63&CID=All-0'); if (!/<rss/i.test(xml)) throw new Error('not an RSS feed');
+    const xml = await ctx.text('https://www.brooklinema.gov/RSSFeed.aspx?ModID=63&CID=All-0');
     const out: CityEvent[] = [];
-    for (const { inner } of xmlAll(xml, 'item')) {
+    for (const { inner } of feedItems(xml)) {
       const name = redact(plain(xmlText(inner, 'title'), 110)), text = redact(plain(xmlText(inner, 'description'), 300)), t = ts(xmlText(inner, 'pubDate')), all = name + ' ' + text; if (!t || Date.now() - t > 10 * DAY) continue;
       const kind = /snow emergency|parking ban/i.test(all) ? 'snow-emergency' : /road|street|traffic|detour/i.test(all) && /clos|detour/i.test(all) ? 'road-closure' : /parking/i.test(all) ? 'parking' : /water main/i.test(all) ? 'water-main' : undefined; if (!kind) continue;
       out.push({ id: 'brookline-alerts:' + (plain(xmlText(inner, 'guid')) || t).toString().replace(/\W+/g, '-').slice(-60), kind, source: 'brookline-alerts', basis: 'observed', title: `Brookline: ${name}`, detail: text || undefined, lat: 42.3335, lon: -71.1209, place: 'Brookline', t, severity: kind === 'snow-emergency' ? 2 : 1, url: plain(xmlText(inner, 'link')), expires: Date.now() + 2 * HOUR, props: {} });

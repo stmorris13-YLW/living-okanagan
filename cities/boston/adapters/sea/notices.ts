@@ -1,4 +1,4 @@
-import { localTime, defineAdapter, plain } from '../../../../server/src/core/adapter.ts';
+import { localTime, defineAdapter, listOf, plain } from '../../../../server/src/core/adapter.ts';
 import { inBounds, type CityEvent } from '../../../../shared/model.ts';
 
 type P = [number, number];
@@ -46,12 +46,13 @@ const msi = defineAdapter({
   id: 'uscg-msi',
   intervalMs: 60 * 60e3,
   async poll(ctx) {
-    const out: CityEvent[] = [], now = Date.now(); let ok = 0;
+    const now = Date.now(); let ok = 0, failed: unknown;
     for (const f of FILES) {
-      let d: any;
-      try { d = await ctx.json(MSI + f + '.geojson', { timeoutMs: 40e3 }); ok++; }
-      catch (e: any) { if (e?.status === 404) { ok++; continue; } if (!ok && f === FILES[2]) throw e; ctx.log(`${f}: ${e.message}`); continue; } // categories with no notices are simply absent
-      for (const x of d.features ?? []) {
+      const out: CityEvent[] = []; let d: any[] = [];
+      try { d = listOf((await ctx.json(MSI + f + '.geojson', { timeoutMs: 40e3 })).features, 'notices'); }
+      catch (e: any) { if (e?.status !== 404) { if (!ok && f === FILES[2]) throw e; ctx.log(`${f}: ${e.message}`); failed ??= e; continue; } } // categories with no notices are simply absent
+      ok++;
+      for (const x of d) {
         const p = x.properties, c = coords(x.geometry); if (!c.length) continue;
         const [lat, lon] = mid(c); if (!inBounds(lat, lon, 0.12)) continue;
         const own = p.SUB_CATEGORY === 'Marine Events' ? dated(String(p.DESCRIPTION ?? '').replace(/^From:.*$/m, '')) : undefined, start = own?.start ?? p.BEGIN_DATE, end = own?.end ?? p.END_DATE;
@@ -68,9 +69,9 @@ const msi = defineAdapter({
           props: { status: live ? 'In effect' : 'Upcoming', category: p.SUB_CATEGORY, polygon: c.length > 3 ? c : undefined },
         });
       }
+      ctx.setEvents(out, f); // each category by itself: one that could not be read keeps the notices it had
     }
-    if (!ok) throw new Error('no NAVCEN notice files could be read');
-    ctx.setEvents(out);
+    if (failed) throw failed;
   },
 });
 
@@ -88,7 +89,7 @@ const aton = defineAdapter({
     const q = 'query?f=json&where=1%3D1&geometry=-71.2,42.15,-70.6,42.6&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&outFields=*';
     const out = new Map<string, CityEvent>();
     const d = await ctx.json(ATON + '0/' + q); if (d.error) throw new Error('aids to navigation: ' + d.error.message);
-    for (const f of d.features ?? []) {
+    for (const f of listOf(d.features, 'faults')) {
       const a = f.attributes, what = String(a.DISCREP_STATUS ?? '').split('/').map((s) => FAULT[s] ?? s.toLowerCase()).join(', ');
       if (!a.NAME || !f.geometry) continue;
       out.set(a.NAME + what, {
@@ -112,7 +113,7 @@ const whales = defineAdapter({
     const out: CityEvent[] = [], now = Date.now();
     const dma = await ctx.json(NEFSC + 'NEFSC_Dynamic_Management_Areas' + q), sma = await ctx.json(NEFSC + 'NEFSC_Seasonal_Management_Areas' + q);
     if (dma.error || sma.error) throw new Error('NEFSC: ' + (dma.error ?? sma.error).message);
-    for (const x of dma.features ?? []) {
+    for (const x of listOf(dma.features, 'slow zones')) {
       const p = x.properties, poly = coords(x.geometry), m = /^(\d\d)-([A-Z]{3})-(\d{4})/.exec(p.EXPDATE ?? ''); if (!poly.length || p.CANCELLED) continue;
       const end = m ? Date.parse(`${m[1]} ${m[2]} ${m[3]} 05:00:00 GMT`) : undefined; if (end && end < now) continue;
       const firstSeen = ctx.cacheGet<number>('dma-' + p.ID) ?? now; ctx.cacheSet('dma-' + p.ID, firstSeen, 40 * 864e5);
@@ -124,7 +125,7 @@ const whales = defineAdapter({
         props: { status: 'Voluntary', trigger: how, polygon: poly },
       });
     }
-    for (const x of sma.features ?? []) {
+    for (const x of listOf(sma.features, 'seasonal areas')) {
       const p = x.properties, poly = coords(x.geometry), year = new Date(now).getUTCFullYear(); if (!poly.length || !p.STARTDATE || !p.ENDDATE) continue;
       const at = (d: number, y: number) => { const k = new Date(d); return Date.UTC(y, k.getUTCMonth(), k.getUTCDate()); };
       const inSeason = [[p.STARTDATE, p.ENDDATE], [p.STARTDATE2, p.ENDDATE2]].some(([a, b]) => a && b && [year - 1, year].some((y) => { const s = at(a, y), e = at(b, at(b, y) < s ? y + 1 : y); return now >= s && now <= e + 864e5; }));

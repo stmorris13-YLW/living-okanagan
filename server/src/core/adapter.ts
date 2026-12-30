@@ -165,6 +165,13 @@ export function xmlText(xml: string, tag: string): string {
   return n ? n.inner.replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, '$1').trim() : '';
 }
 
+/** The entries of an RSS or Atom feed. A web page, an error, nothing at all or a feed that was cut off throws: none of them says that there is no news. */
+export function feedItems(xml: string, tag = 'item'): { attrs: Record<string, string>; inner: string }[] {
+  if (!/<\/(?:rss|feed|rdf:RDF)>/i.test(xml)) throw new Error('not a whole news feed'); return xmlAll(xml, tag);
+}
+/** The list in an answer. Anything else in its place, such as an error sent as a success, throws: it must not pass for an empty list. */
+export function listOf<T = any>(v: unknown, what: string): T[] { if (!Array.isArray(v)) throw new Error(`the answer has no list of ${what}`); return v; }
+
 /** Minimal iCalendar → events (no RRULE expansion). */
 export function ical(text: string): { summary: string; description: string; location: string; url: string; uid: string; start?: number; end?: number }[] {
   const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);

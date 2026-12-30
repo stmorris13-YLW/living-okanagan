@@ -1,4 +1,4 @@
-import { defineAdapter, ts, localDate } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, ts, listOf, localDate } from '../../../../server/src/core/adapter.ts';
 import type { CityEvent } from '../../../../shared/model.ts';
 import { clock, day, sunEl } from '../../../../server/src/adapters/science/sky.ts';
 
@@ -17,7 +17,7 @@ const spaceWeather = defineAdapter({
     let overhead: number | undefined, north: number | undefined; const ov = g(o) as any;
     if (ov?.coordinates) { overhead = 0; north = 0; for (const [lon, lat, p] of ov.coordinates) { if (lon < 287 || lon > 291) continue; if (lat === 42) overhead = Math.max(overhead, p); else if (lat > 42 && lat <= 48) north = Math.max(north, p); } }
     const flare = (g(f) as any)?.[0], wind = (g(w) as any)?.[0] ?? g(w), mag = (g(b) as any)?.[0] ?? g(b), scales = (g(sc) as any)?.['0'];
-    ctx.env('aurora', JSON.parse(JSON.stringify({ kp: obs?.kp, kpPeakNext36h: peak?.kp, kpPeakAt: peak?.t, probabilityOverhead: overhead, probabilityNorthHorizon: north, solarWindKmS: wind?.proton_speed ?? (wind?.WindSpeed ? +wind.WindSpeed : undefined), bzNt: mag?.bz_gsm ?? (mag?.Bz ? +mag.Bz : undefined), xrayClass: flare?.current_class, lastFlare: flare ? { class: flare.max_class, t: ts(flare.max_time) } : undefined, scales: scales ? { R: +scales.R.Scale, S: +scales.S.Scale, G: +scales.G.Scale } : undefined })), obs?.t ?? now);
+    ctx.env('aurora', JSON.parse(JSON.stringify({ kp: obs?.kp, kpPeakNext36h: peak?.kp, kpPeakAt: peak?.t, probabilityOverhead: overhead, probabilityNorthHorizon: north, solarWindKmS: wind?.proton_speed ?? (wind?.WindSpeed ? +wind.WindSpeed : undefined), bzNt: mag?.bz_gsm ?? (mag?.Bz ? +mag.Bz : undefined), xrayClass: flare?.current_class, lastFlare: flare ? { class: flare.max_class, t: ts(flare.max_time) } : undefined, scales: scales ? { R: +scales.R.Scale, S: +scales.S.Scale, G: +scales.G.Scale } : undefined })), obs?.t ?? now, 'observed', (obs?.t ?? now) + 9 * 36e5); // Kp is told for three hours at a time
     const ev: CityEvent[] = [];
     if (peak && peak.kp >= 6) ev.push({ id: 'space-weather:aurora-' + localDate(peak.t), kind: 'astronomy', source: 'space-weather', title: `Aurora possible: Kp ${Math.round(peak.kp)} forecast ${day(peak.t)} near ${clock(peak.t)}`, detail: 'NOAA forecasts a geomagnetic storm strong enough that aurora may reach the northern horizon from New England. Needs clear, dark sky.', t: now, start: peak.t, end: peak.t + 3 * 36e5, severity: peak.kp >= 7.5 ? 2 : 1, basis: 'estimated', url: 'https://www.swpc.noaa.gov/products/aurora-30-minute-forecast', expires: peak.t + 6 * 36e5, props: { kp: peak.kp } });
     if ((north ?? 0) >= 30 && sunEl(now) < -8) ev.push({ id: 'space-weather:oval-' + localDate(now), kind: 'astronomy', source: 'space-weather', title: 'The auroral oval is within sight of New England', detail: `NOAA’s model puts the chance of aurora at ${north}% just north of Boston.`, t: ts(ov['Observation Time']) ?? now, severity: 2, basis: 'estimated', expires: now + 3600e3, props: { north, overhead } });
@@ -33,7 +33,7 @@ const launches = defineAdapter({
   intervalMs: 2 * 3600e3, // free tier: 15 requests an hour
   async poll(ctx) {
     const d = await ctx.json('https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=30&mode=normal', { timeoutMs: 40000 }), now = Date.now(), ev: CityEvent[] = [];
-    for (const l of d.results ?? []) {
+    for (const l of listOf(d.results, 'launches')) {
       const loc = String(l.pad?.location?.name ?? ''), net = ts(l.net), precise = /Second|Minute|Hour/.test(l.net_precision?.name ?? ''); if (!net || net < now - 2 * 36e5 || net > now + 14 * 864e5 || !precise) continue;
       const wallops = /Wallops/.test(loc), cape = /Cape Canaveral|Kennedy/.test(loc); if (!wallops && !cape) continue;
       const night = sunEl(net + 5 * 60e3), name = String(l.name).replace(/\s*\|\s*/, ': ');
