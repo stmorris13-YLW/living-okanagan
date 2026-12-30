@@ -32,7 +32,7 @@ const no = (why, quiet = false) => ({ merge: false, why, quiet }), sleep = (ms) 
 
 /** Whether a push was this workflow bringing main in, and nothing else: its own hand, and a merge of what was there with a commit of main.
  *  A workflow that can push as it does could as well merge to main itself, so its name is trusted here no further than it is anyway. */
-async function broughtMain(api, push) {
+export async function broughtMain(api, push) {
   if (push.activity_type !== 'push' || push.actor?.login !== ROBOT) return false;
   const { parents } = await api(`commits/${push.after}`);
   return parents.length === 2 && parents[0].sha === push.before && (await api(`compare/${parents[1].sha}...${MAIN}?per_page=1`)).behind_by === 0;
@@ -41,7 +41,7 @@ async function broughtMain(api, push) {
 /** The approval of pull request `n`: when it was given, or what is wrong with it. It covers what the pull request was then, so
  *  nothing but main, brought in by this workflow, may have reached its branch since, by GitHub's own record of pushes, and it may
  *  not have been turned to another base. */
-export async function approval(api, n, { owner, branch }) {
+export async function approval(api, n, { owner, branch, sha }) {
   const events = [], when = (t) => Date.parse(t);
   for (let page = 1; ; page++) { const p = await api(`issues/${n}/events?per_page=100&page=${page}`); events.push(...p); if (p.length < 100) break; }
   const given = events.findLast((e) => e.event === 'labeled' && e.label?.name.toLowerCase() === APPROVED);
@@ -50,6 +50,7 @@ export async function approval(api, n, { owner, branch }) {
   if (given.actor?.login !== owner || given.performed_via_github_app !== null) return { wrong: `an agent put on "${APPROVED}": only your own hand counts` };
   const pushes = await api(`activity?ref=${encodeURIComponent('refs/heads/' + branch)}&per_page=100`); // newest first
   if (!pushes.length) return { wrong: 'GitHub does not say when it was last pushed to: merge by hand' };
+  if (pushes[0].after !== sha) return { wrong: 'GitHub has not recorded its last push yet: looked at again' }; // or the newest push would go unseen
   const before = pushes.findIndex((p) => when(given.created_at) > when(p.timestamp)), since = before < 0 ? pushes : pushes.slice(0, before);
   let changed = before < 0; // the push that the approval saw has to be in the list, or what came after it is not known
   for (const p of since) changed ||= !(await broughtMain(api, p));
@@ -95,14 +96,15 @@ export async function judge(api, n, { wait = 3000 } = {}) {
   if (pr.changed_files >= 3000) return no('too many files to look through: merge by hand'); // GitHub lists no more than that
   const hand = byHand(files); if (hand) return no(`merge by hand: it changes ${hand}`);
 
-  if (!pr.labels.some((l) => l.name.toLowerCase() === APPROVED)) return no(`waits for your approval: add the label "${APPROVED}" yourself, here on GitHub`);
+  const approved = () => pr.labels.some((l) => l.name.toLowerCase() === APPROVED);
+  if (!approved()) return no(`waits for your approval: add the label "${APPROVED}" yourself, here on GitHub`);
 
   const run = await checks(api, pr);
   if (!run) return no('no checks have run on its last commit');
   if (run.status !== 'completed') return no('its checks are running');
   if (run.conclusion !== 'success') return no(`its checks did not pass (${run.conclusion})`);
 
-  const yes = await approval(api, n, { owner: repo.owner.login, branch: pr.head.ref }); if (yes.wrong) return no(yes.wrong);
+  const yes = await approval(api, n, { owner: repo.owner.login, branch: pr.head.ref, sha }); if (yes.wrong) return no(yes.wrong);
   // The label sets the checks off again: those from before it may have joined the branch with another base, or an older main
   if (!(Date.parse(run.created_at) >= yes.at)) return no(`waits for the checks that your approval sets off. If none come, ${AGAIN}`);
 
@@ -112,6 +114,7 @@ export async function judge(api, n, { wait = 3000 } = {}) {
     if (roles(await at(sha)) !== roles(await at(cmp.merge_base_commit.sha))) return no('merge by hand: it changes the roles in the register');
   }
   pr = await settled(api, n, wait);
+  const since = apart(pr) ?? (approved() ? null : no('its approval was taken off')); if (since) return since; // while it was looked at
   if (pr.mergeable === null) return no('GitHub has not said whether it conflicts with main');
   if (!pr.mergeable) return no('it conflicts with main');
   if (pr.head.sha !== sha) return no('it has new commits');
@@ -124,28 +127,30 @@ export async function judge(api, n, { wait = 3000 } = {}) {
  *  Approved or not, and also one that the user merges by hand: they press Merge, and need not press "Update branch" first. */
 export async function stale(api, n, { wait = 3000 } = {}) {
   const pr = await settled(api, n, wait);
-  if (apart(pr) || pr.mergeable !== true) return null; // a conflict is for the session whose branch it is
+  if (apart(pr) || pr.mergeable === false) return null; // a conflict is for the session whose branch it is
+  if (pr.mergeable === null) throw new Error('GitHub has not said whether it conflicts with main');
   if ((await checks(api, pr))?.conclusion !== 'success') return null;
   return (await api(`compare/${MAIN}...${pr.head.sha}?per_page=1`)).behind_by > 0 ? pr : null;
 }
 
 const start = (api, ref) => api(`actions/workflows/${CHECK}/dispatches`, { method: 'POST', body: { ref } });
 /** Tells GitHub how checks went that this workflow started, under the name that the protection of main asks for. */
-const vouch = (api, sha, run) => say(api, sha, PASSED, run.conclusion === 'success' ? 'success' : 'failure', run.conclusion === 'success' ? 'Every check passed, with main as it is' : `The checks did not pass (${run.conclusion})`, run.html_url);
+const vouch = (api, sha, run) => say(api, sha, PASSED, run.conclusion === 'success' ? 'success' : 'failure', run.conclusion === 'success' ? 'Every check passed, with main as it was brought in' : `The checks did not pass (${run.conclusion})`, run.html_url);
 
-/** Takes up what a run before this one left undone, when it was cut off: a commit for which `passed` was announced and never told, or
- *  told otherwise than its newest checks went. Returns those to wait for. */
+/** Takes up what was left undone when a run was cut off or GitHub did not answer: main brought in and its checks not started, or
+ *  cancelled; or `passed` not told, or told otherwise than the newest checks went. Returns those to wait for. */
 export async function resume(api, { wait, log = console.log } = {}) {
   const begun = [];
   for (const { number: n } of await openOnes(api)) {
     try {
       const pr = await settled(api, n, wait); if (apart(pr)) continue;
       const sha = pr.head.sha, ref = pr.head.ref, told = (await api(`commits/${sha}/status`)).statuses.find((s) => s.context === PASSED);
-      if (!told) continue; // its checks speak for themselves
       const run = await checks(api, pr);
-      if (!run) { await start(api, ref); begun.push({ n, ref, sha }); }
+      if (run ? started(run) && run.conclusion === 'cancelled' : told || (await api(`commits/${sha}`)).author?.login === ROBOT) {
+        await say(api, sha, PASSED, 'pending', 'Main was brought in: checking again'); await start(api, ref); begun.push({ n, ref, sha });
+      } else if (!run || !told && !started(run)) continue; // the checks of a pull request speak for themselves
       else if (run.status !== 'completed') { if (started(run)) begun.push({ n, ref, sha }); }
-      else if ((run.conclusion === 'success') !== (told.state === 'success')) { await vouch(api, sha, run); log(`#${n} its checks: ${run.conclusion}`); }
+      else if (told?.state !== (run.conclusion === 'success' ? 'success' : 'failure')) { await vouch(api, sha, run); log(`#${n} its checks: ${run.conclusion}`); }
     } catch (e) { log(`#${n} failed: ${e.message}`); begun.failed = true; }
   }
   return begun;
@@ -161,7 +166,9 @@ export async function keepUp(api, { wait, log = console.log } = {}) {
       const ref = pr.head.ref;
       let made;
       try { made = await api('merges', { method: 'POST', body: { base: ref, head: MAIN, commit_message: `Merge branch '${MAIN}' into ${ref}` } }); }
-      catch (e) { // among others: a workflow may not bring in a change to the workflows
+      catch (e) {
+        if (![403, 404, 409, 422].includes(e.status)) throw e; // no answer is not a no: tried again
+        // GitHub's no. As a rule: a workflow may not bring in a change to the workflows
         log(`#${n} main could not be brought in: ${e.message}`);
         await tell(api, pr.head.sha, 'pending', 'Main has moved, and could not be brought in here: press "Update branch"'); continue;
       }
@@ -185,6 +192,7 @@ export async function report(api, begun, { every = 15000, tries = 60, log = cons
       try { run = (await api(`actions/workflows/${CHECK}/runs?event=workflow_dispatch&head_sha=${b.sha}&per_page=100`)).workflow_runs.find((r) => r.head_branch === b.ref && started(r)); }
       catch (e) { log(`#${b.n} ${e.message}`); } // GitHub did not answer: asked again
       if (run?.status !== 'completed') { still.push(b); continue; }
+      if (run.conclusion === 'cancelled') { log(`#${b.n} its checks were cancelled: started again`); continue; } // by `resume`
       await vouch(api, b.sha, run);
       log(`#${b.n} checked again: ${run.conclusion}`);
     }
@@ -203,15 +211,15 @@ async function tell(api, sha, state, text) {
 
 /** Merges what may be, brings main into the rest, waits for their checks, and begins again, until nothing is left to do. It waits here
  *  because GitHub does not call this workflow when checks end that it started itself. */
-export async function work(api, { rounds = 12, ...o } = {}) {
-  let failed = false;
-  for (let i = 0; i < rounds; i++) {
-    const left = await resume(api, o), out = await sweep(api, o), begun = await keepUp(api, o);
-    failed = !!left.failed || !!begun.failed || out.some((r) => r.failed);
-    if (!left.length && !begun.length) break;
-    await report(api, [...left, ...begun], o);
+export async function work(api, { minutes = 40, again = 3, ...o } = {}) {
+  const end = Date.now() + minutes * 60000; // what is left then, the next run takes up: the workflow has a clock of its own
+  for (let bad = 0; ;) {
+    const left = await resume(api, o), out = await sweep(api, o), late = Date.now() >= end, begun = late ? [] : await keepUp(api, o);
+    const failed = !!left.failed || !!begun.failed || out.some((r) => r.failed);
+    bad = failed ? bad + 1 : 0;
+    if (late || bad >= again || !failed && !left.length && !begun.length) return !failed;
+    if (left.length || begun.length) await report(api, [...left, ...begun], o); else await sleep(o.every ?? 15000); // GitHub may only be slow
   }
-  return !failed;
 }
 
 /** Looks at every open pull request, and merges what may be. Returns what became of each. */
@@ -233,7 +241,9 @@ export async function sweep(api, { dry = false, wait, log = console.log } = {}) 
   }
   if (!open.length) log('No open pull requests.');
   // GitHub starts no workflow for a push made with a workflow's own token, so main's checks are asked for
-  if (out.some((r) => r.merged)) await api(`actions/workflows/${CHECK}/dispatches`, { method: 'POST', body: { ref: MAIN } });
+  if (out.some((r) => r.merged)) {
+    try { await start(api, MAIN).catch(() => start(api, MAIN)); } catch (e) { log(`The checks on ${MAIN} could not be started: ${e.message}`); } // the others go on
+  }
   return out;
 }
 
@@ -243,16 +253,20 @@ export const github = (repo, token) => async (path, { method = 'GET', body, raw 
     headers: { authorization: `Bearer ${token}`, accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' },
   });
   const t = await r.text();
-  if (!r.ok) throw new Error(`${method} ${path.split('?')[0]}: ${r.status} ${t.slice(0, 200)}`);
+  if (!r.ok) throw Object.assign(new Error(`${method} ${path.split('?')[0]}: ${r.status} ${t.slice(0, 200)}`), { status: r.status });
   return raw ? t : t ? JSON.parse(t) : null;
 };
+
+/** One run of the workflow. Returns whether all went well. */
+export async function main(api, { dry, ...o } = {}) {
+  if (!dry) return work(api, o);
+  const log = o.log ?? console.log, out = await sweep(api, { ...o, dry: true });
+  for (const { number: n } of await openOnes(api)) { try { if (await stale(api, n, o)) log(`#${n} would have main brought in`); } catch (e) { log(`#${n} ${e.message}`); } }
+  return !out.some((r) => r.failed);
+}
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { GITHUB_REPOSITORY: repo, GITHUB_TOKEN: token, DRY_RUN } = process.env;
   if (!repo || !token) { console.error('GITHUB_REPOSITORY and GITHUB_TOKEN are needed'); process.exit(2); }
-  const api = github(repo, token);
-  if (/^(1|true)$/.test(DRY_RUN ?? '')) {
-    if ((await sweep(api, { dry: true })).some((r) => r.failed)) process.exitCode = 1;
-    for (const { number: n } of await openOnes(api)) if (await stale(api, n)) console.log(`#${n} would have main brought in`);
-  } else if (!(await work(api))) process.exitCode = 1;
+  if (!(await main(github(repo, token), { dry: /^(1|true)$/.test(DRY_RUN ?? '') }))) process.exitCode = 1;
 }

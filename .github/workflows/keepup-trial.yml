@@ -24,7 +24,7 @@ jobs:
           N: ${{ github.event.pull_request.number }}
         run: |
           cat > trial.mjs <<'JS'
-          import { github, keepUp, report, resume } from './.github/auto-merge.mjs';
+          import { broughtMain, github, keepUp, report } from './.github/auto-merge.mjs';
           const n = Number(process.env.N), real = github(process.env.GITHUB_REPOSITORY, process.env.GITHUB_TOKEN);
           const free = (p) => ({ ...p, labels: p.labels.filter((l) => l.name !== 'hold') }); // on hold for everyone but this trial
           const api = async (path, o = {}) => {
@@ -33,8 +33,12 @@ jobs:
             if (path.startsWith('pulls?')) return r.filter((p) => p.number === n).map(free); // no other pull request is touched
             return path === `pulls/${n}` ? free(r) : r;
           };
-          const left = await resume(api), begun = await keepUp(api);
-          console.log(JSON.stringify({ left, begun })); await report(api, [...left, ...begun]);
-          if (left.failed || begun.failed || !begun.length) process.exit(1);
+          let begun = []; // the label sets the checks off too, and `keepUp` waits for them to pass
+          for (let i = 0; i < 20 && !begun.length; i++) { if (i) await new Promise((ok) => setTimeout(ok, 20000)); begun = await keepUp(api); }
+          if (!begun.length) { console.log('main was not brought in'); process.exit(1); }
+          const [push] = await real(`activity?ref=${encodeURIComponent('refs/heads/' + begun[0].ref)}&per_page=1`);
+          console.log(JSON.stringify(push), 'an approval outlives it:', await broughtMain(real, push));
+          await report(api, begun);
+          console.log('GitHub says:', (await real(`pulls/${n}`)).mergeable_state);
           JS
           node trial.mjs

@@ -26,7 +26,7 @@ Several sessions work on this repository at once: Claude Code, other agents, and
 This is the user's standing request, of 30 December 2026. Without asking again: open it to `main` as a draft, bring `main` into its branch, settle conflicts where both sides can simply be kept, and take it out of draft once the checks and `npm run governance -- check --pr` pass, it can merge and nothing is open. It is
 no yes to the merge. Ask when a conflict needs a choice, when `merge-approved` is on it already (leaving draft would put it live), and when the yes is from before that day.
 
-One that is ready and only falls behind `main` is brought up by the workflow `auto-merge`: do not ask the user to press "Update branch". A conflict is still yours.
+One that is ready and only falls behind `main` is brought up by the workflow `auto-merge`: do not ask the user to press "Update branch", unless its status `auto-merge` says so. A conflict is still yours.
 
 Right before you call it ready, look again whether it can merge: `git fetch origin main && git merge-tree --write-tree --name-only origin/main HEAD`. What changed goes in a file of its own in [docs/changes/](docs/changes), not in `CHANGELOG.md`.
 

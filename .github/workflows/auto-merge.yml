@@ -18,6 +18,9 @@ on:
   # a merge by the user's hand: the others are behind from then on
   push:
     branches: [main]
+  # and by the clock, for what a run before could not finish: nothing else would call it then
+  schedule:
+    - cron: '19,49 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -37,7 +40,7 @@ concurrency:
 jobs:
   merge:
     runs-on: ubuntu-latest
-    timeout-minutes: 60 # each merge means about 3 minutes of checks for the next one
+    timeout-minutes: 60 # it begins nothing new after 40 (`work`)
     steps:
       - uses: actions/checkout@v7
         with:

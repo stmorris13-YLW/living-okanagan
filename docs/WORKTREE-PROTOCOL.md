@@ -100,8 +100,8 @@ that throw away uncommitted work, or commits GitHub does not have, are stopped w
 - taking it out of draft, once its checks have passed, `npm run governance -- check --pr` finds nothing to put right, nothing is open, and it can merge with main as it is at that moment: [CONTRIBUTING.md](../CONTRIBUTING.md#working-on-living-okanagan) has the command. If a check fails after that, make it a draft again. If main
   moves and it conflicts again, put that right in the same way.
 
-**A ready pull request that has only fallen behind is not the user's to update, and not yours.** After each merge the workflow `auto-merge` brings main into every one that is ready, whose checks passed and that does not conflict, and has it checked again **[check]**: about 3 minutes. So never ask the user to
-press "Update branch", unless the status `auto-merge` on it says that the workflow could not; say instead what is left for them. It pushes to your branch, too: `git fetch origin <your branch>` before you go on with one that is ready, and `git merge --ff-only` what is there.
+**A ready pull request that has only fallen behind is not the user's to update, and not yours.** After each merge the workflow `auto-merge` brings main into every one that is ready, whose checks passed and that does not conflict, and has it checked again **[check]**. So never ask the user to
+press "Update branch", unless the status `auto-merge` on it says that the workflow could not; say instead what is left for them. It pushes to your branch, too: before you go on with one that is ready, `git fetch origin <your branch>` and `git merge origin/<your branch>`.
 
 **If `merge-approved` is on it already, ask first.** Leaving draft would then put it live, and a push would undo the user's approval, so that they have to give it again.
 
