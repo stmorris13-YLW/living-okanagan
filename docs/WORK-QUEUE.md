@@ -129,6 +129,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q118 | Skaha Lake at its real level | MAP-014 | implementation | in_progress | authorised by the user, 30 December 2026: step 6 of docs/LAKES-ASSESSMENT.md: level, shore, beach, docks and a channel that falls, with one map release, shared with Q119; the user merges; branch `claude/fervent-newton-q6tuib` | nothing |
 | Q119 | The likely orchards of Kelowna drawn as orchards | MAP-024 | implementation | in_progress | authorised by the user, 30 December 2026: step 6 of docs/FARMLAND-ASSESSMENT.md, for the 237 fields the survey found tall plants on, in the map release of Q118; the user merges; branch `claude/fervent-newton-q6tuib` | Q118, for the release |
 | Q120 | What is left of the highest-priority items | MAP-001, MAP-002, MAP-003, MAP-050, MAP-051 | assessment | review | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` | nothing |
+| Q121 | The quiet west shore: cards and views | MAP-017, MAP-018, MAP-022 | implementation | review | authorised by the user, 30 December 2026: OPP-404: cards and saved views from Bear Creek to Killiney Beach, from official pages; no map release; nothing on or beside a reserve; the user merges; branch `claude/west-shore` | nothing |
 | Q122 | Feeds and tests that nobody had tried | MAP-055 | implementation | review | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
@@ -2469,6 +2470,24 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` |
 | Accepted when | every criterion of the five is shown as met with its evidence, or named as open |
 | Handover | the entry of WS-CLOSEOUT |
+
+### Q121
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-017, MAP-018, MAP-022 |
+| Objective | People find the parks, beaches and communities of 28 km of shore |
+| Outcome | a card with its source for each public place, the short cards of Bear Creek and Fintry filled out, and saved views |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | WS-WESTSHORE |
+| Before starting | fetch; look at the open branches |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: OPP-404: cards and saved views from Bear Creek to Killiney Beach, from official pages; no map release; nothing on or beside a reserve; the user merges; branch `claude/west-shore` |
+| Accepted when | each public place found has one card with its source, or the gap is stated; no place has two cards |
+| Handover | the entry of WS-WESTSHORE |
 
 ### Q122
 
