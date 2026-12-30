@@ -2438,7 +2438,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 |---|---|
 | Backlog | MAP-024 |
 | Objective | An orchard looks like an orchard |
-| Outcome | the 237 fields drawn with trees in place of vines; the others as they are |
+| Outcome | the likely orchards drawn with trees in place of vines; the others as they are. Counted again when it was built, by the assessment's own rule: 215 fields, not 237 |
 | Priority | P2 |
 | Depends on | Q118, for the release |
 | Workstreams | WS-SKAHA |
@@ -2447,7 +2447,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: step 6 of docs/FARMLAND-ASSESSMENT.md, for the 237 fields the survey found tall plants on, in the map release of Q118; the user merges; branch `claude/fervent-newton-q6tuib` |
-| Accepted when | the 237 are drawn as orchards, the other fields are unchanged, and the page says that this is estimated |
+| Accepted when | the 215 are drawn as orchards, the other fields are unchanged, and the page says that this is estimated |
 | Handover | the entry of WS-SKAHA |
 
 ## Conflicts found, for the user to settle
