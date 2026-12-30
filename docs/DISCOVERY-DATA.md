@@ -204,6 +204,15 @@ Left out:
 
 Not known for any of them: hours and lifeguards.
 
+**Built on 30 December 2026 ([Q100](WORK-QUEUE.md#q100)): Vernon and Coldstream, 10 beaches and 3 boat launches**, in `cities/kelowna/places/northbeaches.json`. Vernon: Foster Road and Delcliffe Road. Coldstream: Kalavista, Kirkland, Long Lake, Lisheen and Pumphouse beaches, and the launches at Kalavista Drive, Kinloch Drive and Westkal Road. In Kalamalka Lake Park, which BC Parks looks after: Juniper, Jade and Cosens bays. Kal Beach, Kin Beach, Paddlewheel Park and Lakeshore Park had a card before.
+
+What is there comes from the City of Vernon's list of beaches, which covers both places and says little: a beach, a place to swim, a playground, washrooms. Coldstream's pages say where dogs may go and when the launches are open; BC Parks' data service tells of the three bays, sand and all. The three marks stand where the Province's list of names puts the bay, which is in the water.
+
+Left out:
+
+- **Sandy (Pet) Beach**, as the base map names it: it is in Ellison Provincial Park, which keeps its plain mark (PD-13).
+- **Named by a road or an address only, and not placed by guess**: Kennedy Lane, Rocky, Travistock, Beachcomber Bay, Peters Road, White Point Road and Lakeshore Road in and near Vernon; Shady, Jameson, Mint and the Railway beaches on Westkal Road; Cave and Cliff beaches and the pet beach at Rattlesnake Point in the park; Hurlburt Park. The Province's list has three outlines called West Kal Lake Access that may be three of these: neither list says which. An address service of the Province would settle most of them (`geocoder.api.gov.bc.ca`, not open to this work).
+
 **Before it can be ready:** MAP-017's list in place, and for each town a reading of its beach pages with the date.
 
 ## MAP-019 — Hiking and walking network

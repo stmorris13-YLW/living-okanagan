@@ -291,7 +291,7 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Region | REG-01, REG-02, REG-04, REG-05, REG-06, REG-07 |
 | Dimensions | D, A |
 | Backlog | MAP-018 |
-| On the map now | Beach ground from OpenStreetMap. Beach shapes and washrooms are in Kelowna only, by WS-BEACHES. Cards: Kelowna, Penticton (Q038), Lake Country's beach parks (Q025), the larger beaches of Peachland and Summerland, West Kelowna (Q099) |
+| On the map now | Beach ground from OpenStreetMap. Beach shapes and washrooms are in Kelowna only, by WS-BEACHES. Cards: Kelowna, Penticton (Q038), Lake Country's beach parks (Q025), the larger beaches of Peachland and Summerland, West Kelowna (Q099), Vernon and Coldstream (Q100) |
 | Missing or weak | Shape, facilities and a card for the public beaches of the other lakeshore communities |
 | Sources and terms | OpenStreetMap, in use. Facts: municipal and provincial web pages, each cited; not collected |
 | Accuracy | Beaches move with the level of the lake. Kelowna's contours do not exist elsewhere |

@@ -7,6 +7,7 @@ const read = (f: string) => JSON.parse(readFileSync(new URL(`../places/${f}.json
 /** the file of each shore, how many cards it has, and which of them are boat launches */
 const SHORES: [string, number, string[]][] = [
   ['westbeaches', 19, ['Dupuis Boat Launch', 'Gellatly Boat Launch']],
+  ['northbeaches', 13, ['Kalavista Boat Launch', 'Kinloch Boat Launch', 'Westkal Boat Launch']],
 ];
 const city = cityFiles('kelowna') as City, cards = SHORES.flatMap(([f]) => read(f).landmarks!);
 const said = (c: (typeof cards)[number]) => c.about!.match(/[^.]+\./g)!.map((s) => s.trim());
