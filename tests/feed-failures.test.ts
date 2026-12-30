@@ -123,5 +123,14 @@ describe('satellites', () => {
   });
 });
 
+it('keeps the large earthquakes far away when only their list fails, says so, and still tells of the near ones', async () => {
+  const far = { ...quake('far', 7.2), geometry: { coordinates: [lon > 0 ? lon - 170 : lon + 170, 0, 30] } }, list = (...l: object[]): Answer => ({ json: { features: l } }), ids = (f: Awaited<ReturnType<typeof feed>>) => [...f.s.events.keys()].map((k) => k.split(':')[1]).sort();
+  for (const bad of ['down', 'drip', 503, HTML, { json: { error: { code: 500 } } }] as Answer[]) {
+    const n = net((u) => (/significant/.test(u) ? list(far) : list(quake('a', 3.1))), NOW), f = await feed(ENGINE + 'science/earth.ts', 'usgs-earthquakes'); await f.poll(); expect(ids(f)).toEqual(['a', 'far']); expect(f.r.health.state).toBe('ok');
+    n.say = (u) => (/significant/.test(u) ? bad : list(quake('a', 3.1), quake('b', 2.5))); await f.poll(); expect(ids(f)).toEqual(['a', 'b', 'far']); expect(f.r.health).toMatchObject({ state: 'stale', failures: 1 }); expect(f.r.health.error).toBeTruthy();
+    f.later(72 * H); await f.poll(); expect(ids(f)).toEqual(['a', 'b']);   // its own end, three days after it happened
+    n.say = (u) => (/significant/.test(u) ? list() : list(quake('a', 3.1))); await f.poll(); expect(ids(f)).toEqual(['a']); expect(f.r.health).toMatchObject({ state: 'ok', failures: 0 }); restore();
+  }
+});
 it('gives no magnitude to an earthquake that has none yet', async () => { net((u) => ({ json: { features: /significant/.test(u) ? [] : [quake('a', 3.1), quake('b', null)] } }), NOW); const f = await feed(ENGINE + 'science/earth.ts', 'usgs-earthquakes'); await f.poll(); expect([...f.s.events.keys()]).toEqual(['usgs-earthquakes:a']); });
 it('has no asteroid when none is coming, and that is no fault', async () => { net(() => ({ json: { signature: {}, count: 0 } }), NOW); const f = await feed(ENGINE + 'science/sky.ts', 'jpl-close-approaches'); await f.poll(); expect(f.r.health.state).toBe('ok'); });

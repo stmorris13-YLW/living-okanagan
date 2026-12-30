@@ -1,4 +1,4 @@
-import { defineAdapter, plain, ts, xmlAll, xmlText, type AdapterContext } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, plain, ts, feedItems, xmlText, type AdapterContext } from '../../../../server/src/core/adapter.ts';
 import type { CityEvent } from '../../../../shared/model.ts';
 
 /** Published RSS, headline and link only: no excerpts, no images, no article text. */
@@ -16,7 +16,7 @@ export default FEEDS.map(([id, url, who, kind, min]) => defineAdapter({
   intervalMs: min * 60e3,
   async poll(ctx: AdapterContext) {
     const out: CityEvent[] = [];
-    for (const { inner: x } of xmlAll(await ctx.text(url), 'item')) {
+    for (const { inner: x } of feedItems(await ctx.text(url))) {
       const t = ts(xmlText(x, 'pubDate')), title = plain(plain(xmlText(x, 'title')), 140), link = xmlText(x, 'link'), days = kind === 'business' ? 10 : 2;
       if (!t || !title || SKIP.test(title) || Date.now() - t > days * 86400e3) continue;
       out.push({ id: `${id}:${link.replace(/^https?:\/\/[^/]+\//, '').replace(/[?#].*/, '').slice(-80)}`, kind, source: id, title, detail: who, t, severity: 0, basis: 'observed', url: link, expires: t + (days + 1) * 86400e3, props: {} });

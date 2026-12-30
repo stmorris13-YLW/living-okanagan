@@ -1,8 +1,10 @@
-import { defineAdapter, ts, FT } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, listOf, ts, FT } from '../../../../server/src/core/adapter.ts';
 import { inBounds, type CityEvent, type Entity } from '../../../../shared/model.ts';
 import { readings } from '../../../../server/src/adapters/env/_readings.ts';
 
 const COOPS = 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter', META = 'https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations';
+/** How long a reading may stand once its feed has stopped, counted from the reading. */
+const H = 3600e3, OLD_TIDE = 2 * H, OLD_CURRENT = 3 * H, OLD_SEA = 3 * H, OLD_BUOY = 4 * H, OLD_NERACOOS = 8 * H, OLD_USGS = 12 * H, OLD_RIVER = 6 * H;
 const r = (v: number, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
 const utc = (s: string) => Date.parse(s.replace(' ', 'T') + 'Z');
 const ymd = (t: number) => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
@@ -54,9 +56,9 @@ const tide = defineAdapter({
       trend: next[0]?.type === 'H' ? 'rising' : 'falling', next, waterTempC: wt?.v, waterTempStation: wt?.station, curve,
       mhhwM: ref.mhhw, floodStageM: ref.minor, moderateFloodM: ref.moderate, majorFloodM: ref.major, datum: 'MLLW', station: 'NOAA 8443970 Boston',
     };
-    ctx.env('tide', JSON.parse(JSON.stringify(value)), t);
+    ctx.env('tide', JSON.parse(JSON.stringify(value)), t, 'observed', t + OLD_TIDE);
     ctx.setEntities([{
-      id: 'tide-boston:8443970', kind: 'gauge', source: 'tide-boston', basis: 'observed', label: 'Boston tide gauge', lat: 42.3539, lon: -71.0503, t,
+      id: 'tide-boston:8443970', kind: 'gauge', source: 'tide-boston', basis: 'observed', label: 'Boston tide gauge', lat: 42.3539, lon: -71.0503, t, expires: t + OLD_TIDE,
       props: { readings: readings([['Water level', level, 'm MLLW'], ['Predicted', p, 'm MLLW'], ['Surge', p === undefined ? undefined : level - p, 'm'], ['Minor flood stage', ref.minor, 'm MLLW']]), status: value.trend, url: 'https://tidesandcurrents.noaa.gov/stationhome.html?id=8443970' },
     }]);
     const ev: CityEvent[] = [];
@@ -79,10 +81,10 @@ const currents = defineAdapter({
     const x = c.data?.[0]; if (!x) throw new Error('CO-OPS currents: ' + (c.error?.message ?? 'no data'));
     const t = utc(x.t), k = +x.s, wd = w?.data?.[0]; // currents come in cm/s with units=metric
     ctx.setEntities([{
-      id: 'harbor-currents:bh0101', kind: 'buoy', source: 'harbor-currents', basis: 'observed', label: 'Castle Island current meter', lat: 42.34086, lon: -71.01234, t,
+      id: 'harbor-currents:bh0101', kind: 'buoy', source: 'harbor-currents', basis: 'observed', label: 'Castle Island current meter', lat: 42.34086, lon: -71.01234, t, expires: t + OLD_CURRENT,
       heading: +x.d, props: { readings: readings([['Current', k / 100, 'm/s'], ['Current toward', +x.d, '°'], ['Wind', wd ? +wd.s : undefined, 'm/s'], ['Gust', wd ? +wd.g : undefined, 'm/s'], ['Wind from', wd ? +wd.d : undefined, '°']]), status: 'Boston Harbor PORTS', url: 'https://tidesandcurrents.noaa.gov/ports/index.html?port=bh' },
     }]);
-    ctx.env('harborCurrent', { mps: r(k / 100), towardDeg: +x.d, station: 'Boston Harbor PORTS bh0101' }, t);
+    ctx.env('harborCurrent', { mps: r(k / 100), towardDeg: +x.d, station: 'Boston Harbor PORTS bh0101' }, t, 'observed', t + OLD_CURRENT);
   },
 });
 
@@ -93,32 +95,33 @@ const ndbc = defineAdapter({
   id: 'ndbc',
   intervalMs: 10 * 60e3,
   async poll(ctx) {
-    const parse = (txt: string) => { const L = txt.split('\n'), h = L[0].replace('#', '').trim().split(/\s+/); return L.slice(2).filter(Boolean).map((l) => Object.fromEntries(l.trim().split(/\s+/).map((v, i) => [h[i], v]))); };
+    const parse = (txt: string) => { if (!/^#(YY|STN)\b/.test(txt)) throw new Error('NDBC sent no table'); const L = txt.split('\n'), h = L[0].replace('#', '').trim().split(/\s+/); return L.slice(2).filter(Boolean).map((l) => Object.fromEntries(l.trim().split(/\s+/).map((v, i) => [h[i], v]))); };
     const when = (o: any) => Date.UTC(+(o.YY ?? o.YYYY), +o.MM - 1, +o.DD, +o.hh, +o.mm);
-    const [main, all] = await Promise.allSettled([ctx.text('https://www.ndbc.noaa.gov/data/realtime2/44013.txt'), ctx.text('https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt')]);
+    const [main, all] = await Promise.allSettled([ctx.text('https://www.ndbc.noaa.gov/data/realtime2/44013.txt').then(parse), ctx.text('https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt').then(parse)]);
     if (main.status === 'rejected' && all.status === 'rejected') throw main.reason;
     if (main.status === 'fulfilled') {
-      const rows = parse(main.value).slice(0, 18).filter((o: any) => Date.now() - when(o) < 3 * 3600e3), first = (k: string) => { for (const o of rows) { const v = mm((o as any)[k]); if (v !== undefined) return v; } return undefined; };
+      const rows = main.value.slice(0, 18).filter((o: any) => Date.now() - when(o) < OLD_SEA), first = (k: string) => { for (const o of rows) { const v = mm((o as any)[k]); if (v !== undefined) return v; } return undefined; };
       const vis = first('VIS');
-      if (rows.length) ctx.env('sea', JSON.parse(JSON.stringify({ waveM: first('WVHT'), periodS: first('DPD'), dirDeg: first('MWD'), waterTempC: first('WTMP'), windMps: first('WSPD'), windDir: first('WDIR'), visibilityM: vis === undefined ? undefined : r(vis * 1852, 0), gustMps: first('GST'), airTempC: first('ATMP'), pressureHpa: first('PRES'), station: 'NDBC 44013, 16 nm east of Boston' })), when(rows[0]));
+      if (rows.length) ctx.env('sea', JSON.parse(JSON.stringify({ waveM: first('WVHT'), periodS: first('DPD'), dirDeg: first('MWD'), waterTempC: first('WTMP'), windMps: first('WSPD'), windDir: first('WDIR'), visibilityM: vis === undefined ? undefined : r(vis * 1852, 0), gustMps: first('GST'), airTempC: first('ATMP'), pressureHpa: first('PRES'), station: 'NDBC 44013, 16 nm east of Boston' })), when(rows[0]), 'observed', when(rows[0]) + OLD_SEA);
     }
-    if (all.status !== 'fulfilled') return;
+    if (all.status !== 'fulfilled') throw all.reason; // the sea off the harbour is told, the other buoys keep what they had
     let names = ctx.cacheGet<Record<string, string>>('names');
     if (!names) {
       names = {};
       const x = await ctx.text('https://www.ndbc.noaa.gov/activestations.xml');
       for (const m of x.matchAll(/<station id="(\w+)"[^>]*?name="([^"]*)"/g)) names[m[1].toUpperCase()] = m[2].replace(/&amp;/g, '&').replace(/&apos;|&#39;/g, '’');
-      ctx.cacheSet('names', names, 7 * 864e5);
+      if (Object.keys(names).length) ctx.cacheSet('names', names, 7 * 864e5);
     }
     const out: Entity[] = [];
-    for (const o of parse(all.value) as any[]) {
+    for (const o of all.value as any[]) {
       const lat = +o.LAT, lon = +o.LON, t = when(o);
-      if (lat < SEA_BOX.south || lat > SEA_BOX.north || lon < SEA_BOX.west || lon > SEA_BOX.east || Date.now() - t > 4 * 3600e3) continue;
+      if (lat < SEA_BOX.south || lat > SEA_BOX.north || lon < SEA_BOX.west || lon > SEA_BOX.east || Date.now() - t > OLD_BUOY) continue;
       const rd = readings([['Waves', mm(o.WVHT), 'm'], ['Wave period', mm(o.DPD), 's'], ['Wave direction', mm(o.MWD), '°'], ['Wind', mm(o.WSPD), 'm/s'], ['Gust', mm(o.GST), 'm/s'], ['Wind from', mm(o.WDIR), '°'], ['Air', mm(o.ATMP), '°C'], ['Water', mm(o.WTMP), '°C'], ['Pressure', mm(o.PRES), 'hPa']]);
       if (!rd.length || /^(BHBM3|CSIM3)$/i.test(o.STN)) continue; // those two are tide-boston and harbor-currents
-      out.push({ id: 'ndbc:' + o.STN, kind: 'buoy', source: 'ndbc', basis: 'observed', label: (names![o.STN.toUpperCase()] ?? 'NDBC ' + o.STN).replace(/^\d{7} - /, '').replace(/\b([A-Z]{3,})\b/g, (w: string) => (/^(NOS|NDBC)$/.test(w) ? w : w[0] + w.slice(1).toLowerCase())), lat, lon, t, props: { readings: rd, status: 'Station ' + o.STN, url: `https://www.ndbc.noaa.gov/station_page.php?station=${o.STN}` } });
+      out.push({ id: 'ndbc:' + o.STN, kind: 'buoy', source: 'ndbc', basis: 'observed', label: (names![o.STN.toUpperCase()] ?? 'NDBC ' + o.STN).replace(/^\d{7} - /, '').replace(/\b([A-Z]{3,})\b/g, (w: string) => (/^(NOS|NDBC)$/.test(w) ? w : w[0] + w.slice(1).toLowerCase())), lat, lon, t, expires: t + OLD_BUOY, props: { readings: rd, status: 'Station ' + o.STN, url: `https://www.ndbc.noaa.gov/station_page.php?station=${o.STN}` } });
     }
-    ctx.setEntities(out);
+    if (!out.length) throw new Error('no buoy off Boston in the NDBC table'); ctx.setEntities(out);
+    if (main.status === 'rejected') throw main.reason;
   },
 });
 
@@ -129,10 +132,10 @@ const neracoos = defineAdapter({
   async poll(ctx) {
     const d = await ctx.json('https://buoybarn.neracoos.org/api/platforms/?format=json', { timeoutMs: 40000, maxBytes: 60e6 });
     const out: Entity[] = [], SKIP = /^(440\d\d|BHBM3|IOSN3|CDIP\d+)$/;
-    for (const f of d.features ?? []) {
+    for (const f of listOf(d.features, 'platforms')) {
       const g = f.geometry?.coordinates, p = f.properties; if (!g || SKIP.test(f.id)) continue;
       const [lon, lat] = g; if (lat < 42 || lat > 42.85 || lon < -71.34 || lon > -70.1) continue;
-      const fresh = (p.readings ?? []).filter((x: any) => x.value != null && x.time && x.type !== 'Forecast' && Date.now() - Date.parse(x.time) < 8 * 3600e3 && Date.parse(x.time) <= Date.now() + 600e3);
+      const fresh = (p.readings ?? []).filter((x: any) => x.value != null && x.time && x.type !== 'Forecast' && Date.now() - Date.parse(x.time) < OLD_NERACOOS && Date.parse(x.time) <= Date.now() + 600e3);
       const seen = new Set<string>(), rows: [string, number, string][] = []; let t = 0;
       for (const x of fresh.sort((a: any, b: any) => (a.depth ?? 0) - (b.depth ?? 0))) {
         const n = x.data_type.long_name; if (seen.has(n)) continue; seen.add(n);
@@ -143,7 +146,7 @@ const neracoos = defineAdapter({
       }
       const rd = readings(rows.slice(0, 12)); if (!rd.length) continue;
       const by = p.attribution?.[0]?.program?.name;
-      out.push({ id: 'neracoos:' + f.id.replace(/\s+/g, '_'), kind: /gauge|harbor$/i.test(String(p.station_name)) ? 'gauge' : 'buoy', source: 'neracoos', basis: 'observed', label: f.id === 'A01' ? 'Massachusetts Bay buoy A01' : /^SLL/.test(f.id) ? `${String(p.mooring_site_desc || p.station_name).replace(/_/g, ' ')}` : String(p.station_name || f.id).replace(/_/g, ' '), lat, lon, t, props: { readings: rd, status: by, url: `https://mariners.neracoos.org/platform/${encodeURIComponent(f.id)}` } });
+      out.push({ id: 'neracoos:' + f.id.replace(/\s+/g, '_'), kind: /gauge|harbor$/i.test(String(p.station_name)) ? 'gauge' : 'buoy', source: 'neracoos', basis: 'observed', label: f.id === 'A01' ? 'Massachusetts Bay buoy A01' : /^SLL/.test(f.id) ? `${String(p.mooring_site_desc || p.station_name).replace(/_/g, ' ')}` : String(p.station_name || f.id).replace(/_/g, ' '), lat, lon, t, expires: t + OLD_NERACOOS, props: { readings: rd, status: by, url: `https://mariners.neracoos.org/platform/${encodeURIComponent(f.id)}` } });
     }
     ctx.setEntities(out);
   },
@@ -179,7 +182,7 @@ const usgs = defineAdapter({
     const by = new Map<string, { lat: number; lon: number; t: number; r: [string, number, string][] }>();
     for (const f of d.features) {
       const p = f.properties, def = PARAM[p.parameter_code], t = ts(p.time), v = p.value == null || p.value === '' ? NaN : +p.value;
-      if (!def || !t || Date.now() - t > 12 * 3600e3 || !Number.isFinite(v) || v < -9000 || !f.geometry) continue;
+      if (!def || !t || Date.now() - t > OLD_USGS || !Number.isFinite(v) || v < -9000 || !f.geometry) continue;
       const e: { lat: number; lon: number; t: number; r: [string, number, string][] } = by.get(p.monitoring_location_id) ?? { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], t: 0, r: [] };
       if (!e.r.some((x) => x[0] === def[0])) e.r.push([def[0], def[2](v), def[1]]);
       e.t = Math.max(e.t, t); by.set(p.monitoring_location_id, e);
@@ -187,7 +190,7 @@ const usgs = defineAdapter({
     const out: Entity[] = [];
     for (const [id, e] of by) {
       const n = names[id]; if (!inBounds(e.lat, e.lon)) continue;
-      out.push({ id: 'usgs-water:' + id, kind: 'gauge', source: 'usgs-water', basis: 'observed', label: n ? title(n[0]) : 'USGS ' + id.replace('USGS-', ''), lat: e.lat, lon: e.lon, t: e.t, props: { readings: readings(e.r), status: n?.[1], url: `https://waterdata.usgs.gov/monitoring-location/${id}/` } });
+      out.push({ id: 'usgs-water:' + id, kind: 'gauge', source: 'usgs-water', basis: 'observed', label: n ? title(n[0]) : 'USGS ' + id.replace('USGS-', ''), lat: e.lat, lon: e.lon, t: e.t, expires: e.t + OLD_USGS, props: { readings: readings(e.r), status: n?.[1], url: `https://waterdata.usgs.gov/monitoring-location/${id}/` } });
     }
     if (!out.length) throw new Error('no current USGS readings in bounds');
     ctx.setEntities(out);
@@ -202,19 +205,19 @@ const nwps = defineAdapter({
     const d = await ctx.json('https://api.water.noaa.gov/nwps/v1/gauges?bbox.xmin=-71.34&bbox.ymin=42.15&bbox.xmax=-70.74&bbox.ymax=42.58&srid=EPSG_4326', { timeoutMs: 40000 });
     const gauges: object[] = [], ev: CityEvent[] = []; let newest = 0;
     for (const g of d.gauges ?? []) {
-      const o = g.status?.observed, f = g.status?.forecast, t = ts(o?.validTime); if (!o || !t || o.primary === -999 || Date.now() - t > 6 * 3600e3) continue;
+      const o = g.status?.observed, f = g.status?.forecast, t = ts(o?.validTime); if (!o || !t || o.primary === -999 || Date.now() - t > OLD_RIVER) continue;
       const u = o.primaryUnit === 'ft', m = (x: number) => (u ? x * FT : x), fc = f && f.primary !== -999 && ts(f.validTime)! > Date.now() ? f : null;
       const name = g.name.replace(/ \(IN MLLW\)/, '');
       gauges.push({ id: g.lid, name, lat: g.latitude, lon: g.longitude, stageM: r(m(o.primary)), category: String(o.floodCategory).replace(/_/g, ' '), forecastPeakM: fc ? r(m(fc.primary)) : undefined, t }); newest = Math.max(newest, t);
       const sev = FLOOD[o.floodCategory], fsev = fc ? FLOOD[fc.floodCategory] : undefined;
       if (sev || fsev) ev.push({
         id: 'nwps:flood-' + g.lid, kind: 'flood', source: 'nwps', title: `${name}: ${sev ? `at ${o.floodCategory} stage` : `forecast to reach ${fc.floodCategory} stage`}`, lat: g.latitude, lon: g.longitude, t,
-        start: sev ? t : ts(fc.validTime), severity: (sev ?? fsev)!, basis: sev ? 'observed' : 'estimated', url: `https://water.noaa.gov/gauges/${g.lid}`, props: { stage: o.primary + ' ' + o.primaryUnit },
+        start: sev ? t : ts(fc.validTime), severity: (sev ?? fsev)!, expires: t + OLD_RIVER, basis: sev ? 'observed' : 'estimated', url: `https://water.noaa.gov/gauges/${g.lid}`, props: { stage: o.primary + ' ' + o.primaryUnit },
       });
     }
     if (!gauges.length) throw new Error('no current NWPS gauges');
     // the gauges themselves are drawn by usgs-water and tide-boston; this adds the flood categories
-    ctx.env('rivers', JSON.parse(JSON.stringify({ gauges })), newest); ctx.setEvents(ev);
+    ctx.env('rivers', JSON.parse(JSON.stringify({ gauges })), newest, 'observed', newest + OLD_RIVER); ctx.setEvents(ev);
   },
 });
 
@@ -228,6 +231,7 @@ const cso = defineAdapter({
     for (const m of h.matchAll(/"lat":(-?[\d.]+),"lon":(-?[\d.]+),"entity_id":"\d+","weight":\d+,"popup":\{"value":"((?:[^"\\]|\\.)*)"/g)) {
       const id = /\b(?:BOS|CAM|CHE|SOM|MWR)\d{3}[A-Z]?\b/.exec(m[3])?.[0]; if (id) pos.set(id, [+m[1], +m[2]]);
     }
+    if (!/<\/html>/i.test(h)) throw new Error('the MWRA page was cut off');
     const ev: CityEvent[] = [], strip = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#039;/g, '’').replace(/\s+/g, ' ').trim();
     const rows = h.split('<div class="views-row">').slice(1); if (!rows.length && !/Discharge Details/.test(h)) throw new Error('MWRA page layout changed');
     for (const row of rows) {
@@ -239,7 +243,7 @@ const cso = defineAdapter({
         id: `mwra-cso:${m[1]}-${start}`, kind: 'water-quality', source: 'mwra-cso', title: open ? `Sewer overflow under way at ${name}` : `Sewer overflow at ${name}`,
         detail: `Combined sewer discharge, ${/untreated/i.test(vol) ? 'untreated' : 'treated'}${/^[\d.]+/.test(vol) ? `, ${/^[\d.]+/.exec(vol)![0]} million gallons` : ', volume not yet reported'}. ${recent ? 'Avoid contact with the water for 48 hours. ' : ''}Affects ${area.replace(/-/, ': ')}.`,
         ...(at ? { lat: at[0], lon: at[1] } : {}), place: area.split('-').slice(1).join('-').trim() || area, t: start, start, end, severity: recent ? 2 : 0,
-        basis: recent ? 'observed' : 'historical', url: 'https://www.mwra.com/harbor/html/cso_reporting.htm', props: { outfall: m[1], at: field('Outfall Location'), rainIn: field('Event Rainfall \\(inches\\)'), volume: vol },
+        expires: (end ?? start) + 5 * 864e5, basis: recent ? 'observed' : 'historical', url: 'https://www.mwra.com/harbor/html/cso_reporting.htm', props: { outfall: m[1], at: field('Outfall Location'), rainIn: field('Event Rainfall \\(inches\\)'), volume: vol },
       });
     }
     ctx.setEvents(ev.slice(0, 40));

@@ -131,7 +131,7 @@ The live Layers list agrees: 39 rows, and "26 with nothing to show now", which a
 
 | Layer | Source record | Basis | What it describes |
 |---|---|---|---|
-| Ambient traffic | **none**: our own rule, on mapped streets | simulated | now, by the hour of the day |
+| Ambient traffic | our own rule, on mapped streets; where signals and stop signs stand: `osm-signals` | simulated | now, by the hour of the day; the signs from the release of 16 December 2026 |
 | Ski lifts | OpenStreetMap, **no record**; hours in `city.json` | lifts recorded, chairs simulated | the season 2026/27; age of the mapping not known |
 | Ski runs | OpenStreetMap, **no record** | recorded | not known |
 | Clouds | `weather-now` | estimated from the station's words | 16 min |

@@ -18,7 +18,8 @@ import { Finer, type FineMeta } from './finer.ts';
 import { plant, type Wood } from './canopy.ts';
 import { shallowsMaterial } from './shallows.ts';
 import { streetsFrom } from './streets.ts';
-import { propDepth, propGeometry, propMaterial, REACH, runsOf } from './props.ts';
+import type { Line } from './lanes.ts';
+import { propDepth, propGeometry, propMaterial, REACH, runsOf, SIGNAL } from './props.ts';
 import { lampMaterial, treeDepth, treeGeometry, treeMaterial, treeUniforms } from './trees.ts';
 
 export interface CityMeta {
@@ -27,7 +28,8 @@ export interface CityMeta {
   /** what tile heights are counted from, metres above the sea (0 where the bake does not say) */ base?: number; /** the kinds of wood its tiles name (canopy.ts), and the share that keeps its needles */ canopy?: Wood[]; evergreen?: number; /** there are ski lifts and runs in ski.json */ ski?: boolean; /** the tiles have golf courses, listed in golf.json */ golf?: boolean; /** ground known better than the rest (finer.ts) */ fine?: FineMeta[];
   tiles: Record<'g' | 'f' | 'b' | 'm' | 'l' | 't', [number, number][]>; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[]; styles: string[];
 }
-type Decoded = { head: any; s: Sections; bytes: number };
+type Decoded = { head: any; s: Sections; bytes: number; /** the middle lines of its streets, of a tile of ground */ lines?: Line[] };
+/** the signal posts of a tile, as it gives them */ export interface Posts { tx: number; ty: number; cx: number; cz: number; p: Int16Array; mesh: THREE.Mesh }
 interface Tile { key: string; kind: string; tx: number; ty: number; cx: number; cz: number; state: 0 | 1 | 2 | 3; objs: THREE.Object3D[]; used: number; info?: Int16Array; names?: string[]; bytes: number; wantT: number; fails: number }
 
 /** how far a crag may stand out of the coarse heights, metres: nothing is to be thought out of sight for that */
@@ -125,7 +127,7 @@ export class City {
     this.cleared.push(...circles);
     for (const t of this.tiles.values()) if ((t.kind === 'b' || t.kind === 'm') && t.state === 2 && circles.some(([x, z, r]) => Math.abs(x - t.cx) < 500 + r && Math.abs(z - t.cz) < 500 + r)) this.drop(t);
   }
-  private drop(t: Tile) { for (const o of t.objs) { this.group.remove(o); (o as THREE.Mesh).geometry.dispose(); } t.objs = []; t.state = 0; t.info = undefined; delete (t as any).wood; }
+  private drop(t: Tile) { for (const o of t.objs) { this.group.remove(o); (o as THREE.Mesh).geometry.dispose(); const c = o.userData.close as THREE.Mesh | undefined; if (c) { this.group.remove(c); c.geometry.dispose(); } } t.objs = []; t.state = 0; t.info = undefined; delete (t as any).wood; }
   whenExact(fn: () => void) { if (this.exact) fn(); else this.waiting.push(fn); }
   private grid!: Land; private began = 0;
   private lay(l: Land) {
@@ -162,7 +164,7 @@ export class City {
   }
   /** Scene objects for a loaded tile, hidden until chosen. */
   private build(t: Tile, d: Decoded) {
-    const { head, s } = d; t.bytes = d.bytes;
+    const { head, s } = d; t.bytes = d.bytes; if (d.lines) this.ways.set(`${t.tx}_${t.ty}`, d.lines);
     const add = (o: THREE.Mesh, order: number, cast = false) => {
       o.position.set(t.cx, this.base, t.cz); o.scale.setScalar(SC); o.renderOrder = order; o.matrixAutoUpdate = false; o.updateMatrix(); o.visible = false; if (cast) { o.userData.cast = true; o.userData.depth = depthMaterial; }
       this.group.add(o); t.objs.push(o); o.updateMatrixWorld(true);
@@ -199,7 +201,9 @@ export class City {
       for (const [kind, from, n] of s.p ? runsOf(s.p) : []) {   // what stands about the streets drawn in detail
         if (kind === 1 || kind === 2) { const k = `${t.tx}_${t.ty}`, b = this.boats.get(k) ?? []; for (let i = from; i < from + n; i++) b.push(s.p[i * 4] / 16 + t.cx, s.p[i * 4 + 2] / 16 + t.cz); this.boats.set(k, b); }
         if (!this.propGeo.has(kind)) this.propGeo.set(kind, propGeometry(kind)); const src = this.propGeo.get(kind)![0], g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', src.getAttribute('position')); g.setAttribute('anc', src.getAttribute('anc')); g.setAttribute('inst', once(new THREE.InstancedBufferAttribute(s.p.slice(from * 4, (from + n) * 4), 4, true))); g.instanceCount = n; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, Y - 20, 0), R);
-        const o = new THREE.Mesh(g, propMaterial); o.position.set(t.cx, this.base, t.cz); o.renderOrder = 7; o.visible = false; o.matrixAutoUpdate = false; o.updateMatrix(); o.userData.cast = true; o.userData.depth = propDepth; o.userData.prop = kind; o.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (mat.uniforms?.uKind) { mat.uniforms.uKind.value = kind; mat.uniformsNeedUpdate = true; } }; this.group.add(o); t.objs.push(o); o.updateMatrixWorld(true);
+        const o = new THREE.Mesh(g, propMaterial); o.position.set(t.cx, this.base, t.cz); o.renderOrder = 7; o.visible = false; o.matrixAutoUpdate = false; o.updateMatrix(); o.userData.cast = true; o.userData.depth = propDepth; o.userData.prop = kind; o.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (mat.uniforms?.uKind) { mat.uniforms.uKind.value = kind; mat.uniforms.uCarNear.value = o.userData.near ?? 0; mat.uniformsNeedUpdate = true; } }; this.group.add(o); t.objs.push(o); o.updateMatrixWorld(true);
+        if (kind === 0) o.userData.cars = s.p.slice(from * 4, (from + n) * 4);
+        if (kind === SIGNAL) { g.setAttribute('ph', new THREE.InstancedBufferAttribute(new Float32Array(n), 1)); this.posts.set(`${t.tx}_${t.ty}`, { tx: t.tx, ty: t.ty, cx: t.cx, cz: t.cz, p: s.p.slice(from * 4, (from + n) * 4), mesh: o }); }
       }
       if (s.l) {
         const g = new THREE.BufferGeometry(); g.setAttribute('position', once(new THREE.BufferAttribute(s.l, 4, true))); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (Y - 20) / SC, 0), R / SC);
@@ -213,6 +217,24 @@ export class City {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', this.treeGeo[0].getAttribute('position')); g.setAttribute('inst', once(new THREE.InstancedBufferAttribute(inst, 4, true))); g.instanceCount = inst.length / 4; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, Y - 20, 0), R);
     const o = new THREE.Mesh(g, treeMaterial); o.position.set(t.cx, this.base, t.cz); o.renderOrder = 8; o.visible = false; o.matrixAutoUpdate = false; o.updateMatrix(); o.userData.cast = true; o.userData.depth = treeDepth; o.userData.n = inst.length / 4; o.userData.wild = wild; o.userData.fat = 1; o.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (mat.uniforms?.uFat) { mat.uniforms.uFat.value = o.userData.fat; mat.uniformsNeedUpdate = true; } }; this.group.add(o); t.objs.push(o); o.updateMatrixWorld(true);
     return inst.length;
+  }
+  // ---- what the traffic needs to know (live/traffic.ts)
+  private ways = new Map<string, Line[]>(); private posts = new Map<string, Posts>();
+  /** The middle lines of a tile's streets, metres from its middle: null where the map has no tile, undefined until it is here. */
+  streets(tx: number, ty: number): Line[] | null | undefined { const k = `${tx}_${ty}`; return this.have.g?.has(k) ? this.ways.get(k) : null; }
+  signalPosts(): Iterable<Posts> { return this.posts.values(); }
+  /** Does the tile about a point bring signal posts of its own? undefined until that is known. */
+  posted(x: number, z: number): boolean | undefined { const k = `${Math.floor(x / 1000)}_${Math.floor(-z / 1000)}`; if (!this.have.t?.has(k)) return false; return this.tiles.get('t' + k)?.state === 2 ? this.posts.has(k) : undefined; }
+  /** The parked cars nearest to the eye in all their detail: a few dozen, each tile's in a mesh of its own, and left out of that of the rest. */
+  private wasNear: THREE.Mesh[] = [];
+  private closeUp(cp: THREE.Vector3, l: THREE.Mesh[]) {
+    let R = 85; const d2 = (o: THREE.Mesh, p: Int16Array, i: number) => (p[i] / 16 + o.position.x - cp.x) ** 2 + (p[i + 1] / 16 + o.position.y - cp.y) ** 2 + (p[i + 2] / 16 + o.position.z - cp.z) ** 2;
+    for (;;) { let n = 0; for (const o of l) { const p = o.userData.cars as Int16Array; for (let i = 0; i < p.length; i += 4) if (d2(o, p, i) < R * R) n++; } if (n <= 60 || R < 12) break; R *= 0.82; }
+    for (const o of l) {
+      const p = o.userData.cars as Int16Array, u: number[] = []; for (let i = 0; i < p.length; i += 4) if (d2(o, p, i) < (R + 1) ** 2) u.push(p[i], p[i + 1], p[i + 2], p[i + 3]); let c = o.userData.close as THREE.Mesh | undefined; o.userData.near = u.length ? R : 0; if (!u.length) { if (c) c.visible = false; continue; }
+      if (!c) { const g = new THREE.InstancedBufferGeometry(), src = this.propGeo.get(0)![0]; g.setAttribute('position', src.getAttribute('position')); g.setAttribute('anc', src.getAttribute('anc')); g.setAttribute('inst', new THREE.InstancedBufferAttribute(new Int16Array(256 * 4), 4, true).setUsage(THREE.DynamicDrawUsage)); c = new THREE.Mesh(g, propMaterial); c.position.copy(o.position); c.frustumCulled = false; c.renderOrder = 7; c.matrixAutoUpdate = false; c.updateMatrix(); c.updateMatrixWorld(true); c.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (mat.uniforms?.uKind) { mat.uniforms.uKind.value = 0; mat.uniforms.uCarNear.value = 0; mat.uniformsNeedUpdate = true; } }; o.userData.close = c; this.group.add(c); /* beside it, not in it: what is in a mesh is drawn with it into the shadows */ }
+      const g = c.geometry as THREE.InstancedBufferGeometry, a = g.getAttribute('inst') as THREE.InstancedBufferAttribute, n = Math.min(1024, u.length); (a.array as Int16Array).set(u.slice(0, n)); a.needsUpdate = true; g.instanceCount = n / 4; c.visible = true;
+    }
   }
   private grow(t: Tile, grid: Uint8Array) { return plant(grid, this.meta.canopy!, t.cx, t.cz, (x, z) => this.height(x, z), this.base); }
   /** The woods of a tile again, on the exact ground. */
@@ -284,7 +306,7 @@ export class City {
     const NEAR_G = (3300 * q) / pxScale, FULL = (2100 * q) / pxScale, MID = (6400 * q) / pxScale, TREE = (2700 * q) / pxScale, TREE1 = (1000 * q) / pxScale, PROP = (1500 * q) / pxScale; let water = false;
     for (const t of this.tiles.values()) if (t.state === 2) for (const o of t.objs) o.visible = false;
     const gmask = new Map<string, number>(), bmask = new Map<string, number>(); this.casters.length = 0; this.lights.length = 0;
-    const cp = cam.position; let miss = 0; U.uTreeFar.value = this.treesOn && this.showTrees ? TREE : 1; const woods: THREE.Mesh[] = []; let stems = 0;
+    const cp = cam.position; let miss = 0; U.uTreeFar.value = this.treesOn && this.showTrees ? TREE : 1; const woods: THREE.Mesh[] = [], near: THREE.Mesh[] = [], eye = cp.distanceTo(focus); let stems = 0;
     const X0 = this.meta.gx0 / 1000, X1 = X0 + (this.meta.gw - 1) / 32, Y0 = this.meta.gn0 / 1000, Y1 = Y0 + (this.meta.gh - 1) / 32;
     // near tiles in a window around the focus
     const reach = Math.ceil(Math.min(MID, cp.distanceTo(focus) * 2.2) / 1000) + 1, fx = Math.floor(focus.x / 1000), fy = Math.floor(-focus.z / 1000), rr = Math.min(reach, 20);
@@ -300,9 +322,10 @@ export class City {
       if (shown) { shown.used = this.frame; bmask.set(pk, (bmask.get(pk) ?? 0) + bit); for (const o of shown.objs) { o.visible = vis; this.casters.push(o); } }
       const gt = this.tiles.get(`g${tx}_${ty}`); if (gt?.state === 2 && d < NEAR_G) for (const o of gt.objs) if (o.userData.cast) this.casters.push(o);
       if (d < TREE && this.showTrees) { const t = this.get('t', tx, ty); this.want(t, pri + 400); if (t?.state === 2) for (const o of t.objs) { if (o.userData.lamp) { o.visible = vis && U.uLamps.value > 0.02; if (U.uLamps.value > 0.02) this.lights.push(o); } else if (o.userData.prop !== undefined) {
-        const k = o.userData.prop as number, far = d > PROP * REACH[k]; o.visible = vis && !far; if (far) continue; const g = (o as THREE.Mesh).geometry as THREE.InstancedBufferGeometry, src = this.propGeo.get(k)![d < PROP * 0.25 ? 0 : 1]; if (g.getAttribute('position') !== src.getAttribute('position')) { g.setAttribute('position', src.getAttribute('position')); g.setAttribute('anc', src.getAttribute('anc')); } if (d < PROP * 0.5) this.casters.push(o);
+        const k = o.userData.prop as number, far = d > PROP * REACH[k]; o.visible = vis && !far; if (far) continue; const g = (o as THREE.Mesh).geometry as THREE.InstancedBufferGeometry, src = this.propGeo.get(k)![k ? (d < PROP * 0.25 ? 0 : 1) : d < PROP * 0.25 && eye < 420 * q ? 1 : 2]; if (!k && vis && eye < 500 && d < 100) near.push(o as THREE.Mesh); if (g.getAttribute('position') !== src.getAttribute('position')) { g.setAttribute('position', src.getAttribute('position')); g.setAttribute('anc', src.getAttribute('anc')); } if (d < PROP * 0.5) this.casters.push(o);
       } else { o.visible = vis && this.treesOn; if (!this.treesOn) continue; const g = (o as THREE.Mesh).geometry as THREE.InstancedBufferGeometry, wild = !!o.userData.wild, src = this.treeGeo[d < TREE1 * (wild ? 0.4 : 1) ? 0 : 1].getAttribute('position'); if (g.getAttribute('position') !== src) g.setAttribute('position', src); const k = Math.min(1, Math.max(0.22, 1.25 - d / TREE)); g.instanceCount = Math.round(o.userData.n * k * (0.4 + 0.6 * Math.min(1, q))); o.userData.fat = 1; if (wild) { woods.push(o as THREE.Mesh); if (vis) stems += g.instanceCount; } if (d < TREE * (wild ? 0.4 : 0.6)) this.casters.push(o); } } }
     }
+    for (const o of this.wasNear) if (!near.includes(o)) { o.userData.near = 0; if (o.userData.close) o.userData.close.visible = false; } if (near.length) this.closeUp(cp, near); this.wasNear = near;
     // a view over forest holds hundreds of thousands of trees: draw as many as the machine can, and those stouter, so the woods stay as dark
     { const cap = 150000 * q * q, k = Math.min(1, cap / Math.max(1, stems)); for (const o of woods) { const g = o.geometry as THREE.InstancedBufferGeometry; g.instanceCount = Math.round(g.instanceCount * k); o.userData.fat = Math.min(1.55, Math.sqrt(o.userData.n / Math.max(1, g.instanceCount))); } }
     for (const kind of ['f', 'l'] as const) for (const k of this.have[kind] ?? []) {
@@ -321,7 +344,7 @@ export class City {
   }
   private evict() {
     const list = [...this.tiles.values()].filter((t) => t.state === 2 && t.kind !== 'f' && t.kind !== 'l').sort((a, b) => a.used - b.used); let bytes = list.reduce((s, t) => s + t.bytes, 0); const cap = this.budget * Math.min(1, this.quality);
-    for (const t of list) { if (bytes < cap || this.frame - t.used < 240) break; bytes -= t.bytes; this.drop(t); if (t.kind === 'g') this.lakes.delete(`${t.tx}_${t.ty}`); if (t.kind === 't') this.boats.delete(`${t.tx}_${t.ty}`); }
+    for (const t of list) { if (bytes < cap || this.frame - t.used < 240) break; bytes -= t.bytes; this.drop(t); if (t.kind === 'g') { this.lakes.delete(`${t.tx}_${t.ty}`); this.ways.delete(`${t.tx}_${t.ty}`); } if (t.kind === 't') { this.boats.delete(`${t.tx}_${t.ty}`); this.posts.delete(`${t.tx}_${t.ty}`); } }
   }
   /** March a ray through building boxes of loaded tiles. Returns the first building hit; its id is the tile and the record's place in it. */
   // ---- the city in a chosen year. A city may bake, beside its tiles, the year of the building each vertex belongs to
