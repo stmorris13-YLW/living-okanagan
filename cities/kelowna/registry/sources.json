@@ -783,7 +783,7 @@
   "docs": "https://www.rdcogis.com/arcgis/rest/services/DataDownload/RDCO_Parks_Data_Download/MapServer/9",
   "endpoint": "https://bcparks.api.gov.bc.ca/api/protected-areas",
   "dataType": "facts for the cards in cities/kelowna/places/westshore.json and for five cards of provincial.json and regional.json, in our own words, with a link on each card. No text or picture of theirs is copied",
-  "coverage": "eleven new cards and five filled out, from Bear Creek to Killiney Beach",
+  "coverage": "ten new cards and five filled out, from Bear Creek to Killiney Beach",
   "rateLimit": "not published; read once",
   "updateFrequency": "as they change them",
   "license": "Open Government Licence - British Columbia, whose credit the provincial-parks record asks for; Open Government Licence - Regional District of Central Okanagan, whose terms the user accepted on 25 December 2026",
@@ -791,7 +791,7 @@
    "at": "2026-12-30",
    "result": "HTTP 200: BC Parks' records of Bear Creek, Fintry and Fintry Protected Area with their notices, and the Regional District's data of its parks; docs/WESTSHORE-PLACES.md names every page"
   },
-  "limitations": "bcparks.ca itself could not be opened from here, so the links to it were not tested. Facilities, dogs and closures change. Lifeguards are not known on any of them. Which roof is the octagonal barn, and where the boat launch of Fintry Park is, was read from the laser survey and OpenStreetMap. Left out: Evely Recreation Site, 46 m from a reserve; Cinnabar Creek, on whose access two papers of the district disagree; Star Park and Westshore Estates, for which no outline was found."
+  "limitations": "bcparks.ca itself could not be opened from here, so the links to it were not tested. Facilities, dogs and closures change. Lifeguards are not known on any of them. Which roof is the octagonal barn, and where the boat launch of Fintry Park is, was read from the laser survey and OpenStreetMap. Left out: Evely Recreation Site, 46 m from a reserve; Cinnabar Creek, on whose access two papers of the district disagree; Pine Point, which the same plan of the district counts among its undeveloped parks."
  },
  {
   "category": "Geodata",

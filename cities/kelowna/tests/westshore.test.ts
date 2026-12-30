@@ -13,9 +13,10 @@ const rows = [...list.matchAll(/^\| \d+ \| (.+?) \| (-?\d+), (-?\d+) \| ([\d.]+)
 const BEFORE = ['Bear Creek Provincial Park', 'Fintry Provincial Park', 'Fintry Protected Area', 'Raymer Bay Regional Park', 'Traders Cove Regional Park'];
 
 describe('the quiet west shore', () => {
-  it('has eleven cards, where the list has them, far from every reserve', () => {
-    expect(rows).toHaveLength(11); expect(cards.map((c) => ({ name: c.name, at: c.at }))).toEqual(rows.map(({ name, at }) => ({ name, at }))); for (const r of rows) expect(r.reserve, r.name).toBeGreaterThan(1);
+  it('has ten cards, where the list has them, far from every reserve', () => {
+    expect(rows).toHaveLength(10); expect(cards.map((c) => ({ name: c.name, at: c.at }))).toEqual(rows.map(({ name, at }) => ({ name, at }))); for (const r of rows) expect(r.reserve, r.name).toBeGreaterThan(1);
   });
+  // measured against the Province's outlines on 30 December 2026: no reserve comes within 2.3 km of this box, so a mark that passes stands beside none, whatever the list says
   it('lies between Bear Creek and Killiney Beach', () => { for (const c of cards) { expect(c.at[1], c.name).toBeGreaterThan(4000); expect(c.at[1], c.name).toBeLessThan(34000); expect(Math.abs(c.at[0]), c.name).toBeLessThan(1500); } });
   it('names an official page on each card, which the list names too', () => {
     for (const c of cards) { expect(c.link![1], c.name).toMatch(/^https:\/\/(bcparks\.ca|www\.rdco\.com|www\.rdcogis\.com)\/./); expect(list.includes(`(${c.link![1]})`), c.name).toBe(true); expect(c.about!, c.name).toMatch(/By (BC Parks'|the Regional District's) own data \(read in December 2026\): /); }
@@ -28,7 +29,7 @@ describe('the quiet west shore', () => {
     for (const c of cards) { expect(city.landmarks!.filter((m) => m.name === c.name), c.name).toHaveLength(1); for (const m of city.landmarks!) if (m.name !== c.name) expect(Math.hypot(m.at[0] - c.at[0], m.at[1] - c.at[1]), `${c.name}, ${m.name}`).toBeGreaterThan(60); }
     for (const n of BEFORE) { const m = city.landmarks!.filter((q) => q.name === n); expect(m, n).toHaveLength(1); expect(m[0]!.about!.length, n).toBeGreaterThan(150); expect(list, n).toContain(n); }
   });
-  it('has no card for what was left out', () => { for (const c of city.landmarks!) expect(c.name).not.toMatch(/Evely|Cinnabar Creek|La Casa|Lake Okanagan Resort/); });
+  it('has no card for what was left out', () => { for (const c of city.landmarks!) expect(c.name).not.toMatch(/Evely|Cinnabar Creek|Pine Point|La Casa|Lake Okanagan Resort/); });
   it('is led to by six views, which look at the shore', () => {
     expect(views.map(([n]) => n)).toEqual(['Bear Creek', 'Traders Cove', 'Wilson Landing', 'Fintry', 'Fintry and Ewings Landing', 'Killiney Beach']); for (const [n] of views) expect(city.places!.filter(([p]) => p === n), n).toHaveLength(1);
     for (const [n, v] of views as [string, { x: number; z: number }][]) { expect(Math.abs(v.x), n).toBeLessThan(1500); expect(-v.z, n).toBeGreaterThan(4000); expect(-v.z, n).toBeLessThan(34000); }

@@ -9,7 +9,7 @@ West Kelowna with Westbank, the two Tsinstikeptum reserves, and the communities 
 | Areas | 19: Tsinstikeptum 9, Tsinstikeptum 10, Gellatly, Westbank Centre, Green Bay, Glenrosa, La Casa, Fintry, West Kelowna Estates / Rose Valley, South Boucherie, Smith Creek, Shannon Lake, Casa Loma, Boucherie Centre, Lakeview Heights, Traders Cove, Killiney Beach, Wilson Landing, Ewings Landing |
 | Why these | Eleven areas lie wholly in the City of West Kelowna. Two are reserves of Westbank First Nation. The six along the shore lie in the electoral area Central Okanagan West, which Traders Cove shares with West Kelowna |
 | Places that are no area | Fintry and Bear Creek provincial parks, Fintry Protected Area, Rose Valley and Shannon lakes, Nahun and Caesars (place names on the west shore with no area) |
-| On the map now | Twelve views of the west side, 20 landmark cards, 19 cards for public beaches and boat launches in West Kelowna (Q099) and five models: M.V. Pendozi, the CNR Wharf, Mission Hill's bell tower, Telemark's chalet and Julia's Junction (Q013). On the west shore from Bear Creek to Killiney Beach, [eleven cards and six views](../WESTSHORE-PLACES.md) more (Q121, built on 30 December 2026, not yet on main). 59 courts, 4 golf courses, 22 makers of drink, 4 campgrounds, 4 marinas, 1 water gauge, and 72 named trails that pass through |
+| On the map now | Twelve views of the west side, 20 landmark cards, 19 cards for public beaches and boat launches in West Kelowna (Q099) and five models: M.V. Pendozi, the CNR Wharf, Mission Hill's bell tower, Telemark's chalet and Julia's Junction (Q013). On the west shore from Bear Creek to Killiney Beach, [ten cards and six views](../WESTSHORE-PLACES.md) more (Q121, built on 30 December 2026, not yet on main). 59 courts, 4 golf courses, 22 makers of drink, 4 campgrounds, 4 marinas, 1 water gauge, and 72 named trails that pass through |
 | Finished work on main | Golf courses (WS-GOLF), courts, trails and marks (WS-COURTS), wildfire outlines |
 | On other branches | none |
 | Workstreams | WS-WESTSIDE: twenty landmarks with their views, five models, and five places drawn close up (Q013) |
@@ -138,8 +138,8 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Region | REG-04 |
 | Dimensions | A, D |
 | Backlog | MAP-017, MAP-018, MAP-022 |
-| On the map now | Six small communities from Traders Cove to Killiney Beach as houses and names. [Eleven cards and six views](../WESTSHORE-PLACES.md), and five park cards filled out (Q121), not yet on main |
-| Missing or weak | The histories of the communities; Cinnabar Creek, Star Park and Westshore Estates parks, whose access or place is not clear |
+| On the map now | Six small communities from Traders Cove to Killiney Beach as houses and names. [Ten cards and six views](../WESTSHORE-PLACES.md), and five park cards filled out (Q121), not yet on main |
+| Missing or weak | The histories of the communities; Cinnabar Creek and Pine Point, whose access is not clear |
 | Sources and terms | BC parks (Province of BC, tested). Building outlines with heights from the Regional District of Central Okanagan: tested by the audit, terms not read |
 | Accuracy | Ground is coarse until OPP-001 reaches it |
 | Depends on | SI-08 |
