@@ -1812,7 +1812,7 @@ Accepted when:
 | Depends on | Hard: none. Soft: MAP-049, MAP-051. Shared: SI-08 |
 | Data | The pages of the City, the Regional District, the school district, Okanagan College, museums and the buildings' own. None was looked for yet. Their terms are to be read: facts only, in the map's own words. |
 | Technical | One line for each landmark in its neighbourhood's file, and no code. A card names one page for the place; that a shape or a height comes from the City's survey is said in its text, as now. Some facts came from someone who knows the park, and are to stay said that way. |
-| Existing work | Q070 and Q071: 13 of the 16 downtown and on its waterfront name their page, and the one in the North End; and three of the five in Rutland. Q082: 38 of the 59 in the four other areas. 26 are left, on a list ([LANDMARK-SOURCES.md](LANDMARK-SOURCES.md)). WS-LEFTOVERS has the cards say "source and date not known" in place of "one or more of 7 sources", on main. The files of beaches and Pandosy are to be settled with WS-BEACHES and WS-PANDOSY first. |
+| Existing work | Q070 and Q071: 13 of the 16 downtown and on its waterfront name their page, and the one in the North End; and three of the five in Rutland. Q082: 38 of the 60 in the four other areas. 27 are left, on a list ([LANDMARK-SOURCES.md](LANDMARK-SOURCES.md)). WS-LEFTOVERS has the cards say "source and date not known" in place of "one or more of 7 sources", on main. The files of beaches and Pandosy are to be settled with WS-BEACHES and WS-PANDOSY first. |
 | To look at | A few of the cards on a phone and on a desktop, and every link opened by hand. |
 
 Accepted when:
