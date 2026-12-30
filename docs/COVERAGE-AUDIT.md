@@ -7,7 +7,7 @@ The page tells some of it in words: see [What a visitor is told](#what-a-visitor
 **Since 30 December nothing here is about reserves.** Their communities have not been asked yet ([the rule](GEOGRAPHIC-PROGRAMME.md#first-nations)). Six areas that are reserves or lie on one by a quarter or more are left out, and so is the land on
 a reserve in any other area and between them. So most totals are smaller than before, with nothing gone from the map. The heights of the North End and Pandosy Village, which are drawn from the City's own outlines, are compared now by those outlines.
 
-**Map measured**: `living-kelowna-city-ec19c44a2e.tar.gz`, sha256 `d64d6d48f38f3dfadb447840b71a01a37c293454c8c6adf02d3d22643517ec0d`, baked on 29 December 2026.
+**Map measured**: `living-kelowna-city-7613a7fb88.tar.gz`, sha256 `56be874e55d21db305e96dbe96f897b2afcf5d642e7696a262d99b071eee75d2`, baked on 30 December 2026.
 
 ## In short
 
@@ -49,14 +49,14 @@ With every weight set to one, 8 of the first ten for residents and 7 of the firs
 |---|---|---|---|---|
 | 1 | Kelowna: close-up | 111.6 | 23 | 22,687 |
 | 2 | Kelowna: trees | 59.7 | 19 | 21,661 |
-| 3 | West Kelowna: close-up | 54.6 | 11 | 11,206 |
-| 4 | Kelowna: places | 53.1 | 13 | 19,527 |
+| 3 | Kelowna: places | 53.1 | 13 | 19,527 |
+| 4 | West Kelowna: close-up | 51.9 | 11 | 11,206 |
 | 5 | Penticton: heights | 42.7 | 7 | 11,242 |
 | 6 | Outside the towns: close-up | 42.4 | 23 | 10,656 |
 | 7 | Penticton: trees | 38.6 | 7 | 11,242 |
 | 8 | Vernon: heights | 33.4 | 18 | 9,864 |
 | 9 | Kelowna: instruments | 33.3 | 17 | 13,165 |
-| 10 | Vernon: close-up | 31.3 | 18 | 9,864 |
+| 10 | Vernon: close-up | 30.7 | 18 | 9,864 |
 | 11 | Kelowna: ground | 30.3 | 18 | 14,500 |
 | 12 | West Kelowna: trees | 30.1 | 11 | 11,206 |
 | 13 | Vernon: trees | 29.0 | 18 | 9,864 |
@@ -74,15 +74,15 @@ With every weight set to one, 8 of the first ten for residents and 7 of the firs
 | 3 | Penticton: close-up | 65.5 | 7 | 122 |
 | 4 | Penticton: water | 52.9 | 5 | 87 |
 | 5 | Penticton: trees | 48.8 | 7 | 122 |
-| 6 | West Kelowna: close-up | 47.9 | 11 | 60 |
-| 7 | Penticton: heights | 44.6 | 7 | 122 |
-| 8 | Penticton: places | 44.3 | 4 | 87 |
+| 6 | Penticton: heights | 44.6 | 7 | 122 |
+| 7 | Penticton: places | 44.3 | 4 | 87 |
+| 8 | West Kelowna: close-up | 44.3 | 11 | 60 |
 | 9 | Outside the towns: close-up | 43.2 | 23 | 65 |
 | 10 | Kelowna: trees | 36.8 | 19 | 105 |
 | 11 | Between: middle: ground | 35.9 | 1 | 98 |
 | 12 | Between: middle: places | 35.9 | 1 | 98 |
 | 13 | Vernon: water | 32.7 | 7 | 46 |
-| 14 | Vernon: close-up | 28.9 | 18 | 58 |
+| 14 | Vernon: close-up | 28.5 | 18 | 58 |
 | 15 | Outside the towns: places | 27.4 | 4 | 45 |
 <!-- end visitors -->
 
@@ -180,7 +180,7 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | Summerland | Prairie Valley | 834 | B | D | B | C | D | C | - | B | E | D |
 | Summerland | Summerland | 3,146 | B | D | B | C | D | C | B | B | D | C |
 | Summerland | Trout Creek | 1,048 | B | D | B | C | D | C | E | A | D | C |
-| Vernon | Adventure Bay | 151 | B | D | B | C | C | C | B | - | E | E |
+| Vernon | Adventure Bay | 151 | B | D | B | C | C | C | B | - | E | D |
 | Vernon | Alexis Park | 693 | B | D | B | C | E | B | E | C | B | C |
 | Vernon | Amblands | 174 | B | D | B | C | E | A | - | E | B | E |
 | Vernon | BX Creek Estates | 60 | C | D | B | C | D | A | - | - | B | D |
@@ -188,7 +188,7 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | Vernon | Bella Vista | 634 | B | D | B | C | C | B | - | - | B | D |
 | Vernon | Bella Vista West | 248 | B | D | B | C | C | C | B | - | E | D |
 | Vernon | Downtown Vernon | 949 | B | D | B | C | E | A | E | C | B | C |
-| Vernon | Ellison Landing | 168 | C | D | B | C | C | C | B | - | E | E |
+| Vernon | Ellison Landing | 168 | C | D | B | C | C | C | B | - | E | D |
 | Vernon | Harwood | 1,461 | C | C | B | C | D | A | - | - | B | C |
 | Vernon | Mission Hill | 952 | B | D | B | C | E | A | E | - | A | D |
 | Vernon | Okanagan Landing | 1,651 | C | D | B | C | C | A | E | D | A | C |
@@ -199,10 +199,10 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | Vernon | The Terraces | 244 | B | D | B | C | E | A | E | - | A | E |
 | Vernon | West Vernon | 603 | B | D | B | C | E | A | - | - | B | E |
 | West Kelowna | Boucherie Centre | 925 | C | D | B | C | E | C | E | C | C | E |
-| West Kelowna | Casa Loma | 512 | B | C | B | C | D | C | B | - | C | E |
+| West Kelowna | Casa Loma | 512 | B | C | B | C | D | C | B | - | C | C |
 | West Kelowna | Gellatly | 278 | C | C | B | C | C | C | E | A | D | C |
 | West Kelowna | Glenrosa | 1,971 | C | C | B | C | C | C | E | D | C | E |
-| West Kelowna | Green Bay | 380 | C | C | B | C | D | B | B | C | C | D |
+| West Kelowna | Green Bay | 380 | C | C | B | C | D | B | B | C | C | C |
 | West Kelowna | Lakeview Heights | 1,007 | C | C | B | C | D | C | B | A | C | D |
 | West Kelowna | Shannon Lake | 1,606 | B | C | B | C | D | C | - | C | C | E |
 | West Kelowna | Smith Creek | 953 | B | C | B | C | D | C | - | B | D | E |
@@ -252,7 +252,7 @@ How many of the 106 areas have each grade:
 | Water | 0 | 39 | 3 | 0 | 30 | 0 | 34 |
 | Places | 8 | 14 | 18 | 12 | 5 | 0 | 49 |
 | Instruments | 16 | 18 | 25 | 16 | 31 | 0 | 0 |
-| Close-up | 6 | 2 | 27 | 18 | 53 | 0 | 0 |
+| Close-up | 6 | 2 | 29 | 19 | 50 | 0 | 0 |
 <!-- end spread -->
 
 ### Where building heights come from

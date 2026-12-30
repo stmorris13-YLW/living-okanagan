@@ -1,5 +1,5 @@
 {"note": "made by cities/kelowna/audit/known.py",
- "map": "living-kelowna-city-ec19c44a2e.tar.gz", "compared": "2026-12-30", "flown": 2018,
+ "map": "living-kelowna-city-7613a7fb88.tar.gz", "compared": "2026-12-30", "flown": 2018,
  "groups": ["Ground", "Buildings", "Street lights", "Trees by the houses", "Water", "Names of places"],
  "areas": {
   "Adventure Bay": [["well", "high", "Taken from a laser survey flown in 2018."], ["little", "medium", "7% have a height of their own, the rest a usual one for their size. Heights are usually 0.8 m off."], ["little", "low", "No list of them is known here, so the map sets them at even spaces."], ["part", "medium", "168 are drawn, and a laser survey of 2018 saw 333. Most are not single trees that somebody mapped: the map plants woods and gardens by itself."], ["well", "medium", "The shore of the lake is drawn. Depths are estimates."], ["not known", null, "Too few sights are listed here to tell."]],
