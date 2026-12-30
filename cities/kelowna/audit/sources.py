@@ -2,7 +2,7 @@
 
   Overture Maps               the same release the bake read, with what the bake throws away: where each building's height came from
   HRDEM Mosaic                Natural Resources Canada: the ground and the tops of things by laser, read by the window (Open Government Licence - Canada)
-  Digital Road Atlas          Province of British Columbia: every road, to compare the drawn streets with (Open Government Licence - British Columbia)
+  Digital Road Atlas          Province of British Columbia: every road, to compare the drawn streets with. "Access Only": it may be looked at and not copied, so nothing of it goes on the page
   Freshwater Atlas            the same: lakes, and streams of the fourth order and up
   Municipal boundaries        the same: which town an area is in
   Reserves                    the same: the land that is left out of every figure

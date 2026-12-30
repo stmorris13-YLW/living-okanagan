@@ -36,7 +36,7 @@ def main(fresh=False):
     rows = [r for r in layer(G, 'treelist', 'OpenData_Environment/MapServer/17', FIELDS) if r[2].get('TreeType') != 'No Tree']; read = datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()
     land = shapely.union_all([to_local(shapely.from_geojson(json.dumps(f['geometry']))).buffer(0) for f in json.load(open(reserves, encoding='utf8'))['features'] if f['geometry']]); shapely.prepare(land)
     said = [trees.group(' '.join(str(p.get(k) or '') for k in ('Genus', 'Species', 'CultivarOrVariety', 'CommonName'))) for *_, p in rows]; first = [trees.height(p.get('dbh_cm'), g) for (*_, p), g in zip(rows, said)]
-    then = terrain.standing(G, [r[0] for r in rows], [r[1] for r in rows]); grown = trees.GROWTH * max(0, datetime.date.today().year - terrain.FLOWN)
+    then = terrain.standing(G, [r[0] for r in rows], [r[1] for r in rows]); grown = trees.GROWTH * max(0, int(json.load(open(os.path.join(ROOT, 'web', 'public', 'city', 'meta.json'), encoding='utf8'))['built'][:4]) - terrain.FLOWN)      # to the year of the map, as it drew them
     tall = [h if s != s else max(2.0, min(h, (s if s > 1 else 1.5) + grown)) for h, s in zip(first, then)]     # as trees.TREES has it: the crown that is pressed is the crown that is drawn
     at = [to_local(shapely.points(r[0], r[1])) for r in rows]; off = [bool(land.intersects(q)) for q in at]; kinds = collections.Counter(kind(p) for (*_, p), o in zip(rows, off) if not o); names = [k for k, _ in kinds.most_common()]; ix = {k: i for i, k in enumerate(names)}
     all_ = [(q.x, q.y, h, ix[kind(p)], round(p.get('dbh_cm') or 0) if (p.get('dbh_cm') or 0) < STOUT else 0, year(p)) for (*_, p), q, h, o in zip(rows, at, tall, off) if not o]

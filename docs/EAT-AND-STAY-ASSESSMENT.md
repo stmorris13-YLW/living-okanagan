@@ -225,7 +225,7 @@ The rule is not clean. "Big White Ski Resort" passes as a place to stay, a few h
 ## Steps, each small
 
 **The places to stay were built on 30 December 2026** ([Q105](WORK-QUEUE.md#q105)), alone, as recommended below: 118 of them. The names differ from this table: `cities/kelowna/bake/stay.py`, `cities/kelowna/stay.json` for what
-was decided by hand, `cities/kelowna/static/city/stay.json`, `web/src/live/stay.ts` and `cities/kelowna/tests/stay.test.ts`. A place is taken only when a second source agrees. No bed and breakfasts and no homes are in it, and none on
+was decided by hand, `cities/kelowna/static/city/stay.json`, `web/src/live/stay.ts` and `cities/kelowna/tests/stay.test.ts`. Most are in two sources; 18 are from Overture alone, and those were looked at by hand too. No bed and breakfasts and no homes are in it, and none on
 or beside a reserve. The card has the way to report one that has closed. Places to eat wait for decision 5.
 
 No map release is needed: the lists are kept with the code, as `outdoors.json` is.

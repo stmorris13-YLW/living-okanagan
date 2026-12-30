@@ -1070,13 +1070,13 @@
   "docs": "https://catalogue.data.gov.bc.ca/dataset/hellobc-accommodations-listing",
   "endpoint": "https://openmaps.gov.bc.ca/geo/pub/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=pub:WHSE_IMAGERY_AND_BASE_MAPS.GSR_HELLOBC_ACCOMMODATIONS_SVW",
   "dataType": "GeoJSON, points",
-  "coverage": "the whole map: 193 records, used for the names, kinds and addresses of the places Overture has too, and for one it has not",
+  "coverage": "the whole map: 191 records, used for the names, kinds and addresses of the places Overture has too, and for one it has not",
   "rateLimit": "one request by hand, about once a year",
   "updateFrequency": "not said; every record is dated 16 June 2025",
   "license": "The catalogue says two things: this entry names an Open Government Licence of Destination BC, whose text could not be opened; the same records are in the Sites Registry under the Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc",
   "tested": {
    "at": "2026-12-30",
-   "result": "HTTP 200, 193 records"
+   "result": "HTTP 200, 191 records"
   },
   "limitations": "A year and a half old: a motel in Vernon that is being torn down is still in it. Being listed is a choice of the business.",
   "adapter": "cities/kelowna/bake/stay.py"

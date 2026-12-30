@@ -173,8 +173,8 @@ Tested on 30 December 2026. The federal laser survey that the map uses already, 
 
 Each needs a yes of its own. **Steps 1 to 4 were built on 30 December 2026** ([Q107](WORK-QUEUE.md#q107), [Q108](WORK-QUEUE.md#q108), [Q111](WORK-QUEUE.md#q111), [Q109](WORK-QUEUE.md#q109)), under other names than the table has:
 `cities/kelowna/farms.json` by hand, `bake/farms.py` and `bake/farmland.py` in `cities/kelowna`, `web/src/live/farms.ts`. 40 farms are marks. Those under a person's name or a number were left out, and so were six that are no place to go to. The usual
-seasons stand on the cards of fruit stands and markets in the north and the centre of the valley only: the Province's table has no row for Summerland, Penticton and Naramata. The edge of the farmland is simplified to 36 kB and stays off reserves
-and the land along them. Step 6 waits for the user.
+seasons stand on the cards of fruit stands and markets in the north and the centre of the valley only: the Province's table has no row for Summerland, Penticton and Naramata. The edge of the farmland is simplified and stays 60 m off reserves, so it
+is open there. Step 6 waits for the user.
 
 | | Step | Files | Map release | Size |
 |---|---|---|---|---|

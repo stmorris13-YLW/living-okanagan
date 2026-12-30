@@ -5,15 +5,16 @@ by the rule of docs/COVERAGE-CONFIDENCE-ASSESSMENT.md, and written to static/cit
   python3 cities/kelowna/audit/known.py --check    says whether the file still agrees with the measures, and the measures with the map in tiles.env
 
 It has to be made again with every map release, after measure.py. An area without words is not in the file, and the file says nothing of why: it may be too small to
-rate, or lie on or beside a reserve, whose community is asked first. The weather is not in it: which stations speak is worked out on the page."""
+rate, or lie on or beside a reserve, whose community is asked first. The weather is not in it: which stations speak is worked out on the page.
+Nor are the streets: they are compared with the Digital Road Atlas, whose licence is "Access Only"."""
 import json, os, statistics, sys
 from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__)); CITY = os.path.join(HERE, '..'); OUT = os.path.join(CITY, 'static/city/coverage.json')
 FEW = 100       # buildings: an area with fewer says too little of itself
-GROUPS = ['Ground', 'Buildings', 'Streets', 'Street lights', 'Trees by the houses', 'Water', 'Names of places']
+GROUPS = ['Ground', 'Buildings', 'Street lights', 'Trees by the houses', 'Water', 'Names of places']
 # The limits of the rule. close, far: how far off the data may be for high, and from where on it is low. Heights and ground in metres, the rest as shares
 WELL, PART = .75, .25
-GROUND, HEIGHTS, STREETS, TREES, LEVEL = (1.0, 3.0), (1.0, 2.0), (.90, .75), (.25, .5), 3.0
+GROUND, HEIGHTS, TREES, LEVEL = (1.0, 3.0), (1.0, 2.0), (.25, .5), 3.0
 
 def share(a, b): return a / b if b else 0.0
 def cover(x): return 'well' if x >= WELL else 'part' if x >= PART else 'little'
@@ -32,10 +33,6 @@ def buildings(u):
         return cover(own), 'high' if surveyed > .5 * n else 'medium' if surveyed + written > .5 * n else 'low' if u['height_default'] > .5 * n else 'not known', say + '. No survey here to compare them with.'
     f = off(u['height_off_m'], HEIGHTS); f = 'medium' if f == 'high' and surveyed + written <= .5 * n else f      # what is estimated is never high
     return cover(own), f, f"{say}. Heights are usually {m(u['height_off_m'])} off."
-def streets(u):
-    if u['streets_km'] < 1: return None
-    s, p = share(u['streets_drawn_km'], u['streets_km']), min(1.0, share(u['streets_drawn_km'] + u['backroads_drawn_km'], u['drawn_street_km']))
-    return cover(s), 'high' if p >= STREETS[0] else 'medium' if p >= STREETS[1] else 'low', f"{'All' if s >= .995 else pc(s)} of the streets in the Province's road atlas are drawn, and the atlas has {'all' if p >= .995 else 'nearly all' if p >= .9 else pc(p)} of what the map draws."
 def lights(u):
     if u['drawn_street_km'] < 1: return None
     if u['spaced_lamps']: return 'little', 'low', 'No list of them is known here, so the map sets them at even spaces.'
@@ -68,7 +65,7 @@ def known(M, bake):
     for n, u in M['units'].items():
         if n.startswith('Between') or u['buildings'] < FEW: continue
         wide = u['laser_ha'] >= .8 * u['squares_ha']
-        out[n] = [list(q) if q else None for q in (ground(u, n in surveyed, wide), buildings(u), streets(u), lights(u), trees(u, wide), water(u, levels[n]), names(u))]
+        out[n] = [list(q) if q else None for q in (ground(u, n in surveyed, wide), buildings(u), lights(u), trees(u, wide), water(u, levels[n]), names(u))]
     return out
 def pinned(): return dict(l.strip().split('=', 1) for l in open(os.path.join(CITY, 'tiles.env')) if '=' in l)['CITY_FILE']
 def written():

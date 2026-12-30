@@ -1498,7 +1498,7 @@ Accepted when:
 | Value and outcome | People see where the map knows a lot and where it knows little. |
 | Scope | Coverage and confidence by area and layer, on demand; reasons for low confidence. |
 | Not included | A single score for the whole map. |
-| What exists today | Estimates of wind and temperature fade out where nobody measures. For 102 areas the page tells in words, under Places, how much the map knows of seven things and how sure it is, with the reason, and of the weather by the stations of the moment. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. Nothing says so by layer. |
+| What exists today | Estimates of wind and temperature fade out where nobody measures. For 102 areas the page tells in words, under Places, how much the map knows of six things and how sure it is, with the reason, and of the weather by the stations of the moment. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. Nothing says so by layer. |
 | Depends on | Hard: MAP-049, MAP-051. Soft: MAP-010, MAP-050. Shared: SI-03, SI-11 |
 | Data | The results of MAP-010. [The assessment](COVERAGE-CONFIDENCE-ASSESSMENT.md) of 30 December 2026: a rule with two answers, how much is known and how sure, tried on 106 of 112 areas. |
 | Technical | A layer in the shape of an area shade or hatching; rules for confidence have to be simple enough to explain. |

@@ -49,7 +49,7 @@ def hellobc(d, fresh):
         from geo import N, E, S, W
         q = dict(service='WFS', version='2.0.0', request='GetFeature', typeName=f'pub:{TABLE}', outputFormat='application/json', srsName='EPSG:4326', CQL_FILTER=f'LONGITUDE BETWEEN {W} AND {E} AND LATITUDE BETWEEN {S} AND {N}')
         with urllib.request.urlopen(urllib.request.Request(WFS + urllib.parse.urlencode(q), headers={'User-Agent': 'open-data-client/1.0'}), timeout=90) as r: b = r.read()
-        json.loads(b); os.makedirs(d, exist_ok=True); open(f, 'wb').write(b)
+        got = json.loads(b); assert got['numberMatched'] == len(got['features']), 'not all of it came'; os.makedirs(d, exist_ok=True); open(f, 'wb').write(b)
     return [q['properties'] for q in json.load(open(f, encoding='utf8'))['features']]
 
 def main(fresh=False):
