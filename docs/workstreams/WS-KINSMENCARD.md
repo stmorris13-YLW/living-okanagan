@@ -19,7 +19,7 @@
 | Depends on | nothing |
 | Tests | types clean; Kelowna 1377 passed, 2 skipped; the Kelowna build passes. No shared code changed, so Boston was not run. In a browser, lowest quality: the four cards at 1300x850, one of them at 390x844. Not tried: a real phone |
 | Next action | the user merges the draft pull request |
-| Stopped at | `c37a677` |
+| Stopped at | `7e4f493` |
 | Done | Kinsmen Beach names the City's sheet; its card says that there is no sandy beach; the Apple and the Waterfront Park concession name the City's bid package; at Tugboat Bay the washrooms (south) and the concession (north) have a card each |
 | Not done | 22 of the 60: see [LANDMARK-SOURCES.md](../LANDMARK-SOURCES.md) |
 | Reviewed | the places that the bid package marks: measured again by an agent that built none of it, 30 December 2026; same buildings and directions, and its distances were taken over. The card of Kinsmen Beach was held against the text that the user handed over by its author alone |
