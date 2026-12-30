@@ -5,10 +5,11 @@ const AGAIN = 15e3;
 export abstract class Late<T> {
   file: T | null = null; private coming: Promise<void> | null = null; private not = 0;
   constructor(private url: string) {}
+  /** it is on its way: what is not found yet may still come */ get busy() { return !!this.coming; }
   /** settled when the list is here, or when it could not be had; `done` is called when it has come */
   load(done: () => void, /** a link is opened once: it asks though the last time failed, and once more if this fails too */ now = false): Promise<void> {
     if (now && !this.file) return this.fetch(done).then(() => (this.file ? undefined : new Promise((r) => setTimeout(r, 800)).then(() => (this.file ? undefined : this.fetch(done)))));
-    if (this.file || performance.now() < this.not) return Promise.resolve(); return this.fetch(done);
+    if (this.file || (!this.coming && performance.now() < this.not)) return Promise.resolve(); return this.fetch(done);   // one that a link has on its way is waited for, also soon after a failure
   }
   private fetch(done: () => void): Promise<void> {
     return (this.coming ??= (async () => { try { const r = await globalThis.fetch(this.url); if (!r.ok) throw r.status; this.file = (await r.json()) as T; } catch { this.not = performance.now() + AGAIN; } finally { this.coming = null; } if (this.file) done(); })());

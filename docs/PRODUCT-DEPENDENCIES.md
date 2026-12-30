@@ -90,6 +90,13 @@ An empty cell means none is known.
 | MAP-062 |  | MAP-002, MAP-003, MAP-022 | SI-02, SI-07 |  |
 | MAP-063 |  | MAP-007, MAP-042 | SI-01 |  |
 | MAP-064 |  | MAP-049, MAP-051 | SI-08 |  |
+| MAP-068 |  | MAP-026, MAP-051, MAP-054 | SI-01, SI-03 |  |
+| MAP-069 |  | MAP-018, MAP-026, MAP-051 | SI-01, SI-02 |  |
+| MAP-070 |  | MAP-059, MAP-061 | SI-01 |  |
+| MAP-071 | MAP-014, MAP-051 | MAP-042, MAP-058 | SI-04, SI-09 | PD-06 |
+| MAP-072 |  | MAP-003, MAP-051 |  |  |
+| MAP-073 | MAP-051 | MAP-016, MAP-047 | SI-09 |  |
+| MAP-074 | MAP-068, MAP-069 | MAP-026, MAP-051 | SI-01 |  |
 
 ## Hard dependencies, drawn
 
@@ -103,6 +110,7 @@ flowchart LR
   M006["MAP-006 Distance, area and elevation measurement"]
   M007["MAP-007 Shareable map views and deep links"]
   M013["MAP-013 Regional building intelligence"]
+  M014["MAP-014 Shoreline and lake geography improvements"]
   M015["MAP-015 Forest and vegetation detail"]
   M026["MAP-026 Environmental conditions dashboard"]
   M027["MAP-027 Location-based environmental comparison"]
@@ -126,6 +134,11 @@ flowchart LR
   M053["MAP-053 Layer loading and rendering optimisation"]
   M054["MAP-054 Map performance monitoring"]
   M057["MAP-057 Reusable regional layer architecture"]
+  M068["MAP-068 Above the cloud"]
+  M069["MAP-069 Beaches by wind and sun"]
+  M071["MAP-071 The lake at other levels"]
+  M073["MAP-073 The ice-age lake"]
+  M074["MAP-074 Where is it nice right now"]
   M049 --> M002
   M051 --> M002
   M057 --> M002
@@ -161,6 +174,11 @@ flowchart LR
   M051 --> M048
   M049 --> M052
   M051 --> M052
+  M014 --> M071
+  M051 --> M071
+  M051 --> M073
+  M068 --> M074
+  M069 --> M074
 ```
 
 ## Why
@@ -328,6 +346,27 @@ flowchart LR
 | MAP-063 | soft | MAP-042 | the light and season chosen make the picture |
 | MAP-064 | soft | MAP-049 | the record of the pages named on cards is there, and each new page falls under it |
 | MAP-064 | soft | MAP-051 | the card says in the same words how a thing is known |
+| MAP-068 | soft | MAP-026 | the line belongs with the other conditions |
+| MAP-068 | soft | MAP-051 | a height worked out must not look measured |
+| MAP-068 | soft | MAP-054 | a large see-through sheet costs drawing time: measure before and after |
+| MAP-069 | soft | MAP-018 | finding and comparing beaches by their facilities is there; this adds the hour |
+| MAP-069 | soft | MAP-026 | the wind of the hour is one of its figures |
+| MAP-069 | soft | MAP-051 | shelter is worked out, not measured |
+| MAP-070 | soft | MAP-059 | official names and their places are its list |
+| MAP-070 | soft | MAP-061 | it gives the position, and the rule that it stays in the page |
+| MAP-071 | hard | MAP-014 | at the level of 2017 the present shore puts dry land under water, above all in Penticton |
+| MAP-071 | hard | MAP-051 | a lake at another level must not look like the lake today |
+| MAP-071 | soft | MAP-042 | one way to choose another time, and to come back |
+| MAP-071 | soft | MAP-058 | what floods on the map depends on the ground beside the lake |
+| MAP-072 | soft | MAP-003 | the aircraft card is part of the one card |
+| MAP-072 | soft | MAP-051 | "may be filling up" is worked out, not observed |
+| MAP-073 | hard | MAP-051 | a valley under water must not look like the present, nor like a flood |
+| MAP-073 | soft | MAP-016 | the benches and what made them are its subject |
+| MAP-073 | soft | MAP-047 | it could be a stop of a told story |
+| MAP-074 | hard | MAP-068 | without it a winter day has no answer: the button would send people into the cloud |
+| MAP-074 | hard | MAP-069 | wind and sun by place are worked out there, and should not be built twice |
+| MAP-074 | soft | MAP-026 | the figures and their ages are its own |
+| MAP-074 | soft | MAP-051 | every reason says whether it is measured or worked out |
 
 ## Shared interfaces
 
@@ -335,15 +374,15 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 
 | ID | Interface | Where | Workstreams on it | Items |
 |---|---|---|---|---|
-| SI-01 | App shell and search | `web/src/main.ts`, `web/src/ui/app.ts`, `web/src/style.css` | none open. WS-GOLF and WS-COURTS are on main | MAP-001, MAP-002, MAP-003, MAP-004, MAP-005, MAP-006, MAP-007, MAP-008, MAP-009, MAP-026, MAP-027, MAP-042, MAP-044, MAP-056, MAP-057, MAP-061, MAP-063 |
-| SI-02 | Place card | `web/src/ui/place.ts` | none open. WS-GOLF wrote it, WS-COURTS's places use it, both on main | MAP-001, MAP-003, MAP-013, MAP-016, MAP-017, MAP-018, MAP-021, MAP-022, MAP-023, MAP-024, MAP-025, MAP-040, MAP-051, MAP-056, MAP-060, MAP-062 |
-| SI-03 | Layer list and overlays | `web/src/live/layers.ts`, `web/src/live/overlays.ts`, `web/src/live/world.ts` | none open. WS-GOLF and WS-COURTS are on main | MAP-002, MAP-012, MAP-016, MAP-017, MAP-020, MAP-028, MAP-034, MAP-035, MAP-036, MAP-037, MAP-038, MAP-052, MAP-057 |
-| SI-04 | Height of the ground | `height()` and `drape()` in `tools/bake/bake.py`, `web/src/engine/tiles.ts`, `web/src/engine/finer.ts`, `cities/kelowna/bake/terrain.py` | WS-NORTHEND, WS-BEACHES. WS-KETTLE's unfinished change was left out of main | MAP-006, MAP-012, MAP-014, MAP-019, MAP-028, MAP-038, MAP-045, MAP-058 |
+| SI-01 | App shell and search | `web/src/main.ts`, `web/src/ui/app.ts`, `web/src/style.css` | none open. WS-GOLF and WS-COURTS are on main | MAP-001, MAP-002, MAP-003, MAP-004, MAP-005, MAP-006, MAP-007, MAP-008, MAP-009, MAP-026, MAP-027, MAP-042, MAP-044, MAP-056, MAP-057, MAP-061, MAP-063, MAP-068, MAP-069, MAP-070, MAP-074 |
+| SI-02 | Place card | `web/src/ui/place.ts` | none open. WS-GOLF wrote it, WS-COURTS's places use it, both on main | MAP-001, MAP-003, MAP-013, MAP-016, MAP-017, MAP-018, MAP-021, MAP-022, MAP-023, MAP-024, MAP-025, MAP-040, MAP-051, MAP-056, MAP-060, MAP-062, MAP-069 |
+| SI-03 | Layer list and overlays | `web/src/live/layers.ts`, `web/src/live/overlays.ts`, `web/src/live/world.ts` | none open. WS-GOLF and WS-COURTS are on main | MAP-002, MAP-012, MAP-016, MAP-017, MAP-020, MAP-028, MAP-034, MAP-035, MAP-036, MAP-037, MAP-038, MAP-052, MAP-057, MAP-068 |
+| SI-04 | Height of the ground | `height()` and `drape()` in `tools/bake/bake.py`, `web/src/engine/tiles.ts`, `web/src/engine/finer.ts`, `cities/kelowna/bake/terrain.py` | WS-NORTHEND, WS-BEACHES. WS-KETTLE's unfinished change was left out of main | MAP-006, MAP-012, MAP-014, MAP-019, MAP-028, MAP-038, MAP-045, MAP-058, MAP-071 |
 | SI-05 | Shared numbers | Ground types, prop kinds, wall colours, street bits | none open. Settled by the release of 25 December; a new number goes into `SHARED-NUMBERS.md` first | MAP-011, MAP-014, MAP-015, MAP-016, MAP-024, MAP-033 |
 | SI-06 | Bake settings and hooks | `tools/bake/bake.py`, `tools/bake/detail.py`, `cities/kelowna/bake.json`, `cities/kelowna/bake/opendata.py` | WS-NORTHEND, WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-011, MAP-013, MAP-015, MAP-031, MAP-033, MAP-040, MAP-058, MAP-059 |
 | SI-07 | Outdoors data | `cities/kelowna/static/city/outdoors.json`, `tools/bake/outdoors.py`, `web/src/live/outdoors.ts` | none open. WS-COURTS made it, on main | MAP-018, MAP-019, MAP-020, MAP-021, MAP-023, MAP-024, MAP-062 |
 | SI-08 | The city's own lists | `cities/kelowna/places/`: views and landmarks, a file for each neighbourhood; `cities/kelowna/city.json`: credits, labels | WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-004, MAP-011, MAP-017, MAP-018, MAP-022, MAP-047, MAP-049, MAP-059, MAP-060, MAP-064 |
-| SI-09 | Water and lake level | `web/src/engine/water.ts`, `web/src/live/docks.ts`, `tools/bake/beach.py` | WS-BEACHES. WS-COURTS and WS-MISSION are on main | MAP-014, MAP-018, MAP-028, MAP-029, MAP-038 |
+| SI-09 | Water and lake level | `web/src/engine/water.ts`, `web/src/live/docks.ts`, `tools/bake/beach.py` | WS-BEACHES. WS-COURTS and WS-MISSION are on main | MAP-014, MAP-018, MAP-028, MAP-029, MAP-038, MAP-071, MAP-073 |
 | SI-10 | Drawing of ground, trees and buildings | `web/src/engine/ground.ts`, `props.ts`, `buildings.ts`, `trees.ts` | WS-BEACHES (`ground.ts`). The others are on main | MAP-012, MAP-015, MAP-024, MAP-031, MAP-033, MAP-040, MAP-046, MAP-053 |
 | SI-11 | Source records | `shared/model.ts`, `cities/kelowna/registry/sources.json` | the Rail Trail branch adds a file beside it. WS-GOLF is on main | MAP-049, MAP-050, MAP-051, MAP-052 |
 | SI-12 | Tours | `web/src/live/tours.ts`, `cities/kelowna/static/city/tours/tours.json` | `claude/nice-newton-yh9198` (Rail Trail) | MAP-009, MAP-019, MAP-020, MAP-044, MAP-047 |
@@ -387,6 +426,11 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | MAP-059 | The Province's boundaries and names answered on 25 December 2026; terms not read. Municipal neighbourhood outlines: not tested (OPP-002, OPP-402) |
 | MAP-060 | Photographs with an open licence: found by a search on Wikimedia Commons, licences not read file by file |
 | MAP-062 | Places to eat and stay: not counted, and not checked for places that have closed. HelloBC accommodation: open, 193 records, quality not tested |
+| MAP-068 | Height of the base and top of low cloud: no source opened |
+| MAP-069 | Water temperature of the lakes: a lead, not opened |
+| MAP-071 | What the high water of 2017 reached: not looked for |
+| MAP-072 | Whether firefighting aircraft are in the feed: not known before a fire season |
+| MAP-073 | Level, age and extent of the glacial lake: no source opened |
 
 ## Decisions for the user
 
@@ -397,7 +441,7 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | PD-03 | Who writes and answers for each shared file, above all search, the layer list and the place card? | **Answered by the user on 25 December 2026**: whichever of Q004, Q005 and Q006 is in progress owns them while it lasts, and gives them back when it ends. How is in the [work queue](WORK-QUEUE.md#who-holds-the-shared-files) | nothing now |
 | PD-04 | Switch GitHub Issues on for this repository? | **Answered by the user on 25 December 2026**: yes. They are on, with six first tasks. See the [work queue](WORK-QUEUE.md#github-issues) | nothing now |
 | PD-05 | Which utilities may be shown, and in how much detail? | Safety of infrastructure, and owners' wishes | MAP-037 |
-| PD-06 | Should flood maps and "what if" scenarios be shown to the public, and in what words? | People may act on them | MAP-038, MAP-048 |
+| PD-06 | Should flood maps and "what if" scenarios be shown to the public, and in what words? | People may act on them | MAP-038, MAP-048, MAP-071 |
 | PD-07 | Which development projects are shown, and how current must they be? | Out-of-date status misleads; applicants are people | MAP-039 |
 | PD-08 | What should street level be? | Several very different and costly answers | MAP-046 |
 | PD-09 | Which stories are told, by whom, and with whose permission? | Includes syilx Okanagan history and names, and the people who lost homes to fire | MAP-047, and texts in MAP-016, MAP-022, MAP-031 and MAP-041 |
