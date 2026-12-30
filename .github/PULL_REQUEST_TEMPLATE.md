@@ -11,7 +11,7 @@
 
 ## Workstream, and who asked for it
 
-<!-- living-okanagan only: WS-NAME, and the user's yes to this pull request. A map release needed: yes or no. -->
+<!-- living-okanagan only: WS-NAME, and the user's yes to the work, which covers its pull request. A map release needed: yes or no. -->
 
 ## Checked
 

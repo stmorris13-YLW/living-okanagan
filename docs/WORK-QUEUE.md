@@ -91,6 +91,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q080 | The creek and its watershed, on river gauge cards | MAP-028 | implementation | review | authorised by the user, 29 December 2026: the creek and the size of its watershed on river gauge cards (docs/WATERSHEDS-ASSESSMENT.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
 | Q081 | Water quality of the lakes | MAP-029 | implementation | review | authorised by the user, 29 December 2026: the Province's results tested first, then a card for each of the five lakes only if they hold up (docs/WATER-QUALITY-ASSESSMENT.md); links to the yearly reports if the host is not approved. The user approved the host coms.api.gov.bc.ca the same day; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
 | Q082 | Sources for the landmarks of the beaches, Pandosy, the Mission and Kettle Valley | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the third part of MAP-064, the sources found for 35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley, and three cards corrected by them; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/four-areas-sources` | Q071 |
+| Q083 | Kinsmen without sand, and the washrooms at Tugboat Bay as washrooms, in the map itself | MAP-064 | implementation | review | authorised by the user, 30 December 2026: prepare the three fixes on a new branch from main, without baking or publishing a map; to be asked again before any pull request; no merge, no map release; branch `claude/shore-map-fixes` | Q082 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -1680,6 +1681,24 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: the third part of MAP-064, the sources found for 35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley, and three cards corrected by them; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/four-areas-sources` |
 | Accepted when | the criteria of MAP-064 are met for the 59: named, or on the list of those not found |
 | Handover | the entry of WS-FOURAREAS, and [LANDMARK-SOURCES.md](LANDMARK-SOURCES.md) |
+
+### Q083
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-064 |
+| Objective | The map shows at Kinsmen Park and at Tugboat Bay what the cards there say |
+| Outcome | the bake draws no band of sand at Kinsmen Park; the model on the washrooms at Tugboat Bay has their name and no serving windows |
+| Priority | P2 |
+| Depends on | Q082 |
+| Workstreams | WS-SHOREFIXES. WS-MISSION, paused, has changed `cities/kelowna/bake/landmarks.py`, not these files |
+| Before starting | fetch; look at the branches that change `cities/kelowna/bake/` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 30 December 2026: prepare the three fixes on a new branch from main, without baking or publishing a map; to be asked again before any pull request; no merge, no map release; branch `claude/shore-map-fixes` |
+| Accepted when | the next map release shows it, looked at on screen, and the two cards no longer call their drawing wrong |
+| Handover | the entry of WS-SHOREFIXES |
 
 ## Conflicts found, for the user to settle
 

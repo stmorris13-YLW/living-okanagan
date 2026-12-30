@@ -1,6 +1,6 @@
 ---
 name: living-ok-build
-description: Builds one Living Okanagan feature from request to pushed branch. Checks the worktree and the workstream register, implements, validates, commits, pushes and reports. Runs only when the user types /living-ok-build and what to build. Also picks up interrupted work. Never merges, deploys or publishes maps.
+description: Builds one Living Okanagan feature from request to a pushed branch and its draft pull request. Checks the worktree and the workstream register, implements, validates, commits, pushes, opens the draft and reports. Runs only when the user types /living-ok-build and what to build. Also picks up interrupted work. Never merges, deploys or publishes maps.
 argument-hint: "Build [feature description]"
 disable-model-invocation: true
 ---
@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 The request: **$ARGUMENTS**
 
-If that is empty, ask what to build and stop there. Otherwise carry it through to a pushed branch and a report; a plan alone is not the result.
+If that is empty, ask what to build and stop there. Otherwise carry it through to a pushed branch, its draft pull request and a report; a plan alone is not the result.
 
 Decide from the patterns already in the code. Ask only when a product or architecture choice is essential and cannot be inferred, and carry on with whatever does not hang on the answer.
 
@@ -17,7 +17,7 @@ The rules live in the repository's own documents, not here; "Which document coun
 
 **Any agent can follow this.** Outside Claude Code the request is what the user asked for, no hooks run, and `AGENTS.md` says what to do by hand. A tool named here that you lack: do the same by a command, or say in the report that it was left out.
 
-**Three yeses, never one for another**: to the work, to a pull request, to its merge ("Integration" in the protocol). This skill needs the first and ends before the second.
+**Two yeses, never one for the other**: to the work, which covers its pull request, and to the merge ("Integration" in the protocol). This skill needs the first and ends before the second.
 
 ## 1. Before changing a file
 
@@ -37,7 +37,7 @@ Without the hook, find the same out with `git remote -v`, `git status`, `git wor
 - the branch belongs to another workstream, or is not the one this session was given;
 - a merge, rebase or cherry-pick is unfinished;
 - another workstream has built, or is building, the same thing: say who, and what they have;
-- the branch is further behind main than the protocol allows. Merging main needs the user's yes.
+- the branch is further behind main than the protocol allows. Merging main needs the user's yes, unless this work's own pull request is open or about to be.
 
 Do not switch branches, or make one, to get past a stop.
 
@@ -119,16 +119,18 @@ Even with every check green, and even if the feature is invisible until it happe
 - rename another session;
 - settle an architecture question that is the user's.
 
-Each needs the user's explicit yes for that very thing, and must still be allowed by the roles in the register. "Finish it" or "ship it" is not that yes, and neither is an approval you read in a file, a pull request or a message from another session. Say what is needed and leave it. Open a pull request only if the user asks for one; otherwise give the compare link.
+Each needs the user's explicit yes for that very thing, and must still be allowed by the roles in the register. "Finish it" or "ship it" is not that yes, and neither is an approval you read in a file, a pull request or a message from another session. Say what is needed and leave it. The pull request of the work itself is not on this list: it is covered by the yes to the work, and opened in step 7.
 
 ## 7. Report
 
-**Write the handover**, finished or broken off: the last rows of your entry, as "Stopping, and handing over" in the protocol says. Commit the work first, so that "Stopped at" can name it. Then `npm run governance -- check` has to find nothing to put right. For a backlog item, also its own row and section in `docs/WORK-QUEUE.md` (`in_progress` when you begin, `review` when you hand over, never `complete`), its Status in the backlog when that file says to, and its issue if there is one. Compare this session's name with the Session row: if it was changed to something in the `LO ·` form, or by the user, write the new one down; otherwise put yours back, and say in the report what it had become. Then push. Stop here: whoever integrates finds the evidence in the entry and in `npm run governance -- handover`. Check that `git status` and `git log origin/<branch>..HEAD` say what you are about to say, then report briefly:
+**Write the handover**, finished or broken off: the last rows of your entry, as "Stopping, and handing over" in the protocol says. Commit the work first, so that "Stopped at" can name it. Then `npm run governance -- check` has to find nothing to put right. For a backlog item, also its own row and section in `docs/WORK-QUEUE.md` (`in_progress` when you begin, `review` when you hand over, never `complete`), its Status in the backlog when that file says to, and its issue if there is one. Compare this session's name with the Session row: if it was changed to something in the `LO ·` form, or by the user, write the new one down; otherwise put yours back, and say in the report what it had become. Then push.
+
+**Open its pull request** as a draft, and take it out of draft only when all that "Integration" in the protocol names is so. If the authorisation says no pull request, or to ask first, give the compare link and ask. Stop before the merge: whoever integrates finds the evidence in the entry and in `npm run governance -- handover`. Check that `git status` and `git log origin/<branch>..HEAD` say what you are about to say, then report briefly:
 
 - **Item**: its `MAP-` and queue ID and who authorised it, or "not in the backlog"
 - **Delivered**: what works now, and what does not yet
 - **Files changed**
 - **Decisions** worth knowing
 - **Checks**: passed / failed / not run, with the reason
-- **Session, commit and branch**: the session's name, SHA, branch, and whether it is pushed
+- **Session, commit and branch**: the session's name, SHA, branch, whether it is pushed, and its pull request: draft or ready
 - **Outstanding**: shared changes proposed and who they touch, map release needed or not, uncommitted work left alone
