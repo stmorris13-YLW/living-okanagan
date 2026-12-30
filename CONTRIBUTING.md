@@ -19,7 +19,7 @@ and their reasons are in [docs/WORKTREE-PROTOCOL.md](docs/WORKTREE-PROTOCOL.md).
 - **Validate.** `npm run typecheck`, `CITY=kelowna npm test`, `CITY=kelowna npm run build`; when shared code changed, `npm test` and `npm run build` too.
   `npm run governance -- risk` says what your changes call for.
 - **Say what changed.** What people would notice goes in a file of its own in [docs/changes/](docs/changes), never in `CHANGELOG.md`: there every two pull requests met.
-- **Hand over.** Update your entry, down to its last rows. `npm run governance -- check` says what is missing; the same check runs on the pull request.
+- **Hand over.** Update your entry, down to its last rows. `npm run governance -- check` says what is missing. The same check runs on the pull request; with `--pr` it judges as it will once that is ready.
 - **Ask for integration.** Fetch, merge main if it has moved, run the checks again, and open a pull request to `main` that says what it does to other cities and whether it needs a map
   release. Never push to `main`.
 - **Before you call a pull request ready**, look again whether it can merge, as others may have merged since: `git fetch origin main && git merge-tree --write-tree --name-only origin/main HEAD`. It changes nothing, and judges what you have committed.
