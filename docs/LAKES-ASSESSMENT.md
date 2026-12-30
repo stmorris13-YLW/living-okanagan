@@ -333,6 +333,8 @@ Today about fifteen files ask for a lake's level, each in its own way. Some take
 
 **Each step needs a yes of its own**, and each release another.
 
+**Built on 30 December 2026 ([Q101](WORK-QUEUE.md#q101)): step 9, and of step 2 what the page tells.** `lakeBy()` in `web/src/live/shores.ts` says which lake a place is near, within 5 km of its shore, and how high that lake stands. The coarse outlines are `shores` in `city.json`. A card names the lake its height is above; in the hills, and near Skaha Lake, only the height above the sea is told. The marinas of Skaha, Kalamalka and Wood lakes no longer show Okanagan Lake's reading. **Not changed, on purpose:** docks and boats still ask the tile for the water it draws. Kalamalka Lake is drawn 1 m too high, and a dock at its true level would lie under water. That part of step 2 goes with steps 4 and 6.
+
 | Step | Files | Interfaces | Map release |
 |---|---|---|---|
 | 1. The list and the function in the bake, with no lake entered. Nothing looks different | `shared/city.ts`, `tools/bake/geo.py`, `tools/bake/bake.py`, tests | SI-06, SI-09 | no |

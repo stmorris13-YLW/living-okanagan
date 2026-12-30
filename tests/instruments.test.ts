@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { faded } from '../web/src/ui/age.ts';
 import { chipOf } from '../web/src/ui/chips.ts';
 import { digits, extent, isTrace } from '../web/src/ui/spark.ts';
-import { against, airStory, instruments, ticks } from '../web/src/ui/readings.ts';
+import { against, airStory, airTold, instruments, ticks } from '../web/src/ui/readings.ts';
 import { span, tint } from '../web/src/live/warmth.ts';
 import { run } from '../web/src/live/wind.ts';
 import { layerOfEntity } from '../web/src/live/layers.ts';
@@ -12,6 +13,11 @@ const e = (kind: Entity['kind'], source: string, props: object): Entity => ({ id
 describe('what is written beside an instrument', () => {
   it('is its first reading, its own words, or nothing', () => {
     expect(chipOf(e('gauge', 'g', r(1.9, 'm³/s')))).toEqual({ text: '1.9 m³/s' }); expect(chipOf(e('gauge', 'g', { ...r(4.58, 'm'), chip: '' }))).toBeNull(); expect(chipOf(e('sensor', 's', { ...r(2, ''), chip: 'AQHI 2' }))).toEqual({ text: 'AQHI 2' }); expect(chipOf(e('bus', 'b', r(1, 'm')))).toBeNull(); expect(chipOf(e('sensor', 's', r(7, '')))).toBeNull();
+  });
+  it('says how old it is once it is over two hours old, by the reading itself where that has a time of its own', () => {
+    const H = 3600e3, g = e('gauge', 'g', r(1.9, 'm³/s')); expect(chipOf(g, 2 * H)).toEqual({ text: '1.9 m³/s' }); expect(chipOf(g, 3 * H)).toEqual({ text: '1.9 m³/s', old: '3 h' }); expect(chipOf(g)).toEqual({ text: '1.9 m³/s' });
+    const own = { ...g, t: 5 * H, props: { readings: [{ name: 'x', value: 1.9, unit: 'm³/s', t: 0 }] } as Entity['props'] }; expect(chipOf(own, 5 * H)!.old).toBe('5 h'); expect(chipOf({ ...g, t: 5 * H }, 5 * H)!.old).toBeUndefined();
+    expect(faded(0, 49 * H)).toBe('2 d'); expect(faded(0, 3 * H, 9 * H)).toBe('3 h');   // a time in the future is no time
   });
   it('points an arrow where the wind blows to, once there is some', () => { const c = chipOf(e('sensor', 's', { ...r(3, '°C'), met: { mps: 8.6, deg: 180 } }))!; expect(c.to).toBe(0); expect(c.wind).toBe(METRIC ? '31' : '19'); expect(chipOf(e('sensor', 's', { ...r(3, '°C'), met: { mps: 1, deg: 180 } }))!.to).toBeUndefined(); });
 });
@@ -24,6 +30,11 @@ describe('the instruments panel', () => {
   const m = (name: string, y: number, c: number) => ({ id: name, name, x: 0, z: 0, y, c });
   it('says which way up the air is', () => {
     const low = [m('A', 350, -8), m('B', 400, -7), m('C', 450, -7)]; expect(airStory([...low, m('D', 1500, 1), m('E', 1800, 2)])).toMatch(/^Upside down/); expect(airStory([...low, m('D', 1500, -14), m('E', 1800, -16)])).toMatch(/^Colder with height/); expect(airStory([...low, m('D', 1500, -7), m('E', 1800, -7)])).toMatch(/^About the same/); expect(airStory(low)).toMatch(/^From .* at A to .* at [BC]\.$/);
+  });
+  it('leaves out of the sentence what is too old, and says how many that is', () => {
+    const l = [m('A', 350, -8), m('B', 400, -7), m('C', 450, -7), m('Old', 1800, 9)], old = (...n: string[]) => (q: { name: string }) => n.includes(q.name); expect(airTold(l, old())).toEqual([airStory(l)]);
+    expect(airTold(l, old('Old'))).toEqual([airStory(l.slice(0, 3)), expect.stringMatching(/^One reading is over two hours old: .*not in what is said above/)]); expect(airTold(l, old('Old', 'A'))).toEqual([expect.stringMatching(/^2 readings are .*are too few/)]);
+    const hill = [m('H', 1250, -6), m('I', 1400, -7), m('J', 1900, -10)]; expect(airTold([...l.slice(0, 2), ...hill], old('A', 'B')).join(), 'no hill is called the valley floor').not.toMatch(/valley floor/);
   });
   it('compares with what is usual', () => { expect([0.5, 2, 9].map((v) => against(v, [1, 3])!.word)).toEqual(['below usual', 'usual', 'above usual']); expect(against(1)).toBeNull(); });
   it('has round marks on its axes', () => { expect(ticks(-9.2, -1.5)).toEqual([-8, -6, -4, -2]); expect(ticks(300, 1900, 4)).toEqual([500, 1000, 1500]); });

@@ -9,7 +9,7 @@ Vernon, Coldstream, Lumby, Lavington and the communities round them, to the nort
 | Areas | 30: Okanagan 1, The Commonage, Ellison Landing, Harwood, Roxborough by the Creek, North Vernon, Amblands, BX Creek Estates, Blue Jay, Foothills, Kedleston, Lumby, Lavington, Parker Cove, Adventure Bay, Middleton Mountain, Beachcomber Bay, Bella Vista West, Bella Vista, West Vernon, Mission Hill, Okanagan Landing, The Cliffs, The Terraces, Polson, Alexis Park, Downtown Vernon, East Hill, Predator Ridge, Coldstream |
 | Why these | All 30 areas lie in the Regional District of North Okanagan, but for 45% of Parker Cove. Most lie in Vernon or Coldstream; Lumby and Kedleston are mostly outside a municipality |
 | Places that are no area | Swan Lake, Kalamalka Lake Park and Kekuli Bay (provincial parks), Ellison Provincial Park, Priest's Valley 6 and Swan Lake 4 (reserves), Blue Springs (a locality east of Lumby) |
-| On the map now | Views of Vernon, Downtown Vernon, Rattlesnake Point, Okanagan Landing, Predator Ridge and Lumby. 18 landmark cards: fifteen in and round Vernon (Q015) and three of the Okanagan Rail Trail. 132 courts and pitches, 8 golf courses, 8 makers of drink, 11 campgrounds, 3 marinas, 8 water gauges, and 61 named trails that pass through |
+| On the map now | Views of Vernon, Downtown Vernon, Rattlesnake Point, Okanagan Landing, Predator Ridge and Lumby. 18 landmark cards: fifteen in and round Vernon (Q015) and three of the Okanagan Rail Trail. Cards for 10 public beaches and 3 boat launches in Vernon, Coldstream and Kalamalka Lake Park (Q100), with a view of Kalamalka Lake's north end. 132 courts and pitches, 8 golf courses, 8 makers of drink, 11 campgrounds, 3 marinas, 8 water gauges, and 61 named trails that pass through |
 | Finished work on main | Golf courses (WS-GOLF), courts, trails and marks (WS-COURTS), the north end of the Rail Trail with its cards (WS-RAILTRAIL), live buses of Vernon's system |
 | On other branches | none |
 | Workstreams | WS-GOLF, WS-COURTS and WS-RAILTRAIL have finished work here. WS-VERNON has written a [list of landmarks](../VERNON-LANDMARKS.md), nineteen with the four that the user added, and built fifteen cards and three views (Q015, on main) |
@@ -114,7 +114,7 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Dimensions | A, D |
 | Backlog | MAP-014, MAP-017, MAP-022 |
 | On the map now | The lake with its gauge, one view, and the Rail Trail along its west shore with cards by WS-RAILTRAIL |
-| Missing or weak | Kalamalka Lake Park, Kekuli Bay, Cougar Canyon, lookouts and beaches as places with cards; how deep the lake is and why its colour changes |
+| Missing or weak | Kekuli Bay and Cougar Canyon as places with cards that say more than their size (the beaches have theirs, Q100); how deep the lake is and why its colour changes |
 | Sources and terms | BC parks (Province of BC, tested); water level gauge, in use |
 | Accuracy | Colour of the water is representative |
 | Depends on | Shared with REG-02. WS-RAILTRAIL holds the trail. SI-08, SI-09 |

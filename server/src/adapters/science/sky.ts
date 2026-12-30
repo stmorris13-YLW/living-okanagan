@@ -127,7 +127,7 @@ const astronomy = defineAdapter({
 
 function build(now: number): CityEvent[] {
   const ev: CityEvent[] = [], midnight = now - (now % 864e5);
-  const push = (key: string, t: number, title: string, detail: string, severity: 0 | 1 | 2, end = t + 3600e3, props: Record<string, unknown> = {}) => ev.push({ id: `astronomy:${key}`, kind: 'astronomy', source: 'astronomy', title, detail, place: SKY, t: midnight, start: t, end, severity, basis: 'scheduled', expires: end + 6 * 3600e3, props });
+  const push = (key: string, t: number, title: string, detail: string, severity: 0 | 1 | 2, end = t + 3600e3, props: Record<string, unknown> = {}) => ev.push({ id: `astronomy:${key}`, kind: 'astronomy', source: 'astronomy', title, detail, place: SKY, t: midnight, start: t, end, severity, basis: 'estimated' /* worked out from orbits, and announced by nobody */, expires: end + 6 * 3600e3, props });
   for (let t = midnight - 864e5; t < midnight + 400 * 864e5; t += 864e5) for (let q = 0; q < 4; q++) {
     const g = (x: number) => ((elongation(x) - q * 90 + 540) % 360) - 180; const a = g(t); if (!(a <= 0 && a > -30 && g(t + 864e5) > 0)) continue;
     const x = Math.round(crossing(elongation, q * 90, t, t + 864e5) / 60e3) * 60e3, dist = moonEcl(x).distKm;

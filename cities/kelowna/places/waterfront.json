@@ -6,7 +6,7 @@
   ],
   "landmarks": [
     {"name": "Waterfront Park", "kind": "Park", "at": [-156, 643], "km": 2.6, "link": ["City of Kelowna, open data", "https://opendata.kelowna.ca/"]},
-    {"name": "Downtown Marina", "kind": "Marina", "at": [-251, -26], "km": 1.8, "about": "Its owner has 68 slips to let by the hour or the day. The boats are representative: which berths are full is not published.", "link": ["Westcorp", "https://www.westcorp.net/lifestyle/kelowna/downtown-marina-2/"]},
+    {"name": "Downtown Marina", "kind": "Marina", "at": [-251, -26], "km": 1.8, "about": "Its owner has 68 slips to let by the hour or the day. The boats are simulated: which berths are full is not published.", "link": ["Westcorp", "https://www.westcorp.net/lifestyle/kelowna/downtown-marina-2/"]},
     {"name": "Kelowna Yacht Club", "kind": "Marina and clubhouse", "at": [-50, 265], "km": 2.2, "link": ["Kelowna Yacht Club", "https://kelownayachtclub.com/"]},
     {"name": "Kerry Park", "kind": "Park", "at": [-165, -40], "km": 1.2, "link": ["City of Kelowna, open data", "https://opendata.kelowna.ca/"]}
   ]

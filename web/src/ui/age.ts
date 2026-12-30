@@ -3,6 +3,8 @@ import { ago } from './dom.ts';
 
 /** How old a reading may be before the line at the top gives its age: the stations report each hour. */
 export const OLD = 90 * 60e3;
+/** How old a figure on the map or in a list of instruments may be before it fades and says its age. */
+export const FADES = 2 * 3600e3;
 /** After this long without a newer one, what the snow stations said is no longer told as a figure. The snow stays drawn. */
 export const OLD_SNOW = 12 * 3600e3;
 /** After this long without an answer, a map with no warnings on it no longer means that there are none. */
@@ -10,6 +12,8 @@ export const OLD_WARNINGS = 2 * 3600e3;
 
 /** ", 2 h ago" in words, for a reading that is not of this hour; nothing for one that is, or whose time is not known. */
 export const told = (at: number | null | undefined, now: number) => (at != null && now - at > OLD ? `${ago(now - at)} ago` : '');
+/** "3 h" for a figure that has faded, nothing for one that is fresh. A figure that has a time of its own is judged by that, not by the newest thing its instrument said. */
+export const faded = (t: number, now: number, own?: number) => { const at = own !== undefined && own <= now ? Math.min(own, t) : t; return now - at > FADES ? ago(now - at) : ''; };
 /** What an instrument reads, and how old that is where it is older than the newest thing the instrument said: its card tells the age of that one alone. */
 export const reading = (r: { value: unknown; unit?: string; t?: number }, now: number) => `${r.value}${r.unit ? ' ' + r.unit : ''}${r.t !== undefined && r.t <= now ? `, read ${ago(now - r.t)} ago` : ''}`;
 /** The oldest of the readings that one line is made of. */
