@@ -3,11 +3,13 @@ import type { Entity } from '../../../../shared/model.ts';
 import { CITY } from '../../../../shared/city.ts';
 import { trace, type Trace } from './_trace.ts';
 import USUAL from './_usual.json' with { type: 'json' };
+import DRAINS from './_watersheds.json' with { type: 'json' };
 
 /**
  * The valley's water: 25 gauges of the Water Survey of Canada on its lakes, rivers and creeks, each measuring every five minutes
  * and sending it on within the hour. The numbers are as they arrive, before anyone has checked them: ice can lift a level in
- * winter, and a gauge that is being worked on can jump. What is usual for the month comes from each gauge's own past (bake/usual.mjs).
+ * winter, and a gauge that is being worked on can jump. What is usual for the month comes from each gauge's own past (bake/usual.mjs),
+ * and the creek with the size of its watershed from the Province's atlas and the survey's own list (bake/gauges.mjs).
  */
 const B = CITY.bounds, API = `https://api.weather.gc.ca/collections/hydrometric-realtime/items?f=json&limit=10000&skipGeometry=true&properties=STATION_NUMBER,DATETIME,LEVEL,DISCHARGE&bbox=${B.west},${B.south},${B.east},${B.north}&datetime=`;
 const MIN = 60e3, HOUR = 60 * MIN, OLD = 8 * HOUR;
@@ -30,6 +32,7 @@ export const GAUGES: Gauge[] = [
   { id: '08NN019', name: 'Trapping Creek', lat: 49.56537, lon: -119.05196 },
 ];
 type Usual = { of: string; from: number; to: number; months: (number[] | null)[] };
+const ATLAS = ['Freshwater Atlas, Province of British Columbia', 'https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-named-watersheds'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export interface Row { STATION_NUMBER: string; DATETIME: string; LEVEL: number | null; DISCHARGE: number | null }
 type Series = [t: number, level: number | null, flow: number | null][];
@@ -47,7 +50,7 @@ export function merge(held: Map<string, Series>, rows: Row[], now: number): Map<
 export const flow = (v: number) => (v >= 10 ? Math.round(v) : v >= 1 ? Math.round(v * 10) / 10 : v >= 0.01 ? Math.round(v * 100) / 100 : Math.round(v * 1000) / 1000);
 const level = (v: number) => Math.round(v * 100) / 100;
 
-export function gauges(held: Map<string, Series>, now: number, usual: Record<string, Usual> = USUAL as Record<string, Usual>): Entity[] {
+export function gauges(held: Map<string, Series>, now: number, usual: Record<string, Usual> = USUAL as Record<string, Usual>, drains: Record<string, { of?: string; km2?: number; above?: number }> = DRAINS): Entity[] {
   const out: Entity[] = [];
   for (const g of GAUGES) {
     const s = held.get(g.id) ?? [], flows = !g.lake && s.some((x) => x[2] != null && x[0] > now - OLD), col = flows ? 2 : 1, have = s.filter((x) => x[col] != null), last = have.at(-1); if (!last || last[0] < now - OLD) continue;
@@ -61,7 +64,7 @@ export function gauges(held: Map<string, Series>, now: number, usual: Record<str
       props: {
         readings: [{ name, value: show(v), unit }, ...(change === undefined ? [] : [{ name: 'Change in a day', value: flows ? flow(Math.abs(change)) * Math.sign(change) || 0 : Math.round(change * 1000) / 10 || 0, unit: flows ? 'm³/s' : 'cm' }])],
         // a level on a gauge of its own means nothing by itself, so nothing is written beside it on the map
-        ...(flows || zero ? {} : { chip: '' }), ...(span ? { [`Usual in ${MONTHS[month]}`]: `${show(lo)} to ${show(hi)} ${unit}`, usual: [lo, hi] } : {}), trace: t, status: 'As it arrives, not yet checked',
+        ...(flows || zero ? {} : { chip: '' }), ...(span ? { [`Usual in ${MONTHS[month]}`]: `${show(lo)} to ${show(hi)} ${unit}`, usual: [lo, hi] } : {}), ...(drains[g.id] ? { drains: { ...drains[g.id], ...(drains[g.id].of ? { from: ATLAS } : {}) } } : {}), trace: t, status: 'As it arrives, not yet checked',
       },
     });
   }

@@ -1145,7 +1145,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200: 68 creeks that run straight into the Okanagan's lakes and river, and 6 groups of rivers"
   },
-  "limitations": "Drawn from maps at 1:20,000 and thinned to 20 m: near a flat divide the line may lie to one side of it. It says nothing of how much water flows.",
+  "limitations": "Drawn from maps at 1:20,000 and thinned to 20 m: near a flat divide the line may lie to one side of it. It says nothing of how much water flows. The size of the whole watershed on the card of a river gauge is the atlas's too (cities/kelowna/bake/gauges.mjs, read 2026-12-30); the part above the gauge is the Water Survey's.",
   "adapter": "cities/kelowna/bake/watersheds.mjs"
  },
  {
