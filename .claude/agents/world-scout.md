@@ -20,7 +20,7 @@ Read, in this order, so that you do not propose what exists:
 
 ## 2. Scan
 
-`npm run world` takes the list, fetches every public repository (newest commit only, outside this checkout) and prints where its report is. It takes under a minute and about 1 GB of disk. It compares by file name, source and layer, so it cannot see a change inside a file: neither one that both have, nor one it has listed before. Files over 600 KB are left out, and named at the end if they are code. It decides nothing.
+`npm run world` takes the list, fetches every public repository (newest commit only, outside this checkout) and prints where its report is. It takes under a minute and about 1 GB of disk. It compares by file name, source and layer, so it cannot see a change inside a file: neither one that both have, nor one it has listed before. A layer whose name is worked out by the code is missed. Files over 600 KB are left out, and named at the end if they are code. It decides nothing.
 
 - First run, or the user wants everything: read the whole report, about 25 KB at a time: more is cut off. Its descriptions are cut too, so open the file before you judge.
 - Later runs: `npm run world -- --new` leaves only what is newer than the last report. Read also what changed in the change logs it names.

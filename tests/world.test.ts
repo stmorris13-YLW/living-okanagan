@@ -91,7 +91,8 @@ describe('the report', () => {
 
 describe('what reaches the disk', () => {
   const root = mkdtempSync(join(tmpdir(), 'world-')), src = join(root, 'src'), out = join(root, 'out'); afterAll(() => rmSync(root, { recursive: true, force: true }));
-  const sh = (...a: string[]) => execFileSync('git', ['-c', 'user.name=x', '-c', 'user.email=x@x', '-c', 'commit.gpgsign=false', ...a], { cwd: src, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));   // run from a git hook, it would write in that repository
+  const sh = (...a: string[]) => execFileSync('git', ['-c', 'user.name=x', '-c', 'user.email=x@x', '-c', 'commit.gpgsign=false', ...a], { cwd: src, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const put = (f: string, s = '') => { mkdirSync(dirname(join(src, f)), { recursive: true }); writeFileSync(join(src, f), s); };
   it('is the plain text of the repository, and nothing that could speak to an agent or lead elsewhere', async () => {
     mkdirSync(src); sh('init', '-q'); const mine = ['CLAUDE.md', 'é/CLAUDE.md', 'a/agents.md', 'GEMINI.md', '.cursorrules', '.claude/agents/x.md', '.github/copilot-instructions.md', '.mcp.json'];
