@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CityTrees, type Kinds, meets, type Square, unpack } from '../web/src/live/citytrees.ts';
+import { CityTrees, type Kinds, meets, pressed, type Square, unpack } from '../web/src/live/citytrees.ts';
 import { CITY } from '../shared/city.ts';
 import { METRIC } from '../shared/units.ts';
 
@@ -20,10 +20,10 @@ describe('a press on a tree of the city’s list', () => {
   });
   it('fetches nothing before it is asked, the names once, and only the squares that are looked over', async () => {
     const asked = serve({ 'kinds.json': KINDS, '0_0.json': HERE, '-1_0.json': WEST }), c = new CityTrees(), a = look(100, 100, 6); expect(asked).toEqual([]); expect(c.hit(a.o, a.d, a.g, flat)).toBeNull();
-    await Promise.all([c.want(a.g, a.d), c.want(a.g, a.d)]); expect(asked).toEqual(['kinds.json', '0_0.json']); expect(c.want(a.g, a.d)).toBeNull(); const far = look(9000, 9000, 0); expect(c.want(far.g, far.d)).toBeNull();
+    await Promise.all([c.want(a.g, a.d), c.want(a.g, a.d)]); expect(asked).toEqual(['kinds.json', '0_0.json']); expect(c.knows(a.g, a.d)).toBe(true); expect(c.want(a.g, a.d)).toBeNull(); const far = look(9000, 9000, 0); expect(c.want(far.g, far.d)).toBeNull();
     const b = look(-3, 100, 6); await c.want(b.g, b.d); expect(asked).toEqual(['kinds.json', '0_0.json', '-1_0.json']); expect(c.hit(b.o, b.d, b.g, flat)?.trees[0].x).toBe(-3);
   });
-  it('lets the press go on where the list cannot be had, and does not ask again at once', async () => { const asked = serve({}), c = new CityTrees(), a = look(100, 100, 6); await c.want(a.g, a.d); expect(asked).toEqual(['kinds.json']); expect(c.want(a.g, a.d)).toBeNull(); expect(c.hit(a.o, a.d, a.g, flat)).toBeNull(); });
+  it('lets the press go on where the list cannot be had, and does not ask again at once', async () => { const asked = serve({}), c = new CityTrees(), a = look(100, 100, 6); await c.want(a.g, a.d); expect(asked).toEqual(['kinds.json']); expect(c.knows(a.g, a.d)).toBe(false); expect(c.want(a.g, a.d)).toBeNull(); expect(c.hit(a.o, a.d, a.g, flat)).toBeNull(); });
   it('takes the nearest crown, by the eye and not by the ground behind it, and none that is left out close up', async () => {
     serve({ 'kinds.json': KINDS, '0_0.json': HERE }); const c = new CityTrees(), a = look(100, 100, 6); await c.want(a.g, a.d); const h = c.hit(a.o, a.d, a.g, flat)!; expect(h.trees.map((t) => t.k)).toEqual([0, 2]); expect(h.dist).toBeGreaterThan(70); expect(h.dist).toBeLessThan(82); expect(c.hit(a.o, a.d, a.g, flat, 90)).toBeNull(); const b = look(110, 100, 6); expect(c.hit(b.o, b.d, b.g, flat)).toBeNull();
   });
@@ -35,4 +35,17 @@ describe('a press on a tree of the city’s list', () => {
       const s = c.card(c.hit(b.o, b.d, b.g, flat)!.trees)!.card!(); expect(s.text).toBe('Recorded by the City. The record names no species.'); expect(s.rows![2]).toEqual(['Trunk', 'not recorded']);
     } finally { delete (CITY as { treelist?: unknown }).treelist; }
   });
+});
+
+describe('a press whose list comes late', () => {
+  /** a press at 0: the list comes after `after` ms, `lies` is what is there without it, and `moved` is when the visitor does something else */
+  const press = async (after: number | null, o: { lies?: boolean; tree?: boolean; moved?: number } = {}) => {
+    vi.useFakeTimers(); const log: string[] = []; let open = false, t = 0; const has = () => after === null || t >= after, tick = setInterval(() => { t += 100; }, 100);
+    const p = pressed(after === null ? null : new Promise((r) => setTimeout(r, after)), { open: () => { open = !!o.lies || (has() && o.tree !== false); log.push(open ? 'opened' : 'nothing'); }, empty: () => !open, still: () => o.moved === undefined || t < o.moved, found: () => has() && o.tree !== false, looking: () => log.push('looking'), none: () => log.push('none') });
+    await vi.advanceTimersByTimeAsync(10000); await p; clearInterval(tick); vi.useRealTimers(); return log;
+  };
+  it('opens at once with the list, and after a short wait too', async () => { expect(await press(null)).toEqual(['opened']); expect(await press(500)).toEqual(['opened']); });
+  it('says that it looks, and opens the tree when the list has come', async () => { expect(await press(5000)).toEqual(['nothing', 'looking', 'opened']); });
+  it('keeps what else lay there, and says so where no tree stands', async () => { expect(await press(5000, { lies: true })).toEqual(['opened']); expect(await press(5000, { tree: false })).toEqual(['nothing', 'looking', 'none']); });
+  it('leaves a visitor alone who has gone on', async () => { expect(await press(5000, { moved: 3000 })).toEqual(['nothing', 'looking']); expect(await press(5000, { moved: 500 })).toEqual([]); });
 });

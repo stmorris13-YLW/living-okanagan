@@ -69,6 +69,7 @@ export class Outdoors {
   private photos = new Photos();
   /** When fruit is usually ripe, for the card of a farm or a market: the first card that asks fetches the list. */
   ripe(p: Poi): Ripe | null { if (!layer(FARMS) || !(p.sort === 'farm' || !p.sort && /market|orchard/i.test(p.n))) return null; void this.want('farm'); return this.later.farm.of.ripe(p); }
+  /** whether some of them are still on their way */ busy(): boolean { return Object.values(this.later).some((l) => l.of.busy); }
   /** what has come of them, for the search and for links */
   lates(): Poi[] { return Object.values(this.later).flatMap((l) => l.of.poi()); }
   file: OutdoorsFile | null = null; trails: Trails | null = null; private courts: Courts | null = null; private docks: Docks | null = null; private source: From = MAP;

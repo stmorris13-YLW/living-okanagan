@@ -256,7 +256,7 @@ first six in the last steps of its bake; copy and adapt its scripts.
 | Years | `years/meta.json`, `years/<kind>/<tx>_<ty>.bin.gz` | A slider in the time panel shows the city as it stood in a year | `cities/boston/bake/years.ts` (needs the records) |
 
 An overlay's lines may say what they are. In its file, `list` has the things and `who`, for each line, the numbers of its own; with a `card` in `o/meta.json` a press on one opens a card. `slot` and `dash` draw a layer beside its road and broken,
-and `key` in `o/meta.json` makes a key to several that are read together. All of it may be left out: Boston's have none.
+and `key` in `o/meta.json` makes a key to several that are read together. `keys` is a list of more of them; one without `often` says nothing of how often. All of it may be left out: Boston's have none.
 
 The formats are described at the top of `web/src/live/records.ts`, `overlays.ts`, `pastmaps.ts`, `future.ts`, `burned.ts` and `tours.ts`. Each layer has its own
 version, so it can be rebuilt and deployed without touching the tiles; `deploy/push.sh` sends what changed. The letters

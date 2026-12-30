@@ -120,7 +120,7 @@
   "layers": {
     "groups": [
       { "name": "Getting around", "ids": ["bus", "busstops", "air", "sea", "traffic", "roads", "construction", "cameras"] },
-      { "name": "Cycling", "ids": ["o:cycletracks", "o:bikelanes", "o:sharedpaths"] },
+      { "name": "Cycling", "ids": ["o:cycletracks", "o:sharedpaths", "o:unpavedpaths", "o:bikelanes"] },
       { "name": "Between the towns", "ids": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday", "o:net-railtrails", "o:net-airports", "o:net-nodes"] },
       { "name": "Weather & sky", "ids": ["weatheralerts", "weatherstations", "radar", "clouds", "wind", "warmth", "airquality", "sky", "infra"] },
       { "name": "Lakes & creeks", "ids": ["waterlevels", "docks", "creeks", "o:watersheds", "o:divides"] },
@@ -134,6 +134,7 @@
     "hide": ["subway", "lightrail", "commuter", "stations", "transitalerts", "groundwater", "buoys", "marine", "speed", "bikes", "ev", "crashes", "counters", "sports", "stage", "culture", "community", "venues", "art", "311", "dev", "meetings", "outages", "safety"],
     "presets": [
       { "name": "Getting around", "on": ["bus", "air", "sea", "roads", "construction", "cameras"] },
+      { "name": "By bicycle", "on": ["o:cycletracks", "o:sharedpaths", "o:unpavedpaths", "o:bikelanes", "o:net-railtrails"] },
       { "name": "Winter", "on": ["snowstations", "lifts", "runs", "roads", "cameras", "weatherstations"] },
       { "name": "Weather", "on": ["weatherstations", "radar", "wind", "airquality", "waterlevels", "snowstations"] },
       { "name": "A day out", "on": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps", "docks", "markets"] },

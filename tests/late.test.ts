@@ -12,3 +12,8 @@ it('is asked for again at once by a link, and twice', async () => {
   await l.load(done, true); expect(f).toHaveBeenCalledTimes(3);
 });
 it('is fetched once for two who ask together', async () => { const f = answers(true, true), l = new L(); await Promise.all([l.load(() => {}), l.load(() => {}, true)]); expect(f).toHaveBeenCalledTimes(1); });
+it('is busy while it is on its way, and no longer when it has come or was refused', async () => { answers(false, true); const l = new L(); expect(l.busy).toBe(false); const p = l.load(() => {}); expect(l.busy).toBe(true); await p; expect(l.busy).toBe(false); const q = l.load(() => {}, true); expect(l.busy).toBe(true); await q; expect(l.busy).toBe(false); expect(l.file).toEqual([1]); });
+it('is waited for by the search while a link asks again soon after a failure: else the search would ask and ask', async () => {
+  let give = () => {}; vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new Error('refused')).mockImplementation(() => new Promise((r) => { give = () => r({ ok: true, json: async () => [1] }); })));
+  const l = new L(); await l.load(() => {}); void l.load(() => {}, true); expect(l.busy).toBe(true); let settled = false; const p = l.load(() => {}).then(() => { settled = true; }); await new Promise((r) => setTimeout(r, 5)); expect(settled).toBe(false); give(); await p; expect(l.file).toEqual([1]);
+});
