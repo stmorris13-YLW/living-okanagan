@@ -19,14 +19,14 @@ export function branches(f) {
     const prs = (f.pulls ?? []).filter((p) => p.head === b.name), work = b.onMain === false && b.related === true, came = prs.some((p) => p.merged);
     // What the inventory adds. `candidate` is no permission and no class: it says only that nothing here speaks against deleting the
     // branch, if the user says so for it by name. A branch with work that main lacks, an open pull request or unfinished work is never one.
-    const as = (key, why, ask) => ({ ...b, id: e?.id, class: BRANCH[key], key, why, ask, pulls: f.pulls ? prs.map((p) => p.number) : null, work, candidate: key === 'merged' && b.onMain === true && b.ahead === 0 && (!b.fresh || came) && !ask && !pr && (!e || e.done) && !!f.pulls });
+    const as = (key, why, ask) => ({ ...b, id: e?.id, class: BRANCH[key], key, why, ask, pulls: f.pulls ? prs.map((p) => p.number) : null, work, candidate: key === 'merged' && !f.shallow && b.onMain === true && b.ahead === 0 && (!b.fresh || came) && !ask && !pr && (!e || e.done) && !!f.pulls });
     if (said) { const key = Object.keys(BRANCH).find((k) => BRANCH[k].toLowerCase() === (said.class ?? '').toLowerCase()); return key ? as(key, `the register: ${said.why ?? 'no reason given'}`) : as('unknown', `the register calls it "${said.class}", which is no class`, 'which class is it?'); }
     if (b.related === null) return { ...as('unknown', 'this clone is shallow, and hides where it left main'), shallow: true };
     if (!b.related) return as('unknown', 'shares no history with main, and the register does not say what it is for', 'what is it for?');
     if (/^abandoned/i.test(e?.f.status ?? '')) return as('abandoned', `${e.id} says so`, 'may it be deleted?');
     if (b.fresh && e && !e.done && !came) return as('active', `${e.id}, nothing pushed on it yet`);
     if (b.fresh && !e && !came) return as('merged', 'it stands on main itself and adds nothing; it may be a session that has not begun. No workstream');
-    if (b.onMain) return as('merged', `${b.ahead ? 'all that it holds is on main, joined in another shape' : 'every commit is on main'}${e ? `; ${e.id}` : '; no workstream'}`);
+    if (b.onMain) return as('merged', `${b.ahead ? 'merging it would change nothing on main, and its own commits are not there: what they once held and took out again is only here' : 'every commit is on main'}${e ? `; ${e.id}` : '; no workstream'}`);
     if (e?.done) return b.docsOnly ? as('merged', `${e.id} is ${e.status}; ${plural(b.ahead, 'commit')} not on main, documents only`, 'should that reach main?') : as('unknown', `${e.id} is ${e.status}, yet ${plural(b.ahead, 'commit')} are not on main`, 'is that work wanted?');
     if (!e) return as('unknown', `${plural(b.ahead, 'commit')} not on main, and no workstream has it`, 'whose is it, and is it wanted?');
     if ((pr && !pr.draft) || /^ready for validation/.test(e.status) || /^yes\b/i.test(e.f['ready to integrate'] ?? '')) return as('awaiting', `${e.id}: ${e.status}${pr ? `, pull request ${pr.number}` : ''}`);
@@ -43,7 +43,7 @@ export function lifecycle(f) {
     const branch = /branch `([^`]+)`/.exec(q.authorisation)?.[1] ?? null, b = f.branches.find((x) => x.name === branch), e = f.entries.find((x) => x.branch === branch);
     const pr = (f.pulls ?? []).filter((p) => p.head === branch && p.merged).sort((x, y) => Date.parse(x.at) - Date.parse(y.at)).at(-1) ?? null, later = b?.onMain === false && b.entryOnly, blind = !f.pulls && (later || !!b?.fresh), on = blind ? null : b ? (later && pr ? true : b.onMain) : pr ? true : null; // an entry brought up to date on the branch after its merge does not unmerge it; without the pull requests it cannot be told
     const merged = on === null ? null : on === true && (!b?.fresh || !!pr), v = e?.checked; // a branch that stands on main is merged if a pull request brought it there, and not begun if none did
-    const verified = !v ? null : { tests: v.tests, review: !v.reviewed ? 'none recorded' : v.self ? 'by its builder' : !v.commit ? 'names no commit' : v.on === false ? `of ${v.commit}, which is not on its branch` : v.covers === null ? 'could not be looked up' : !v.covers ? `of ${v.commit}, and the code changed after it` : v.other ? `covers the code (${v.commit})` : `of ${v.commit}, which the code has not left; it does not say who read it` };
+    const verified = !v ? null : { tests: v.tests, review: !v.reviewed ? 'none recorded' : !v.commit ? 'names no commit' : v.on === false ? `of ${v.commit}, which is not on its branch` : v.covers === null ? 'could not be looked up' : !v.covers ? `of ${v.commit}, and the code changed after it` : v.form ? `covers the code (${v.commit})` : `of ${v.commit}, which the code has not left; the row is not in its form, and does not say who read it` };
     const accepted = q.state === 'complete', open = !TERMINAL.includes(q.state);
     const stage = accepted ? 'accepted' : !open ? q.state : merged ? 'merged, awaiting acceptance' : merged === null && ['review', 'merged'].includes(q.state) ? 'unknown' : q.state === 'merged' ? 'said to be merged, and is not' : q.state;
     return { id: q.id, mode: q.mode, reported: q.state, branch, workstream: e?.id ?? null, implemented: b ? (b.onMain === null ? null : !b.fresh) : pr ? true : null, merged, pull: pr?.number ?? null, commit: pr?.sha ?? null, verified, accepted, stage };
@@ -68,7 +68,8 @@ export function audit(f) {
   // ---- main, the branches and the register ----
   /** a branch that is not here may only not have been fetched: GitHub is asked before it is called gone */
   const gone = (b) => !at.has(b) && b !== 'main' && !!f.heads && !f.heads.has(b), hidden = (names) => names.filter((b) => !at.has(b) && b !== 'main' && !gone(b));
-  area('workstreams', `${plural(f.entries.length, 'entry', 'entries')}, and each names a branch that exists and says of main what is so`, (say) => {
+  const veiled = f.entries.some(unsure) || f.branches.some((b) => b.related === null && b.onMain === null); // a shallow clone hides a branch: nothing that rests on the branches is then called verified
+  area('workstreams', veiled ? null : `${plural(f.entries.length, 'entry', 'entries')}, and each names a branch that exists and says of main what is so`, (say) => {
     const away = hidden(f.entries.map((e) => e.branch).filter(Boolean)); if (away.length) say('unknown', `Not fetched here: ${list(away.map(tick))}.`, 'git fetch origin');
     for (const e of f.entries) if (e.branch && gone(e.branch)) say(e.done ? 'stale' : 'conflict', `${e.id} names the branch ${tick(e.branch)}, which is not on GitHub.`, 'find out whether it was renamed, deleted or never pushed.');
     const none = f.entries.filter((e) => landed(e.branch) && /^none\b/i.test(e.f['on main'] ?? ''));
@@ -103,7 +104,7 @@ export function audit(f) {
     for (const e of f.entries) for (const n of cited(e.f['on main'])) { const p = by.get(n); if (!p?.merged) say('conflict', `${e.id} says it reached main by pull request ${n}, which ${p ? 'was not merged' : 'does not exist'}.`, 'correct the row On main.'); }
   });
   const stages = new Map(lifecycle(f).map((x) => [x.id, x]));
-  area('work queue', `${plural(f.queue.length, 'item')}, in step with the workstreams, main and the issues`, (say) => {
+  area('work queue', veiled ? null : `${plural(f.queue.length, 'item')}, in step with the workstreams, main and the issues`, (say) => {
     for (const q of f.queue) {
       const branch = /branch `([^`]+)`/.exec(q.authorisation)?.[1], e = f.entries.find((x) => x.branch === branch), b = at.get(branch), life = stages.get(q.id);
       if (q.state === 'complete' && !/^nothing\b/.test(q.waits ?? '')) say('stale', `${q.id} is complete, and still "waits for ${q.waits ?? 'nothing written there'}".`, 'the workstream that did it, or the user, puts "nothing" there.');
@@ -128,7 +129,7 @@ export function audit(f) {
   });
 
   // ---- validation and handovers ----
-  area('handovers', f.entries.some(unsure) ? null : 'every workstream with work outside main has one', (say) => { // not said where a branch is hidden
+  area('handovers', veiled ? null : 'every workstream with work outside main has one', (say) => { // not said where a branch is hidden
     const out = open.filter((e) => at.get(e.branch)?.onMain === false), no = out.filter((e) => HANDOVER.some((k) => blank(e.f[k.toLowerCase()])));
     if (no.length) say('missing', `Work outside main without a complete handover: ${list(no.map(id))}.`, 'each writes it when it next stops. Entries from before these rows existed have none; `npm run governance -- handover <branch>` puts together what is known.');
   });

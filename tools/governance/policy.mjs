@@ -51,20 +51,16 @@ export { blank, byHand };
  *  review itself is written down. Any other document may be one that a test or a program reads, and is read again with the rest. */
 export const words = (file) => /^docs\/workstreams\/WS-[\w-]+\.md$/.test(file);
 
-/** What the row Reviewed says: `commit`, by whom: what came out. The commit is the one that was read, so that a later change shows.
- *  Who is read from how the row begins after "by", up to the first comma, bracket or "that": it has to begin by naming another
- *  (a second agent, another session, a reviewer, the user, a person, a program), and name nothing of the builder.
- *  `self`: it names the builder. `other`: it names another. Whoever is neither is nobody, and does not count. Whether the one it
- *  names really was another is not something a program can see: it sees what was signed, and holds the signer to it. */
-const SELF = /\b(builders?|authors?|implementers?|creators?|i|me|myself|my|own|self|same|this|working|its|owner of (it|this)|nobody|no one|none|no|not|never|without)\b/i;
-const OTHER = /^(an? |the )?((second|another|other|separate|different|independent|fresh|new|review|reviewing|reviewer)( [\w-]+){0,3}? (agent|session|person|reviewer|model|claude)|(independent |second |other )?reviewer|sub-?agent|user|person|human|(repository|map-release|integration) owner|comparison|program|script)\b/i;
-export function review(s, owner = '') {
-  if (empty(s)) return { commit: null, by: null, self: false, other: false };
-  const commit = ticked(s).find((x) => /^[0-9a-f]{7,40}$/i.test(x))?.toLowerCase() ?? null, raw = /\bby\s+([^:;]+?)\s*(?=[:;]|$)/i.exec(s)?.[1] ?? null, by = raw?.replace(/`/g, '').replace(/\s+/g, ' ').trim() || null;
-  const who = (by ?? '').replace(/\b(?:an? |the )?(agent|session|person|reviewer) other than (?:its|the) builder\b/i, 'another $1').split(/,|\(|\b(?:that|who|which)\b/i)[0].trim(), flat = (x) => x.replace(/[`\s]+/g, ' ').trim().toLowerCase();
-  const mine = [...new Set(ticked(owner).concat(owner.match(/\bsession_\w+/g) ?? []))].map(flat).filter(Boolean);
-  const self = !!by && (SELF.test(who) || mine.some((m) => flat(who).includes(m) && !flat(who).includes(` in ${m}`)) || flat(by) === flat(owner) || /^(the )?(session|agent)$/i.test(who));
-  return { commit, by, self, other: !!by && !self && OTHER.test(who) };
+/** The row Reviewed has one form, and is read by it and by nothing else: `commit`, by <who>: <what came out>. Who is one of four
+ *  words. Free text was tried and read wrongly both ways: "not yet reviewed by a second agent" passed, and an honest row failed.
+ *  `commit` is the one that was read, so that a later change shows. `form`: the row is in the form. Whether the one it names
+ *  really was another is not something a program can see: it sees what was signed, and holds the signer to it. */
+export const REVIEWERS = { 'second-agent': 'an agent or session that built none of it', user: 'the user', person: 'another person', program: 'a comparison by a program, of what it makes with what was there before' };
+export const REVIEW_FORM = '`commit`, by second-agent | user | person | program: what came out';
+export function review(s) {
+  if (empty(s)) return { commit: null, by: null, form: false };
+  const m = /^`([0-9a-f]{7,40})`, by (second-agent|user|person|program): \S/i.exec(s.trim());
+  return m ? { commit: m[1].toLowerCase(), by: m[2].toLowerCase(), form: true } : { commit: ticked(s).find((x) => /^[0-9a-f]{7,40}$/i.test(x))?.toLowerCase() ?? null, by: null, form: false };
 }
 
 /** The classes a branch can be in. The last is never given by a program: it stands in the register, on the user's word */

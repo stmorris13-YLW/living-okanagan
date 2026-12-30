@@ -1,22 +1,21 @@
 // Whether one branch keeps to the rules: who builds it, on whose word, whose files it changes, what was checked, and whether
 // someone else could go on from its handover. It judges facts handed to it, reads nothing itself, and changes nothing.
 import { matches, isTilesEnv, WORKSTREAMS, REGISTER } from '../../.claude/hooks/lib/repo.mjs';
-import { HANDOVER, blank, byHand, classify, empty, review } from './policy.mjs';
+import { HANDOVER, REVIEWERS, REVIEW_FORM, blank, byHand, classify, empty, review } from './policy.mjs';
 
 const some = (f, n = 5) => f.slice(0, n).map((x) => `\`${x}\``).join(', ') + (f.length > n ? ` and ${f.length - n} more` : '');
 export const overlap = (a, b) => a === b || matches(a, b) || matches(b, a);
 
 /** Whether a row records the user's yes: who, when, and to what */
 export const recorded = (s) => !empty(s) && /\buser\b/i.test(s) && /\b20\d\d\b/.test(s) && s.trim().length > 40;
-const ROW = 'write the row Reviewed as "`commit`, by <a second agent, another session, a reviewer, the user, a person, or a program>: <what came out>".';
+const ROW = `write the row Reviewed as "${REVIEW_FORM}", and nothing before it. second-agent: ${REVIEWERS['second-agent']}. program: ${REVIEWERS.program}. What the builder ran belongs in the row Tests.`;
 /** What is wrong with a review that is written down: [text, what to do, whether it is only a note]. `r` is what git knows of the commit it names */
 export function reviewed(e, r) {
-  const said = review(e.f.reviewed, `${e.f.owner ?? ''} ${e.f.session ?? ''}`), out = [];
-  if (said.self) out.push([`${e.id} names its builder as the one who checked it${said.by ? ` ("${said.by}")` : ''}: what the builder ran belongs in the row Tests.`, `have someone or something else check it. ${ROW}`]);
-  else if (!said.other) out.push([`${e.id} does not say who, other than its builder, checked it${said.by ? `: "${said.by}" does not begin by naming a second agent, another session, a reviewer, the user, a person or a program` : ''}.`, ROW]);
-  if (!said.commit) out.push([`${e.id} does not say which commit was reviewed, so nothing shows whether the review covers the code as it is.`, ROW]);
+  const said = review(e.f.reviewed), out = [];
+  if (!said.form) out.push([`The row Reviewed of ${e.id} is not in its form, so it does not say who, other than its builder, checked it, and of which commit.`, ROW]);
+  if (!said.commit) { if (said.form) out.push([`${e.id} does not say which commit was reviewed.`, ROW]); }
   else if (!r?.known) out.push([`The commit that was reviewed (\`${said.commit}\`) is not on this branch.`, 'write the commit that the reviewer read, in backticks.']);
-  else if (r.since.length) out.push([`${r.since.length} ${r.since.length === 1 ? 'file' : 'files'} changed after the commit that was reviewed (\`${said.commit}\`): ${some(r.since)}. The review does not cover them.`, 'have the change since then reviewed, and write the new commit in the row Reviewed. Only the workstreams\' entries may change after a review.']);
+  else if (r.since.length) out.push([`${r.since.length} ${r.since.length === 1 ? 'file' : 'files'} changed after the commit that was reviewed (\`${said.commit}\`): ${some(r.since)}. The review does not cover ${r.since.length === 1 ? 'it' : 'them'}.`, 'have the change since then reviewed, and write the new commit in the row Reviewed. Only the workstreams\' entries may change after a review.']);
   else if (r.docs.length && !out.length) out.push([`Other workstreams' entries changed after the review of \`${said.commit}\`, which it still covers: ${some(r.docs)}.`, 'nothing, if they are what they seem. Entries are the one thing that may change after a review.', true]); // the exception, said aloud: a note, never a failure
   return out;
 }

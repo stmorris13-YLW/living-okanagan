@@ -41,13 +41,17 @@ const names = (top, a, b) => zero(git(top, 'diff', '--no-renames', '--name-only'
  *  moved on. Null: it cannot be told here. */
 export function changedAfter(top, main, rev, head) {
   const now = git(top, 'merge-base', main, head); if (!now || git(top, 'merge-base', '--is-ancestor', rev, head) === null) return null;
-  let joined; try { joined = execFileSync('git', ['merge-tree', '--write-tree', rev, now], { cwd: top, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { joined = e.status === 1 ? String(e.stdout ?? '') : ''; } // 1: it conflicts, and the tree holds both sides
-  const tree = joined.split('\n')[0]; return /^[0-9a-f]{40,64}$/.test(tree) ? names(top, tree, head) : null;
+  let joined, clash = false; try { joined = execFileSync('git', ['merge-tree', '--write-tree', '--name-only', '--no-messages', rev, now], { cwd: top, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { clash = e.status === 1; joined = clash ? String(e.stdout ?? '') : ''; } // 1: it conflicts, and the tree holds both sides
+  // Where the two conflict, however it was settled, somebody chose: every such file counts, whatever the tree shows of it
+  const [tree, ...rest] = joined.split('\n'), end = rest.indexOf(''), fought = clash ? rest.slice(0, end < 0 ? rest.length : end).filter(Boolean) : [];
+  return /^[0-9a-f]{40,64}$/.test(tree) ? [...new Set([...names(top, tree, head), ...fought])].sort() : null;
 }
+const shallowAt = (top) => git(top, 'rev-parse', '--is-shallow-repository') === 'true';
 /** Whether a review of `commit` covers the branch up to `head`: `on`, the commit is on it; `covers`, nothing but entries changed
  *  on it since. null: could not be told. The acceptance report and `check` both go by this. */
 export function covered(top, main, commit, head) {
   if (!commit) return { on: null, covers: false }; if (!head) return { on: null, covers: null };
+  if (git(top, 'cat-file', '-e', `${commit}^{commit}`) === null && shallowAt(top)) return { on: null, covers: null }; // a shallow clone may not hold it
   const on = git(top, 'merge-base', '--is-ancestor', commit, head) !== null, later = on ? changedAfter(top, main, commit, head)?.filter((f) => !words(f)) ?? null : null;
   return { on, covers: on && (later === null ? null : later.length === 0) };
 }
@@ -92,10 +96,10 @@ export async function everything(r) {
   /** What an entry says was checked, held against its branch by the rule that `check` goes by. A merged branch is looked at as it
    *  was when it merged: the pull request's merge commit has main before it as its first parent, and the branch as its second. */
   const checked = (e) => {
-    const said = review(e.f.reviewed, `${e.f.owner ?? ''} ${e.f.session ?? ''}`), ref = e.branch && remote(e.branch), b = branches.find((x) => x.name === e.branch);
+    const said = review(e.f.reviewed), ref = e.branch && remote(e.branch), b = branches.find((x) => x.name === e.branch);
     const pr = pulls?.filter((p) => p.head.ref === e.branch && p.merged_at && p.merge_commit_sha).sort((x, y) => Date.parse(x.merged_at) - Date.parse(y.merged_at)).at(-1), two = pr && git(top, 'rev-parse', '-q', '--verify', `${pr.merge_commit_sha}^2`);
     const [base, head] = two ? [`${pr.merge_commit_sha}^1`, two] : b && b.onMain === false && b.related ? [main, ref] : [null, null];
-    return { tests: !empty(e.f.tests), reviewed: !empty(e.f.reviewed), commit: said.commit, by: said.by, self: said.self, other: said.other, ...covered(top, base, said.commit, head) };
+    return { tests: !empty(e.f.tests), reviewed: !empty(e.f.reviewed), commit: said.commit, by: said.by, form: said.form, ...covered(top, base, said.commit, head) };
   };
   const heads = OFF.on ? null : git(top, 'ls-remote', '--heads', 'origin')?.split('\n').map((l) => l.split('refs/heads/')[1]).filter(Boolean) ?? null;
   const env = at('cities/kelowna/tiles.env') ?? '', sum = /^CITY_SHA256=([0-9a-f]{64})\s*$/m.test(env), file = /^CITY_FILE=(.*)$/m.exec(env)?.[1] ?? null, version = /-([0-9a-f]{10})\./.exec(file ?? '')?.[1] ?? null;
@@ -120,8 +124,9 @@ export function one(r, branch) {
   if (!mine && !git(top, 'rev-parse', '-q', '--verify', head)) throw new Error(`origin has no branch ${name} here: run \`git fetch origin\`.`);
   const base = git(top, 'merge-base', remote(MAIN), head); if (!base) throw new Error(`Where ${name} left main cannot be seen: run \`git fetch --unshallow origin\`.`);
   const reg = register(r), like = template(top), had = reg.of(name), saved = names(top, base, head), unsaved = mine ? r.changed.flatMap((f) => [f.path, f.from].filter(Boolean)) : [], files = mine ? [...new Set([...mineSince(r), ...saved, ...unsaved])] : saved;
+  // One that main calls finished is over: new work under its name is new.
   // "transition" is for work from before the register, and main says which that is: a branch cannot give itself the easier rules
-  const old = entriesIn(top, remote(MAIN)).entries.find((e) => e.branch === name && e.id === had?.id)?.transition ?? false, entry = had && { ...filled(had, like), transition: had.transition && old, claims: had.transition && !old };
+  const old = entriesIn(top, remote(MAIN)).entries.find((e) => e.branch === name && e.id === had?.id && !e.done)?.transition ?? false, entry = had && { ...filled(had, like), transition: had.transition && old, claims: had.transition && !old };
   const stopped = ticked(entry?.f['stopped at']).find((x) => /^[0-9a-f]{7,40}$/.test(x)), known = !!stopped && git(top, 'merge-base', '--is-ancestor', stopped, head) !== null;
   const later = known ? new Set([...(changedAfter(top, remote(MAIN), stopped, head) ?? names(top, stopped, head)), ...unsaved]) : new Set();
   const read1 = review(entry?.f.reviewed).commit, seen = !!read1 && git(top, 'merge-base', '--is-ancestor', read1, head) !== null;

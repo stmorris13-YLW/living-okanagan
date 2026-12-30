@@ -23,7 +23,7 @@ export function handover(c) {
     task: { id: row('Queue item'), objective: row('Task'), authorisation: row('Authorisation') }, workstream: c.entry?.id ?? null, status: row('Status'), agent: { owner: row('Owner'), session: row('Session') },
     branch: c.branch, commit: c.head, base: c.base, ahead: c.ahead, behind: c.behind, describes: c.stopped ?? null, changedSince: c.since, uncommitted: c.unsaved, files: c.files, risk: classify(c.files).map((k) => k.risk),
     // what the builder ran, and what another checked: the second counts only for the commit it names, and only while no code changed after it
-    review: c.entry ? { ...review(row('Reviewed') ?? '', `${row('Owner') ?? ''} ${row('Session') ?? ''}`), onBranch: c.review.known, changedSince: c.review.since, covers: !!c.review.commit && reviewed(c.entry, c.review).every(([, , note]) => note) } : null,
+    review: c.entry ? { ...review(row('Reviewed') ?? ''), onBranch: c.review.known, changedSince: c.review.since, covers: !!c.review.commit && reviewed(c.entry, c.review).every(([, , note]) => note) } : null,
     done: row('Done'), notDone: row('Not done'), tests: row('Tests'), reviewed: row('Reviewed'), defects: row('Defects') ?? row('Risks'), dependsOn: row('Depends on'), interfaces: row('Interfaces'), decisions: row('Decisions'), readyToIntegrate: row('Ready to integrate'), nextAction: row('Next action'),
   };
 }
@@ -53,7 +53,7 @@ async function main([what = 'audit', ...rest]) {
       const wait = lifecycle.filter((x) => x.stage === 'merged, awaiting acceptance'), odd = lifecycle.filter((x) => ['unknown', 'said to be merged, and is not'].includes(x.stage)), by = new Map();
       for (const x of wait) { const k = `${x.pull ?? 'none found'}|${x.commit ?? ''}|${x.workstream ?? ''}`; by.set(k, [...(by.get(k) ?? []), x]); }
       const row = (x) => `| ${x.id} | ${x.mode} | ${x.reported} | ${x.verified ? (x.verified.tests ? 'recorded' : 'none recorded') : 'no entry'} | ${x.verified?.review ?? 'no entry'} | not yet |`;
-      say({ waiting: wait, unclear: odd }, () => [`# Merged, awaiting acceptance\n\n${seen}\n\n${wait.length} of the queue's ${lifecycle.length} items are on main and not accepted. **Merged is not accepted, and neither is a green check.** "Tests" and "Review" say what the workstream's entry records and whether the review it names still covers the code; they do not say that anyone looked at the live site. An entry written before 29 December 2026 was not asked to name the commit that was reviewed. The user accepts an item, or says what is to change; its row then becomes \`complete\` on their word.`,
+      say({ waiting: wait, unclear: odd }, () => [`# Merged, awaiting acceptance\n\n${seen}\n\n${wait.length} of the queue's ${lifecycle.length} items ${wait.length === 1 ? 'is' : 'are'} on main and not accepted. **Merged is not accepted, and neither is a green check.** "Tests" and "Review" say what the workstream's entry records and whether the review it names still covers the code; they do not say that anyone looked at the live site. An entry written before 29 December 2026 was not asked to name the commit that was reviewed. The user accepts an item, or says what is to change; its row then becomes \`complete\` on their word.`,
         ...[...by].map(([k, xs]) => { const [pull, commit, ws] = k.split('|'); return `\n## Pull request ${pull}${commit ? `, merged as \`${commit.slice(0, 7)}\`` : ''}${ws ? ` (${ws})` : ''}\n\n| Item | Mode | The queue says | Tests | Review | Accepted |\n|---|---|---|---|---|---|\n${xs.map(row).join('\n')}`; }),
         odd.length ? `\n## Could not be placed\n\n${odd.map((x) => `- ${x.id}: the queue says \`${x.reported}\`; ${x.stage === 'unknown' ? 'whether its branch is on main could not be looked up' : `\`${x.branch}\` is not on main`}.`).join('\n')}` : ''].join('\n'));
       return 0;
@@ -66,11 +66,11 @@ async function main([what = 'audit', ...rest]) {
   if (what === 'handover') { say(handover(c), () => show(handover(c))); return 0; }
   if (what === 'risk') {
     const k = classify(c.files), run = commands(c.files);
-    say({ classes: k, run }, () => (k.length ? [`${c.branch} changes ${c.files.length} files:`, ...k.map((x) => `  ${x.risk}: ${x.what} (${x.files.length}). ${x.needs[0].toUpperCase()}${x.needs.slice(1)}.${x.review ? ' Someone other than its builder checks it.' : ''}`), '', run.length ? `Run before the handover:\n${run.map((x) => `  ${x}`).join('\n')}` : 'Nothing to run by hand.'].join('\n') : `${c.branch} changes nothing.`));
+    say({ classes: k, run }, () => (k.length ? [`${c.branch} changes ${c.files.length} ${c.files.length === 1 ? 'file' : 'files'}:`, ...k.map((x) => `  ${x.risk}: ${x.what} (${x.files.length}). ${x.needs[0].toUpperCase()}${x.needs.slice(1)}.${x.review ? ' Someone other than its builder checks it.' : ''}`), '', run.length ? `Run before the handover:\n${run.map((x) => `  ${x}`).join('\n')}` : 'Nothing to run by hand.'].join('\n') : `${c.branch} changes nothing.`));
     return 0;
   }
   const found = check(c, { pr: flag('--pr') }), bad = found.filter((x) => x.level === 'error');
-  say(found, () => [...found.map((x) => `${x.level === 'error' ? 'FAILS' : 'NOTE '} ${x.rule}: ${x.text}\n      To do: ${x.fix}`), `${c.branch}: ${c.files.length} files changed, ${bad.length} to put right, ${found.length - bad.length} to note.`].join('\n'));
+  say(found, () => [...found.map((x) => `${x.level === 'error' ? 'FAILS' : 'NOTE '} ${x.rule}: ${x.text}\n      To do: ${x.fix}`), `${c.branch}: ${c.files.length} ${c.files.length === 1 ? 'file' : 'files'} changed, ${bad.length} to put right, ${found.length - bad.length} to note.`].join('\n'));
   if (process.env.GITHUB_ACTIONS && !flag('--json')) for (const x of found) console.log(`::${x.level === 'error' ? 'error' : 'warning'} title=${x.rule}::${`${x.text} To do: ${x.fix}`.replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`);
   return bad.length ? 1 : 0;
 }
