@@ -1538,5 +1538,30 @@
   },
   "limitations": "Nobody publishes where a piece stands inside its playground: they are set out so that nothing overlaps. Look and colours are representative. Guides can be out of date, and where they disagree the card says so.",
   "adapter": "cities/kelowna/bake/play.py"
- }
+ },
+  {
+    "category": "Geodata",
+    "auth": "none",
+    "pricing": "free",
+    "observedLatency": null,
+    "class": "static",
+    "status": "baked",
+    "shows": ["traffic"],
+    "basis": "simulated",
+    "asOf": "2026-12-16",
+    "credit": "© OpenStreetMap contributors",
+    "id": "osm-signals",
+    "name": "Traffic signals, stop signs and crossings",
+    "provider": "OpenStreetMap, by way of Overture Maps",
+    "docs": "https://docs.overturemaps.org/guides/base/",
+    "endpoint": "s3://overturemaps-us-west-2/release/<release>/theme=base/type=infrastructure, classes traffic_signals, stop and crossing",
+    "dataType": "points",
+    "coverage": "the whole map, but for reserve land",
+    "rateLimit": "no request by visitors",
+    "updateFrequency": "with each map release",
+    "license": "Open Database License 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+    "tested": { "at": "2026-12-30", "result": "read: 602 signals, 793 stop signs and 1,597 crossings by them" },
+    "limitations": "Where they stand is recorded; when a light changes is our own rule, the same everywhere, and not the towns' timing. Whether a crossing or a sign that is missing in OpenStreetMap exists is not known. 46 signals and signs on reserve land are left out.",
+    "adapter": "cities/kelowna/bake/signals.py"
+  }
 ]

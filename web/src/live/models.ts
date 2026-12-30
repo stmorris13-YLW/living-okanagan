@@ -190,10 +190,72 @@ function updmu(cab: boolean) {
   }
   return b;
 }
-function bus(l: number, artic: boolean, tint: number) {
-  const b = new B(), seg = artic ? [[-l * 0.21, l * 0.56], [l * 0.295, l * 0.39]] : [[0, l]]; if (artic) b.box(0, 0.6, l * 0.085, 2.3, 2.4, 1.2, '#333');
-  for (const [z, L] of seg) { b.box(0, 0.25, z, 2.45, 0.75, L * 0.98, dark); b.box(0, 0.7, z, 2.55, 2.25, L, white, { tint: 0 }); b.box(0, 0.75, z, 2.6, 0.62, L * 1.002, '#ffffff', { tint }); b.box(0, 1.55, z, 2.6, 0.95, L * 0.96, glass, { glow: 1 }); b.box(0, 2.95, z, 2.4, 0.22, L * 0.94, '#ffffff', { tint: tint * 0.8, tx: 0.15 }); b.box(0, 3.15, z + L * 0.12, 1.5, 0.28, L * 0.2, '#8a8d8f'); }
-  b.box(0, 1.35, -l / 2 - 0.03, 2.3, 1.35, 0.08, glass); b.box(0, 2.6, -l / 2 - 0.05, 1.7, 0.28, 0.08, '#f5a623', { glow: 1 }); for (const s of [-0.9, 0.9]) b.box(s, 0.75, -l / 2 - 0.05, 0.35, 0.25, 0.1, '#fff', { glow: 2 }).box(s, 0.9, l / 2 + 0.05, 0.3, 0.35, 0.1, '#a00', { glow: 3 }); return b;
+/** a wheel at the side of a bus (s: 1 right, -1 left): the dark arch behind it, the tyre, the rim and its hub */
+function roadWheel(b: B, s: number, half: number, z: number, r: number) {
+  const disc = (x: number, r0: number, hex: string, from = 0, to = 16, y = r) => { const k = new THREE.Color(hex), col = [k.r, k.g, k.b], at = (i: number) => [s * x, y + Math.sin((i / 16) * Math.PI * 2) * r0, z + s * Math.cos((i / 16) * Math.PI * 2) * r0]; for (let i = from; i < to; i++) b.quad([s * x, y, z], at(i + 1), at(i), [s * x, y, z], col); };
+  disc(half + 0.006, r + 0.13, '#17191b', 0, 8); b.box(s * (half + 0.003), 0.3, z, 0.006, r - 0.3, r * 2 + 0.26, '#17191b');
+  for (let i = 0; i < 16; i++) { const c = (k: number, x: number) => [s * x, r + Math.sin((k / 16) * Math.PI * 2) * r, z + s * Math.cos((k / 16) * Math.PI * 2) * r]; b.quad(c(i, half + 0.02), c(i + 1, half + 0.02), c(i + 1, half - 0.26), c(i, half - 0.26), [0.02, 0.02, 0.022]); }
+  disc(half + 0.02, r, '#232527'); disc(half + 0.03, r * 0.62, '#a9adb0'); disc(half + 0.036, r * 0.44, '#6a6e71'); disc(half + 0.05, r * 0.2, '#c3c6c8');
+}
+/** the sides and the roof of a bus from z0 to z1: [half width, height] from the skirt up, each strip in its own colour */
+const SIDE: [number, number][] = [[1.2, 0.3], [1.275, 0.52], [1.275, 1.22], [1.265, 2.42], [1.25, 2.72], [1.1, 2.98], [0.0, 3.06]];
+function shell(b: B, z: number[], widths: number[], hex: (strip: number) => [string, number, number]) {
+  for (let i = 0; i < z.length - 1; i++) for (let j = 0; j < SIDE.length - 1; j++) for (const s of [1, -1]) {
+    const [h, tint, glow] = hex(j), k = new THREE.Color(h), p = (n: number, q: number) => [s * SIDE[q][0] * widths[n], SIDE[q][1], z[n]], a = p(i, j), d = p(i + 1, j), e = p(i + 1, j + 1), f = p(i, j + 1); if (s > 0) b.quad(a, f, e, d, [k.r, k.g, k.b], tint, glow); else b.quad(a, d, e, f, [k.r, k.g, k.b], tint, glow);
+  }
+}
+/** the end of a bus: the outline of its sides, filled strip by strip. dir -1 is the front */
+function end(b: B, z: number, w: number, dir: number, hex: (strip: number) => [string, number]) {
+  for (let j = 0; j < SIDE.length - 1; j++) { const [h, tint] = hex(j), k = new THREE.Color(h), x0 = SIDE[j][0] * w, x1 = SIDE[j + 1][0] * w, y0 = SIDE[j][1], y1 = SIDE[j + 1][1], q = [[-x0, y0, z], [x0, y0, z], [x1, y1, z], [-x1, y1, z]]; if (dir > 0) b.quad(q[0], q[1], q[2], q[3], [k.r, k.g, k.b], tint); else b.quad(q[1], q[0], q[3], q[2], [k.r, k.g, k.b], tint); }
+}
+/** A city bus with a low floor: its doors on the right, the route's colour along its flanks, over its back and on its roof, the sign over the windscreen, mirrors on arms and a rack for bicycles.
+ *  Forward is -Z. An articulated one has a bellows and a third axle, and does not bend. */
+function bus(l: number, artic = false) {
+  const b = new B(), F = -l / 2, R = l / 2, H = 1.275, joint = F + l * 0.56, ink = '#1b1f23', bone = '#f3f2ee', paint: [string, number, number] = ['#ffffff', 1, 0], rw = 0.48;
+  const body = (z0: number, z1: number, front: boolean, back: boolean) => {
+    const z = [z0, ...(front ? [z0 + 0.28] : []), ...(back ? [z1 - 1.5, z1 - 0.18] : []), z1], w = z.map((q) => (front && q === z0 ? 0.93 : back && q === z1 ? 0.95 : 1)), last = z.length - 3;
+    const strip = (rear: boolean) => (j: number): [string, number, number] => (j === 0 ? [ink, 0, 0] : j === 1 ? paint : j === 2 ? (rear ? paint : [glass, 0, 1]) : j === 5 ? ['#ffffff', 0.8, 0] : rear ? paint : [bone, 0, 0]);
+    if (back) { shell(b, z.slice(0, last + 1), w, strip(false)); shell(b, z.slice(last), w.slice(last), strip(true)); } else shell(b, z, w, strip(false));
+    for (const s of [1, -1]) { // the posts between the windows, and the thin white line under them
+      const to = back ? z1 - 1.5 : z1 - 0.1; for (let q = z0 + (front ? 1.95 : 0.1); q <= to + 0.01; q += (to - z0 - (front ? 1.95 : 0.1)) / Math.max(1, Math.round((to - z0 - 2) / 1.45))) b.box(s * (H - 0.002), 1.22, q, 0.03, 1.2, 0.09, ink);
+      b.box(s * H, 1.16, (z0 + (front ? 0.3 : 0) + to) / 2, 0.02, 0.07, to - z0 - (front ? 0.3 : 0), bone); b.box(s * (H - 0.003), 2.0, (z0 + (front ? 1.95 : 0.1) + to) / 2, 0.02, 0.035, to - z0 - (front ? 1.95 : 0.1), ink);
+    }
+  };
+  if (artic) { body(F, joint - 0.55, true, false); body(joint + 0.55, R, false, true); for (let i = 0; i < 6; i++) b.box(0, 0.45, joint - 0.46 + i * 0.184, i % 2 ? 2.42 : 2.26, i % 2 ? 2.48 : 2.36, 0.184, i % 2 ? '#3a3d40' : '#2a2c2f'); } else body(F, R, true, true);
+  // the front: a tall windscreen in two halves, the sign over it, the lamps, the bumper
+  end(b, F, 0.93, -1, (j) => (j === 0 ? [ink, 0] : j === 1 ? ['#ffffff', 1] : j < 5 ? [ink, 0] : ['#ffffff', 0.8])); const f = F - 0.02;
+  b.quad([1.06, 1.12, f], [-1.06, 1.12, f], [-1.04, 2.36, f], [1.04, 2.36, f], [0.075, 0.095, 0.11], 0, 1); b.box(0, 1.12, f, 0.05, 1.24, 0.03, ink); b.box(0, 2.42, f, 1.9, 0.32, 0.05, '#0c0d0e');
+  for (const [x, w] of [[0.68, 0.28], [0.32, 0.26], [0.08, 0.12], [-0.22, 0.38], [-0.6, 0.28]]) b.box(x, 2.49, f - 0.03, w, 0.17, 0.02, '#f7a823', { glow: 1 });
+  b.box(0, 0.3, f - 0.02, 2.3, 0.26, 0.16, '#26292c'); for (const s of [1, -1]) {
+    b.box(s * 0.92, 0.66, f - 0.01, 0.4, 0.2, 0.05, '#fdfdfb', { glow: 2 }).box(s * 1.13, 0.9, f + 0.01, 0.1, 0.14, 0.05, '#e88a1c').box(s * 0.55, 0.69, f, 0.24, 0.13, 0.04, '#d7dadd');
+    rod(b, [s * 1.12, 2.5, F + 0.05], [s * 1.42, 2.42, F - 0.3], 0.022, ink); b.box(s * 1.43, 1.88, F - 0.32, 0.2, 0.52, 0.1, ink);
+  }
+  for (const y of [0.62, 0.98]) rod(b, [-0.75, y, f - 0.2], [0.75, y, f - 0.2], 0.018, '#8d9296'); for (const x of [-0.75, -0.25, 0.25, 0.75]) rod(b, [x, 0.5, f - 0.06], [x, 0.98, f - 0.2], 0.018, '#8d9296'); // the rack, folded up
+  // the back: a window, the slats before the engine, the lamps
+  end(b, R, 0.95, 1, (j) => (j === 0 ? [ink, 0] : ['#ffffff', j === 5 ? 0.8 : 1])); const r = R + 0.02; b.box(0, 1.75, r, 1.7, 0.72, 0.03, glass, { glow: 1 }); b.box(0, 2.52, r, 0.7, 0.2, 0.03, '#0c0d0e').box(0.05, 2.56, r + 0.02, 0.3, 0.12, 0.02, '#f7a823', { glow: 1 });
+  for (let i = 0; i < 5; i++) b.box(0, 0.68 + i * 0.17, r, 1.55, 0.09, 0.05, '#2b2e31'); b.box(0, 0.3, r + 0.02, 2.3, 0.26, 0.14, '#26292c'); for (const s of [1, -1]) b.box(s * 1.04, 0.74, r, 0.17, 0.42, 0.05, '#a80d0d', { glow: 3 }).box(s * 1.04, 1.2, r, 0.17, 0.15, 0.05, '#e88a1c').box(s * 1.0, 2.6, r, 0.2, 0.09, 0.04, '#a80d0d', { glow: 3 });
+  // the doors, each of two leaves of glass to the floor
+  const door = (z: number, w: number) => { b.box(H + 0.004, 0.36, z, 0.03, 2.12, w, ink); for (const s of [-1, 1]) b.box(H + 0.014, 0.52, z + s * w * 0.245, 0.03, 1.84, w * 0.4, glass, { glow: 1 }); }; door(F + 1.0, 1.24); door(artic ? F + l * 0.3 : F + l * 0.52, 1.4); if (artic) door(joint + 2.6, 1.4);
+  b.box(-H - 0.005, 1.1, F + 1.05, 0.02, 1.25, 1.3, ink).box(-H - 0.012, 1.18, F + 1.05, 0.02, 1.08, 1.12, glass, { glow: 1 }); b.box(H + 0.012, 2.12, F + 2.3, 0.03, 0.2, 0.7, '#0c0d0e').box(H + 0.024, 2.16, F + 2.3, 0.02, 0.12, 0.5, '#f7a823', { glow: 1 });
+  for (const z of artic ? [F + 2.62, joint - 1.75, R - 3.0] : [F + 2.62, R - 3.05]) for (const s of [1, -1]) roadWheel(b, s, H, z, rw);
+  // on the roof: the long housings with their vents, and the hatches
+  const pod = (z: number, L: number) => { b.box(0, 3.0, z, 1.75, 0.3, L, bone, { tx: 0.16, tz: 0.22 }); for (let i = 0; i < 3; i++) b.box(0, 3.3, z + (i - 1) * L * 0.24, 1.0, 0.03, L * 0.13, '#6f7478'); };
+  if (artic) { pod(F + 3.4, 2.9); pod(joint - 2.4, 1.9); pod(R - 2.7, 3.0); } else { pod(F + 3.7, 2.7); pod(R - 2.5, 2.9); } b.box(0, 3.03, F + l * (artic ? 0.36 : 0.53), 0.75, 0.09, 0.75, '#d9dbda'); b.box(0, 3.03, F + 1.2, 0.7, 0.08, 0.6, '#d9dbda');
+  return b;
+}
+/** The same from afar, in a few boxes: hundreds of them fit into one view */
+function plainBus(l: number, artic = false) {
+  const b = new B(); for (const [z, L] of artic ? [[-l * 0.235, l * 0.53], [l * 0.28, l * 0.44]] : [[0, l]]) b.box(0, 0.3, z, 2.45, 0.3, L * 0.98, dark).box(0, 0.55, z, 2.55, 0.7, L, '#ffffff', { tint: 1 }).box(0, 1.22, z, 2.54, 1.2, L * 0.995, glass, { glow: 1 }).box(0, 2.42, z, 2.5, 0.3, L, white).box(0, 2.72, z, 2.5, 0.34, L, '#ffffff', { tint: 0.8, tx: 0.15 }).box(0, 1.2, z + L * 0.44, 2.56, 1.3, L * 0.12, '#ffffff', { tint: 1 }).box(0, 3.0, z - L * 0.2, 1.6, 0.3, L * 0.22, white);
+  if (artic) b.box(0, 0.5, l * 0.045, 2.3, 2.4, 1.2, '#333'); for (const s of [-0.9, 0.9]) b.box(s, 0.65, -l / 2 - 0.03, 0.4, 0.25, 0.08, '#fff', { glow: 2 }).box(s, 0.75, l / 2 + 0.03, 0.25, 0.45, 0.08, '#a00', { glow: 3 }); b.box(0, 2.45, -l / 2 - 0.03, 1.7, 0.26, 0.06, '#f7a823', { glow: 1 }); return b;
+}
+/** A small bus on the front of a van: 8 m, its door behind the cab */
+function minibus() {
+  const b = new B(), F = -4, R = 4, ink = '#1b1f23', bone = '#f3f2ee', half = 1.12; b.box(0, 0.42, 0.2, 2.0, 0.3, 7.3, ink);
+  b.box(0, 0.5, F + 0.62, 1.94, 0.66, 1.2, bone, { tx: 0.1, tz: 0.1, dz: 0.08 }).box(0, 0.5, F + 1.9, 2.0, 0.72, 1.7, bone).box(0, 1.2, F + 1.95, 1.96, 0.95, 1.8, glass, { tx: 0.14, tz: 0.32, dz: 0.34, glow: 1 }).box(0, 2.14, F + 2.4, 1.72, 0.12, 1.1, bone); // the hood and the cab
+  b.box(0, 0.5, 1.15, half * 2, 0.72, 5.7, '#ffffff', { tint: 0.9 }).box(0, 1.22, 1.15, half * 2, 1.68, 5.7, bone).box(0, 2.9, 1.15, half * 2, 0.14, 5.7, '#ffffff', { tint: 0.8, tx: 0.12, tz: 0.12 }); b.box(0, 2.3, F + 2.35, half * 1.9, 0.62, 0.9, bone, { tz: 0.2, dz: 0.2 }).box(0, 2.42, F + 1.92, 1.2, 0.22, 0.12, '#f7a823', { glow: 1 });
+  for (const s of [1, -1]) { for (let i = 0; i < 5; i++) if (!(s > 0 && i === 0)) b.box(s * half, 1.42, -1.1 + i * 1.12, 0.03, 0.86, 0.92, ink).box(s * half, 1.47, -1.1 + i * 1.12, 0.05, 0.76, 0.82, glass, { glow: 1 }); b.box(s * half, 1.16, 1.15, 0.03, 0.08, 5.7, ink); for (const z of [F + 1.35, R - 1.75]) roadWheel(b, s, z < 0 ? 1.0 : half, z, 0.4); b.box(s * 0.72, 0.82, F + 0.05, 0.34, 0.24, 0.1, '#fdfdfb', { glow: 2 }).box(s * 0.98, 0.7, R + 0.03, 0.18, 0.4, 0.06, '#a80d0d', { glow: 3 }).box(s * 1.28, 1.35, F + 1.45, 0.16, 0.42, 0.1, ink); }
+  b.box(half + 0.005, 0.5, -1.1, 0.03, 2.05, 0.95, ink).box(half + 0.015, 0.64, -1.1, 0.03, 1.8, 0.78, glass, { glow: 1 }); b.box(0, 0.5, F, 1.8, 0.24, 0.14, '#26292c').box(0, 0.78, F + 0.06, 1.0, 0.26, 0.08, ink).box(0, 0.42, R + 0.05, 2.1, 0.22, 0.14, '#26292c').box(0, 1.5, R + 0.015, 1.3, 0.8, 0.03, glass, { glow: 1 }); b.box(0, 3.04, 2.2, 1.2, 0.26, 1.3, '#dcdedd', { tx: 0.1, tz: 0.1 });
+  return b;
 }
 /** An aircraft built to its class's dimensions (aircraft.ts): fuselage (with a double deck or the 747's upper deck), swept
  *  and tapered wings with their wingtips, engines under the wings, on the rear fuselage or in the tail, propellers with
@@ -285,7 +347,7 @@ export const MODELS: Record<string, { geo: THREE.BufferGeometry; len: number }> 
   freedom: [lrv(20, 2, '#7d8286'), 20], citadis: [lrv(30, 3, '#9a9ea1'), 30],
   rocketcab: [ttcCar(23.2, true, true), 23.2], rocket: [ttcCar(22.4, false, true), 22.4], t1cab: [ttcCar(23, true, false), 23], t1: [ttcCar(23, false, false), 23],
   mp40: [mp40(), 21.5], bilevel: [bilevel(false), 25.9], bilevelcab: [bilevel(true), 25.9], updmu: [updmu(false), 26], updmucab: [updmu(true), 26],
-  bus: [bus(12.2, false, 1), 12.2], artic: [bus(18.3, true, 1), 18.3], shuttle: [bus(8, false, 0.9), 8], ferry: [ferry(), 30],
+  bus: [bus(12.2), 12.2], artic: [bus(18.3, true), 18.3], shuttle: [minibus(), 8], busfar: [plainBus(12.2), 12.2], articfar: [plainBus(18.3, true), 18.3], shuttlefar: [plainBus(8), 8], ferry: [ferry(), 30],
   ...Object.fromEntries(Object.entries(AIRCRAFT).map(([k, a]) => [k, [k === 'ga' ? ga() : k === 'heli' ? heli() : plane(a), a.L]])),
   container: [container(), 100], bulk: [bulk(), 100], tanker: [tanker(), 100], cruise: [cruise(), 100], tug: [tug(), 28], sail: [sail(), 14], boat: [boat(), 20], fishing: [fishing(), 24],
 } as Record<string, [B, number]>).map(([k, [b, l]]) => [k, { geo: b.build(), len: l }]));

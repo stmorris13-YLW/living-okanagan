@@ -90,6 +90,9 @@ An empty cell means none is known.
 | MAP-062 |  | MAP-002, MAP-003, MAP-022 | SI-02, SI-07 |  |
 | MAP-063 |  | MAP-007, MAP-042 | SI-01 |  |
 | MAP-064 |  | MAP-049, MAP-051 | SI-08 |  |
+| MAP-065 |  | MAP-053, MAP-060 | SI-05, SI-06, SI-08, SI-10 |  |
+| MAP-066 |  | MAP-042, MAP-051, MAP-058 | SI-01, SI-02, SI-04 |  |
+| MAP-067 |  | MAP-025, MAP-051 | SI-02, SI-03 |  |
 | MAP-068 |  | MAP-026, MAP-051, MAP-054 | SI-01, SI-03 |  |
 | MAP-069 |  | MAP-018, MAP-026, MAP-051 | SI-01, SI-02 |  |
 | MAP-070 |  | MAP-059, MAP-061 | SI-01 |  |
@@ -346,6 +349,13 @@ flowchart LR
 | MAP-063 | soft | MAP-042 | the light and season chosen make the picture |
 | MAP-064 | soft | MAP-049 | the record of the pages named on cards is there, and each new page falls under it |
 | MAP-064 | soft | MAP-051 | the card says in the same words how a thing is known |
+| MAP-065 | soft | MAP-053 | each model and each colour adds drawing cost |
+| MAP-065 | soft | MAP-060 | the pictures whose licences were read there can show the colours |
+| MAP-066 | soft | MAP-042 | it sets the light of the map with the same controls |
+| MAP-066 | soft | MAP-051 | a time that is worked out must not look measured |
+| MAP-066 | soft | MAP-058 | the better the ground, the better the time |
+| MAP-067 | soft | MAP-025 | both make lists by season, and should make one |
+| MAP-067 | soft | MAP-051 | "usually" is one of the ways a thing is known |
 | MAP-068 | soft | MAP-026 | the line belongs with the other conditions |
 | MAP-068 | soft | MAP-051 | a height worked out must not look measured |
 | MAP-068 | soft | MAP-054 | a large see-through sheet costs drawing time: measure before and after |
@@ -374,16 +384,16 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 
 | ID | Interface | Where | Workstreams on it | Items |
 |---|---|---|---|---|
-| SI-01 | App shell and search | `web/src/main.ts`, `web/src/ui/app.ts`, `web/src/style.css` | none open. WS-GOLF and WS-COURTS are on main | MAP-001, MAP-002, MAP-003, MAP-004, MAP-005, MAP-006, MAP-007, MAP-008, MAP-009, MAP-026, MAP-027, MAP-042, MAP-044, MAP-056, MAP-057, MAP-061, MAP-063, MAP-068, MAP-069, MAP-070, MAP-074 |
-| SI-02 | Place card | `web/src/ui/place.ts` | none open. WS-GOLF wrote it, WS-COURTS's places use it, both on main | MAP-001, MAP-003, MAP-013, MAP-016, MAP-017, MAP-018, MAP-021, MAP-022, MAP-023, MAP-024, MAP-025, MAP-040, MAP-051, MAP-056, MAP-060, MAP-062, MAP-069 |
-| SI-03 | Layer list and overlays | `web/src/live/layers.ts`, `web/src/live/overlays.ts`, `web/src/live/world.ts` | none open. WS-GOLF and WS-COURTS are on main | MAP-002, MAP-012, MAP-016, MAP-017, MAP-020, MAP-028, MAP-034, MAP-035, MAP-036, MAP-037, MAP-038, MAP-052, MAP-057, MAP-068 |
-| SI-04 | Height of the ground | `height()` and `drape()` in `tools/bake/bake.py`, `web/src/engine/tiles.ts`, `web/src/engine/finer.ts`, `cities/kelowna/bake/terrain.py` | WS-NORTHEND, WS-BEACHES. WS-KETTLE's unfinished change was left out of main | MAP-006, MAP-012, MAP-014, MAP-019, MAP-028, MAP-038, MAP-045, MAP-058, MAP-071 |
-| SI-05 | Shared numbers | Ground types, prop kinds, wall colours, street bits | none open. Settled by the release of 25 December; a new number goes into `SHARED-NUMBERS.md` first | MAP-011, MAP-014, MAP-015, MAP-016, MAP-024, MAP-033 |
-| SI-06 | Bake settings and hooks | `tools/bake/bake.py`, `tools/bake/detail.py`, `cities/kelowna/bake.json`, `cities/kelowna/bake/opendata.py` | WS-NORTHEND, WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-011, MAP-013, MAP-015, MAP-031, MAP-033, MAP-040, MAP-058, MAP-059 |
+| SI-01 | App shell and search | `web/src/main.ts`, `web/src/ui/app.ts`, `web/src/style.css` | none open. WS-GOLF and WS-COURTS are on main | MAP-001, MAP-002, MAP-003, MAP-004, MAP-005, MAP-006, MAP-007, MAP-008, MAP-009, MAP-026, MAP-027, MAP-042, MAP-044, MAP-056, MAP-057, MAP-061, MAP-063, MAP-066, MAP-068, MAP-069, MAP-070, MAP-074 |
+| SI-02 | Place card | `web/src/ui/place.ts` | none open. WS-GOLF wrote it, WS-COURTS's places use it, both on main | MAP-001, MAP-003, MAP-013, MAP-016, MAP-017, MAP-018, MAP-021, MAP-022, MAP-023, MAP-024, MAP-025, MAP-040, MAP-051, MAP-056, MAP-060, MAP-062, MAP-066, MAP-067, MAP-069 |
+| SI-03 | Layer list and overlays | `web/src/live/layers.ts`, `web/src/live/overlays.ts`, `web/src/live/world.ts` | none open. WS-GOLF and WS-COURTS are on main | MAP-002, MAP-012, MAP-016, MAP-017, MAP-020, MAP-028, MAP-034, MAP-035, MAP-036, MAP-037, MAP-038, MAP-052, MAP-057, MAP-067, MAP-068 |
+| SI-04 | Height of the ground | `height()` and `drape()` in `tools/bake/bake.py`, `web/src/engine/tiles.ts`, `web/src/engine/finer.ts`, `cities/kelowna/bake/terrain.py` | WS-NORTHEND, WS-BEACHES. WS-KETTLE's unfinished change was left out of main | MAP-006, MAP-012, MAP-014, MAP-019, MAP-028, MAP-038, MAP-045, MAP-058, MAP-066, MAP-071 |
+| SI-05 | Shared numbers | Ground types, prop kinds, wall colours, street bits | none open. Settled by the release of 25 December; a new number goes into `SHARED-NUMBERS.md` first | MAP-011, MAP-014, MAP-015, MAP-016, MAP-024, MAP-033, MAP-065 |
+| SI-06 | Bake settings and hooks | `tools/bake/bake.py`, `tools/bake/detail.py`, `cities/kelowna/bake.json`, `cities/kelowna/bake/opendata.py` | WS-NORTHEND, WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-011, MAP-013, MAP-015, MAP-031, MAP-033, MAP-040, MAP-058, MAP-059, MAP-065 |
 | SI-07 | Outdoors data | `cities/kelowna/static/city/outdoors.json`, `tools/bake/outdoors.py`, `web/src/live/outdoors.ts` | none open. WS-COURTS made it, on main | MAP-018, MAP-019, MAP-020, MAP-021, MAP-023, MAP-024, MAP-062 |
-| SI-08 | The city's own lists | `cities/kelowna/places/`: views and landmarks, a file for each neighbourhood; `cities/kelowna/city.json`: credits, labels | WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-004, MAP-011, MAP-017, MAP-018, MAP-022, MAP-047, MAP-049, MAP-059, MAP-060, MAP-064 |
+| SI-08 | The city's own lists | `cities/kelowna/places/`: views and landmarks, a file for each neighbourhood; `cities/kelowna/city.json`: credits, labels | WS-BEACHES, WS-PANDOSY, `claude/rutland` | MAP-004, MAP-011, MAP-017, MAP-018, MAP-022, MAP-047, MAP-049, MAP-059, MAP-060, MAP-064, MAP-065 |
 | SI-09 | Water and lake level | `web/src/engine/water.ts`, `web/src/live/docks.ts`, `tools/bake/beach.py` | WS-BEACHES. WS-COURTS and WS-MISSION are on main | MAP-014, MAP-018, MAP-028, MAP-029, MAP-038, MAP-071, MAP-073 |
-| SI-10 | Drawing of ground, trees and buildings | `web/src/engine/ground.ts`, `props.ts`, `buildings.ts`, `trees.ts` | WS-BEACHES (`ground.ts`). The others are on main | MAP-012, MAP-015, MAP-024, MAP-031, MAP-033, MAP-040, MAP-046, MAP-053 |
+| SI-10 | Drawing of ground, trees and buildings | `web/src/engine/ground.ts`, `props.ts`, `buildings.ts`, `trees.ts` | WS-BEACHES (`ground.ts`). The others are on main | MAP-012, MAP-015, MAP-024, MAP-031, MAP-033, MAP-040, MAP-046, MAP-053, MAP-065 |
 | SI-11 | Source records | `shared/model.ts`, `cities/kelowna/registry/sources.json` | the Rail Trail branch adds a file beside it. WS-GOLF is on main | MAP-049, MAP-050, MAP-051, MAP-052 |
 | SI-12 | Tours | `web/src/live/tours.ts`, `cities/kelowna/static/city/tours/tours.json` | `claude/nice-newton-yh9198` (Rail Trail) | MAP-009, MAP-019, MAP-020, MAP-044, MAP-047 |
 
@@ -426,6 +436,8 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | MAP-059 | The Province's boundaries and names answered on 25 December 2026; terms not read. Municipal neighbourhood outlines: not tested (OPP-002, OPP-402) |
 | MAP-060 | Photographs with an open licence: found by a search on Wikimedia Commons, licences not read file by file |
 | MAP-062 | Places to eat and stay: not counted, and not checked for places that have closed. HelloBC accommodation: open, 193 records, quality not tested |
+| MAP-065 | The colours of buildings: photographs with an open licence, as a reference only. Which buildings have one: not counted |
+| MAP-067 | Birds by week: iNaturalist and GBIF, not opened. Kokanee on the shore: tested, open, until 2018; in the creeks: not looked for |
 | MAP-068 | Height of the base and top of low cloud: no source opened |
 | MAP-069 | Water temperature of the lakes: a lead, not opened |
 | MAP-071 | What the high water of 2017 reached: not looked for |
