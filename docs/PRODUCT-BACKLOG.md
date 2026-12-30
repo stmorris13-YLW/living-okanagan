@@ -95,8 +95,8 @@ Search, navigation, layer management, identification, saved locations, measureme
 | [MAP-002](#map-002--central-layer-management-interface) | Central layer management interface | P0 | L | assessment first | in_progress |
 | [MAP-003](#map-003--universal-identify-and-information-panels) | Universal identify and information panels | P0 | L | assessment first | in_progress |
 | [MAP-004](#map-004--camera-presets-and-navigation) | Camera presets and navigation | P1 | M | autonomous | in_progress |
-| [MAP-005](#map-005--saved-locations-and-bookmarks) | Saved locations and bookmarks | P2 | M | autonomous | proposed |
-| [MAP-006](#map-006--distance-area-and-elevation-measurement) | Distance, area and elevation measurement | P2 | M | autonomous | proposed |
+| [MAP-005](#map-005--saved-locations-and-bookmarks) | Saved locations and bookmarks | P2 | M | autonomous | in_progress |
+| [MAP-006](#map-006--distance-area-and-elevation-measurement) | Distance, area and elevation measurement | P2 | M | autonomous | in_progress |
 | [MAP-007](#map-007--shareable-map-views-and-deep-links) | Shareable map views and deep links | P1 | M | autonomous | in_progress |
 | [MAP-008](#map-008--mobile-interaction-improvements) | Mobile interaction improvements | P1 | L | assessment first | proposed |
 | [MAP-009](#map-009--guided-map-exploration) | Guided map exploration | P2 | M | assessment first | proposed |
@@ -167,9 +167,9 @@ Historical maps, seasonal and day/night experiences, geographic comparisons, aut
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-041](#map-041--historical-map-time-machine) | Historical map time machine | P2 | XL | assessment first | proposed |
-| [MAP-042](#map-042--daynight-and-seasonal-experiences) | Day/night and seasonal experiences | P2 | L | autonomous | proposed |
+| [MAP-042](#map-042--daynight-and-seasonal-experiences) | Day/night and seasonal experiences | P2 | L | autonomous | in_progress |
 | [MAP-043](#map-043--historical-geographic-comparison) | Historical geographic comparison | P2 | L | assessment first | proposed |
-| [MAP-044](#map-044--automated-regional-flyovers) | Automated regional flyovers | P2 | M | autonomous | proposed |
+| [MAP-044](#map-044--automated-regional-flyovers) | Automated regional flyovers | P2 | M | autonomous | in_progress |
 | [MAP-045](#map-045--interactive-terrain-cross-sections) | Interactive terrain cross-sections | P3 | L | autonomous | proposed |
 | [MAP-046](#map-046--immersive-street-level-exploration) | Immersive street-level exploration | P3 | XL | human decision | proposed |
 | [MAP-047](#map-047--guided-regional-storytelling) | Guided regional storytelling | P2 | L | human decision | proposed |
@@ -209,7 +209,7 @@ MAP-060 and MAP-062 belong to E03 — Regional discovery, MAP-061 to E01 — Map
 | [MAP-060](#map-060--photographs-of-places) | Photographs of places | P1 | M | assessment first | proposed |
 | [MAP-061](#map-061--where-am-i) | Where am I | P1 | M | autonomous | in_progress |
 | [MAP-062](#map-062--places-to-eat-and-stay) | Places to eat and stay | P1 | L | assessment first | proposed |
-| [MAP-063](#map-063--postcard-of-a-view) | Postcard of a view | P2 | M | autonomous | proposed |
+| [MAP-063](#map-063--postcard-of-a-view) | Postcard of a view | P2 | M | autonomous | in_progress |
 | [MAP-064](#map-064--a-source-for-every-landmark) | A source for every landmark | P2 | M | autonomous | in_progress |
 
 ## Items
@@ -323,12 +323,12 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | Residents keep the places they care about and return to them. |
 | Scope | Save a place or a view with a name of one's own; rename, order and remove; export and import as a file. |
 | Not included | Accounts, cloud sync, sharing of personal lists on the server. |
-| What exists today | Views can be saved and removed (up to 24, kept in the browser and named automatically). They cannot be renamed, and places cannot be saved as such. |
+| What exists today | Views can be saved, renamed, put in order and removed (up to 100, kept in the browser). A card has a Save button: such an entry opens the place by its lasting id, or the view it was saved with once the place is gone. The list can be saved as a file and added on another device. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
 | Depends on | Hard: none. Soft: MAP-001, MAP-007. Shared: SI-01 |
 | Data | Only the visitor's own browser storage. Nothing personal leaves the device. |
 | Technical | Extends `renderViews()`. Existing saved views must keep working. Saved places need the stable identifiers of MAP-001. |
@@ -348,12 +348,12 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | People can answer "how far, how big, how high" on the map. |
 | Scope | Measure along a line, around an area, and the height at a point; metric first; copy the result. |
 | Not included | Survey-grade measurement, legal boundaries, routing distance along roads. |
-| What exists today | Building cards give height and ground elevation. There is no measuring tool. |
+| What exists today | Building cards give height and ground elevation. The ruler by the compass measures a distance, an area or the height of the ground, and says how far off that may be; how the limits were checked is in [KELOWNA.md](KELOWNA.md#choices-worth-knowing). Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
 | Depends on | Hard: none. Soft: MAP-051. Shared: SI-01, SI-04 |
 | Data | The heights the map is built from. Their accuracy differs by place (about 10 m grid in most of the valley, finer where a laser survey is used), and this has to be said with the result. |
 | Technical | Uses `en.city.height()` and `en.city.ground()` in the page. Where there is finer ground these answer from it, so test inside and outside such an area. |
@@ -808,7 +808,7 @@ Accepted when:
 | Not included | Yields, farm finances, anything that identifies a private operator who does not sell to the public. |
 | What exists today | Orchards and vineyards have their own ground and rows. 176 makers of wine, beer, cider and spirits have marks, and so have farmers markets. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-051. Shared: SI-02, SI-05, SI-07, SI-10. Data: crops by field: not tested |
-| Data | Orchard and vineyard outlines from OpenStreetMap, in use. Crop data by field: leads, not tested. |
+| Data | Orchard and vineyard outlines from OpenStreetMap, in use. Crop data by field: leads, not tested. [The assessment](FARMLAND-ASSESSMENT.md) of 30 December 2026: no open source gives the crop of a field, and many orchards of Kelowna are very likely drawn as vineyards; farm gates come first. |
 | Technical | Seasonal looks need the ground shader, shared with five workstreams. |
 | Existing work | WS-COURTS holds the makers of wine and drink. |
 | To look at | One orchard and one vineyard in four seasons. |
@@ -1201,7 +1201,7 @@ Accepted when:
 | Not included | Trees on private lots as individuals, health of single trees. |
 | What exists today | About 24,600 City of Kelowna trees are drawn by species. They cannot be clicked, and there is no canopy figure. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-015, MAP-052. Shared: SI-02, SI-06, SI-10. Data: trees of other communities: not tested |
-| Data | City of Kelowna trees, in use. Canopy heights used by WS-NORTHEND are CC BY 4.0. Other communities' trees: not tested. |
+| Data | City of Kelowna trees, in use. Canopy heights used by WS-NORTHEND are CC BY 4.0. Other communities' trees: not tested. [The assessment](STREET-TREES-ASSESSMENT.md) of 30 December 2026: 24,544 of the trees drawn can be joined to the City’s list, without a new map; a trial gives ten neighbourhoods 14% to 26% canopy. |
 | Technical | Trees are drawn in bulk; selecting one needs an index beside the tiles. |
 | Existing work | WS-NORTHEND (`crowns.py`), WS-KETTLE (`trees.py`). |
 | To look at | A leafy street and a new subdivision, in summer and winter. |
@@ -1243,12 +1243,12 @@ Accepted when:
 |---|---|
 | Epic | E06 — Digital twin experiences |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | The change of light and season is a pleasure in itself, and easy to reach. |
 | Scope | Better presentation of light and season controls, golden-hour and night views, seasonal suggestions. |
 | Not included | A full simulated year (MAP-033). |
-| What exists today | Time-of-day slider, season and weather previews, real sun and moon, night lighting. Golf opens by daylight. |
+| What exists today | Light by name (dawn, noon, golden hour, dusk, night) and by the hour; seasons and weather, each season under the sun of its middle; pairs of both. A bar says that it is a preview and gives one press back to now. Real sun and moon, night lighting. Golf opens by daylight. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
 | Depends on | Hard: none. Soft: MAP-004, MAP-051. Shared: SI-01 |
 | Data | Computed sun and moon, in use. |
 | Technical | Mainly interface and data; the shaders exist. |
@@ -1292,12 +1292,12 @@ Accepted when:
 |---|---|
 | Epic | E06 — Digital twin experiences |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | A visitor sits back and sees the valley. |
 | Scope | Authored flights along the lake, the hills and themes; pause, skip and resume; respect for reduced motion. |
 | Not included | Video export; narration (MAP-047). |
-| What exists today | Ambient mode moves between views. A golf course can be flown over hole by hole. No authored regional flights. |
+| What exists today | Ambient mode moves between views. A golf course can be flown over hole by hole. Five authored flights stand in Places: down the lake, Kelowna’s shore, the hills, farmland, the ski hills. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
 | Depends on | Hard: none. Soft: MAP-004, MAP-011, MAP-053. Shared: SI-01, SI-12 |
 | Data | None beyond existing views. |
 | Technical | Reuses the camera flight and the tour bar. The path must clear the terrain. |
@@ -1500,7 +1500,7 @@ Accepted when:
 | Not included | A single score for the whole map. |
 | What exists today | Estimates of wind and temperature fade out where nobody measures. Nothing comparable elsewhere. |
 | Depends on | Hard: MAP-049, MAP-051. Soft: MAP-010, MAP-050. Shared: SI-03, SI-11 |
-| Data | The results of MAP-010. |
+| Data | The results of MAP-010. [The assessment](COVERAGE-CONFIDENCE-ASSESSMENT.md) of 30 December 2026: a rule with two answers, how much is known and how sure, tried on 106 of 112 areas. |
 | Technical | A layer in the shape of an area shade or hatching; rules for confidence have to be simple enough to explain. |
 | Existing work | None known. |
 | To look at | Kelowna beside a rural area. |
@@ -1702,7 +1702,7 @@ Accepted when:
 | Not included | Photographs of streets, which the [vision](PRODUCT-VISION.md#in-scope-and-not) leaves out; visitors' own pictures; pictures in which a person can be recognised or that point at a private home; galleries; pictures from tourism or business sites without a licence; places on reserve land before their communities have answered (PD-13); the texts of cards (MAP-022); old photographs (MAP-041); pictures made for tours (MAP-047). |
 | What exists today | No card of a place has a photograph: 399 landmarks in `cities/kelowna/places/`, none with a picture. Photographs come only with live things, such as the highway cameras. The engine can already show a picture from Wikimedia Commons with its maker and licence, but only for buildings in the records of a map, and this map has no such list. Read from the code of `dde8f55`; four cards were opened on the live site as it was at `0fece56`. Both on 29 December 2026. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-022, MAP-049. Shared: SI-02, SI-08. Data: photographs: a search found them, licences not read file by file |
-| Data | Wikimedia Commons, a lead: on 29 December 2026 a web search found categories for Knox Mountain Park, the Myra Canyon trestles, Mission Hill Winery, the SS Sicamous and the Kettle Valley Steam Railway. The licence differs from file to file, so each is read on its own page. How many of the places have a usable picture is not known. |
+| Data | Wikimedia Commons, a lead: on 29 December 2026 a web search found categories for Knox Mountain Park, the Myra Canyon trestles, Mission Hill Winery, the SS Sicamous and the Kettle Valley Steam Railway. The licence differs from file to file, so each is read on its own page. How many of the places have a usable picture is not known. [The assessment](PHOTOGRAPHS-ASSESSMENT.md) of 30 December 2026 read the licences file by file: 471 usable files for 47 places, and a first list of 35, 21 of them looked at. |
 | Technical | Extend `wiki()` in `server/src/main.ts`, which fetches a picture 640 px wide and its credit, and the card in `web/src/ui/place.ts`; no second card. The list of files belongs with the places, so that no map release is needed. The server must fetch only what is on that list. Measure what a picture adds to the 5 GB of traffic a month that the host includes. |
 | Existing work | None. It builds on the one card of [WS-TEN](workstreams/WS-TEN.md), on main since 29 December 2026. |
 | To look at | A card with an upright, a wide and a missing picture; on a phone, where the picture must not push the name and the buttons out of sight; a winter day with a summer picture. |
@@ -1756,7 +1756,7 @@ Accepted when:
 | Not included | Ratings, reviews, prices, availability, booking, menus, sponsored places or order; holiday homes and rooms in private houses, which would point at a home; general shops; opening hours without a source and date; campgrounds (MAP-023); wineries and breweries, which are there. |
 | What exists today | Wineries, breweries, cideries and campgrounds have marks and cards. On the live site on 29 December 2026 the search "restaurant" found one thing, a stadium, and "hotel" two: a walkway and the Naramata Inn. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-022. Shared: SI-02, SI-07. Data: restaurants: not counted or checked; accommodation: an open list, quality not tested |
-| Data | Overture Maps and OpenStreetMap, both in use: how many places to eat and stay they have here, and how many of those have closed, was not counted. The Province's list of HelloBC accommodation has 193 records, in its open "Sites Registry" layer ([what was found](DISCOVERY-DATA.md)); being listed there is a business's choice. |
+| Data | Overture Maps and OpenStreetMap, both in use: how many places to eat and stay they have here, and how many of those have closed, was not counted. The Province's list of HelloBC accommodation has 193 records, in its open "Sites Registry" layer ([what was found](DISCOVERY-DATA.md)); being listed there is a business's choice. [The assessment](EAT-AND-STAY-ASSESSMENT.md) of 30 December 2026: 1,978 in Overture off reserve land, 834 by a strict rule. No source marks what has closed. |
 | Technical | More kinds in the outdoors data, as the makers of wine and beer are. There may be many in the towns: marks need grouping or a distance at which they appear, and search must still put sights first. Closed businesses need a list that somebody keeps. Whether a map release is needed is for the assessment. |
 | Existing work | The user lifted the exclusion of restaurants from MAP-022 on 29 December 2026 by asking for this. |
 | To look at | Downtown Kelowna and Penticton with the layers on, by day and night and on a phone; a village with one café. |
@@ -1776,12 +1776,12 @@ Accepted when:
 |---|---|
 | Epic | E06 — Digital twin experiences |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | A visitor takes home a picture of the view they found, and whoever receives it learns that the map exists. |
 | Scope | One button that makes a picture of the view without the controls, in an upright and a wide form, with the name of the place, the date and light shown, the credits, and the address of the map. Saved to the device, or handed to the phone's own share menu. |
 | Not included | Keeping or sending pictures by the server; posting to social networks; printing and sale; film; pictures made for each link (MAP-007); photographs of places (MAP-060); the visitor's own position. |
-| What exists today | Share copies a link to the view (MAP-007). No picture can be saved except by a screenshot, with the controls in it. |
+| What exists today | Share copies a link to the view (MAP-007). A button by the compass makes a postcard of it, wide or upright, to save or to hand to the phone’s share menu. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet; the user agreed the design on 30 December 2026 ("The postcards look great"); not tried on a real phone. |
 | Depends on | Hard: none. Soft: MAP-007, MAP-042. Shared: SI-01 |
 | Data | None new. The credits that the sources ask for, OpenStreetMap's above all, have to be on the picture itself. |
 | Technical | The page does not keep its last frame, so the view is drawn once more for the picture. Labels lie over the canvas as page elements and have to be drawn in, or left out. A phone may lack the memory for a large picture: its size follows the device. |
