@@ -707,10 +707,10 @@ Accepted when:
 | Value and outcome | Residents see where they can ride safely; visitors find the well-known routes. |
 | Scope | Protected lanes, painted lanes, shared paths and rail trails as one layer, by type, with gaps visible. |
 | Not included | Route planning; live counts unless a source is verified; mountain-bike ratings. |
-| What exists today | **Kelowna**: four layers from the City's list, by kind, with a card for each line that names its street, a key on the map and a press "By bicycle" that shows them with the rail trails (Q042 on main; Q114 by [WS-CYCLING](workstreams/WS-CYCLING.md)). **Elsewhere**: only paths and named trails as OpenStreetMap has them, with no kinds and no painted lanes. Skateparks and bike tracks have marks. |
+| What exists today | **Kelowna**: four layers from the City's list, by kind, with a card for each line that names its street where the City does, a key on the map and a press "By bicycle" that shows them with the rail trails (Q042 on main; Q114 by [WS-CYCLING](workstreams/WS-CYCLING.md)). **Elsewhere**: only paths and named trails as OpenStreetMap has them, with no kinds and no painted lanes. Skateparks and bike tracks have marks. |
 | Still to do | The same for **Vernon** (Q115), **Penticton** (Q116) and **West Kelowna** (Q117): asked for by the user on 30 December 2026, for the backlog. Each has a queue row of its own, and needs its own yes before it is built. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-019. Shared: SI-03, SI-07, SI-12. Data: municipal cycling networks: not tested |
-| Data | Kelowna's open list, in use. For the three towns: leads found by a web search on 30 December 2026, none opened, in [DISCOVERY-DATA.md](DISCOVERY-DATA.md#map-020--cycling-and-active-transportation). OpenStreetMap has separate paths there, and hardly any painted lane. |
+| Data | Kelowna's open list, in use. For the three towns: leads found by a web search on 30 December 2026, none opened, in [DISCOVERY-DATA.md](DISCOVERY-DATA.md#map-020--cycling-and-active-transportation). OpenStreetMap has separate paths there; how many painted lanes it has was not counted. |
 | Technical | Uses the same line format as MAP-019; do not make a second. |
 | Existing work | The Okanagan Rail Trail is on main: its line, checked against the City's kilometre markers, and a tour of nine stops. WS-COURTS and Rutland hold bike tracks, on main too. |
 | To look at | City, valley and a corridor view. |

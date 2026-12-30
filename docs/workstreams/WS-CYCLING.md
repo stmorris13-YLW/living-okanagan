@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Task | Kelowna's cycling network made whole: every line names its street, unpaved paths apart from paved ones, kinds told apart by more than colour, joined with the rail trails, a key on the map and one press to show it all; and Vernon, Penticton and West Kelowna in the backlog |
+| Task | Kelowna's cycling network made whole: lines name their street where the City does, unpaved paths apart from paved ones, kinds told apart by more than colour, joined with the rail trails, a key on the map and one press to show it all; and Vernon, Penticton and West Kelowna in the backlog |
 | Status | active |
 | In short | Kelowna's cycling network with names, a key and one press to show it |
 | Branch | `claude/practical-davinci-pmyr4x` |

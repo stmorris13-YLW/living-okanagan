@@ -2337,7 +2337,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 |---|---|
 | Backlog | MAP-020 |
 | Objective | People can see Kelowna's cycling network as one, and what each stretch of it is |
-| Outcome | four layers by kind, each line with its street, told apart by width and dashes as well as colour, with the rail trails, a key and one press |
+| Outcome | four layers by kind, each line with its street where the City names one, told apart by width and dashes as well as colour, with the rail trails, a key and one press |
 | Priority | P1 |
 | Depends on | Q042, on main |
 | Workstreams | WS-CYCLING. WS-PRESSES and WS-TRAFFIC change other lines of `app.ts` and `main.ts`: whoever is second keeps both |

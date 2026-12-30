@@ -1,5 +1,5 @@
 {
- "v": "492d5c1043",
+ "v": "76abef6dbb",
  "overlays": [
   {
    "id": "watermains",
@@ -250,7 +250,7 @@
    "name": "Cycling: paved shared paths",
    "color": "#d48cf0",
    "group": "Streets",
-   "note": "46 km, without the rail trails, which are a layer of their own; Kelowna only",
+   "note": "48 km, without the rail trails, which are a layer of their own; Kelowna only",
    "card": {
     "k": "Paved path for walking and cycling, City of Kelowna",
     "one": "",

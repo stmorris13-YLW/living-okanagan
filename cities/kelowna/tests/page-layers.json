@@ -56,7 +56,8 @@
   {"id":"o:net-airports","name":"Airports","group":"Between the towns","on":false},
   {"id":"o:bikelanes","name":"Cycling: painted lanes","group":"Cycling","on":false},
   {"id":"o:cycletracks","name":"Cycling: lanes apart from traffic","group":"Cycling","on":false},
-  {"id":"o:sharedpaths","name":"Cycling: paths shared with walkers","group":"Cycling","on":false},
+  {"id":"o:sharedpaths","name":"Cycling: paved shared paths","group":"Cycling","on":false},
+  {"id":"o:unpavedpaths","name":"Cycling: unpaved shared paths","group":"Cycling","on":false},
   {"id":"o:watersheds","name":"Watersheds of the creeks","group":"Lakes & creeks","on":false},
   {"id":"o:divides","name":"Divides between the rivers","group":"Lakes & creeks","on":false},
   {"id":"infra","name":"Internet & radio","group":"Weather & sky","on":false}

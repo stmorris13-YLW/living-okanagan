@@ -1241,15 +1241,15 @@
   "docs": "https://opendata.kelowna.ca/",
   "endpoint": "https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Transportation/MapServer/0",
   "dataType": "ArcGIS REST, lines",
-  "coverage": "the City of Kelowna: 17 km of lane apart from traffic, 63 km of paved shared path (17 of them the rail trail, drawn from its own layer), 43 km of unpaved path, 306 km of painted lane; with the street of each and, where the City has it, the year it was built",
+  "coverage": "the City of Kelowna: 17 km of lane apart from traffic, 63 km of paved shared path (15 of them the rail trail, drawn from its own layer), 43 km of unpaved path, 306 km of painted lane; with the street and the year it was built, where the City has them",
   "rateLimit": "a few requests by hand, about once a year",
   "updateFrequency": "weekly at the source; baked by hand",
   "license": "Open Government Licence - Kelowna, https://apps.kelowna.ca/images/opendata/opengovernmentlicence.pdf",
   "tested": {
    "at": "2026-12-30",
-   "result": "HTTP 200: 1,948 lines for cycling, 6,660 with sidewalks"
+   "result": "HTTP 200: 1,955 records for cycling, 18 of them without a line, and 6,660 with sidewalks"
   },
-  "limitations": "Each side of a road is a line of its own, so 306 km of lane is not 306 km of road. The year is written down for about one line in five. No other town in the valley publishes such a list that was found; their paths show as trails only.",
+  "limitations": "Each side of a road is a line of its own, so 306 km of lane is not 306 km of road. The year is written down for about one record in five. Paths off the streets often have no name: about a quarter of the paved ones and a third of the unpaved, by length. No other town in the valley publishes such a list that was found; their paths show as trails only.",
   "adapter": "cities/kelowna/bake/cycling.mjs"
  },
  {
