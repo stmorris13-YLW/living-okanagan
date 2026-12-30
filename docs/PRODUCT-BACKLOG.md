@@ -181,7 +181,7 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
-| [MAP-049](#map-049--unified-data-provenance-framework) | Unified data provenance framework | P0 | M | assessment first | in_progress |
+| [MAP-049](#map-049--unified-data-provenance-framework) | Unified data provenance framework | P0 | M | assessment first | complete |
 | [MAP-050](#map-050--data-freshness-and-health-indicators) | Data freshness and health indicators | P0 | M | autonomous | in_progress |
 | [MAP-051](#map-051--observed-versus-estimated-visual-language) | Observed versus estimated visual language | P0 | M | assessment first | in_progress |
 | [MAP-052](#map-052--data-coverage-and-confidence-indicators) | Data coverage and confidence indicators | P1 | L | assessment first | proposed |
@@ -189,7 +189,7 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 | [MAP-054](#map-054--map-performance-monitoring) | Map performance monitoring | P1 | M | autonomous | in_progress |
 | [MAP-055](#map-055--graceful-external-data-failure-handling) | Graceful external data failure handling | P1 | M | autonomous | in_progress |
 | [MAP-056](#map-056--accessibility-and-keyboard-navigation) | Accessibility and keyboard navigation | P2 | L | assessment first | proposed |
-| [MAP-057](#map-057--reusable-regional-layer-architecture) | Reusable regional layer architecture | P0 | L | assessment first | in_progress |
+| [MAP-057](#map-057--reusable-regional-layer-architecture) | Reusable regional layer architecture | P0 | L | assessment first | complete |
 
 ### Added on 25 December 2026
 
@@ -1416,12 +1416,12 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P0, M |
-| Status | in_progress |
+| Status | complete |
 | Suitability | assessment first |
 | Value and outcome | For anything on the map, anyone can find out where it comes from and on what terms. |
 | Scope | One way to link every layer, baked feature and overlay to its source record, with rules for new work and a check that fails when a source is missing. |
 | Not included | New sources; rewriting the existing registry. |
-| What exists today | Every layer, overlay and drawn part of the ground names its source record, and a test fails when one does not; credits are checked against the records. [How a record is filled in](ADAPTERS.md#what-a-record-says-for-the-map). Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. About names a building's sources for all buildings together, not for each. |
+| What exists today | Every layer, overlay and drawn part of the ground names its source record, and a test fails when one does not; credits are checked against the records. [How a record is filled in](ADAPTERS.md#what-a-record-says-for-the-map). Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, and on main by pull request 61. About names a building's sources for all buildings together, not for each. |
 | Depends on | Hard: none. Soft: none. Shared: SI-08, SI-11 |
 | Data | The registry, `DATA_SOURCES.md`, `city.json` credits. |
 | Technical | Extend `SourceRecord` in `shared/model.ts` and the registry; no second catalogue. `DATA_SOURCES.md` is generated and not edited by hand. |
@@ -1617,12 +1617,12 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P0, L |
-| Status | in_progress |
+| Status | complete |
 | Suitability | assessment first |
 | Value and outcome | New layers are added quickly, look and behave alike, and do not cause conflicts between workstreams. |
 | Scope | **Assessment first (Q003).** How a layer declares its data, source, basis, drawing, picking, card, search entries and legend, once. Then only the changes the user approves. |
 | Not included | A rewrite; changing the renderer; moving finished workstreams onto a new pattern without need. |
-| What exists today | [How to add a layer](ADDING-A-LAYER.md), and a test and a script that hold the present list; steps 1 to 5 of [the assessment](LAYER-ARCHITECTURE.md#the-steps) are done. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. No common framework, as decided (L1). |
+| What exists today | [How to add a layer](ADDING-A-LAYER.md), and a test and a script that hold the present list; steps 1 to 5 of [the assessment](LAYER-ARCHITECTURE.md#the-steps) are done. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, and on main by pull request 61. No common framework, as decided (L1). |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-01, SI-03 |
 | Data | None. |
 | Technical | The engine names no place, and other cities use it. Any change has to be possible in small steps, each leaving every city as it was. |
