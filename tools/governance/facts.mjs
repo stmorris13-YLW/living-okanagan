@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { MAIN, REGISTER, TILES, WORKSTREAMS, checkout, distance, entriesIn, git, mineSince, ours, parseRegister, register, ticked } from '../../.claude/hooks/lib/repo.mjs';
 import { APPROVED } from '../../.github/auto-merge.mjs';
-import { empty, filled, review, riskOf } from './policy.mjs';
+import { empty, filled, review, riskOf, words } from './policy.mjs';
 
 const run = promisify(execFile), REPO = 'stmorris13-YLW/living-okanagan', SITE = 'https://living-okanagan.onrender.com/city/meta.json';
 const lines = (s) => (s ? s.split('\n').filter(Boolean) : []), zero = (s) => (s ? s.split('\0').filter(Boolean) : []);
@@ -32,6 +32,14 @@ export const backlog = (text) => new Map(table(text ?? '').map((r) => [/^\[?(MAP
 export const standing = (text) => table(section(text, 'Where things stand')).map(([b, sha]) => ({ branch: ticked(b)[0], sha: ticked(sha)[0] })).filter((x) => x.branch && /^[0-9a-f]{7,40}$/.test(x.sha ?? ''));
 export const recorded = (text) => new Map(table(section(text, 'Branches that no workstream has')).filter((r) => /^`/.test(r[0])).map(([b, cls, why]) => [ticked(b)[0], { class: cls, why }]));
 
+const names = (top, a, b) => zero(git(top, 'diff', '--no-renames', '--name-only', '-z', a, b)); // a file moved is one taken away and one added
+/** The files that a branch itself changed between `rev` and `head`, both on it. What only came in from `main` is left out: that was
+ *  checked where it was made. A file counts when it differs between the two and the branch had changed it at either end, so that
+ *  taking a change out again, or moving a file away, shows as much as adding one. Null: it cannot be told here. */
+export function changedAfter(top, main, rev, head) {
+  const then = git(top, 'merge-base', main, rev), now = git(top, 'merge-base', main, head); if (!then || !now) return null;
+  const own = new Set([...names(top, then, rev), ...names(top, now, head)]); return names(top, rev, head).filter((f) => own.has(f));
+}
 /** `--offline`: GitHub and the live site are not asked, and count as not looked up. For a machine without them, and for the tests */
 export const OFF = { on: false };
 /** Reads GitHub by `gh`, or with GITHUB_TOKEN, or as anyone may. Null when none of them answers. */
@@ -70,13 +78,16 @@ export async function everything(r) {
     const same = ahead > 0 && lines(git(top, 'merge-tree', '--write-tree', main, sha))[0] === tree;
     return { name, sha, date, related: d.base ? true : all.some((c) => cut.has(c)) ? null : false, ahead, behind: d.behind, onMain: ahead === 0 || same, fresh: ahead === 0 && first.has(sha), docsOnly: ahead > 0 && files.length > 0 && files.every((f) => riskOf(f) === 'docs') };
   });
-  /** what an entry says was checked, held against its branch as it is: whether the review it names still covers the code */
+  /** What an entry says was checked, held against its branch by the rule that `check` goes by. A merged branch is looked at as it
+   *  was when it merged: the pull request's merge commit has main before it as its first parent, and the branch as its second. */
   const checked = (e) => {
-    const said = review(e.f.reviewed, `${e.f.owner ?? ''} ${e.f.session ?? ''}`), ref = e.branch && remote(e.branch), there = !!ref && git(top, 'rev-parse', '-q', '--verify', ref) !== null;
-    const known = there && !!said.commit && git(top, 'merge-base', '--is-ancestor', said.commit, ref) !== null, later = known ? zero(git(top, 'log', '--first-parent', '--no-merges', '--name-only', '--format=', '-z', `${said.commit}..${ref}`)).filter((f) => riskOf(f) !== 'docs') : null; // the branch's own commits since: what came in from main was checked there
-    return { tests: !empty(e.f.tests), reviewed: !empty(e.f.reviewed), commit: said.commit, by: said.by, self: said.self, covers: !said.commit ? false : !there ? null : known && later.length === 0 };
+    const said = review(e.f.reviewed, `${e.f.owner ?? ''} ${e.f.session ?? ''}`), ref = e.branch && remote(e.branch), b = branches.find((x) => x.name === e.branch);
+    const pr = pulls?.filter((p) => p.head.ref === e.branch && p.merged_at && p.merge_commit_sha).sort((x, y) => Date.parse(x.merged_at) - Date.parse(y.merged_at)).at(-1), two = pr && git(top, 'rev-parse', '-q', '--verify', `${pr.merge_commit_sha}^2`);
+    const [base, head] = two ? [`${pr.merge_commit_sha}^1`, two] : b && b.onMain === false && b.related ? [main, ref] : [null, null];
+    const on = !said.commit || !head ? null : git(top, 'merge-base', '--is-ancestor', said.commit, head) !== null, later = on ? changedAfter(top, base, said.commit, head)?.filter((f) => !words(f)) ?? null : null;
+    return { tests: !empty(e.f.tests), reviewed: !empty(e.f.reviewed), commit: said.commit, by: said.by, self: said.self, other: said.other, on, covers: !said.commit ? false : on === null ? null : on && (later === null ? null : later.length === 0) };
   };
-  const heads = git(top, 'ls-remote', '--heads', 'origin')?.split('\n').map((l) => l.split('refs/heads/')[1]).filter(Boolean) ?? null;
+  const heads = OFF.on ? null : git(top, 'ls-remote', '--heads', 'origin')?.split('\n').map((l) => l.split('refs/heads/')[1]).filter(Boolean) ?? null;
   const env = at('cities/kelowna/tiles.env') ?? '', sum = /^CITY_SHA256=([0-9a-f]{64})\s*$/m.test(env), file = /^CITY_FILE=(.*)$/m.exec(env)?.[1] ?? null, version = /-([0-9a-f]{10})\./.exec(file ?? '')?.[1] ?? null;
   let stored = git(top, 'ls-tree', '--name-only', remote(TILES)); if (stored === null) stored = (await github(`contents?ref=${TILES}`))?.map((f) => f.name).join('\n') ?? null;
   const rulesets = Object.fromEntries([MAIN, TILES].map((b) => [b, JSON.parse(read(top, `.github/rulesets/${b}.json`) ?? '{"rules":[]}').rules]));
@@ -98,20 +109,22 @@ export function one(r, branch) {
   if (!name) throw new Error('No branch is checked out: name one with --branch.');
   if (!mine && !git(top, 'rev-parse', '-q', '--verify', head)) throw new Error(`origin has no branch ${name} here: run \`git fetch origin\`.`);
   const base = git(top, 'merge-base', remote(MAIN), head); if (!base) throw new Error(`Where ${name} left main cannot be seen: run \`git fetch --unshallow origin\`.`);
-  const reg = register(r), like = template(top), had = reg.of(name), entry = had && filled(had, like), saved = zero(git(top, 'diff', '--name-only', '-z', base, head)), files = mine ? mineSince(r) : saved;
+  const reg = register(r), like = template(top), had = reg.of(name), saved = names(top, base, head), unsaved = mine ? r.changed.flatMap((f) => [f.path, f.from].filter(Boolean)) : [], files = mine ? [...new Set([...mineSince(r), ...saved, ...unsaved])] : saved;
+  // "transition" is for work from before the register, and main says which that is: a branch cannot give itself the easier rules
+  const old = entriesIn(top, remote(MAIN)).entries.find((e) => e.branch === name)?.transition ?? false, entry = had && { ...filled(had, like), transition: had.transition && old, claims: had.transition && !old };
   const stopped = ticked(entry?.f['stopped at']).find((x) => /^[0-9a-f]{7,40}$/.test(x)), known = !!stopped && git(top, 'merge-base', '--is-ancestor', stopped, head) !== null;
-  const later = known ? new Set([...zero(git(top, 'diff', '--name-only', '-z', stopped, head)), ...(mine ? r.changed.map((f) => f.path) : [])]) : new Set();
+  const later = known ? new Set([...(changedAfter(top, remote(MAIN), stopped, head) ?? names(top, stopped, head)), ...unsaved]) : new Set();
   const read1 = review(entry?.f.reviewed).commit, seen = !!read1 && git(top, 'merge-base', '--is-ancestor', read1, head) !== null;
-  const after = seen ? new Set([...zero(git(top, 'diff', '--name-only', '-z', read1, head)), ...(mine ? r.changed.map((f) => f.path) : [])]) : new Set(), touched = files.filter((f) => after.has(f));
+  const touched = seen ? [...new Set([...(changedAfter(top, remote(MAIN), read1, head) ?? names(top, read1, head)), ...unsaved])] : [];
   const text = (p) => (mine ? read(top, p) : git(top, 'show', `${head}:${p}`)), items = (t) => queue(t), states = (q) => new Map(q.map((x) => [x.id, x.state])), ids = (t) => parseRegister(t).entries.map((e) => e.id);
   const onMain = items(git(top, 'show', `${remote(MAIN)}:${QUEUE}`)), before = ids(git(top, 'show', `${base}:${REGISTER}`));
   const added = lines(git(top, 'diff', '-U0', base, head, '--', ':(glob)**/*.test.ts', ':(glob)**/test_*.py')); let file; const skips = new Set();
   for (const l of added) if (l.startsWith('+++ ')) file = l.slice(6); else if (/^\+.*\b(it|test|describe)\.(skip|only|todo)\s*\(|^\+.*@(unittest|pytest\.mark)\.skip/.test(l)) skips.add(file);
   return {
     reverts: ((s) => s.length > 0 && s.every((x) => x.startsWith('Revert "')))(lines(git(top, 'log', '--no-merges', '--format=%s', `${base}..${head}`))),
-    branch: name, head: git(top, 'rev-parse', head), base, files, unsaved: mine ? r.changed.length : 0, deleted: zero(git(top, 'diff', '--name-only', '--diff-filter=D', '-z', base, head)),
-    entry, entries: reg.entries, roles: reg.roles, stopped, known, since: files.filter((f) => later.has(f) && riskOf(f) !== 'docs'), skips: [...skips],
-    review: { commit: read1 ?? null, known: seen, since: touched.filter((f) => riskOf(f) !== 'docs'), docs: touched.filter((f) => riskOf(f) === 'docs' && f !== entry?.file) },
+    branch: name, head: git(top, 'rev-parse', head), base, files, unsaved: mine ? r.changed.length : 0, deleted: zero(git(top, 'diff', '--no-renames', '--name-only', '--diff-filter=D', '-z', base, head)),
+    entry, entries: reg.entries, roles: reg.roles, stopped, known, since: [...later].filter((f) => riskOf(f) !== 'docs'), skips: [...skips],
+    review: { commit: read1 ?? null, known: seen, since: touched.filter((f) => !words(f)), docs: touched.filter((f) => words(f) && f !== entry?.file) },
     queue: { main: states(onMain), here: states(items(text(QUEUE))), branch: new Map(onMain.map((q) => [q.id, /branch `([^`]+)`/.exec(q.authorisation)?.[1]])) },
     register: ids(text(REGISTER)).filter((x) => !before.includes(x)), // those from before the register was split are not this branch's doing
     ...(r.shallow ? { ahead: null, behind: null } : distance(top, head)), shallow: r.shallow,

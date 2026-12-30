@@ -8,16 +8,16 @@ export const overlap = (a, b) => a === b || matches(a, b) || matches(b, a);
 
 /** Whether a row records the user's yes: who, when, and to what */
 export const recorded = (s) => !empty(s) && /\buser\b/i.test(s) && /\b20\d\d\b/.test(s) && s.trim().length > 40;
-const ROW = 'write the row Reviewed as "`commit`, by <who, other than the builder>: <what came out>".';
+const ROW = 'write the row Reviewed as "`commit`, by <a second agent, the user, a person, or a comparison by a program>: <what came out>".';
 /** What is wrong with a review that is written down: [text, what to do, whether it is only a note]. `r` is what git knows of the commit it names */
 export function reviewed(e, r) {
   const said = review(e.f.reviewed, `${e.f.owner ?? ''} ${e.f.session ?? ''}`), out = [];
   if (said.self) out.push([`${e.id} names its builder as the one who checked it${said.by ? ` ("${said.by}")` : ''}: what the builder ran belongs in the row Tests.`, `have someone or something else check it. ${ROW}`]);
-  else if (!said.by) out.push([`${e.id} does not say who, other than its builder, checked it.`, ROW]);
+  else if (!said.other) out.push([`${e.id} does not say who, other than its builder, checked it${said.by ? `: "${said.by}" names neither a second agent, a person nor a comparison by a program` : ''}.`, ROW]);
   if (!said.commit) out.push([`${e.id} does not say which commit was reviewed, so nothing shows whether the review covers the code as it is.`, ROW]);
   else if (!r?.known) out.push([`The commit that was reviewed (\`${said.commit}\`) is not on this branch.`, 'write the commit that the reviewer read, in backticks.']);
-  else if (r.since.length) out.push([`${r.since.length} ${r.since.length === 1 ? 'file' : 'files'} changed after the commit that was reviewed (\`${said.commit}\`): ${some(r.since)}. The review does not cover them.`, 'have the change since then reviewed, and write the new commit in the row Reviewed. Only documents may change after a review.']);
-  else if (r.docs.length && !out.length) out.push([`Documents changed after the review of \`${said.commit}\`, which it still covers, because they are documents only: ${some(r.docs)}.`, 'nothing, if they are what they seem. The rules and the hooks are not documents in this sense.', true]); // the exception, said aloud: a note, never a failure
+  else if (r.since.length) out.push([`${r.since.length} ${r.since.length === 1 ? 'file' : 'files'} changed after the commit that was reviewed (\`${said.commit}\`): ${some(r.since)}. The review does not cover them.`, 'have the change since then reviewed, and write the new commit in the row Reviewed. Only words and pictures may change after a review.']);
+  else if (r.docs.length && !out.length) out.push([`Documents changed after the review of \`${said.commit}\`, which it still covers, because they are documents only: ${some(r.docs)}.`, 'nothing, if they are what they seem. The rules, the hooks, the register and whatever a program runs are not documents in this sense.', true]); // the exception, said aloud: a note, never a failure
   return out;
 }
 const YES = ['authorised', 'in_progress', 'review', 'merged', 'complete'];
@@ -37,6 +37,7 @@ export function check(c, { pr = false } = {}) {
     if (docsOnly) return out; // a word put right in a document needs no more than this
   } else {
     const old = e.transition ? 'warn' : 'error'; // work from before the register: what is unknown may stay unknown
+    if (e.claims) add('error', 'registered', `${e.id} calls itself "transition", which is for work from before the register. On main it is not, and a branch cannot give itself the easier rules.`, 'write "new" in the row Kind.');
     if (e.missing.length) add(old, 'registered', `${e.id} does not give its ${e.missing.join(', ')}.`, `fill that in, in ${e.file}.`);
 
     if (!recorded(e.f.authorisation)) add(old, 'authorised', `${e.id} records no authorisation${blank(e.f.authorisation) ? '' : ': the row has to say that it was the user, when, and what they said yes to'}.`, 'write "the user, <date>: <what they said yes to>" in the row Authorisation. If they have not said yes, ask them. Do not write one that was not given.');

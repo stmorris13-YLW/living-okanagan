@@ -47,16 +47,24 @@ export function filled(e, template) {
 }
 export { blank, byHand };
 
+/** What may change after a review without putting it out of date: words and pictures. Not the register, which holds the roles, nor
+ *  CONTRIBUTING.md and what is under .github/, which carry the rules out, nor anything under docs/ that a program could run. */
+export const words = (file) => riskOf(file) === 'docs' && /\.(md|txt|png|jpe?g|webp|gif)$/i.test(file) && !/^(docs\/WORKTREE-REGISTER\.md$|CONTRIBUTING\.md$|\.github\/)/.test(file);
+
 /** What the row Reviewed says: `commit`, by whom: what came out. The commit is the one that was read, so that a later change shows.
- *  `self`: the row names the builder. Whether the one it names really was another is not something a program can see. */
-const NOT_SELF = /\b(other than|not|none of it|independent of|apart from|but)\b[^,;:.]{0,30}\b(builder|author|owner)s?\b/gi, SELF = /\b(builders?|authors?|myself|my own|self[- ]?(review|check)\w*|the same (agent|session)|(its|the) owner)\b/i;
-const OTHER = /\b(second|another|other|sub-?agent|separate|different|independent|person|user|program|script|comparison|compared)\b/i;
+ *  `other`: the row says in so many words that it was another: a second agent, the user, a person, a comparison by a program.
+ *  `self`: it names the builder. Whoever is neither is nobody, and does not count. Whether the one it names really was another is
+ *  not something a program can see: it sees what was signed. */
+const NOT_SELF = /\b(other than|not|independent of|apart from)\s+(its|the|their)?\s*(builders?|authors?|owners?)\b|\b(built|wrote) (none|nothing) of it\b/gi;
+const SELF = /\b(builders?|authors?|implementers?|me|myself|my own|self[- ]?(review|check)\w*|(the same|this) (agent|session)|(agent|session|one) that (built|wrote|made) it|(its|the) owner|nobody|no one|none)\b/i;
+const OTHER = /\b(second|another|other|separate|different|independent)\s+(agent|session|person|reviewer|model|sub-?agent)\b|\bsub-?agent\b|\bthe user\b|\ba person\b|\b(comparison|compared|program|script)\b/i;
 export function review(s, owner = '') {
-  if (empty(s)) return { commit: null, by: null, self: false };
-  const commit = ticked(s).find((x) => /^[0-9a-f]{7,40}$/.test(x)) ?? null, by = /\bby\s+([^:;]+?)\s*(?=[:;]|$)/i.exec(s.replace(/`[^`]*`/g, ' '))?.[1] ?? null;
-  const mine = ticked(owner).concat(owner.match(/\bsession_\w+/g) ?? []), who = by ?? '', same = (a, b) => a.replace(/[`\s]+/g, ' ').trim().toLowerCase() === b.replace(/[`\s]+/g, ' ').trim().toLowerCase();
-  const self = !!by && (SELF.test(who.replace(NOT_SELF, ' ')) || same(/\bby\s+([^:;]+)/i.exec(s)?.[1] ?? '', owner) || (mine.some((m) => s.split(/[:;]/)[0].includes(m)) && !OTHER.test(who)));
-  return { commit, by, self };
+  if (empty(s)) return { commit: null, by: null, self: false, other: false };
+  const commit = ticked(s).find((x) => /^[0-9a-f]{7,40}$/.test(x)) ?? null, raw = /\bby\s+([^:;]+?)\s*(?=[:;]|$)/i.exec(s)?.[1] ?? null, by = raw?.replace(/`/g, '').replace(/\s+/g, ' ').trim() || null;
+  const mine = [...new Set(ticked(owner).concat(owner.match(/\bsession_\w+/g) ?? []))], same = (a, b) => a.replace(/[`\s]+/g, ' ').trim().toLowerCase() === b.replace(/[`\s]+/g, ' ').trim().toLowerCase();
+  const said = (by ?? '').replace(NOT_SELF, (m) => (/built|wrote/.test(m) ? ' ' : ' another agent ')), named = !!by && mine.some((m) => by.toLowerCase().startsWith(m.toLowerCase()) || same(by, m));
+  const self = !!by && (SELF.test(said) || named || /^(the )?session\b/i.test(by) || same(by, owner));
+  return { commit, by, self, other: !!by && !self && OTHER.test(said) };
 }
 
 /** The classes a branch can be in. The last is never given by a program: it stands in the register, on the user's word */

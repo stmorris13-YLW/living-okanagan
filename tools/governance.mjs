@@ -8,10 +8,10 @@
 //   npm run governance -- handover [branch] the whole handover of a branch, for whoever goes on with it
 //
 // --json gives each of them to a program, --branch looks at another branch as it is on GitHub, and the audit's --strict ends
-// with 1 when records conflict or could not be looked up. --offline leaves GitHub and the live site unasked. It only reads: no
+// with 1 when records conflict or could not be looked up. --offline asks neither GitHub nor the live site, nor origin. It only reads: no
 // record is changed, no branch deleted, and nothing is decided or accepted. Run `git fetch origin` first.
 import { fetchAge } from '../.claude/hooks/lib/repo.mjs';
-import { KINDS, audit } from './governance/audit.mjs';
+import { KINDS, audit, failing } from './governance/audit.mjs';
 import { check, reviewed } from './governance/check.mjs';
 import { OFF, everything, here, one } from './governance/facts.mjs';
 import { classify, commands, review } from './governance/policy.mjs';
@@ -45,8 +45,8 @@ async function main([what = 'audit', ...rest]) {
       const order = [...new Set(branches.map((b) => b.class))].sort(), keep = branches.filter((b) => b.work), may = branches.filter((b) => b.candidate), pulls = (b) => (b.pulls === null ? '?' : b.pulls.length ? b.pulls.join(', ') : 'none');
       say(branches, () => [`# Branches\n\n${seen} No class is a reason to delete a branch: that is the user's word, for each, by name. This lists, and deletes nothing.`,
         ...order.map((c) => `\n## ${c}\n\n| Branch | Workstream | Pull requests | Last commit | Ahead, behind | Why |\n|---|---|---|---|---|---|\n${branches.filter((b) => b.class === c).map((b) => `| \`${b.name}\` | ${b.id ?? 'none'} | ${pulls(b)} | ${b.date}, ${b.sha.slice(0, 7)} | ${b.ahead ?? '?'}, ${b.behind ?? '?'} | ${b.why}${b.ask ? `. **${b.ask}**` : ''} |`).join('\n')}`),
-        `\n## Work that main lacks: keep\n\n${keep.length ? keep.map((b) => `- \`${b.name}\` (${b.id ?? 'no workstream'}): ${b.ahead} ${b.ahead === 1 ? 'commit' : 'commits'}${b.docsOnly ? ', documents only' : ''}`).join('\n') : 'None.'}`,
-        `\n## Nothing here speaks against deleting these, if the user says so for each by name\n\n${facts.pulls ? '' : 'GitHub did not say which pull requests are open, so none is proposed.\n\n'}${may.length ? `Every commit is on main, no pull request is open, and the workstream is finished or there is none: ${may.map((b) => `\`${b.name}\``).join(', ')}.` : 'None.'}\n\nThis is a proposal and no permission. Left out: every branch with work that main lacks, with an open pull request, with a workstream that is not finished, the archives, and whatever is a question above.`].join('\n'));
+        `\n## Work that main lacks: keep\n\n${keep.length ? keep.map((b) => `- \`${b.name}\` (${b.id ?? 'no workstream'}): ${b.ahead} ${b.ahead === 1 ? 'commit' : 'commits'}${b.docsOnly ? ', documents only' : ''}`).join('\n') : 'None.'}\n\nThe archives are kept whatever they hold: see their class above.`,
+        `\n## Nothing here speaks against deleting these, if the user says so for each by name\n\n${facts.pulls ? '' : 'GitHub did not say which pull requests are open, so none is proposed.\n\n'}${may.length ? `All that they hold is on main, a pull request brought it there or they hold commits of their own that are there, none is open, and the workstream is finished or there is none: ${may.map((b) => `\`${b.name}\``).join(', ')}.` : 'None.'}\n\nThis is a proposal and no permission. Left out: every branch with work that main lacks, with an open pull request, with a workstream that is not finished, one that stands on main and may be a session not yet begun, the archives, whatever a shallow clone hides, and whatever is a question above.`].join('\n'));
       return 0;
     }
     if (what === 'acceptance') {
@@ -59,7 +59,7 @@ async function main([what = 'audit', ...rest]) {
       return 0;
     }
     say(findings, () => [`# Governance audit\n\n${seen}\n\n${Object.keys(KINDS).map((k) => `${KINDS[k]}: ${findings.filter((x) => x.kind === k).length}`).join(' · ')}`, ...Object.entries(KINDS).filter(([k]) => findings.some((x) => x.kind === k)).map(([k, t]) => `\n## ${t}\n\n${findings.filter((x) => x.kind === k).map((x) => `- **${x.area}**: ${x.text}${x.fix ? `\n  To do: ${x.fix}` : ''}`).join('\n')}`)].join('\n'));
-    return flag('--strict') && findings.some((x) => ['conflict', 'unknown'].includes(x.kind)) ? 1 : 0;
+    return flag('--strict') && failing(findings) ? 1 : 0;
   }
   if (!['risk', 'check', 'handover'].includes(what)) { console.error(`There is no "${what}". See the first lines of tools/governance.mjs.`); return 2; }
   const c = one(r, named);

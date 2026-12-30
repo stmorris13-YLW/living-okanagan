@@ -174,10 +174,11 @@ When several branches need new tiles, merge them first and bake once. Tiles from
 | release | a map release, the deployment, these rules, the hooks and the checks | **checked by another**; the user merges it by hand |
 
 **Checked by another** means that the builder's word is not enough: a second agent that is given the change and not the conclusions, a person, or a comparison that a program makes, such as the old map against the new, tile by tile. The commit that was read, who read it
-and the result go in the row Reviewed **[check]**: `` `commit`, by <who>: <what came out> ``. GitHub's own run of the checks comes on top of it, for every pull request.
+and the result go in the row Reviewed **[check]**: `` `commit`, by <who>: <what came out> ``, where who is said in so many words: a second agent, the user, a person, or a comparison by a program. GitHub's own run of the checks comes on top of it, for every pull request.
 
-**A review counts for the commit that was read, and for nothing after it [check].** If a file other than a document changes after that commit, the review no longer covers the branch, and its pull request does not pass until the change has been reviewed and the row names the new commit. A row that names no commit, a commit that is not on the
-branch, or the builder as the one who checked, does not pass either: what the builder ran belongs in the row Tests. The one exception is written into the check, and it says so each time it is used: documents may change after a review. These rules, `CLAUDE.md`, `AGENTS.md` and the hooks are not documents in this sense.
+**A review counts for the commit that was read, and for nothing after it [check].** If the branch changes a file other than a document after that commit, the review no longer covers it, and its pull request does not pass until the change has been reviewed and the row names the new commit. Adding, taking out again and moving a file all count; what only came in from main does not, because
+it was checked where it was made. A row that names no commit, a commit that is not on the branch, the builder as the one who checked, or nobody that can be told from the builder, does not pass either: what the builder ran belongs in the row Tests. The one exception is written into the check, and it says so each time it is used: words and pictures may
+change after a review. These rules, `CLAUDE.md`, `AGENTS.md`, the hooks, the register with its roles, `CONTRIBUTING.md`, what is under `.github/`, and anything a program runs are not documents in this sense. "Transition", with its easier rules, is what main says it is: a branch cannot call itself that.
 Where no review is required (the classes docs, small and feature), a review that is written down is held to the same, as a note.
 
 - `npm test` and `npm run build` are Boston's unless `CITY=kelowna` is in front. The tests that read the baked map are skipped where no map, or
@@ -230,7 +231,7 @@ deletes a branch, or says so for that branch by name.
 |---|---|
 | `npm run governance` | holds the register, the queue, the roles, the release and the merge rules against the repository and GitHub. Says what is verified, out of date, missing or in conflict, and what the user has to decide. It corrects nothing |
 | `npm run governance -- check` | whether your branch keeps to the rules marked **[check]**. The job `governance` runs it on every pull request, whoever or whatever made it, and `auto-merge` waits for it |
-| `npm run governance -- risk`, `branches`, `handover` | as described above. `branches` is also the inventory: each branch's workstream and pull requests, which hold work that main lacks, and which could go if the user says so for each by name. It deletes nothing |
+| `npm run governance -- risk`, `branches`, `handover` | as described above. `branches` is also the inventory: each branch's workstream and pull requests, which hold work that main lacks, and which could go if the user says so for each by name. A branch that stands on main itself may be a session that has not begun, and is never proposed unless a pull request brought it there. It deletes nothing |
 | `npm run governance -- acceptance` | what is merged and waits for the user's acceptance, by pull request, with what was tested and whether the review still covers the code |
 
 **Merged, verified and accepted are three things**, beside what a record says. Merged: it is on main, which git and GitHub show. Verified: the tests and the review that its entry names, which count for the commit they name. Accepted: the user has said that it does what was asked, which nothing but their word shows. A merge is no acceptance and neither is a green check: the queue's

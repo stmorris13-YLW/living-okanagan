@@ -6,13 +6,13 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error a plain script, without types
-import { audit, branches, cited, lifecycle } from '../tools/governance/audit.mjs';
+import { audit, branches, cited, failing, lifecycle } from '../tools/governance/audit.mjs';
 // @ts-expect-error a plain script, without types
 import { check, overlap, recorded, reviewed } from '../tools/governance/check.mjs';
 // @ts-expect-error a plain script, without types
-import { POLICY, backlog, queue, recorded as table, standing } from '../tools/governance/facts.mjs';
+import { POLICY, backlog, changedAfter, queue, recorded as table, standing } from '../tools/governance/facts.mjs';
 // @ts-expect-error a plain script, without types
-import { BRANCH, HANDOVER, RISK, classify, commands, empty, filled, review, riskOf } from '../tools/governance/policy.mjs';
+import { BRANCH, HANDOVER, RISK, classify, commands, empty, filled, review, riskOf, words } from '../tools/governance/policy.mjs';
 // @ts-expect-error a plain script, without types
 import { holder, parseRegister } from '../.claude/hooks/lib/repo.mjs';
 
@@ -75,7 +75,9 @@ describe('a branch that is up for integration', () => {
     it('passes with a review by another, of the last commit that changed the code', () => { expect(found(shared)).toEqual([]); expect(found({ ...shared, rows: { Reviewed: '`abc1234`, by the user: looked right' } })).toEqual([]); });
     it('fails when the code changed after the commit that was reviewed', () => {
       expect(found(after(['shared/city.ts']))).toEqual(['error reviewed']); expect(check(change(after(['shared/city.ts'])), { pr: true })[0].text).toMatch(/1 file changed after the commit that was reviewed \(`abc1234`\): `shared\/city.ts`/);
-      for (const f of ['CLAUDE.md', 'docs/WORKTREE-PROTOCOL.md', '.claude/hooks/worktree-guard.mjs', 'tests/a.test.ts', 'web/src/ui/a.ts']) expect(riskOf(f), f).not.toBe('docs'); // none of these is "only a document"
+      // none of these is "only a document" that may change after a review: the rules, the roles, what carries the rules out, what a program runs
+      for (const f of ['CLAUDE.md', 'AGENTS.md', 'docs/WORKTREE-PROTOCOL.md', '.claude/hooks/worktree-guard.mjs', 'tests/a.test.ts', 'web/src/ui/a.ts', 'docs/WORKTREE-REGISTER.md', 'CONTRIBUTING.md', '.github/PULL_REQUEST_TEMPLATE.md', '.github/ISSUE_TEMPLATE/bug.yml', 'docs/run.mjs', 'docs/data.json', 'LICENSE']) expect(words(f), f).toBe(false);
+      for (const f of ['docs/KELOWNA.md', 'README.md', 'docs/workstreams/WS-BRIDGE.md', 'docs/changes/2026-12-29-bridge.md', 'docs/media/a.png']) expect(words(f), f).toBe(true);
     });
     it('fails for a review of a commit that is not on the branch, or of none', () => {
       expect(found({ ...shared, review: { known: false, since: [], docs: [] } })).toEqual(['error reviewed']);
@@ -83,10 +85,11 @@ describe('a branch that is up for integration', () => {
     });
     it('does not take the builder for a reviewer, by any name', () => {
       const rows = { Owner: 'the session `session_01Builder`', Session: '"A bridge", `session_01Builder`' };
-      for (const who of ['its builder', 'the builder', 'myself', 'the author', 'the same agent', 'the same session', 'the session `session_01Builder`', 'session_01Builder', 'self-review', 'the owner']) expect(found({ ...shared, rows: { ...rows, Reviewed: `\`abc1234\`, by ${who}: nothing found` } }), who).toEqual(['error reviewed']);
+      for (const who of ['its builder', 'the builder', 'myself', 'me', 'the author', 'the implementer', 'the same agent', 'the same session', 'this session', 'the session', 'the session that built it', 'the agent that wrote it', 'the session `session_01Builder`', 'session_01Builder', '`session_01Builder` in a separate pass', 'self-review', 'the owner', 'nobody but its builder', 'the builder\'s own second pass',
+        'hand', 'running the tests', 'the tests', 'Claude', 'a careful reading']) expect(found({ ...shared, rows: { ...rows, Reviewed: `\`abc1234\`, by ${who}: nothing found` } }), who).toEqual(['error reviewed']);
       expect(found({ ...shared, rows: { ...rows, Reviewed: '`abc1234`: read again, nothing found' } })).toEqual(['error reviewed']); // nobody named
       for (const who of ['a second agent that built none of it', 'an agent other than its builder', 'a second agent in `session_01Builder`, given the change only', 'the user', 'a comparison of the old map with the new, tile by tile']) expect(found({ ...shared, rows: { ...rows, Reviewed: `\`abc1234\`, by ${who}: nothing found` } }), who).toEqual([]);
-      expect(review('`abc1234`, by its builder: fine')).toMatchObject({ commit: 'abc1234', by: 'its builder', self: true });
+      expect(review('`abc1234`, by its builder: fine')).toMatchObject({ commit: 'abc1234', by: 'its builder', self: true, other: false }); expect(review('`abc1234`, by hand: fine')).toMatchObject({ self: false, other: false }); expect(review('`abc1234`, by a second agent: fine')).toMatchObject({ self: false, other: true });
     });
     it('lets documents change after a review, and says so each time', () => {
       expect(found(after([], ['docs/KELOWNA.md']))).toEqual(['warn reviewed']); expect(check(change(after([], ['docs/KELOWNA.md'])), { pr: true })[0].text).toMatch(/because they are documents only: `docs\/KELOWNA.md`/);
@@ -123,6 +126,7 @@ describe('a branch that is up for integration', () => {
   it('keeps the conventions', () => {
     expect(found({ register: ['WS-BRIDGE'] })).toEqual(['error conventions']); expect(found({ files: ['docs/workstreams/WS-OTHER.md'] })).toEqual(['warn conventions']); expect(found({ deleted: ['tests/golf.test.ts'] })).toEqual(['warn conventions']); expect(found({ skips: ['tests/golf.test.ts'] })).toEqual(['warn conventions']);
   });
+  it('does not let a branch call itself work from before the register', () => { expect(found({ entry: { ...entry('WS-BRIDGE', { Kind: 'new' }), claims: true } })).toEqual(['error registered']); });
   it('is only noted for work from before the register', () => { expect(found({ rows: { Kind: 'transition', Authorisation: undefined, 'Stopped at': undefined, Tests: undefined, Reviewed: undefined }, files: ['shared/a.ts'] }).filter((x: string) => x.startsWith('error'))).toEqual([]); });
 });
 
@@ -167,6 +171,8 @@ describe('the audit', () => {
   it('lets an issue follow what its title names: a backlog item outlives the queue item that assessed it', () => {
     const at = (state: string, item: string) => ({ queue: q({ issues: [9, 11] }), issues: [{ number: 9, state: 'closed', title: 'Q001: a bridge' }, { number: 11, state, title: 'MAP-050: freshness' }], backlog: new Map([['MAP-050', item]]) });
     expect(finds(at('open', 'in_progress'))).toEqual([]); expect(finds(at('closed', 'complete'))).toEqual([]); expect(finds(at('closed', 'in_progress'))).toEqual(['conflict work queue']); expect(finds(at('open', 'complete'))).toEqual(['conflict work queue']);
+    const cite = (title: string, o: any = {}) => finds({ queue: [...q({ issues: [9] }), { ...q({})[0], id: 'Q007', state: 'review', authorisation: 'x', issues: [] }], issues: [{ number: 9, state: 'closed', title }], backlog: new Map([['MAP-050', 'in_progress']]), ...o }).filter((x: string) => !x.startsWith('missing'));
+    expect(cite('Q001: a bridge')).toEqual([]); expect(cite('Q007: another')).toEqual(['conflict work queue']); expect(cite('[MAP-050] freshness')).toEqual(['conflict work queue']); expect(cite('map-050: freshness')).toEqual(['conflict work queue']); expect(cite('MAP-999: nothing')).toEqual(['unknown work queue']); expect(cite('Q999: nothing')).toEqual(['unknown work queue']);
     expect(queue('\n## The queue\n\n| Q002 | w | MAP-049 | assessment | complete | yes | nothing |\n\n## Items\n\n### Q002\n\n| Issue | [#10](https://github.com/o/r/issues/10) (MAP-049), [#11](https://github.com/o/r/issues/11) |\n')[0]).toMatchObject({ id: 'Q002', issues: [10, 11] });
     expect(backlog('| [MAP-050](#map-050--x) | Freshness | P0 | M | autonomous | in_progress |\n| Priority and effort | P0, M |').get('MAP-050')).toBe('in_progress'); expect(backlog(read('docs/PRODUCT-BACKLOG.md')).size).toBeGreaterThan(50);
   });
@@ -176,6 +182,10 @@ describe('the audit', () => {
     expect(kinds({ queue: q({ state: 'review' }) })).toEqual(['stale work queue']); // merged, and the row does not say so
     expect(kinds({ queue: q({ state: 'merged', waits: 'the user\'s acceptance' }) })).toEqual(['decision work queue']); // in step, and the user's to accept
     expect(kinds({ queue: q({ state: 'merged' }), branches: [branch('feature/bridge', out)], pulls: [] })).toContain('conflict work queue'); // said to be merged, and is not
+    // its own entry brought up to date on the branch after the merge, or the branch moved up to main: merged all the same
+    expect(kinds({ queue: q({ state: 'merged' }), branches: [branch('feature/bridge', { ...out, docsOnly: true })] })).toEqual(['decision work queue']); expect(kinds({ queue: q({ state: 'merged' }), branches: [branch('feature/bridge', { fresh: true })] })).toEqual(['decision work queue']);
+    expect(kinds({ queue: q({ state: 'merged' }), branches: [branch('feature/bridge', { fresh: true })], pulls: [] })).toContain('conflict work queue'); // made from main, and no pull request ever brought it there
+    expect(failing([{ kind: 'unknown' }])).toBe(true); expect(failing([{ kind: 'conflict' }])).toBe(true); expect(failing([{ kind: 'stale' }, { kind: 'decision' }, { kind: 'missing' }, { kind: 'verified' }])).toBe(false);
     const life = (o: any, w: any = {}) => lifecycle(world({ ...open, queue: q(o), ...w }))[0];
     expect(life({ state: 'merged' })).toMatchObject({ reported: 'merged', merged: true, pull: 7, commit: 'fed9876543', accepted: false, stage: 'merged, awaiting acceptance' });
     expect(life({ state: 'review' })).toMatchObject({ merged: true, accepted: false, stage: 'merged, awaiting acceptance' }); expect(life({ state: 'complete' })).toMatchObject({ accepted: true, stage: 'accepted' });
@@ -184,7 +194,8 @@ describe('the audit', () => {
   });
   it('says what was verified, and never more than the entry and its branch show', () => {
     const v = (checked: any) => lifecycle(world({ entries: [{ ...entry('WS-BRIDGE'), checked }], queue: q({ state: 'merged' }) }))[0].verified;
-    expect(v({ tests: true, reviewed: true, commit: 'abc1234', self: false, covers: true })).toEqual({ tests: true, review: 'covers the code (abc1234)' }); expect(v({ tests: true, reviewed: true, commit: 'abc1234', self: false, covers: false }).review).toMatch(/code changed after it/);
+    const ok = { tests: true, reviewed: true, commit: 'abc1234', self: false, other: true, on: true, covers: true };
+    expect(v(ok)).toEqual({ tests: true, review: 'covers the code (abc1234)' }); expect(v({ ...ok, covers: false }).review).toMatch(/code changed after it/); expect(v({ ...ok, on: false, covers: false }).review).toBe('of abc1234, which is not on its branch'); expect(v({ ...ok, on: null, covers: null }).review).toBe('could not be looked up'); expect(v({ ...ok, other: false }).review).toMatch(/does not say who read it/);
     expect(v({ tests: false, reviewed: false, commit: null, self: false, covers: false })).toEqual({ tests: false, review: 'none recorded' }); expect(v({ tests: true, reviewed: true, commit: null, self: false, covers: false }).review).toBe('names no commit'); expect(v({ tests: true, reviewed: true, commit: 'abc1234', self: true, covers: true }).review).toBe('by its builder');
     expect(lifecycle(world({ entries: [], queue: q({ state: 'merged' }) }))[0].verified).toBeNull();
   });
@@ -234,6 +245,9 @@ describe('the class of a branch', () => {
     expect(may({})).toBe(true); expect(may({}, { Status: 'complete' })).toBe(true);
     expect(may(out, { Status: 'active' })).toBe(false); expect(cls(out, { Status: 'active' }).work).toBe(true); expect(may(out)).toBe(false); expect(may({ ...out, docsOnly: true }, { Status: 'complete' })).toBe(false); // work that main lacks
     expect(may({}, { Status: 'ready for validation' })).toBe(false); expect(may({ related: false, onMain: false, ahead: null })).toBe(false); expect(may(hidden)).toBe(false); expect(may({}, undefined, { pulls: null })).toBe(false); // unfinished, unexplained, hidden, or not looked up
+    const kept = new Map([['feature/bridge', { class: BRANCH.merged, why: 'the user said to keep it' }]]); expect(may(hidden, undefined, { recorded: kept })).toBe(false); expect(may(out, undefined, { recorded: kept })).toBe(false); // whatever the register calls it
+    expect(may({ fresh: true }, undefined, { pulls: [] })).toBe(false); expect(cls({ fresh: true }, undefined, { pulls: [] }).why).toMatch(/may be a session that has not begun/); expect(may({ fresh: true })).toBe(false); expect(may({ fresh: true }, undefined, { pulls: world().pulls })).toBe(true); // on main itself: only a merged pull request tells it from a session not begun
+    expect(cls({ fresh: true }, { Status: 'active' }, { pulls: world().pulls }).class).toBe(BRANCH.merged); expect(() => branches(world({ recorded: new Map([['feature/bridge', { class: undefined, why: undefined }]]) }))).not.toThrow();
     expect(may({}, undefined, { pulls: [{ number: 8, state: 'open', draft: true, merged: false, head: 'feature/bridge', labels: [] }] })).toBe(false); expect(may({}, undefined, { recorded: new Map([['feature/bridge', { class: BRANCH.archive, why: 'kept' }]]) })).toBe(false);
     for (const f of ['tools/governance.mjs', ...readdirSync('tools/governance').map((x) => `tools/governance/${x}`)]) expect(read(f), f).not.toMatch(/--delete|branch['", ]+-[dD]\b|push['", ]+.*:refs|update-ref|method: 'DELETE'|-X', 'DELETE/);
   });
@@ -298,17 +312,24 @@ describe('in a repository', () => {
   });
   afterAll(() => rmSync(root, { recursive: true, force: true }));
   it('a branch goes from failing to passing, and to out of date when it changes again', () => {
-    put('shared/a.ts', '2\n'); const built = save('build'); let r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toContain('No workstream has the branch');
-    const at = `\`${built.slice(0, 7)}\``, by = (sha: string, who = 'a second agent that was given the diff') => `\`${sha.slice(0, 7)}\`, by ${who}: nothing found`;
+    put('shared/a.ts', '2\n'); let built = save('build'); let r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toContain('No workstream has the branch');
+    let at = `\`${built.slice(0, 7)}\``; const by = (sha: string, who = 'a second agent that was given the diff') => `\`${sha.slice(0, 7)}\`, by ${who}: nothing found`;
     mine({ 'Stopped at': at, Reviewed: 'none yet' }); save('register'); r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toContain('nobody but its builder');
     mine({ 'Stopped at': at, Reviewed: 'a second agent read the diff and found nothing' }); save('a review of no commit'); r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toContain('does not say which commit was reviewed');
     mine({ 'Stopped at': at, Reviewed: by('0123456789abcdef') }); save('a review of a commit that is not here'); r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toContain('is not on this branch');
     mine({ 'Stopped at': at, Reviewed: by(built, 'its builder') }); save('a review by the builder'); r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toContain('names its builder as the one who checked it');
     mine({ 'Stopped at': at, Reviewed: by(root0) }); save('a review of what was there before'); r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toMatch(/1 file changed after the commit that was reviewed[^\n]*`shared\/a.ts`/);
     mine({ 'Stopped at': at, Reviewed: by(built) }); save('hand over'); r = tool('check', '--pr'); expect(r.text).toContain('0 to put right'); expect(r.code).toBe(0); expect(JSON.parse(tool('handover', '--json').text).review).toMatchObject({ commit: built.slice(0, 7), self: false, onBranch: true, changedSince: [], covers: true });
+    // taken out again after the review, or moved to where documents are: both change what was reviewed
+    put('shared/guard.ts', 'guard\n'); put('tests/x.test.ts', 'it\n'); const guarded = save('with a guard'); mine({ 'Stopped at': `\`${guarded.slice(0, 7)}\``, Reviewed: by(guarded) }); save('reviewed with it'); expect(tool('check', '--pr').code).toBe(0);
+    rmSync(join(work, 'shared/guard.ts')); const bare = save('the guard taken out'); mine({ 'Stopped at': `\`${bare.slice(0, 7)}\``, Reviewed: by(guarded) }); save('handed over without it'); r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toMatch(/FAILS reviewed: 1 file changed after the commit that was reviewed[^\n]*`shared\/guard.ts`/);
+    git(work, 'mv', 'tests/x.test.ts', 'docs/x.md'); const moved = save('a test moved among the documents'); mine({ 'Stopped at': `\`${moved.slice(0, 7)}\``, Reviewed: by(bare) }); save('handed over'); r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toMatch(/FAILS reviewed: 1 file changed after[^\n]*`tests\/x.test.ts`/);
+    mine({ 'Stopped at': `\`${moved.slice(0, 7)}\``, Reviewed: 'none yet', Kind: 'transition' }); save('calls itself transition'); r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toContain('a branch cannot give itself the easier rules'); expect(r.text).toContain('FAILS validated');
+    built = moved; at = `\`${built.slice(0, 7)}\``;
+    mine({ 'Stopped at': at, Reviewed: by(built) }); save('reviewed as it is now'); expect(tool('check', '--pr').code).toBe(0);
     put('docs/notes.md', 'a word\n'); save('a document, after the review'); r = tool('check', '--pr'); expect(r.code).toBe(0); expect(r.text).toMatch(/NOTE {2}reviewed: Documents changed after the review[^\n]*`docs\/notes.md`/);
     git(work, 'push', '-q', 'origin', 'feature/bridge'); git(work, 'switch', '-q', '--detach', 'origin/main'); expect(tool('check', '--pr', '--branch', 'feature/bridge').code).toBe(0); // as GitHub runs it
-    const h = JSON.parse(tool('handover', 'feature/bridge', '--json').text); expect(h).toMatchObject({ workstream: 'WS-BRIDGE', branch: 'feature/bridge', describes: built.slice(0, 7), changedSince: [], risk: ['shared', 'docs'], done: 'the bridge', readyToIntegrate: 'yes' }); expect(h.files).toEqual(['docs/notes.md', 'docs/workstreams/WS-BRIDGE.md', 'shared/a.ts']); expect(h.task.authorisation).toBe(YES);
+    const h = JSON.parse(tool('handover', 'feature/bridge', '--json').text); expect(h).toMatchObject({ workstream: 'WS-BRIDGE', branch: 'feature/bridge', describes: built.slice(0, 7), changedSince: [], risk: ['shared', 'docs'], done: 'the bridge', readyToIntegrate: 'yes' }); expect(h.files).toEqual(['docs/notes.md', 'docs/workstreams/WS-BRIDGE.md', 'docs/x.md', 'shared/a.ts']); expect(h.task.authorisation).toBe(YES);
     git(work, 'switch', '-q', '-c', 'revert-1-thing', 'origin/main'); put('shared/a.ts', '9\n'); save('Revert "A thing"'); expect(tool('check', '--pr').code).toBe(0); put('shared/b.ts', '1\n'); save('New feature'); expect(tool('check', '--pr').code).toBe(1);
     git(work, 'switch', '-q', 'feature/bridge'); put('shared/a.ts', '3\n'); save('one more thing'); r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).toContain('changed after the commit'); expect(r.text).toContain('shared/a.ts');
     // one new commit of code: the handover is out of date, and so is the review. A new handover alone does not bring the review back
@@ -316,6 +337,16 @@ describe('in a repository', () => {
     r = tool('check', '--pr'); expect(r.code).toBe(1); expect(r.text).not.toContain('FAILS handover'); expect(r.text).toContain('FAILS reviewed'); expect(JSON.parse(tool('handover', '--json').text).review).toMatchObject({ covers: false, changedSince: ['shared/a.ts'] });
     mine({ 'Stopped at': `\`${more.slice(0, 7)}\``, Reviewed: by(more) }); save('reviewed anew'); expect(tool('check', '--pr').code).toBe(0);
     expect(git(work, 'status', '--porcelain')).toBe(''); // it only reads
+  });
+  // What the check and the acceptance report both go by: the branch's own changes since a commit, however they came
+  it('sees what a branch changed after a commit: added, taken out, moved, or brought in by a merge of another branch, and not what main brought', () => {
+    const M = 'refs/remotes/origin/main', after = (rev: string) => changedAfter(work, M, rev, 'HEAD').sort();
+    git(work, 'switch', '-q', '-c', 'feature/after', 'origin/main'); put('shared/one.ts', '1\n'); put('shared/two.ts', '2\n'); const x = save('two files'); expect(after(x)).toEqual([]);
+    git(work, 'switch', '-q', '-c', 'feature/side', 'origin/main'); put('shared/side.ts', '1\n'); save('aside'); git(work, 'switch', '-q', 'feature/after'); git(work, 'merge', '-q', '--no-ff', '-m', 'Merge feature/side', 'feature/side'); expect(after(x)).toEqual(['shared/side.ts']);
+    rmSync(join(work, 'shared/two.ts')); git(work, 'mv', 'shared/one.ts', 'docs/one.md'); save('one moved, two gone'); expect(after(x)).toEqual(['docs/one.md', 'shared/one.ts', 'shared/side.ts', 'shared/two.ts']);
+    const seed = join(root, 'mover'); git(root, 'clone', '-q', join(root, 'stmorris13-YLW/living-okanagan.git'), seed); const w = work; work = seed; try { put('shared/main-only.ts', '1\n'); save('main moves'); git(seed, 'push', '-q', 'origin', 'HEAD:main'); } finally { work = w; }
+    const y = git(work, 'rev-parse', 'HEAD'); git(work, 'fetch', '-q', 'origin'); git(work, 'merge', '-q', '--no-ff', '-m', 'Merge main', 'origin/main'); expect(after(y)).toEqual([]); expect(changedAfter(work, M, 'nowhere', 'HEAD')).toBeNull();
+    git(work, 'switch', '-q', 'feature/bridge');
   });
   // A new cloud container is a shallow clone. Whatever the audit says there has to be so in the whole repository too.
   it('says in a shallow clone nothing that the whole repository does not bear out', () => {
