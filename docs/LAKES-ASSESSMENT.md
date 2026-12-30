@@ -6,7 +6,7 @@ Words used here: **drawn** is what the baked map holds. **Measured** is what a s
 
 ## What to know first
 
-1. **Skaha Lake was drawn as part of Okanagan Lake when this was measured.** WS-SKAHA has since built its own level (step 6). The laser survey puts it at 337.8 m. Okanagan Lake stands at 341.25 m today, so Skaha is drawn about 3.4 m too high. With no live reading it is 4.2 m too high.
+1. **Skaha Lake was drawn as part of Okanagan Lake when this was measured.** WS-SKAHA has since built its own level (step 6). The laser survey puts it at 337.8 m. Okanagan Lake stands at 341.25 m today, so Skaha was drawn about 3.4 m too high, and 4.2 m with no live reading.
 2. **Wood Lake and Kalamalka Lake are one water, but the map draws them 1.5 m apart.** Wood Lake is at 394.1, Kalamalka at 392.6. The laser survey has both at 391.6. The channel at Oyama is drawn at 391.6, below both.
 3. **Most other lakes are a few metres out.** The laser survey covers 150 of them. The typical (median) error is 2.3 m. 113 are out by more than 1 m, and 26 by more than 5 m.
 4. **Two reservoirs are not level.** Greyback Lake slopes by 27 m from end to end and Garnet Lake by 13 m. Water cannot do that.
