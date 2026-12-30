@@ -34,6 +34,7 @@ export class CityTrees {
   /** The squares that the end of a line of sight passes over: from the ground it meets back to where it is higher than any tree. */
   private under(ground: V, d: V): string[] { const s = this.kinds!.side, l = Math.min(400, TALL / Math.max(-d.y, 0.05)), of = (k: number) => `${Math.floor((ground.x - d.x * l * k) / s)}_${Math.floor(-(ground.z - d.z * l * k) / s)}`; return [...new Set([of(0), of(0.5), of(1)])].filter((q) => this.kinds!.squares.includes(q)); }
   private lacks(ground: V, d: V) { return !this.kinds || this.under(ground, d).some((q) => !this.squares.has(q)); }
+  /** whether all that is needed to answer a press there has come */ knows(ground: V, d: V): boolean { return !this.lacks(ground, d); }
   /** Fetches what is needed to answer a press there; null when it is all here, or was refused a moment ago. */
   want(ground: V, d: V): Promise<void> | null {
     if (!this.lacks(ground, d) || performance.now() < this.not) return null;
@@ -54,4 +55,14 @@ export class CityTrees {
       drawn: 'The height is estimated from the trunk and the shape is that of its kind: neither was measured on this tree. Its age and health are not in the list.', from: [[`${of.from[0]} (read ${K.read})`, of.from[1]]],
     }) };
   }
+}
+
+/**
+ * A press where the list may still be on its way. It waits a moment, and then opens what else lies there. Where that was nothing, it says that it is looking and tries once more when the list has come,
+ * or says that it found none, unless the visitor has pressed elsewhere, moved the map or turned to something else since: `still` tells.
+ */
+export async function pressed(wait: Promise<void> | null, o: { open: () => void; empty: () => boolean; still: () => boolean; found: () => boolean; looking: () => void; none: () => void }, ms = 1200): Promise<void> {
+  if (!wait) return o.open(); let here = false; const come = wait.then(() => { here = true; });
+  await Promise.race([come, new Promise((r) => setTimeout(r, ms))]); if (!o.still()) return; o.open(); if (here || !o.empty()) return;
+  o.looking(); await come; if (!o.still() || !o.empty()) return; if (o.found()) o.open(); else o.none();
 }
