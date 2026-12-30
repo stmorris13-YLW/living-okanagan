@@ -117,6 +117,8 @@ export interface City {
   locate?: boolean;
   /** true adds a button that makes a postcard of the view, in the page alone (web/src/ui/postcard.ts) */
   postcard?: boolean;
+  /** With this a press on a tree of the city's own inventory opens a card (web/src/live/citytrees.ts): who keeps the list, as in "Recorded by …", and the list's name and page. The list lies in /city/trees/. */
+  treelist?: { by: string; from: [string, string] };
   /** true where the city has flights over the region, in /city/flights.json (web/src/live/flights.ts) */
   flights?: boolean;
   /** true names the hours of the light (dawn, golden hour, dusk) and shows a season by the sun of its middle, not by today's (web/src/ui/hours.ts) */

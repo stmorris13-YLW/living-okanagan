@@ -20,6 +20,8 @@ import { setRecords } from './live/trust.ts';
 import { ofThing } from './live/thing-trust.ts';
 import { byDay, Golf } from './live/golf.ts';
 import { pick } from './ui/pick.ts';
+import { CityTrees } from './live/citytrees.ts';
+import { treeUniforms } from './engine/trees.ts';
 import { App, VIEWS, type Poi } from './ui/app.ts';
 import { Clock } from './ui/clock.ts';
 import { Labels, type Place } from './ui/labels.ts';
@@ -230,13 +232,16 @@ canvas.addEventListener('pointermove', (e) => { if (e.buttons || scout.on || per
 /** The place with a card whose name is written under the pointer, or near it: a finger is given more room. Names are the last thing asked about, after whatever stands there. */
 const told = (p: Place) => cardFor(app.poi, p.n, p.x, p.z) ?? (p.cls === 'peak' ? app.poi.find((q) => q.of && q.n === p.n && q.x === p.x && q.z === p.z)?.of : null) ?? app.lakeAt(p.n, p.x, p.z), named = (x: number, y: number) => { const p = labels.at(x, y, matchMedia('(pointer: coarse)').matches ? 15 : 5, (q) => !!told(q)); return p && told(p); };
 canvas.addEventListener('pointermove', (e) => { if (!e.buttons && !scout.on) canvas.classList.toggle('named', !!named(...at(e))); });
-canvas.addEventListener('click', (e) => { if (scout.on) return; if (!en.rig.wasDrag && locate?.hit(...at(e), matchMedia('(pointer: coarse)').matches ? 22 : 15)) locate.openList(); else if (!en.rig.wasDrag) app.tap(e.clientX, e.clientY, en.city.ground(en.rig.ray(e.clientX, e.clientY)), () => choose(e)); });
-/** What a press opens where things lie over one another: the order is in ui/pick.ts. */
+canvas.addEventListener('click', (e) => { if (scout.on) return; if (!en.rig.wasDrag && locate?.hit(...at(e), matchMedia('(pointer: coarse)').matches ? 22 : 15)) locate.openList(); else if (!en.rig.wasDrag) { const tap = () => app.tap(e.clientX, e.clientY, en.city.ground(en.rig.ray(e.clientX, e.clientY)), () => choose(e)), run = ++pressed, t = treesAt(e), wait = t && cityTrees!.want(t.g, t.ray.direction); if (!wait) tap(); else void Promise.race([wait, new Promise((r) => setTimeout(r, 1200))]).then(() => { if (run === pressed) tap(); }); } });
+/** What a press opens where things lie over one another: the order is in ui/pick.ts. Close to the ground, the first press in a square of the city's trees waits a moment for their list, and never long. */
+const cityTrees = CITY.treelist ? new CityTrees() : null; let pressed = 0;
+const treesAt = (e: MouseEvent) => { if (!cityTrees || !layer('trees')?.on || en.mpp > 0.8) return null; const ray = en.rig.ray(e.clientX, e.clientY), g = en.city.ground(ray); return g && { ray, g }; };
 const choose = (e: MouseEvent) => {
   const [x, y] = at(e), covers = app.covers; if (covers) app.close(); const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, ground = () => en.city.ground(en.rig.ray(e.clientX, e.clientY));
   const q = pick({
     mark: () => world.pick(x, y), vehicle: () => fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight),
     building: () => { const b = ray && en.city.pick(ray); return b && { ...b, dist: ray!.origin.distanceTo(b.point) }; }, planned: () => ray && future.pick(ray), name: () => named(x, y),
+    tree: () => { const t = treesAt(e), h = t && cityTrees!.hit(t.ray.origin, t.ray.direction, t.g, (a, b) => en.city.height(a, b), treeUniforms.uCut.value); return h && { ...h, poi: cityTrees!.card(h.trees)! }; },
     course: () => { const g = layer('golf')?.on && en.mpp < 14 ? ground() : null, l = g && golf.hit(g.x, g.z); return l && app.poi.find((p) => p.card && p.x === l.x && p.z === l.z); },
     trail: () => { const w = en.mpp < 60 ? ground() : null; return w && outdoors.trailAt(w.x, w.z, Math.max(4, en.mpp * 9)); },
   }, covers);
@@ -245,6 +250,7 @@ const choose = (e: MouseEvent) => {
   else if (q.what === 'vehicle') app.select({ t: 'entity', id: q.hit.e.id });
   else if (q.what === 'planned') { const { m } = q.hit; app.select({ t: 'building', name: m.n, x: (m.b[0] + m.b[2]) / 2, z: (m.b[1] + m.b[3]) / 2, top: m.b[5], base: m.b[4], kick: m.s ? 'Under construction' : 'Approved, not yet built', prov: future.credit ? `Form: ${future.credit}` : undefined, rec: { d: m.p } }); }
   else if (q.what === 'building') { const b = q.hit; app.select({ t: 'building', id: b.id, name: b.name, x: b.x, z: b.z, top: b.top, base: b.base }); }
+  else if (q.what === 'tree') app.select({ t: 'place', poi: q.hit.poi });
   else app.select({ t: 'place', poi: q.hit });
 };
 canvas.addEventListener('dblclick', (e) => { if (scout.on) return; const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }, undefined, true); });

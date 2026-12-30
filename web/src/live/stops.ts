@@ -33,7 +33,7 @@ export function often(l: Line | undefined): string | null {
 export const NEAR = 400, NEAREST = 1000;
 export interface BusNear { /** the name of the part */ title: string; /** the nearest, and one that has a bus much more often if that is near too */ stops: { at: Poi; m: number; say: string }[]; from: From }
 /** What stands at a point one can go to. A mountain, a trail, a lake or a neighbourhood has no one point, and the distance from its middle would tell nothing. */
-export const rides = (p: Pick<Poi, 'sort' | 'id' | 'k'>) => !p.sort && !p.id?.startsWith('trail:') && !/^(Hill|Mountain|Extinct volcano|Water|Street|Canal|Pond|Reservoir|Wetland|Fish habitat|Motor race|Wineries along|Brewery district)\b(?! park)|^(Trail|Cross-country|Nature reserve|Ecological reserve|Protected area|Natural area|Lake)\b/.test(p.k);
+export const rides = (p: Pick<Poi, 'sort' | 'id' | 'k'>) => !p.sort && !p.id?.startsWith('trail:') && !/^(Hill|Mountain|Extinct volcano|Water|Street|Canal|Pond|Reservoir|Wetland|Fish habitat|Motor race|Wineries along|Brewery district|Tree)\b(?! park)|^(Trail|Cross-country|Nature reserve|Ecological reserve|Protected area|Natural area|Lake)\b/.test(p.k);
 const inside = (p: number[], x: number, y: number) => { let on = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if (p[i + 1] > y !== p[j + 1] > y && x < ((p[j] - p[i]) * (y - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) on = !on; return on; };
 /** the mark is larger where a bus comes more often */
 export const size = (s: Stop) => { const n = s[4][0]?.[3] ?? 0; return n >= 48 ? 11 : n >= 24 ? 9.5 : n >= 12 ? 8 : 6.5; };

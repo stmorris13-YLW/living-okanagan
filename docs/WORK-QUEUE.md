@@ -1909,14 +1909,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | an index in squares fetched at the first press, a card, and a place in the picking order |
 | Priority | P2 |
 | Depends on | nothing |
-| Workstreams | WS-LOCAL. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
+| Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: a card for the trees of the City of Kelowna's list: kind, trunk and the year of the record; none for a tree that is not on it; the user asked for ten at a time ("Go 10 by 10 and continue you build"), and, asked for street trees, places to stay and photographs as the first of the next ten, "Yes to all"; no merge, no map release; branch `claude/youthful-volta-ir1d8a` |
 | Accepted when | the criteria of MAP-040 that this scope touches are met, or the gap is stated |
-| Handover | the entry of WS-LOCAL |
+| Handover | the entry of WS-TOOLS |
 
 ### Q105
 
@@ -1927,14 +1927,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | a layer off at first, a card with its source and date, search by name and town, and the rule where visitors can read it |
 | Priority | P1 |
 | Depends on | nothing |
-| Workstreams | WS-LOCAL. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
+| Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: a layer of hotels, motels, resorts, inns and hostels by the rule of docs/EAT-AND-STAY-ASSESSMENT.md, off at first; no homes, no bed and breakfasts, none on or beside a reserve; the user asked for ten at a time ("Go 10 by 10 and continue you build"), and, asked for street trees, places to stay and photographs as the first of the next ten, "Yes to all"; no merge, no map release; branch `claude/youthful-volta-ir1d8a` |
 | Accepted when | the criteria of MAP-062 that this scope touches are met, or the gap is stated |
-| Handover | the entry of WS-LOCAL |
+| Handover | the entry of WS-TOOLS |
 
 ### Q106
 
@@ -1945,14 +1945,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | a photograph on the card where one was checked by eye, fetched only with its card |
 | Priority | P1 |
 | Depends on | nothing |
-| Workstreams | WS-LOCAL. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
+| Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: the 21 openly licensed photographs that were looked at, kept with the map, each with maker, licence and year; the user asked for ten at a time ("Go 10 by 10 and continue you build"), and, asked for street trees, places to stay and photographs as the first of the next ten, "Yes to all"; no merge, no map release; branch `claude/youthful-volta-ir1d8a` |
 | Accepted when | the criteria of MAP-060 that this scope touches are met, or the gap is stated |
-| Handover | the entry of WS-LOCAL |
+| Handover | the entry of WS-TOOLS |
 
 ### Q107
 
@@ -1963,14 +1963,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | marks with a card that says what the licence says, and what is not known |
 | Priority | P2 |
 | Depends on | nothing |
-| Workstreams | WS-LOCAL. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
+| Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: marks for the farms that sell to the public by the City's licences, none under a person's name, none on a reserve; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` |
 | Accepted when | the criteria of MAP-024 that this scope touches are met, or the gap is stated |
-| Handover | the entry of WS-LOCAL |
+| Handover | the entry of WS-TOOLS |
 
 ### Q108
 
@@ -1981,14 +1981,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | one line on the cards of farm gates and markets that sell fruit |
 | Priority | P2 |
 | Depends on | nothing |
-| Workstreams | WS-LOCAL. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
+| Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: the usual blossom and harvest of six fruits from the Province's table, as "usually", never "now"; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` |
 | Accepted when | the criteria of MAP-024 that this scope touches are met, or the gap is stated |
-| Handover | the entry of WS-LOCAL |
+| Handover | the entry of WS-TOOLS |
 
 ### Q109
 
@@ -1999,14 +1999,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | an overlay started by hand, with a card that says what it is and what it is not |
 | Priority | P2 |
 | Depends on | nothing |
-| Workstreams | WS-LOCAL. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
+| Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: the edge of the reserve for farmland as an overlay, off at first, without the parts on First Nations reserves; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` |
 | Accepted when | the criteria of MAP-024 that this scope touches are met, or the gap is stated |
-| Handover | the entry of WS-LOCAL |
+| Handover | the entry of WS-TOOLS |
 
 ### Q110
 
@@ -2017,14 +2017,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | a profile in the measuring tool, with one point shown on both the profile and the map |
 | Priority | P2 |
 | Depends on | nothing |
-| Workstreams | WS-LOCAL. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
+| Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: a profile along a line that is measured, with the lakes and how much it is stretched; the bed of a lake stays blank; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` |
 | Accepted when | the criteria of MAP-045 that this scope touches are met, or the gap is stated |
-| Handover | the entry of WS-LOCAL |
+| Handover | the entry of WS-TOOLS |
 
 ### Q111
 
@@ -2035,14 +2035,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | blossom by the day of the year, said to be representative |
 | Priority | P2 |
 | Depends on | nothing |
-| Workstreams | WS-LOCAL. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
+| Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: the orchard trees of the map bloom together in spring, before their leaves; no map release; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` |
 | Accepted when | the criteria of MAP-024, MAP-042 that this scope touches are met, or the gap is stated |
-| Handover | the entry of WS-LOCAL |
+| Handover | the entry of WS-TOOLS |
 
 ### Q112
 
@@ -2053,14 +2053,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | a chart by year in the panel Conditions, fetched when opened |
 | Priority | P2 |
 | Depends on | nothing |
-| Workstreams | WS-LOCAL. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
+| Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: step 3 of docs/CLIMATE-ASSESSMENT.md: the homogenised yearly temperatures of the four towns, with what "homogenised" means; no forecast; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` |
 | Accepted when | the criteria of MAP-030 that this scope touches are met, or the gap is stated |
-| Handover | the entry of WS-LOCAL |
+| Handover | the entry of WS-TOOLS |
 
 ### Q113
 
@@ -2071,14 +2071,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | a few words for an area, each low answer with its reason |
 | Priority | P1 |
 | Depends on | nothing |
-| Workstreams | WS-LOCAL. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
+| Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
 | State | in_progress |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: steps 1 to 4 of docs/COVERAGE-CONFIDENCE-ASSESSMENT.md: the rule as a script and its words where a neighbourhood is opened; no hatching, nothing about reserves; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` |
 | Accepted when | the criteria of MAP-052 that this scope touches are met, or the gap is stated |
-| Handover | the entry of WS-LOCAL |
+| Handover | the entry of WS-TOOLS |
 
 ## Conflicts found, for the user to settle
 
