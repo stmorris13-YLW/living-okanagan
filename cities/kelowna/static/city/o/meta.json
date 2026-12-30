@@ -1,5 +1,5 @@
 {
- "v": "6c8b36d736",
+ "v": "3dbb4fee47",
  "overlays": [
   {
    "id": "watermains",
@@ -293,6 +293,13 @@
      ]
     ]
    }
+  },
+  {
+   "id": "farmland",
+   "name": "Farmland kept for farming",
+   "color": "#c9b23f",
+   "group": "Nature",
+   "note": "the Agricultural Land Reserve, as read on 30 December 2026: where farming is protected, not that anything is farmed. Not drawn on First Nations reserves"
   }
  ],
  "key": {

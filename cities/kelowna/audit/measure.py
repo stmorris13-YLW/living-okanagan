@@ -57,20 +57,27 @@ def ground(x, n):
     return z
 
 # ---------------------------------------------------------------- which area a place is in
-def areas():
+MOSTLY = .25         # with this much of its outline on reserves an area is not measured at all
+def every():
     fs = json.load(open(os.path.join(CITY_DIR, 'areas.geojson'), encoding='utf8'))['features']
     return [(f['properties']['name'], to_local(shapely.geometry.shape(f['geometry'])).buffer(0)) for f in fs]
+def parted(A, R):
+    """the areas to measure, each without what of it is on a reserve (a First Nation is asked before it is rated: docs/GEOGRAPHIC-PROGRAMME.md), and all the land that is left out"""
+    on = {n: g.intersection(R).area / g.area for n, g in A}
+    shut = shapely.union_all([R, *(g for n, g in A if on[n] >= MOSTLY)]); return [(n, g.difference(shut).buffer(0)) for n, g in A if on[n] < MOSTLY], shut
+def areas(): return parted(every(), shapely.union_all([g.buffer(0) for g, _ in sources.kept('reserves', lambda: sources.province('reserves'))]))
 def unit_of(x, n):
-    """the number of the area at each place: 0 off the map, 1 to 111 the areas, then the four parts of the land between"""
+    """the number of the area at each place: 0 off the map or left out, then the areas, then the four parts of the land between"""
     j, i = ((np.asarray(x) - GX0) // C10).astype(int), ((N_END - np.asarray(n)) // C10).astype(int); ok = (j >= 0) & (j < W10) & (i >= 0) & (i < H10)
     return np.where(ok, SHARED['units'][np.clip(i, 0, H10 - 1), np.clip(j, 0, W10 - 1)], 0).astype(int)
-def lay_units(A):
+def lay_units(A, shut):
     from rasterio.features import rasterize
     from rasterio.transform import Affine
     U = rasterize([(g, k + 1) for k, (_, g) in reversed(list(enumerate(A)))], out_shape=(H10, W10), transform=Affine(C10, 0, GX0, 0, -C10, N_END), dtype='u1')    # where two overlap the first counts, as in the bake
+    out = rasterize([(shut, 1)], out_shape=(H10, W10), transform=Affine(C10, 0, GX0, 0, -C10, N_END), dtype='u1') if not shut.is_empty else np.zeros((H10, W10), 'u1')
     x, n = np.meshgrid(GX0 + (np.arange(W10) + .5) * C10, N_END - (np.arange(H10) + .5) * C10); z = bil(SHARED['height'], x, n, META['gx0'], META['gn0'], META['cell']); k = len(A)
     part = np.where(z > HILLS, k + 4, np.where(n > MIDDLE, k + 1, np.where(n < -MIDDLE, k + 3, k + 2))); inside = (x > X0) & (x < X1) & (n > N0) & (n < N1)
-    return np.where(U > 0, U, np.where(inside, part, 0)).astype('u1')
+    return np.where(out > 0, 0, np.where(U > 0, U, np.where(inside, part, 0))).astype('u1')
 
 # ---------------------------------------------------------------- where a building's height came from
 OWN = {('height', 'OpenStreetMap'): 'tagged', ('height', 'Microsoft ML Buildings'): 'image'}
@@ -146,9 +153,19 @@ def square(job):
     if 'trees' in r: i = np.clip(((n0 + TILE - r['trees'][:, 1]) / P).astype(int), 0, 499), np.clip(((r['trees'][:, 0] - x0) / P).astype(int), 0, 499); r['listed_home'] = np.bincount(U2[i], home[i] > 0, nu)
     return r
 
+def surveyed(areas):
+    """the outlines the City of Kelowna has measured the height of, in the areas drawn from them. Where it has none the bake took the height from the laser survey itself, which cannot confirm it"""
+    if not areas: return np.array([], object)
+    sys.path.insert(0, os.path.join(CITY_DIR, 'bake')); from opendata import shapes; out = []
+    for n, a in areas:
+        x0, n0, x1, n1 = a.bounds; w, s = inv(x0, n0); e, t = inv(x1, n1)
+        got = [(to_local(q), p) for q, p in shapes(sources.G, 'audit_' + n.lower().replace(' ', '_'), 'OpenData_Planning_and_other/MapServer/17', ['BLDG_HT', 'Bldg_Statu'], (float(w), float(s), float(e), float(t)))]
+        out += [q for g, p in got if p['Bldg_Statu'] == 'Active' and (p['BLDG_HT'] or 0) > 2 for q in shapely.get_parts(g) if q.geom_type == 'Polygon' and q.area >= 12 and a.contains(q.centroid)]
+    return np.array(out, object)
+
 # ---------------------------------------------------------------- everything
 def frame():
-    A = areas(); SHARED.update(height=grid(MAP + '/height.bin.gz', META['gh'], META['gw']), names=[n for n, _ in A] + BETWEEN, fine=[grid(f'{MAP}/fine_{k}.bin.gz', p['h'], p['w']) for k, p in enumerate(META.get('fine', []))]); SHARED['units'] = lay_units(A); return A
+    A, shut = areas(); SHARED.update(height=grid(MAP + '/height.bin.gz', META['gh'], META['gw']), names=[n for n, _ in A] + BETWEEN, fine=[grid(f'{MAP}/fine_{k}.bin.gz', p['h'], p['w']) for k, p in enumerate(META.get('fine', []))]); SHARED['units'] = lay_units(A, shut); return A
 def fetch():
     """the laser survey of those squares, once: some minutes"""
     from concurrent.futures import ThreadPoolExecutor
@@ -180,6 +197,7 @@ def main():
     how = np.array([traced(H[k], T[k]['height'], T[k]['num_floors'], (lambda s: s.get('height') or s.get(''))(R['height_sources'].get(T[k]['id'], {})), by_default(T[k]['name'] or '', T[k]['class'] or '', size[k], *c[k], u[k] > 0 and names[u[k] - 1] in dense), inside[k]) if on[k] else '' for k in range(len(T))], object)
     # a neighbourhood of bake.json "roofs" is drawn from the city's own outlines and heights, which match no building of Overture's
     roofed = ~on & (size >= 12) & np.array([k > 0 and names[k - 1] in BAKE.get('roofs', []) for k in u]); how[roofed] = 'survey'; H = np.where(roofed, np.nan, H); on = on | roofed; put('outlines_survey', count(u[roofed]))
+    Q = surveyed([(n, a) for n, a in A if n in BAKE.get('roofs', [])]); d, j = cKDTree(I[:, :4]).query(shapely.bounds(Q)) if len(Q) else (np.zeros(0), np.zeros(0, int)); Q, HQ = Q[d < .6], I[j[d < .6], 4]; cq = shapely.get_coordinates(shapely.centroid(Q)).reshape(-1, 2)
     put('buildings', count(u[on])); put('undrawn', count(u[~on & (size >= 12)]))
     for k in ('survey', 'tagged', 'floors', 'image', 'default', 'other'): put('height_' + k, count(u[how == k]))
     ds = np.array([r['ds'] or '' for r in T], object); put('outlines_mapped', count(u[on & ~roofed & (ds == 'OpenStreetMap')])); put('outlines_machine', count(u[on & ~roofed & (ds != 'OpenStreetMap')]))
@@ -197,18 +215,21 @@ def main():
 
     # tile by tile: water, trees, lamps, things in the street, and the laser survey wherever anybody lives and at some places beyond
     lakes = [(a, p) for a, p in R['lakes']]; wet = [a for a, _ in lakes]; by = collections.defaultdict(list)
-    for k in np.flatnonzero(on): by[int(c[k, 0] // TILE), int(c[k, 1] // TILE)].append(int(k))
+    for k in np.flatnonzero(on & ~roofed): by[int(c[k, 0] // TILE), int(c[k, 1] // TILE)].append(int(k))
+    for k, (x, n) in enumerate(cq): by[int(x // TILE), int(n // TILE)].append(len(g) + k)      # a neighbourhood drawn from the City's outlines is compared by those
     every, fly = flights(A)
-    SHARED.update(shapes=g, by_tile=dict(by), wet=(wet, shapely.STRtree(wet)), near=shapely.STRtree(g)); jobs = [(*q, q in fly) for q in every]; jobs.sort(key=lambda q: not q[2]); say('squares with the laser survey', sum(q[2] for q in jobs))
+    SHARED.update(shapes=np.concatenate([g, Q]), by_tile=dict(by), wet=(wet, shapely.STRtree(wet)), near=shapely.STRtree(g)); jobs = [(*q, q in fly) for q in every]; jobs.sort(key=lambda q: not q[2]); say('squares with the laser survey', sum(q[2] for q in jobs))
     with Pool(int(os.environ.get('JOBS', os.cpu_count() or 4))) as p: S = p.map(square, jobs, chunksize=4)
     say('squares read'); stack = lambda k, w: np.concatenate([s[k] for s in S if k in s] or [np.zeros((0, w), 'f4')]).astype('f8'); add = lambda k: sum((s[k] for s in S if k in s), np.zeros(nu))
     tr = stack('trees', 3); uu = unit_of(tr[:, 0], tr[:, 1]); put('trees_inventory', count(uu[tr[:, 2] > 0])); put('trees_mapped', count(uu[tr[:, 2] == 0])); flown = add('flown'); ha = count(SHARED['units'].ravel()) / 100
     fu = [s for s in S if 'flown' in s]; put('trees_grown', add('grown')); put('wooded_ha', add('wooded') / 100, 1); put('laser_ha', flown / 100, 1); put('trees_laser', add('peaks')); [put('home_trees_' + k, sum((s[q] for s in fu if q in s), np.zeros(nu))) for k, q in (('laser', 'peaks_home'), ('grown', 'grown_home'), ('listed', 'listed_home'))]; put('trees_grown_there', sum((s['grown'] for s in fu), np.zeros(nu)))
     there = {(s['tx'], s['ty']) for s in fu}; q = np.array([(int(a), int(b)) in there for a, b in zip(tr[:, 0] // TILE, tr[:, 1] // TILE)], bool); put('trees_listed_there', count(uu[q])); put('squares_ha', sum((np.bincount(SHARED['units'][(TY1 - s['ty']) * 100:(TY1 - s['ty'] + 1) * 100, (s['tx'] - TX0) * 100:(s['tx'] - TX0 + 1) * 100].ravel(), minlength=nu) for s in fu), np.zeros(nu)) / 100, 1)
     e = stack('ground', 2); a = e[:, 0].astype(int); put('ground_off_m', middle(a, np.abs(e[:, 1])), 2); put('ground_off_p90_m', middle(a, np.abs(e[:, 1]), 90), 2); mid_ = np.nan_to_num(np.array(middle(a, e[:, 1]))); put('ground_bias_m', middle(a, e[:, 1]), 2); put('ground_shape_m', middle(a, np.abs(e[:, 1] - mid_[a])), 2)
+    H, u, how = np.concatenate([H, HQ]), np.concatenate([u, unit_of(cq[:, 0], cq[:, 1])]), np.concatenate([how, np.full(len(Q), 'survey', object)])
     tops = [q for s in S for q in s.get('tops', [])]; k = np.array([q[0] for q in tops]); v = np.array([q[1] for q in tops]); up = (v > 2.0) & np.isfinite(H[k]); put('checked', count(u[k[up]])); put('not_there_when_flown', count(u[k[v <= 2.0]])); off = H[k] - v
     put('height_off_m', middle(u[k[up]], np.abs(off[up])), 2); put('height_bias_m', middle(u[k[up]], off[up]), 2)
-    method = {h: dict(buildings=int((how == h).sum()), checked=int((up & (how[k] == h)).sum()), off_m=round(float(np.median(np.abs(off[up & (how[k] == h)]))), 2), off_p90_m=round(float(np.percentile(np.abs(off[up & (how[k] == h)]), 90)), 2), bias_m=round(float(np.median(off[up & (how[k] == h)])), 2)) for h in ('survey', 'tagged', 'floors', 'image', 'default', 'other') if (up & (how[k] == h)).sum() >= 20}; say('heights by method', method)
+    how = np.where(u > 0, how, '')
+    method = {h: dict(buildings=int((how[:len(g)] == h).sum()), checked=int((up & (how[k] == h)).sum()), off_m=round(float(np.median(np.abs(off[up & (how[k] == h)]))), 2), off_p90_m=round(float(np.percentile(np.abs(off[up & (how[k] == h)]), 90)), 2), bias_m=round(float(np.median(off[up & (how[k] == h)])), 2)) for h in ('survey', 'tagged', 'floors', 'image', 'default', 'other') if (up & (how[k] == h)).sum() >= 20}; say('heights by method', method)
     la = stack('lamps', 2); put('lamps', count(unit_of(la[:, 0], la[:, 1]))); pr = stack('props', 3); put('props', count(unit_of(pr[:, 0], pr[:, 1])))
 
     # water: the Province's lakes of a hectare and more and its larger streams, and whether the map has water there
@@ -229,16 +250,16 @@ def main():
     V = visitor(R['places']); known = [(p['n'], p['x'], p['y']) for p in json.load(open(MAP + '/places.json', encoding='utf8'))['poi']]; city = CITY; out = json.load(open(os.path.join(CITY_DIR, 'static/city/outdoors.json'), encoding='utf8'))
     known += [(l['name'], *l['at']) for l in city['landmarks']] + [(o['n'], o['x'], o['y']) for k in ('makers', 'visits', 'marinas', 'grounds') for o in out[k] if o['n']]
     kt = cKDTree([q[1:] for q in known]); has = np.array([any(alike(n, known[i][0]) for i in kt.query_ball_point((x, y), 250)) for x, y, n, _ in V]); uu = unit_of(np.array([q[0] for q in V]), np.array([q[1] for q in V])); put('sights', count(uu)); put('sights_named', count(uu, has))
-    for key, pts in (('landmarks', [l['at'] for l in city['landmarks']]), ('named_places', [q[1:] for q in known]), ('views', [(p['x'], -p['z']) for _, p in city['places']])): q = np.array(pts, float); put(key, count(unit_of(q[:, 0], q[:, 1])))
+    for key, pts in (('landmarks', [l['at'] for l in city['landmarks']]), ('named_places', [q[1:] for q in known]), ('views', [(q[1]['x'], -q[1]['z']) for q in city['places']])): q = np.array(pts, float); put(key, count(unit_of(q[:, 0], q[:, 1])))
 
     # instruments and buses: how far the middle of an area is from each kind, and how many of its homes have a bus route within 400 m
     INS = json.load(open(os.path.join(HERE, 'instruments.json'), encoding='utf8'))['instruments']; mid = [(a.representative_point().x, a.representative_point().y) for _, a in A]
     for kind in ('weather', 'gauge', 'camera', 'air', 'snow'):
         q = np.column_stack(fwd(*np.array([(i['lon'], i['lat']) for i in INS if i['kind'] == kind]).T)); d, _ = cKDTree(q).query(mid); uq = unit_of(q[:, 0], q[:, 1]); put('own_' + kind, count(uq))
         for (n, _), v in zip(A, d): M[n]['km_' + kind] = round(float(v) / 1000, 1)
-    lines = shapely.union_all([shapely.LineString([(s[i], -s[i + 1]) for i in range(1, len(s) - 1, 3)]) for r in json.load(open(MAP + '/shapes.json'))['bus'].values() for s in r if len(s) >= 7]); shapely.prepare(lines); hp = shapely.points(c[home]); put('homes_by_bus', count(u[home], shapely.dwithin(hp, lines, 400.0)))
+    lines = shapely.union_all([shapely.LineString([(s[i], -s[i + 1]) for i in range(1, len(s) - 1, 3)]) for r in json.load(open(MAP + '/shapes.json'))['bus'].values() for s in r if len(s) >= 7]); shapely.prepare(lines); hp = shapely.points(c[home]); put('homes_by_bus', count(u[:len(g)][home], shapely.dwithin(hp, lines, 400.0)))
     for n in names: M[n]['detail'] = n in BAKE['detail']; M[n]['lidar_ground'] = n in BAKE.get('lidar', []); M[n]['spaced_lamps'] = n in BAKE.get('lit', [])
-    json.dump(dict(note='made by cities/kelowna/audit/measure.py; grades are made from this by grade.py', map=PIN['CITY_FILE'], sha256=PIN['CITY_SHA256'], baked=META['built'], overture=sources.RELEASE, laser='HRDEM Mosaic 1 m, read at 2 m; the Okanagan was flown in 2018', instruments='instruments.json', method=method, lakes=LK, units=M), open(os.path.join(HERE, 'measures.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=0); say('done')
+    json.dump(dict(note='made by cities/kelowna/audit/measure.py; grades are made from this by grade.py', map=PIN['CITY_FILE'], sha256=PIN['CITY_SHA256'], baked=META['built'], compared=time.strftime('%Y-%m-%d', time.gmtime()), overture=sources.RELEASE, laser='HRDEM Mosaic 1 m, read at 2 m; the Okanagan was flown in 2018', instruments='instruments.json', method=method, lakes=LK, units=M), open(os.path.join(HERE, 'measures.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=0); say('done')
 
 SIGHTS = {'winery', 'hotel', 'historic_site', 'brewery', 'lodging', 'campground', 'golf_course', 'resort', 'art_gallery', 'beach', 'farmers_market', 'museum', 'music_venue', 'recreational_trail_or_path', 'marina', 'distillery', 'stadium_arena', 'park', 'bed_and_breakfast', 'rv_park', 'movie_theater', 'arts_and_entertainment', 'performing_arts_venue', 'theatre_venue'}
 SURE = .9     # how sure Overture has to be that a place exists
