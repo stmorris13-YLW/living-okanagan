@@ -146,7 +146,7 @@ const forecast = defineAdapter({
 /** Logan daily normals and records give "today is N° above normal" its baseline. */
 const normals = defineAdapter({
   id: 'climate-normals',
-  intervalMs: 12 * 3600e3,
+  intervalMs: 3600e3, // the figures of a day end an hour after it, so the next day's are asked for within that hour
   async poll(ctx) {
     const day = localDate(), md = day.slice(5);
     const q = (elems: unknown, extra: object) => ctx.json('https://data.rcc-acis.org/StnData?params=' + encodeURIComponent(JSON.stringify({ sid: 'BOSthr 9', elems, ...extra })), { timeoutMs: 40000 });

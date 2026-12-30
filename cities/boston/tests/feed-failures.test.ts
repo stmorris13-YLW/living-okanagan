@@ -79,6 +79,13 @@ describe('a source that answers, but not as it should', () => {
     expect(f.s.entities.size).toBe(2); expect(value(f, 'rainGauges')).toMatchObject({ gauges: 2, meanPrecipMm: 2.5, maxPrecipMm: 5.1 }); expect((f.s.entities.get('cocorahs:MA-SF-1')!.props.readings as any[])[0]).toMatchObject({ name: '24-hour precipitation', value: 0 }); restore();
     const n = the('climate-normals'); net((u) => (/smry/.test(u) ? n.good(u) : { json: { data: [[loc(0).slice(0, 10), '38', '25', 'T', 'T']] } }), NOW); const g = await start(n); await g.poll(); expect(value(g, 'normals')).toMatchObject({ precipMm: 0, snowMm: 0 });
   });
+  it('keeps what is half a day old when it comes, where the source is always that late', async () => {
+    const c = the('ripestat-bgp'); net(c.good, NOW); const f = await start(c); await f.poll(); const had = titles(f); expect(had.length).toBeGreaterThan(0); f.later(H); expect(titles(f)).toEqual(had); expect(value(f, 'routing').networks).toHaveLength(4);
+  });
+  it('has the usual figures of the new day before those of the old one end', async () => {
+    const c = the('climate-normals'); net(c.good, NOW); const f = await start(c); await f.poll(); const day = value(f, 'normals').date; let gap = 0;   // it is 21:18 in Boston
+    for (let i = 0; i < 6; i++) { f.later(((await import(HERE + c.file)).default as Adapter[]).find((a) => a.id === c.id)!.intervalMs); if (!value(f, 'normals')) gap++; await f.poll(); } expect(gap).toBe(0); expect(value(f, 'normals').date).not.toBe(day);
+  });
   it('leaves out a count or a usual time that was not given', async () => {
     net(() => ({ text: `<osm><changeset id="1" closed_at="${iso(-1)}" min_lat="${LA}" max_lat="${LA}" min_lon="${LO}" max_lon="${LO}"/></osm>` }), NOW); const f = await start(the('osm-changesets')); await f.poll(); expect(titles(f)).toEqual(['OpenStreetMap edited']); restore();
     const c = the('transit-slow-zones'); net((u) => { const a = c.good(u) as any; return /all_slow/.test(u) ? { json: { ...a.json, data: a.json.data.map(({ baseline: _, ...z }: any) => z) } } : a; }, NOW); const g = await start(c); await g.poll(); expect([...g.s.events.values()][0].detail).toBe('Slower than usual for 9 days, according to TransitMatters.');

@@ -97,7 +97,7 @@ Aircraft, satellites and the other feeds of the engine are in Kelowna's table ab
 | Usual waits at security: `tsa-waits` (`B/air/tsa-waits.ts`) | 12 h | 20 s | 48 h | a pattern of past weeks: for good | the same pattern |
 | Weather and sky: `weather-now` (`B/env/weather.ts`) | 5 min | 20 s | 40 min | 3 h from the observation | no figure in the top line, a plain sky |
 | Forecast: `weather-forecast` (`B/env/weather.ts`) | 30 min | 20 s | 2 h | 12 h from the last answer | no forecast |
-| What is usual for the day: `climate-normals` (`B/env/weather.ts`) | 12 h | 40 s | 48 h | the day it is for | no comparison |
+| What is usual for the day: `climate-normals` (`B/env/weather.ts`) | 1 h | 40 s | 4 h | the day it is for | no comparison |
 | Air quality, sun strength: `air-quality` (`B/env/weather.ts`) | 20 min | 20 s | 80 min | 4 h from the reading | no index |
 | Rain and snow radar: `radar` (`B/env/weather.ts`) | 4 min | 30 s | 25 min | 45 min from the picture | no radar |
 | Lightning: `nowcoast-lightning` (`B/science/lightning.ts`) | 5 min | 20 s | 45 min | flashes 45 min, storm in the sky 60 min | no lightning |
@@ -146,7 +146,7 @@ Aircraft, satellites and the other feeds of the engine are in Kelowna's table ab
 | Tsunami messages: `tsunami` (`B/science/earth.ts`) | 5 min | 20 s | 20 min | 24 h from the message; "none active" 2 h from the last answer | no message, which looks the same as "none" |
 | Weather balloons: `radiosondes` (`B/science/earth.ts`) | 2 min | 20 s | 8 min | 3 h from the last position | no balloons |
 | Seismographs, internet exchanges: `seismographs`, `peeringdb` (`B/science/earth.ts`, `B/science/network.ts`) | 24 h | 20 s | 96 h | the place of a thing: for good | the same places |
-| The internet: `ripe-atlas`, `ioda`, `cloudflare-radar`, `ripestat-bgp` (`B/science/network.ts`; `cloudflare-radar` needs a key) | 10 min, 15 min, 1 h | 20 s, 40 s, 45 s | 40 min, 1 h, 4 h | 2 h; 6 h after the outage; 7 days after it; 3 h | no value |
+| The internet: `ripe-atlas`, `ioda`, `cloudflare-radar`, `ripestat-bgp` (`B/science/network.ts`; `cloudflare-radar` needs a key) | 10 min, 15 min, 1 h | 20 s, 40 s, 45 s | 40 min, 1 h, 4 h | 2 h; 6 h after the outage; 7 days after it; 24 h, for this source is up to 12 h behind | no value |
 | Radio amateurs: `wspr` (`B/science/network.ts`) | 10 min | 20 s | 40 min | 3 h from the last hour heard | no value |
 | Edits of OpenStreetMap and Wikipedia: `osm-changesets`, `wikipedia-edits` (`B/science/network.ts`) | 10 min, 1 min | 20 s | 40 min, 1 h | 12 h from the edit | the ones known, with their dates |
 | Floats, gliders, warmth of the sea: `argo-floats`, `ocean-gliders`, `mur-sst` (`B/science/ocean.ts`) | 6 h, 2 h | 1 min | 24 h, 8 h | 15 days, 4 days, 7 days from the reading | none |
@@ -193,7 +193,7 @@ Each was shown by a test that failed before the change. `KT` is `cities/kelowna/
 | A broken answer could be confirmed as unchanged and so stay broken | asked for afresh | ET "does not ask only if it changed" |
 | A line that stays open (aisstream) went on being shown as failing after it had recovered | told at once | ET "says that a stream is live again" |
 | Old maps, tours, Wikipedia: "busy" was remembered as "there is none" for hours, half an article for a day | a failure, not kept | OT |
-| Large earthquakes far away: when their list failed, those known vanished and nobody was told | they stay until their own end, the feed counts as failing, the near ones go on. This holds for every city | ET "keeps the large earthquakes" |
+| Large earthquakes far away: when their list failed, those known vanished and nobody was told | they stay until their own end, the feed counts as failing, the near ones go on, asked for every quarter of an hour in place of every 5 minutes while that lasts. This holds for every city | ET "keeps the large earthquakes" |
 | Logan's runway in use, worked out from the aircraft, never ended | 45 minutes after the last landing or start | BT "says no longer which runway" |
 
 ### Boston's
