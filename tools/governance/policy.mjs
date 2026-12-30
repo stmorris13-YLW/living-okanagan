@@ -1,7 +1,7 @@
 // What the governance checks go by. The rules themselves, and why, are in docs/WORKTREE-PROTOCOL.md; this is the part of them
 // that can be looked up. tests/governance.test.ts holds the two together.
 import { byHand } from '../../.github/auto-merge.mjs';
-import { blank } from '../../.claude/hooks/lib/repo.mjs';
+import { blank, ticked } from '../../.claude/hooks/lib/repo.mjs';
 
 /** How much can go wrong, and so what has to be shown. A file belongs to the first that fits; one that fits none counts as shared. */
 export const RISK = {
@@ -46,6 +46,18 @@ export function filled(e, template) {
   return { ...e, f, missing: [...new Set([...e.missing, ...['Task', 'Branch', 'Owner', 'Owns', 'Interfaces'].filter((k) => left.includes(k.toLowerCase()))])] };
 }
 export { blank, byHand };
+
+/** What the row Reviewed says: `commit`, by whom: what came out. The commit is the one that was read, so that a later change shows.
+ *  `self`: the row names the builder. Whether the one it names really was another is not something a program can see. */
+const NOT_SELF = /\b(other than|not|none of it|independent of|apart from|but)\b[^,;:.]{0,30}\b(builder|author|owner)s?\b/gi, SELF = /\b(builders?|authors?|myself|my own|self[- ]?(review|check)\w*|the same (agent|session)|(its|the) owner)\b/i;
+const OTHER = /\b(second|another|other|sub-?agent|separate|different|independent|person|user|program|script|comparison|compared)\b/i;
+export function review(s, owner = '') {
+  if (empty(s)) return { commit: null, by: null, self: false };
+  const commit = ticked(s).find((x) => /^[0-9a-f]{7,40}$/.test(x)) ?? null, by = /\bby\s+([^:;]+?)\s*(?=[:;]|$)/i.exec(s.replace(/`[^`]*`/g, ' '))?.[1] ?? null;
+  const mine = ticked(owner).concat(owner.match(/\bsession_\w+/g) ?? []), who = by ?? '', same = (a, b) => a.replace(/[`\s]+/g, ' ').trim().toLowerCase() === b.replace(/[`\s]+/g, ' ').trim().toLowerCase();
+  const self = !!by && (SELF.test(who.replace(NOT_SELF, ' ')) || same(/\bby\s+([^:;]+)/i.exec(s)?.[1] ?? '', owner) || (mine.some((m) => s.split(/[:;]/)[0].includes(m)) && !OTHER.test(who)));
+  return { commit, by, self };
+}
 
 /** The classes a branch can be in. The last is never given by a program: it stands in the register, on the user's word */
 export const BRANCH = { active: 'Active', awaiting: 'Awaiting integration', merged: 'Merged and retained', archive: 'Recovery/archive', abandoned: 'Abandoned, awaiting approval to delete', unknown: 'No class: for the user to say' };

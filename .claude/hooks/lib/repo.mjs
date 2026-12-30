@@ -83,6 +83,9 @@ export const worktrees = (r) => (git(r.top, 'worktree', 'list', '--porcelain') ?
 const ENTRY = /^###\s+(\S+)/;
 export const blank = (s) => !s || /^(unknown|none agreed|not agreed|not designated|tbd|-|\?)\b/i.test(s.trim());
 export const ticked = (s) => [...(s ?? '').matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+/** Who has a role: the workstream whose ID the row begins with, in backticks. Whatever else stands in backticks there, such as a
+ *  released map or the workstream that had the role last, is not its holder: "nobody" then, and the hooks give it to no branch. */
+export const holder = (s) => /^\s*`(WS-[\w-]+)`/.exec(s ?? '')?.[1] ?? null;
 /** Each "### ID" heading followed by a table of | Field | Value |. Names, paths and branches are the ones in `backticks`. */
 export function parseRegister(text) {
   const entries = [], roles = {}; let e = null, fenced = false;
@@ -93,8 +96,8 @@ export function parseRegister(text) {
     const m = /^\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*$/.exec(l); if (!m || /^:?-+:?$/.test(m[1])) continue;
     const key = m[1].replace(/\*/g, '').toLowerCase();
     if (e) e.f[key] = m[2];
-    else if (key === 'integration owner') roles.integration = ticked(m[2])[0] ?? null;
-    else if (key === 'map-release owner') roles.tiles = ticked(m[2])[0] ?? null;
+    else if (key === 'integration owner') roles.integration = holder(m[2]);
+    else if (key === 'map-release owner') roles.tiles = holder(m[2]);
   }
   for (const x of entries) Object.assign(x, {
     branch: ticked(x.f.branch)[0] ?? null, status: (x.f.status ?? 'unknown').toLowerCase(), transition: /^transition/i.test(x.f.kind ?? ''),

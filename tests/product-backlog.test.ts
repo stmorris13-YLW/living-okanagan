@@ -50,12 +50,12 @@ describe('the dependencies', () => {
 });
 
 describe('the work queue', () => {
-  const STATES = ['proposed', 'assessed', 'ready', 'queued', 'authorised', 'in_progress', 'review', 'complete', 'blocked', 'deferred', 'rejected', 'superseded'];
+  const STATES = ['proposed', 'assessed', 'ready', 'queued', 'authorised', 'in_progress', 'review', 'merged', 'complete', 'blocked', 'deferred', 'rejected', 'superseded'];
   it('has a row and a section for each item, which agree', () => {
     expect(rows.length).toBeGreaterThan(0); expect(new Set(rows.map((r) => r[0])).size).toBe(rows.length); expect(work.map((w) => w.id)).toEqual(rows.map((r) => r[0]));
     rows.forEach((r, n) => { const f = work[n]!.f; expect({ q: r[0], refs: ids(r[2]!), mode: r[3], state: r[4], yes: r[5] }).toEqual({ q: r[0], refs: ids(f.Backlog!), mode: f.Mode, state: f.State, yes: f.Authorisation }); expect(['research', 'assessment', 'implementation', 'human decision']).toContain(r[3]); expect(STATES).toContain(r[4]); });
   });
-  it('lets nothing go on without the record of the user\'s yes', () => { for (const r of rows) if (['authorised', 'in_progress', 'review', 'complete'].includes(r[4]!)) expect(r[5], r[0]).toMatch(/^authorised by the user, \d.* \d{4}: ./); });
+  it('lets nothing go on without the record of the user\'s yes', () => { for (const r of rows) if (['authorised', 'in_progress', 'review', 'merged', 'complete'].includes(r[4]!)) expect(r[5], r[0]).toMatch(/^authorised by the user, \d.* \d{4}: ./); });
 });
 
 describe('all four', () => {
