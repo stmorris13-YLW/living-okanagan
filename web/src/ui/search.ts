@@ -5,7 +5,7 @@ import { plainText } from './dom.ts';
  * What search knows and how it chooses, apart from the page so that it can be tested without one. app.ts says what there is to find
  * (places, streets, areas, water, tours, and whatever the feeds have now) and what opening it does; this file reads the words.
  */
-export type Sort = 'place' | 'street' | 'area' | 'water' | 'trail' | 'run' | 'lift' | 'tour' | 'live' | 'event';
+export type Sort = 'place' | 'street' | 'area' | 'water' | 'trail' | 'run' | 'lift' | 'tour' | 'stop' | 'creek' | 'live' | 'event';
 export interface Thing {
   /** its name, and in words what it is */ n: string; k: string; /** what more to say under its name: the stop a bus is near */ s?: string; sort: Sort; x: number; z: number;
   /** how much it counts for when others fit the words as well */ w: number;
@@ -65,15 +65,17 @@ export class Search {
   private row(t: Thing, read = fold): Row { return { t, res: t.sort === 'area' ? isReserve(t.n) : this.reserves.some((n) => (edge(read(t.n)) + ' ').includes(n)), f: edge(read(t.n)), also: (t.also ?? []).filter(([s]) => s).map(([s, w]) => [edge(read(s)), w]), k: edge(read(t.k)) }; }
   /** where a thing is, as a word of the query may say it: not by a reserve's name */
   private place(t: Thing) { const a = this.area(t.x, t.z); return edge(a && !isReserve(a) ? fold(a) : ''); }
-  /** Whether a thing may be set beside another: not a reserve, nor what is named after one or stands in one, whichever words found it. */
-  comparable(t: Thing) { const a = this.area(t.x, t.z); return t.sort !== 'tour' && !this.row(t).res && !(a && isReserve(a)); }
+  /** Whether a thing may be set beside another: not a reserve, nor what is named after one or stands in one, whichever words found it. Nor a bus stop or a creek, which are found only once their lists have come. */
+  comparable(t: Thing) { const a = this.area(t.x, t.z); return !['tour', 'stop', 'creek'].includes(t.sort) && !this.row(t).res && !(a && isReserve(a)); }
   /** The best first; of those that fit alike the nearest to `at`. `live`: what the feeds have now. */
   find(text: string, live: Thing[] = [], at = { x: 0, z: 0 }): Found {
     const q = fold(text); if (!q) return { hits: [] }; const rows = [...this.rows, ...live.map((t) => this.row(t, (s) => this.read(s)))];
-    const free = rows.filter((r) => !r.res); let hits = this.scan(ways(q), rows, at); if (hits.length) return { hits };
+    const free = rows.filter((r) => !r.res); let hits = this.scan(ways(q), rows, at); const m = /^\d+[a-z]? (.+)$/.exec(q), stops = m && hits.every((h) => h.t.sort === 'stop') ? hits : []; if (hits.length > stops.length) return { hits };   // "1000 dilworth drive" is a house before it is the stop "1000 Blk Dilworth Dr"
+    const street = () => { const l = m ? this.scan(ways(m[1]), rows, at).filter((h) => h.t.sort === 'street' && h.score > KIND) : []; return l.length ? { hits: [...l, ...stops], number: true } : null; };
+    if (stops.length) return street() ?? { hits: stops };
     if (words(q).length > 1 && (hits = this.scan(ways(q), free, at, true)).length) return { hits };
     const { as: likely, by } = this.mend(q, live), some = by.length > 1 ? this.sift(free, by, 0) : free; for (const as of likely) { hits = this.scan([as], some, at); if (hits.length) return { hits, as }; }
-    const m = /^\d+[a-z]? (.+)$/.exec(q); if (m) { hits = this.scan(ways(m[1]), rows, at).filter((h) => h.t.sort === 'street' && h.score > KIND); if (hits.length) return { hits, number: true }; }
+    const house = street(); if (house) return house;
     // one word too many: "wac bennett bridge" is two things, neither called that
     const l = words(q).filter((x) => !SMALL.has(x)); if (l.length > 2 && l.length < 7) { const best = new Map<Thing, Hit>(), few = this.sift(free, l.map((x) => [x]), 1); for (const x of l) for (const h of this.scan([l.filter((y) => y !== x).join(' ')], few, at)) if (h.score > KIND * 2 && h.score > (best.get(h.t)?.score ?? 0)) best.set(h.t, h); hits = order([...best.values()]); if (hits.length) return { hits, as: q }; }
     return { hits: [] };
@@ -118,7 +120,7 @@ export function shown(hits: Hit[], most: number, where: (t: Thing) => string | n
   const names = new Map<string, number>(), done = new Set<string>(), rows: { t: Thing; s: string }[] = [], many = new Map<string, number>(), key = (t: Thing) => fold(t.n), twin = (t: Thing) => (t.sort === 'area' ? 'area ' : '') + key(t);
   for (const { t } of hits) { const n = twin(t); names.set(n, (names.get(n) ?? 0) + 1); if (t.sort === 'area') names.set(key(t), (names.get(key(t)) ?? 0) + 1); }   // a town and a school may share a name: the school says where it is, the town need not
   for (const { t } of hits) {
-    const n = key(t), c = many.get(n) ?? 0; if (c >= (t.moving ? 2 : 4)) continue; const s = [t.k, t.s, t.sort === 'street' || (!t.s && names.get(twin(t))! > 1) ? where(t) : ''].filter(Boolean).join(' · '); if (done.has(n + '|' + s)) continue;
+    const n = key(t), c = many.get(n) ?? 0; if (c >= (t.moving ? 2 : t.sort === 'stop' ? 9 : 4)) continue; const s = [t.k, t.s, t.sort === 'street' || (!t.s && names.get(twin(t))! > 1) ? where(t) : ''].filter(Boolean).join(' · '); if (done.has(n + '|' + s)) continue;
     if (rows.length >= most) return { rows, more: true }; done.add(n + '|' + s); many.set(n, c + 1); rows.push({ t, s });
   }
   return { rows, more: false };
@@ -132,7 +134,7 @@ export function apart<T extends { n: string; x: number; z: number }>(l: T[], mor
 /**
  * A name for a thing that a link or a bookmark can keep: "place:knox-mountain-park@49.913,-119.487". The map gives its places no numbers
  * of their own, and their order changes with every release, so it is made of what lasts: the sort of thing, its name, and where it is, in
- * degrees to three places (about 100 m). What a feed or a file has numbered keeps that number: "live:cameras:42", "tour:rail-trail".
+ * degrees to three places (about 100 m). What a feed or a file has numbered keeps that number: "live:cameras:42", "tour:rail-trail", "stop:kelowna-103079".
  */
 export const idOf = (t: Pick<Thing, 'n' | 'sort' | 'x' | 'z' | 'key'>) => (t.key !== undefined ? `${t.sort}:${t.key}` : `${t.sort}:${fold(t.n).replaceAll(' ', '-')}@${toLat(t.z).toFixed(3)},${toLon(t.x).toFixed(3)}`);
 /** whether it will still mean something next month: not for a bus or an event */

@@ -1,4 +1,5 @@
 import type { City } from '../../../shared/city.ts';
+import { fold } from './search.ts';
 import { METRIC } from '../../../shared/units.ts';
 import { h, safeUrl, svg } from './dom.ts';
 
@@ -18,7 +19,7 @@ export interface PlaceCard {
   /** how far off to look at it from, in metres */ dist?: number;
 }
 /** A place that can be searched for and opened. */
-export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** the sort of thing it is, for a name that lasts, where it is no plain place: see idOf in search.ts */ sort?: 'area' | 'run' | 'lift'; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi; /** the layers, or parts of the ground, whose source records answer for it; left out, that of the names on the map */ layers?: string[]; /** as in PlaceCard, for a place with no card */ drawn?: string }
+export interface Poi { n: string; k: string; x: number; z: number; w: number; /** found by these words too */ also?: string; /** the sort of thing it is, for a name that lasts, where it is no plain place: see idOf in search.ts */ sort?: 'area' | 'run' | 'lift' | 'stop' | 'creek'; /** the number its source gives it, where that lasts */ key?: string; /** what more the search says under its name */ s?: string; /** its mark on the map */ id?: string; /** what more is known, asked for again while its card is open */ card?: () => PlaceCard; /** who has the name and kind, for a place with no card to say so */ from?: From; /** the place this is another way to find: that one's card is opened */ of?: Poi; /** the layers, or parts of the ground, whose source records answer for it; left out, that of the names on the map */ layers?: string[]; /** as in PlaceCard, for a place with no card */ drawn?: string }
 /** What a tour says at one of its stops. */
 export interface Telling { text: string; next?: string | null; /** address, description, credit */ img?: [string, string, string] | null; /** a page to read */ more?: string | null; credit?: string; /** the last stop */ end?: boolean; /** a live thing told with it, by id */ live?: string; /** the tour has recordings */ said?: boolean }
 
@@ -83,9 +84,11 @@ export const foldName = (facts: boolean, near: boolean, cut: boolean, small = tr
 export function cardFor(l: Poi[], name: string, x: number, z: number, near = 500): Poi | null {
   let best: Poi | null = null, d = near; if (name) for (const p of l) if (p.card && p.n === name) { const q = Math.hypot(p.x - x, p.z - z); if (q <= d) { d = q; best = p; } } return best;
 }
+/** The landmark that a peak's name stands for: the peak itself, or the park on it. Its point may be at a trailhead, some way from the top. */
+export const onPeak = (n: string, x: number, z: number, marks: Poi[]): Poi | undefined => marks.filter((m) => fold(m.n).startsWith(fold(n)) && Math.hypot(m.x - x, m.z - z) < 800).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
 /** The card of a landmark from the city's own list. One that does not say so in "shape" is taken at the word of its text: that its shape is a reading, not a survey, or that something else there is representative, is said beside its kind too. */
-export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null): PlaceCard {
-  const told = `${m.about ?? ''} ${m.drawn ?? ''}`; return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(told) ? 'representative' : /\brepresentative\b/i.test(told) ? 'partly' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, lies: m.lies, from: m.link ? [m.link] : undefined };
+export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null, rocks?: City['rocks']): PlaceCard {
+  const told = `${m.about ?? ''} ${m.drawn ?? ''}`; return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(told) ? 'representative' : /\brepresentative\b/i.test(told) ? 'partly' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, lies: m.lies, ...(m.rock ? { rows: [['Rock', m.rock]] } : {}), from: m.link || m.rock ? [...(m.link ? [m.link] : []), ...(m.rock && rocks ? [rocks, ...(m.rockToo ? [m.rockToo] : [])] : [])] : undefined };
 }
 /** The card of a place that two lists tell of: what the first says goes first, and nothing the second knows is left out. */
 export function both(a: PlaceCard, b: PlaceCard): PlaceCard {

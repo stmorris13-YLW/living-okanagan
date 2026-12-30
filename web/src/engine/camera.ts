@@ -35,7 +35,7 @@ export class CameraRig {
   private fly: { a: Pose; b: Pose; t: number; T: number; hop: number } | null = null;
   private ptr = new Map<number, { x: number; y: number }>(); private mode: 'pan' | 'rot' | null = null; private grab: THREE.Vector3 | null = null; private pinch = 0; private pinchAng = 0; private vel = { x: 0, z: 0 }; private moved = 0;
   /** how far the middle of the picture lies from that of the screen, in its pixels: now, and where it is going */ private off = { x: 0, y: 0 }; private to = { x: 0, y: 0 };
-  private keys = new Set<string>(); /** how near it may come now; while it changes the view follows */ reach: Reach = FAR_OFF; /** 0 the map as it always is, 1 close up */ close = 0; private lift = 0; private clear = FAR_OFF.clear; drift = 0; private followBlend = 0;
+  /** single letters and signs move the view; the arrow keys always do */ letters = true; private keys = new Set<string>(); /** how near it may come now; while it changes the view follows */ reach: Reach = FAR_OFF; /** 0 the map as it always is, 1 close up */ close = 0; private lift = 0; private clear = FAR_OFF.clear; drift = 0; private followBlend = 0; /** be beside what is followed at once */ private jump = false;
   constructor(private el: HTMLElement, private groundAt: (r: THREE.Ray, o?: THREE.Vector3) => THREE.Vector3 | null, private h: (x: number, z: number) => number) {
     el.addEventListener('pointerdown', (e) => {
       el.setPointerCapture(e.pointerId); this.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.moved = 0; this.vel.x = this.vel.z = 0;
@@ -57,7 +57,7 @@ export class CameraRig {
       e.preventDefault(); this.user(true); const k = Math.exp(clamp(e.deltaY * (e.deltaMode ? 18 : 1), -240, 240) * (e.ctrlKey ? 0.006 : 0.0016)), nd = clamp(this.goal.dist * k, this.reach.dist, Math.max(130000, this.goal.dist)), f = nd / this.goal.dist;
       if (!this.follow) { const g = this.rayGround(e.clientX, e.clientY); if (g && g.distanceTo(this.focus) < this.goal.dist * 1.5) { this.goal.x += (g.x - this.goal.x) * (1 - f); this.goal.z += (g.z - this.goal.z) * (1 - f); } } this.goal.dist = nd;
     }, { passive: false });
-    addEventListener('keydown', (e) => { if ((e.target as HTMLElement).closest?.('input,textarea')) return; if (!e.metaKey && !e.ctrlKey) this.keys.add(e.key.toLowerCase()); }); addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase())); addEventListener('blur', () => this.keys.clear());
+    addEventListener('keydown', (e) => { if (e.defaultPrevented /* a chart or a list has used it */ || document.querySelector('dialog[open]') || (e.target as HTMLElement).closest?.('input,textarea')) return; if (!e.metaKey && !e.ctrlKey && (this.letters || e.key.startsWith('Arrow'))) this.keys.add(e.key.toLowerCase()); }); addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase())); addEventListener('blur', () => this.keys.clear());
   }
   get wasDrag() { return this.moved > 6; }
   private user(keepFollow = false) { this.fly = null; this.drift = 0; if (!keepFollow && this.follow) { this.follow = null; this.onFollowLost?.(); } this.onUser?.(); }
@@ -74,7 +74,7 @@ export class CameraRig {
     this.drift = 0; if (!this.follow) { this.flyTo({ az: 0 }, Math.max(0.8, this.fly ? (1 - this.fly.t) * this.fly.T : 0), true); return; }
     this.goal.az = 360 * Math.round(this.pose.az / 360); if (this.still()) this.pose.az = this.goal.az;
   }
-  startFollow(fn: () => THREE.Vector3 | null) { if (!this.follow) this.onLeave?.({ ...this.goal }); this.follow = fn; this.fly = null; this.followBlend = 0; this.onSent?.(); }
+  startFollow(fn: () => THREE.Vector3 | null) { if (!this.follow) this.onLeave?.({ ...this.goal }); this.follow = fn; this.fly = null; this.followBlend = 0; this.jump = this.still(); this.onSent?.(); }
   snap(p: Partial<Pose>) { Object.assign(this.pose, p); Object.assign(this.goal, p); this.fly = null; }
   /** Moves the middle of the picture on the screen: right and down, in its pixels. */
   shift(x: number, y: number) { this.to = { x, y }; }
@@ -101,15 +101,16 @@ export class CameraRig {
       const ro = (K('q') ? 1 : 0) - (K('e') ? 1 : 0); if (ro) { this.user(true); g.az += ro * 55 * dt; } const ti = (K('r') ? 1 : 0) - (K('f') ? 1 : 0); if (ti) { this.user(true); g.tilt = clamp(g.tilt + ti * 34 * dt, this.reach.tilt, 89); }
       const zo = (K('-') || K('_') ? 1 : 0) - (K('=') || K('+') ? 1 : 0); if (zo) { this.user(true); g.dist = clamp(g.dist * Math.exp(zo * dt * 1.4), this.reach.dist, Math.max(130000, g.dist)); }
     }
-    if (this.drift) g.az += this.drift * dt;
+    if (this.drift && !this.still()) g.az += this.drift * dt;
     if (this.fly) {
       const f = this.fly; f.t = Math.min(1, f.t + dt / f.T); const e = ease(f.t), L = (a: number, b: number) => a + (b - a) * e; p.x = L(f.a.x, f.b.x); p.z = L(f.a.z, f.b.z); p.az = L(f.a.az, f.b.az); p.tilt = L(f.a.tilt, f.b.tilt); p.dist = Math.exp(L(Math.log(f.a.dist), Math.log(f.b.dist))) + Math.sin(f.t * Math.PI) ** 2 * f.hop; if (f.t >= 1) this.fly = null; else { Object.assign(g, f.b); }
     } else {
       if (this.follow) { const v = this.follow(); if (!v) { this.follow = null; this.onFollowLost?.(); } else { g.x = v.x; g.z = v.z; this.followBlend = Math.min(1, this.followBlend + dt * 0.7); } }
       const [lx0, lx1, lz0, lz1] = focusLimits(!!this.follow); g.x = clamp(g.x, lx0, lx1); g.z = clamp(g.z, lz0, lz1);
       const k = 1 - Math.exp(-dt * 9), kp = this.follow ? 1 - Math.exp(-dt * (2 + 10 * this.followBlend)) : this.mode === 'pan' ? 1 : 1 - Math.exp(-dt * 6); p.x += (g.x - p.x) * kp; p.z += (g.z - p.z) * kp; p.dist *= Math.exp((Math.log(g.dist) - Math.log(p.dist)) * k); p.az += (g.az - p.az) * k; p.tilt += (g.tilt - p.tilt) * k;
+      if (this.jump) { this.jump = false; if (this.follow) { Object.assign(p, g); this.followBlend = 1; this.focusY = this.follow()?.y ?? this.focusY; } }
     }
-    for (const a of ['x', 'y'] as const) { const d = this.to[a] - this.off[a]; this.off[a] = Math.abs(d) < 0.5 ? this.to[a] : this.off[a] + d * (1 - Math.exp(-dt * 6)); }
+    for (const a of ['x', 'y'] as const) { const d = this.to[a] - this.off[a]; this.off[a] = Math.abs(d) < 0.5 || this.still() ? this.to[a] : this.off[a] + d * (1 - Math.exp(-dt * 6)); }
     const fy = this.follow?.()?.y ?? Math.max(0, this.h(p.x, p.z)); this.focusY += (fy - this.focusY) * (1 - Math.exp(-dt * 4)); this.place();
   }
   resize(w: number, h: number) { this.cam.aspect = w / h; this.place(); }

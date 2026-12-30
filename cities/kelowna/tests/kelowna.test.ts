@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { layerOfEvent, LAYERS } from '../../../web/src/live/layers.ts';
 import { driveEvents, onMap } from '../adapters/roads/drivebc.ts';
 import { fireEvents, outline } from '../adapters/env/wildfires.ts';
 import { sky, weather } from '../adapters/env/weather.ts';
@@ -61,6 +62,10 @@ describe('BC wildfires', () => {
   });
 });
 
+it('says that city streets are not among the road works, and links to the page of each town', () => {
+  const e = CITY.layers!.elsewhere!; expect(e).toHaveLength(1); expect(e[0].say).toMatch(/city streets are not shown/); for (const id of e[0].on) expect(LAYERS.map((q) => q.id)).toContain(id); expect(layerOfEvent({ kind: 'construction' } as any)?.id).toBe(e[0].on[0]);
+  expect(e[0].pages.map((p) => p[0])).toEqual(['Kelowna', 'West Kelowna', 'Penticton', 'Vernon', 'Lake Country', 'Summerland', 'Peachland', 'Coldstream']); expect(new Set(e[0].pages.map((p) => new URL(p[1]).hostname)).size).toBe(8); for (const [n, u] of e[0].pages) expect(u, n).toMatch(new RegExp(`^https://www\\.${n.toLowerCase().replace(/ /g, '')}`));
+});
 it('keeps the clock BC has kept since March 2026: seven hours behind UTC all year', () => {
   for (const d of ['2026-12-23T20:00Z', '2027-07-01T20:00Z']) expect(new Intl.DateTimeFormat('en-CA', { timeZone: CITY.tz, hour: '2-digit', hour12: false }).format(new Date(d))).toBe('13');
 });

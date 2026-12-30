@@ -1,6 +1,7 @@
 // Where the water of each creek goes, as cities/kelowna/bake/creeks.py followed it down the Province's map of streams.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { byId, idOf } from '../../../web/src/ui/search.ts';
 import { Creeks, large, type CreeksFile } from '../../../web/src/live/creeks.ts';
 
 const F = JSON.parse(readFileSync(new URL('../static/city/creeks.json', import.meta.url), 'utf8')) as CreeksFile, C = new Creeks(); C.file = F;
@@ -18,6 +19,10 @@ describe('the creeks', () => {
   });
   it('leave out those that lie for a good part on reserves', () => { for (const n of ['Skaha Creek', 'Gurney Creek', 'Shingle Creek', 'Shatford Creek', 'Keefe Creek', 'Westbank Creek']) expect(F.creeks.map((c) => c[0])).not.toContain(n); });
   it('leave out what waits for a word with the communities', () => { for (const n of ['Equesis Creek', 'Naswhito Creek', 'Quilpituk Creek', 'Skulaow Creek', 'Isintok Creek']) expect([...F.names, ...F.creeks.map((c) => c[0])]).not.toContain(n); });
+  it('have names that last, and those that share one say where they go', () => {
+    const l = C.poi().map((p) => ({ ...p, sort: p.sort! })), ids = l.map(idOf); expect(new Set(ids).size).toBe(l.length); for (const [i, id] of ids.entries()) { expect(id).toMatch(/^creek:/); if (i % 20 === 0) expect(byId(id, l)).toBe(l[i]); }
+    const two = l.filter((p) => p.n === 'Harris Creek').map((p) => p.s); expect(two).toHaveLength(2); expect(new Set(two).size).toBe(2); expect(l.find((p) => p.n === 'Mission Creek')!.s).toBe('to Okanagan Lake');
+  });
   it('say it in words on their card, and that water in it is not known', () => {
     const i = F.creeks.findIndex((c) => c[0] === 'Mission Creek'), p = C.card(i)!, c = p.card!(); expect(p.k).toBe('Creek'); expect(c.text).toBe('Its water goes to Okanagan Lake, then Okanagan River, Skaha Lake, Okanagan River, Columbia River.'); expect(c.rows).toEqual([['Runs through', 'Mission Lake'], ['Land that drains into it', '845 km²']]); expect(c.open).toMatch(/not known/); expect(c.drawn).toMatch(/only the rivers are named/);
     expect(C.spots()).toHaveLength(C.count); expect(large(845)).toBeGreaterThan(large(9)); expect(C.card(99999)).toBeNull();

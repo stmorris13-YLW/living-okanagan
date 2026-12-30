@@ -15,7 +15,7 @@ Looked at on 29 December 2026. "Page" means that people write it by hand, as tex
 | Town | What there is | Can a program read it? |
 |---|---|---|
 | Kelowna | [Road report](https://www.kelowna.ca/roads-transportation/road-report): an interactive map of closures by the City and by builders | not found. The site turns programs away, and that was respected: only a search result was read. Among the 281 entries of the City's [open data](https://opendata.kelowna.ca/) none is of closures; the "capital projects" there are of 2018 to 2021 |
-| West Kelowna | a road report page | not opened: its site is not open to this environment |
+| West Kelowna | a road report page | [its page](https://www.westkelownacity.ca/city-services/roads-sidewalks-and-street-lights/road-report/) opens; whether there is data behind it was not looked at |
 | Vernon | [a page on construction projects](https://www.vernon.ca/roads-transportation/road-construction-projects) | page only |
 | Penticton | [Roadwork and construction](https://www.penticton.ca/city-services/roadwork-construction), kept up by hand, with a dashboard of the ArcGIS service in it | perhaps, behind the dashboard. Its host is not open to this environment, and no terms were seen |
 | Lake Country | [Construction updates](https://www.lakecountry.bc.ca/services/roads-sidewalks/construction-updates), a list of projects | page only |
@@ -34,3 +34,6 @@ Looked at on 29 December 2026. "Page" means that people write it by hand, as tex
 2. **Ask the City of Kelowna** whether the road report can be published as open data, without the applicants. The user would have to ask: no agent writes to anyone.
 3. **Read the terms and the data behind Penticton's dashboard**, if the user opens that host.
 4. **Do not copy the pages by hand.** Works change within days. An old closure on the map is worse than none.
+
+**Recommendation 1, built on 30 December 2026** (Q077): under "Street work & construction" in the Layers panel, and at the foot of the card of every road event, the page says that it shows highways only and links to the pages of eight towns. The addresses stand in
+`city.json` (`layers.elsewhere`). Seven of them answered, West Kelowna's once its site was opened to this environment. Kelowna's site turns programs away, so open that one once by hand.

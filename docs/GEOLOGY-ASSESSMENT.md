@@ -64,3 +64,5 @@ Each needs a yes of its own. None needs a map release.
 2. **The faults as an overlay** of lines. Cheap, but judgement: of little use to a visitor without the rocks beside it.
 3. **Filled areas in the overlays** (SI-03), then the rock map with a legend of eight or fewer colours.
 4. **The benches of the glacial lake**, once the federal map and its terms were read.
+
+**Step 1, built on 30 December 2026** (Q078): a row "Rock" on the six cards, and the map it is from in the small print, with the word that it is coarse. All six points were looked up again on that day and agree with the table above. Knox Mountain had no card of its own, only its name on the map: it has a short one now. The names "Giants Head" and "Mount Boucherie" on the map open the card of the park or the hill they stand for. **At Skaha Bluffs two sources differ**: the map has granodiorite there, and the climbing guide [Mountain Project](https://www.mountainproject.com/area/105946462/skaha-bluffs) says "The rock is Gneiss". The card tells both and names both; who is right was not settled.

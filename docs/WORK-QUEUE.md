@@ -80,6 +80,16 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q069 | Water quality of the lakes: is there a source? | MAP-029 | assessment | review | authorised by the user, 29 December 2026: whether measurements of the lakes are published, how often and on what terms; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | none |
 | Q070 | Sources for the landmarks downtown and on its waterfront | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the first part of MAP-064, sources for the 16 landmarks downtown and on its waterfront that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/downtown-sources` | nothing |
 | Q071 | Sources for the landmarks of Rutland and the North End | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the second part of MAP-064, sources for the landmarks of Rutland and the North End that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/rutland-sources` | Q070 |
+| Q072 | Bus stops and creeks in the search, and in a shared link | MAP-001 | implementation | review | authorised by the user, 29 December 2026: bus stops and creeks can be found in search, and a shared link opens their card again, with lasting names; their files load only when needed; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q073 | Keyboard and screen reader, part one | MAP-056 | implementation | review | authorised by the user, 29 December 2026: findings 1, 2, 3, 6 and 10 of docs/ACCESSIBILITY-AUDIT.md; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q074 | Faint text made readable | MAP-056 | implementation | review | authorised by the user, 29 December 2026: finding 5 of docs/ACCESSIBILITY-AUDIT.md, with every panel looked at by day, by night and over snow; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q075 | Keyboard and screen reader, part two | MAP-056 | implementation | review | authorised by the user, 29 December 2026: findings 4, 8 and 11 of docs/ACCESSIBILITY-AUDIT.md; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q076 | Near a bus, on the cards of places | MAP-035 | implementation | review | authorised by the user, 29 December 2026: "near a bus" on place cards: the nearest stop, how far in a straight line, and how often a bus comes (docs/BUS-SERVICE.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | Q072 |
+| Q077 | Where each town tells of its road works | MAP-036 | implementation | review | authorised by the user, 29 December 2026: a link to each town's own road works page, saying that city streets are not shown here (docs/STREET-WORKS-ASSESSMENT.md); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q078 | One line on the rock, on six cards | MAP-016 | implementation | review | authorised by the user, 29 December 2026: one line about the rock on six cards: Knox Mountain, Mount Boucherie, Giant's Head, Pincushion Mountain, Goats Peak and Skaha Bluffs (docs/GEOLOGY-ASSESSMENT.md); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q079 | The small phone faults still open | MAP-008 | implementation | review | authorised by the user, 29 December 2026: faults 7, 8, 11 and 13 in docs/PHONE-FAULTS.md, checked first; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q080 | The creek and its watershed, on river gauge cards | MAP-028 | implementation | review | authorised by the user, 29 December 2026: the creek and the size of its watershed on river gauge cards (docs/WATERSHEDS-ASSESSMENT.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q081 | Water quality of the lakes | MAP-029 | implementation | review | authorised by the user, 29 December 2026: the Province's results tested first, then a card for each of the five lakes only if they hold up (docs/WATER-QUALITY-ASSESSMENT.md); links to the yearly reports if the host is not approved. The user approved the host coms.api.gov.bc.ca the same day; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
 | Q082 | Sources for the landmarks of the beaches, Pandosy, the Mission and Kettle Valley | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the third part of MAP-064, the sources found for 35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley, and three cards corrected by them; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/four-areas-sources` | Q071 |
 | Q083 | Kinsmen without sand, and the washrooms at Tugboat Bay as washrooms, in the map itself | MAP-064 | implementation | review | authorised by the user, 30 December 2026: prepare the three fixes on a new branch from main, without baking or publishing a map; to be asked again before any pull request; no merge, no map release; branch `claude/shore-map-fixes` | Q082 |
 
@@ -1473,6 +1483,186 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: the second part of MAP-064, sources for the landmarks of Rutland and the North End that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/rutland-sources` |
 | Accepted when | the criteria of MAP-064 are met for the six: named, or on the list of those not found |
 | Handover | the entry of WS-RUTLANDSOURCES, and [LANDMARK-SOURCES.md](LANDMARK-SOURCES.md) |
+
+### Q072
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-001 |
+| Objective | People find a bus stop or a creek by its name, and a link brings its card back |
+| Outcome | bus stops and creeks found in search under names that last; a shared link opens their card; their files still fetched only when needed |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: bus stops and creeks can be found in search, and a shared link opens their card again, with lasting names; their files load only when needed; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
+| Accepted when | a stop and a creek are found by name; a link opens the same card after the files are made again; a first visit fetches neither file |
+| Handover | the entry of WS-REACH |
+
+### Q073
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-056 |
+| Objective | Whoever uses a keyboard or a screen reader gets past the first screen and keeps their place |
+| Outcome | findings 1, 2, 3, 6 and 10 of the audit mended |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: findings 1, 2, 3, 6 and 10 of docs/ACCESSIBILITY-AUDIT.md; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
+| Accepted when | each finding is tried again with the keyboard and no longer shows |
+| Handover | the entry of WS-REACH |
+
+### Q074
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-056 |
+| Objective | The small text can be read |
+| Outcome | finding 5 of the audit mended |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: finding 5 of docs/ACCESSIBILITY-AUDIT.md, with every panel looked at by day, by night and over snow; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
+| Accepted when | 4.5 to 1 or more in every panel by day, by night and over snow |
+| Handover | the entry of WS-REACH |
+
+### Q075
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-056 |
+| Objective | Nobody sets off a command by talking, and nobody is flown who asked not to be |
+| Outcome | findings 4, 8 and 11 of the audit mended |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: findings 4, 8 and 11 of docs/ACCESSIBILITY-AUDIT.md; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
+| Accepted when | each finding is tried again and no longer shows |
+| Handover | the entry of WS-REACH |
+
+### Q076
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-035 |
+| Objective | The card of a place says whether a bus comes near it |
+| Outcome | the nearest stop, how far in a straight line, and how often a bus comes |
+| Priority | P2 |
+| Depends on | Q072 |
+| Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: "near a bus" on place cards: the nearest stop, how far in a straight line, and how often a bus comes (docs/BUS-SERVICE.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
+| Accepted when | the stop, the distance and the frequency on ten cards match the file of stops |
+| Handover | the entry of WS-REACH |
+
+### Q077
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-036 |
+| Objective | People who look for street works learn that they are not shown, and who knows |
+| Outcome | a link to each town's own page beside the road events |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: a link to each town's own road works page, saying that city streets are not shown here (docs/STREET-WORKS-ASSESSMENT.md); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
+| Accepted when | every town with a page has its link, and each address was opened or is marked as not opened |
+| Handover | the entry of WS-REACH |
+
+### Q078
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-016 |
+| Objective | Six hills say what they are made of |
+| Outcome | a line on six cards, from the Province's bedrock map, with its age and its source |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: one line about the rock on six cards: Knox Mountain, Mount Boucherie, Giant's Head, Pincushion Mountain, Goats Peak and Skaha Bluffs (docs/GEOLOGY-ASSESSMENT.md); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
+| Accepted when | each line matches the bedrock map at the point of its card |
+| Handover | the entry of WS-REACH |
+
+### Q079
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-008 |
+| Objective | Four small faults on a phone are gone |
+| Outcome | faults 7, 8, 11 and 13 of the list, where they are still there |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: faults 7, 8, 11 and 13 in docs/PHONE-FAULTS.md, checked first; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
+| Accepted when | each was looked for first, and is gone or was gone already |
+| Handover | the entry of WS-REACH |
+
+### Q080
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-028 |
+| Objective | A gauge says which creek it stands on and how much land feeds it |
+| Outcome | the name of the creek and the size of its watershed on the cards of river gauges |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the creek and the size of its watershed on river gauge cards (docs/WATERSHEDS-ASSESSMENT.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
+| Accepted when | each gauge's creek and area match the Freshwater Atlas, and a gauge that cannot be matched says nothing |
+| Handover | the entry of WS-REACH |
+
+### Q081
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-029 |
+| Objective | People could judge the lakes by measurements |
+| Outcome | the Province's results tested; a card for each of the five lakes if they hold up, or links to the yearly reports |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the Province's results tested first, then a card for each of the five lakes only if they hold up (docs/WATER-QUALITY-ASSESSMENT.md); links to the yearly reports if the host is not approved. The user approved the host coms.api.gov.bc.ca the same day; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
+| Accepted when | the test is written down before any card; every value on a card has its place, date, depth and unit |
+| Handover | the entry of WS-REACH |
 
 ### Q082
 
