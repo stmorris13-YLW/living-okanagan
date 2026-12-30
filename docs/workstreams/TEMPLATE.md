@@ -22,7 +22,7 @@
 | Stopped at | `commit` that these last rows and Tests describe |
 | Done | what works now |
 | Not done | what was asked for and does not yet, or "none" |
-| Reviewed | `commit` that was read, by a second agent, another session, a reviewer, the user, a person or a program: what came out. Or "none yet" |
+| Reviewed | none yet. When there is one, this form and nothing before it, with the commit that was read and one of the four words: `` `abc1234`, by second-agent: what came out `` (or `user`, `person`, `program`) |
 | Defects | faults that are known, or "none known" |
 | Decisions | what the user has to decide, or "none" |
 | Ready to integrate | no, and why; or yes |
