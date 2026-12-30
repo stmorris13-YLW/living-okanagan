@@ -171,6 +171,10 @@ describe('what the programs go by', () => {
   it('is one merge policy, everywhere', () => {
     for (const p of [...POLICY, '.github/workflows/auto-merge.yml', '.github/auto-merge.mjs', 'docs/WORKTREE-REGISTER.md']) { expect(read(p), p).toContain('merge-approved'); expect(read(p), p).not.toMatch(/ready (one|pull request)( is merged)? by itself|that is ready is merged by itself/); }
   });
+  it('gives the pull request with the work, and never the merge, everywhere', () => {
+    for (const p of ['CLAUDE.md', 'AGENTS.md', 'CONTRIBUTING.md', 'docs/WORKTREE-PROTOCOL.md', '.claude/skills/living-ok-build/SKILL.md']) { expect(read(p), p).toMatch(/yes to the work[\s\S]{0,20}covers|covered by the yes to the work/); expect(read(p), p).not.toMatch(/[Tt]hree (separate )?yeses|Open a pull request only (when|if) the user/); }
+    expect(protocol).toContain('| the merge |'); expect(read('CLAUDE.md')).toMatch(/It is\s+no yes to the merge/);
+  });
   it('is in the template, which is itself complete', () => {
     const t = parseRegister(read('docs/workstreams/TEMPLATE.md').replace(/^# /, '### ')).entries[0]; for (const k of [...HANDOVER, 'Authorisation', 'Queue item', 'Reviewed', 'Tests', 'Next action']) expect(t.f, k).toHaveProperty(k.toLowerCase()); expect(t.missing).toEqual([]);
   });

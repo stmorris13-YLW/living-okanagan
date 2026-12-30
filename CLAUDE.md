@@ -15,11 +15,16 @@ Several sessions work on this repository at once: Claude Code, other agents, and
 ## Never without the user's say-so
 
 - Merge to `main`, or merge, pull or pick another workstream's branch. Never push to `main` at all.
-- Open a pull request to `main`, take one out of draft, or take off its `hold` label. A yes to that is no yes to its merge.
+- Take the `hold` label off a pull request, or open one for work whose authorisation says not to.
 - Put `merge-approved` on a pull request, ever. That label is the user's own approval, by their own hand: GitHub then merges it once its checks pass, and that puts it live.
 - Touch the `tiles` branch or any `tiles.env`, or run `tools/pack-city.sh`: that is the map-release owner's.
 - Reset, stash, clean, delete, rename or remake a branch or worktree that has work in it, your own included.
 - Take a quiet session or an old branch to be finished.
+
+## A yes to the work covers its pull request
+
+This is the user's standing request, of 30 December 2026. Without asking again: open it to `main` as a draft, bring `main` into its branch, settle conflicts where both sides can simply be kept, and take it out of draft once the checks pass, it can merge and nothing is open. Ask when a conflict needs a choice. It is
+no yes to the merge. Right before you call it ready, look again: `git fetch origin main && git merge-tree --write-tree --name-only origin/main HEAD` names what conflicts. What changed goes in a file of its own in [docs/changes/](docs/changes), not in `CHANGELOG.md`.
 
 ## Keeping up
 

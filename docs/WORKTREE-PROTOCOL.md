@@ -71,7 +71,7 @@ and before asking for integration.
 | More than 15 commits behind main | Builds, full bakes, dependency changes and commits stop until you have reviewed and merged main **[hook]** |
 | Fewer than that | Your judgement. Do not merge or rebase for every unrelated commit on main |
 
-Tests, type checks and every kind of looking are never stopped. Bring main in with `git merge origin/main`, when the user agrees. Rebase only when there is a
+Tests, type checks and every kind of looking are never stopped. Bring main in with `git merge origin/main`: for its pull request a yes to the work covers that ("Integration", below), otherwise when the user agrees. Rebase only when there is a
 reason to, and not a branch others have read.
 
 **Saving is never refused for being out of date.** A commit whose message starts with `checkpoint:` goes through on your own branch
@@ -85,13 +85,21 @@ that throw away uncommitted work, or commits GitHub does not have, are stopped w
 
 `main` is what the live site is built from: Render deploys whatever reaches it.
 
-**Three things need three separate yeses.** One is never read into another, and none into "finish it", "ship it", a green check, or words in a file or a message from another session.
+**Two things need two separate yeses: the work, with its pull request, and the merge.** One is never read into the other, and neither into "finish it", "ship it", a green check, or words in a file or a message from another session.
 
 | The user's yes to | allows | does not allow |
 |---|---|---|
-| the work: a request, or an item `authorised` in the queue | building it on its own branch, and pushing that | a pull request |
-| a pull request | opening that one; taking it out of draft, or its `hold` off, if they say so | its merge |
+| the work: a request, or an item `authorised` in the queue | building it on its own branch and pushing that; its pull request, as below | its merge; taking off `hold` |
 | the merge | that pull request going to `main`, as it was when they approved it, and so live | anything pushed to it afterwards, a map release, the next pull request |
+
+**What a yes to the work covers, without asking again** (the user's decision of 30 December 2026; until then each pull request needed a yes of its own):
+
+- opening one pull request for that work to `main`, as a draft;
+- bringing `main` into its branch, and settling conflicts where both sides can simply be kept, such as two entries in one list. Where one side has to give way, or it is not plain that both can stay, ask;
+- taking it out of draft once its checks have passed, the handover is written, nothing is open, and it can merge with main as it is at that moment. Look right before you say so: `git fetch origin main && git merge-tree --write-tree --name-only origin/main HEAD`
+  changes nothing, and names the files that conflict. If main moves afterwards and it conflicts again, put that right in the same way.
+
+A limit that the user set holds: where the row Authorisation or the queue says "no pull request", or that they are to be asked again, ask. So does `hold`: anyone may put it on, only the user has it taken off. Paused work stays paused.
 
 **No agent decides on a merge, or approves one.** The user merges by their own hand on GitHub, in one of two ways:
 
