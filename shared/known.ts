@@ -30,6 +30,7 @@ export const CERTAINTY: Record<Observation['certainty'], Basis> = { observed: 'o
 export const GROUND = {
   land: 'The land', cover: 'Ground cover', buildings: 'Buildings', streets: 'Streets', names: 'Names and neighbourhoods', lamps: 'Street lights',
   lake: 'Level of the lake', snow: 'Snow and ice', weather: 'Weather and light', landmarks: 'Landmarks', rink: 'Ice rink',
+  lakewater: 'Samples of lake water',   // not drawn: only told, on the card of a lake
 } as const;
 export type GroundId = keyof typeof GROUND;
 

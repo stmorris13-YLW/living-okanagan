@@ -131,6 +131,7 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
 - **The lake** follows its gauge at Kelowna (`adapters/env/water.ts`), and stands at 342 m when the gauge is silent. Skaha Lake is really 4 m lower;
   it is drawn as part of the same lake, because the engine has one lake level and lower ground would be under it. How far
   each lake is out, and what to do: [LAKES-ASSESSMENT.md](LAKES-ASSESSMENT.md).
+- **The creek and the watershed of a gauge** come from `bake/gauges.mjs`, run by hand when a gauge is added; **the samples of the lakes' water** from `bake/lakes.py --fresh`, about once a year (2 GB, of which 6 kB are kept).
 - **What is usual for water** is the middle half of each month's averages over the last 30 years, for the 19 gauges with at least ten years of
   them, in `adapters/env/_usual.json`. `node cities/kelowna/bake/usual.mjs` makes it again; once every few years is enough.
 - **City activity** is written by `rules.ts`. In the cold, a creek that reads more is said to be perhaps icing over, not rising.

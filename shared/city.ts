@@ -132,7 +132,7 @@ export interface City {
    * `groups` names the groups and what stands in each, in order; a layer in none keeps the group it came with. `hide` leaves out rows of the
    * table in layers.ts that a feed would fill and this city has none for. A preset switches on its own layers and off the others, but for those in `keep`.
    */
-  layers?: { groups?: { name: string; ids: string[] }[]; hide?: string[]; presets?: { name: string; on: string[] }[]; keep?: string[] };
+  layers?: { groups?: { name: string; ids: string[] }[]; hide?: string[]; presets?: { name: string; on: string[] }[]; keep?: string[]; /** what some layers leave out, and the pages that tell it: said under the first of them in the panel, and on the cards of all their events */ elsewhere?: { on: string[]; say: string; pages: [string, string][] }[] };
   /** The city's own instruments, each read from an https address that answers with JSON: see Device below and docs/IOT.md. Shown by a feed named `devices`, which needs a source record of that name. */
   devices?: Device[];
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;
@@ -141,12 +141,16 @@ export interface City {
   view: { open: Pose; openPhone?: Pose };
   /** saved views offered under Places, and the group each stands in there. None has one, and it is a plain list */
   places?: [string, Partial<Pose>, string?][];
+  /** the lakes of `labels.water` whose water is sampled, with a list of the samples in /city/lakes.json (web/src/live/lakes.ts) */
+  sampled?: string[];
+  /** the map of the rocks that the landmarks' `rock` is read from: its name, with how far it can be trusted, and its page */
+  rocks?: [string, string];
   /**
    * Places worth pointing out that the map's own records say little about: labelled out to `km` of camera distance (2.5 when left
    * out), found by search and by a press near the name, and told of on one card, which is also that of a building or a hand-built
    * model of the same name.
    */
-  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative'; /** it lies on the ground, as letters on a hillside do: its card gives no height */ lies?: true; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
+  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** the rock it is made of, by the map in `rocks` */ rock?: string; /** who else is named in that line, and their page */ rockToo?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative'; /** it lies on the ground, as letters on a hillside do: its card gives no height */ lies?: true; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
   labels?: {
     /** names drawn on water and other open ground: [name, x, z, most kilometres of camera distance it shows at] */
     water?: [string, number, number, number][];

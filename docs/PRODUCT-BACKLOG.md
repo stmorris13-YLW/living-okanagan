@@ -1297,7 +1297,7 @@ Accepted when:
 | Value and outcome | A visitor sits back and sees the valley. |
 | Scope | Authored flights along the lake, the hills and themes; pause, skip and resume; respect for reduced motion. |
 | Not included | Video export; narration (MAP-047). |
-| What exists today | Ambient mode moves between views. A golf course can be flown over hole by hole. Five authored flights stand first in Places: down the lake, Kelowna’s shore, the hills, farmland, the ski hills. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
+| What exists today | Ambient mode moves between views. A golf course can be flown over hole by hole. Five authored flights stand in Places: down the lake, Kelowna’s shore, the hills, farmland, the ski hills. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
 | Depends on | Hard: none. Soft: MAP-004, MAP-011, MAP-053. Shared: SI-01, SI-12 |
 | Data | None beyond existing views. |
 | Technical | Reuses the camera flight and the tour bar. The path must clear the terrain. |

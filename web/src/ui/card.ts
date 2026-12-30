@@ -1,4 +1,5 @@
 import type { Known } from '../live/thing-trust.ts';
+import { LOCALE } from '../../../shared/units.ts';
 import { h } from './dom.ts';
 import { basisMark, sourceList } from './known-lines.ts';
 import { foot, laid, type Kid } from './place.ts';
@@ -11,11 +12,17 @@ export interface Thing {
   /** what it is */ kick: Kid[]; name: string; /** a class for the name */ as?: string;
   /** its picture, a score */ top?: Kid[]; /** in sentences */ say?: Kid[];
   /** left out: it has no list of facts */ rows?: Kid[]; /** under the facts: a day's readings, what it rests on */ parts?: Kid[];
-  /** left out: nothing can be done */ acts?: Kid[]; /** the small print */ note?: string | null;
+  /** left out: nothing can be done */ acts?: Kid[]; /** the small print */ note?: string | null; /** more of it, with links: only where a city has cards */ foot?: Kid[] | false;
 }
 /** As every city had it before the one structure. */
 export const plainThing = (t: Thing, by: Node): Node[] => [h('p', { class: 'kick' }, ...t.kick), h('h2', t.as ? { class: t.as } : {}, t.name), ...(t.top ?? []), ...(t.say ?? []), t.rows && h('dl', {}, ...t.rows), ...(t.parts ?? []), t.acts && h('div', { class: 'acts' }, ...t.acts), by, t.note ? h('p', { class: 'note' }, t.note) : null].filter(Boolean) as Node[];
-export const liveCard = (t: Thing, by: Node, fold?: () => void): Node[] => laid({ ...t, known: by, small: foot(t.note && [t.note]), fold });
+/** The land that drains to a river gauge, in square kilometres: its creek's whole watershed, and the part above the gauge where that is told and is less. `from` is who says so of the creek. */
+export interface Drains { of?: string; km2?: number; /** null: nobody says */ above?: number | null; from?: [string, string] }
+export function drains(d?: Drains | null): string | null {
+  const km = (v: number) => `${v.toLocaleString(LOCALE)} km²`; if (!d?.above && !(d?.of && d.km2)) return null;
+  return d.of && d.km2 ? `${d.of}, ${km(d.km2)}${d.above ? `. Above the gauge: ${km(d.above)}` : d.above === null ? '. Above the gauge: not known' : ''}` : `${km(d.above!)} above the gauge`;
+}
+export const liveCard = (t: Thing, by: Node, fold?: () => void): Node[] => laid({ ...t, known: by, small: foot(t.note && [t.note], t.foot), fold });
 
 /** the cards whose sources a visitor has opened */
 const opened = new WeakSet<object>();

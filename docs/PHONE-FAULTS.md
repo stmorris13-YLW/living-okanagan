@@ -315,3 +315,10 @@ Notes for whoever builds:
 - **Step 7**: the line can be told how much has come, because the file's size is known beforehand. The coarse file must be tried against hills and shores before anyone promises it.
 - Not in a step: names for the icons (6), the first view (14) and the credit line (12). They are matters of taste for you to settle. The credit line is owed to the map's sources and must stay in sight.
 - **After each step** measure again on the same three devices, and ask for the five minutes above on a real phone. Until then "each fault fixed or put off with a reason" is not met for a real device.
+
+**Mended on 30 December 2026** (Q079), after each was seen once more on the page as it stood:
+
+- **7**: once a stop's card is closed, or another card lies in its place, the tour's bar says "Show the text" beside the number of the stop, and a press brings the words back. The keyboard goes there too when the card is closed from the keyboard.
+- **8**: "Saved", with "Save this view", is the first thing in the Places panel. It stood 1,012 px down on an emulated phone.
+- **11**: the chart makes room for its longest height. "1,500 m" is 38 units wide in the page's own letters and had 34; it has 44 now. No station above 1,000 m was on the chart on that day, so this was measured, and is held by `tests/air-chart.test.ts`, but not seen with a real reading.
+- **13**: About says "Tap anything" to a finger and "Click anything" to a mouse, in both places.

@@ -2,7 +2,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { expect, it, vi } from 'vitest';
-import { cityFiles } from '../../../shared/city.ts';
+import { CITY, cityFiles } from '../../../shared/city.ts';
+import { landmarkCard, onPeak } from '../../../web/src/ui/place.ts';
 import { CameraRig } from '../../../web/src/engine/camera.ts';
 
 const at = new URL('../', import.meta.url), read = (f: string) => JSON.parse(readFileSync(new URL(f, at), 'utf8'));
@@ -31,4 +32,14 @@ it('the view from the lake to Big White has both in the picture, on a computer a
     for (const [x, y, z] of [[-1080, 342, 865], [40950, 1750, 18650]]) { const v = new Vector3(x, y, z).project(r.cam); expect(Math.max(Math.abs(v.x), Math.abs(v.y)), `${w} ${x}`).toBeLessThan(0.9); }
   }
   vi.unstubAllGlobals();
+});
+it('finds the card of a peak, or of the park on it, from the name written on the map', () => {
+  const marks = CITY.landmarks!.map((m) => ({ n: m.name, k: m.kind, x: m.at[0], z: -m.at[1], w: 1 })), of = (n: string) => { const [, x, z] = CITY.labels!.peaks!.find((p) => p[0] === n)!; return onPeak(n, x, z, marks)?.n; };
+  expect([of('Knox Mountain'), of('Mount Boucherie'), of('Giants Head'), of('Middleton Mountain')]).toEqual(['Knox Mountain', 'Mount Boucherie', "Giant's Head Park", 'Middleton Mountain Park']); expect(of('Okanagan Mountain')).toBeUndefined();
+});
+it('tells the rock of six places, each as the bedrock map has it at the point of its card, and names that map', () => {
+  // docs/GEOLOGY-ASSESSMENT.md: looked up again on 30 December 2026
+  const city = CITY, l = city.landmarks!.filter((m) => m.rock), volcanic = ['Knox Mountain', 'Mount Boucherie', "Giant's Head Park", 'Pincushion Mountain', 'Goats Peak']; expect(l.map((m) => m.name).sort()).toEqual([...volcanic, 'Skaha Bluffs Provincial Park'].sort());
+  for (const m of l) { expect(m.rock).toMatch(volcanic.includes(m.name) ? /^Volcanic rock of the Penticton Group, Eocene: between 56\.5 and 35\.4 million years old, by a coarse map\.$/ : /^Granodiorite, .*Cretaceous: between 145\.6 and 65 million years old, by a coarse map\. A climbing guide calls the rock of the cliffs gneiss\.$/); const c = landmarkCard(m, null, city.rocks); expect(c.rows).toEqual([['Rock', m.rock]]); expect(c.from).toEqual([m.link, city.rocks, ...(volcanic.includes(m.name) ? [] : [m.rockToo])]); expect(!!m.rockToo).toBe(/guide/.test(m.rock!)); }
+  expect(city.rocks![0]).toMatch(/coarse/); expect(landmarkCard(city.landmarks!.find((m) => !m.rock)!).rows).toBeUndefined();
 });

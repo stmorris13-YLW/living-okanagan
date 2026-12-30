@@ -1145,7 +1145,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200: 68 creeks that run straight into the Okanagan's lakes and river, and 6 groups of rivers"
   },
-  "limitations": "Drawn from maps at 1:20,000 and thinned to 20 m: near a flat divide the line may lie to one side of it. It says nothing of how much water flows.",
+  "limitations": "Drawn from maps at 1:20,000 and thinned to 20 m: near a flat divide the line may lie to one side of it. It says nothing of how much water flows. The size of the whole watershed on the card of a river gauge is the atlas's too (cities/kelowna/bake/gauges.mjs, read 2026-12-30); the part above the gauge is the Water Survey's.",
   "adapter": "cities/kelowna/bake/watersheds.mjs"
  },
  {
@@ -1175,6 +1175,34 @@
   },
   "limitations": "It says where a stream runs, not whether there is water in it. Pipes, ditches and water that is taken out are not in it. Creeks with more than a fifth of their length on reserves, and those that seem to be named in nsyilxcən, are left out. A creek that only touches a reserve is on the map, with its mark at least 30 m outside. Beyond the edge of the map only rivers are named.",
   "adapter": "cities/kelowna/bake/creeks.py"
+ },
+ {
+  "category": "Environment",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": ["lakewater"],
+  "basis": "historical",
+  "asOf": "1970/2026",
+  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "id": "bc-enmods-lakes",
+  "name": "Samples of the water of five lakes",
+  "provider": "Province of British Columbia, Environmental Monitoring Data System (EnMoDS)",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-environmental-monitoring-data-system-results",
+  "endpoint": "https://coms.api.gov.bc.ca/api/v1/object/84ed1220-bd51-40a8-9f29-d916144e2dfe",
+  "dataType": "CSV, four files by age for the whole province; the newest has 505 MB",
+  "coverage": "eight places in Okanagan, Skaha, Kalamalka, Wood and Ellison Lakes",
+  "rateLimit": "500 requests a minute; read by hand, about once a year",
+  "updateFrequency": "daily; a lake is sampled from twice in a year to monthly from March to September",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200: 102,721 results at the eight places; the clarity and the phosphorus of Okanagan Lake in 2023 and 2024 agree with the Province's own yearly reports"
+  },
+  "limitations": "Samples, a few in a year: they never tell how the water is today, nor whether to swim. Most results are marked preliminary, and some are plainly wrong: three readings of clarity and five pairs of bottles that do not agree are left out (cities/kelowna/bake/lakes.py). Nothing is averaged.",
+  "adapter": "cities/kelowna/bake/lakes.py"
  },
  {
   "category": "Geodata",
