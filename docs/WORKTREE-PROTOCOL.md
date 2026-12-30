@@ -173,8 +173,17 @@ When several branches need new tiles, merge them first and bake once. Tiles from
 | shared | what every city uses: the engine, `shared/`, `server/`, `tools/`, the build | Boston too; **checked by another** |
 | release | a map release, the deployment, these rules, the hooks and the checks | **checked by another**; the user merges it by hand |
 
-**Checked by another** means that the builder's word is not enough: a second agent that is given the change and not the conclusions, a person, or a comparison that a program makes, such as the old map against the new, tile by tile. Who, what
-and the result go in the row Reviewed **[check]**. GitHub's own run of the checks comes on top of it, for every pull request.
+**Checked by another** means that the builder's word is not enough: a second agent that is given the change and not the conclusions, a person, or a comparison that a program makes, such as the old map against the new, tile by tile. The commit that was read, who read it
+and the result go in the row Reviewed **[check]**, in the form given below. GitHub's own run of the checks comes on top of it, for every pull request.
+
+**The row Reviewed has one form [check]**: `` `commit`, by second-agent | user | person | program: what came out ``, with nothing before it. The commit is the one that was read. Who is one of the four words: `second-agent` is an agent or session that built none of it, `program` a comparison by a program of what the change makes with what was there
+before. A row in any other form does not pass, whatever it says: free text was tried, and was read wrongly both ways. What the builder ran belongs in the row Tests. A program cannot see who really read it. It sees what was signed, and holds the signer to it.
+
+**A review counts for the commit that was read, and for nothing after it [check].** If the branch changes anything but a workstream's entry after that commit, the review no longer covers it, and its pull request does not pass until the change has been reviewed and the row names the new commit. A file added, taken out again or moved counts; so does one brought
+in from another branch. What main brought does not count where git joins it by itself: it was checked where it was made. Where main and the branch conflict, every file of the conflict counts, however it was settled, because somebody chose; a `.gitattributes` of the branch's own does not get to say that a conflict is none. So bring main in before the review, or expect to have the conflict read again.
+
+Only the entries under `docs/workstreams/` may change after a review, because that is where the review is written down. Every other document may be one that a test or a program reads, and is read again with the rest. "Transition", with its easier rules, is what main says of a workstream that is not finished: a branch cannot call itself that, nor take
+up a finished one's name. Where no review is required (the classes small and feature), a review that is written down is held to the same, as a note. A change of documents only is not held to it.
 
 - `npm test` and `npm run build` are Boston's unless `CITY=kelowna` is in front. The tests that read the baked map are skipped where no map, or
   another city's, is installed.
@@ -194,7 +203,7 @@ and the result go in the row Reviewed **[check]**. GitHub's own run of the check
 |---|---|
 | Stopped at | the commit that the handover and its tests describe, in backticks. If other files than documents change after it, the handover is out of date **[check]** |
 | Done, Not done | what works now, and what was asked for and does not yet |
-| Reviewed | who or what other than the builder checked it, and what came out. "None yet" is honest, and holds back a pull request that needs it |
+| Reviewed | the commit that was read, in backticks; who or what other than the builder read it; what came out. "None yet" is honest, and holds back a pull request that needs it. A change to the code after that commit puts the review out of date **[check]** |
 | Defects | faults you know of |
 | Decisions | what the user has to decide |
 | Ready to integrate | yes, or no and why. It is no approval |
@@ -226,7 +235,17 @@ deletes a branch, or says so for that branch by name.
 |---|---|
 | `npm run governance` | holds the register, the queue, the roles, the release and the merge rules against the repository and GitHub. Says what is verified, out of date, missing or in conflict, and what the user has to decide. It corrects nothing |
 | `npm run governance -- check` | whether your branch keeps to the rules marked **[check]**. The job `governance` runs it on every pull request, whoever or whatever made it, and `auto-merge` waits for it |
-| `npm run governance -- risk`, `branches`, `handover` | as described above |
+| `npm run governance -- risk`, `branches`, `handover` | as described above. `branches` is also the inventory: each branch's workstream and pull requests, which hold work that main lacks, and which could go if the user says so for each by name. A branch that stands on main itself may be a session that has not begun, and is never proposed unless a pull request brought it there. Nor is one whose commits are not themselves on main, even where merging it would change nothing: what it once held and took out again is only there. A shallow clone proposes none. It deletes nothing |
+| `npm run governance -- acceptance` | what is merged and waits for the user's acceptance, by pull request, with what was tested and whether the review still covers the code |
+
+**Merged, verified and accepted are three things**, beside what a record says. Merged: it is on main, which git and GitHub show. Verified: the tests and the review that its entry names, which count for the commit they name. Accepted: the user has said that it does what was asked, which nothing but their word shows. A merge is no acceptance and neither is a green check: the queue's
+`merged` and `complete` keep them apart, and no agent sets `complete` from a merge. What a release needs beyond the checks is in [RELEASE-READINESS.md](RELEASE-READINESS.md).
+
+**After a merge**, whoever notices brings the records in step, from what GitHub shows and nothing more: the queue's row becomes `merged`, with the pull request and commit; the workstream's entry says the same under On main, and its Next action no longer waits for the merge. The audit finds where this was not done. What was left to validate stays written
+down, and the item stays open until the user accepts it.
+
+**In a shallow clone**, which a new cloud container is, git cannot see where a branch left main. The audit then says only what is certain there (a branch whose newest commit is on main is on main) and gives the rest as "could not be looked up", never as a conflict or a finished task. `git fetch --unshallow origin` shows the whole; `--strict` ends with 1
+while anything could not be looked up.
 
 Run the audit before asking for integration, after a release, and when records seem to disagree. A record is corrected by whoever keeps it; what conflicts, or needs a decision, goes to the user. What the checks go by is in `tools/governance/`.
 
@@ -272,6 +291,6 @@ They are a seat belt, not a lock.
 - They cannot check that an agreement written in the register was really made.
 - The owner's question to the user needs someone there to answer it.
 
-The lock is GitHub's own protection of `main` and `tiles`, which holds for everyone and everything. Only the owner can switch it on, and the audit says whether it is. The settings are ready to be imported, in `.github/rulesets/`: how, and what
+The lock is GitHub's own protection of `main` and `tiles`, which holds for everyone and everything. For `main` it asks that the check `passed` has run on a branch that holds all of main, so that what was checked is what goes live. Only the owner can switch it on, and the audit says whether it is. The settings are ready to be imported, in `.github/rulesets/`: how, and what
 each is for, is in [DEPLOY.md](DEPLOY.md#protecting-main-and-tiles). GitHub cannot tell an agent from the owner under whose name it acts, so protection does not stop one from pressing Merge through GitHub: the hooks do, and the record shows it. Who should decide what, and in which
 order the present work could come together, is proposed in [INTEGRATION.md](INTEGRATION.md).

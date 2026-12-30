@@ -16,13 +16,17 @@ export const cited = (s) => [...(s ?? '').matchAll(/pull requests?\s+((?:\d+(?:\
 export function branches(f) {
   return f.branches.map((b) => {
     const e = f.entries.find((x) => x.branch === b.name), said = f.recorded.get(b.name), pr = f.pulls?.find((p) => p.head === b.name && p.state === 'open');
-    const as = (key, why, ask) => ({ ...b, id: e?.id, class: BRANCH[key], key, why, ask });
-    if (said) { const key = Object.keys(BRANCH).find((k) => BRANCH[k].toLowerCase() === said.class.toLowerCase()); return key ? as(key, `the register: ${said.why}`) : as('unknown', `the register calls it "${said.class}", which is no class`, 'which class is it?'); }
+    const prs = (f.pulls ?? []).filter((p) => p.head === b.name), work = b.onMain === false && b.related === true, came = prs.some((p) => p.merged);
+    // What the inventory adds. `candidate` is no permission and no class: it says only that nothing here speaks against deleting the
+    // branch, if the user says so for it by name. A branch with work that main lacks, an open pull request or unfinished work is never one.
+    const as = (key, why, ask) => ({ ...b, id: e?.id, class: BRANCH[key], key, why, ask, pulls: f.pulls ? prs.map((p) => p.number) : null, work, candidate: key === 'merged' && !f.shallow && b.onMain === true && b.ahead === 0 && (!b.fresh || came) && !ask && !pr && (!e || e.done) && !!f.pulls });
+    if (said) { const key = Object.keys(BRANCH).find((k) => BRANCH[k].toLowerCase() === (said.class ?? '').toLowerCase()); return key ? as(key, `the register: ${said.why ?? 'no reason given'}`) : as('unknown', `the register calls it "${said.class}", which is no class`, 'which class is it?'); }
     if (b.related === null) return { ...as('unknown', 'this clone is shallow, and hides where it left main'), shallow: true };
     if (!b.related) return as('unknown', 'shares no history with main, and the register does not say what it is for', 'what is it for?');
     if (/^abandoned/i.test(e?.f.status ?? '')) return as('abandoned', `${e.id} says so`, 'may it be deleted?');
-    if (b.fresh && e && !e.done) return as('active', `${e.id}, nothing pushed on it yet`);
-    if (b.onMain) return as('merged', `every commit is on main${e ? `; ${e.id}` : '; no workstream'}`);
+    if (b.fresh && e && !e.done && !came) return as('active', `${e.id}, nothing pushed on it yet`);
+    if (b.fresh && !e && !came) return as('merged', 'it stands on main itself and adds nothing; it may be a session that has not begun. No workstream');
+    if (b.onMain) return as('merged', `${b.ahead ? 'merging it would change nothing on main, and its own commits are not there: what they once held and took out again is only here' : 'every commit is on main'}${e ? `; ${e.id}` : '; no workstream'}`);
     if (e?.done) return b.docsOnly ? as('merged', `${e.id} is ${e.status}; ${plural(b.ahead, 'commit')} not on main, documents only`, 'should that reach main?') : as('unknown', `${e.id} is ${e.status}, yet ${plural(b.ahead, 'commit')} are not on main`, 'is that work wanted?');
     if (!e) return as('unknown', `${plural(b.ahead, 'commit')} not on main, and no workstream has it`, 'whose is it, and is it wanted?');
     if ((pr && !pr.draft) || /^ready for validation/.test(e.status) || /^yes\b/i.test(e.f['ready to integrate'] ?? '')) return as('awaiting', `${e.id}: ${e.status}${pr ? `, pull request ${pr.number}` : ''}`);
@@ -30,25 +34,52 @@ export function branches(f) {
   });
 }
 
+const TERMINAL = ['complete', 'rejected', 'superseded'];
+/** Where each item of the queue stands, with four things kept apart: what its row says (reported), what is on its branch
+ *  (implemented) and on main (merged), what was checked and still covers the code (verified), and the user's word (accepted),
+ *  which only the row's `complete` records. A merge is none of the others. null: could not be looked up. */
+export function lifecycle(f) {
+  return f.queue.map((q) => {
+    const branch = /branch `([^`]+)`/.exec(q.authorisation)?.[1] ?? null, b = f.branches.find((x) => x.name === branch), e = f.entries.find((x) => x.branch === branch);
+    const pr = (f.pulls ?? []).filter((p) => p.head === branch && p.merged).sort((x, y) => Date.parse(x.at) - Date.parse(y.at)).at(-1) ?? null, later = b?.onMain === false && b.entryOnly, blind = !f.pulls && (later || !!b?.fresh), since = !!pr && b?.onMain === false && !later, shaped = !pr && b?.onMain === true && b.ahead > 0, on = blind || since || shaped ? null : b ? (later && pr ? true : b.onMain) : pr ? true : null; // `since`: merged once, with work on the branch after: whether the item is in what merged cannot be told. `shaped`: nothing would change on main, and no pull request brought it. An entry brought up to date on the branch after its merge does not unmerge it; without the pull requests it cannot be told
+    const merged = on === null ? null : on === true && (!b?.fresh || !!pr), v = e?.checked; // a branch that stands on main is merged if a pull request brought it there, and not begun if none did
+    const verified = !v ? null : { tests: v.tests, review: !v.reviewed ? 'none recorded' : !v.commit ? 'names no commit' : v.on === false ? `of ${v.commit}, which is not on its branch` : v.covers === null ? 'could not be looked up' : !v.covers ? `of ${v.commit}, and the code changed after it` : v.form ? `covers the code (${v.commit})` : `of ${v.commit}, which the code has not left; the row is not in its form, and does not say who read it` };
+    const accepted = q.state === 'complete', open = !TERMINAL.includes(q.state);
+    const stage = accepted ? 'accepted' : !open ? q.state : merged ? 'merged, awaiting acceptance' : merged === null && ['review', 'merged'].includes(q.state) ? 'unknown' : q.state === 'merged' ? 'said to be merged, and is not' : q.state;
+    return { id: q.id, mode: q.mode, reported: q.state, branch, workstream: e?.id ?? null, implemented: b ? (b.onMain === null ? null : !b.fresh) : pr ? true : null, merged, pull: pr?.number ?? null, commit: pr?.sha ?? null, verified, accepted, stage };
+  });
+}
+
+/** What `--strict` fails on: a record that conflicts, and whatever could not be looked up, which is no pass */
+export const failing = (findings) => findings.some((x) => ['conflict', 'unknown'].includes(x.kind));
+
 /** The findings, { kind, area, text, fix }. `f` is what facts.mjs gathers; null in it means it could not be looked up. */
 export function audit(f) {
   const out = [], add = (kind, area, text, fix) => out.push({ kind, area, text, fix }), at = new Map(f.branches.map((b) => [b.name, b])), n0 = () => out.filter((x) => x.kind !== 'verified').length;
   /** says that an area holds, if nothing was found in it */
   const area = (name, ok, body) => { const before = n0(); body((kind, text, fix) => add(kind, name, text, fix)); if (n0() === before && ok) add('verified', name, ok); };
-  const open = f.entries.filter((e) => !e.done), id = (e) => e.id;
+  // In a shallow clone it cannot be told whether a branch's own copy of its entry or main's is the newer one. Of such a workstream
+  // nothing is said: not that it is unfinished, not that it owns a file, not that it lags behind the queue.
+  const unsure = (e) => !!e && at.get(e.branch)?.related === null;
+  const open = f.entries.filter((e) => !e.done && !unsure(e)), id = (e) => e.id;
+  /** all of it is on main, and it is more than a branch that was made from main and has nothing yet */
+  const landed = (name) => { const b = at.get(name); return !!b?.onMain && (!b.fresh || (f.pulls ?? []).some((p) => p.head === name && p.merged)); };
 
   // ---- main, the branches and the register ----
   /** a branch that is not here may only not have been fetched: GitHub is asked before it is called gone */
   const gone = (b) => !at.has(b) && b !== 'main' && !!f.heads && !f.heads.has(b), hidden = (names) => names.filter((b) => !at.has(b) && b !== 'main' && !gone(b));
-  area('workstreams', `${plural(f.entries.length, 'entry', 'entries')}, and each names a branch that exists and says of main what is so`, (say) => {
+  const veiled = f.entries.some(unsure) || f.branches.some((b) => b.related === null && b.onMain === null); // a shallow clone hides a branch: nothing that rests on the branches is then called verified
+  area('workstreams', veiled ? null : `${plural(f.entries.length, 'entry', 'entries')}, and each names a branch that exists and says of main what is so`, (say) => {
     const away = hidden(f.entries.map((e) => e.branch).filter(Boolean)); if (away.length) say('unknown', `Not fetched here: ${list(away.map(tick))}.`, 'git fetch origin');
     for (const e of f.entries) if (e.branch && gone(e.branch)) say(e.done ? 'stale' : 'conflict', `${e.id} names the branch ${tick(e.branch)}, which is not on GitHub.`, 'find out whether it was renamed, deleted or never pushed.');
-    const none = f.entries.filter((e) => at.get(e.branch)?.onMain && !at.get(e.branch).fresh && /^none\b/i.test(e.f['on main'] ?? ''));
+    const none = f.entries.filter((e) => landed(e.branch) && /^none\b/i.test(e.f['on main'] ?? ''));
     if (none.length) say('stale', `"On main: none", but every commit of the branch is on main: ${list(none.map(id))}.`, 'each brings its own entry up to date when it next works, or the user has it done.');
-    const lag = f.entries.filter((e) => e.done && at.get(e.branch) && !at.get(e.branch).onMain);
+    const lag = f.entries.filter((e) => e.done && at.get(e.branch)?.onMain === false);
     for (const e of lag) say('conflict', `${e.id} is ${e.status}, but ${tick(e.branch)} has ${plural(at.get(e.branch).ahead, 'commit')} that main lacks${at.get(e.branch).docsOnly ? ', documents only: main still has the older entry' : ''}.`, 'the user says whether that is still to reach main.');
-    const live = open.filter((e) => at.get(e.branch)?.onMain && !at.get(e.branch).fresh);
+    const live = open.filter((e) => landed(e.branch));
     if (live.length) say('decision', `All that these have pushed is on main, and none is marked complete: ${list(live.map((e) => `${e.id} (${e.status.split(/[;:,]/)[0]})`))}.`, 'say for each whether the task is finished or goes on. That its commits are on main does not say so.');
+    // merged, and the entry still waits for the merge: the record of what is next is out of date, and nobody may be acting on it
+    for (const e of open) { const p = landed(e.branch) && (f.pulls ?? []).filter((x) => x.head === e.branch && x.merged).at(-1), next = e.f['next action'] ?? ''; if (p && cited(next).includes(p.number) && /\bmerge/i.test(next)) say('stale', `${e.id} still gives the merge of pull request ${p.number} as its next action. It was merged${p.sha ? `, as ${tick(short(p.sha))}` : ''}.`, 'its entry says what is so now: the pull request and commit under On main, and what is left: the user\'s acceptance, or what is still to do. Merged is not accepted.'); }
     for (const s of f.standing) { const b = at.get(s.branch); if (b && !b.sha.startsWith(s.sha)) say('stale', `"Where things stand" in the register has ${tick(s.branch)} at ${s.sha}. It is at ${short(b.sha)}.`, 'read it as of its date, or bring it up to date.'); }
   });
   area('ownership', 'no file has two owners, and every owned file exists', (say) => {
@@ -59,7 +90,7 @@ export function audit(f) {
   });
   const classes = branches(f);
   area('branches', `each of the ${plural(classes.length, 'branch', 'branches')} has a class`, (say) => {
-    const hid = classes.filter((b) => b.shallow); if (hid.length) say('unknown', `This clone is shallow, and hides where these left main: ${list(hid.map((b) => tick(b.name)))}.`, 'git fetch --unshallow origin');
+    const hid = classes.filter((b) => b.shallow); if (hid.length) say('unknown', `This clone is shallow, and hides where ${plural(hid.length, 'branch', 'branches')} left main: ${list(hid.map((b) => tick(b.name)))}. Nothing is said here of what they hold, of the queue items and workstreams on them, or of their handovers.`, 'git fetch --unshallow origin, and run this again.');
     for (const b of classes) if (b.ask) say('decision', `${tick(b.name)}: ${b.why}.`, `${b.ask} Then ${b.id ? 'its entry, or ' : ''}the table of branches in the register says so.`);
     const away = hidden([...f.recorded.keys()]); if (away.length) say('unknown', `Not fetched here: ${list(away.map(tick))}.`, 'git fetch origin');
     for (const name of f.recorded.keys()) if (gone(name)) say('stale', `The register's table of branches lists ${tick(name)}, which is not on GitHub.`, 'take the row out, if the user deleted it.');
@@ -72,23 +103,34 @@ export function audit(f) {
     for (const p of f.pulls) if (p.state === 'open') { if (!f.entries.some((e) => e.branch === p.head)) say('missing', `Pull request ${p.number} comes from ${tick(p.head)}, which no workstream has.`, `register it in ${WORKSTREAMS}/.`); if (!p.draft && !p.labels.includes(HOLD)) say('decision', `Pull request ${p.number} is ready${p.labels.includes(APPROVED) ? ' and approved' : ` and waits for the user's approval ("${APPROVED}")`}.`, 'approve it, or leave it.'); }
     for (const e of f.entries) for (const n of cited(e.f['on main'])) { const p = by.get(n); if (!p?.merged) say('conflict', `${e.id} says it reached main by pull request ${n}, which ${p ? 'was not merged' : 'does not exist'}.`, 'correct the row On main.'); }
   });
-  area('work queue', `${plural(f.queue.length, 'item')}, in step with the workstreams, main and the issues`, (say) => {
+  const stages = new Map(lifecycle(f).map((x) => [x.id, x]));
+  area('work queue', veiled ? null : `${plural(f.queue.length, 'item')}, in step with the workstreams, main and the issues`, (say) => {
     for (const q of f.queue) {
-      const branch = /branch `([^`]+)`/.exec(q.authorisation)?.[1], e = f.entries.find((x) => x.branch === branch), b = at.get(branch), i = f.issues?.find((x) => x.number === q.issue);
-      if (q.state === 'complete' && !/^nothing\b/.test(q.waits)) say('stale', `${q.id} is complete, and still "waits for ${q.waits}".`, 'the workstream that did it, or the user, puts "nothing" there.');
-      if (q.state === 'complete' && q.mode === 'implementation' && b && !b.onMain && !b.docsOnly) say('conflict', `${q.id} is complete, but ${tick(branch)} is not on main.`, 'an implementation is complete when it is merged.');
-      if (q.state === 'complete' && e && !e.done) say('stale', `${q.id} is complete, but its workstream ${e.id} is "${e.status}".`, `${e.id} says that it is complete, or what is left.`);
+      const branch = /branch `([^`]+)`/.exec(q.authorisation)?.[1], e = f.entries.find((x) => x.branch === branch), b = at.get(branch), life = stages.get(q.id);
+      if (q.state === 'complete' && !/^nothing\b/.test(q.waits ?? '')) say('stale', `${q.id} is complete, and still "waits for ${q.waits ?? 'nothing written there'}".`, 'the workstream that did it, or the user, puts "nothing" there.');
+      if (q.state === 'complete' && q.mode === 'implementation' && b?.onMain === false && !b.docsOnly) say('conflict', `${q.id} is complete, but ${tick(branch)} is not on main.`, 'an implementation is complete when it is merged.');
+      if (q.state === 'complete' && e && !e.done && !unsure(e)) say('stale', `${q.id} is complete, but its workstream ${e.id} is "${e.status}".`, `${e.id} says that it is complete, or what is left.`);
       if (q.state === 'complete' && !q.result && q.mode === 'implementation') say('missing', `${q.id} is complete without a result.`, 'write what came of it in its section.');
-      if (['in_progress', 'review'].includes(q.state) && !e) say('missing', `${q.id} is ${q.state}, and no workstream has its branch${branch ? ` ${tick(branch)}` : ''}.`, 'register it, or put the state right.');
-      if (['in_progress', 'review'].includes(q.state) && b?.onMain && !b.fresh) say('stale', `${q.id} is ${q.state}, and all of ${tick(branch)} is on main.`, 'the user says whether it is complete.');
-      if (i && (i.state === 'closed') !== ['complete', 'rejected', 'superseded'].includes(q.state)) say('conflict', `${q.id} is ${q.state}, and its issue ${i.number} is ${i.state}.`, 'bring the two in step.');
+      if (['in_progress', 'review', 'merged'].includes(q.state) && !e) say('missing', `${q.id} is ${q.state}, and no workstream has its branch${branch ? ` ${tick(branch)}` : ''}.`, 'register it, or put the state right.');
+      if (['in_progress', 'review'].includes(q.state) && life.merged) say('stale', `${q.id} is ${q.state}, and all of ${tick(branch)} is on main${life.pull ? `, by pull request ${life.pull}` : ''}.`, 'its row says `merged`, with the pull request and the commit. Whether it is complete is the user\'s word.');
+      if (q.state === 'merged' && life.merged === false) say('conflict', `${q.id} is merged, but ${tick(branch)} is not on main.`, 'put the state back to what is so.');
+      for (const n of q.issues) {
+        const i = f.issues?.find((x) => x.number === n); if (!i) { if (f.issues) say('conflict', `${q.id} names the issue ${n}, which does not exist.`, 'correct its row Issue.'); continue; }
+        // an issue follows what its title names: a backlog item, which several queue items may serve, or this queue item
+        const item = /^\W*(MAP-\d+)\b/i.exec(i.title ?? '')?.[1].toUpperCase(), named = /^\W*(Q\d{3})\b/i.exec(i.title ?? '')?.[1].toUpperCase(), own = named ? f.queue.find((x) => x.id === named) : q;
+        const state = item ? f.backlog?.get(item) : own?.state, what = item ? `the backlog item ${item}` : own?.id ?? named;
+        if (!state) say('unknown', `Issue ${n} follows ${what}, which is not in the ${item ? 'backlog' : 'queue'}.`, 'correct the issue\'s title, or the row Issue that names it.');
+        else if ( (i.state === 'closed') !== TERMINAL.includes(state)) say('conflict', `Issue ${n} is ${i.state}, and ${what}, which it follows, is ${state}.`, 'the user says which is right: the issue is not closed or opened again without them.');
+      }
     }
-    if (!f.issues && f.queue.some((q) => q.issue)) say('unknown', 'GitHub did not say how the issues stand.');
+    const wait = [...stages.values()].filter((x) => x.reported === 'merged' && x.merged);
+    if (wait.length) say('decision', `${plural(wait.length, 'item')} merged and waiting for the user's acceptance: ${list(wait.map((x) => x.id), 60)}.`, '`npm run governance -- acceptance` lists them with what was checked. The user accepts each, or says what is to change; no agent marks them complete.');
+    if (!f.issues && f.queue.some((q) => q.issues.length)) say('unknown', 'GitHub did not say how the issues stand.');
   });
 
   // ---- validation and handovers ----
-  area('handovers', 'every workstream with work outside main has one', (say) => {
-    const out = open.filter((e) => at.get(e.branch) && !at.get(e.branch).onMain), no = out.filter((e) => HANDOVER.some((k) => blank(e.f[k.toLowerCase()])));
+  area('handovers', veiled ? null : 'every workstream with work outside main has one', (say) => { // not said where a branch is hidden
+    const out = open.filter((e) => at.get(e.branch)?.onMain === false), no = out.filter((e) => HANDOVER.some((k) => blank(e.f[k.toLowerCase()])));
     if (no.length) say('missing', `Work outside main without a complete handover: ${list(no.map(id))}.`, 'each writes it when it next stops. Entries from before these rows existed have none; `npm run governance -- handover <branch>` puts together what is known.');
   });
   area('validation', 'every finished workstream says what was run', (say) => { const no = f.entries.filter((e) => e.done && empty(e.f.tests)); if (no.length) say('missing', `Finished without a word on what was tested: ${list(no.map(id))}.`, 'the workstream, or whoever knows, adds it.'); });
@@ -102,6 +144,7 @@ export function audit(f) {
     if (live === null) say('unknown', 'Which map the live site shows: it did not answer.', 'it sleeps when nobody visits. Try again in a minute.');
     else if (live !== version) say('stale', `The live site shows the map ${tick(live)}, and main has ${tick(version)}.`, 'see on Render whether the last deployment failed or is under way.');
     else add('verified', 'release', `the live site shows the same map, ${tick(live)}`);
+    if (f.release.sum === false) say('conflict', 'tiles.env on main gives no SHA-256 for the released map, so nothing holds the file that is downloaded against the one that was released.', 'the map-release owner writes CITY_SHA256, as tools/pack-city.sh does.');
     if (!f.release.told) say('missing', `No document but tiles.env names the released map ${tick(version)}.`, 'the workstream that released it says so in its entry or item.');
   });
 
@@ -118,5 +161,5 @@ export function audit(f) {
     for (const r of want) for (const [k, v] of Object.entries(r.parameters ?? {})) { const h = have.find((x) => x.type === r.type)?.parameters?.[k]; if (h !== undefined && k !== 'required_status_checks' && JSON.stringify(h) !== JSON.stringify(v)) say('conflict', `GitHub's rule ${r.type} for ${tick(branch)} has ${k} ${JSON.stringify(h)}, not ${JSON.stringify(v)}.`, `change it there, or in .github/rulesets/${branch}.json.`); }
     for (const r of want) { const h = have.find((x) => x.type === r.type), names = (x) => (x?.parameters?.required_status_checks ?? []).map((c) => c.context); const off = h ? names(r).filter((c) => !names(h).includes(c)) : []; if (off.length) say('conflict', `GitHub does not require the check ${list(off.map(tick))} on ${tick(branch)}.`, `compare the rule with .github/rulesets/${branch}.json.`); }
   });
-  return { findings: out, branches: classes };
+  return { findings: out, branches: classes, lifecycle: [...stages.values()] };
 }
