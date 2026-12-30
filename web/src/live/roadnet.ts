@@ -103,7 +103,8 @@ export class RoadNet {
   }
   /** Brings the lanes and the junctions up to date with what was laid. */
   settle() {
-    if (!this.dirty.size) return; const nodes = new Set(this.dirty), edges = new Set<Edge>(); this.dirty.clear(); for (const n of [...nodes]) for (const m of this.places.by(n.x, n.z)) if (Math.hypot(m.x - n.x, m.z - n.z) < REACH * 2 + 2) nodes.add(m);   // a new junction may be nearer to a signal than the one that has it this.version++;
+    if (!this.dirty.size) return; const nodes = new Set(this.dirty), edges = new Set<Edge>(); this.dirty.clear(); this.version++;
+    for (const n of [...nodes]) for (const m of this.places.by(n.x, n.z)) if (Math.hypot(m.x - n.x, m.z - n.z) < REACH * 2 + 2) nodes.add(m);   // a new junction may be nearer to a signal than the one that has it
     for (const n of [...nodes]) for (const a of n.arms) if (!a.edge.round && a.edge.len < 60) { const l = circle(a), O = { len: l?.reduce((q, b) => q + b.edge.len, 0) ?? 0 }; for (const b of l ?? []) { b.edge.round = b.end ? -1 : 1; b.edge.circle = O; nodes.add(b.node); } } this.light(nodes); for (const n of nodes) { this.order(n); for (const a of n.arms) edges.add(a.edge); }
     const round = new Set(nodes); for (const e of edges) { this.lay(e); for (const a of e.ends) round.add(a.node); } for (const n of round) this.join(n);
   }

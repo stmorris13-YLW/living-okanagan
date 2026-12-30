@@ -36,7 +36,7 @@ describe('the lights', () => {
     const lit = (l: [string, Line[]][]) => { const n = new RoadNet({ signals: [-14, 1], stops: [], walks: [] }); for (const [k, q] of l) { n.add(k, q, 0, 0); n.settle(); } return [...n.signals].flatMap((q) => q.nodes.map((m) => m.x)); };
     expect(lit([['w', west], ['e', east]])).toEqual([-14]); expect(lit([['e', east], ['w', west]])).toEqual([-14]);
   });
-  it('goes over nothing again when no new signal is told of', () => { const n = cross({ signals: [0, 0] }), v = n.version; n.mark({ signals: [0.2, 0] }); n.settle(); expect(n.version).toBe(v); n.mark({ signals: [900, 900] }); n.settle(); expect(n.version).toBe(v); });
+  it('goes over nothing again when no new signal is told of', () => { const n = cross({ signals: [0, 0] }), v = n.version; expect(v).toBeGreaterThan(0); n.mark({ signals: [0.2, 0] }); n.settle(); expect(n.version).toBe(v); n.mark({ signals: [900, 900] }); n.settle(); expect(n.version).toBe(v); n.add('more', [line(STREET, 6, 2, 0, 300, 90, 300)], 0, 0); n.settle(); expect(n.version).toBeGreaterThan(v); });
   it('waits before a crossing', () => { const n = cross({ signals: [0, 0], walks: [14, 0] }); const l = lanesOf(n).filter((q) => q.hold > 0); expect(l.length).toBeGreaterThan(0); for (const q of l) { q.at(q.len - q.hold, where); expect(where.x).toBeGreaterThan(16); } });
 });
 
