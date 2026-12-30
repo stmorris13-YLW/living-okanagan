@@ -73,10 +73,10 @@ def SANDS(geo):
 # water, but neither it nor OpenStreetMap has drawn the beach. The depth is representative; the park and the water's edge are not.
 # The third is how near the park that shoreline runs, where the band is laid along the City's own shoreline and stops at the foot of
 # the bank behind it, because the map's lake ends elsewhere (up to 25 m out, at Collett Road) or the shore is steep; 0 where the map's
-# edge of the lake serves.
+# edge of the lake serves. Not Kinsmen Park: a retaining wall runs along it, and there is no sandy beach (the City's sheet on the park).
 BANDS = {'Braeloch Road Beach Access': (8, 1, 0), 'Cascia Linear Park': (7, 1, 0), 'Collett Road Beach Access': (7, 1, 15), 'Farris Road Beach Access': (7, 1, 15), 'Eldorado Road Beach Access': (8, 1, 6),
          'Hobson Road Beach Access': (8, 0, 0), 'Central Okanagan Sailing Association': (10, 0, 0), 'Waterfront Walkway - Mission Shores': (9, 0, 0), 'Truswell Park': (12, 0, 0), 'Cook Road Beach Access': (12, 0, 0),
-         'Waterfront Walkway - El Dorado Hotel/Manteo Resort': (9, 0, 0), 'Kinsmen Park': (9, 0, 0), 'Dewdney Road #1 Beach Access (No Washroom Facilities)': (8, 1, 6), 'Dewdney Road #3 Beach Access (No Washroom Facilities)': (8, 1, 26),
+         'Waterfront Walkway - El Dorado Hotel/Manteo Resort': (9, 0, 0), 'Dewdney Road #1 Beach Access (No Washroom Facilities)': (8, 1, 6), 'Dewdney Road #3 Beach Access (No Washroom Facilities)': (8, 1, 26),
          'Dewdney Road #5 Beach Access (No Washroom Facilities)': (8, 1, 6), 'Lochview Road Beach Access': (8, 1, 6), 'Cedar Creek Park': (11, 1, 15), 'Bertram Creek Regional Park': (7, 1, 6)}
 ONLY = {'Waterfront Walkway - El Dorado Hotel/Manteo Resort': (-119.4900, 49.8476, -119.4860, 49.8490)}      # the resort's beach: the rest of the walk runs along the marina's wall
 SHORE_AT, BANK_AT, OUT = 342, 344, 45         # the City's contour nearest the full lake, the one at the foot of a bank, and how far off the map's lake may be
