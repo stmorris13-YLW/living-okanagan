@@ -8,7 +8,7 @@ Words used here: **tested** means that the data was fetched and counted for this
 
 1. **No open source tells the crop of each field here.** The Province has surveyed it, field by field, but does not publish that data openly. The federal crop map is open by its record, but its pictures could not be opened from here.
 2. **OpenStreetMap says what grows on 234 of 2,177 fields**, about 6% of the area. 216 of the 234 say grapes. 18 say anything else.
-3. **The map very likely draws orchards as vineyards in Kelowna.** It has 2,016 ha of vineyard there. The Province counted 350 ha of grapes and 1,578 ha of tree fruit in 2014. Only 56 of the 2,016 ha are marked as grapes. Outside Kelowna and Lake Country the vineyards look sound.
+3. **The map very likely draws orchards as vineyards in Kelowna.** It has 2,016 ha of vineyard there. The Province counted 350 ha of grapes and 1,578 ha of tree fruit in 2014. Only 56 of the 2,016 ha are marked as grapes. Outside Kelowna and Lake Country the vineyards look sound. The laser survey bears it out: see [Kelowna's vineyards, measured](#kelownas-vineyards-measured).
 4. **New data is on its way.** The Province surveyed the North Okanagan and the Okanagan-Similkameen in June and July 2026. The Central Okanagan is not among the surveys it lists.
 5. **The seasons have a good source.** The Province gives usual blossom and harvest times for six fruits, by part of the valley. It has none for grapes.
 6. **Farm gates have a good source in Kelowna, and none elsewhere.** The City's open list of business licences has 51 of the kind "Farm Retail".
@@ -21,8 +21,8 @@ Words used here: **tested** means that the data was fetched and counted for this
 | 1 | May the map say what grows on a single field? | Only where the farm sells to the public and says so itself. Otherwise say it for a whole community or region |
 | 2 | Which step first? | The farm gates of Kelowna: they need no map release, and are places one can go to |
 | 3 | Which licences become marks? | Those that sell from a stand, shop or farm gate. Not those under a person's name, nor those that only sell to a distributor |
-| 4 | Ask the Province for its survey data? It "may be available with certain restrictions through a terms of use agreement" | Yes, by the owner's own letter. Ask for totals by community and for "orchard, vineyard or other" by field, not for the crop. An agent writes to nobody |
-| 5 | What to do about Kelowna's vineyards? | Measure ten fields first (step 5 below). Until then no card, search result or sum may call these fields vineyards |
+| 4 | Ask the Province for its survey data? It "may be available with certain restrictions through a terms of use agreement" | Not needed now. The user asked on 30 December 2026 why a letter at all, and the measuring below does most of what it was for. It cannot tell apples from cherries, nor what was replanted since 2018; only for that would the owner's own letter still be of use |
+| 5 | What to do about Kelowna's vineyards? | Measured, all 593 between 0.3 and 12 ha. Draw the 237 with tall plants as orchards at the next map release. The rest stay as they are, and no card, search result or sum may call them vineyards |
 | 6 | Show the Agricultural Land Reserve? | Yes, as a layer that starts off, without the parts on First Nations' reserves until the communities were asked (PD-13) |
 | 7 | Allow `agriculture.canada.ca` for this environment? | Yes. It decides whether the federal crop map is of use here |
 
@@ -93,7 +93,24 @@ Surveyors map the fields from pictures and check them from the road. For each fi
 - Orchard and vineyard together are 2,273 ha here, and tree fruit and grapes were 1,928 ha in 2014. The sum fits roughly. The split does not.
 - Vineyards in Kelowna have not grown sixfold. The Province's grape report says that "all areas except Kelowna and Oliver have more insured acres than a decade ago".
 - 652 of Kelowna's 662 vineyards were last edited in 2026.
-- Judgement: most of the unmarked ones are orchards, drawn with rows of vines where trees should stand. No single field was checked.
+- Judgement: most of the unmarked ones are orchards, drawn with rows of vines where trees should stand. Measured since: see below.
+
+### Kelowna's vineyards, measured
+
+Tested on 30 December 2026. The federal laser survey that the map uses already, flown in 2018 in this part of the valley, gives the height of what stands on each square metre. For every field of 0.3 to 12 ha, less 4 m at its edge, the share of ground with plants over 2.6 m was counted. Vines are kept lower than that; most fruit trees are not.
+
+| Fields | Number | Tall plants on a tenth of the field or more |
+|---|---|---|
+| Grapes by their tag, outside Kelowna | 146 | 5% |
+| Grapes by their tag, Kelowna | 19 | 21%, which is 4 fields |
+| Orchards, Kelowna | 111 | 75% |
+| Orchards, elsewhere | 264 | 46% |
+| **"Vineyards" of Kelowna without a crop** | **593** | **40%: 237 fields, 689 of 1,591 ha** |
+
+- **The 237 were most likely orchards in 2018.** Of fields known to grow grapes about one in twenty passes the same test, so a few of the 237 will be wrong.
+- **The other 356 are open.** 170 (399 ha) had next to nothing over 1 m. 186 (503 ha) had low plants, which may be vines or young trees: a quarter of Kelowna's own orchards had few tall plants either.
+- **It tells trees from vines, not one fruit from another**, and says nothing of what was replanted since 2018.
+- No field was looked at in a picture or on the spot.
 
 ### The Agricultural Land Reserve
 
@@ -162,7 +179,7 @@ Each needs a yes of its own.
 | 2 | **The usual seasons** as one line on the cards of farm gates that name their fruit, and of markets: "Cherries: usually early July to early August". From a table in a file of its own | new `cities/kelowna/static/farm.json`, `web/src/live/outdoors.ts` | no | 1 to 2 kB |
 | 3 | **Blossom**: orchard trees bloom together, before their leaves, in spring. The card or the legend says that the look is representative | `web/src/engine/trees.ts` (SI-10) | no | under 1 kB |
 | 4 | **The Agricultural Land Reserve** as an overlay of lines, started by hand like the watersheds, reserves cut out | new `cities/kelowna/bake/farmland.mjs`, `static/city/o/`, `registry/sources.json` | no | 103 kB, 43 kB compressed, kept to within 20 m |
-| 5 | **Kelowna's vineyards measured**: height of the plants on ten fields, from the laser survey that the map uses already. Trees stand higher than vines (judgement: 3 to 4 m against 2). The year of the survey has to be named: a field may have been replanted since. A test and a short note; it changes nothing | none in the application | no | – |
+| 5 | **Kelowna's vineyards measured**: done on 30 December 2026, see above | none in the application | no | – |
 | 6 | **Orchards drawn as orchards** where step 5 or the Province's data says so, and `crop` and `trees` read in the bake | `tools/bake/overture_layers.py`, `tools/bake/bake.py`, a list of fields in `cities/kelowna/` | **yes** | a few hundred bytes a tile, by the note in `woods.py`; not measured |
 | 7 | **What grows here, by community**, from the Province's totals once the surveys of 2026 are out | a table beside `farm.json`, a card | no | about 1 kB |
 

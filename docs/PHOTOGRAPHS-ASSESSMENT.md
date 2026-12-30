@@ -89,14 +89,14 @@ The year is the one that the file gives. For the picture of Big White it is that
 - **Kept with the map.** The chosen pictures, 640 pixels wide, lie beside the places, with maker, licence, year and page. The visitor's device then asks Commons for nothing.
 - **Weight.** The 34 small copies fetched for this document, 500 pixels wide, weigh 74 kB each on average. At 640 pixels that is about 120 kB (reckoned, not measured): some 4 MB for the list.
 - **Traffic.** 1,000 cards opened are about 0.12 GB of the 5 GB that the host includes each month. The first visit stays as it is, as a picture loads only with its card.
-- **Why not fetched live.** On this day Commons answered many requests with "too many", and later with "does not comply with our robot policy". The server of the map names itself only as `open-data-client/1.0` unless `USER_AGENT` is set, so it may meet the same refusal. The fetching for this document was stopped there.
+- **Why not fetched live.** On this day Commons answered many requests with "too many", and later with "does not comply with our robot policy". The server of the map names itself only as `open-data-client/1.0` unless `USER_AGENT` is set, so it may meet the same refusal. The fetching for this document was stopped there. With the user's yes three more requests were made later that day, with the public address of the map as contact. All three were refused in the same words. No more were made.
 
 ## Decisions for the user
 
 | | Question | Recommendation |
 |---|---|---|
 | 1 | Is the list right, above all the 21 that were looked at? | Yes, as a start |
-| 2 | May requests to Wikimedia name the public address of the map as a contact? Its rules for automated tools seem to ask for one. No name and no e-mail address would be given | Yes. The other 14 can then be looked at |
+| 2 | May requests to Wikimedia name the public address of the map as a contact? | Answered: yes, 30 December 2026. It did not help. Begin with the 21 that were looked at; the other 14 can be opened by a person from the list above |
 | 3 | Keep the pictures with the map, or fetch them when a card is opened? | Keep them: faster, and nobody else learns what a visitor looks at |
 | 4 | Pictures from the user, for places that have none? | Yes: a few of the user's own would close the gaps soonest |
 | 5 | Show old pictures? | Yes, with the year; none from before 2005, and none of a place that has changed since |
