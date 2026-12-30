@@ -7,7 +7,7 @@
 | Branch | `claude/shorerelease-role`, for the role; the release itself is on `claude/kinsmen-knox-release` |
 | Owner | the session `session_01VtiR9S6BsxU6hh634NPs27` |
 | Owns | none |
-| Interfaces | `lay.tops` in the bake looks for the ground up to 12 m off its expected height, 1.5 before |
+| Interfaces | none |
 | On main | none |
 | Kind | new |
 | Queue item | `Q083` |
@@ -15,14 +15,14 @@
 | Session | `session_01VtiR9S6BsxU6hh634NPs27` |
 | Worktree | the session's own container |
 | Agreed shared files | none |
-| Modifies | `docs/WORKTREE-REGISTER.md` (the role), `tests/governance.test.ts` (one line that says who has the role), `cities/kelowna/places/beaches.json` `tools/bake/lay.py` `tools/bake/test_lay.py` `docs/WORK-QUEUE.md`, `docs/workstreams/WS-SHORETRIAL.md` (this session's own, closed after its merge); then `cities/kelowna/tiles.env` |
+| Modifies | `docs/WORKTREE-REGISTER.md` (the role), `tests/governance.test.ts` (the one line that says who has it) |
 | Depends on | the role of map-release owner, which counts once it stands on main |
-| Tests | on `33b4d46`: types; Kelowna 1574 passed, 3 skipped, with the new map; Boston 1059 passed, 36 skipped; both builds; all 30 bake test files. The whole map baked from this commit: version `7613a7fb88`. Looked at: Kinsmen Park at a low and a full lake, Tugboat Bay, Knox Mountain, a cliff on the west shore, a creek bank; on a phone screen Knox Mountain and Kinsmen in winter, by day and night (an earlier build of the same day, the same there). Not looked at: the largest gap left, a real phone |
+| Tests | on `b93d12a`: types, Kelowna 1591 passed and 3 skipped, Boston 1076 passed and 36 skipped, the Kelowna build |
 | Next action | the user merges the pull request that gives the role; then package, publish, check the download, and open the release |
-| Stopped at | `33b4d46` |
-| Done | the two cards; walls that follow the ground on cliffs; the whole map built and compared with the live one. Packed about 90 MB, by our own archive (88.7 for the live one, packed the same way) |
-| Not done | packing, publishing and `tiles.env`: not authorised |
-| Reviewed | `cced2fb`, by second-agent: compared the build of that commit with the live map by its own program: nothing changed away from the lakes that is not explained, every tile whole. It found two stretches of wall standing 9 m above the ground at a creek; put right since, and its measure run again on the next build. That build and the last differ only in the order within 19 far tiles. To be done again for the release: the bake changed after that commit |
-| Defects | 1.6 km of wall in 1504 end more than 15 cm under the ground, 2.3 m at worst (live: 194 km); 59 m stand above it, 0.5 m at worst (live: 277 km). About 31 m² of lawn at Kinsmen lies up to 13 cm under a full lake. Walls by creeks and small lakes of no known level end above the water, as before |
+| Stopped at | `b93d12a` |
+| Done | the role, for one release |
+| Not done | the release: the map is built, compared and looked at, on `claude/kinsmen-knox-release`, whose record says how; it is not packed or published |
+| Reviewed | none yet |
+| Defects | none known of the role; those of the map are told on its branch |
 | Decisions | none: the user said yes to the release |
 | Ready to integrate | the role: yes. The rest: no, the cards go live only together with the map |
