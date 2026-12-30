@@ -164,6 +164,7 @@ fleet.show = (t) => { const l = layerOfEntity(t.e); return !l || l.on || t.e.id 
 /** what the address and a link may say of a view: not where the visitor is */
 const mayTell = (p: Pose): Pose => locate?.kept.told(p, readLink(location.hash)?.view, OPENING) ?? p;
 const share: Share = new Share(app, { en, live, clock, tours, built: builtAt, told: (p) => mayTell(p), clear: () => scout.end(false), named: Promise.all([placed, skiFile, outdoorsFile, playFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
+app.keeps(() => share.chosen(), (l) => share.gone(l), (id) => share.bring(id));
 // where the visitor is, once they press for it: main.ts and share.ts only ask it which views would tell that
 const locate = CITY.locate ? new Locate({ en, tell: (s, ms) => share.say(s, ms, undefined, 'b-here'), pass: (s) => app.say(s), open: () => app.isOpen('here'), toggle: () => app.toggle('here'), near: (x, z, n) => app.placesNear(x, z, n), area: (x, z) => app.areaOf(x, z), doing: () => app.doing(), go: (t) => { app.close(); t.open(); } }) : null;
 if (locate) { app.locates(locate); document.body.insertBefore(locate.dot, document.getElementById('ui')); }

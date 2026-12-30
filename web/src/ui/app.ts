@@ -9,6 +9,7 @@ import { followDist, Legend, legendRows } from './legend.ts';
 import { kindName, LAYERS, layer, layerOfEntity, layerOfEvent, nextToFollow, saveLayers, stageLayers, type Layer } from '../live/layers.ts';
 import { airSpeed, altitude, areaSqFt, boatSpeed, height, LOCALE, METRIC, snowDepth, speed, temp } from '../../../shared/units.ts';
 import { ago, dayKey, fDay, fTime, fWhen, h, plainText, safeUrl, svg, small } from './dom.ts';
+import { SavedList } from './saved.ts';
 import { again, cardFor, foldName, foot, HOOD, laid, MAP, placeCard, row, type Poi, type Telling } from './place.ts';
 import type { Clock } from './clock.ts';
 import type { Pose } from '../engine/camera.ts';
@@ -72,6 +73,11 @@ export class App {
   private cineHold = 0; private opts: DisplayOptions; private nav: MapNav; private trail = new Trail();
   private corner = h('div', { class: 'mapnav' }); private here: Here | null = null;
   /** Where am I (locate.ts): its button stands by the compass, and its drawer opens like the others. */
+  /** The visitor's own list (saved.ts). */
+  private saved: SavedList | null = null; keeps(what: () => { id?: string; n?: string }, gone: (ids: string[]) => string[], bring: (id: string, p: Pose) => void) {
+    const again = () => { if (this.open === 'places') this.renderPlaces(); if (this.sel) this.refreshPanel(true); }, tells = (p: Pose) => !!this.here?.kept.tells(p);
+    this.saved = new SavedList({ read: () => get('views', []), write: (l) => { put('views', l); return JSON.stringify(get('views', null)) === JSON.stringify(l); }, say: (t) => this.say(t), pose: () => this.en.rig.goal, near: () => this.nearName(), tells, mark: (p) => this.here?.kept.mark(p), open: () => (this.sel ? what() : null), gone, fly: (p) => this.en.rig.flyTo(p), bring: (q) => { this.close(); this.select(null); this.en.rig.flyTo(q.p); bring(q.id!, q.p); }, redraw: again });
+  }
   /** A tool that works on the map itself stands with the compass and the scale. */
   tool(b: HTMLElement) { const c = CITY.compass ? this.nav.el : this.corner; c.insertBefore(b, c.children[1] ?? null); }
   /** what such a tool puts at the foot of the page: a card on a phone stands on it */ private foot: HTMLElement | null = null;
@@ -174,6 +180,7 @@ export class App {
   private row = row;
   refreshPanel(force: boolean) {
     const s = this.sel; if (!s) return; let body: (Node | null)[] = []; if (s.t === 'entity') { const past = CITY.cards && !this.clock.isLive ? this.fleet.tracks.get(s.id)?.e : undefined, e = past ?? this.live.entities.get(s.id) ?? this.fleet.tracks.get(s.id)?.e; if (e) this.last = e; if (!e && CITY.cards) body = this.gone(s); else if (!e) { this.panel.replaceChildren(this.xbtn(), h('p', { class: 'gone' }, 'No longer reporting.')); return; } else body = this.entity(e, s); } else if (s.t === 'event') { const e = this.live.events.get(s.id); if (!e) { this.select(null); return; } body = this.event(e, s); } else if (s.t === 'obs') { const o = this.live.obs.get(s.id) ?? this.clock.pastObs.find((x) => x.id === s.id); if (!o) { this.select(null); return; } body = this.obs(o, s); } else body = this.place(s);
+    if (CITY.cards && (s.t === 'entity' || s.t === 'building' || (s.t === 'place' && !s.tell))) { const b = this.saved?.button(s, body.find((n) => (n as HTMLElement)?.classList?.contains('kick'))?.textContent ?? ''); if (b) (body.find((n) => (n as HTMLElement)?.classList?.contains('acts')) as HTMLElement | undefined)?.append(b); }
     const p = this.panel, keep = p.querySelector('.async'), key = beside(body) + (this.en.rig.follow ? 1 : 0); if (!force && key === this.lastPanel) { sameCard(p, body); return; } this.lastPanel = key; p.hidden = false;
     // the keyboard stays on the control it was on, or goes to the name when another thing has been opened from here
     const same = this.shown === s, y = p.scrollTop, inside = p.contains(document.activeElement), l = this.controls(), i = l.indexOf(document.activeElement as HTMLElement), was = l[i]?.textContent ?? ''; this.shown = s; if (!same) this.whole = false;
@@ -449,7 +456,7 @@ export class App {
   }
   /** Under the last stop of a tour: who made the site, and its signup. */
   private tourEnd(): Node[] { const by = CITY.by, f = this.signup('bd-email-tour'); return by && f ? [h('p', { class: 'credits end' }, 'That was the last stop. ', CITY.title, ' is by ', by.url ? this.a(by.name, by.url) : by.name, '.'), f] : []; }
-  private renderViews() { const saved: { n: string; p: Pose; /** saved near where the visitor was */ me?: boolean }[] = get('views', []); const go = (p: Partial<Pose>) => this.en.rig.flyTo(p); this.drawer.replaceChildren(h('div', { class: 'dh' }, h('h2', {}, 'Views')), ...viewList(VIEWS, go, this.en.rig.goal), h('div', { class: 'dh' }, h('h2', {}, 'Saved'), h('button', { onclick: () => { const n = this.nearName(); saved.push({ n, p: { ...this.en.rig.goal }, ...(this.here?.kept.tells(this.en.rig.goal) ? { me: true } : {}) }); put('views', saved.slice(-24)); this.renderPlaces(); } }, 'Save this view')), saved.length ? h('ul', { class: 'res' }, ...saved.map((s, i) => h('li', { class: 'sv' }, h('button', { onclick: () => { if (s.me) this.here?.kept.mark(s.p); go(s.p); } }, h('span', {}, s.n)), h('button', { class: 'del', 'aria-label': 'Remove ' + s.n, onclick: () => { saved.splice(i, 1); put('views', saved); this.renderPlaces(); } }, svg(I.x, 12))))) : h('p', { class: 'quiet' }, 'None yet.'), ...this.camList(), h('div', { class: 'dh' }, h('h2', {}, HOOD + 's'), this.hood ? h('button', { onclick: () => this.explore(null) }, 'Leave ' + this.hood) : null), h('div', { class: 'chips' }, ...this.hoods.map((d) => d.n).sort().map((n) => h('button', { class: this.hood === n ? 'on' : '', onclick: () => this.explore(n) }, n))), ...(this.outlineNote() ? [h('p', { class: 'quiet', role: 'status' }, `The outline of ${this.hood}: ${this.outlineNote()}`)] : [])); }
+  private renderViews() { const go = (p: Partial<Pose>) => this.en.rig.flyTo(p); this.drawer.replaceChildren(h('div', { class: 'dh' }, h('h2', {}, 'Views')), ...viewList(VIEWS, go, this.en.rig.goal), ...(this.saved?.part() ?? []), ...this.camList(), h('div', { class: 'dh' }, h('h2', {}, HOOD + 's'), this.hood ? h('button', { onclick: () => this.explore(null) }, 'Leave ' + this.hood) : null), h('div', { class: 'chips' }, ...this.hoods.map((d) => d.n).sort().map((n) => h('button', { class: this.hood === n ? 'on' : '', onclick: () => this.explore(n) }, n))), ...(this.outlineNote() ? [h('p', { class: 'quiet', role: 'status' }, `The outline of ${this.hood}: ${this.outlineNote()}`)] : [])); }
   /** who drew the outline of the neighbourhood picked, where that has to be said */
   private outlineNote() { const o = TEXT.outline; return o && this.hood && !o.not.includes(this.hood) ? o.says : null; }
   explore(n: string | null, stay = false) { const d = this.hoods.find((x) => x.n === n); this.hood = d ? d.n : null; this.hooks.drawHood(d ? d.r : null); if (d && !stay) { this.en.rig.flyTo({ x: d.x, z: -d.y, dist: Math.min(14000, Math.max(2200, Math.sqrt(d.a) * 2.6)), tilt: 44 }); this.say(d.n); } this.renderFeed(); if (this.open === 'places') this.renderPlaces(); this.feedKey = ''; }
