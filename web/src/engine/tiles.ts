@@ -226,9 +226,11 @@ export class City {
     const tx = Math.floor(x / 1000), ty = Math.floor(-z / 1000), w = this.lakes.get(`${tx}_${ty}`); if (!w) return w; const u = (x - tx * 1000 - 500) * 16, v = (z + ty * 1000 + 500) * 16; let d = (near * 16) ** 2, y: number | null = null;
     for (let i = 0; i < w.length; i += 3) { const q = (w[i] - u) ** 2 + (w[i + 2] - v) ** 2; if (q < d) { d = q; y = w[i + 1]; } } return y === null ? null : y / 16 + this.base;
   }
-  /** Is a point on open water? The big lakes are in the shore raster (4 is 28 m from land); the others are asked of the tile there, which is read for it. */
+  /** Is a point on one of the big lakes? They are in the shore raster (4 is 28 m from land). */
+  onBig(x: number, z: number): boolean { const d = this.shoreData, [x0, z0, w, h, nw, nh] = this.shoreBox, i = Math.floor(((x - x0) / w) * nw), j = Math.floor(((z - z0) / h) * nh); if (!d) throw new Error('no shore'); return i >= 0 && j >= 0 && i < nw && j < nh && d[j * nw + i] >= 4; }
+  /** Is a point on open water? The big lakes are in the shore raster; the others are asked of the tile there, which is read for it. */
   async onWater(x: number, z: number): Promise<boolean> {
-    const d = this.shoreData, [x0, z0, w, h, nw, nh] = this.shoreBox, i = Math.floor(((x - x0) / w) * nw), j = Math.floor(((z - z0) / h) * nh); if (!d) throw new Error('no shore'); if (i >= 0 && j >= 0 && i < nw && j < nh && d[j * nw + i] >= 4) return true;
+    if (this.onBig(x, z)) return true;
     const tx = Math.floor(x / 1000), ty = Math.floor(-z / 1000), k = `${tx}_${ty}`; if (!this.have.g?.has(k)) return false;
     const { s } = await this.decode(`/city/g/${k}.bin?v=${this.version}`); return !!s.wp && inside(s.wp, s.wi, (x - tx * 1000 - 500) * 16, (z + ty * 1000 + 500) * 16);
   }
