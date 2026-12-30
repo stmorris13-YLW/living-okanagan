@@ -34,7 +34,7 @@ the land between from B to C. The laser survey was read for more of that land th
 
 The score is how far an area falls short of a B, times its share of all the homes (or of all the sights), times a weight for the thing itself, added up over
 a town. **The weights are a judgement**, written in `ASPECTS` in [grade.py](../cities/kelowna/audit/grade.py). <!-- steady -->
-With every weight set to one, 9 of the first ten for residents and 7 of the first ten for visitors stay in the first ten.
+With every weight set to one, 8 of the first ten for residents and 7 of the first ten for visitors stay in the first ten.
 <!-- end steady -->
 
 ### For residents
@@ -42,21 +42,21 @@ With every weight set to one, 9 of the first ten for residents and 7 of the firs
 <!-- residents -->
 |  | Gap | Score | Areas | Homes |
 |---|---|---|---|---|
-| 1 | Kelowna: close-up | 104.4 | 23 | 22,687 |
-| 2 | Outside the towns: close-up | 70.7 | 29 | 15,904 |
-| 3 | Kelowna: trees | 55.8 | 19 | 21,661 |
-| 4 | West Kelowna: close-up | 51.0 | 11 | 11,207 |
-| 5 | Kelowna: places | 49.6 | 13 | 19,527 |
-| 6 | Outside the towns: heights | 43.3 | 29 | 15,904 |
-| 7 | Penticton: heights | 40.2 | 7 | 11,297 |
-| 8 | Outside the towns: trees | 36.8 | 25 | 14,348 |
-| 9 | Penticton: trees | 36.3 | 7 | 11,297 |
-| 10 | Outside the towns: instruments | 34.4 | 26 | 13,204 |
-| 11 | Vernon: heights | 32.3 | 18 | 10,142 |
-| 12 | Kelowna: instruments | 31.1 | 17 | 13,165 |
-| 13 | Vernon: trees | 30.0 | 18 | 10,142 |
-| 14 | Vernon: close-up | 29.8 | 18 | 10,142 |
-| 15 | West Kelowna: trees | 29.4 | 11 | 11,207 |
+| 1 | Kelowna: close-up | 111.6 | 23 | 22,687 |
+| 2 | Kelowna: trees | 59.7 | 19 | 21,661 |
+| 3 | West Kelowna: close-up | 54.6 | 11 | 11,206 |
+| 4 | Kelowna: places | 53.1 | 13 | 19,527 |
+| 5 | Penticton: heights | 42.7 | 7 | 11,242 |
+| 6 | Outside the towns: close-up | 42.4 | 23 | 10,656 |
+| 7 | Penticton: trees | 38.6 | 7 | 11,242 |
+| 8 | Vernon: heights | 33.4 | 18 | 9,864 |
+| 9 | Kelowna: instruments | 33.3 | 17 | 13,165 |
+| 10 | Vernon: close-up | 31.3 | 18 | 9,864 |
+| 11 | Kelowna: ground | 30.3 | 18 | 14,500 |
+| 12 | West Kelowna: trees | 30.1 | 11 | 11,206 |
+| 13 | Vernon: trees | 29.0 | 18 | 9,864 |
+| 14 | Outside the towns: heights | 28.2 | 23 | 10,656 |
+| 15 | Penticton: close-up | 27.9 | 7 | 11,242 |
 <!-- end residents -->
 
 ### For visitors
@@ -64,21 +64,21 @@ With every weight set to one, 9 of the first ten for residents and 7 of the firs
 <!-- visitors -->
 |  | Gap | Score | Areas | Sights |
 |---|---|---|---|---|
-| 1 | Kelowna: places | 82.8 | 13 | 147 |
-| 2 | Kelowna: close-up | 78.6 | 23 | 93 |
-| 3 | Penticton: close-up | 65.0 | 7 | 124 |
-| 4 | Outside the towns: close-up | 64.0 | 29 | 85 |
-| 5 | Penticton: water | 51.9 | 5 | 89 |
-| 6 | Penticton: trees | 48.2 | 7 | 124 |
-| 7 | West Kelowna: close-up | 46.6 | 11 | 60 |
-| 8 | Penticton: places | 44.4 | 4 | 89 |
-| 9 | Penticton: heights | 44.1 | 7 | 124 |
-| 10 | Outside the towns: places | 39.1 | 7 | 65 |
-| 11 | Kelowna: trees | 35.7 | 19 | 105 |
-| 12 | Vernon: places | 35.2 | 4 | 49 |
-| 13 | Between: middle: ground | 34.8 | 1 | 98 |
-| 14 | Between: middle: places | 34.8 | 1 | 98 |
-| 15 | Vernon: water | 31.8 | 7 | 46 |
+| 1 | Kelowna: places | 85.2 | 13 | 147 |
+| 2 | Kelowna: close-up | 80.9 | 23 | 93 |
+| 3 | Penticton: close-up | 65.5 | 7 | 122 |
+| 4 | Penticton: water | 52.9 | 5 | 87 |
+| 5 | Penticton: trees | 48.8 | 7 | 122 |
+| 6 | West Kelowna: close-up | 47.9 | 11 | 60 |
+| 7 | Penticton: heights | 44.6 | 7 | 122 |
+| 8 | Penticton: places | 44.3 | 4 | 87 |
+| 9 | Outside the towns: close-up | 43.2 | 23 | 65 |
+| 10 | Kelowna: trees | 36.8 | 19 | 105 |
+| 11 | Between: middle: ground | 35.9 | 1 | 98 |
+| 12 | Between: middle: places | 35.9 | 1 | 98 |
+| 13 | Vernon: water | 32.7 | 7 | 46 |
+| 14 | Vernon: close-up | 28.9 | 18 | 58 |
+| 15 | Outside the towns: places | 27.4 | 4 | 45 |
 <!-- end visitors -->
 
 "Outside the towns" is many small places added together, and "close-up" (parked cars, awnings, street furniture, landmarks) takes work in each neighbourhood. So the ranking says where the lack is greatest, not what is
@@ -122,7 +122,7 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | Town | Area | Homes | Outlines | Heights | Streets | Lights | Trees | Ground | Water | Places | Instruments | Close-up |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Coldstream | Coldstream | 1,745 | C | C | B | C | C | A | E | - | B | C |
-| Coldstream | Lavington | 1,124 | B | D | B | C | C | A | E | - | D | D |
+| Coldstream | Lavington | 1,124 | B | D | B | C | C | A | E | - | D | C |
 | Coldstream | Middleton Mountain | 2,299 | C | C | B | C | D | B | E | B | A | C |
 | Kelowna | Benvoulin | 631 | B | B | A | A | C | A | B | B | A | B |
 | Kelowna | Black Mountain | 1,413 | B | B | B | A | D | D | - | D | A | E |
@@ -159,15 +159,15 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | Lake Country | Lakestone | 139 | C | C | B | C | D | C | B | - | E | E |
 | Lake Country | Okanagan Centre | 813 | C | C | B | C | C | D | B | B | C | C |
 | Lake Country | Oyama | 793 | C | C | B | C | C | A | - | C | E | C |
-| Lake Country | Winfield | 1,974 | C | C | B | C | C | C | E | B | B | C |
+| Lake Country | Winfield | 993 | C | C | B | C | C | C | E | C | B | C |
 | Lake Country | Woodsdale | 2,010 | C | C | B | C | C | A | E | C | B | C |
 | Peachland | Peachland | 1,170 | C | C | B | C | C | C | E | C | E | C |
 | Peachland | Trépanier | 983 | C | C | B | C | D | D | E | D | D | C |
 | Penticton | Penticton | 2,177 | B | D | B | C | E | B | E | C | C | C |
-| Penticton | Penticton Airport | 902 | B | D | B | C | E | C | C | - | C | D |
+| Penticton | Penticton Airport | 855 | B | D | B | C | E | C | C | - | C | D |
 | Penticton | Poplar Grove | 398 | B | D | B | C | C | C | B | A | D | D |
 | Penticton | Redlands | 3,091 | B | D | B | C | D | C | E | C | C | C |
-| Penticton | South Penticton | 1,648 | B | D | B | C | D | C | C | D | C | D |
+| Penticton | South Penticton | 1,640 | B | D | B | C | D | C | C | D | C | D |
 | Penticton | Uplands | 547 | B | D | B | C | C | C | B | B | C | D |
 | Penticton | Wiltse | 2,534 | B | D | B | C | E | B | E | E | C | C |
 | Summerland | Crescent Beach | 558 | B | D | B | C | D | C | B | B | D | D |
@@ -182,11 +182,11 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | Vernon | Beachcomber Bay | 261 | C | C | B | C | C | B | B | - | B | E |
 | Vernon | Bella Vista | 634 | B | D | B | C | C | B | - | - | B | D |
 | Vernon | Bella Vista West | 248 | B | D | B | C | C | C | B | - | E | D |
-| Vernon | Downtown Vernon | 949 | B | D | B | C | E | A | E | D | B | C |
+| Vernon | Downtown Vernon | 949 | B | D | B | C | E | A | E | C | B | C |
 | Vernon | Ellison Landing | 168 | C | D | B | C | C | C | B | - | E | E |
 | Vernon | Harwood | 1,461 | C | C | B | C | D | A | - | - | B | C |
 | Vernon | Mission Hill | 952 | B | D | B | C | E | A | E | - | A | D |
-| Vernon | Okanagan Landing | 1,929 | C | D | B | C | D | B | E | D | A | C |
+| Vernon | Okanagan Landing | 1,651 | C | D | B | C | C | A | E | D | A | C |
 | Vernon | Polson | 647 | B | D | B | C | E | A | C | - | B | C |
 | Vernon | Predator Ridge | 407 | C | C | B | C | C | C | B | - | E | E |
 | Vernon | The Cliffs | 406 | B | D | B | C | D | A | E | - | A | D |
@@ -198,17 +198,17 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | West Kelowna | Gellatly | 278 | C | C | B | C | C | C | E | A | D | C |
 | West Kelowna | Glenrosa | 1,971 | C | C | B | C | C | C | E | D | C | E |
 | West Kelowna | Green Bay | 380 | C | C | B | C | D | B | B | C | C | D |
-| West Kelowna | Lakeview Heights | 1,008 | C | C | B | C | D | C | B | A | C | D |
+| West Kelowna | Lakeview Heights | 1,007 | C | C | B | C | D | C | B | A | C | D |
 | West Kelowna | Shannon Lake | 1,606 | B | C | B | C | D | C | - | C | C | E |
 | West Kelowna | Smith Creek | 953 | B | C | B | C | D | C | - | B | D | E |
 | West Kelowna | South Boucherie | 975 | C | C | B | C | D | C | B | C | C | D |
 | West Kelowna | West Kelowna Estates / Rose Valley | 1,608 | C | C | B | C | D | D | - | - | B | E |
-| West Kelowna | Westbank Centre | 991 | C | C | B | C | E | C | E | B | C | C |
+| West Kelowna | Westbank Centre | 991 | C | C | B | C | D | C | E | B | C | C |
 | Outside the towns | Beaverdell | 69 | C | D | C | C | ? | ? | E | - | E | E |
 | Outside the towns | Big White | 338 | B | D | B | C | ? | ? | - | E | E | E |
 | Outside the towns | Blue Jay | 318 | C | C | B | C | C | B | - | - | C | E |
 | Outside the towns | Carmi | 71 | C | D | C | ? | ? | ? | B | - | E | E |
-| Outside the towns | East Hill | 1,729 | C | D | B | C | D | A | - | - | B | D |
+| Outside the towns | East Hill | 1,729 | C | D | B | C | D | A | - | - | B | C |
 | Outside the towns | Ellison | 908 | C | C | B | ? | D | D | - | - | E | E |
 | Outside the towns | Ewings Landing | 63 | C | C | B | C | C | D | B | - | E | E |
 | Outside the towns | Faulder | 141 | C | C | B | ? | C | C | E | - | E | E |
@@ -222,20 +222,14 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | Outside the towns | Lumby | 1,078 | C | C | B | C | ? | ? | E | A | D | C |
 | Outside the towns | Naramata | 1,222 | B | D | B | C | D | C | B | C | C | C |
 | Outside the towns | North Vernon | 599 | C | C | B | C | C | A | - | - | C | E |
-| Outside the towns | Okanagan 1 | 382 | C | C | B | C | C | D | E | - | E | E |
-| Outside the towns | Parker Cove | 554 | C | C | D | C | C | D | E | - | E | E |
-| Outside the towns | Penticton 1 | 609 | C | D | B | C | E | C | E | - | C | E |
 | Outside the towns | Roxborough by the Creek | 206 | C | C | B | C | D | A | - | - | B | E |
 | Outside the towns | SilverStar | 48 | B | D | D | C | C | C | - | E | E | D |
-| Outside the towns | Skaha Hills | 211 | C | D | C | C | E | B | C | C | D | E |
 | Outside the towns | Traders Cove | 123 | C | C | B | C | C | C | B | - | E | E |
-| Outside the towns | Tsinstikeptum 10 | 765 | B | D | B | C | D | C | B | C | B | E |
-| Outside the towns | Tsinstikeptum 9 | 2,725 | B | D | B | C | E | C | E | E | D | E |
-| Outside the towns | West Bench | 595 | C | D | B | C | D | C | B | D | C | E |
+| Outside the towns | West Bench | 593 | C | D | B | C | D | C | B | D | D | E |
 | Outside the towns | Wilson Landing | 100 | B | D | B | ? | D | E | B | - | E | E |
-|  | Between: north | 3,816 | C | C | B | ? | C | C | D | C | - | - |
-|  | Between: middle | 5,773 | B | B | B | C | C | D | C | C | - | - |
-|  | Between: south | 542 | C | D | B | ? | C | D | C | C | - | - |
+|  | Between: north | 3,116 | C | C | B | ? | C | C | D | C | - | - |
+|  | Between: middle | 5,769 | B | B | B | C | B | D | C | C | - | - |
+|  | Between: south | 515 | C | D | B | ? | C | D | C | C | - | - |
 |  | Between: hills | 638 | C | D | B | ? | ? | D | C | D | - | - |
 <!-- end grades -->
 
@@ -244,16 +238,16 @@ How many of the 112 areas have each grade:
 <!-- spread -->
 |  | A | B | C | D | E | ? | - |
 |---|---|---|---|---|---|---|---|
-| Outlines | 2 | 63 | 47 | 0 | 0 | 0 | 0 |
-| Heights | 2 | 23 | 46 | 41 | 0 | 0 | 0 |
-| Streets | 7 | 99 | 3 | 3 | 0 | 0 | 0 |
-| Lights | 28 | 0 | 76 | 0 | 0 | 7 | 1 |
-| Trees | 5 | 7 | 33 | 47 | 16 | 4 | 0 |
-| Ground | 25 | 17 | 45 | 18 | 3 | 4 | 0 |
-| Water | 0 | 40 | 4 | 0 | 34 | 0 | 34 |
-| Places | 8 | 15 | 18 | 13 | 6 | 0 | 52 |
-| Instruments | 16 | 19 | 27 | 17 | 33 | 0 | 0 |
-| Close-up | 6 | 2 | 25 | 20 | 59 | 0 | 0 |
+| Outlines | 2 | 61 | 43 | 0 | 0 | 0 | 0 |
+| Heights | 2 | 23 | 44 | 37 | 0 | 0 | 0 |
+| Streets | 7 | 95 | 2 | 2 | 0 | 0 | 0 |
+| Lights | 28 | 0 | 70 | 0 | 0 | 7 | 1 |
+| Trees | 5 | 7 | 32 | 46 | 12 | 4 | 0 |
+| Ground | 26 | 15 | 42 | 16 | 3 | 4 | 0 |
+| Water | 0 | 39 | 3 | 0 | 30 | 0 | 34 |
+| Places | 8 | 14 | 18 | 12 | 5 | 0 | 49 |
+| Instruments | 16 | 18 | 25 | 16 | 31 | 0 | 0 |
+| Close-up | 6 | 2 | 27 | 18 | 53 | 0 | 0 |
 <!-- end spread -->
 
 ### Where building heights come from
@@ -261,12 +255,12 @@ How many of the 112 areas have each grade:
 <!-- heights -->
 | Where the height comes from | Buildings | Share | Usual error | One in ten is off by more than | Leans |
 |---|---|---|---|---|---|
-| City survey, in the neighbourhoods drawn up close | 10,611 | 8.1% | 0.4 m | 1.5 m | neither way |
+| City survey, in the neighbourhoods drawn up close | 10,611 | 8.7% | 0.4 m | 1.5 m | neither way |
 | a mapper's own figure in OpenStreetMap | 409 | 0.3% | 1.0 m | 3.4 m | 0.5 m too high |
-| floors counted | 223 | 0.2% | 1.4 m | 3.7 m | 0.6 m too high |
-| estimated by machine from pictures (Microsoft) | 46,427 | 35.6% | 1.8 m | 4.0 m | 1.7 m too low |
-| a default for its size and kind: nothing is known | 47,664 | 36.6% | 2.6 m | 4.7 m | 2.5 m too high |
-| the City's survey in the rest of Kelowna, and a few models and rules for one building | 24,946 | 19.1% | 0.5 m | 2.0 m | neither way |
+| floors counted | 217 | 0.2% | 1.4 m | 3.7 m | 0.6 m too high |
+| estimated by machine from pictures (Microsoft) | 42,371 | 34.7% | 1.8 m | 4.0 m | 1.8 m too low |
+| a default for its size and kind: nothing is known | 44,099 | 36.2% | 2.6 m | 4.7 m | 2.4 m too high |
+| the City's survey in the rest of Kelowna, and a few models and rules for one building | 24,242 | 19.9% | 0.5 m | 2.0 m | neither way |
 <!-- end heights -->
 
 The survey outside the neighbourhoods drawn up close is counted one step lower than inside them, because the audit cannot tell it from a rule for one building. So Kelowna's heights are a little better than their B.

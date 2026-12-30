@@ -122,6 +122,7 @@ export interface City {
   /** With this a press on a tree of the city's own inventory opens a card (web/src/live/citytrees.ts): who keeps the list, as in "Recorded by …", and the list's name and page. The list lies in /city/trees/. */
   /** where a visitor can say that a place to stay has closed: a page that takes `title` and `body` in its address (cities/<city>/static/city/stay.json has the places) */ stay?: { report: string };
   /** the city has photographs of places: cities/<city>/static/city/photos/ */ photos?: true;
+  /** the city has words on how much its map knows of each area: cities/<city>/static/city/coverage.json, made again with every map (cities/kelowna/audit/known.py) */ coverage?: true;
   treelist?: { by: string; from: [string, string] };
   /** true where the city has flights over the region, in /city/flights.json (web/src/live/flights.ts) */
   flights?: boolean;

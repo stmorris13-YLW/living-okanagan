@@ -5,6 +5,7 @@
   Digital Road Atlas          Province of British Columbia: every road, to compare the drawn streets with (Open Government Licence - British Columbia)
   Freshwater Atlas            the same: lakes, and streams of the fourth order and up
   Municipal boundaries        the same: which town an area is in
+  Reserves                    the same: the land that is left out of every figure
 """
 import concurrent.futures as cf, json, os, pickle, sys, time, urllib.parse, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../tools/bake'))
@@ -18,6 +19,7 @@ LAYERS = {'roads': ('WHSE_BASEMAPPING.DRA_DGTL_ROAD_ATLAS_MPAR_SP', BOX, ['ROAD_
           'lakes': ('WHSE_BASEMAPPING.FWA_LAKES_POLY', 'AREA_HA>=1 AND ' + BOX, ['GNIS_NAME_1', 'AREA_HA']),
           'streams': ('WHSE_BASEMAPPING.FWA_STREAM_NETWORKS_SP', 'STREAM_ORDER>=4 AND ' + BOX, ['GNIS_NAME', 'STREAM_ORDER', 'EDGE_TYPE'])}
 LAYERS['towns'] = ('WHSE_LEGAL_ADMIN_BOUNDARIES.ABMS_MUNICIPALITIES_SP', BOX.replace('GEOMETRY', 'SHAPE'), ['ADMIN_AREA_NAME'])
+LAYERS['reserves'] = ('WHSE_ADMIN_BOUNDARIES.CLAB_INDIAN_RESERVES', BOX, ['ENGLISH_NAME'])      # only to leave that land out: nothing of it is measured
 PAGE = 5000
 
 def kept(name, make):

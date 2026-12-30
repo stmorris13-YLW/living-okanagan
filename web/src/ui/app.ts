@@ -14,6 +14,8 @@ import { backToNow, freshen, lightPart, previewBar } from './hours.ts';
 import { SavedList } from './saved.ts';
 import type { Ripe } from '../live/farms.ts';
 import type { Photo } from '../live/photos.ts';
+import { stations } from '../live/conditions.ts';
+import { Coverage, weather } from '../live/coverage.ts';
 import { again, cardFor, foldName, foot, HOOD, laid, links, MAP, photoOf, ripePart, placeCard, row, type Kid, type Poi, type Telling } from './place.ts';
 import { far } from '../live/outdoors.ts';
 import { WATER, type LakeWater } from '../live/lakes.ts';
@@ -34,7 +36,8 @@ import { beside, drains, knownBy, liveCard, plainThing, sameCard, type Thing as 
 import { ofNotice, ofPlace, ofTelling, ofThing } from '../live/thing-trust.ts';
 import { isTrace, spark } from './spark.ts';
 import { instruments, readingsPanel } from './readings.ts';
-import { Conditions } from './conditions.ts';
+import { Conditions, nearWords } from './conditions.ts';
+import { coverage } from './coverage.ts';
 import type { Met } from '../live/field.ts';
 import type { RadarLoop } from '../live/radar.ts';
 import type { Burned } from '../live/burned.ts';
@@ -505,7 +508,14 @@ export class App {
   }
   /** Under the last stop of a tour: who made the site, and its signup. */
   private tourEnd(): Node[] { const by = CITY.by, f = this.signup('bd-email-tour'); return by && f ? [h('p', { class: 'credits end' }, 'That was the last stop. ', CITY.title, ' is by ', by.url ? this.a(by.name, by.url) : by.name, '.'), f] : []; }
-  private renderViews() { const go = (p: Partial<Pose>) => this.en.rig.flyTo(p); this.drawer.replaceChildren(...(this.saved?.part() ?? []), ...this.flightList(), ...this.tourList(), h('div', { class: 'dh' }, h('h2', {}, 'Views')), ...viewList(VIEWS, go, this.en.rig.goal), ...this.camList(), h('div', { class: 'dh' }, h('h2', {}, HOOD + 's'), this.hood ? h('button', { onclick: () => this.explore(null) }, 'Leave ' + this.hood) : null), h('div', { class: 'chips' }, ...this.hoods.map((d) => d.n).sort().map((n) => h('button', { class: this.hood === n ? 'on' : '', onclick: () => this.explore(n) }, n))), ...(this.outlineNote() ? [h('p', { class: 'quiet', role: 'status' }, `The outline of ${this.hood}: ${this.outlineNote()}`)] : [])); }
+  private renderViews() { const go = (p: Partial<Pose>) => this.en.rig.flyTo(p); this.drawer.replaceChildren(...(this.saved?.part() ?? []), ...this.flightList(), ...this.tourList(), h('div', { class: 'dh' }, h('h2', {}, 'Views')), ...viewList(VIEWS, go, this.en.rig.goal), ...this.camList(), h('div', { class: 'dh' }, h('h2', {}, HOOD + 's'), this.hood ? h('button', { onclick: () => this.explore(null) }, 'Leave ' + this.hood) : null), h('div', { class: 'chips' }, ...this.hoods.map((d) => d.n).sort().map((n) => h('button', { class: this.hood === n ? 'on' : '', onclick: () => this.explore(n) }, n))), ...(this.outlineNote() ? [h('p', { class: 'quiet', role: 'status' }, `The outline of ${this.hood}: ${this.outlineNote()}`)] : []), ...this.knownHere()); }
+  /** what the map knows of the area picked: fetched when one is picked, in a city that has it (live/coverage.ts) */
+  private cover = CITY.coverage ? new Coverage() : null; private coverOpen = false;
+  private knownHere(): Node[] {
+    const c = this.cover, d = c && this.hoods.find((x) => x.n === this.hood); if (!c || !d) return []; void c.load(() => { if (this.open === 'places' && this.hood) this.renderPlaces(); }); const l = c.of(d.n); if (!l) return [];
+    const ground = (x: number, z: number) => (this.en.city.exact ? this.en.city.height(x, z) : undefined), now = () => weather({ x: d.x, z: -d.y, y: ground(d.x, -d.y) }, stations(this.live, this.hooks.mets?.() ?? [], (x, z) => ground(x, z) ?? 0), nearWords);
+    return [coverage(l, now, c.file!, this.coverOpen, (o) => { this.coverOpen = o; })];
+  }
   /** who drew the outline of the neighbourhood picked, where that has to be said */
   private outlineNote() { const o = TEXT.outline; return o && this.hood && !o.not.includes(this.hood) ? o.says : null; }
   explore(n: string | null, stay = false) { const d = this.hoods.find((x) => x.n === n); this.hood = d ? d.n : null; this.hooks.drawHood(d ? d.r : null); if (d && !stay) { this.en.rig.flyTo({ x: d.x, z: -d.y, dist: Math.min(14000, Math.max(2200, Math.sqrt(d.a) * 2.6)), tilt: 44 }); this.say(d.n); } this.renderFeed(); if (this.open === 'places') this.renderPlaces(); this.feedKey = ''; }

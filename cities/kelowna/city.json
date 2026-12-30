@@ -85,6 +85,7 @@
   "postcard": true,
   "stay": { "report": "https://github.com/stmorris13-YLW/living-okanagan/issues/new" },
   "photos": true,
+  "coverage": true,
   "blossom": ["04-14", "04-23", "05-05", "05-15"],
   "treelist": { "by": "the City of Kelowna", "from": ["City of Kelowna, Tree Inventory", "https://opendata.kelowna.ca/"] },
   "measure": { "survey": "the federal laser survey of 2018", "rest": "the national elevation model, which is coarser", "right": [[1, 3], [4, 6]],

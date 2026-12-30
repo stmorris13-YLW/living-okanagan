@@ -3,7 +3,8 @@ Run: CITY=kelowna .geo/venv-world/bin/python cities/kelowna/audit/test_audit.py 
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '../../../tools/bake')]
 import numpy as np
-import codec, grade as g, measure as m
+import shapely
+import codec, grade as g, known as w, measure as m
 M = json.load(open(os.path.join(HERE, 'measures.json'), encoding='utf8')); G = g.grades(M)
 
 def test_unpack_undoes_the_codec():
@@ -17,7 +18,27 @@ def test_a_height_is_traced_to_its_rule():
     assert t(11.0, None, None, near=True) == 'survey' and t(11.0, None, None) == 'other'      # no rule gives it
     assert t(11.0, 5.1, None, near=True) == 'survey'                                          # surveyed over an estimate
 def test_every_area_is_there_once():
-    names = [n for n, _ in m.areas()]; assert len(names) == 112 and set(names) | set(m.BETWEEN) == set(M['units']) and len(M["units"]) == 116
+    A, shut = m.areas(); names = [n for n, _ in A]; assert len(m.every()) == 112 and len(names) == len(set(names)) == 106 and set(names) | set(m.BETWEEN) == set(M['units'])
+    assert max(a.intersection(shut).area for _, a in A) < 1      # no land on a reserve, and none of an area that is left out
+def test_land_on_a_reserve_is_left_out():
+    box = shapely.box; A = [('most', box(0, 0, 10, 10)), ('some', box(20, 0, 30, 10)), ('none', box(40, 0, 50, 10))]; got, shut = m.parted(A, shapely.union(box(0, 0, 5, 10), box(20, 0, 22, 10)))
+    assert [(n, a.area) for n, a in got] == [('some', 80), ('none', 100)] and shut.area == 120      # the whole of the first, with what of it is on none
+def test_the_words_follow_the_rule():
+    base = dict(buildings=100, height_default=10, height_survey=80, height_other=0, height_tagged=5, height_floors=5, height_image=0, checked=90, height_off_m=.6); b = lambda **k: w.buildings({**base, **k})[:2]
+    assert b() == ('well', 'high') and b(height_off_m=1.96) == b(height_off_m=2.04) == ('well', 'low') and b(height_off_m=1.94) == ('well', 'medium')     # by the figure that is told
+    assert b(height_survey=0, height_image=80) == ('well', 'medium')                                     # an estimate is never high
+    assert b(checked=40, height_off_m=5.0) == ('well', 'high')                                           # too few compared to say anything
+    assert b(checked=40, height_survey=0, height_image=80) == ('well', 'not known') and b(checked=40, height_survey=0, height_default=90) == ('little', 'low')
+    t = lambda l, g, s, wide=True: w.trees(dict(home_trees_listed=l, home_trees_grown=g, home_trees_laser=s), wide)[:2]
+    assert t(90, 10, 110) == ('well', 'high') and t(60, 10, 300) == ('little', 'medium') and t(0, 40, 100) == ('part', 'low') and t(0, 90, 100) == ('well', 'medium') and t(0, 90, 100, False) == ('not known', 'not known')
+    assert w.ground(dict(ground_off_m=9.0), True, True)[1] == 'high' and w.ground(dict(ground_off_m=3.0), False, True)[1] == 'low' and w.ground(dict(ground_off_m=None), False, True)[1] == 'medium'
+def test_every_answer_of_the_words_has_its_reason():
+    A = w.known(M, json.load(open(os.path.join(HERE, '../bake.json'), encoding='utf8')))
+    for n, q in A.items():
+        assert len(q) == len(w.GROUPS) and M['units'][n]['buildings'] >= w.FEW and not n.startswith('Between'), n
+        for r in q: assert r is None or r[0] in ('well', 'part', 'little', 'not known') and r[1] in ('high', 'medium', 'low', 'not known', None) and r[2].endswith('.'), (n, r)
+def test_the_words_are_of_these_measures_and_these_of_the_map():
+    assert open(w.OUT, encoding='utf8').read() == w.written()[1] and M['map'] == w.pinned()
 def test_every_grade_is_a_letter_or_says_it_is_not():
     for n, q in G.items(): assert set(q) == {a for a, *_ in g.ASPECTS} and set(q.values()) <= set('ABCDE?-'), n
 def test_what_the_laser_survey_did_not_see_is_not_graded():
