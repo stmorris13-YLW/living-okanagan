@@ -41,6 +41,13 @@ def test_the_washrooms_at_tugboat_bay_sell_nothing():
     """a serving window has an awning of a red that nothing else on these buildings has"""
     import beachside, inspect; assert '#c8382e' not in inspect.getsource(beachside.block) and any(m['name'] == 'Waterfront Park washrooms' for m in beachside.models(landmarks.Kit, landmarks._m))
 def test_kinsmen_park_is_given_no_band_of_sand(): assert 'Kinsmen Park' not in W.BANDS and 'Kinsmen Park' in W.LAWN
+def test_a_park_on_a_wall_has_no_band_and_its_own_ground():
+    """WALLS and BANDS say opposite things of a shore; the heights are the survey's, counted from the lake's zero"""
+    import tempfile, terrain
+    assert W.WALLS and not set(W.WALLS) & set(W.BANDS); real, W.PARKS, sv = W.PARKS, lambda geo: [(box(0, 0, 1, 1), n) for n in ('Kinsmen Park', 'City Park')], terrain.survey; terrain.survey = lambda lon, lat, cell: 343 + (lat - 49.8872)
+    try:
+        with tempfile.TemporaryDirectory() as d: (g, known), = W.WALLED(d); z = known(np.zeros((2, 2)), np.array([[0, 0], [W.MLAT, W.MLAT]])); assert abs(z - (np.array([[343, 343], [344, 344]]) - terrain.LOWER)).max() < 1e-6, z
+    finally: W.PARKS, terrain.survey = real, sv
 def test_the_apple_is_round_and_has_a_hollow_at_the_top():
     P = next(m for m in landmarks.MODELS if m['name'] == 'The Apple')['pieces'](0.0, 0.0, 0.0); V = np.vstack([p[0] for p in P]); assert abs(V[:, 2].max() - 4.4) < .2 and np.abs(V[:, :2]).max() < 6
     skin = max(P, key=lambda p: len(p[0]))[0]; w = np.hypot(*skin[:, :2].T); assert 2.4 < w.max() < 3.2 and w[skin[:, 2] > skin[:, 2].max() - .01].min() > 1

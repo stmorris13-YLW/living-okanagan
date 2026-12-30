@@ -26,6 +26,28 @@ def test_the_rest_of_the_map_keeps_its_own_heights():
     f = fine(); x, n = np.meshgrid(np.linspace(-500, 500, 21), np.linspace(-500, 500, 21)); away = shapely.distance(shapely.points(x, n), SAND) > 150
     assert (f(x, n)[away] == 103).all() and fine(sands=()).z.shape[0] == 0 and at(fine(sands=()), 5) == 103
 
+def walled():
+    """a park on a wall, on ground that sags to the lake as the map's own squares do, with a beach 60 m up the shore; a survey sees the face of the wall for 6 m"""
+    g = np.full((40, 40), 101.3); g[:, :21] = 100.0
+    f = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], g, -625.0, -625.0, 31.25); old = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], g, -625.0, -625.0, 31.25)
+    f.stand(box(-5, -300, 90, -120), box(-1000, -1000, -2, 1000), lambda x, n: np.where(x < 4, 99.5, 101.2)); return f, old
+def test_a_lawn_behind_a_wall_stands_clear_of_a_full_lake():
+    f, old = walled(); x, n = np.meshgrid(np.linspace(0, 40, 41), np.linspace(-295, -125, 60))
+    assert (old(x, n) < LEVEL + .48).any(), 'nothing to put right'; assert abs(f(x, n) - 101.2).max() < .07, f(x, n).min()
+def test_a_wall_leaves_beach_bed_and_the_rest_as_they_were():
+    f, old = walled(); x, n = np.meshgrid(np.linspace(-60, 60, 61), np.linspace(-60, 60, 61)); assert (f(x, n) == old(x, n)).all()
+    x, n = np.meshgrid(np.linspace(-60, -.1, 61), np.linspace(-320, 60, 90)); assert abs(f.bed(x, n) - old(x, n)).max() <= 1 / 32, 'the bed rose to the wall'
+    x, n = np.meshgrid(np.linspace(150, 500, 30), np.linspace(-500, 500, 50)); assert (f(x, n) == old(x, n)).all()
+    q = f.squares(-500, -500, 1000); assert abs(shapely.area(q).sum() - 1e6) < 1 and abs(shapely.union_all(q).area - 1e6) < 1
+def test_a_wall_follows_every_bend_of_the_ground():
+    """from the cut edges alone, straight between their ends, the ground is nowhere further off than half a step of a tile's heights, a sixteenth of a metre"""
+    f, _ = walled(); a, b = np.array([[.3, -320.], [.3, 58.], [140., 10.]]), np.array([[.3, 58.], [140., 10.], [77., -200.]]); p, q = f.cut(a, b)
+    off = lambda p, q: max(abs(f(*(p + (q - p) * t).T) - (f(*p.T) * (1 - t) + f(*q.T) * t)).max() for t in np.linspace(0, 1, 9))
+    fine_ = lambda p, q: f.at[f.cell(*((p + q) / 2).T)[3], f.cell(*((p + q) / 2).T)[2]] >= 0; m = fine_(p, q); assert m.sum() > 50 and off(a, b) > .3 and off(p[m], q[m]) <= 1 / 32, (off(a, b), off(p[m], q[m]))
+    k = f.at[f.cell(*np.array([[3.], [-200.]]))[3][0], f.cell(*np.array([[3.], [-200.]]))[2][0]]; f.z[k, 4, 4] += 1; m = np.array([[0., -218.75]]); c, d = f.cut(m + [.1, .1], m + [31., 31.2])      # a hump: its squares are folded along their diagonals
+    assert off(m + [.1, .1], m + [31., 31.2]) > .5 and off(c, d) <= 1 / 32, 'not cut where a square is folded'
+    assert (p[1:] == q[:-1]).all(1).sum() == len(p) - 1 and (p[0] == a[0]).all() and (q[-1] == b[-1]).all(), 'a hole in the wall'
+
 def test_a_tile_is_cut_into_squares_once():
     f = fine(); q = f.squares(-500, -500, 1000); assert abs(shapely.area(q).sum() - 1e6) < 1 and abs(shapely.union_all(q).area - 1e6) < 1
     n = 1024 + 63 * int((f.at[4:36, 4:36] >= 0).sum()); assert n < len(q) <= n + 64 * len(f.z) and (shapely.get_num_coordinates(q) == 5).all() and f.close(box(-50, -50, 50, 50)) and not f.close(box(300, 300, 400, 400))

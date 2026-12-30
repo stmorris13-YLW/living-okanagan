@@ -1,7 +1,7 @@
 """The waterfront of Kelowna, from the City's open data, read by tools/bake/bake.py when bake.json asks for "beaches":
 CONTOURS(geo, boxes) the contours near the beaches, which give the sand its slope: the City's, a metre apart, or with "beach_heights": "survey" in
 bake.json those of the survey by laser that the ground is from (terrain.py), closer together; PARKS(geo) the parks along the lake; LAWNS(geo)
-those that are mown; SANDS(geo) the sand courts laid in them; and SHORES(geo) the public shores too small for the map to have drawn a beach on, each a park and how deep its band of shore is."""
+those that are mown; SANDS(geo) the sand courts laid in them; WALLED(geo) those that end at a wall, with their surveyed ground; and SHORES(geo) the public shores too small for the map to have drawn a beach on, each a park and how deep its band of shore is."""
 import hashlib, http.client, json, os, sys, time, concurrent.futures as cf
 import numpy as np, shapely
 from shapely.geometry import LineString, Polygon
@@ -92,6 +92,15 @@ def SHORES(geo):
             if not q.is_empty: out.append((_lonlat(q), OUT, kind, n)); continue
         out.append((g, deep, kind, n))
     return out
+WALLS = ('Kinsmen Park',)      # parks that end at a retaining wall, with no beach: Kinsmen by the City's own sheet on it
+def WALLED(geo):
+    """[(outline of the park, heights(x, n) of its ground by the survey, in local metres)]"""
+    import terrain
+    def known(x, n):
+        path = os.path.join(geo, 'misc', 'walled_' + hashlib.md5(repr([x.shape, *(round(float(v), 1) for v in (x.min(), n.min(), x.max(), n.max()))]).encode()).hexdigest()[:8] + '.npy')
+        if not os.path.exists(path): os.makedirs(os.path.dirname(path), exist_ok=True); np.save(path, terrain.survey(x / MLON - 119.4965, n / MLAT + 49.8872, 2.0))
+        return np.load(path) - terrain.LOWER
+    return [(g, known) for g, n in PARKS(geo) if n in WALLS]
 MLAT, MLON = 111226.9, 71863.3
 def _local(g): return shapely.transform(g, lambda c: (c - (-119.4965, 49.8872)) * (MLON, MLAT))
 def _lonlat(g): return shapely.transform(g, lambda c: c / (MLON, MLAT) + (-119.4965, 49.8872))

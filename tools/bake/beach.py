@@ -9,6 +9,7 @@ A known fault, for whoever works on the ground next: the ground just behind some
 trees within 25 m of Kelowna's sand, 105 stand below the full lake (342.48 m), and real trees do not. By depth: under 0.1 m 23,
 0.1 to 0.25 m 35, 0.25 to 0.5 m 43, 0.5 to 1 m 4. By place: more than 10 m inland of the map's shoreline 40, 5 to 10 m 34,
 0 to 5 m 15, and up to 5 m out in the lake 16. Kinsmen Park has 35 of them, Cedar Creek and Bluebird Beach 11 each.
+(Counted before Kinsmen Park lost its sand and got ground of its own, stand() below.)
 
 Everything here takes and gives plain geometry in local metres, x east and n north, z up, so it is tested apart from bake.py."""
 import math, numpy as np, shapely
@@ -24,6 +25,8 @@ K = 8            # finer squares along each side of one of the map's
 RUN = 46.0       # how far out the sand is drawn under the water
 FADE = 14.0      # over how many metres the beach's own heights pass into the map's
 LAND = 14.0      # how far behind the sand they hold
+FACE = 7.0       # so far behind the map's shoreline a survey may still see the face of a wall, not the ground on top of it: at Kinsmen Park the two lie 4 m apart
+BACK = 45.0      # how far from the water the map's squares, let down to the lake at their corners, sag
 DRY = 1 / 18     # the slope of a beach nobody has measured
 def fall(d): return np.minimum(d, 22) / 17 + np.maximum(d - 22, 0) / 9      # how far the bed lies below the shore, d metres out
 def smooth(t): t = np.clip(t, 0, 1); return t * t * (3 - 2 * t)
@@ -111,17 +114,55 @@ class Fine:
                 for i in range(i1 - i0 + 1):
                     p = m[j * K:j * K + K + 1, i * K:i * K + K + 1]
                     if p.max() > 0 and 0 <= j + j0 < s.at.shape[0] and 0 <= i + i0 < s.at.shape[1] and s.at[j + j0, i + i0] < 0: s.at[j + j0, i + i0] = len(s.z); s.z.append(z[j * K:j * K + K + 1, i * K:i * K + K + 1])
-        s.z = np.round(np.array(s.z, 'f8').reshape(-1, K + 1, K + 1) * 16) / 16
+        s.z = np.round(np.array(s.z, 'f8').reshape(-1, K + 1, K + 1) * 16) / 16; s.bed_ = s.z; s.stood = Polygon()
+    def stand(s, park, lake, known):
+        """a park that ends at a wall, with no beach. The corners of the map's squares that lie in the lake have the lake's height, and the ground
+        behind the wall would sag to them, under a full lake. It gets finer squares, at the heights known(x, n) has for it; on the last
+        FACE metres and out over the water those of the ground behind. Beside a beach it passes into the beach's own. The bed keeps its heights (bed())"""
+        loc = shapely.intersection(lake, park.envelope.buffer(BACK + 30)); land = shapely.intersection(shapely.difference(park, loc), loc.buffer(BACK)); h = s.c / K
+        firm = shapely.difference(land, loc.buffer(FACE))
+        if firm.is_empty: return
+        b = land.buffer(FADE).bounds; i0, i1, j0, j1 = (math.floor((v - o) / s.c) for v, o in ((b[0], s.x0), (b[2], s.x0), (b[1], s.n0), (b[3], s.n0))); w, v = (i1 - i0 + 1) * K, (j1 - j0 + 1) * K
+        x, n = np.meshgrid(s.x0 + i0 * s.c + np.arange(w + 1) * h, s.n0 + j0 * s.c + np.arange(v + 1) * h); at = shapely.points(x, n); z = known(x, n); ok = shapely.contains_xy(firm, x, n) & np.isfinite(z)
+        if not ok.any(): raise SystemExit('a park that stands above the lake has no surveyed ground')
+        near = ndimage.distance_transform_edt(~ok, return_distances=False, return_indices=True); z = ndimage.gaussian_filter(z[near[0], near[1]], .7)
+        m = 1 - smooth(shapely.distance(at, land) / FADE)
+        if not s.sand.is_empty: m = m * smooth(shapely.distance(at, s.sand) / FADE)
+        m[m < 1e-6] = 0; s.z, s.bed_ = list(s.z), list(s.bed_)
+        for j in range(j1 - j0 + 1):
+            for i in range(i1 - i0 + 1):
+                q = np.s_[j * K:j * K + K + 1, i * K:i * K + K + 1]
+                if not m[q].any() or not (0 <= j + j0 < s.at.shape[0] and 0 <= i + i0 < s.at.shape[1]): continue
+                k = s.at[j + j0, i + i0]
+                if k < 0: k = s.at[j + j0, i + i0] = len(s.z); g = np.round(s.coarse(x[q], n[q]) * 16) / 16; s.z.append(g); s.bed_.append(g)
+                s.z[k] = np.round((s.z[k] * (1 - m[q]) + z[q] * m[q]) * 16) / 16
+        s.z, s.bed_ = np.array(s.z), np.array(s.bed_); s.zone = shapely.union(s.zone, land.buffer(FADE)); s.stood = shapely.union(s.stood, land)
+    def bed(s, x, n): return s(x, n, s.bed_)
+    def cut(s, a, b):
+        """the edges a to b, cut wherever the ground bends under them: on the lines of the map's squares, and in finer ones on theirs and
+        on the diagonals they are folded along. A wall drawn straight from corner to corner leaves a slit between it and the ground"""
+        A, B = [], []; fine = lambda p: s.at[s.cell(p[..., 0], p[..., 1])[3], s.cell(p[..., 0], p[..., 1])[2]] >= 0
+        def at(p, d, lines):      # where p + t d meets the lines of a family: x, n or x + n a whole number of steps
+            t = [np.zeros(0)]
+            for u, v, c in lines:
+                if abs(v) > 1e-9: k = np.arange(math.ceil(min(u, u + v) / c), math.floor(max(u, u + v) / c) + 1); t.append((k * c - u) / v)
+            return np.concatenate(t)
+        h = s.c / K
+        for p, q in zip(np.asarray(a, 'f8'), np.asarray(b, 'f8')):
+            o, d = p - [s.x0, s.n0], q - p; t = np.unique(np.clip(np.r_[0, at(p, d, [(o[0], d[0], s.c), (o[1], d[1], s.c)]), 1], 0, 1)); w = at(p, d, [(o[0], d[0], h), (o[1], d[1], h), (o.sum(), d.sum(), h)])
+            m = (t[1:] + t[:-1]) / 2; f = fine(p + d * m[:, None]); w = w[(w > 0) & (w < 1)]; w = w[f[np.clip(np.searchsorted(t, w) - 1, 0, len(f) - 1)]]
+            t = np.unique(np.r_[t, w]); t = t[np.r_[True, np.diff(t) > 1e-6]]; t[-1] = 1.0; r = p + d * t[:, None]; r[-1] = q; A.append(r[:-1]); B.append(r[1:])
+        return np.concatenate(A), np.concatenate(B)
     def cell(s, x, n): fx = np.clip((np.asarray(x, 'f8') - s.x0) / s.c, 0, s.g.shape[1] - 1.001); fn = np.clip((np.asarray(n, 'f8') - s.n0) / s.c, 0, s.g.shape[0] - 1.001); return fx, fn, fx.astype(int), fn.astype(int)
     def coarse(s, x, n):
         if s.ground is not None: return s.ground(x, n)
         fx, fn, i, j = s.cell(x, n); a, b = fx - i, fn - j; g = s.g; return (g[j, i] * (1 - a) + g[j, i + 1] * a) * (1 - b) + (g[j + 1, i] * (1 - a) + g[j + 1, i + 1] * a) * b
-    def __call__(s, x, n):
+    def __call__(s, x, n, Z=None):
         out = s.coarse(x, n)
         if not len(s.z): return out
         fx, fn, i, j = s.cell(x, n); k = s.at[j, i]; m = k >= 0
         if not np.any(m): return out
-        u, v = (fx - i) * K, (fn - j) * K; p, q = np.minimum(u.astype(int), K - 1), np.minimum(v.astype(int), K - 1); a, b = u - p, v - q; Z = s.z; k_ = np.where(m, k, 0)
+        u, v = (fx - i) * K, (fn - j) * K; p, q = np.minimum(u.astype(int), K - 1), np.minimum(v.astype(int), K - 1); a, b = u - p, v - q; Z = s.z if Z is None else Z; k_ = np.where(m, k, 0)
         A, B, C, D = Z[k_, q, p], Z[k_, q, p + 1], Z[k_, q + 1, p], Z[k_, q + 1, p + 1]      # flat on either side of the diagonal `squares` cuts along
         return np.where(m, np.where(a + b <= 1, A + a * (B - A) + b * (C - A), D + (1 - a) * (C - D) + (1 - b) * (B - D)), out)
     def over(s, drawn):
@@ -138,7 +179,7 @@ class Fine:
         e = s.c / parts; p, q = np.meshgrid(np.arange(parts), np.arange(parts)); a, b = (x0 + i[~f, None] * s.c + p.ravel() * e).ravel(), (n0 + j[~f, None] * s.c + q.ravel() * e).ravel()
         out = [shapely.box(a, b, a + e, b + e)]; h = s.c / K; p, q = np.meshgrid(np.arange(K), np.arange(K)); p, q = p.ravel(), q.ravel()
         if f.any():
-            a, b = (x0 + i[f, None] * s.c + p * h).ravel(), (n0 + j[f, None] * s.c + q * h).ravel(); z = s.z[s.at[j[f] + j0, i[f] + i0]]; t = (z[:, :-1, :-1] + z[:, 1:, 1:] - z[:, :-1, 1:] - z[:, 1:, :-1]).reshape(-1) != 0
+            a, b = (x0 + i[f, None] * s.c + p * h).ravel(), (n0 + j[f, None] * s.c + q * h).ravel(); k_ = s.at[j[f] + j0, i[f] + i0]; t = np.logical_or(*((z[:, :-1, :-1] + z[:, 1:, 1:] - z[:, :-1, 1:] - z[:, 1:, :-1]).reshape(-1) != 0 for z in (s.z[k_], s.bed_[k_])))
             out.append(shapely.box(a[~t], b[~t], a[~t] + h, b[~t] + h)); a, b = a[t], b[t]
             for tri in (((0, 0), (1, 0), (0, 1), (0, 1), (0, 0)), ((1, 0), (1, 1), (0, 1), (0, 1), (1, 0))): out.append(shapely.polygons(np.stack([np.column_stack([a + u * h, b + v * h]) for u, v in tri], 1)))
         return np.concatenate(out)
