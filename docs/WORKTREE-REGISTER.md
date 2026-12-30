@@ -35,7 +35,7 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 | Role | Who |
 |---|---|
 | Integration owner | nobody, since 29 December 2026. WS-SILVERSTAR had it last, for the release of 26 December, which is done. The user names the next one when there is something to join. Merging to main stays with the user, on GitHub |
-| Map-release owner | nobody, since 29 December 2026. WS-HILLROADS had it last, for roads in the hills and centre lines that stop at a junction, live with the map `70b27e68ab`. The user names the next one for one release at a time. Each release still needs the user's yes, and only the user merges it to main |
+| Map-release owner | `WS-HAIRLINES`, for one release: roads without hairlines, by the user's yes of 30 December 2026; nobody again once it is live. The user names the next one for one release at a time. Each release still needs the user's yes, and only the user merges it to main |
 
 To give a role to a workstream, put its ID here in backticks. With nobody in it, write the word without backticks: the hooks then let no session join branches or change the released map.
 
