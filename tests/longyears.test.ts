@@ -19,5 +19,5 @@ describe('the long records', () => {
 describe('blossom', () => {
   const days = read('city.json').blossom, on = (m: number, d: number) => blossom(Date.UTC(2027, m - 1, d, 20), days);
   it('comes and goes by the usual days of the city', () => { expect([on(1, 20), on(4, 14), on(4, 23), on(5, 1), on(5, 15), on(7, 1)]).toEqual([0, 0, 1, 1, 0, 0]); expect(on(4, 18)).toBeGreaterThan(0); expect(on(4, 18)).toBeLessThan(1); });
-  it('is none in a city that does not say when', () => { expect(blossom(Date.UTC(2027, 3, 28), undefined)).toBe(0); expect(read('../boston/city.json').blossom).toBeUndefined(); });
+  it('is none in a city that does not say when', () => { expect(blossom(Date.UTC(2027, 3, 28), null as never)).toBe(0); expect(read('../boston/city.json').blossom).toBeUndefined(); });
 });
