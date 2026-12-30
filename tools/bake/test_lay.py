@@ -86,6 +86,17 @@ def test_the_rim_of_a_tile_is_split_the_other_way():
     m = b[:, :2].mean(0); q = m + np.array([[-3, -3], [3, -3], [3, 3], [-3, 3]]); s = np.column_stack([q, G.smooth(q[:, 0], q[:, 1]), np.zeros(4)]); c = np.zeros((4, 4), 'u1'); S = lay.eased(s, c, t, G, .6)[0]; B, _, I = lay.parted(b, c, other, G)
     m = lay.cells(s[t], G); assert m.sum() == 1 and m[j, i] and len(lay.parted(b, c, other, G, m)[2]) == len(I) and len(lay.parted(b, c, other, G, ~m)[2]) == 2, 'parted where nothing lies, or not where something does'
     assert lay.off(b[other], G).max() > .1 and lay.off(B[I], G).max() < .01 and abs(S[:, 2] - G.drawn(S[:, 0], S[:, 1])).max() < .05
+def test_a_wall_ends_at_the_ground_as_it_was_drawn():
+    """a piece of a square that parted() folded, its edge, and a wall along it: at the corners and wherever the wall is cut"""
+    j, i = np.unravel_index(G.fold.argmax(), G.fold.shape); x, n = i * C, j * C; e = np.array([[x, n], [x + C, n], [x + C, n + C * .8], [x, n + C]]); v = np.column_stack([e, G.smooth(e[:, 0], e[:, 1]), np.zeros(4)]); V, A, I = lay.parted(v, np.zeros((4, 4), 'u1'), np.array([[0, 1, 2], [0, 2, 3]]), G)
+    s = np.linspace(.02, .98, 25)[:, None]; p = e[2] * (1 - s) + e[3] * s; z = G.smooth(*p.T); t = lay.tops(V, I); assert abs(z - G.drawn(*p.T)).max() > .1 and abs(t(*p.T, z) - G.drawn(*p.T)).max() < .02
+    assert (t(p[:, 0] + 500, p[:, 1], z) == z).all() and (t(*p.T, z + 9) == z + 9).all(), 'nothing drawn there, or something else'
+def test_a_wall_takes_no_height_from_far_off_or_from_a_sliver():
+    v = np.array([[0, 0, 340, 0], [10, 0, 340, 0], [10, 10, 340, 0], [0, 10, 340, 0], [10, 2, 341, 0], [10.002, 5, 341, 0], [10, 8, 341, 0], [20, 0, 350, 0], [21, 0, 340, 0], [20, 10, 350, 0]], float); f = lay.tops(v, np.array([[0, 1, 2], [0, 2, 3], [4, 5, 6], [7, 8, 9]]))
+    assert np.allclose(f([10.5, 10., 10.04], [5., 5., 5.], [340.9, 340.9, 340.9]), [340.9, 340, 340]), 'half a metre off, or a sliver'
+    assert np.allclose(f([19.96], [5.]  , [350.2]), [350]), 'higher than any corner of what is drawn'
+def test_where_a_lawn_and_a_bed_meet_each_wall_has_its_own_height():
+    sq = lambda x, z: np.array([[x, 0, z, 0], [x + 10, 0, z, 0], [x + 10, 10, z, 0], [x, 10, z, 0]], float); t = np.array([[0, 1, 2], [0, 2, 3]]); f = lay.tops(np.concatenate([sq(0, 340.), sq(10, 341.2)]), np.concatenate([t, t + 4])); assert np.allclose(f([10., 10.], [5., 5.], [340.3, 341.]), [340, 341.2])
 def test_flat_ground_costs_nothing():
     f = lay.Ground(np.full((12, 12), 400.), 0., 0., C); v, a, i = STREETS; v = v.copy(); v[:, 2] = 400; V, A, I = lay.laid(v, a, i, f, .25); assert len(I) == len(i) and np.allclose(V[I], v[i])
 def test_a_wall_and_a_pier_stay_as_they_are():
