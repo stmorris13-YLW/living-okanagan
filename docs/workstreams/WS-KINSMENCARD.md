@@ -19,7 +19,7 @@
 | Depends on | nothing |
 | Tests | types clean; the Kelowna tests and build pass. In a browser, lowest quality, at 1300x850 and 390x844: the card, one phrase of which was shortened after. Not tried: a real phone |
 | Next action | the user says whether a pull request is to be opened |
-| Stopped at | `a6c93d3` |
+| Stopped at | `7799098` |
 | Done | Kinsmen Beach names the City's sheet; its card says that there is no sandy beach |
 | Not done | 23 of the 59: see [LANDMARK-SOURCES.md](../LANDMARK-SOURCES.md) |
 | Reviewed | nobody but its author, who held the card against the text that the user handed over |
