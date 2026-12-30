@@ -107,7 +107,7 @@ Regional coverage, neighbourhood detail, terrain, buildings, shorelines, vegetat
 
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
-| [MAP-010](#map-010--regional-geographic-coverage-audit) | Regional geographic coverage audit | P0 | M | autonomous | proposed |
+| [MAP-010](#map-010--regional-geographic-coverage-audit) | Regional geographic coverage audit | P0 | M | autonomous | complete |
 | [MAP-011](#map-011--neighbourhood-detail-expansion) | Neighbourhood detail expansion | P1 | XL | assessment first | proposed |
 | [MAP-012](#map-012--terrain-and-elevation-explorer) | Terrain and elevation explorer | P2 | L | assessment first | proposed |
 | [MAP-013](#map-013--regional-building-intelligence) | Regional building intelligence | P2 | XL | assessment first | proposed |
@@ -448,17 +448,17 @@ Accepted when:
 |---|---|
 | Epic | E02 — Geographic completeness |
 | Priority and effort | P0, M |
-| Status | proposed |
+| Status | complete |
 | Suitability | autonomous |
 | Value and outcome | A factual baseline of what the map shows, where, and how well, so that later work goes where it is needed most. |
 | Scope | For each of the 111 areas and the land between them: buildings and their heights, streets, trees, ground, water, places, instruments and close-up detail, each graded by source and method. A ranked list of gaps. |
 | Expected output | A grade for each area and each of the seven [dimensions](GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed), with what could not be measured as "unknown"; the areas by [region](GEOGRAPHIC-PROGRAMME.md#the-areas); the gaps ranked by region, each with its opportunity if there is one; which workstream's work each area has; a recommended order; missing and uncertain data; sources tested apart from leads. Made by a script that only reads, for one named map release and its checksum. |
 | Not included | Closing the gaps; judging a neighbourhood workstream's finished work; new data. |
-| What exists today | [The coverage audit](COVERAGE-AUDIT.md) measures 112 areas and 116 kinds of thing against the live map, and is run again by script. |
+| What exists today | [The coverage audit](COVERAGE-AUDIT.md) grades 106 of the 112 areas and the four parts of the land between them, for ten kinds of thing, and ranks the gaps for residents and for visitors. Six areas that are reserves, or lie on one by a quarter or more, are left out, and so is reserve land in the others: their communities have not been asked yet ([the rule](GEOGRAPHIC-PROGRAMME.md#first-nations)). Measured on 30 December 2026 on the map that was live then, `ec19c44a2e`. A script makes every grade again from the measures kept with it. |
 | Depends on | Hard: none. Soft: MAP-049 |
 | Data | The released map, `areas.geojson`, `bake.json`, the registry. Read-only checks of whether better public data exists count as leads until tested. |
 | Technical | A script that only reads, and a report in `docs/`. The result depends on which map is measured: name the release and its checksum, and say which branches will change it. |
-| Existing work | Measures areas that all eight registered workstreams and Rutland are changing. It must report their work as "under way" and not as a gap. |
+| Existing work | It measured areas that eight workstreams and Rutland were changing at the time, and marks such work as "under way" and not as a gap. On 29 December 2026 there was none to mark. |
 | To look at | Look at a sample of ten areas on the map and compare with their grades. |
 
 Accepted when:
