@@ -13,7 +13,7 @@ import { dayKey, fTime, h, svg } from './dom.ts';
 export type Form = 'wide' | 'upright';
 /** the address on the card: where the city is published, not where this copy of the page happens to run */
 export const address = (url: string) => { const u = new URL(url); return u.host + u.pathname.replace(/\/$/, ''); };
-export interface Words { name: string; area: string; /** what is previewed, empty for the light of now */ light: string; at: number; /** when the card was made, where that is another time */ made?: number; past?: boolean; year?: number | null }
+export interface Words { name: string; area: string; /** what is previewed, empty for the light of now */ light: string; at: number; /** when the card was made, where that is another time */ made?: number; past?: boolean; year?: number | null; /** whose lines lie over the map, beside what the city credits at all times */ also?: string[] }
 
 // ------------------------------------------------------------ apart from the page, so that it can be tested without one
 /** the size of a card and of its picture; the text below it takes the rest */
@@ -23,6 +23,8 @@ export const picture = (f: Form) => { const s = SIZE[f]; return { w: s.w - 2 * s
 export function cut(w: number, hh: number, f: Form, midX = w / 2, midY = hh / 2) { const p = picture(f), k = Math.min(w / p.w, hh / p.h), cw = p.w * k, ch = p.h * k, on = (mid: number, size: number, all: number) => Math.min(all - size, Math.max(0, mid - size / 2)); return { x: on(midX, cw, w), y: on(midY, ch, hh), w: cw, h: ch }; }
 /** Pixels to a CSS pixel: enough for the card, but never a frame of more than `most` pixels or `side` long. */
 export const density = (w: number, hh: number, cw: number, f: Form, most: number, side: number) => Math.min(picture(f).w / cw, Math.sqrt(most / (w * hh)), side / Math.max(w, hh));
+/** Whose data the picture shows, each named once. */
+export const credits = (always: string[], also: string[] = []) => [...always, ...also.filter((n) => !always.some((a) => a.includes(n)))];
 /** The second line: the day, and whether the light is that of the day. */
 export function when(o: Words): string {
   const on = (t: number) => new Date(t).toLocaleDateString(LOCALE, { timeZone: CITY.tz, day: 'numeric', month: 'long', year: 'numeric' }), day = on(o.at), fires = o.year == null ? '' : `, with the wildfires up to ${o.year}`;
@@ -38,13 +40,13 @@ export function lines(t: string, w: number, wide: (s: string) => number, most = 
 
 // ------------------------------------------------------------ on the page
 const PAPER = '#f6f1e6', INK = '#1d2126', DIM = '#5a5b57', ICON = 'M3 5h18v14H3zM3 15.500l5-5 4 4 3-3 6 6M16 8.500h.01', SERIF = 'Newsreader, Georgia, serif', SANS = '"Instrument Sans Variable", system-ui, sans-serif';
-export interface Desk { en: Engine; name: () => { name: string; area: string }; light: () => string; at: () => number; past: () => boolean; year: () => number | null; /** the view would tell where the visitor is */ tells: () => boolean; say: (s: string) => void; /** put away what lies over the map */ before: () => void }
+export interface Desk { en: Engine; name: () => { name: string; area: string }; light: () => string; at: () => number; past: () => boolean; year: () => number | null; also?: () => string[]; /** the view would tell where the visitor is */ tells: () => boolean; say: (s: string) => void; /** put away what lies over the map */ before: () => void }
 export class Postcard {
   button = h('button', { class: 'ib pcard', id: 'b-postcard', title: 'Make a postcard of this view', 'aria-label': 'Make a postcard of this view', onclick: () => void this.open() }, svg(ICON, 22));
   private box: HTMLDialogElement | null = null; private form: Form = 'wide'; private shot: HTMLCanvasElement | null = null; private words!: Words; private blob: Blob | null = null; private run = 0;
   constructor(private o: Desk) {}
   /** What the card says of the view as it is now; a name that the visitor wrote stays. */
-  private read() { const { o } = this, v = o.name(), own = this.own; this.words = { name: own ?? v.name, area: v.area, light: o.light(), at: o.at(), made: Date.now(), past: o.past(), year: o.year() }; }
+  private read() { const { o } = this, v = o.name(), own = this.own; this.words = { name: own ?? v.name, area: v.area, light: o.light(), at: o.at(), made: Date.now(), past: o.past(), year: o.year(), also: o.also?.() }; }
   private own: string | null = null;
   private why() { return this.o.en.r.getContext().isContextLost() ? 'The picture was too much for this device. The map loads again.' : 'The picture could not be made on this device. The map goes on as before.'; }
   /** The map drawn once more, large enough for the card, and the part of it that goes on it. */
@@ -80,5 +82,5 @@ export async function paint(c: HTMLCanvasElement, shot: HTMLCanvasElement, f: Fo
   const big = `500 ${up ? 58 : 60}px ${SERIF}`, mid = `400 ${up ? 28 : 29}px ${SANS}`, fine = `400 ${up ? 21.5 : 22}px ${SANS}`, own = `500 ${up ? 32 : 34}px ${SERIF}`, host = address(CITY.home ?? location.origin + location.pathname), side = Math.max(wide(own)(CITY.title), wide(mid)(host));
   const room = R - L - side - 50; put(lines(o.name || CITY.title, room, wide(big), 1)[0] ?? '', L, top + 72, big, INK); const twice = o.name === CITY.title; if (!twice) put(CITY.title, R, top + 62, own, INK, true); put(host, R, top + (twice ? 66 : 101), mid, DIM, true);
   let y = top + 117; for (const l of lines([o.area, when(o)].filter(Boolean).join(' · '), room, wide(mid), 2)) { put(l, L, y, mid, DIM); y += 38; }
-  const by = lines(attribution(CITY).map((a) => (typeof a === 'string' ? a : a[0]).replace(/ /g, '\u00a0')).join(' · '), R - L, wide(fine), 3).map((l) => l.replace(/^· | ·$/g, '')); by.forEach((l, i) => put(l, L, S.h - 30 - (by.length - 1 - i) * 29, fine, DIM));
+  const by = lines(credits(attribution(CITY).map((a) => (typeof a === 'string' ? a : a[0])), o.also).map((a) => a.replace(/ /g, '\u00a0')).join(' · '), R - L, wide(fine), 3).map((l) => l.replace(/^· | ·$/g, '')); by.forEach((l, i) => put(l, L, S.h - 30 - (by.length - 1 - i) * 29, fine, DIM));
 }

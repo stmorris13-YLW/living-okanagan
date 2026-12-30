@@ -25,7 +25,7 @@ export function ticks(a: number, b: number, most = 5): number[] { const s = [1, 
 /** What is said of the air: from the readings that are not too old, where there are three of them or more and one still stands on the low ground; and how many are too old. */
 export function airTold(l: Air[], old: (m: Met) => boolean): string[] {
   const now = l.filter((m) => !old(m)), n = l.length - now.length, low = Math.min(...l.map((m) => m.y)), tell = now.length > 2 && now.some((m) => m.y <= low + 300);
-  return [...(tell ? [airStory(now)] : []), ...(n ? [`${n === 1 ? 'One reading is' : `${n} readings are`} over two hours old: faint on the chart${tell ? ', and not in what is said above' : ', and too few are newer to say how the air lies'}.`] : [])];
+  return [...(tell ? [airStory(now)] : []), ...(n ? [`${n === 1 ? 'One reading is' : `${n} readings are`} over two hours old: faint on the chart${tell ? ', and not in what is said above' : ', and the newer ones are too few, or none stands low, to say how the air lies'}.`] : [])];
 }
 /** Temperature across, height up: a dot for each station and the curve the hills are coloured by. */
 export function airChart(l: Air[], go: (m: Met) => void, /** what more to say of a dot: how old it is */ more: (m: Met) => string = () => '', /** whether it is too old to be read as now: its dot is faint, and the sentence leaves it out */ old: (m: Met) => boolean = () => false): HTMLElement {

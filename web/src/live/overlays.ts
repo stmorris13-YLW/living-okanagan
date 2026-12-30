@@ -92,6 +92,8 @@ export class Overlays {
   private async redo(id: string) { const l = LAYERS.find((q) => q.overlay === id), b = l && (await this.build(l)), old = this.objs.get(id); if (!b) return; if (!old || old === 'loading') { this.free(b.o); return; } b.o.visible = l!.on; this.drop(id); this.objs.set(id, b); this.scene.add(b.o); }
   /** The layers of the key that are on, in its order; null where there is no key or none of them is on. */
   shown(): { info: OverlayInfo; name: string; color: string }[] | null { const l = (this.key?.ids ?? []).flatMap((id) => { const info = this.info.get(id), y = LAYERS.find((q) => q.id === 'o:' + id); return info && y?.on ? [{ info, name: y.name, color: y.color }] : []; }); return l.length ? l : null; }
+  /** whose lines are on the map now, by the names on their cards: for a picture of it */
+  credits(): string[] { return [...new Set(LAYERS.flatMap((l) => (l.overlay && l.on ? (this.info.get(l.overlay)?.card?.from ?? []).map(([n]) => n) : [])))]; }
   /** 0 on a weekday, 1 on a Saturday, 2 on a Sunday, on the map's own clock */ get today() { return this.day(); }
 
   /** What a press at this point of the screen is on: the nearest line or dot of the layers that open a card, within so many pixels. */

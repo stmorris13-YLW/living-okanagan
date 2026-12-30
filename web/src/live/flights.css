@@ -4,8 +4,13 @@
 .flybar button{flex:none;padding:5px 12px;border-radius:999px;background:#ffffff1a;color:inherit}.flybar button:hover{background:#ffffff2e}.flybar button:disabled{opacity:.35}.flybar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .flybar .far{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff14}.flybar .far i{display:block;height:100%;background:var(--acc);transform-origin:0 0;transform:scaleX(0)}
 body:has(.flybar) .tbar.told{bottom:calc(22px + var(--dock,60px))}body:has(.flybar) :is(.feedbox,.status){visibility:hidden}body:has(.flybar) .mapnav .back{display:none}
+@media(min-height:431px){body:has(.flybar) .keys{bottom:84px}}
 @media(max-width:760px) and (min-height:431px),(max-width:560px){.flybar{left:12px;right:12px;bottom:38px;transform:none;max-width:none;flex-wrap:wrap}.flybar .tt{flex:1 1 100%;max-width:none}.flybar button{flex:1 1 auto}body:has(.flybar) .tbar.told{bottom:calc(38px + var(--dock,84px))}}
+@media(max-width:760px) and (min-height:431px),(max-width:560px) and (min-height:431px){body:has(.flybar) .keys{bottom:calc(66px + var(--dock,84px))}}
 @media(max-height:430px){.flybar{left:12px;bottom:12px;transform:none}}
 @media(pointer:coarse){.flybar button{min-height:44px;min-width:44px}}
 .near.tour small{display:block;font-size:11.500px;color:var(--dim);margin-top:2px}
 .flybar button{text-align:center;justify-content:center}body:has(.flybar) section.card{visibility:hidden}
+/* a key above both bars, where the light is a preview during a flight or a tour */
+@media(min-height:431px){body:has(.flybar,#tourbar):has(.tbar.told:not([hidden])) .keys{bottom:calc(92px + var(--dock,60px))}}
+@media(max-width:760px) and (min-height:431px),(max-width:560px) and (min-height:431px){body:has(.flybar,#tourbar):has(.tbar.told:not([hidden])) .keys{bottom:calc(114px + var(--dock,84px))}}
