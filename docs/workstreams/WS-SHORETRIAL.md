@@ -21,8 +21,8 @@
 | Next action | none here. The release goes on in WS-SHORERELEASE |
 | Stopped at | `4abfad6` |
 | Done | At a full lake 52 m² of the lawn of Kinsmen Park lie under water, 730 in the first trial: about half passes into the beach on purpose, about 25 m² are a low spot in the survey itself. At a low lake no sand lies before its wall but the last 14 m by the beach. In 34 tiles the ground is over 15 cm off the top of a wall on none of the 25,700 points measured, but for one that is an artefact of the measure; on the live map on 26%. The ground tiles are 2.4% larger. The washrooms at Tugboat Bay are right |
-| Not done | a release; the cards of Kinsmen Beach and of the washrooms, which change with it |
+| Not done | nothing here: the release and the cards of Kinsmen Beach and of the washrooms are WS-SHORERELEASE's |
 | Reviewed | an agent that had not built it, three times; the last on `d7f8de0`, the code as it stands: no defect found, and what it said of the tests is done |
 | Defects | none known in the shore. The stone and the built wall change places along Knox Mountain where the bank is about 4 m high |
 | Decisions | none |
-| Ready to integrate | done: the user merged pull request 88 on 30 December 2026. The map release is not made |
+| Ready to integrate | done: the user merged pull request 88 on 30 December 2026. The map release is WS-SHORERELEASE's |

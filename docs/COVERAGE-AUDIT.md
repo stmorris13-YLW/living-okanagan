@@ -1,7 +1,7 @@
 # What the map knows, and what it makes up
 
 An audit of the released map, area by area: 106 of the 112 areas and the land between them. Item MAP-010, Q001 in the [work queue](WORK-QUEUE.md).
-First measured on 25 December 2026, and again on 29 and 30 December, each time with the map that was live then. Nothing of the map was changed for it.
+First measured on 25 December 2026, and again on 29 and 30 December, each time with the map that was live then or about to be. Nothing of the map was changed for it.
 The page tells some of it in words: see [What a visitor is told](#what-a-visitor-is-told).
 
 **Since 30 December nothing here is about reserves.** Their communities have not been asked yet ([the rule](GEOGRAPHIC-PROGRAMME.md#first-nations)). Six areas that are reserves or lie on one by a quarter or more are left out, and so is the land on
@@ -19,7 +19,7 @@ a reserve in any other area and between them. So most totals are smaller than be
   and on its east side: see [below](#ground-that-is-still-more-than-3-m-out).
 - **Streets and gardens have half their trees.** Around houses, the laser survey saw about 262,000 treetops; the map draws about 136,000. Penticton is the barest of the towns: 4,500 of 14,900.
 - **Creeks are hardly drawn outside the detailed neighbourhoods**: 110 of 967 km.
-- **Half of the places visitors look for have no name on the map**: 414 of 820 were found.
+- **Half of the places visitors look for have no name on the map**: 415 of 820 were found.
 
 ## What changed between 25 and 29 December
 
