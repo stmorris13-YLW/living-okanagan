@@ -1,7 +1,7 @@
 // What the governance checks go by. The rules themselves, and why, are in docs/WORKTREE-PROTOCOL.md; this is the part of them
 // that can be looked up. tests/governance.test.ts holds the two together.
 import { byHand } from '../../.github/auto-merge.mjs';
-import { blank } from '../../.claude/hooks/lib/repo.mjs';
+import { blank, ticked } from '../../.claude/hooks/lib/repo.mjs';
 
 /** How much can go wrong, and so what has to be shown. A file belongs to the first that fits; one that fits none counts as shared. */
 export const RISK = {
@@ -46,6 +46,22 @@ export function filled(e, template) {
   return { ...e, f, missing: [...new Set([...e.missing, ...['Task', 'Branch', 'Owner', 'Owns', 'Interfaces'].filter((k) => left.includes(k.toLowerCase()))])] };
 }
 export { blank, byHand };
+
+/** What may change after a review without putting it out of date: the workstreams' entries, and nothing else. That is where the
+ *  review itself is written down. Any other document may be one that a test or a program reads, and is read again with the rest. */
+export const words = (file) => /^docs\/workstreams\/WS-[\w-]+\.md$/.test(file);
+
+/** The row Reviewed has one form, and is read by it and by nothing else: `commit`, by <who>: <what came out>. Who is one of four
+ *  words. Free text was tried and read wrongly both ways: "not yet reviewed by a second agent" passed, and an honest row failed.
+ *  `commit` is the one that was read, so that a later change shows. `form`: the row is in the form. Whether the one it names
+ *  really was another is not something a program can see: it sees what was signed, and holds the signer to it. */
+export const REVIEWERS = { 'second-agent': 'an agent or session that built none of it', user: 'the user', person: 'another person', program: 'a comparison by a program, of what it makes with what was there before' };
+export const REVIEW_FORM = '`commit`, by second-agent | user | person | program: what came out';
+export function review(s) {
+  if (empty(s)) return { commit: null, by: null, form: false };
+  const m = /^`([0-9a-f]{7,40})`, by (second-agent|user|person|program): \S/i.exec(s.trim());
+  return m ? { commit: m[1].toLowerCase(), by: m[2].toLowerCase(), form: true } : { commit: ticked(s).find((x) => /^[0-9a-f]{7,40}$/i.test(x))?.toLowerCase() ?? null, by: null, form: false };
+}
 
 /** The classes a branch can be in. The last is never given by a program: it stands in the register, on the user's word */
 export const BRANCH = { active: 'Active', awaiting: 'Awaiting integration', merged: 'Merged and retained', archive: 'Recovery/archive', abandoned: 'Abandoned, awaiting approval to delete', unknown: 'No class: for the user to say' };
