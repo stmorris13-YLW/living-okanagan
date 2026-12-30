@@ -477,9 +477,9 @@ def skirt_edges(mesh, g, bx, hf, depth, mat, lakes=(), reach=.5, cell=None, alon
             V[0::4] = np.column_stack([a, za, 0 * za]); V[1::4] = np.column_stack([b, zb, 0 * zb]); V[2::4] = np.column_stack([a, banks.foot(za, at, depth), 0 * za]); V[3::4] = np.column_stack([b, banks.foot(zb, at, depth), 0 * zb])
             o = np.arange(n) * 4; M = np.tile([mat, 128, 0, 0], (4 * n, 1)); M[np.repeat(banks.cliff(za, zb, at), 4), 0] = MAT[banks.STONE]; mesh.add(V, M, np.column_stack([o, o + 2, o + 1, o + 1, o + 2, o + 3]))
 
-def known_lakes(wt):
-    """the pieces of water in a tile whose level the city knows, each with that level"""
-    return [(q, W_ITEMS[k][1]) for q, k in wt if lake_level(W_ITEMS[k][3]) is not None]
+def known_lakes(wt, oc):
+    """the pieces of water in a tile whose level the city knows, each with that level; `oc`: the big water there, a lake too where the city has its beaches"""
+    return [(q, W_ITEMS[k][1]) for q, k in wt if lake_level(W_ITEMS[k][3]) is not None] + ([(oc, LAKE_LEVEL)] if SHORE is not None and not oc.is_empty else [])
 def running(x, n, z):
     """the water of a creek at its surveyed level, and never over its banks; z where it was not surveyed"""
     x, n, z = (np.asarray(v, float) for v in (x, n, z))
@@ -550,11 +550,16 @@ def ground_tile(tx, ty):
     for c, q in cover_: drape(base, q, cells, ct, MAT[c], lie, rnd=shut if c == 'wood' else 0, halve=fine_g)
     low = SHORE.bed if sandy and not fine_g else lie
     for q, k in beds: drape(base, q, cells, ct, MAT['beach'], low, rnd=k, halve=fine_g)
-    cut_ = (lambda a, b: SHORE.cut(a, b, finer.STEP if fine_g else 1)) if SHORE is not None else None; top_ = lie if fine_g and SHORE is not None else height      # over finer ground a wall ends at the ground as it is drawn
-    walls = lambda g, f, on=None: skirt_edges(base, g, bx, f, 7, MAT['seawall'], known_lakes(wt), along=on, cut=cut_)
-    if beds and SHORE.stood.intersects(bx):      # ground on a wall beside the bed of a beach: the outer edge of each at its own height, and a wall between the two, down to that bed
-        bank, rim, foot = beach.rims(land, [q for q, _ in beds], SHORE.stood); walls(dry, top_, bank); walls(dry, low, rim); walls(land, top_, foot)
-    else: walls(dry, top_)
+    def walls(base, parts):
+        """the walls round this ground. By the shores of a lake they come last, when the streets have had their way with it, and end at the ground as it was drawn"""
+        if SHORE is None: return skirt_edges(base, dry, bx, height, 7, MAT['seawall'], known_lakes(wt, oc))
+        i = np.concatenate(base.i).reshape(-1, 3) if base.n else np.zeros((0, 3), 'i8'); i = i[np.concatenate(base.a)[i[:, 0], 0] != MAT['pier']] if len(i) else i      # not at the deck of a dock
+        seen = lay.tops(np.concatenate(base.v), i) if len(i) else lambda x, n, z: z; lakes = known_lakes(wt, oc)
+        wall = lambda g, f, on=None: skirt_edges(base, g, bx, lambda x, n: seen(x, n, f(x, n)), 7, MAT['seawall'], lakes, along=on, cut=lambda a, b: SHORE.cut(a, b, parts))
+        if beds and low is not lie and not SHORE.stood.is_empty and SHORE.stood.distance(bx) < beach.RUN + beach.FADE:      # by a wall the bed of a beach is lower than the ground: the outer edge of each at its own height, and a wall between the two, down to that bed
+            bank, rim, foot = beach.rims(land, [q for q, _ in beds], SHORE.stood); wall(dry, lie, bank); wall(dry, low, rim); wall(land, lie, foot)
+        else: wall(dry, lie)
+    if SHORE is None: walls(base, 0)
     if sandy:      # the shallows: the same bed again, for the water that lies over it, and as much of the beach as it may come up
         wash = shapely.intersection(shapely.intersection(SHORE.own.simplify(1.0).buffer(16, quad_segs=4), bx), land)
         rocky = shapely.intersection(wash, shapely.union_all([stony_[i].buffer(20) for i in STONES.query(bx.buffer(20), predicate='intersects')] + [Polygon()])) if stony_ else Polygon()
@@ -647,6 +652,7 @@ def ground_tile(tx, ty):
             ribbon(st, p, w, mat, z + 0.05, info, cap=False)
     if LAY and not fine_g and (len(LAY) < 2 or box(*LAY[1]).contains(bx)) and built_up(ov_, rd_): base, ov_, rd_ = settle(base, ov_, rd_, x0, n0, LAY[0])
     elif EASE and not fine_g: base, ov_, rd_ = settle(base, ov_, rd_, x0, n0, None, EASE)
+    if SHORE is not None: walls(base, finer.STEP if fine_g else 1 if LAY or EASE else 0)
     S_ = {**secs('b', base, x0 + 500, n0 + 500, True), **secs('o', ov_, x0 + 500, n0 + 500), **(secs('r', rd_, x0 + 500, n0 + 500) if town else {}), **secs('s', st, x0 + 500, n0 + 500), **secs('w', wa, x0 + 500, n0 + 500, True), **(secs('h', sh_, x0 + 500, n0 + 500, True) if sandy else {})}
     if not S_: return None
     write(f'{OUT}/g/{tx}_{ty}.bin', {}, S_)
@@ -660,7 +666,7 @@ def far_tile(tx, ty):
     if land.is_empty and inl.is_empty: return None
     cells = grid_cells(x0, n0, SZ, 32); ct = STRtree(cells); base, ov_, st, wa = Mesh(), Mesh(), Mesh(), Mesh()
     for c, q in covered(land, bx, 14): drape(base, q, cells, ct, MAT[c], coarse, rnd=shut if c == 'wood' else 0)
-    skirt_edges(base, land, bx, coarse, 7, MAT['seawall'], known_lakes(wt), 8, SZ / 32)      # the shore is simplified by up to 6 m here
+    skirt_edges(base, land, bx, coarse, 7, MAT['seawall'], known_lakes(wt, oc), 8, SZ / 32)      # the shore is simplified by up to 6 m here
     for q, k in wt:
         if q.area < 3000: continue
         hf = surface(W_ITEMS[k][1])

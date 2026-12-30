@@ -58,6 +58,15 @@ def test_no_sand_is_left_dry_before_a_wall():
     f = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25); before = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25); f.stand(box(0, -300, 90, -60), LAKE, lambda x, n: np.full(x.shape, 103.0)); low = LEVEL - .8; drawn = B.under([SAND], LAKE)
     x, n = np.meshgrid(np.linspace(-45, -.5, 40), np.linspace(-110, -60 - B.ENDS - 4, 30)); m = shapely.contains_xy(drawn, x, n); x, n = x[m], n[m]; assert (before(x, n) > low).any(), 'nothing to put right'; assert f.bed(x, n).max() < low - .5, f.bed(x, n).max()
     x, n = np.meshgrid(np.linspace(-45, -.5, 40), np.linspace(-56, 59, 40)); assert abs(f.bed(x, n) - before(x, n)).max() < .1, 'the beach lost its bed'
+    x, n = np.full(9, -8.), np.linspace(-100, -78, 9); assert np.allclose(before(x, n) - f.bed(x, n), 3, atol=.1), '18 m from the sand the bed is 3 m lower'
+def test_the_bed_never_rises_with_the_lawn():
+    f, old = walled(); x, n = np.meshgrid(np.linspace(-60, 60, 60), np.linspace(-320, 60, 90)); assert (f.bed(x, n) - B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25)(x, n)).max() < .2
+def test_a_wall_over_the_maps_own_squares_is_cut_where_they_bend():
+    from lay import Ground
+    H = 100 + np.random.default_rng(2).uniform(0, 3, (40, 40)); f = B.Fine([], LAKE, LEVEL, lambda boxes: [], H, 0., 0., 31.25); g = Ground(H, 0., 0., 31.25); a, b = np.array([[120.3, 130.2]]), np.array([[700.1, 811.]])
+    off = lambda z, q, r: max(abs(z(*(q + (r - q) * t).T) - (z(*q.T) * (1 - t) + z(*r.T) * t)).max() for t in np.linspace(0, 1, 9)); assert off(g.drawn, *f.cut(a, b)) > .1 and off(g.drawn, *f.cut(a, b, 1)) < 1e-6; n = len(f.cut(a, b)[0]); assert n == 1 + sum(int(b[0, k] // 31.25) - int(a[0, k] // 31.25) for k in (0, 1)), n
+def test_no_wall_between_ground_and_bed_away_from_the_park():
+    foot = B.rims(box(0, 0, 50, 100), [box(-40, 0, 0, 100)], box(0, 0, 45, 30))[2]; assert abs(foot.length - 31) < .2, foot.length
 def test_a_wall_follows_finer_ground_too():
     from finer import Patch, STEP
     f = B.Fine([], LAKE, LEVEL, lambda boxes: [], np.full((64, 64), 103.0), 0.0, 0.0, 31.25); rng = np.random.default_rng(1); p = Patch((0, 0, 0, 0), lambda x, n: 110 + 8 * np.sin(x / 17) * np.cos(n / 13), lambda x, n: np.full(np.shape(x), 103.0)); a, b = np.array([[120.3, 130.2], [700.1, 811.]]), np.array([[700.1, 811.], [640., 200.]])

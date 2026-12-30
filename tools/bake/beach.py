@@ -162,10 +162,10 @@ class Fine:
                     if t.any(): s.bed_[k] = np.round((s.bed_[k] - SINK * t) * 16) / 16
         s.z, s.bed_ = np.array(s.z), np.array(s.bed_); s.zone = shapely.union(s.zone, land.buffer(FADE)); s.stood = shapely.union(s.stood, land)
     def bed(s, x, n): return s(x, n, s.bed_)
-    def cut(s, a, b, parts=1):
+    def cut(s, a, b, parts=0):
         """the edges a to b, cut wherever the ground bends under them: on the lines of the map's squares, and in finer ones on theirs and
         on the diagonals they are folded along. A wall drawn straight from corner to corner leaves a slit between it and the ground.
-        `parts`: as for squares(); where a tile is drawn finer, each of the parts is folded too"""
+        `parts`: how many the tile draws the map's own squares in, a side, if it shows them folded; none, and they are cut on their lines alone"""
         A, B = [], []; fine = lambda p: s.at[s.cell(p[..., 0], p[..., 1])[3], s.cell(p[..., 0], p[..., 1])[2]] >= 0
         def at(lines):      # where the edge meets the lines of a family: x, n or x + n a whole number of steps
             t = [np.zeros(0)]
@@ -175,7 +175,7 @@ class Fine:
         folded = lambda o, d, h: at([(o[0], d[0], h), (o[1], d[1], h), (o.sum(), d.sum(), h)])
         for p, q in zip(np.asarray(a, 'f8'), np.asarray(b, 'f8')):
             o, d = p - [s.x0, s.n0], q - p; t = np.unique(np.clip(np.r_[0, at([(o[0], d[0], s.c), (o[1], d[1], s.c)]), 1], 0, 1)); m = (t[1:] + t[:-1]) / 2; f = fine(p + d * m[:, None])
-            for w, k in ((folded(o, d, s.c / K), f), (folded(o, d, s.c / parts) if parts > 1 else np.zeros(0), ~f)): w = w[(w > 0) & (w < 1)]; m = np.r_[m, w[k[np.clip(np.searchsorted(t, w) - 1, 0, len(f) - 1)]]]
+            for w, k in ((folded(o, d, s.c / K), f), (folded(o, d, s.c / parts) if parts else np.zeros(0), ~f)): w = w[(w > 0) & (w < 1)]; m = np.r_[m, w[k[np.clip(np.searchsorted(t, w) - 1, 0, len(f) - 1)]]]
             t = np.unique(np.r_[t, m[len(f):]]); t = t[np.r_[True, np.diff(t) > 1e-6]]; t[-1] = 1.0; r = p + d * t[:, None]; r[-1] = q; A.append(r[:-1]); B.append(r[1:])
         return np.concatenate(A), np.concatenate(B)
     def cell(s, x, n): fx = np.clip((np.asarray(x, 'f8') - s.x0) / s.c, 0, s.g.shape[1] - 1.001); fn = np.clip((np.asarray(n, 'f8') - s.n0) / s.c, 0, s.g.shape[0] - 1.001); return fx, fn, fx.astype(int), fn.astype(int)
