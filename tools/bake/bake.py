@@ -149,7 +149,7 @@ SEEN = golf.unmapped(L.get('golf', []), [golf.rounded(to_local(shapely.geometry.
 GOLF = ('rough', 'fairway', 'tee', 'green', 'bunker')
 # The beaches of a lake (bake.json "beaches"): their true slope, and the bed below them, in finer squares (beach.py). A city may
 # know more of its shore than the map does, in cities/<id>/bake/waterfront.py: CONTOURS(geo, boxes) -> [(line, metres above the sea)],
-# PARKS(geo), LAWNS(geo) and SANDS(geo) -> [(outline, name)] and SHORES(geo) -> [(outline of a park, how deep its band of beach is, 0 sand or 1 stones, name)].
+# PARKS(geo), LAWNS(geo) and SANDS(geo) -> [(outline, name)], WALLED(geo) -> [(outline, heights(x, n))] a park that ends at a wall above the lake, and SHORES(geo) -> [(outline of a park, how deep its band of beach is, 0 sand or 1 stones, name)].
 SHORE, STONES = None, []
 if BAKE.get('beaches') and LAKE_LEVEL is not None and ocean:
     hs_ = hook('waterfront'); mine = lambda f: [(to_local(r[0]).buffer(0), *r[1:]) for r in getattr(hs_, f)(GEO)] if hasattr(hs_, f) else []
@@ -163,6 +163,7 @@ if BAKE.get('beaches') and LAKE_LEVEL is not None and ocean:
             if p.area > 25: L['area'].append((p, 'beach', n, 'shingle' if kind else '')); (stony_ if kind else soft_).append(p)
     lines_ = lambda boxes: [(to_local(g), e) for g, e in hs_.CONTOURS(GEO, [tuple(float(v) for v in (*inv(b[0], b[1]), *inv(b[2], b[3]))) for b in boxes])] if hasattr(hs_, 'CONTOURS') else []
     sands_ = soft_ + stony_; STONES = STRtree(stony_); SHORE = beach.Fine(sands_, big_ocean, LAKE_LEVEL, lines_, HG, GX0, GN0, CELL, coarse)
+    for g, known_ in mine('WALLED'): SHORE.stand(g, big_ocean, known_)
     bed_ = [beach.under(soft_, big_ocean), beach.under(stony_, big_ocean)]; BEDS = [(p, k) for k, g in enumerate((bed_[0], shapely.difference(bed_[1], bed_[0]))) for p in beach.polygons(g)]
     firm_ = [g for g, c, _, _ in L['area'] if c in ('scrub', 'wetland', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'turf', 'playground', 'pool', *GOLF[1:])]; fm_ = STRtree(firm_)      # what the sand between a beach and the water does not cover
     GAPS = [(p, k) for k, l in enumerate((soft_, stony_)) for q in l for p in beach.polygons(beach.joined(q, big_ocean, [firm_[i] for i in fm_.query(q.buffer(10), predicate='intersects')]))]; bd_tree, gp_tree = STRtree([b[0] for b in BEDS]), STRtree([b[0] for b in GAPS])
@@ -454,8 +455,9 @@ def bent(a, b, also=None, cell=None):
                 u, v = (p[i] - o) / s, (q[i] - o) / s; t += [(k - u) / (v - u) for k in range(math.ceil(min(u, v)), math.floor(max(u, v)) + 1) if abs(v - u) > 1e-9]
         t = np.unique(np.clip(t, 0, 1)); t = t[np.r_[True, np.diff(t) > 1e-6]]; t[-1] = 1.0; w = p + (q - p) * t[:, None]; A.append(w[:-1]); B.append(w[1:])
     return np.concatenate(A), np.concatenate(B)
-def skirt_edges(mesh, g, bx, hf, depth, mat, lakes=(), reach=.5, cell=None):
-    """a wall under the edges of g, `depth` metres deep. Beside `lakes`, (shape, level), its top follows the ground, its foot is under the water, and a high one is bare stone (banks.py)"""
+def skirt_edges(mesh, g, bx, hf, depth, mat, lakes=(), reach=.5, cell=None, along=None, cut=None):
+    """a wall under the edges of g, `depth` metres deep. Beside `lakes`, (shape, level), its top follows the ground, its foot is under the water, and a high one is bare stone (banks.py).
+    `along` a line: only the edges on it. `cut` cuts the edges where the ground bends"""
     x0, n0, x1, n1 = bx.bounds
     for p in polys(g):
         for r in [p.exterior] + list(p.interiors):
@@ -466,15 +468,18 @@ def skirt_edges(mesh, g, bx, hf, depth, mat, lakes=(), reach=.5, cell=None):
             k = np.where(~on)[0]
             if not len(k): continue
             a, b = c[k], c[k + 1]
+            if along is not None: a, b = beach.upon(a, b, along)
+            if not len(a): continue
+            if cut is not None: a, b = cut(a, b)
             if len(lakes): a, b = bent(a, b, ~np.isnan(banks.beside(a, b, lakes, reach)), cell); at = banks.beside(a, b, lakes, reach)
             else: a, b = bent(a, b) if RUNS else (a, b); at = np.full(len(a), np.nan)
             za, zb = hf(a[:, 0], a[:, 1]), hf(b[:, 0], b[:, 1]); n = len(a); V = np.empty((4 * n, 4)); V[:, 3] = 0
             V[0::4] = np.column_stack([a, za, 0 * za]); V[1::4] = np.column_stack([b, zb, 0 * zb]); V[2::4] = np.column_stack([a, banks.foot(za, at, depth), 0 * za]); V[3::4] = np.column_stack([b, banks.foot(zb, at, depth), 0 * zb])
             o = np.arange(n) * 4; M = np.tile([mat, 128, 0, 0], (4 * n, 1)); M[np.repeat(banks.cliff(za, zb, at), 4), 0] = MAT[banks.STONE]; mesh.add(V, M, np.column_stack([o, o + 2, o + 1, o + 1, o + 2, o + 3]))
 
-def known_lakes(wt):
-    """the pieces of water in a tile whose level the city knows, each with that level"""
-    return [(q, W_ITEMS[k][1]) for q, k in wt if lake_level(W_ITEMS[k][3]) is not None]
+def known_lakes(wt, oc):
+    """the pieces of water in a tile whose level the city knows, each with that level; `oc`: the big water there, a lake too where the city has its beaches"""
+    return [(q, W_ITEMS[k][1]) for q, k in wt if lake_level(W_ITEMS[k][3]) is not None] + ([(oc, LAKE_LEVEL)] if SHORE is not None and not oc.is_empty else [])
 def running(x, n, z):
     """the water of a creek at its surveyed level, and never over its banks; z where it was not surveyed"""
     x, n, z = (np.asarray(v, float) for v in (x, n, z))
@@ -543,12 +548,22 @@ def ground_tile(tx, ty):
         cover_ = [(k, g) for c, q in cover_ for k, g in ([*((k, shapely.intersection(q, g)) for k, g in kinds.items()), ('commercial', shapely.intersection(q, paved)), ('land', shapely.difference(q, QUARTERS))] if c == 'land' else [(c, q)]) if not g.is_empty]
         if YARDS is not None: cover_ = [(k, g) for c, q in cover_ for k, g in ([('residential', shapely.intersection(q, YARDS)), (c, shapely.difference(q, YARDS))] if c == 'commercial' else [(c, q)]) if not g.is_empty]
     for c, q in cover_: drape(base, q, cells, ct, MAT[c], lie, rnd=shut if c == 'wood' else 0, halve=fine_g)
-    for q, k in beds: drape(base, q, cells, ct, MAT['beach'], lie, rnd=k, halve=fine_g)
-    skirt_edges(base, dry, bx, height, 7, MAT['seawall'], known_lakes(wt))
+    low = SHORE.bed if sandy and not fine_g else lie
+    for q, k in beds: drape(base, q, cells, ct, MAT['beach'], low, rnd=k, halve=fine_g)
+    def walls(base, parts):
+        """the walls round this ground. By the shores of a lake they come last, when the streets have had their way with it, and end at the ground as it was drawn"""
+        if SHORE is None: return skirt_edges(base, dry, bx, height, 7, MAT['seawall'], known_lakes(wt, oc))
+        i = np.concatenate(base.i).reshape(-1, 3) if base.n else np.zeros((0, 3), 'i8'); i = i[np.concatenate(base.a)[i[:, 0], 0] != MAT['pier']] if len(i) else i      # not at the deck of a dock
+        seen = lay.tops(np.concatenate(base.v), i) if len(i) else lambda x, n, z: z; lakes = known_lakes(wt, oc)
+        wall = lambda g, f, on=None: skirt_edges(base, g, bx, lambda x, n: seen(x, n, f(x, n)), 7, MAT['seawall'], lakes, along=on, cut=lambda a, b: SHORE.cut(a, b, parts))
+        if beds and low is not lie and not SHORE.stood.is_empty and SHORE.stood.distance(bx) < beach.RUN + beach.FADE:      # by a wall the bed of a beach is lower than the ground: the outer edge of each at its own height, and a wall between the two, down to that bed
+            bank, rim, foot = beach.rims(land, [q for q, _ in beds], SHORE.stood); wall(dry, lie, bank); wall(dry, low, rim); wall(land, lie, foot)
+        else: wall(dry, lie)
+    if SHORE is None: walls(base, 0)
     if sandy:      # the shallows: the same bed again, for the water that lies over it, and as much of the beach as it may come up
         wash = shapely.intersection(shapely.intersection(SHORE.own.simplify(1.0).buffer(16, quad_segs=4), bx), land)
         rocky = shapely.intersection(wash, shapely.union_all([stony_[i].buffer(20) for i in STONES.query(bx.buffer(20), predicate='intersects')] + [Polygon()])) if stony_ else Polygon()
-        for q, k in beds + [(rocky, 1), (shapely.difference(wash, rocky), 0)]: drape(sh_, q, cells, ct, k, lie, rnd=SHORE.out, halve=fine_g)
+        for q, k, f in [(q, k, low) for q, k in beds] + [(rocky, 1, lie), (shapely.difference(wash, rocky), 0, lie)]: drape(sh_, q, cells, ct, k, f, rnd=SHORE.out, halve=fine_g)
     po = pr.difference(land).buffer(0)
     pz = lambda x, n: np.maximum(height(x, n), 2.5 if SHORE is None else LAKE_LEVEL + .9)      # a dock stands clear of a full lake
     for d, up in decks.decks(po, pz, [(q, W_ITEMS[k][1]) for q, k in wt if W_ITEMS[k][3] in BAKE.get('docks', []) and isinstance(W_ITEMS[k][1], float)]):
@@ -637,6 +652,7 @@ def ground_tile(tx, ty):
             ribbon(st, p, w, mat, z + 0.05, info, cap=False)
     if LAY and not fine_g and (len(LAY) < 2 or box(*LAY[1]).contains(bx)) and built_up(ov_, rd_): base, ov_, rd_ = settle(base, ov_, rd_, x0, n0, LAY[0])
     elif EASE and not fine_g: base, ov_, rd_ = settle(base, ov_, rd_, x0, n0, None, EASE)
+    if SHORE is not None: walls(base, finer.STEP if fine_g else 1 if LAY or EASE else 0)
     S_ = {**secs('b', base, x0 + 500, n0 + 500, True), **secs('o', ov_, x0 + 500, n0 + 500), **(secs('r', rd_, x0 + 500, n0 + 500) if town else {}), **secs('s', st, x0 + 500, n0 + 500), **secs('w', wa, x0 + 500, n0 + 500, True), **(secs('h', sh_, x0 + 500, n0 + 500, True) if sandy else {})}
     if not S_: return None
     write(f'{OUT}/g/{tx}_{ty}.bin', {}, S_)
@@ -650,7 +666,7 @@ def far_tile(tx, ty):
     if land.is_empty and inl.is_empty: return None
     cells = grid_cells(x0, n0, SZ, 32); ct = STRtree(cells); base, ov_, st, wa = Mesh(), Mesh(), Mesh(), Mesh()
     for c, q in covered(land, bx, 14): drape(base, q, cells, ct, MAT[c], coarse, rnd=shut if c == 'wood' else 0)
-    skirt_edges(base, land, bx, coarse, 7, MAT['seawall'], known_lakes(wt), 8, SZ / 32)      # the shore is simplified by up to 6 m here
+    skirt_edges(base, land, bx, coarse, 7, MAT['seawall'], known_lakes(wt, oc), 8, SZ / 32)      # the shore is simplified by up to 6 m here
     for q, k in wt:
         if q.area < 3000: continue
         hf = surface(W_ITEMS[k][1])
