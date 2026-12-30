@@ -84,8 +84,8 @@ export function cardFor(l: Poi[], name: string, x: number, z: number, near = 500
   let best: Poi | null = null, d = near; if (name) for (const p of l) if (p.card && p.n === name) { const q = Math.hypot(p.x - x, p.z - z); if (q <= d) { d = q; best = p; } } return best;
 }
 /** The card of a landmark from the city's own list. One that does not say so in "shape" is taken at the word of its text: that its shape is a reading, not a survey, or that something else there is representative, is said beside its kind too. */
-export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null): PlaceCard {
-  const told = `${m.about ?? ''} ${m.drawn ?? ''}`; return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(told) ? 'representative' : /\brepresentative\b/i.test(told) ? 'partly' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, lies: m.lies, from: m.link ? [m.link] : undefined };
+export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null, rocks?: City['rocks']): PlaceCard {
+  const told = `${m.about ?? ''} ${m.drawn ?? ''}`; return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(told) ? 'representative' : /\brepresentative\b/i.test(told) ? 'partly' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, lies: m.lies, ...(m.rock ? { rows: [['Rock', m.rock]] } : {}), from: m.link || m.rock ? [...(m.link ? [m.link] : []), ...(m.rock && rocks ? [rocks] : [])] : undefined };
 }
 /** The card of a place that two lists tell of: what the first says goes first, and nothing the second knows is left out. */
 export function both(a: PlaceCard, b: PlaceCard): PlaceCard {

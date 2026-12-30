@@ -128,6 +128,7 @@
           ["Lake Country", "https://www.lakecountry.bc.ca/services/roads-sidewalks/construction-updates"], ["Summerland", "https://www.summerland.ca/city-services/works-and-utilities-department/roads"], ["Peachland", "https://www.peachland.ca/services/roads"], ["Coldstream", "https://www.coldstream.ca/community-services/public-works-utilities/roads-drainage"]] }
     ]
   },
+  "rocks": ["Bedrock geology, Province of British Columbia (a coarse map)", "https://catalogue.data.gov.bc.ca/dataset/bedrock-geology"],
   "transit": [
     {
       "id": "bct",
