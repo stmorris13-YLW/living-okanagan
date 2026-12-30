@@ -41,11 +41,11 @@ describe('a press whose list comes late', () => {
   /** a press at 0: the list comes after `after` ms, `lies` is what is there without it, and `moved` is when the visitor does something else */
   const press = async (after: number | null, o: { lies?: boolean; tree?: boolean; moved?: number } = {}) => {
     vi.useFakeTimers(); const log: string[] = []; let open = false, t = 0; const has = () => after === null || t >= after, tick = setInterval(() => { t += 100; }, 100);
-    const p = pressed(after === null ? null : new Promise((r) => setTimeout(r, after)), { open: () => { open = !!o.lies || (has() && o.tree !== false); log.push(open ? 'opened' : 'nothing'); }, empty: () => !open, still: () => o.moved === undefined || t < o.moved, found: () => has() && o.tree !== false, looking: () => log.push('looking') });
+    const p = pressed(after === null ? null : new Promise((r) => setTimeout(r, after)), { open: () => { open = !!o.lies || (has() && o.tree !== false); log.push(open ? 'opened' : 'nothing'); }, empty: () => !open, still: () => o.moved === undefined || t < o.moved, found: () => has() && o.tree !== false, looking: () => log.push('looking'), none: () => log.push('none') });
     await vi.advanceTimersByTimeAsync(10000); await p; clearInterval(tick); vi.useRealTimers(); return log;
   };
   it('opens at once with the list, and after a short wait too', async () => { expect(await press(null)).toEqual(['opened']); expect(await press(500)).toEqual(['opened']); });
   it('says that it looks, and opens the tree when the list has come', async () => { expect(await press(5000)).toEqual(['nothing', 'looking', 'opened']); });
-  it('keeps what else lay there, and opens nothing where no tree stands', async () => { expect(await press(5000, { lies: true })).toEqual(['opened']); expect(await press(5000, { tree: false })).toEqual(['nothing', 'looking']); });
+  it('keeps what else lay there, and says so where no tree stands', async () => { expect(await press(5000, { lies: true })).toEqual(['opened']); expect(await press(5000, { tree: false })).toEqual(['nothing', 'looking', 'none']); });
   it('leaves a visitor alone who has gone on', async () => { expect(await press(5000, { moved: 3000 })).toEqual(['nothing', 'looking']); expect(await press(5000, { moved: 500 })).toEqual([]); });
 });
