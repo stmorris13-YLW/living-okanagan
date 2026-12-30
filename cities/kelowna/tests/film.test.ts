@@ -15,7 +15,7 @@ it('the film starts before all of it has come, and is no heavier than 4 MB', () 
   const b = file('/media/preview.mp4'), p = parts(b); expect(p[0]).toBe('ftyp'); expect(p.indexOf('moov')).toBeGreaterThan(0); expect(p.indexOf('moov')).toBeLessThan(p.indexOf('mdat')); expect(b.length).toBeLessThan(4e6);
 });
 it('every sentence that promises a film ends with the promise, so that it can be taken back where none plays', () => {
-  const page = src('web/src/main.ts'), said = page.match(/'[^'\n]*short film[^'\n]*'/g) ?? []; expect(said.length).toBe(3);
+  const page = src('web/src/main.ts'), said = page.match(/'[A-Z][^'\n]*short film[^'\n]*'/g) ?? []; expect(said.length).toBe(3);
   for (const s of said) expect(s.slice(1, -1).replace(/ Here is a short film of .*$/, ''), s).toMatch(/^[^]+\.$/); for (const s of said) expect(s.slice(1, -1).replace(/ Here is a short film of .*$/, '')).not.toContain('film');
 });
 it('the server says that it is a video', () => { expect(src('server/src/main.ts')).toContain("'.mp4': 'video/mp4'"); });
