@@ -4,11 +4,11 @@
 |---|---|
 | Task | the map release with the shore at Kinsmen Park and along Knox Mountain: build the whole map, compare it with the live one, correct two cards, and show the user the result before anything is published |
 | Status | complete |
-| Branch | `claude/shorerelease-close`, for the role given back; the release was on `claude/kinsmen-knox-release` |
+| Branch | `claude/q083-accepted`, for the acceptance written down; the release was on `claude/kinsmen-knox-release`, the role given back on `claude/shorerelease-close` |
 | Owner | the session `session_01VtiR9S6BsxU6hh634NPs27` |
 | Owns | none |
 | Interfaces | `lay.tops` in the bake looks for the ground up to 12 m off its expected height, 1.5 before |
-| On main | all of it (pull requests 96 and 101) |
+| On main | all of it (pull requests 96, 101 and 102) |
 | Kind | new |
 | Queue item | `Q083` |
 | Authorisation | the user, 30 December 2026: "Yes" to preparing the map release, with nothing published before they approve it; then, after the comparison and the pictures, "Do it" to this release: a pull request that names this workstream as map-release owner for this one map and, once they have merged it, publishing the map file and opening the release pull request, with the two cards. Q083 is the item it finishes. Not: a merge, which is the user's, or any other release |
@@ -24,5 +24,5 @@
 | Not done | none |
 | Reviewed | `e4a97e2`, by second-agent: the whole release is fit to merge. The file on `tiles` downloads as pinned and is the map that was reviewed, and every change of the coverage figures is explained; four words and figures in the documents, put right. The bake, the cards and the map itself were reviewed at `4854640` and have not changed since; before that a comparison with the live map found two stretches of wall 9 m above the ground at a creek, put right too |
 | Defects | 1.6 km of wall in 1504 end more than 15 cm under the ground, 2.3 m at worst (live: 194 km); 59 m stand above it, 0.5 m at worst (live: 277 km). About 31 m² of lawn at Kinsmen lies up to 13 cm under a full lake. Walls by creeks and small lakes of no known level: 44 km end above the water, 46 on the live map, but not the same ones: some 5.6 km do so newly and 7.5 km no longer, 31 m above at worst of those that were opened (live: 16 m there). Looked at in two of the three places named, where the bank looks no worse than on the live map. In the north of the outline of Kinsmen Park about 14 m² of the next beach still show at a full lake |
-| Decisions | whether Q083 is accepted, now that it is seen live |
+| Decisions | none. The user accepted Q083 on 30 December 2026, after the live site was shown to them |
 | Ready to integrate | done: the user merged pull request 101 on 30 December 2026; the role goes back to nobody with this |
