@@ -87,13 +87,19 @@ as it always could. A position older than three minutes goes, and nothing is ask
 
 **Tools on the map.** Each has a switch in `city.json`, and a city without it stays as it was. None sends anything to the server.
 - `"measure": {...}`: a distance, an area or the height of the ground (`web/src/ui/measure.ts`). While it is on it takes the presses on the map
-  before `main.ts` sees them. The object says where the ground was surveyed and how far off a height may be there and elsewhere.
+  before `main.ts` sees them. The object says where the ground was surveyed and how far off a height may be there and elsewhere. Under a distance stands
+  the shape of the ground along it (`web/src/ui/profile.ts`), from the same heights the map is drawn with; the bed of a lake is left blank.
 - `"hours": true`: the light by name, such as dawn or golden hour (`web/src/ui/hours.ts`), and a season shown by the sun of its middle. `Clock.now()`
   stays the real time, so what is live is never of the hour previewed; the bar at the foot says so.
 - `"flights": true`: flights over the region from `/city/flights.json` (`web/src/live/flights.ts`), fetched when Places is first opened. A flight is a
   list of views with one smooth curve through them. Whatever moves the map ends its hold, and the camera stays where it is.
 - `"postcard": true`: a picture of the view to save or hand on (`web/src/ui/postcard.ts`). The page keeps no frame, so `Engine.still()` draws one more
   at the size needed and puts the map back, also when it fails. A view that would tell where the visitor is makes no postcard. The address on it is the city's `home`, or without one that of the page.
+
+**Lists that come late.** What only some visitors look for is fetched when something first needs it: a layer switched on, a word typed in the search, a link. `Late` in
+`web/src/live/late.ts` does that, and `Outdoors.later` (`web/src/live/outdoors.ts`) says when for the places to stay (`stay`), the farm stands (a layer `farms`) and others. Photographs (`"photos": true`) come
+with the first card, and what the map knows of an area (`"coverage": true`, `web/src/live/coverage.ts`) with the first area picked under Places. That file is made by a script that compares the
+map with other surveys, and has to be made again with every map: a test of the city says so.
 
 `App.tool()` puts a tool's button by the compass, and `App.footed()` lets the page make room for its bar. **Saved views** (`web/src/ui/saved.ts`) are kept
 in the browser as `lb.views`: a name, a view, and perhaps the lasting id of a place. The visitor can save the list as a file and add it elsewhere.
@@ -160,18 +166,19 @@ Where things lie over one another, a click opens the first of these that is ther
 3. **A line of an overlay** (`line`), or a dot of one, within 6 pixels, or 13 for a finger, the nearest first, with its layer on. They are drawn over the city, so they come before what lies under them. Only a layer whose list says what its card is: highways, buses between towns, rail trails, airports, cycling routes and watersheds.
 4. **A planned building** (`planned`), if it stands before the one that is there today. Buildings are asked about closer than 5 m a pixel.
 5. **A building** (`building`), the first the eye meets. If a place with a card has its name, that card opens.
-6. **A written name** (`name`) of a place that has a card, within 5 pixels, or 15 for a finger. So a landmark without a building opens by its name.
-7. **A golf course** (`course`), pressed on anywhere inside its outline: the smallest there, closer than 14 m a pixel, with its layer on.
-8. **A trail** (`trail`), within 9 pixels, closer than 60 m a pixel, with its layer on.
+6. **A tree** (`tree`) of the city's own inventory, if it stands before the building behind it: closer than 0.8 m a pixel, with the Trees layer on. Only a city with `treelist` has them, and a tree that is not on the list opens nothing: its place and kind are the map's estimate.
+7. **A written name** (`name`) of a place that has a card, within 5 pixels, or 15 for a finger. So a landmark without a building opens by its name.
+8. **A golf course** (`course`), pressed on anywhere inside its outline: the smallest there, closer than 14 m a pixel, with its layer on.
+9. **A trail** (`trail`), within 9 pixels, closer than 60 m a pixel, with its layer on.
 
 Nothing there closes the card that is open. On a phone a press beside an open panel puts the panel away, and then opens only a mark or a vehicle. A double click follows a vehicle, or else moves closer.
 
 **Drawn, but not selectable:**
 
-- an overlay, that is a layer whose id begins with `o:`, whose list in `o/meta.json` gives it no `card`. In Kelowna those are the pipes: what may be told of them is an open question for the user (PD-05), so only the Layers panel speaks of them;
+- an overlay, that is a layer whose id begins with `o:`, whose list in `o/meta.json` gives it no `card`. In Kelowna those are the pipes: what may be told of them is an open question for the user (PD-05), so only the Layers panel speaks of them; and the edge of the farmland, whose name in that panel says all there is to say;
 - pictures on the land: `radar`, `wind`, `warmth`, `burned`;
 - ski `lifts` and `runs`: search opens their cards;
-- `traffic`, which is simulated, and `trees` and `clouds`;
+- `traffic`, which is simulated, and `clouds`;
 - the lines and areas that belong to an event, such as a closed road: its mark opens it;
 - the ground itself, streets, water, lamps, and the outlines of neighbourhoods. Streets and lakes have cards by search.
 
