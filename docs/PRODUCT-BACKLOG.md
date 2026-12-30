@@ -95,8 +95,8 @@ Search, navigation, layer management, identification, saved locations, measureme
 | [MAP-002](#map-002--central-layer-management-interface) | Central layer management interface | P0 | L | assessment first | in_progress |
 | [MAP-003](#map-003--universal-identify-and-information-panels) | Universal identify and information panels | P0 | L | assessment first | in_progress |
 | [MAP-004](#map-004--camera-presets-and-navigation) | Camera presets and navigation | P1 | M | autonomous | in_progress |
-| [MAP-005](#map-005--saved-locations-and-bookmarks) | Saved locations and bookmarks | P2 | M | autonomous | proposed |
-| [MAP-006](#map-006--distance-area-and-elevation-measurement) | Distance, area and elevation measurement | P2 | M | autonomous | proposed |
+| [MAP-005](#map-005--saved-locations-and-bookmarks) | Saved locations and bookmarks | P2 | M | autonomous | in_progress |
+| [MAP-006](#map-006--distance-area-and-elevation-measurement) | Distance, area and elevation measurement | P2 | M | autonomous | in_progress |
 | [MAP-007](#map-007--shareable-map-views-and-deep-links) | Shareable map views and deep links | P1 | M | autonomous | in_progress |
 | [MAP-008](#map-008--mobile-interaction-improvements) | Mobile interaction improvements | P1 | L | assessment first | proposed |
 | [MAP-009](#map-009--guided-map-exploration) | Guided map exploration | P2 | M | assessment first | proposed |
@@ -167,9 +167,9 @@ Historical maps, seasonal and day/night experiences, geographic comparisons, aut
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-041](#map-041--historical-map-time-machine) | Historical map time machine | P2 | XL | assessment first | proposed |
-| [MAP-042](#map-042--daynight-and-seasonal-experiences) | Day/night and seasonal experiences | P2 | L | autonomous | proposed |
+| [MAP-042](#map-042--daynight-and-seasonal-experiences) | Day/night and seasonal experiences | P2 | L | autonomous | in_progress |
 | [MAP-043](#map-043--historical-geographic-comparison) | Historical geographic comparison | P2 | L | assessment first | proposed |
-| [MAP-044](#map-044--automated-regional-flyovers) | Automated regional flyovers | P2 | M | autonomous | proposed |
+| [MAP-044](#map-044--automated-regional-flyovers) | Automated regional flyovers | P2 | M | autonomous | in_progress |
 | [MAP-045](#map-045--interactive-terrain-cross-sections) | Interactive terrain cross-sections | P3 | L | autonomous | proposed |
 | [MAP-046](#map-046--immersive-street-level-exploration) | Immersive street-level exploration | P3 | XL | human decision | proposed |
 | [MAP-047](#map-047--guided-regional-storytelling) | Guided regional storytelling | P2 | L | human decision | proposed |
@@ -209,7 +209,7 @@ MAP-060 and MAP-062 belong to E03 — Regional discovery, MAP-061 to E01 — Map
 | [MAP-060](#map-060--photographs-of-places) | Photographs of places | P1 | M | assessment first | proposed |
 | [MAP-061](#map-061--where-am-i) | Where am I | P1 | M | autonomous | in_progress |
 | [MAP-062](#map-062--places-to-eat-and-stay) | Places to eat and stay | P1 | L | assessment first | proposed |
-| [MAP-063](#map-063--postcard-of-a-view) | Postcard of a view | P2 | M | autonomous | proposed |
+| [MAP-063](#map-063--postcard-of-a-view) | Postcard of a view | P2 | M | autonomous | in_progress |
 | [MAP-064](#map-064--a-source-for-every-landmark) | A source for every landmark | P2 | M | autonomous | in_progress |
 
 ## Items
@@ -323,7 +323,7 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | Residents keep the places they care about and return to them. |
 | Scope | Save a place or a view with a name of one's own; rename, order and remove; export and import as a file. |
@@ -348,7 +348,7 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | People can answer "how far, how big, how high" on the map. |
 | Scope | Measure along a line, around an area, and the height at a point; metric first; copy the result. |
@@ -1243,7 +1243,7 @@ Accepted when:
 |---|---|
 | Epic | E06 — Digital twin experiences |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | The change of light and season is a pleasure in itself, and easy to reach. |
 | Scope | Better presentation of light and season controls, golden-hour and night views, seasonal suggestions. |
@@ -1292,7 +1292,7 @@ Accepted when:
 |---|---|
 | Epic | E06 — Digital twin experiences |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | A visitor sits back and sees the valley. |
 | Scope | Authored flights along the lake, the hills and themes; pause, skip and resume; respect for reduced motion. |
@@ -1776,7 +1776,7 @@ Accepted when:
 |---|---|
 | Epic | E06 — Digital twin experiences |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | A visitor takes home a picture of the view they found, and whoever receives it learns that the map exists. |
 | Scope | One button that makes a picture of the view without the controls, in an upright and a wide form, with the name of the place, the date and light shown, the credits, and the address of the map. Saved to the device, or handed to the phone's own share menu. |
