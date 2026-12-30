@@ -1,4 +1,4 @@
-import { defineAdapter, plain, ts, xmlAll, xmlText, distM } from '../../../../server/src/core/adapter.ts';
+import { defineAdapter, listOf, plain, ts, xmlAll, xmlText, distM } from '../../../../server/src/core/adapter.ts';
 import type { CityEvent } from '../../../../shared/model.ts';
 import { AIRPORT } from '../../../../server/src/adapters/air/_runways.ts';
 const BOS = AIRPORT!;
@@ -52,13 +52,13 @@ export default defineAdapter([
     intervalMs: 60e3,
     async poll(ctx) {
       const xml = await ctx.text('https://nasstatus.faa.gov/api/airport-status-information');
-      if (!/<AIRPORT_STATUS_INFORMATION>/.test(xml)) throw new Error('unexpected NAS status response');
+      if (!/<\/AIRPORT_STATUS_INFORMATION>/.test(xml)) throw new Error('unexpected NAS status response'); // half of it would read as "no delays"
       const ev = nasEvents(xml, 'BOS', 'Logan Airport', BOS);
       ctx.setEvents(ev);
       // the same site lists the programs FAA planners consider possible later today
       const plan = await ctx.json<any>('https://nasstatus.faa.gov/api/operations-plan').catch(() => undefined);
       const possible = ((plan?.terminalPlanned ?? []) as { event: string }[]).map((p) => plain(p.event).toLowerCase()).filter((e) => /\bbos\b/.test(e));
-      ctx.env('logan', { airport: 'BOS', delays: ev.map((e) => e.title), possible }, ts(xmlText(xml, 'Update_Time')), 'observed');
+      ctx.env('logan', { airport: 'BOS', delays: ev.map((e) => e.title), possible }, ts(xmlText(xml, 'Update_Time')), 'observed', Date.now() + 15 * 60e3);
     },
   },
   {
@@ -70,7 +70,7 @@ export default defineAdapter([
       if (!a?.datis) throw new Error('no D-ATIS for KBOS');
       const t = ts(a.updatedAt) ?? Date.now(), m = /(\d{2})(\d{2})Z/.exec(a.datis), o = new Date(t);
       let obs = m ? Date.UTC(o.getUTCFullYear(), o.getUTCMonth(), o.getUTCDate(), +m[1], +m[2]) : t; if (obs > t + 3600e3) obs -= 86400e3;
-      ctx.env('atis', { airport: 'KBOS', letter: a.code, ...atisRunways(a.datis), text: plain(a.datis, 900), updated: t }, obs, 'observed');
+      ctx.env('atis', { airport: 'KBOS', letter: a.code, ...atisRunways(a.datis), text: plain(a.datis, 900), updated: t }, obs, 'observed', obs + 3 * 3600e3);
     },
   },
   {
@@ -81,7 +81,7 @@ export default defineAdapter([
       if (!Array.isArray(list)) throw new Error('unexpected TFR list');
       const near = list.filter((x) => x.state === 'MA' || (x.facility === 'ZBW' && /,\s*(MA|RI|NH)\b/.test(x.description ?? '')));
       let shapes: any[] = [];
-      if (near.length) shapes = (await ctx.json<any>('https://tfr.faa.gov/geoserver/TFR/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=TFR:V_TFR_LOC&maxFeatures=300&outputFormat=application/json&srsname=EPSG:4326')).features ?? [];
+      if (near.length) shapes = listOf((await ctx.json<any>('https://tfr.faa.gov/geoserver/TFR/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=TFR:V_TFR_LOC&maxFeatures=300&outputFormat=application/json&srsname=EPSG:4326')).features, 'areas');
       const out: CityEvent[] = [];
       for (const x of near) {
         const f = shapes.find((s) => String(s.properties?.NOTAM_KEY ?? '').startsWith(x.notam_id + '-')), ring: [number, number][] | undefined = f?.geometry?.type === 'Polygon' ? f.geometry.coordinates[0] : f?.geometry?.coordinates?.[0]?.[0];
@@ -91,7 +91,7 @@ export default defineAdapter([
         const a = String(x.mod_abs_time ?? ''), t = a.length === 12 ? Date.UTC(+a.slice(0, 4), +a.slice(4, 6) - 1, +a.slice(6, 8), +a.slice(8, 10), +a.slice(10, 12)) : Date.now();
         out.push({
           id: 'faa-tfr:' + x.notam_id, kind: 'other', source: 'faa-tfr', title: `Temporary flight restriction: ${plain(x.description, 120)}`, detail: `FAA NOTAM ${x.notam_id}, ${String(x.type).toLowerCase()}`,
-          ...c, place: plain(x.description).split(',')[0], t, severity: x.type === 'VIP' ? 2 : 1, basis: 'scheduled', url: `https://tfr.faa.gov/tfr3/?page=detail_${x.notam_id.replace('/', '_')}`, props: { type: x.type, polygon: poly },
+          ...c, place: plain(x.description).split(',')[0], t, severity: x.type === 'VIP' ? 2 : 1, expires: Date.now() + 24 * 3600e3, basis: 'scheduled', url: `https://tfr.faa.gov/tfr3/?page=detail_${x.notam_id.replace('/', '_')}`, props: { type: x.type, polygon: poly },
         });
       }
       ctx.setEvents(out);
@@ -105,7 +105,7 @@ export default defineAdapter([
       const s = await ctx.text('https://aviationweather.gov/api/data/pirep?id=KBOS&distance=60&age=2&format=json');
       const list = s.trim() ? (JSON.parse(s) as any[]) : [], seen = new Map<string, CityEvent>();
       const INT: Record<string, string> = { LGT: 'light', MOD: 'moderate', SEV: 'severe', EXTM: 'extreme', 'LGT-MOD': 'light to moderate', 'MOD-SEV': 'moderate to severe' };
-      for (const p of list) {
+      for (const p of listOf(list, 'reports')) {
         if (p.lat == null || p.lon == null) continue;
         const raw = String(p.rawOb ?? '').replace(/^.*?(?=[A-Z0-9]{3,4} U?UA )/, ''), what: string[] = [];
         for (const i of [1, 2]) {

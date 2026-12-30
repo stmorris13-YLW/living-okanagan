@@ -16,6 +16,8 @@ export function wmo(code: number, cloud: number): Wx {
   return cloud >= 0.5 ? 'cloudy' : 'clear';
 }
 
+/** How long a value may stand once its feed has stopped, counted from its reading: weather as in the other cities, a forecast half a day. */
+const OLD = 3 * 3600e3, OLD_FORECAST = 12 * 3600e3, OLD_AIR = 4 * 3600e3, OLD_RADAR = 45 * 60e3;
 const OKTA: Record<string, number> = { CLR: 0, SKC: 0, NSC: 0, CAVOK: 0, FEW: 0.19, SCT: 0.44, BKN: 0.75, OVC: 1, VV: 1 };
 interface Obs {
   t: number; from: 'nws' | 'awc'; tempC?: number; dewC?: number; humidity?: number; windMps?: number; windDir?: number; gustMps?: number;
@@ -87,6 +89,7 @@ const weather = defineAdapter({
     const sky = !!o?.layers.length, low = band(0, 2000) ?? (sky ? 0 : pct(om?.cloud_cover_low)), mid = band(2000, 6000) ?? pct(om?.cloud_cover_mid), high = band(6000, 2e4) ?? pct(om?.cloud_cover_high);
     const cloud = sky ? Math.max(...o!.layers.map((l) => l.amount), mid ?? 0, high ?? 0) : pct(om?.cloud_cover);
     const sn = num(om?.snowfall), depth = num(om?.snow_depth);
+    const t = o?.t ?? ts(om.time)!;
     ctx.env('weather', clean({
       tempC: r(o?.tempC ?? om?.temperature_2m), feelsC: r((o && feels(o)) ?? om?.apparent_temperature), dewC: r(o?.dewC ?? om?.dew_point_2m),
       humidity: r(o?.humidity ?? rh(o?.tempC, o?.dewC) ?? om?.relative_humidity_2m, 0),
@@ -100,7 +103,7 @@ const weather = defineAdapter({
       text: o?.text ?? obsList.find((x) => x.text)?.text, isDay: om ? om.is_day === 1 : undefined,
       wx: o?.wx ?? (om ? wmo(om.weather_code, cloud ?? 0) : cloud !== undefined && cloud >= 0.5 ? 'cloudy' : 'clear'),
       sources: [o ? (o.from === 'nws' ? 'NWS KBOS observation' : 'KBOS METAR via aviationweather.gov') : undefined, om ? 'Open-Meteo current' + (o ? ' (upper cloud, precipitation, snow depth, gaps)' : '') : undefined].filter(Boolean),
-    }), o?.t ?? ts(om.time)!, o ? 'observed' : 'estimated');
+    }), t, o ? 'observed' : 'estimated', t + OLD);
   },
 });
 
@@ -136,14 +139,14 @@ const forecast = defineAdapter({
         if (row.maxC !== undefined) { days.set(date, { ...days.get(date), date, ...row, source: 'NWS climate record, Logan' }); climate = 'RCC-ACIS KBOS'; }
       }
     } catch (e: any) { ctx.log('climate record unavailable: ' + e.message); }
-    ctx.env('forecast', { hourly, historyDays: [...days.values()].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-10), sources: ['Open-Meteo', climate].filter(Boolean) }, now, 'estimated');
+    ctx.env('forecast', { hourly, historyDays: [...days.values()].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-10), sources: ['Open-Meteo', climate].filter(Boolean) }, now, 'estimated', now + OLD_FORECAST);
   },
 });
 
 /** Logan daily normals and records give "today is N° above normal" its baseline. */
 const normals = defineAdapter({
   id: 'climate-normals',
-  intervalMs: 12 * 3600e3,
+  intervalMs: 3600e3, // the figures of a day end an hour after it, so the next day's are asked for within that hour
   async poll(ctx) {
     const day = localDate(), md = day.slice(5);
     const q = (elems: unknown, extra: object) => ctx.json('https://data.rcc-acis.org/StnData?params=' + encodeURIComponent(JSON.stringify({ sid: 'BOSthr 9', elems, ...extra })), { timeoutMs: 40000 });
@@ -153,14 +156,14 @@ const normals = defineAdapter({
       { name: 'maxt', interval: [1, 0, 0], duration: 1, smry, smry_only: 1 }, { name: 'mint', interval: [1, 0, 0], duration: 1, smry: low, smry_only: 1 },
       { name: 'snow', interval: [1, 0, 0], duration: 1, smry, smry_only: 1 },
     ], { sdate: '1872-' + md, edate: `${+day.slice(0, 4) - 1}-${md}` });
-    const c = (f: any) => (/^-?[\d.]+$/.test(String(f)) ? r((+f - 32) / 1.8) : undefined), y = (d: any) => (d ? +String(d).slice(0, 4) : undefined);
+    const c = (f: any) => (/^-?[\d.]+$/.test(String(f)) ? r((+f - 32) / 1.8) : undefined), mm = (v: any) => (v === 'T' ? 0 : /^[\d.]+$/.test(String(v)) ? r(+v * 25.4) : undefined), y = (d: any) => (d ? +String(d).slice(0, 4) : undefined);
     const [, nx, nn, np, ns] = n.data[0], [hi, lo, sn] = rec.smry ?? [];
     ctx.env('normals', clean({
       date: day, station: 'Boston (NWS climate record since 1872)', highC: c(nx), lowC: c(nn),
-      precipMm: np === 'M' ? undefined : r(+np * 25.4), snowMm: ns === 'M' ? undefined : r(+ns * 25.4),
+      precipMm: mm(np), snowMm: mm(ns),
       recordHighC: c(hi?.[0]), recordHighYear: y(hi?.[1]), recordLowC: c(lo?.[0]), recordLowYear: y(lo?.[1]),
       recordSnowMm: sn?.[0] > 0 ? r(+sn[0] * 25.4) : undefined, recordSnowYear: sn?.[0] > 0 ? y(sn[1]) : undefined,
-    }), localTime(day + ' 00:00')!, 'historical');
+    }), localTime(day + ' 00:00')!, 'historical', localTime(day + ' 00:00')! + 25 * 3600e3); // what is normal for one day is not so for the next (25 h: the day the clocks go back)
   },
 });
 
@@ -169,7 +172,7 @@ const air = defineAdapter({
   intervalMs: 20 * 60e3,
   async poll(ctx) {
     const d = await ctx.json(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${CENTER.lat}&longitude=${CENTER.lon}&timeformat=unixtime&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,carbon_monoxide,aerosol_optical_depth,dust,uv_index,uv_index_clear_sky&hourly=uv_index&forecast_days=1&timezone=America%2FNew_York`);
-    const c = d.current, cat = (a: number) => ['Good', 'Moderate', 'Unhealthy for sensitive groups', 'Unhealthy', 'Very unhealthy', 'Hazardous'][a <= 50 ? 0 : a <= 100 ? 1 : a <= 150 ? 2 : a <= 200 ? 3 : a <= 300 ? 4 : 5];
+    const c = d.current, cat = (a: number | null | undefined) => (a == null ? undefined : ['Good', 'Moderate', 'Unhealthy for sensitive groups', 'Unhealthy', 'Very unhealthy', 'Hazardous'][a <= 50 ? 0 : a <= 100 ? 1 : a <= 150 ? 2 : a <= 200 ? 3 : a <= 300 ? 4 : 5]);
     let stations: { name: string; pollutant: string; aqi: number; category: string; t: number }[] = [], source = 'CAMS model via Open-Meteo', basis: 'observed' | 'estimated' = 'estimated', t = c.time * 1000;
     // AirNow's public hourly file: keyless, but a national file, so once an hour is plenty.
     let rows = ctx.cacheGet<typeof stations>('airnow');
@@ -191,9 +194,9 @@ const air = defineAdapter({
       const top = stations.reduce((m, x) => (x.aqi > m.aqi ? x : m));
       aqi = top.aqi; category = top.category; pm25Aqi = stations.find((x) => x.pollutant === 'PM2.5')?.aqi; source = 'EPA AirNow (Boston Metro), with CAMS model concentrations via Open-Meteo'; basis = 'observed'; t = top.t;
     }
-    ctx.env('air', clean({ aqi, category, pm25: c.pm2_5, pm10: c.pm10, ozone: c.ozone, no2: c.nitrogen_dioxide, pm25Aqi, dust: c.dust, aod: c.aerosol_optical_depth, unit: 'µg/m³', stations, sources: [source] }), t, basis);
+    ctx.env('air', clean({ aqi, category, pm25: c.pm2_5, pm10: c.pm10, ozone: c.ozone, no2: c.nitrogen_dioxide, pm25Aqi, dust: c.dust, aod: c.aerosol_optical_depth, unit: 'µg/m³', stations, sources: [source] }), t, basis, t + OLD_AIR);
     const max = Math.max(...(d.hourly?.uv_index ?? []).filter((v: any) => v != null));
-    ctx.env('uv', clean({ uv: c.uv_index, clearSky: c.uv_index_clear_sky, maxToday: Number.isFinite(max) ? max : undefined, source: 'CAMS model via Open-Meteo' }), c.time * 1000, 'estimated');
+    ctx.env('uv', clean({ uv: c.uv_index, clearSky: c.uv_index_clear_sky, maxToday: Number.isFinite(max) ? max : undefined, source: 'CAMS model via Open-Meteo' }), c.time * 1000, 'estimated', c.time * 1000 + OLD_AIR);
   },
 });
 
@@ -206,7 +209,7 @@ const radar = defineAdapter({
   async poll(ctx) {
     const d = await ctx.json('https://mesonet.agron.iastate.edu/data/gis/images/4326/USCOMP/n0q_0.json', { timeoutMs: 30000 });
     const t = ts(d.meta?.valid); if (!t) throw new Error('no radar valid time');
-    if (Date.now() - t > 45 * 60e3) throw new Error('radar composite is ' + Math.round((Date.now() - t) / 60e3) + ' minutes old');
+    if (Date.now() - t > OLD_RADAR) throw new Error('radar composite is ' + Math.round((Date.now() - t) / 60e3) + ' minutes old');
     const stamp = (x: number) => new Date(x).toISOString().replace(/\D/g, '').slice(0, 12);
     const tiles = (x: number) => `https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/ridge::USCOMP-N0Q-${stamp(x)}/{z}/{x}/{y}.png`;
     const image = (x: number) => `https://mesonet.agron.iastate.edu/cgi-bin/wms/nexrad/n0q-t.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=nexrad-n0q-wmst&STYLES=&SRS=EPSG:4326&BBOX=${BBOX.west},${BBOX.south},${BBOX.east},${BBOX.north}&WIDTH=560&HEIGHT=400&FORMAT=image/png&TRANSPARENT=TRUE&TIME=${new Date(x).toISOString().slice(0, 19)}Z`;
@@ -215,7 +218,7 @@ const radar = defineAdapter({
       provider: 'IEM NEXRAD composite (base reflectivity n0q)', url: image(t), tiles: tiles(t), tileScheme: 'xyz', tileZoom: [1, 10],
       bounds: BBOX, width: 560, height: 400, cors: { tiles: true, url: false }, frames, units: 'dBZ color table n0q',
       attribution: 'NEXRAD: NOAA/NWS, composite by Iowa Environmental Mesonet',
-    }, t);
+    }, t, 'observed', t + OLD_RADAR);
   },
 });
 
