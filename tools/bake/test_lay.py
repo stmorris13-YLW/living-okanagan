@@ -91,6 +91,7 @@ def test_a_wall_ends_at_the_ground_as_it_was_drawn():
     j, i = np.unravel_index(G.fold.argmax(), G.fold.shape); x, n = i * C, j * C; e = np.array([[x, n], [x + C, n], [x + C, n + C * .8], [x, n + C]]); v = np.column_stack([e, G.smooth(e[:, 0], e[:, 1]), np.zeros(4)]); V, A, I = lay.parted(v, np.zeros((4, 4), 'u1'), np.array([[0, 1, 2], [0, 2, 3]]), G)
     s = np.linspace(.02, .98, 25)[:, None]; p = e[2] * (1 - s) + e[3] * s; z = G.smooth(*p.T); t = lay.tops(V, I); assert abs(z - G.drawn(*p.T)).max() > .1 and abs(t(*p.T, z) - G.drawn(*p.T)).max() < .02
     assert (t(p[:, 0] + 500, p[:, 1], z) == z).all() and (t(*p.T, z + 9) == z + 9).all(), 'nothing drawn there, or something else'
+    assert abs(t(*p.T, z + 5) - G.drawn(*p.T)).max() < .02, 'on a cliff the drawn ground lies metres off'
 def test_a_wall_takes_no_height_from_far_off_or_from_a_sliver():
     v = np.array([[0, 0, 340, 0], [10, 0, 340, 0], [10, 10, 340, 0], [0, 10, 340, 0], [10, 2, 341, 0], [10.002, 5, 341, 0], [10, 8, 341, 0], [20, 0, 350, 0], [21, 0, 340, 0], [20, 10, 350, 0]], float); f = lay.tops(v, np.array([[0, 1, 2], [0, 2, 3], [4, 5, 6], [7, 8, 9]]))
     assert np.allclose(f([10.5, 10., 10.04], [5., 5., 5.], [340.9, 340.9, 340.9]), [340.9, 340, 340]), 'half a metre off, or a sliver'

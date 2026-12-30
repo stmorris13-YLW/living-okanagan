@@ -99,9 +99,9 @@ def eased(v, a, i, g, deep, ends=None):
     v = v.copy(); on = g.clear(v[:, 0], v[:, 1]); z = g.drawn(v[on, 0], v[on, 1])
     if ends is not None and len(ends): z = np.where((np.hypot(v[on, 0, None] - ends[:, 0], v[on, 1, None] - ends[:, 1]) < ends[:, 2]).any(1), np.maximum(z, v[on, 2]), z)
     v[on, 2] = z; return fitted(v, a, i, g, lambda low, high: low > deep, ON)
-def tops(v, i, reach=.05, most=1.5):
+def tops(v, i, reach=.05, most=6.):
     """the ground as it came out in the end, for the walls at its edge: f(x, n, z) gives how high it is drawn at a point, or within `reach` of it. Where a lawn and
-    a beach meet at two heights it is the one nearest to z, and z itself where nothing is drawn within `most` metres of that"""
+    a beach meet at two heights it is the one nearest to z, and z itself where nothing is drawn within `most` metres of that: on a cliff the ground is drawn up to 5 m off its expected height"""
     t = v[i][:, :, :3]; t = t[np.abs(plan(t)) > LEAST]; tree = shapely.STRtree(shapely.polygons(t[:, :, :2]))
     def f(x, n, z):
         z = np.array(z, 'f8'); p, k = tree.query(shapely.points(x, n), predicate='dwithin', distance=reach)
