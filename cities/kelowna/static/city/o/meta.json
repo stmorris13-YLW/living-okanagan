@@ -1,5 +1,5 @@
 {
- "v": "3dbb4fee47",
+ "v": "492d5c1043",
  "overlays": [
   {
    "id": "watermains",
@@ -210,52 +210,61 @@
    "group": "Streets",
    "note": "306 km, each side of a road counted; Kelowna only",
    "card": {
-    "k": "Cycling, City of Kelowna",
-    "name": "Painted bike lane",
-    "say": "A lane painted on the road, beside the cars. Its street, its width and the snow clearing are not told here.",
+    "k": "Painted bike lane, City of Kelowna",
+    "one": "",
+    "many": "",
+    "say": "A lane painted on the road, beside the cars. Whether it is safe, steep or cleared of snow is not told here.",
     "from": [
      [
       "City of Kelowna, open data",
       "https://opendata.kelowna.ca/"
      ]
-    ]
-   }
+    ],
+    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips"
+   },
+   "wide": 1.8
   },
   {
    "id": "cycletracks",
    "name": "Cycling: lanes apart from traffic",
-   "color": "#35a866",
+   "color": "#1f5fd6",
    "group": "Streets",
    "note": "17 km; Kelowna only",
    "card": {
-    "k": "Cycling, City of Kelowna",
-    "name": "Bike lane apart from traffic",
-    "say": "A lane with something between it and the cars.",
+    "k": "Bike lane apart from traffic, City of Kelowna",
+    "one": "",
+    "many": "",
+    "say": "A lane with something between it and the cars. Whether it is safe, steep or cleared of snow is not told here.",
     "from": [
      [
       "City of Kelowna, open data",
       "https://opendata.kelowna.ca/"
      ]
-    ]
-   }
+    ],
+    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips"
+   },
+   "wide": 5
   },
   {
    "id": "sharedpaths",
-   "name": "Cycling: paths shared with walkers",
-   "color": "#9a6ad6",
+   "name": "Cycling: paved shared paths",
+   "color": "#d48cf0",
    "group": "Streets",
-   "note": "107 km, 43 of it not paved; Kelowna only",
+   "note": "46 km, without the rail trails, which are a layer of their own; Kelowna only",
    "card": {
-    "k": "Cycling, City of Kelowna",
-    "name": "Path for walking and cycling",
-    "say": "A path away from the road or beside it, shared by both. Which parts are paved is not told here.",
+    "k": "Paved path for walking and cycling, City of Kelowna",
+    "one": "",
+    "many": "",
+    "say": "A paved path away from the road or beside it, shared by both. Whether it is safe, steep or cleared of snow is not told here.",
     "from": [
      [
       "City of Kelowna, open data",
       "https://opendata.kelowna.ca/"
      ]
-    ]
-   }
+    ],
+    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips"
+   },
+   "wide": 3.6
   },
   {
    "id": "watersheds",
@@ -300,6 +309,28 @@
    "color": "#c9b23f",
    "group": "Nature",
    "note": "the Agricultural Land Reserve, as read on 30 December 2026: where farming is protected, not that anything is farmed. Not drawn on First Nations reserves"
+  },
+  {
+   "id": "unpavedpaths",
+   "name": "Cycling: unpaved shared paths",
+   "color": "#e8c9f5",
+   "group": "Streets",
+   "note": "43 km; Kelowna only",
+   "card": {
+    "k": "Unpaved path for walking and cycling, City of Kelowna",
+    "one": "",
+    "many": "",
+    "say": "A path of gravel or earth, shared by both. Whether it is safe, steep or cleared of snow is not told here.",
+    "from": [
+     [
+      "City of Kelowna, open data",
+      "https://opendata.kelowna.ca/"
+     ]
+    ],
+    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips"
+   },
+   "dash": true,
+   "wide": 3
   }
  ],
  "key": {
@@ -323,5 +354,18 @@
    "less often"
   ],
   "missing": "Not shown, for want of open data: buses between cities, airport and resort shuttles, and where the airlines fly."
- }
+ },
+ "keys": [
+  {
+   "name": "By bicycle",
+   "ids": [
+    "cycletracks",
+    "sharedpaths",
+    "unpavedpaths",
+    "bikelanes",
+    "net-railtrails"
+   ],
+   "missing": "Lanes and paths are those of the City of Kelowna’s list and end at its limits; only the rail trails go on. Nothing here says whether a route is safe."
+  }
+ ]
 }
