@@ -122,6 +122,8 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q111 | Orchards in blossom | MAP-024, MAP-042 | implementation | complete | authorised by the user, 30 December 2026: the orchard trees of the map bloom together in spring, before their leaves; no map release; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q112 | How the four towns have warmed: the long records | MAP-030 | implementation | complete | authorised by the user, 30 December 2026: step 3 of docs/CLIMATE-ASSESSMENT.md: the homogenised yearly temperatures of the four towns, with what "homogenised" means; no forecast; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q113 | What the map knows of a place, and how sure it is | MAP-052 | implementation | complete | authorised by the user, 30 December 2026: steps 1 to 4 of docs/COVERAGE-CONFIDENCE-ASSESSMENT.md: the rule as a script and its words where a neighbourhood is opened; no hatching, nothing about reserves; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
+| Q120 | What is left of the highest-priority items | MAP-001, MAP-002, MAP-003, MAP-050, MAP-051 | assessment and records | in_progress | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` | nothing |
+| Q122 | Feeds and tests that nobody had tried | MAP-055 | implementation | in_progress | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -2335,6 +2337,42 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Accepted when | the criteria of MAP-052 that this scope touches are met, or the gap is stated |
 | Handover | the entry of WS-TOOLS |
 | Result | on main and live since 30 December 2026 (pull request 93, `8cbd9fe`), accepted by the user on 30 December 2026 |
+
+### Q120
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-001, MAP-002, MAP-003, MAP-050, MAP-051 |
+| Objective | The backlog says what is so |
+| Outcome | for each of the five, its criteria with the evidence, and what is left |
+| Priority | P0 |
+| Depends on | nothing |
+| Workstreams | WS-CLOSEOUT |
+| Before starting | fetch; look at the open branches |
+| Mode | assessment and records |
+| State | in_progress |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` |
+| Accepted when | every criterion of the five is shown as met with its evidence, or named as open |
+| Handover | the entry of WS-CLOSEOUT |
+
+### Q122
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-055 |
+| Objective | A feed that fails is seen, and a broken bake is caught |
+| Outcome | Boston's feeds tried with the same bad answers as Kelowna's, faults put right with a test each, and the bake's tests run on every pull request |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | WS-CLOSEOUT |
+| Before starting | fetch; look at the open branches |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` |
+| Accepted when | each of Boston's feeds is in the table with a test, and the bake's tests run in `check.yml` |
+| Handover | the entry of WS-CLOSEOUT |
 
 ## Conflicts found, for the user to settle
 
