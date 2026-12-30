@@ -19,9 +19,9 @@ export function span(c: number[]): { mid: number; reach: number } | null {
 
 const W = 180, H = 250;
 export class WarmthLayer {
-  private data = new Uint8Array(W * H * 4); private tex = new THREE.DataTexture(this.data, W, H, THREE.RGBAFormat); private list: Met[] = []; private key = ''; private done = ''; on = false; scale: { mid: number; reach: number } | null = null;
+  private data = new Uint8Array(W * H * 4); private tex = new THREE.DataTexture(this.data, W, H, THREE.RGBAFormat); private list: Met[] = []; private key = ''; private done = ''; on = false; scale: { mid: number; reach: number } | null = null; /** when the oldest reading it is made of was read */ since: number | undefined;
   constructor(private ground: (x: number, z: number) => number) { this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter; this.tex.colorSpace = THREE.NoColorSpace; }
-  set(l: Met[]) { this.list = l.filter((m) => m.c !== undefined); this.key = this.list.map((m) => m.id + m.c).join('|'); this.scale = span(this.list.map((m) => m.c!)); }
+  set(l: Met[]) { this.list = l.filter((m) => m.c !== undefined); this.key = this.list.map((m) => m.id + m.c).join('|'); this.scale = span(this.list.map((m) => m.c!)); const at = this.list.flatMap((m) => (m.at === undefined ? [] : [m.at])); this.since = at.length ? Math.min(...at) : undefined; }
   get any() { return this.list.length > 2; }
   /** painted again, on heights that are better known now */
   again() { this.done = ''; }

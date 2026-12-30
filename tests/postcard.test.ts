@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { CITY } from '../shared/city.ts';
 import { describe, expect, it } from 'vitest';
-import { address, cut, density, fileName, lines, picture, SIZE, when, type Form, type Words } from '../web/src/ui/postcard.ts';
+import { credits, small, address, cut, density, fileName, lines, picture, SIZE, when, type Form, type Words } from '../web/src/ui/postcard.ts';
 
 const FORMS: Form[] = ['wide', 'upright'], w: Words = { name: 'Knox Mountain Park', area: 'Kelowna', light: '', at: Date.UTC(2026, 6, 15, 19, 5) };
 describe('a postcard', () => {
@@ -15,6 +15,8 @@ describe('a postcard', () => {
 });
 
 describe('what a review found', () => {
+  it('writes the credits smaller where there are many, and leaves none out', () => { const by = (n: number) => (s: string) => (s.length * n) / 2, many = Array.from({ length: 60 }, (_, i) => `source${i}`).join(' '); expect(small('one two', 1700, 60, 22, by)).toMatchObject({ size: 22, l: ['one two'] }); const r = small(many, 1700, 60, 22, by); expect(r.size).toBeLessThan(22); expect((r.l.length - 1) * r.step + r.size * 0.8).toBeLessThanOrEqual(60); expect(r.l.join(' ')).toBe(many); });
+  it('credits the lines that lie over the map, each once', () => { expect(credits(['City of Kelowna'], ['City of Kelowna, open data'])).toEqual(['City of Kelowna']); expect(credits(['© OpenStreetMap contributors', 'A city'], ['OpenStreetMap', 'BC Transit, open data'])).toEqual(['© OpenStreetMap contributors', 'A city', 'BC Transit, open data']); expect(credits(['A'])).toEqual(['A']); });
   const at = Date.UTC(2026, 11, 29, 20), made = Date.UTC(2026, 11, 30, 20);
   it('says that a recording is one, also in another light', () => { const s = when({ ...w, at, made, past: true, light: 'dusk, 17:36' }); expect(s).toMatch(/^Recorded .*29/); expect(s).toMatch(/shown in a preview of dusk, 17:36$/); });
   it('gives a preview the day on which it was made', () => { expect(when({ ...w, at, made, light: 'dusk, 17:36' })).toMatch(/Made .*30/); });

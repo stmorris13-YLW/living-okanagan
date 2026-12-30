@@ -1,6 +1,6 @@
 {
  "note": "Made by bake/network.mjs from the timetables of BC Transit. Trips are counted in the direction of the pair, then the other way; one that serves both towns without a change counts once.",
- "asked": "20261229",
+ "asked": "20261230",
  "days": {"weekday":"20270113","saturday":"20270116","sunday":"20270117"},
  "systems": [
   {"id":"bct","from":"20261227","to":"20270424","airport":{"weekday":{"23":73},"saturday":{"23":17},"sunday":{}},"routes":[{"id":"22-KEL","number":"22","name":"Peachland","trips":{"weekday":30,"saturday":24,"sunday":18},"towns":["West Kelowna","Peachland"]},{"id":"23-KEL","number":"23","name":"Lake Country","trips":{"weekday":82,"saturday":58,"sunday":30},"towns":["Lake Country","Kelowna"]},{"id":"97-KEL","number":"97","name":"Okanagan","trips":{"weekday":139,"saturday":77,"sunday":64},"towns":["West Kelowna","Kelowna"]}]},

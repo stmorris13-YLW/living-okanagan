@@ -4,7 +4,7 @@
 |---|---|
 | Task | Record the user's sign-off of the finished items of the queue |
 | Status | ready for validation |
-| In short | 41 items accepted by the user, three held back with the reason; documents only |
+| In short | 43 items accepted by the user, one held back with the reason; documents only |
 | Branch | `claude/awesome-cori-rzy7zo` |
 | Owner | the session `session_01VtiR9S4QimRQa6u4kSP2QK` |
 | Owns | none |
@@ -12,18 +12,18 @@
 | On main | none |
 | Kind | new |
 | Queue item | none: it closes the records of others |
-| Authorisation | the user, 30 December 2026: "Sign off all finished builds". Read as: the items that are on main and wait for their acceptance are complete, where they meet their own "Accepted when". Not read as: a merge, the label `merge-approved`, a map release, closing an issue, or a yes to what an assessment proposes |
+| Authorisation | the user, 30 December 2026: "Sign off all finished builds". Read as: the items that are on main and wait for their acceptance are complete, where they meet their own "Accepted when". Not read as: a merge, the label `merge-approved`, a map release, closing an issue, or a yes to what an assessment proposes. Later that day, asked to try Q060 and Q088 on an iPhone and an Android phone: "60 and 88 work fine"; and of pull request 92: "92 has conflicts so resolve" |
 | Session | "Sign off all finished builds", `session_01VtiR9S4QimRQa6u4kSP2QK` |
 | Worktree | the session's own container |
 | Agreed shared files | none owned by another |
-| Modifies | `docs/WORK-QUEUE.md`: State, "Waits for" and Result of the 41 items, and nothing else |
-| Depends on | nothing. Pull request 90 (WS-ENFORCE) sets Q050 to Q081 and Q083 to `merged` in the same rows; pull request 91 (WS-CLARITY) and `claude/youthful-volta-ir1d8a` (WS-TOOLS) add rows right under Q093. Both pull requests have the user's approval, so this one goes after them |
+| Modifies | `docs/WORK-QUEUE.md`: State, "Waits for" and Result of the 43 items, and one line of the criteria of Q088 |
+| Depends on | nothing. Pull requests 90 and 91 are on main and brought in |
 | Tests | 30 December 2026, documents only, on main at `e5c925b`: types clean; Kelowna's tests 1427 passed, 62 skipped (no map is installed here). Not run: other cities, builds, a look on screen |
-| Next action | once pull requests 90 and 91 are merged or put aside: bring main in, keep `complete` for the 41 and both sides elsewhere; then the user decides on the merge |
+| Next action | the user decides on the merge of pull request 92 |
 | Stopped at | `742ac2f`, and the commit after it, which holds this line |
-| Done | Q050 to Q059, Q061 to Q082, Q084 to Q087 and Q089 to Q093 are complete, each with a result. Each one's pull request is merged, and the live site runs main at `e5c925b` (Render, 30 December 2026), which holds them all |
-| Not done | three items stay in `review`, as they do not meet their own criteria yet. Q060: the trial on a real iPhone and a real Android phone. Q088: the same (MAP-063). Q083: it is in the code of the bake, and no map release shows it; the live map is still `ec19c44a2e`, from before it. Not changed either: the entries of the workstreams that built the items, and the statuses of the backlog |
-| Reviewed | nobody but its writer |
+| Done | Q050 to Q082 and Q084 to Q093 are complete, each with a result. Each one's pull request is merged, and the live site ran main at `e5c925b` (Render, 30 December 2026), which holds them all. Main is brought in: its version of the queue was taken whole, and the acceptance put on it again |
+| Not done | Q083 stays `merged`: no map release shows it yet. That is under way in WS-SHORERELEASE (pull request 96 names its map-release owner). Q094 to Q103 reached main after the user's words and were not put to them. Not changed either: the entries of the workstreams that built the items, and the statuses of the backlog, where MAP-061 and MAP-063 still say that no real phone was tried |
+| Reviewed | none yet |
 | Defects | none known |
-| Decisions | whether to try Q060 and Q088 on two phones, and whether to authorise a map release for Q083 |
-| Ready to integrate | not before pull requests 90 and 91; then yes |
+| Decisions | the merge |
+| Ready to integrate | yes; the merge is the user's |

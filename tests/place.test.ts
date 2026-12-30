@@ -54,20 +54,20 @@ describe('the card of a place', () => {
 describe('one place, one card', () => {
   const l = [poi(undefined, { n: 'Hall' }), poi(() => ({}), { n: 'Hall', x: 90 }), poi(() => ({}), { n: 'Hall', x: 30 }), poi(() => ({}), { n: '' })];
   it('finds the card of a building by its name, the nearest one', () => { expect(cardFor(l, 'Hall', 0, 0)).toBe(l[2]); expect(cardFor(l, 'Hall', 5000, 0)).toBeNull(); expect(cardFor(l, '', 0, 0)).toBeNull(); expect(cardFor(l, 'Other', 0, 0)).toBeNull(); });
-  it('gives a landmark its text, its source and, as its text or the city says so, a shape that is not a survey', () => {
+  it('gives a landmark its text and its source, and says whose form is drawn only where the city says it: the words are not searched', () => {
     const m = { name: 'Sails', kind: 'Public art', at: [0, 0] as [number, number], link: ['City', 'https://a.example/'] as [string, string] };
-    expect(landmarkCard({ ...m, about: 'White sails. The shape here is our own reading of published sizes.' })).toMatchObject({ shape: 'representative', text: 'White sails. The shape here is our own reading of published sizes.', from: [['City', 'https://a.example/']] });
-    expect(landmarkCard({ ...m, about: 'A lookout. The shape here is representative, our own reading.' }).shape).toBe('representative'); expect(landmarkCard({ ...m, about: 'The boats are representative.' })).toMatchObject({ shape: 'partly', text: 'The boats are representative.' }); expect(landmarkCard({ ...m, drawn: 'The windows are representative.' }).shape).toBe('partly'); expect(landmarkCard({ ...m, about: 'A tower.' }).shape).toBeUndefined();
+    expect(landmarkCard({ ...m, shape: 'partly', about: 'White sails.' })).toMatchObject({ shape: 'partly', text: 'White sails.', from: [['City', 'https://a.example/']] });
+    expect(landmarkCard({ ...m, about: 'The windows are representative.' }).shape).toBeUndefined(); expect(landmarkCard({ ...m, about: 'A tower.' }).shape).toBeUndefined();
     expect(landmarkCard({ ...m, shape: 'representative', drawn: 'Guessed.' })).toMatchObject({ shape: 'representative', drawn: 'Guessed.' }); expect(landmarkCard({ ...m, lies: true }).lies).toBe(true); expect(landmarkCard(m, 'Open now').open).toBe('Open now'); expect(landmarkCard(m, null).open).toBeUndefined();
   });
-  it('says in its first line, in every city, what its text calls representative, so that a short card says it too', () => {
+  it('says in its first line, in every city, what its text calls representative, so that a short card says it too: whoever writes that writes the field', () => {
     const root = new URL('../cities/', import.meta.url), all = readdirSync(root).filter((c) => existsSync(new URL(c + '/city.json', root))).flatMap((c) => (cityFiles(c) as City).landmarks ?? []); expect(all.length).toBeGreaterThan(0);
     for (const m of all) { const e = page({ n: m.name, k: m.kind, x: 0, z: 0, w: 1, card: () => landmarkCard(m) }), first = of(e, 'kick').textContent, said = `${m.about ?? ''} ${m.drawn ?? ''}`;
-      expect([m.name, /representative/.test(first)]).toEqual([m.name, !!m.shape || /\brepresentative\b|shape here is our own/i.test(said)]); expect(e.textContent).toContain(m.about ?? ''); expect(e.textContent).toContain(m.drawn ?? ''); }
+      expect([m.name, /representative/.test(first)]).toEqual([m.name, !!m.shape || /\brepresentative\b|\bour own (reading|model|estimate|guess)\b/i.test(said)]); expect(e.textContent).toContain(m.about ?? ''); expect(e.textContent).toContain(m.drawn ?? ''); }
   });
   it('has settings that are checked', () => {
     const base = JSON.parse(readFileSync(new URL('../cities/toronto/city.json', import.meta.url), 'utf8')), ok = (more: object) => check({ ...base, landmarks: [{ name: 'A', kind: 'Statue', at: [1, 2], ...more }] }, 'toronto');
-    expect(ok({ shape: 'representative', drawn: 'Guessed.' }).landmarks).toHaveLength(1); expect(() => ok({ shape: 'surveyed' })).toThrow(/landmarks/); expect(() => ok({ drawn: 3 })).toThrow(/landmarks/);
+    expect(ok({ shape: 'representative', drawn: 'Guessed.' }).landmarks).toHaveLength(1); expect(ok({ shape: 'partly' }).landmarks).toHaveLength(1); expect(() => ok({ shape: 'surveyed' })).toThrow(/landmarks/); expect(() => ok({ drawn: 3 })).toThrow(/landmarks/);
   });
   it('is found by a press on its name, or near it, while the name is shown', () => {
     const l = new Labels({} as never), name = (n: string, q: [number, number] | undefined, on = true) => { const p = { n, x: 0, z: 0 } as Place; (l as any).cur.set(n, { p, q, classList: { contains: () => on } }); (l as any).widths.set(n, 60); return p; }, any = () => true;

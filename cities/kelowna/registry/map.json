@@ -201,7 +201,7 @@
  },
  {
   "id": "bc-gazetteer",
-  "name": "BC Gazetteer, for the names of peaks and lakes",
+  "name": "BC Gazetteer, for the names of peaks, lakes and settlements",
   "provider": "Province of British Columbia",
   "category": "Geodata",
   "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-gazetteer",
@@ -221,7 +221,7 @@
   "asOf": "2026-08-12",
   "credit": "Contains information licensed under the Open Government Licence – British Columbia",
   "tested": {"at": "2026-12-29", "result": "HTTP 200: the file's last change is 12 August 2026"},
-  "limitations": "Points only, no outlines. The names written by hand in city.json were compared with the file of 12 August 2026."
+  "limitations": "Points only, no outlines. The names written by hand in city.json were compared with the file of 12 August 2026; the official names of the neighbourhoods (static/city/gazetteer.json) are taken from it by bake/gazetteer.mjs."
  },
  {
   "id": "hydat-monthly-means",

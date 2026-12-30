@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { areaOff, between, crosses, heightOff, inside, length, lineOff, NOT, surface, told, type Spot } from '../web/src/ui/measure.ts';
+import { areaOff, between, crosses, heightOff, inside, length, lineOff, NOT, surface, told, type Spot, surfaceAt } from '../web/src/ui/measure.ts';
 import { toX, toZ } from '../shared/geo.ts';
 import { CITY } from '../shared/city.ts';
 
@@ -44,4 +44,13 @@ describe('what a review found', () => {
   it('gives no height where the map has none, nor before it is known whether it is water', () => { const o = { rule, high: () => 400, metric: true }; expect(told('height', [p(0, 0)], { ...o, out: true }).big).toBe(''); expect(told('height', [p(0, 0)], { ...o, wet: 'asked' }).big).toBe(''); expect(told('height', [p(0, 0)], { ...o, wet: 'failed' }).small).toMatch(/could not be looked up/); });
   it('says more doubt for a height on a slope whose point may be far off', () => { const say = (off: number) => told('height', [p(0, 0, off)], { rule, high: () => 400, slope: 0.3, metric: true }).small; expect(say(2)).toMatch(/within 7 m/); expect(say(40)).toMatch(/within 18 m/); });
   it('never says less than the error of an area, in acres too', () => { const l = [p(0, 0, 9), p(300, 0, 9), p(300, 300, 9), p(0, 300, 9)], m = /within about ([\d.,]+) acres?/.exec(told('area', l, { rule, metric: false }).small); expect(Number(m![1].replace(',', '')) * 4046.86).toBeGreaterThanOrEqual(areaOff(l)); });
+});
+
+describe('the height of water', () => {
+  const box = (x: number) => [x, 0, x + 1000, 0, x + 1000, 1000, x, 1000], c = { lake: { names: ['Long Lake'], level: 342 }, lakes: [{ names: ['Green Lake'], level: 391.6 }], shores: { 'Long Lake': box(0), 'Low Lake': box(5000), 'Green Lake': box(9000) } } as unknown as Parameters<typeof surfaceAt>[3];
+  const at = (x: number, ground = 342, drawn: number | null = null, city = c) => surfaceAt(x, -500, { tide: 341.26, ground, drawn: () => drawn }, city);
+  it('is that of its own lake: the gauge, its own level, or none where the map has it wrong', () => { expect([at(500), at(5500), at(9500, 391)]).toEqual([341.26, 'unsure', 391.6]); });
+  it('is not that of a lake for a creek or a pond beside it, and is for its own water a little outside the outline', () => { expect([at(1080, 366.9), at(1080, 343, 343)]).toEqual([366.9, 343]); expect([at(1300), at(6300)]).toEqual([341.26, 'unsure']); });
+  it('is as the map draws it on any other water, and in a city that gives no shores', () => { expect([at(20000, 600, 612), at(20000, 600), at(20000, 341)]).toEqual([612, 600, 341.26]); expect(at(9500, 391, 390, {})).toBe(390); });
+  it('says no figure where it is not sure', () => { const t = told('height', [{ x: 0, z: 0, off: 2 }], { rule, water: 'unsure' }); expect(t.big).toBe(''); expect(t.small).toMatch(/another height than it has/); });
 });
