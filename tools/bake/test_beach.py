@@ -26,6 +26,66 @@ def test_the_rest_of_the_map_keeps_its_own_heights():
     f = fine(); x, n = np.meshgrid(np.linspace(-500, 500, 21), np.linspace(-500, 500, 21)); away = shapely.distance(shapely.points(x, n), SAND) > 150
     assert (f(x, n)[away] == 103).all() and fine(sands=()).z.shape[0] == 0 and at(fine(sands=()), 5) == 103
 
+def walled():
+    """a park on a wall, on ground that sags to the lake as the map's own squares do, with a beach 60 m up the shore; a survey sees the face of the wall for 6 m"""
+    g = np.full((40, 40), 101.3); g[:, :21] = 100.0
+    f = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], g, -625.0, -625.0, 31.25); old = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], g, -625.0, -625.0, 31.25)
+    f.stand(box(-5, -300, 90, -120), box(-1000, -1000, -2, 1000), lambda x, n: np.where(x < 4, 99.5, 101.2)); return f, old
+def test_a_lawn_behind_a_wall_stands_clear_of_a_full_lake():
+    f, old = walled(); x, n = np.meshgrid(np.linspace(0, 40, 41), np.linspace(-295, -125, 60))
+    assert (old(x, n) < LEVEL + .48).any(), 'nothing to put right'; assert abs(f(x, n) - 101.2).max() < .07, f(x, n).min()
+def test_a_wall_leaves_beach_bed_and_the_rest_as_they_were():
+    f, old = walled(); x, n = np.meshgrid(np.linspace(-60, 60, 61), np.linspace(-60, 60, 61)); assert (f(x, n) == old(x, n)).all()
+    x, n = np.meshgrid(np.linspace(-60, -.1, 61), np.linspace(-320, 60, 90)); assert (f.bed(x, n) - old(x, n)).max() <= 1 / 32, 'the bed rose to the wall'
+    x, n = np.meshgrid(np.linspace(150, 500, 30), np.linspace(-500, 500, 50)); assert (f(x, n) == old(x, n)).all()
+    q = f.squares(-500, -500, 1000); assert abs(shapely.area(q).sum() - 1e6) < 1 and abs(shapely.union_all(q).area - 1e6) < 1
+def test_a_wall_follows_every_bend_of_the_ground():
+    """from the cut edges alone, straight between their ends, the ground is nowhere further off than half a step of a tile's heights, a sixteenth of a metre"""
+    f, _ = walled(); a, b = np.array([[.3, -320.], [.3, 58.], [140., 10.]]), np.array([[.3, 58.], [140., 10.], [77., -200.]]); p, q = f.cut(a, b)
+    off = lambda p, q: max(abs(f(*(p + (q - p) * t).T) - (f(*p.T) * (1 - t) + f(*q.T) * t)).max() for t in np.linspace(0, 1, 9))
+    fine_ = lambda p, q: f.at[f.cell(*((p + q) / 2).T)[3], f.cell(*((p + q) / 2).T)[2]] >= 0; m = fine_(p, q); assert m.sum() > 50 and off(a, b) > .3 and off(p[m], q[m]) <= 1 / 32, (off(a, b), off(p[m], q[m]))
+    k = f.at[f.cell(*np.array([[3.], [-200.]]))[3][0], f.cell(*np.array([[3.], [-200.]]))[2][0]]; f.z[k, 4, 4] += 1; m = np.array([[0., -218.75]]); c, d = f.cut(m + [.1, .1], m + [31., 31.2])      # a hump: its squares are folded along their diagonals
+    assert off(m + [.1, .1], m + [31., 31.2]) > .5 and off(c, d) <= 1 / 32, 'not cut where a square is folded'
+    assert (p[1:] == q[:-1]).all(1).sum() == len(p) - 1 and (p[0] == a[0]).all() and (q[-1] == b[-1]).all(), 'a hole in the wall'
+
+def test_the_lawn_passes_into_a_beach_that_touches_it():
+    f = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25); before = f.z.copy(); f.stand(box(0, -300, 90, -60), LAKE, lambda x, n: np.full(x.shape, 106.0))
+    old = lambda x, n: f(x, n, f.bed_); x, n = np.meshgrid(np.linspace(1, 24, 12), np.linspace(-59, 59, 30)); assert abs(f(x, n) - old(x, n)).max() < .2, 'the sand rose with the lawn'
+    assert (f.z[:len(before)] >= before - 1 / 16).all() and at(f, 20, -90) > 105.9 and f.stood.contains(shapely.Point(20, -90)) and f.close(box(10, -290, 11, -280))
+    x = [at(f, 20, n) for n in np.arange(-90, -58, 1.0)]; assert abs(np.diff(x)).max() < .5, 'a step in the lawn'
+def test_no_sand_is_left_dry_before_a_wall():
+    """the bed of a beach runs on past its end: before a wall it goes down, before the beach it stays"""
+    f = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25); before = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25); f.stand(box(0, -300, 90, -60), LAKE, lambda x, n: np.full(x.shape, 103.0)); low = LEVEL - .8; drawn = B.under([SAND], LAKE)
+    x, n = np.meshgrid(np.linspace(-45, -.5, 40), np.linspace(-110, -60 - B.ENDS - 4, 30)); m = shapely.contains_xy(drawn, x, n); x, n = x[m], n[m]; assert (before(x, n) > low).any(), 'nothing to put right'; assert f.bed(x, n).max() < low - .5, f.bed(x, n).max()
+    x, n = np.meshgrid(np.linspace(-45, -.5, 40), np.linspace(-56, 59, 40)); assert abs(f.bed(x, n) - before(x, n)).max() < .1, 'the beach lost its bed'
+    x, n = np.full(9, -8.), np.linspace(-100, -78, 9); assert np.allclose(before(x, n) - f.bed(x, n), 3, atol=.1), '18 m from the sand the bed is 3 m lower'
+def test_the_bed_never_rises_with_the_lawn():
+    f, old = walled(); new = np.argwhere((f.at >= 0) & (old.at < 0)); assert len(new); up = 0
+    for j, i in new:
+        x, n = np.meshgrid(f.x0 + i * f.c + np.arange(B.K + 1) * f.c / B.K, f.n0 + j * f.c + np.arange(B.K + 1) * f.c / B.K); k = f.at[j, i]; high = f.z[k] > f.coarse(x, n) + .3; up += high.sum(); assert (f.bed_[k] <= f.coarse(x, n) + 1 / 16).all() and (f.bed_[k] <= f.coarse(x, n) - B.SINK + .1)[high].all(), 'in a new square the bed took the height of the lawn'
+    assert up
+    x, n = np.meshgrid(np.linspace(-60, 60, 60), np.linspace(-320, 60, 90)); assert (f.bed(x, n) - B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25)(x, n)).max() < .2
+def test_a_wall_over_the_maps_own_squares_is_cut_where_they_bend():
+    from lay import Ground
+    H = 100 + np.random.default_rng(2).uniform(0, 3, (40, 40)); f = B.Fine([], LAKE, LEVEL, lambda boxes: [], H, 0., 0., 31.25); g = Ground(H, 0., 0., 31.25); a, b = np.array([[120.3, 130.2]]), np.array([[700.1, 811.]])
+    off = lambda z, q, r: max(abs(z(*(q + (r - q) * t).T) - (z(*q.T) * (1 - t) + z(*r.T) * t)).max() for t in np.linspace(0, 1, 9)); assert off(g.drawn, *f.cut(a, b)) > .1 and off(g.drawn, *f.cut(a, b, 1)) < 1e-6; n = len(f.cut(a, b)[0]); assert n == 1 + sum(int(b[0, k] // 31.25) - int(a[0, k] // 31.25) for k in (0, 1)), n
+def test_no_wall_between_ground_and_bed_away_from_the_park():
+    foot = B.rims(box(0, 0, 50, 100), [box(-40, 0, 0, 100)], box(0, 0, 45, 30))[2]; assert abs(foot.length - 31) < .2, foot.length
+def test_a_wall_follows_finer_ground_too():
+    from finer import Patch, STEP
+    f = B.Fine([], LAKE, LEVEL, lambda boxes: [], np.full((64, 64), 103.0), 0.0, 0.0, 31.25); rng = np.random.default_rng(1); p = Patch((0, 0, 0, 0), lambda x, n: 110 + 8 * np.sin(x / 17) * np.cos(n / 13), lambda x, n: np.full(np.shape(x), 103.0)); a, b = np.array([[120.3, 130.2], [700.1, 811.]]), np.array([[700.1, 811.], [640., 200.]])
+    off = lambda q, r: max(abs(p.drawn(*(q + (r - q) * t).T) - (p.drawn(*q.T) * (1 - t) + p.drawn(*r.T) * t)).max() for t in np.linspace(0, 1, 7)); assert off(*f.cut(a, b)) > .5 and off(*f.cut(a, b, STEP)) < 1e-3, (off(*f.cut(a, b)), off(*f.cut(a, b, STEP)))
+def test_a_square_folded_in_the_bed_alone_is_drawn_in_two():
+    f, _ = walled(); c = np.array([[3.], [-200.]]); k = f.at[f.cell(*c)[3][0], f.cell(*c)[2][0]]; n = len(f.squares(-500, -500, 1000)); f.bed_ = f.bed_.copy(); f.bed_[k, 4, 4] += 1; assert len(f.squares(-500, -500, 1000)) > n
+def test_walls_go_all_the_way_round_and_no_further():
+    """ground on 100 m of shore, a bed beside part of it whose ends are no corner of the shore's: no hole, nothing twice"""
+    land, stood = box(0, 0, 50, 100), box(0, 0, 45, 100); ring = lambda g: (lambda c: (c[:-1], c[1:]))(shapely.get_coordinates(g)); size = lambda p: np.hypot(*(p[1] - p[0]).T).sum()
+    for a, b in ((0, 40), (0, 60), (30, 70)):
+        bed = box(-40, a, 0, b); dry = shapely.union_all([land, bed]); bank, rim, foot = B.rims(land, [bed], stood); up, low, mid = B.upon(*ring(dry), bank), B.upon(*ring(dry), rim), B.upon(*ring(land), foot)
+        assert abs(size(up) + size(low) - dry.length) < .3 and abs(size(low) - (80 + b - a)) < .3, 'the outline'; assert abs(size(mid) - (b - a)) < .3, ('from the ground down to the bed', a, b, size(mid))
+        assert abs(np.concatenate(mid)[:, 0]).max() < .11
+    assert not len(B.upon(*ring(land), shapely.LineString())[0]), 'no line is not every line'
+
 def test_a_tile_is_cut_into_squares_once():
     f = fine(); q = f.squares(-500, -500, 1000); assert abs(shapely.area(q).sum() - 1e6) < 1 and abs(shapely.union_all(q).area - 1e6) < 1
     n = 1024 + 63 * int((f.at[4:36, 4:36] >= 0).sum()); assert n < len(q) <= n + 64 * len(f.z) and (shapely.get_num_coordinates(q) == 5).all() and f.close(box(-50, -50, 50, 50)) and not f.close(box(300, 300, 400, 400))

@@ -99,6 +99,17 @@ def eased(v, a, i, g, deep, ends=None):
     v = v.copy(); on = g.clear(v[:, 0], v[:, 1]); z = g.drawn(v[on, 0], v[on, 1])
     if ends is not None and len(ends): z = np.where((np.hypot(v[on, 0, None] - ends[:, 0], v[on, 1, None] - ends[:, 1]) < ends[:, 2]).any(1), np.maximum(z, v[on, 2]), z)
     v[on, 2] = z; return fitted(v, a, i, g, lambda low, high: low > deep, ON)
+def tops(v, i, reach=.05, most=1.5):
+    """the ground as it came out in the end, for the walls at its edge: f(x, n, z) gives how high it is drawn at a point, or within `reach` of it. Where a lawn and
+    a beach meet at two heights it is the one nearest to z, and z itself where nothing is drawn within `most` metres of that"""
+    t = v[i][:, :, :3]; t = t[np.abs(plan(t)) > LEAST]; tree = shapely.STRtree(shapely.polygons(t[:, :, :2]))
+    def f(x, n, z):
+        z = np.array(z, 'f8'); p, k = tree.query(shapely.points(x, n), predicate='dwithin', distance=reach)
+        if not len(p): return z
+        q = t[k]; e, g = q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]; d = e[:, 0] * g[:, 1] - e[:, 1] * g[:, 0]; u, w = np.asarray(x)[p] - q[:, 0, 0], np.asarray(n)[p] - q[:, 0, 1]
+        h = q[:, 0, 2] + (u * g[:, 1] - w * g[:, 0]) / d * e[:, 2] + (e[:, 0] * w - e[:, 1] * u) / d * g[:, 2]; h = np.clip(h, q[:, :, 2].min(1), q[:, :, 2].max(1)); far = np.abs(h - z[p])
+        o = np.lexsort((-far, p)); o = o[far[o] < most]; z[p[o]] = h[o]; return z
+    return f
 def cells(t, g):
     """the squares of the ground that these triangles lie on, by row and column"""
     m = np.zeros(g.fold.shape, bool); p = np.einsum('pk,tkd->tpd', WITHIN, t[:, :, :2]).reshape(-1, 2); i, j = g.at(*p[g.holds(p[:, 0], p[:, 1])].T)[:2]; m[j, i] = True; return m
