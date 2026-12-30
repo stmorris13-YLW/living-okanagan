@@ -6,8 +6,11 @@ export abstract class Late<T> {
   file: T | null = null; private coming: Promise<void> | null = null; private not = 0;
   constructor(private url: string) {}
   /** settled when the list is here, or when it could not be had; `done` is called when it has come */
-  load(done: () => void): Promise<void> {
-    if (this.file || performance.now() < this.not) return Promise.resolve();
-    return (this.coming ??= (async () => { try { const r = await fetch(this.url); if (!r.ok) throw r.status; this.file = (await r.json()) as T; } catch { this.not = performance.now() + AGAIN; } finally { this.coming = null; } if (this.file) done(); })());
+  load(done: () => void, /** a link is opened once: it asks though the last time failed, and once more if this fails too */ now = false): Promise<void> {
+    if (now && !this.file) return this.fetch(done).then(() => (this.file ? undefined : new Promise((r) => setTimeout(r, 800)).then(() => this.fetch(done))));
+    if (this.file || performance.now() < this.not) return Promise.resolve(); return this.fetch(done);
+  }
+  private fetch(done: () => void): Promise<void> {
+    return (this.coming ??= (async () => { try { const r = await globalThis.fetch(this.url); if (!r.ok) throw r.status; this.file = (await r.json()) as T; } catch { this.not = performance.now() + AGAIN; } finally { this.coming = null; } if (this.file) done(); })());
   }
 }

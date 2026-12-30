@@ -98,7 +98,7 @@ Under each name stands what it is. A street, and anything that shares its name w
 | Buses, trains, ferries, vessels, aircraft | yes, while a feed reports them |
 | Cameras, gauges, weather, snow and air stations, wildlife, satellites | yes, while a feed reports them |
 | Events, closures, alerts | yes, while a feed reports them |
-| Bus stops | yes, by name or by number. Each says which bus goes from it and where to, since the two sides of a street share a name. They weigh less than streets and places. The 13 on reserve land are not in the list |
+| Bus stops | yes, by name or by number. Each says which bus goes from it and where to, since the two sides of a street share a name. They weigh less than streets and places. The 13 on reserve land are not in the list, nor are the 68 on roads through it |
 | Creeks | yes, 266 of them. Each says where its water goes first |
 | Shops and restaurants | no: the map does not have them, except where one is a landmark |
 | Buildings with a name of their own | no: the names are in the map's tiles, which are loaded only where you look. The well-known ones are landmarks or places |

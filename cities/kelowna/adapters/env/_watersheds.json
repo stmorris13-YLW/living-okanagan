@@ -19,7 +19,7 @@
  "08NM241": {"above":5.2},
  "08NM242": {"of":"Dennis Creek","km2":9.8,"above":4.1},
  "08NM248": {"of":"Coldstream Creek","km2":206,"above":193},
- "08NM249": {"of":"B.X. Creek","km2":132},
+ "08NM249": {"of":"B.X. Creek","km2":132,"above":null},
  "08NM250": {"of":"Vernon Creek","km2":752,"above":146},
  "08NN015": {"of":"West Kettle River","km2":1898,"above":230},
  "08NN019": {"of":"Trapping Creek","km2":148}

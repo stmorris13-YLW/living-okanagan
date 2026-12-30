@@ -1,0 +1,14 @@
+// Lists that come only when they are needed (web/src/live/late.ts): one refusal must not make a good link a dead one.
+import { afterEach, expect, it, vi } from 'vitest';
+import { Late } from '../web/src/live/late.ts';
+
+class L extends Late<number[]> { constructor() { super('/x.json'); } }
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+const answers = (...ok: boolean[]) => { const f = vi.fn(async () => { if (!(ok.shift() ?? false)) throw new Error('refused'); return { ok: true, json: async () => [1] }; }); vi.stubGlobal('fetch', f); return f; };
+
+it('is not asked for again within seconds of a failure by a layer or the search', async () => { const f = answers(false, true), l = new L(); await l.load(() => {}); await l.load(() => {}); expect(f).toHaveBeenCalledTimes(1); expect(l.file).toBeNull(); });
+it('is asked for again at once by a link, and twice', async () => {
+  vi.useFakeTimers(); const f = answers(false, false, true), l = new L(), done = vi.fn(); await l.load(done); const p = l.load(done, true); await vi.advanceTimersByTimeAsync(1000); await p; expect(f).toHaveBeenCalledTimes(3); expect(l.file).toEqual([1]); expect(done).toHaveBeenCalledTimes(1);
+  await l.load(done, true); expect(f).toHaveBeenCalledTimes(3);
+});
+it('is fetched once for two who ask together', async () => { const f = answers(true, true), l = new L(); await Promise.all([l.load(() => {}), l.load(() => {}, true)]); expect(f).toHaveBeenCalledTimes(1); });

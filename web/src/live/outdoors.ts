@@ -53,7 +53,7 @@ export const bareName = (n: string) => plainText(n).replace(/&/g, 'and').replace
 export class Outdoors {
   /** marks that come when something needs them, by the first word of their ids; `found` is told when there are more */ private later = { stop: { layer: STOPS, of: new Stops() }, creek: { layer: CREEKS, of: new Creeks() } }; found: () => void = () => {};
   /** Fetches the marks that come late, once: all, or those of one sort. A city without their layer has none. */
-  want(sort?: string): Promise<unknown> { return Promise.all(Object.entries(this.later).filter(([k, l]) => (!sort || k === sort) && layer(l.layer)).map(([, { layer: id, of }]) => of.load(() => { layer(id).n = of.count; this.found(); }))); }
+  want(sort?: string): Promise<boolean> { const l = Object.entries(this.later).filter(([k, l]) => (!sort || k === sort) && layer(l.layer)); return Promise.all(l.map(([, { layer: id, of }]) => of.load(() => { layer(id).n = of.count; this.found(); }, !!sort))).then(() => l.every(([, q]) => !!q.of.file)); }
   /** The buses near a place, for its card: the first card that asks fetches the stops, and until they are there, or in a city without them, there is nothing to say. */
   bus(p: Poi): BusNear | null { if (!layer(STOPS) || !rides(p)) return null; void this.want('stop'); return this.later.stop.of.near(p.x, p.z); }
   /** What the samples of a lake's water say, for its card: the first card that asks fetches them. Null until they are there, and for any other place. */

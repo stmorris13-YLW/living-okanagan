@@ -17,10 +17,10 @@ export interface Thing {
 /** As every city had it before the one structure. */
 export const plainThing = (t: Thing, by: Node): Node[] => [h('p', { class: 'kick' }, ...t.kick), h('h2', t.as ? { class: t.as } : {}, t.name), ...(t.top ?? []), ...(t.say ?? []), t.rows && h('dl', {}, ...t.rows), ...(t.parts ?? []), t.acts && h('div', { class: 'acts' }, ...t.acts), by, t.note ? h('p', { class: 'note' }, t.note) : null].filter(Boolean) as Node[];
 /** The land that drains to a river gauge, in square kilometres: its creek's whole watershed, and the part above the gauge where that is told and is less. `from` is who says so of the creek. */
-export interface Drains { of?: string; km2?: number; above?: number; from?: [string, string] }
+export interface Drains { of?: string; km2?: number; /** null: nobody says */ above?: number | null; from?: [string, string] }
 export function drains(d?: Drains | null): string | null {
   const km = (v: number) => `${v.toLocaleString(LOCALE)} km²`; if (!d?.above && !(d?.of && d.km2)) return null;
-  return d.of && d.km2 ? `${d.of}, ${km(d.km2)}${d.above ? `. Above the gauge: ${km(d.above)}` : ''}` : `${km(d.above!)} above the gauge`;
+  return d.of && d.km2 ? `${d.of}, ${km(d.km2)}${d.above ? `. Above the gauge: ${km(d.above)}` : d.above === null ? '. Above the gauge: not known' : ''}` : `${km(d.above!)} above the gauge`;
 }
 export const liveCard = (t: Thing, by: Node, fold?: () => void): Node[] => laid({ ...t, known: by, small: foot(t.note && [t.note], t.foot), fold });
 

@@ -30,13 +30,16 @@ export class MapNav {
     this.backBtn = h('button', { class: 'back', hidden: true, title: 'Back to the view before  B', 'aria-label': 'Back to the view before', onclick: back }, svg('M8 5L3.500 9.500 8 14M3.500 9.500H14a5 5 0 0 1 0 10h-3'), h('span', {}, 'Back'));
     this.el = h('div', { class: 'mapnav', role: 'group', 'aria-label': 'Compass and scale' }, this.backBtn, this.scale, this.compass); new ResizeObserver(() => { this.height = 0; }).observe(stage);
   }
+  /** whether single keys do anything: only then is the key named on its button */
+  private on = true;
+  letters(on: boolean) { this.on = on; this.backBtn.title = 'Back to the view before' + (on ? '  B' : ''); this.compass.title = this.compass.title.replace(/ {2}N$/, '') + (on && this.compass.title ? '  N' : ''); }
   /** whether there is a view to go back to */
   canBack(yes: boolean) { if (yes !== this.backBtn.hidden) return; if (!yes && document.activeElement === this.backBtn) this.compass.focus({ preventScroll: true }); this.backBtn.hidden = !yes; }
   update(now: number) {
     const cam = this.rig.cam, az = this.rig.pose.az;
     if (!(Math.abs(az - this.az) < 0.2)) {
       this.az = az; this.needle.style.transform = `rotate(${(-az).toFixed(1)}deg)`;
-      const p = pointOf(az); if (p !== this.point) { this.point = p; const s = `Looking ${p}. Turn to north`; this.compass.title = s + '  N'; this.compass.setAttribute('aria-label', s); }
+      const p = pointOf(az); if (p !== this.point) { this.point = p; const s = `Looking ${p}. Turn to north`; this.compass.title = s + (this.on ? '  N' : ''); this.compass.setAttribute('aria-label', s); }
     }
     if (now - this.t < 80 || (this.height && cam.position.distanceTo(this.from) < this.depth * 0.001)) return;
     this.t = now; this.from.copy(cam.position); this.height ||= this.stage.clientHeight || 1;

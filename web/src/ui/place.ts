@@ -1,4 +1,5 @@
 import type { City } from '../../../shared/city.ts';
+import { fold } from './search.ts';
 import { METRIC } from '../../../shared/units.ts';
 import { h, safeUrl, svg } from './dom.ts';
 
@@ -83,6 +84,8 @@ export const foldName = (facts: boolean, near: boolean, cut: boolean, small = tr
 export function cardFor(l: Poi[], name: string, x: number, z: number, near = 500): Poi | null {
   let best: Poi | null = null, d = near; if (name) for (const p of l) if (p.card && p.n === name) { const q = Math.hypot(p.x - x, p.z - z); if (q <= d) { d = q; best = p; } } return best;
 }
+/** The landmark that a peak's name stands for: the peak itself, or the park on it. Its point may be at a trailhead, some way from the top. */
+export const onPeak = (n: string, x: number, z: number, marks: Poi[]): Poi | undefined => marks.filter((m) => fold(m.n).startsWith(fold(n)) && Math.hypot(m.x - x, m.z - z) < 800).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
 /** The card of a landmark from the city's own list. One that does not say so in "shape" is taken at the word of its text: that its shape is a reading, not a survey, or that something else there is representative, is said beside its kind too. */
 export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null, rocks?: City['rocks']): PlaceCard {
   const told = `${m.about ?? ''} ${m.drawn ?? ''}`; return { shape: m.shape ?? (/\bshape here is (representative|our own)\b/i.test(told) ? 'representative' : /\brepresentative\b/i.test(told) ? 'partly' : undefined), text: m.about, open: open ?? undefined, drawn: m.drawn, lies: m.lies, ...(m.rock ? { rows: [['Rock', m.rock]] } : {}), from: m.link || m.rock ? [...(m.link ? [m.link] : []), ...(m.rock && rocks ? [rocks] : [])] : undefined };

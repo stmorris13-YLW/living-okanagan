@@ -7,6 +7,7 @@ Two times of the year, once each: the first sample of March and April, and the l
 What is left out, each counted when it runs:
   blanks and second bottles (QC_Type other than NORMAL);
   phosphorus "not detected" by a method that sees no less than 0.01 mg/L, as in about 1996 to 2001: it says nothing here;
+  (by a finer method it stays, marked: it was less than that)
   phosphorus not from the top of the lake: from 2 m down at most, to 20 m at most;
   two bottles of one day and depth of which one has twice as much as the other: nobody can tell which is right;
   clarity of more than twice what is usual at that place and time of the year (the median), and more than 2 m over it: three readings, two of them over 20 m in lakes that never show it again. Such a value stands
@@ -35,7 +36,7 @@ def fetch():
         os.replace(os.path.join(GEO, name + '.part'), os.path.join(GEO, name + '.csv')); print(name, n, 'results', flush=True)
 
 def sound(rows, left):
-    """{(place, 'c' or 'p'): [(day, value, top, bottom), ...]}, by day: metres of clarity, micrograms of phosphorus in a litre"""
+    """{(place, 'c' or 'p'): [(day, value, top, bottom, less than that), ...]}, by day: metres of clarity, micrograms of phosphorus in a litre"""
     out = collections.defaultdict(list)
     for r in rows:
         what = {CLARITY: 'c', PHOSPHORUS: 'p'}.get(r['Observed_Property_ID']); i = place(r)
@@ -43,10 +44,10 @@ def sound(rows, left):
         if r['QC_Type'] != 'NORMAL': left['a blank or a second bottle'] += 1; continue
         assert r['Result_Unit'] == {'c': 'm', 'p': 'mg/L'}[what], r['Result_Unit']; day, v = int(r['Observed_Date_Time'][:10].replace('-', '')), float(r['Result_Value'])
         if v <= 0: left['nothing measured'] += 1; continue
-        if what == 'c': out[i, 'c'].append((day, v, None, None)); continue
+        if what == 'c': out[i, 'c'].append((day, v, None, None, False)); continue
         if r['Detection_Condition'] == 'NOT_DETECTED' and v >= 0.01: left['not detected, by too coarse a method'] += 1; continue
         if not r['Depth_Upper'] or not r['Depth_Lower'] or float(r['Depth_Upper']) > 2 or float(r['Depth_Lower']) > 20: left['phosphorus from deeper down'] += 1; continue
-        out[i, 'p'].append((day, round(v * 1000, 1), float(r['Depth_Upper']), float(r['Depth_Lower'])))
+        out[i, 'p'].append((day, round(v * 1000, 1), float(r['Depth_Upper']), float(r['Depth_Lower']), r['Detection_Condition'] == 'NOT_DETECTED'))
     return {k: single(sorted(set(l)), left) for k, l in out.items()}
 def single(l, left):
     """one value for a day: of two that nearly agree the one from more of the water, or else the first; none where one is twice the other"""
@@ -61,7 +62,7 @@ def yearly(l, season, clarity, left):
     if clarity and q:
         usual = statistics.median(x[1] for x in q); far = [x for x in q if x[1] > 2 * usual and x[1] > usual + 2]; left['clarity that cannot be'] += len(far); [print('  left out:', x[0], x[1], 'm, usual', usual) for x in far]; q = [x for x in q if x not in far]
     years = collections.defaultdict(list); [years[x[0] // 10000].append(x) for x in q]; return [sorted(v)[which] for _, v in sorted(years.items())]
-def short(x): return [x[0], round(x[1], 1)] + ([round(x[2], 1), round(x[3], 1)] if x[3] is not None else [])
+def short(x): return [x[0], round(x[1], 1)] + ([round(x[2], 1), round(x[3], 1)] if x[3] is not None else []) + ([1] if x[4] else [])
 
 def build(rows, read, left):
     s = sound(rows, left); lakes = []

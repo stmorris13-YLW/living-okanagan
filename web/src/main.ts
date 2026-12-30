@@ -32,7 +32,7 @@ import { Scout } from './ui/scout.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
 import { newest, oldest, OLD_SNOW } from './ui/age.ts';
-import { cardFor, landmarkCard, MAP, namesOf, once, settled } from './ui/place.ts';
+import { cardFor, landmarkCard, onPeak, MAP, namesOf, once, settled } from './ui/place.ts';
 import { attributionEl } from './ui/attribution.ts';
 import { at10m, metOf, nearest, windAt, type Met } from './live/field.ts';
 import { WindLayer } from './live/wind.ts';
@@ -131,7 +131,7 @@ const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priorit
   for (const q of en.city.meta.hoods) L.push({ n: q.n, x: q.x, z: -q.y, rank: 20 - Math.min(9, q.a / 1.2e6), cls: 'hood', lo: 0.9, hi: towns.has(q.n) ? 3 : 13, pad: 20 });
   const names = new Set(en.city.meta.hoods.map((q) => q.n)); for (const p of d.places) { if (p.n === CITY.name) L.push({ n: CITY.name, x: p.x, z: -p.y, rank: 0, cls: 'city', lo: 13, hi: 400 }); else if (p.k === 'city' || p.k === 'town') L.push({ n: p.n, x: p.x, z: -p.y, rank: p.k === 'city' ? 4 : 8, cls: p.k === 'city' ? 'city' : 'town', lo: 3, hi: p.k === 'city' ? 90 : 46 }); else if (p.k === 'island' || p.k === 'islet') L.push({ n: p.n, x: p.x, z: -p.y, rank: 26, cls: 'isl', lo: 0.6, hi: 11 }); else if (!names.has(p.n) && (p.k !== 'square' || SQUARES?.test(p.n)) && ['suburb', 'neighbourhood', 'village', 'quarter', 'square'].includes(p.k)) L.push({ n: p.n, x: p.x, z: -p.y, rank: p.k === 'suburb' ? 24 : 34, cls: 'sub', lo: 0.6, hi: p.k === 'suburb' ? 9 : 4.2 }); }
   for (const [n, x, z, hi] of CITY.labels?.water ?? []) L.push({ n, x, z, rank: 12, cls: 'water', lo: 0.8, hi });
-  for (const [n, x, z, hi] of CITY.labels?.peaks ?? []) { L.push({ n, x, z, rank: 24, cls: 'peak', lo: 0, hi }); app.poi.push({ n, k: 'Mountain', x, z, w: 1, of: marks.find((m) => fold(m.n).startsWith(fold(n)) && Math.hypot(m.x - x, m.z - z) < 600) /* the card of the peak, or of the park on it */ }); }
+  for (const [n, x, z, hi] of CITY.labels?.peaks ?? []) { L.push({ n, x, z, rank: 24, cls: 'peak', lo: 0, hi }); app.poi.push({ n, k: 'Mountain', x, z, w: 1, of: onPeak(n, x, z, marks) }); }
   // the city's own list of landmarks comes before the map's marks of the same places
   for (const m of CITY.landmarks ?? []) { L.push({ n: m.name, x: m.at[0], z: -m.at[1], rank: 28, cls: 'mark', lo: 0, hi: m.km ?? 2.5, pad: 10 }); app.poi = app.poi.filter((p) => p.n !== m.name || Math.hypot(p.x - m.at[0], p.z + m.at[1]) > 200); } app.poi.push(...marks);
   const top = d.poi.filter((p: any) => p.w && /museum|attraction|stadium|university|library|monument|lighthouse|theatre|park|fort|ship|castle|terminal|zoo|aquarium|college/.test(p.k)).sort((a: any, b: any) => b.a - a.a); const seen = new Set<string>(); let i = 0; for (const p of top) { if (seen.has(p.n) || p.n.length > 34) continue; seen.add(p.n); L.push({ n: p.n, x: p.x, z: -p.y, rank: 40 + i++ * 0.01, cls: 'mark', lo: 0, hi: p.a > 60000 ? 4 : p.a > 6000 ? 2.2 : 1.1, pad: 14 }); if (i > 1400) break; }
@@ -212,7 +212,7 @@ setTimeout(() => { if (!boot.classList.contains('out')) openUp(2.5); }, 15000);
 const at = (e: PointerEvent | MouseEvent) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as const; }; let hov = 0;
 canvas.addEventListener('pointermove', (e) => { if (e.buttons || scout.on || performance.now() - hov < 40) return; hov = performance.now(); const [x, y] = at(e), m = world.pick(x, y), t = m ? null : fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); world.hover = m?.id ?? null; fleet.hover = t?.e.id ?? null; canvas.classList.toggle('hit', !!(m || t)); canvas.title = m ? (m.ev?.title ?? m.e?.label ?? m.spot?.n ?? '') : t ? t.e.label : ''; });
 /** The place with a card whose name is written under the pointer, or near it: a finger is given more room. Names are the last thing asked about, after whatever stands there. */
-const told = (p: Place) => cardFor(app.poi, p.n, p.x, p.z) ?? app.lakeAt(p.n, p.x, p.z), named = (x: number, y: number) => { const p = labels.at(x, y, matchMedia('(pointer: coarse)').matches ? 15 : 5, (q) => !!told(q)); return p && told(p); };
+const told = (p: Place) => cardFor(app.poi, p.n, p.x, p.z) ?? (p.cls === 'peak' ? app.poi.find((q) => q.of && q.n === p.n && q.x === p.x && q.z === p.z)?.of : null) ?? app.lakeAt(p.n, p.x, p.z), named = (x: number, y: number) => { const p = labels.at(x, y, matchMedia('(pointer: coarse)').matches ? 15 : 5, (q) => !!told(q)); return p && told(p); };
 canvas.addEventListener('pointermove', (e) => { if (!e.buttons && !scout.on) canvas.classList.toggle('named', !!named(...at(e))); });
 canvas.addEventListener('click', (e) => { if (scout.on) return; if (!en.rig.wasDrag && locate?.hit(...at(e), matchMedia('(pointer: coarse)').matches ? 22 : 15)) locate.openList(); else if (!en.rig.wasDrag) app.tap(e.clientX, e.clientY, en.city.ground(en.rig.ray(e.clientX, e.clientY)), () => choose(e)); });
 /** What a press opens where things lie over one another: the order is in ui/pick.ts. */

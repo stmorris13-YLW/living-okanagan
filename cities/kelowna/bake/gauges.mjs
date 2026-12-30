@@ -15,10 +15,10 @@ import { pathToFileURL } from 'node:url';
 const HERE = new URL('../adapters/env/', import.meta.url), WFS = 'https://openmaps.gov.bc.ca/geo/pub/wfs?', LIST = 'https://api.weather.gc.ca/collections/hydrometric-stations/items?f=json&STATION_NUMBER=', ABROAD = ['OKANAGAN RIVER'];
 /** whole square kilometres, and one place after the point under ten */
 export const size = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v));
-/** What goes on the card: `areas` are the atlas's round the gauge, [name, square kilometres]; `above` is the survey's. Two sources that differ by under 3% are taken to mean the same thing: the gauge stands near the mouth. */
+/** What goes on the card: `areas` are the atlas's round the gauge, [name, square kilometres]; `above` is the survey's. Two sources that differ by under 3% are taken to mean the same thing: the gauge stands near the mouth. Where the survey gives no figure, `above` is null: it is not known. */
 export function watershed(station, areas, above) {
   const a = areas.filter(([n]) => station.startsWith(n.toUpperCase() + ' ') && !ABROAD.includes(n.toUpperCase())).sort((p, q) => p[1] - q[1])[0], part = above > 0 && !(a && above > a[1] * 0.97) ? size(above) : undefined;
-  return a ? { of: a[0], km2: size(a[1]), ...(part ? { above: part } : {}) } : part ? { above: part } : null;
+  return a ? { of: a[0], km2: size(a[1]), ...(part ? { above: part } : above > 0 ? {} : { above: null }) } : part ? { above: part } : null;
 }
 async function ask(url) { for (let k = 0; ; k++) try { const r = await fetch(url, { signal: AbortSignal.timeout(60e3), headers: { 'user-agent': 'open-data-client/1.0' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json()).features.map((f) => f.properties); } catch (e) { if (k > 2) throw e; await new Promise((ok) => setTimeout(ok, 2000 * (k + 1))); } }
 

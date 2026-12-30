@@ -6,8 +6,8 @@ import { Late } from './late.ts';
  * (cities/kelowna/bake/lakes.py) from the samples of those who look after the water. Samples, a few in a year: they say nothing of the
  * water today. Fetched when the card of one of the lakes is first opened; city.json names them (`sampled`).
  */
-/** a day as one number, 20260908, and what was measured; with how far down the water was taken from and to, in metres, where it was taken in a bottle */
-export type Sample = [day: number, v: number, top?: number, bottom?: number];
+/** a day as one number, 20260908, and what was measured; with how far down the water was taken from and to, in metres, where it was taken in a bottle; and 1 where it was less than that, too little for the method to see */
+export type Sample = [day: number, v: number, top?: number, bottom?: number, less?: 1];
 /** one sample of each year: from March or April, and from the end of the summer */
 export type Seasons = [spring: Sample[], late: Sample[]];
 export interface Sampled { /** where in the lake */ n: string; /** clarity: metres down to where a white disc is lost to sight */ c: Seasons; /** phosphorus: micrograms in a litre */ p: Seasons }

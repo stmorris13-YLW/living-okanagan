@@ -30,6 +30,13 @@ describe('the bus stops of the valley', () => {
     const S = new Stops(); S.file = F; expect(F.land.length).toBeGreaterThan(3); let n = 0; const b = JSON.parse(readFileSync(new URL('../static/city/stops.json', import.meta.url), 'utf8')) as StopsFile; const T = new Stops(); T.file = { ...b, land: [] };
     for (const p of F.land) for (let i = 0; i < p.length; i += 2) for (const [dx, dy] of [[40, 0], [-40, 0], [0, 40], [0, -40]]) if (T.near(p[i] + dx, -(p[i + 1] + dy)) && !S.near(p[i] + dx, -(p[i + 1] + dy))) n++; expect(n).toBeGreaterThan(20);
   });
+  it('names no stop within the outlines of that land: not in the search, so not in a link, and not on the card of a place', () => {
+    const inside = (p: number[], x: number, y: number) => { let on = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if (p[i + 1] > y !== p[j + 1] > y && x < ((p[j] - p[i]) * (y - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) on = !on; return on; };
+    const S = new Stops(); S.file = F; const quiet = F.stops.filter((s) => F.land.some((p) => inside(p, s[2], s[3]))), names = new Set(quiet.map((s) => `${s[1]} ${s[2]} ${-s[3]}`)); expect(quiet.length).toBeGreaterThan(50);
+    expect(S.poi()).toHaveLength(F.stops.length - quiet.length); expect(S.poi().some((p) => names.has(`${p.n} ${p.x} ${p.z}`))).toBe(false); expect(S.spots()).toHaveLength(F.stops.length);   // their marks are as they were
+    let none = 0; for (const s of quiet) for (const [dx, dy] of [[300, 0], [-300, 0], [0, 300], [0, -300], [60, 0], [-60, 0]]) { const b = S.near(s[2] + dx, -(s[3] + dy), '2026-12-30'); if (!b) none++; else for (const q of b.stops) expect(names.has(`${q.at.n} ${q.at.x} ${q.at.z}`)).toBe(false); } expect(none).toBeGreaterThan(50);
+    expect(S.near(quiet[0][2], -quiet[0][3], '2026-12-30')).toBeNull();   // the nearest is one of them: another would not be the nearest
+  });
   it('says nothing of the bus where a place has no one point', () => {
     for (const k of ['Winery', 'Public school', 'Hill park', 'Mountain park', 'Trailhead', 'Park by the lake', 'Lake and regional park']) expect(rides({ k }), k).toBe(k !== 'Lake and regional park'); for (const k of ['Hill', 'Mountain', 'Extinct volcano', 'Water', 'Street', 'Trail, 1.1 km', 'Trail along the creeks', 'Ecological reserve', 'Motor race, each May', 'Wineries along Boucherie Road']) expect(rides({ k }), k).toBe(false);
     expect(rides({ k: 'Bus stop', sort: 'stop' })).toBe(false); expect(rides({ k: 'Neighbourhood', sort: 'area' })).toBe(false); expect(rides({ k: 'x', id: 'trail:4' })).toBe(false);
@@ -53,7 +60,7 @@ describe('the bus stops of the valley', () => {
   });
   it('are found by name and by number, and those of one name are told apart', () => {
     const l = things(), s = new Search(); s.learn(l); const rows = shown(s.find('downtown exchange').hits, 14).rows.filter((r) => r.t.n === 'Downtown Exchange'); expect(rows).toHaveLength(7); expect(new Set(rows.map((r) => r.s)).size).toBe(7);
-    const t = l.find((q) => q.n === 'Rutland Exchange Bay D')!; expect(s.find(F.stops[l.indexOf(t)][6]).hits[0].t.n).toBe(t.n); expect(shown([{ t, score: 1, off: 0 }], 1).rows[0].s).toMatch(/^Bus stop · route 8, University - To UBCO.* · \d{6}$/); expect(s.comparable(t)).toBe(false);
+    const t = l.find((q) => q.n === 'Rutland Exchange Bay D')!; expect(s.find(t.key!.split('-').pop()!).hits[0].t.n).toBe(t.n); expect(shown([{ t, score: 1, off: 0 }], 1).rows[0].s).toMatch(/^Bus stop · route 8, University - To UBCO.* · \d{6}$/); expect(s.comparable(t)).toBe(false);
   });
   it('makes a card that names the system and the timetable, and says when that has run out', () => {
     const S = new Stops(); S.file = F; const i = F.stops.findIndex((s) => s[1] === 'Rutland Exchange Bay D'), p = S.card(i, '2027-01-10')!, c = p.card!(); expect(p.k).toBe('Bus stop · Kelowna Regional'); expect(c.site).toBe('https://www.bctransit.com/kelowna/');

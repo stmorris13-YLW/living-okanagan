@@ -98,4 +98,4 @@ The layers were fetched on 29 December 2026 and read by a script that was not ke
 
 **Step 3, built on 30 December 2026** (Q080): the card of each of the 24 gauges on a creek or river has a row "Watershed". It names the creek and the size of its watershed from the atlas, and the part above the gauge from the Water Survey's own list. Two sources stand against each other here, and they
 agree: no part above a gauge is larger than its watershed by more than 0.1 km², and where a gauge stands at the mouth the two differ by under 3%. Only the survey's part is given at three gauges: Two Forty and Two Forty-One Creek, which have no area of their own in the atlas, and the Okanagan River, which goes on over
-the border (how much of that the atlas counts was not looked into). Lakes have none. `node cities/kelowna/bake/gauges.mjs` makes the list again.
+the border (how much of that the atlas counts was not looked into). The survey gives no area for B.X. Creek at the ranch park, so its card says that the part above the gauge is not known. Lakes have none. `node cities/kelowna/bake/gauges.mjs` makes the list again.

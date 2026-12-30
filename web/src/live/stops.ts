@@ -42,12 +42,15 @@ export class Stops extends Late<StopsFile> {
   constructor() { super('/city/stops.json'); }
   get count() { return this.file?.stops.length ?? 0; }
   spots(): Spot[] { return (this.file?.stops ?? []).map((s, i) => ({ id: `stop:${i}`, n: s[1], x: s[2], z: -s[3], layer: STOPS, size: size(s) })); }
+  /** The stops within the outlines of reserve land: on the roads through it, which the outlines of the Province leave out by a few metres. Their marks and cards are as they were; the search, links and the cards of places do not name them (PD-13). */
+  private get quiet(): boolean[] { const f = this.file!; return (this.still ??= f.stops.map((s) => f.land.some((p) => inside(p, s[2], s[3])))); }
+  private still?: boolean[];
   /** what search finds: many stops share a name, one on each side of a street, so each says where its most frequent bus goes, and its number */
-  poi(): Poi[] { return (this.file?.stops ?? []).map((s, i): Poi => ({ ...this.card(i)!, of: this.card(i)!, k: 'Bus stop', s: `route ${s[4][0][0]}, ${s[4][0][1]}${s[4].length > 1 ? ` and ${s[4].length - 1} more` : ''} · ${s[6]}` })); }
-  /** the buses near a point, or null: there are none, or the file has not come */
+  poi(): Poi[] { return (this.file?.stops ?? []).flatMap((s, i): Poi[] => (this.quiet[i] ? [] : [{ ...this.card(i)!, of: this.card(i)!, k: 'Bus stop', s: `route ${s[4][0][0]}, ${s[4][0][1]}${s[4].length > 1 ? ` and ${s[4].length - 1} more` : ''} · ${s[6]}` }])); }
+  /** The buses near a point, or null: there are none, or the file has not come. Nor is anything said where the nearest stop is a quiet one: another would not be the nearest. */
   near(x: number, z: number, today = dayKey(Date.now())): BusNear | null {
-    const l = this.file?.stops; if (!l || this.file!.land.some((p) => inside(p, x, -z))) return null; const all = l.map((s, i) => ({ i, m: Math.hypot(s[2] - x, s[3] + z), n: s[4][0]?.[3] ?? 0 })).filter((q) => q.m <= NEAREST).sort((a, b) => a.m - b.m), first = all[0]; if (!first) return null;
-    const best = all.filter((q) => q.m <= NEAR).sort((a, b) => b.n - a.n || a.m - b.m)[0], two = best && best.n >= Math.max(2 * first.n, first.n + 6) ? [first, best] : [first], sys = [...new Set(two.map((q) => l[q.i][0]))].map((k) => this.file!.systems[k]);
+    const l = this.file?.stops; if (!l || this.file!.land.some((p) => inside(p, x, -z))) return null; const all = l.map((s, i) => ({ i, m: Math.hypot(s[2] - x, s[3] + z), n: s[4][0]?.[3] ?? 0 })).filter((q) => q.m <= NEAREST).sort((a, b) => a.m - b.m), first = all[0]; if (!first || this.quiet[first.i]) return null;
+    const best = all.filter((q) => q.m <= NEAR && !this.quiet[q.i]).sort((a, b) => b.n - a.n || a.m - b.m)[0], two = best && best.n >= Math.max(2 * first.n, first.n + 6) ? [first, best] : [first], sys = [...new Set(two.map((q) => l[q.i][0]))].map((k) => this.file!.systems[k]);
     return { title: first.m <= NEAR ? 'Near a bus' : 'Nearest bus stop', stops: two.map((q) => { const s = l[q.i], y = this.file!.systems[s[0]]; return { at: this.card(q.i)!, m: q.m, say: today > y.to ? `The timetable read here ended on ${date(y.to)}.` : often(s[4][0]) ?? SELDOM }; }), from: sys.map((q) => [`${q.n}, BC Transit (timetable read ${this.file!.read})`, q.u]) };
   }
   card(i: number, today = dayKey(Date.now())): Poi | null {

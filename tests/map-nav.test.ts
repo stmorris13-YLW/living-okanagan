@@ -29,6 +29,14 @@ describe('the scale', () => {
   });
 });
 
+describe('the arrow keys', () => {
+  it('move the map only when nothing else has used them, and never behind a dialog', () => {
+    const on: Record<string, (e: any) => void> = {}; let open = false; vi.stubGlobal('addEventListener', (k: string, f: any) => { on[k] = f; }); vi.stubGlobal('document', { querySelector: (q: string) => (open && q === 'dialog[open]' ? {} : null) });
+    const r = new CameraRig({ addEventListener() {}, clientWidth: 1600, clientHeight: 900 } as any, () => null, () => 0); r.resize(1600, 900); const target = { closest: () => null };
+    const press = (more = {}) => { r.snap(pose(0)); on.keydown({ key: 'ArrowRight', target, ...more }); for (let i = 0; i < 20; i++) r.update(0.02); on.keyup({ key: 'ArrowRight' }); return Math.hypot(r.goal.x, r.goal.z); };
+    expect(press()).toBeGreaterThan(10); expect(press({ defaultPrevented: true })).toBe(0); open = true; expect(press()).toBe(0); vi.unstubAllGlobals();
+  });
+});
 describe('the compass', () => {
   it('names the point it looks to, however often it has been round', () => { for (const [d, p] of [[0, 'north'], [22, 'north'], [23, 'northeast'], [90, 'east'], [-90, 'west'], [359, 'north'], [540, 'south'], [-1035, 'northeast']] as const) expect(pointOf(d)).toBe(p); });
   it('turns the short way to north, and stays with what is followed', () => {

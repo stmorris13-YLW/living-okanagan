@@ -17,7 +17,7 @@ q, left = kept([row(C, f'20{y}-09-01', 7) for y in range(10, 16)] + [row(C, '201
 q, left = kept([row(C, f'20{y}-09-01', 0.7) for y in range(10, 16)] + [row(C, '2016-09-01', 1.7)]); assert len(q['c'][1]) == 7 and not +left
 # phosphorus: micrograms, from the top only; "not detected" counts where the method was fine enough
 q, left = kept([row(P, '2020-03-10', 0.0057, '1.0', '10.0'), row(P, '2021-03-10', 0.006, '20.0', '45.0'), row(P, '2022-03-10', 0.1, '1.0', '10.0', Detection_Condition='NOT_DETECTED'), row(P, '2023-03-10', 0.002, '1.0', '10.0', Detection_Condition='NOT_DETECTED'), row(P, '2024-03-10', 0.006, '1.0', '10.0', Fraction='DISSOLVED')])
-assert q['p'][0] == [[20200310, 5.7, 1.0, 10.0], [20230310, 2.0, 1.0, 10.0]] and left['not detected, by too coarse a method'] == 1, (q, left)
+assert q['p'][0] == [[20200310, 5.7, 1.0, 10.0], [20230310, 2.0, 1.0, 10.0, 1]] and left['not detected, by too coarse a method'] == 1, (q, left)
 # two bottles of one day: the one from more of the water, and none where one has twice the other; blanks never
 q, left = kept([row(P, '2020-03-10', 0.005, '1.0', '1.0'), row(P, '2020-03-10', 0.006, '1.0', '10.0'), row(P, '2021-03-10', 0.006, '1.0', '10.0'), row(P, '2021-03-10', 0.0213, '1.0', '10.0'), row(P, '2022-03-10', 0.005, '1.0', '10.0', QC_Type='BLANK')]); assert q['p'][0] == [[20200310, 6.0, 1.0, 10.0]] and left['two of one day that do not agree'] == 1, q
 print('test_lakes.py: ok')

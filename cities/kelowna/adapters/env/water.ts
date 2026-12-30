@@ -50,7 +50,7 @@ export function merge(held: Map<string, Series>, rows: Row[], now: number): Map<
 export const flow = (v: number) => (v >= 10 ? Math.round(v) : v >= 1 ? Math.round(v * 10) / 10 : v >= 0.01 ? Math.round(v * 100) / 100 : Math.round(v * 1000) / 1000);
 const level = (v: number) => Math.round(v * 100) / 100;
 
-export function gauges(held: Map<string, Series>, now: number, usual: Record<string, Usual> = USUAL as Record<string, Usual>, drains: Record<string, { of?: string; km2?: number; above?: number }> = DRAINS): Entity[] {
+export function gauges(held: Map<string, Series>, now: number, usual: Record<string, Usual> = USUAL as Record<string, Usual>, drains: Record<string, { of?: string; km2?: number; above?: number | null }> = DRAINS): Entity[] {
   const out: Entity[] = [];
   for (const g of GAUGES) {
     const s = held.get(g.id) ?? [], flows = !g.lake && s.some((x) => x[2] != null && x[0] > now - OLD), col = flows ? 2 : 1, have = s.filter((x) => x[col] != null), last = have.at(-1); if (!last || last[0] < now - OLD) continue;
