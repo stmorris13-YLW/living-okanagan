@@ -22,7 +22,7 @@ Words used here: **tested** means that the data was fetched and counted for this
 | 2 | Which step first? | The farm gates of Kelowna: they need no map release, and are places one can go to |
 | 3 | Which licences become marks? | Those that sell from a stand, shop or farm gate. Not those under a person's name, nor those that only sell to a distributor |
 | 4 | Ask the Province for its survey data? It "may be available with certain restrictions through a terms of use agreement" | Not needed now. The user asked on 30 December 2026 why a letter at all, and the measuring below does most of what it was for. It cannot tell apples from cherries, nor what was replanted since 2018; only for that would the owner's own letter still be of use |
-| 5 | What to do about Kelowna's vineyards? | Measured, all 593 between 0.3 and 12 ha. Draw the 237 with tall plants as orchards at the next map release. The rest stay as they are, and no card, search result or sum may call them vineyards |
+| 5 | What to do about Kelowna's vineyards? | Measured, all 593 between 0.3 and 12 ha. Draw those with tall plants as orchards at the next map release (237 by the first count, 215 by the one the map uses). The rest stay as they are, and no card, search result or sum may call them vineyards |
 | 6 | Show the Agricultural Land Reserve? | Yes, as a layer that starts off, without the parts on First Nations' reserves until the communities were asked (PD-13) |
 | 7 | Allow `agriculture.canada.ca` for this environment? | Yes. It decides whether the federal crop map is of use here |
 
@@ -111,6 +111,8 @@ Tested on 30 December 2026. The federal laser survey that the map uses already, 
 - **The other 356 are open.** 170 (399 ha) had next to nothing over 1 m. 186 (503 ha) had low plants, which may be vines or young trees: a quarter of Kelowna's own orchards had few tall plants either.
 - **It tells trees from vines, not one fruit from another**, and says nothing of what was replanted since 2018.
 - No field was looked at in a picture or on the spot.
+- **Counted again the same day, for the map: 215 fields, not 237** (631 of 1,560 ha, in 590 fields). The program of the first count was not kept. The new one, `cities/kelowna/bake/orchards.py`, gives the same for the fields whose crop is known (146 fields, 5%;
+  19 fields, 4 of them; Kelowna's orchards 76%), so the test is the same. Where the other 22 went is not known. The map uses the 215. None lies on a reserve or within 60 m of one.
 
 ### The Agricultural Land Reserve
 
@@ -183,7 +185,7 @@ is open there. Step 6 waits for the user.
 | 3 | **Blossom**: orchard trees bloom together, before their leaves, in spring. The card or the legend says that the look is representative | `web/src/engine/trees.ts` (SI-10) | no | under 1 kB |
 | 4 | **The Agricultural Land Reserve** as an overlay of lines, started by hand like the watersheds, reserves cut out | new `cities/kelowna/bake/farmland.mjs`, `static/city/o/`, `registry/sources.json` | no | 103 kB, 43 kB compressed, kept to within 20 m |
 | 5 | **Kelowna's vineyards measured**: done on 30 December 2026, see above | none in the application | no | – |
-| 6 | **Orchards drawn as orchards** where step 5 or the Province's data says so, and `crop` and `trees` read in the bake | `tools/bake/overture_layers.py`, `tools/bake/bake.py`, a list of fields in `cities/kelowna/` | **yes** | a few hundred bytes a tile, by the note in `woods.py`; not measured |
+| 6 | **Orchards drawn as orchards** where step 5 says so: built by [WS-SKAHA](workstreams/WS-SKAHA.md), live with its map release. `crop` and `trees` are not read yet | `tools/bake/woods.py`, `tools/bake/bake.py`, `cities/kelowna/orchards.json` | **yes** | a few hundred bytes a tile, by the note in `woods.py`; not measured |
 | 7 | **What grows here, by community**, from the Province's totals once the surveys of 2026 are out | a table beside `farm.json`, a card | no | about 1 kB |
 
 - Step 1 is done when each mark was read by a person, none carries a person's name, and none stands on a reserve.

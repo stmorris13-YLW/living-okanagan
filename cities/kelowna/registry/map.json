@@ -107,7 +107,7 @@
   "docs": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
   "endpoint": "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/",
   "dataType": "GeoTIFF, a point a metre",
-  "coverage": "parts of Kelowna and the land round Vernon, named in cities/kelowna/bake.json",
+  "coverage": "parts of Kelowna, the land round Vernon and Penticton, named in cities/kelowna/bake.json, and the fields in cities/kelowna/orchards.json",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "a public bucket; read once for a bake",

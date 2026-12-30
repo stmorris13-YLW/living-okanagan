@@ -6,7 +6,7 @@ Words used here: **drawn** is what the baked map holds. **Measured** is what a s
 
 ## What to know first
 
-1. **Skaha Lake is still drawn as part of Okanagan Lake.** It has no water of its own. The laser survey puts it at 337.8 m. Okanagan Lake stands at 341.25 m today, so Skaha is drawn about 3.4 m too high. With no live reading it is 4.2 m too high.
+1. **Skaha Lake was drawn as part of Okanagan Lake when this was measured.** WS-SKAHA has since built its own level (step 6). The laser survey puts it at 337.8 m. Okanagan Lake stands at 341.25 m today, so Skaha is drawn about 3.4 m too high. With no live reading it is 4.2 m too high.
 2. **Wood Lake and Kalamalka Lake are one water, but the map draws them 1.5 m apart.** Wood Lake is at 394.1, Kalamalka at 392.6. The laser survey has both at 391.6. The channel at Oyama is drawn at 391.6, below both.
 3. **Most other lakes are a few metres out.** The laser survey covers 150 of them. The typical (median) error is 2.3 m. 113 are out by more than 1 m, and 26 by more than 5 m.
 4. **Two reservoirs are not level.** Greyback Lake slopes by 27 m from end to end and Garnet Lake by 13 m. Water cannot do that.
@@ -342,7 +342,7 @@ Today about fifteen files ask for a lake's level, each in its own way. Some take
 | 3. Greyback and Garnet Lakes level | `cities/kelowna/city.json` | SI-09 | yes |
 | 4. Kalamalka and Wood Lake at one level with the channel at Oyama, on the new ground round Vernon | `city.json`, `cities/kelowna/bake/terrain.py` | SI-04, SI-09; settle with WS-VERNONGROUND | yes |
 | 5. Walls that reach the water at steep shores | `tools/bake/bake.py` | SI-04 | yes, with step 4 |
-| 6. Skaha Lake as its own water: level, shore, beach, docks and a channel that falls | `city.json`, `terrain.py`, `bake.py`, `beach.py`, `shore.py`, and `cities/kelowna/tests/kelowna.test.ts` (line 22 now asks for the opposite) | SI-04, SI-09; settle with WS-BEACHES | yes |
+| 6. Skaha Lake as its own water: level, shore, beach, docks and a channel that falls. **Built by [WS-SKAHA](workstreams/WS-SKAHA.md), live with its map release.** The shore on Penticton 1 keeps its old ground | `city.json`, `terrain.py`, `bake.py`, `beach.py`, `shore.py`, and `cities/kelowna/tests/kelowna.test.ts` (line 22 asked for the opposite) | SI-04, SI-09; settle with WS-BEACHES | yes |
 | 7. The other surveyed lakes, largest first. The ground round them has to move with them | `city.json`, `terrain.py` | SI-04, SI-09 | yes, some at a time |
 | 8. Kalamalka and Skaha follow their gauges, once their zeros are published figures | `cities/kelowna/adapters/env/water.ts`, `web/src/engine/water.ts`, `props.ts`, `shallows.ts` | SI-09 | no, after 4 and 6 |
 | 9. A line on the page that depth and lake beds are estimated | `cities/kelowna/city.json` or the page's text on sources | none | no |

@@ -106,6 +106,9 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
 - **The ground round Vernon** comes from the federal laser survey of 2018 (`lidar_land` in `bake.json`, read by `bake/terrain.py`), as one piece of 384 square kilometres from Woodsdale and Ellison Landing to Lavington and Kedleston, with the shores of Kalamalka and Wood Lakes (`around`):
   the elevation tiles lay 5 to 8 m too high there. It eases into the tiles' ground over 250 m. Reserves keep the ground they had, with 60 m round them, and so does Goose Lake, half of which lies on one by OpenStreetMap's outlines:
   their communities have not been asked yet. `reserves` there has a point in each reserve beside the piece, and the bake stops if the outlines lack one. To take in more areas, add their names there; one that lies apart gets an entry of its own in the list. A lake's level follows its shore, so look at the docks and add the lake to `docks` if they sink or climb the shore.
+- **Likely orchards.** OpenStreetMap has about 590 fields in Kelowna as vineyards without a crop, far more than there are. `orchards.json` lists 215 of them by a point in each: those where a tenth of the ground or more had plants
+  over 2.6 m in the laser survey of 2018. The bake draws them as orchards. `bake/orchards.py` makes the list, in under a minute; run it again after a new release of the map's data. The bake stops if a tenth of the points no longer lie in a field.
+  The page says that this is estimated, and no card names a field's crop.
 - **Kalamalka and Wood Lakes** are one water, joined by the canal at Oyama, and have one level: 391.6 m in `lakes` of `city.json`, the surface that the laser survey of 2018 found on both. The real
   level rises and falls by a metre or two in a year (gauge 08NM143), but the height of that gauge's zero is not published where we looked, so the map does not follow it.
 - **The landmarks** that `bake/landmarks.py` gathers are our own models, made from written descriptions and published sizes, not from
@@ -138,9 +141,13 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
   whole valley has Kelowna Airport's, and in the past its temperature and wind.
 - **The orchard stations' wind** is measured at 1.5 m, where it is lighter. The numbers shown are as measured. For drawing the wind they are raised to
   10 m by the usual formula for open farmland, and only stations at 10 m are compared in City activity.
-- **The lake** follows its gauge at Kelowna (`adapters/env/water.ts`), and stands at 342 m when the gauge is silent. Skaha Lake is really 4 m lower;
-  it is drawn as part of the same lake, because the engine has one lake level and lower ground would be under it. How far
+- **The lake** follows its gauge at Kelowna (`adapters/env/water.ts`), and stands at 342 m when the gauge is silent. How far
   each lake is out, and what to do: [LAKES-ASSESSMENT.md](LAKES-ASSESSMENT.md).
+- **Skaha Lake** has a level of its own, 337.8 m: the surface the laser survey of 2018 found, less what the survey reads too high on Okanagan Lake. It does not follow its gauge, whose zero is not
+  published where we looked. South of the box's edge (`sheet` in `city.json`, 43 km south of the centre) everything is counted from it. The ground of Penticton round it comes from the survey, as a second piece
+  of `lidar_land`, because the elevation tiles' ground had been lifted to keep it dry beside the higher lake. The river between the lakes falls from one to the other (`rivers` in `bake.json`: a point on a river that has no
+  name in the map's data, and the lake it runs to). **The ground of the reserves stays as it was**, with 60 m round it: the west bank of the river and part of the lake's west shore lie on Penticton 1, so a
+  bank stands there between the old ground and the lower water.
 - **The creek and the watershed of a gauge** come from `bake/gauges.mjs`, run by hand when a gauge is added; **the samples of the lakes' water** from `bake/lakes.py --fresh`, about once a year (2 GB, of which 6 kB are kept).
 - **What is usual for water** is the middle half of each month's averages over the last 30 years, for the 19 gauges with at least ten years of
   them, in `adapters/env/_usual.json`. `node cities/kelowna/bake/usual.mjs` makes it again; once every few years is enough.

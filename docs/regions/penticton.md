@@ -12,9 +12,9 @@ Penticton, Naramata, Poplar Grove, West Bench, Skaha Hills and the northern part
 | On the map now | Views of Penticton, its airport and Naramata. No landmark card. 79 courts, 4 golf courses, 62 makers of drink, 5 campgrounds, 2 marinas, 2 water gauges, live buses, and 67 named trails that pass through |
 | Finished work on main | Golf courses (WS-GOLF), courts, trails, docks and marks (WS-COURTS) |
 | On other branches | none |
-| Workstreams | WS-PENTICTON has finished. WS-COURTS planned Skaha Lake's level and has not begun |
-| Weak or missing | Skaha Lake is drawn about 4 m too high, and the river between the lakes with it. The map ends across Skaha Lake: 42% of it is inside, and no community south of it |
-| Accuracy | Ground from tiles of about 10 m; the laser survey covers every area and 95% of the land. The shore of Skaha Lake is wrong until OPP-701 |
+| Workstreams | WS-PENTICTON has finished. WS-SKAHA built Skaha Lake's level |
+| Weak or missing | The map ends across Skaha Lake: 42% of it is inside, and no community south of it |
+| Accuracy | Ground from tiles of about 10 m; the laser survey covers every area and 95% of the land. The shore of Skaha Lake follows the survey, but on Penticton 1 |
 | Look at | Penticton from both lakes; the channel; the Naramata bench from the west shore; the southern edge of the map |
 | Confidence of this profile | Medium |
 | Next action | none in hand: the [agreed list](../PENTICTON-LANDMARKS.md) is built and approved ([Q010](../WORK-QUEUE.md#q010), [Q011](../WORK-QUEUE.md#q011)). What comes next here needs the user's yes |
@@ -63,8 +63,8 @@ Priorities are suggestions, worked out as the [register](../GEOGRAPHIC-OPPORTUNI
 | Region | REG-07 |
 | Dimensions | A |
 | Backlog | MAP-014 |
-| On the map now | Drawn as part of Okanagan Lake although it is about 4 m lower; its gauge is on the map. 42% of the lake lies inside the map |
-| Missing or weak | Its level, its shore, and the river that falls between the two lakes |
+| On the map now | Built by [WS-SKAHA](../workstreams/WS-SKAHA.md), live with its map release: 337.8 m, with its shore, beach, docks and the river that falls to it. Its gauge is on the map. 42% of the lake lies inside the map |
+| Missing or weak | It does not follow its gauge. On Penticton 1 the ground is still the old one, so a bank stands at the water there, until the community was asked (PD-13) |
 | Sources and terms | Water Survey of Canada, in use |
 | Accuracy | The gauge is named for Okanagan Falls, at the south end: its zero has to be found before a level can be drawn |
 | Depends on | SI-04, SI-09. One function for a lake's level: still open in `INTEGRATION.md`, point 6. WS-COURTS planned it and has not begun |

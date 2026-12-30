@@ -11,7 +11,7 @@ Written on 25 December 2026 from `main` at `6168a3d` and the branches as they th
 - **Kelowna has 137 of the map's 143 landmark cards, and every area that is drawn up close.** The other six cards are stops of the Okanagan Rail Trail. Westside, Peachland, Summerland, and Penticton and the South Okanagan have no card at all.
 - **The cheapest large gain is recognition**: about ten landmarks with cards, and a few views, in each of West Kelowna, Penticton and Vernon. Cards and views need no map release; models do.
 - **The best foundation is already in use**: the federal laser survey covers 107 of the 111 areas, so the ground can be put right almost everywhere, with a licence that is settled.
-- **The ground round Vernon lies 5 to 8 m too high**, and Skaha Lake is drawn about 4 m too high. These are the two large faults of shape outside Kelowna.
+- **The ground round Vernon lay 5 to 8 m too high**, and Skaha Lake was drawn about 4 m too high: the two large faults of shape outside Kelowna when this was written. Vernon's was mended first; WS-SKAHA mends the lake, with its map release.
 - **Half of the places visitors look for have no name on the map**: 408 of 831 were found.
 - **What holds most of the rest back is data, not work**: of the other municipalities, only Penticton's trees have been found and tested. The regional district has building heights for the country areas.
 
