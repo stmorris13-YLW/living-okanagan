@@ -34,6 +34,7 @@ export class CityTrees {
   /** The squares that the end of a line of sight passes over: from the ground it meets back to where it is higher than any tree. */
   private under(ground: V, d: V): string[] { const s = this.kinds!.side, l = Math.min(400, TALL / Math.max(-d.y, 0.05)), of = (k: number) => `${Math.floor((ground.x - d.x * l * k) / s)}_${Math.floor(-(ground.z - d.z * l * k) / s)}`; return [...new Set([of(0), of(0.5), of(1)])].filter((q) => this.kinds!.squares.includes(q)); }
   private lacks(ground: V, d: V) { return !this.kinds || this.under(ground, d).some((q) => !this.squares.has(q)); }
+  /** whether all that is needed to answer a press there has come */ knows(ground: V, d: V): boolean { return !this.lacks(ground, d); }
   /** Fetches what is needed to answer a press there; null when it is all here, or was refused a moment ago. */
   want(ground: V, d: V): Promise<void> | null {
     if (!this.lacks(ground, d) || performance.now() < this.not) return null;

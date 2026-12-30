@@ -20,10 +20,10 @@ describe('a press on a tree of the city’s list', () => {
   });
   it('fetches nothing before it is asked, the names once, and only the squares that are looked over', async () => {
     const asked = serve({ 'kinds.json': KINDS, '0_0.json': HERE, '-1_0.json': WEST }), c = new CityTrees(), a = look(100, 100, 6); expect(asked).toEqual([]); expect(c.hit(a.o, a.d, a.g, flat)).toBeNull();
-    await Promise.all([c.want(a.g, a.d), c.want(a.g, a.d)]); expect(asked).toEqual(['kinds.json', '0_0.json']); expect(c.want(a.g, a.d)).toBeNull(); const far = look(9000, 9000, 0); expect(c.want(far.g, far.d)).toBeNull();
+    await Promise.all([c.want(a.g, a.d), c.want(a.g, a.d)]); expect(asked).toEqual(['kinds.json', '0_0.json']); expect(c.knows(a.g, a.d)).toBe(true); expect(c.want(a.g, a.d)).toBeNull(); const far = look(9000, 9000, 0); expect(c.want(far.g, far.d)).toBeNull();
     const b = look(-3, 100, 6); await c.want(b.g, b.d); expect(asked).toEqual(['kinds.json', '0_0.json', '-1_0.json']); expect(c.hit(b.o, b.d, b.g, flat)?.trees[0].x).toBe(-3);
   });
-  it('lets the press go on where the list cannot be had, and does not ask again at once', async () => { const asked = serve({}), c = new CityTrees(), a = look(100, 100, 6); await c.want(a.g, a.d); expect(asked).toEqual(['kinds.json']); expect(c.want(a.g, a.d)).toBeNull(); expect(c.hit(a.o, a.d, a.g, flat)).toBeNull(); });
+  it('lets the press go on where the list cannot be had, and does not ask again at once', async () => { const asked = serve({}), c = new CityTrees(), a = look(100, 100, 6); await c.want(a.g, a.d); expect(asked).toEqual(['kinds.json']); expect(c.knows(a.g, a.d)).toBe(false); expect(c.want(a.g, a.d)).toBeNull(); expect(c.hit(a.o, a.d, a.g, flat)).toBeNull(); });
   it('takes the nearest crown, by the eye and not by the ground behind it, and none that is left out close up', async () => {
     serve({ 'kinds.json': KINDS, '0_0.json': HERE }); const c = new CityTrees(), a = look(100, 100, 6); await c.want(a.g, a.d); const h = c.hit(a.o, a.d, a.g, flat)!; expect(h.trees.map((t) => t.k)).toEqual([0, 2]); expect(h.dist).toBeGreaterThan(70); expect(h.dist).toBeLessThan(82); expect(c.hit(a.o, a.d, a.g, flat, 90)).toBeNull(); const b = look(110, 100, 6); expect(c.hit(b.o, b.d, b.g, flat)).toBeNull();
   });
