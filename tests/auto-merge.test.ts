@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error a plain script, without types
-import { byHand, judge, roles, sweep } from '../.github/auto-merge.mjs';
+import { byHand, judge, keepUp, report, resume, roles, stale, sweep, work } from '../.github/auto-merge.mjs';
 
 const REPO = { full_name: 'me/town', owner: { login: 'me' } };
 /** GitHub's record of a label: who put it on, and through which app. null is the person's own hand */
@@ -9,7 +9,7 @@ const label = (over: any = {}) => ({ event: 'labeled', label: { name: 'merge-app
 const world = (over: any = {}) => {
   const w = {
     pr: { number: 1, title: 'A bridge', state: 'open', draft: false, base: { ref: 'main', repo: REPO }, head: { sha: 'abc', ref: 'feature/bridge', repo: REPO }, user: { login: 'me' }, labels: [{ name: 'merge-approved' }], changed_files: 1, mergeable: true, ...over.pr },
-    files: over.files ?? ['web/src/a.ts'], run: over.run === null ? [] : [...(over.newer ?? []), { status: 'completed', conclusion: 'success', created_at: '2026-12-25T10:06:00Z', head_branch: 'feature/bridge', head_repository: { full_name: 'me/town' }, pull_requests: [], ...over.run }],
+    files: over.files ?? ['web/src/a.ts'], run: over.run === null ? [] : [...(over.newer ?? []), { event: 'pull_request', status: 'completed', conclusion: 'success', created_at: '2026-12-25T10:06:00Z', head_branch: 'feature/bridge', head_repository: { full_name: 'me/town' }, pull_requests: [], ...over.run }],
     events: over.events ?? [label()], pushed: over.pushed ?? '2026-12-25T10:00:00Z',
     main: over.main ?? '2026-12-25T09:00:00Z', behind: over.behind ?? 0, register: over.register ?? {}, statuses: over.statuses ?? [], wrote: [] as [string, any][],
   };
@@ -18,10 +18,11 @@ const world = (over: any = {}) => {
     if (path.startsWith('pulls?')) return over.none ? [] : [w.pr];
     if (path.includes('/files')) { const page = Number(/&page=(\d+)/.exec(path)![1]); return w.files.slice((page - 1) * 100, page * 100).map((f: any) => (typeof f === 'string' ? { filename: f } : f)); }
     if (path.includes('/events')) { const page = Number(/&page=(\d+)/.exec(path)![1]); return w.events.slice((page - 1) * 100, page * 100); }
-    if (path.startsWith('activity')) { expect(path).toContain('ref=refs%2Fheads%2Ffeature%2Fbridge&'); return w.pushed === 'unknown' ? [] : [{ activity_type: 'push', timestamp: w.pushed }]; }
+    if (path.startsWith('activity')) { expect(path).toContain('ref=refs%2Fheads%2Ffeature%2Fbridge&'); return w.pushed === 'unknown' ? [] : [...(over.since ?? []), { activity_type: 'push', actor: { login: 'me' }, timestamp: w.pushed }]; }
     if (path.startsWith('pulls/')) return w.pr;
     if (path.includes('/runs')) { expect(path).toContain('head_sha=abc'); return { workflow_runs: w.run }; }
     if (path.endsWith('/status')) return { statuses: w.statuses };
+    if (over.commits?.[path]) return over.commits[path];
     if (path === 'commits/main') return { sha: 'tip', commit: { committer: { date: w.main } } };
     if (path.startsWith('compare/')) return { behind_by: w.behind, merge_base_commit: { sha: 'base' } };
     if (path.startsWith('contents/')) return w.register[path.split('ref=')[1]];
@@ -40,7 +41,7 @@ describe('what is merged by itself', () => {
     for (const conclusion of ['failure', 'cancelled', 'timed_out', 'skipped', 'action_required']) expect(await why({ run: { conclusion } })).toMatch(/did not pass/);
   });
   it('goes by its own checks, not by those of another pull request with the same commit', async () => {
-    const other = (o: any) => ({ status: 'completed', conclusion: 'success', created_at: '2026-12-25T10:09:00Z', head_branch: 'feature/bridge', head_repository: { full_name: 'me/town' }, pull_requests: [], ...o });
+    const other = (o: any) => ({ event: 'pull_request', status: 'completed', conclusion: 'success', created_at: '2026-12-25T10:09:00Z', head_branch: 'feature/bridge', head_repository: { full_name: 'me/town' }, pull_requests: [], ...o });
     for (const o of [{ head_branch: 'feature/else' }, { head_repository: { full_name: 'them/town' } }, { head_repository: null }, { pull_requests: [{ number: 2 }] }]) {
       expect(await why({ run: { conclusion: 'failure' }, newer: [other(o)] })).toMatch(/did not pass/); // a green one does not stand in for it
       expect(await why({ newer: [other({ ...o, conclusion: 'action_required' })] })).toBe('merge'); // and a stranger's does not hold it up
@@ -59,10 +60,14 @@ describe('what is merged by itself', () => {
     for (const repo of [{ full_name: 'them/town', owner: { login: 'them' } }, null]) expect(await why({ pr: { head: { sha: 'abc', ref: 'feature/bridge', repo } } })).toMatch(/not from the owner/);
     expect(await why({ pr: { user: { login: 'them' } } })).toMatch(/not from the owner/);
   });
-  it('does not merge what was tested with an older main', async () => {
-    expect(await why({ behind: 2, main: '2026-12-25T10:30:00Z' })).toMatch(/main has moved/);
-    expect(await why({ behind: 2 })).toBe('merge'); // behind, but the checks joined it with the main of today
-    expect(await why({ behind: 0, main: '2026-12-25T10:30:00Z' })).toBe('merge'); // holds all of main itself
+  it('does not merge a branch that lacks some of main', async () => {
+    expect(await why({ behind: 2 })).toMatch(/main has moved: it is brought in/); expect(await why({ behind: 0 })).toBe('merge');
+    expect(await why({ behind: 2, pr: { mergeable: false } })).toMatch(/conflicts/); // and says so where main cannot be brought in
+  });
+  it('goes by checks it started itself, and by nobody else\'s', async () => {
+    const own = (login: string) => ({ event: 'workflow_dispatch', actor: { login }, conclusion: 'success' });
+    expect(await why({ run: own('github-actions[bot]') })).toBe('merge'); expect(await why({ run: { ...own('github-actions[bot]'), head_branch: 'feature/else' } })).toMatch(/no checks/);
+    expect(await why({ run: own('me') })).toMatch(/no checks have run/); expect(await why({ run: { event: 'push' } })).toMatch(/no checks have run/);
   });
 });
 
@@ -88,6 +93,24 @@ describe('the user\'s approval', () => {
     expect(await why({ pushed: 'unknown' })).toMatch(/does not say when/);
     const turned = (created_at: string) => ({ event: 'base_ref_changed', created_at, performed_via_github_app: { slug: 'claude' } });
     expect(await why({ events: [label(), turned('2026-12-25T10:05:30Z')] })).toMatch(/changed after you approved/); expect(await why({ events: [turned('2026-12-25T10:04:00Z'), label()] })).toBe('merge');
+  });
+  it('outlives main, brought in by this workflow, and nothing that only looks like it', async () => {
+    const push = (o: any = {}) => ({ activity_type: 'push', actor: { login: 'github-actions[bot]' }, before: 'seen', after: 'joined', timestamp: '2026-12-25T10:05:30Z', ...o });
+    const commits = (o: any = {}) => ({ 'commits/joined': { parents: [{ sha: 'seen' }, { sha: 'm1' }] }, 'compare/m1...main?per_page=1': { behind_by: 0 }, ...o });
+    expect(await why({ since: [push()], commits: commits() })).toBe('merge');
+    expect(await why({ since: [push({ before: 'joined', after: 'again', timestamp: '2026-12-25T10:05:50Z' }), push()], commits: commits({ 'commits/again': { parents: [{ sha: 'joined' }, { sha: 'm1' }] } }) })).toBe('merge');
+    for (const over of [
+      { since: [push({ actor: { login: 'me' } })], commits: commits() }, // someone's own merge of main: what else is in it, nobody looked at
+      { since: [push({ actor: null })], commits: commits() }, { since: [push({ activity_type: 'force_push' })], commits: commits() },
+      { since: [push()], commits: commits({ 'commits/joined': { parents: [{ sha: 'seen' }] } }) }, // an ordinary commit
+      { since: [push()], commits: commits({ 'commits/joined': { parents: [{ sha: 'm1' }, { sha: 'seen' }] } }) }, // not joined to what was approved
+      { since: [push()], commits: commits({ 'compare/m1...main?per_page=1': { behind_by: 1 } }) }, // joined with a commit that is not main's
+      { since: [push(), push({ actor: { login: 'me' }, after: 'seen', before: 'x' })], commits: commits() }, // main, on top of someone's push
+    ]) expect(await why(over)).toMatch(/changed after you approved/);
+  });
+  it('is not taken on trust where the push it saw is not in GitHub\'s list', async () => {
+    const many = Array.from({ length: 100 }, () => ({ activity_type: 'push', actor: { login: 'github-actions[bot]' }, before: 'seen', after: 'joined', timestamp: '2026-12-25T10:05:30Z' }));
+    expect(await why({ pushed: '2026-12-25T10:05:30Z', since: many, commits: { 'commits/joined': { parents: [{ sha: 'seen' }, { sha: 'm1' }] }, 'compare/m1...main?per_page=1': { behind_by: 0 } } })).toMatch(/changed after you approved/);
   });
   it('waits for the checks it sets off, which join the branch with main as it is', async () => {
     expect(await why({ run: { created_at: '2026-12-25T10:04:00Z' } })).toMatch(/checks that your approval sets off/); expect(await why({ run: { created_at: '2026-12-25T10:05:00Z' } })).toBe('merge');
@@ -124,6 +147,10 @@ describe('when it runs', () => {
     expect(yml('auto-merge')).toMatch(/workflow_run:\s+workflows: \[check\]/);
     for (const t of ['opened', 'synchronize', 'reopened', 'ready_for_review', 'labeled', 'unlabeled']) expect(yml('check')).toMatch(new RegExp(`types: \\[.*\\b${t}\\b.*\\]`));
   });
+  it('follows a merge by the user\'s hand too, and has time to wait for the checks it starts', () => {
+    expect(yml('auto-merge')).toMatch(/push:\s+branches: \[main\]/); expect(Number(/timeout-minutes: (\d+)/.exec(yml('auto-merge'))![1])).toBeGreaterThanOrEqual(30);
+    for (const p of ['contents', 'statuses', 'actions']) expect(yml('auto-merge')).toMatch(new RegExp(`${p}: write`)); expect(yml('check')).toContain('workflow_dispatch:');
+  });
   it('does not count on an event GitHub blocks in public repositories', () => { expect(yml('auto-merge')).not.toContain('pull_request_target'); });
 });
 
@@ -144,4 +171,69 @@ describe('a round', () => {
     const { out, wrote } = await run({ refuse: /merge$/ }); expect(out[0].failed).toBe(true); expect(wrote).toEqual([]);
   });
   it('has nothing to do when nothing is open', async () => { expect((await run({ none: true })).out).toEqual([]); });
+});
+
+/** Several pull requests on a GitHub that remembers: what is merged moves main, and checks that are started end by themselves. */
+const town = (prs: any[], { fail = [] as string[], refuse = /^$/ } = {}) => {
+  const did: string[] = [], statuses: Record<string, any[]> = {}, pushes: Record<string, any[]> = {}, commits: Record<string, any> = {}, runs: any[] = [];
+  let tip = 1, clock = Date.parse('2026-12-25T11:00:00Z'); const now = () => new Date((clock += 1000)).toISOString();
+  const all = prs.map((o, i) => {
+    const n = i + 1, ref = `feature/${n}`, sha = `s${n}`;
+    pushes[ref] = [{ activity_type: 'push', actor: { login: 'me' }, before: '0', after: sha, timestamp: '2026-12-25T10:00:00Z' }];
+    runs.push({ event: 'pull_request', status: 'completed', conclusion: o.checks ?? 'success', created_at: '2026-12-25T10:06:00Z', head_sha: sha, head_branch: ref, head_repository: REPO, pull_requests: [] });
+    return { number: n, title: ref, state: 'open', draft: !!o.draft, base: { ref: 'main', repo: REPO }, head: { sha, ref, repo: REPO }, user: { login: 'me' }, labels: [o.approved && 'merge-approved', o.hold && 'hold'].filter(Boolean).map((name) => ({ name })), changed_files: 1, mergeable: !o.conflict, files: o.files ?? ['web/src/a.ts'], has: o.has ?? 1 };
+  });
+  const api = async (path: string, { method = 'GET', body }: any = {}): Promise<any> => {
+    if (method !== 'GET' && refuse.test(path)) throw new Error(`${path}: 403`);
+    const n = Number(/^(?:pulls|issues)\/(\d+)/.exec(path)?.[1]), pr = all.find((p) => p.number === n)!, sha = /head_sha=(\w+)/.exec(path)?.[1];
+    if (path === 'merges') { const p = all.find((x) => x.head.ref === body.base)!, to = `${p.head.sha}m${tip}`; commits[to] = { sha: to, parents: [{ sha: p.head.sha }, { sha: `main${tip}` }] }; pushes[body.base].unshift({ activity_type: 'push', actor: { login: 'github-actions[bot]' }, before: p.head.sha, after: to, timestamp: now() }); p.head.sha = to; p.has = tip; did.push(`main into ${p.number}`); return commits[to]; }
+    if (path.startsWith('statuses/')) { (statuses[path.slice(9)] ??= []).unshift(body); if (body.context === 'passed') did.push(`${path.slice(9)} ${body.state}`); return null; }
+    if (path.endsWith('/dispatches')) { if (body.ref === 'main') return null; const p = all.find((x) => x.head.ref === body.ref)!; runs.unshift({ event: 'workflow_dispatch', actor: { login: 'github-actions[bot]' }, status: 'completed', conclusion: fail.includes(body.ref) ? 'failure' : 'success', created_at: now(), head_sha: p.head.sha, head_branch: p.head.ref, head_repository: REPO, html_url: 'https://run' }); return null; }
+    if (path.endsWith('/merge')) { // as the protection of main has it: all of main, and "passed" from the checks of a pull request or as a status
+      const told = statuses[pr.head.sha]?.find((x) => x.context === 'passed'); if (pr.has !== tip || (told ? told.state !== 'success' : !runs.some((r) => r.head_sha === pr.head.sha && r.event === 'pull_request' && r.conclusion === 'success'))) throw new Error('405');
+      pr.state = 'closed'; tip++; did.push(`merged ${n}`); return null;
+    }
+    if (path.startsWith('pulls?')) return all.filter((p) => p.state === 'open').map((p) => ({ ...p, head: { ...p.head } }));
+    if (path.includes('/files')) return pr.files.map((filename: string) => ({ filename }));
+    if (path.includes('/events')) return [label()];
+    if (path.startsWith('pulls/')) return { ...pr, head: { ...pr.head } };
+    if (path.startsWith('activity')) return pushes[decodeURIComponent(/ref=([^&]+)/.exec(path)![1]).slice(11)];
+    if (sha) return { workflow_runs: runs.filter((r) => r.head_sha === sha) };
+    if (path.endsWith('/status')) return { statuses: statuses[path.split('/')[1]] ?? [] };
+    if (path === 'commits/main') return { sha: `main${tip}` };
+    if (path.startsWith('commits/')) return commits[path.slice(8)];
+    if (path.startsWith('compare/')) { const to = /\.\.\.(\w+)/.exec(path)![1]; return to === 'main' ? { behind_by: 0 } : { behind_by: tip - all.find((p) => p.head.sha === to)!.has, merge_base_commit: { sha: 'base' } }; }
+    throw new Error(path);
+  };
+  return { api, did, all, runs, statuses, move: () => { tip++; }, o: { wait: 0, every: 0, tries: 3, log: () => {} } };
+};
+
+describe('main is brought into what is ready', () => {
+  it('so that several approved at once are merged one after the other, with one approval each', async () => {
+    const t = town([{ approved: true }, { approved: true }, { approved: true }]); expect(await work(t.api, t.o)).toBe(true);
+    expect(t.did.filter((x) => x.startsWith('merged'))).toEqual(['merged 1', 'merged 2', 'merged 3']); expect(t.did.filter((x) => x === 'main into 3')).toHaveLength(2);
+  });
+  it('also where it is not approved yet, or is the user\'s to merge by hand, and those are not merged', async () => {
+    const t = town([{}, { approved: true, files: ['render.yaml'] }]); t.move(); await work(t.api, t.o);
+    expect(t.did).toEqual(['main into 1', 's1m2 pending', 'main into 2', 's2m2 pending', 's1m2 success', 's2m2 success']);
+  });
+  it('and not into a draft, one on hold, one in conflict, one whose checks failed, or one that holds it already', async () => {
+    const t = town([{ draft: true }, { hold: true }, { conflict: true }, { checks: 'failure' }, { has: 2 }]); t.move(); await work(t.api, t.o); expect(t.did).toEqual([]);
+    for (const n of [1, 2, 3, 4, 5]) expect(await stale(t.api, n, t.o)).toBeNull();
+  });
+  it('says so when the checks fail with it, does not merge, and does not try again and again', async () => {
+    const t = town([{ approved: true }], { fail: ['feature/1'] }); t.move(); await work(t.api, t.o); expect(t.did).toEqual(['main into 1', 's1m2 pending', 's1m2 failure']);
+  });
+  it('asks for the button where GitHub refuses, and goes on with the rest', async () => {
+    const t = town([{}, { approved: true, has: 2 }], { refuse: /^merges$/ }); t.move(); expect(await work(t.api, t.o)).toBe(true);
+    expect(t.did).toEqual(['merged 2']); expect(t.statuses.s1[0].description).toMatch(/press "Update branch"/);
+  });
+  it('takes up what was cut off: checks never told, checks never started, and a verdict that newer checks changed', async () => {
+    const t = town([{ approved: true }]); t.move(); await keepUp(t.api, t.o); expect(t.did.at(-1)).toBe('s1m2 pending'); await work(t.api, t.o); expect(t.did.slice(2)).toEqual(['s1m2 success', 'merged 1']);
+    const u = town([{ approved: true }]); u.move(); await keepUp(u.api, u.o); u.runs.shift(); await work(u.api, u.o); expect(u.did.slice(2)).toEqual(['s1m2 success', 'merged 1']);
+    const v = town([{}], { fail: ['feature/1'] }); v.move(); await work(v.api, v.o); v.runs.unshift({ ...v.runs.at(-1), head_sha: 's1m2' }); await resume(v.api, v.o); expect(v.did.at(-1)).toBe('s1m2 success');
+  });
+  it('waits for checks that run, and vouches for none that did not end', async () => {
+    const t = town([{}]); t.move(); const begun = await keepUp(t.api, t.o); t.runs[0].status = 'in_progress'; await report(t.api, begun, t.o); expect(t.did.at(-1)).toBe('s1m2 pending');
+  });
 });

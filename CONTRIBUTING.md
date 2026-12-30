@@ -26,7 +26,7 @@ and their reasons are in [docs/WORKTREE-PROTOCOL.md](docs/WORKTREE-PROTOCOL.md).
   One line and exit 0: no conflict. Exit 1: the files that conflict are listed under the first line. "Unrelated histories" means that the clone is too short: `git fetch --unshallow origin`. Settle conflicts where both sides can simply be kept, ask about the others, run the checks again, and push. "Ready" is true only for main as it was then: say which commit.
 - **Only the user merges.** They press Merge, or add the label `merge-approved` themselves on GitHub: the pull request is then merged by itself once `check` passes, and goes live. Added by an agent through an app, as cloud sessions work, the label does not count, and
   no agent adds it anywhere. A yes to the work covers its pull request, unless the user said otherwise: open it as a draft, and keep it one, or give it the label `hold`,
-  while anything is still open: a look on screen, a map release it needs. When `main` has moved since the checks ran, or something was pushed after the label, it asks for the label again. Left for the user to merge by hand:
+  while anything is still open: a look on screen, a map release it needs. When `main` moves, the workflow brings it into every ready pull request that does not conflict, and has it checked again: nobody need press "Update branch", and the label stays good. When anything else is pushed after the label, it asks for the label again. Left for the user to merge by hand:
   a `tiles.env`, `render.yaml`, the workflows and checks, the rules and hooks, the roles in the register, and anything from someone else. The status `auto-merge` on the pull request says which it is; the
   rules are in [.github/auto-merge.mjs](.github/auto-merge.mjs).
 

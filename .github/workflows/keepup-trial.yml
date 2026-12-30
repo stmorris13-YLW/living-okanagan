@@ -1,0 +1,40 @@
+# TEMPORARY, taken out before the merge: shows on this one pull request that `keepUp` works on GitHub as it does in the tests, and that
+# the status `passed` satisfies the protection of main. Set off by the label "hold" on it, which keeps it from being merged meanwhile.
+name: keepup-trial
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: write
+  statuses: write
+  actions: write
+  pull-requests: read
+  issues: read
+jobs:
+  trial:
+    if: github.head_ref == 'claude/ecstatic-gates-1102hk' && github.event.label.name == 'hold'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          N: ${{ github.event.pull_request.number }}
+        run: |
+          cat > trial.mjs <<'JS'
+          import { github, keepUp, report, resume } from './.github/auto-merge.mjs';
+          const n = Number(process.env.N), real = github(process.env.GITHUB_REPOSITORY, process.env.GITHUB_TOKEN);
+          const free = (p) => ({ ...p, labels: p.labels.filter((l) => l.name !== 'hold') }); // on hold for everyone but this trial
+          const api = async (path, o = {}) => {
+            if (/\/merge$/.test(path)) throw new Error('the trial merges nothing');
+            const r = await real(path, o);
+            if (path.startsWith('pulls?')) return r.filter((p) => p.number === n).map(free); // no other pull request is touched
+            return path === `pulls/${n}` ? free(r) : r;
+          };
+          const left = await resume(api), begun = await keepUp(api);
+          console.log(JSON.stringify({ left, begun })); await report(api, [...left, ...begun]);
+          if (left.failed || begun.failed || !begun.length) process.exit(1);
+          JS
+          node trial.mjs

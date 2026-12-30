@@ -3,7 +3,11 @@
 # it leaves to the user, is in .github/auto-merge.mjs. To keep one back: make it a draft, or give it the label "hold". To stop
 # it altogether: Actions > auto-merge > ... > Disable workflow.
 #
-# It follows `check`, which also runs when a draft is marked ready or a label is put on or taken off. Both events below run this file
+# After each merge it brings main into the other pull requests that are ready, since GitHub merges only a branch that holds all of
+# main, and has them checked again. It waits for those checks itself: GitHub does not call a workflow when checks end that a workflow
+# started, and does not count them for the protection of main, so it tells GitHub how they went (the status "passed").
+#
+# It follows `check`, which also runs when a draft is marked ready or a label is put on or taken off. The events below all run this file
 # and the script as they are on main, never as a pull request has them. pull_request_target would do so too, but GitHub
 # blocks it in public repositories since 2 December 2026.
 name: auto-merge
@@ -11,6 +15,9 @@ on:
   workflow_run:
     workflows: [check]
     types: [completed]
+  # a merge by the user's hand: the others are behind from then on
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -18,11 +25,11 @@ on:
         type: boolean
         default: true
 permissions:
-  contents: write       # merge, and read when a branch was last pushed to
+  contents: write       # merge, bring main into a branch, and read when a branch was last pushed to
   pull-requests: write  # merge
   issues: read          # who put the approval on
-  statuses: write       # say on the pull request why it is not merged
-  actions: write        # start the checks on main afterwards
+  statuses: write       # say on the pull request why it is not merged, and how the checks went that it started
+  actions: write        # start the checks, on main after a merge and on a branch that main was brought into
 concurrency:
   group: auto-merge     # one at a time: each merge moves main under the next
   cancel-in-progress: false
@@ -30,7 +37,7 @@ concurrency:
 jobs:
   merge:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60 # each merge means about 3 minutes of checks for the next one
     steps:
       - uses: actions/checkout@v7
         with:

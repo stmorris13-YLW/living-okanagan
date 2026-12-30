@@ -5,11 +5,16 @@
 // name, but through an app, and GitHub notes which: a label that came through an app is no approval, whoever's name it bears.
 // What GitHub cannot tell apart: an agent on the owner's own computer that uses the owner's own login or token.
 //
+// GitHub merges only a branch that holds all of main, so each merge puts every other pull request behind. This brings main into
+// those that are ready, and has them checked again: see `stale` and `keepUp`. An approval outlives that, and nothing else.
+//
 // Every run looks at all open pull requests to main, oldest first. What stands in the way of each is shown on it as the
 // status "auto-merge". With DRY_RUN=1 it only says what it would do.
 import { pathToFileURL } from 'node:url';
 
 export const MAIN = 'main', CHECK = 'check.yml', HOLD = 'hold', APPROVED = 'merge-approved', REGISTER = 'docs/WORKTREE-REGISTER.md';
+/** This workflow's own name on GitHub, and the check that the protection of main asks for (check.yml). */
+export const ROBOT = 'github-actions[bot]', PASSED = 'passed';
 const AGAIN = `take "${APPROVED}" off and put it on again`;
 
 /** What only the user merges, by hand: whatever judges pull requests or says who may do what, how the site is deployed, and the map releases. */
@@ -25,8 +30,17 @@ export const roles = (text) => /^## Roles\s*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exe
 
 const no = (why, quiet = false) => ({ merge: false, why, quiet }), sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
+/** Whether a push was this workflow bringing main in, and nothing else: its own hand, and a merge of what was there with a commit of main.
+ *  A workflow that can push as it does could as well merge to main itself, so its name is trusted here no further than it is anyway. */
+async function broughtMain(api, push) {
+  if (push.activity_type !== 'push' || push.actor?.login !== ROBOT) return false;
+  const { parents } = await api(`commits/${push.after}`);
+  return parents.length === 2 && parents[0].sha === push.before && (await api(`compare/${parents[1].sha}...${MAIN}?per_page=1`)).behind_by === 0;
+}
+
 /** The approval of pull request `n`: when it was given, or what is wrong with it. It covers what the pull request was then, so
- *  nothing may have reached its branch since, by GitHub's own record of pushes, and it may not have been turned to another base. */
+ *  nothing but main, brought in by this workflow, may have reached its branch since, by GitHub's own record of pushes, and it may
+ *  not have been turned to another base. */
 export async function approval(api, n, { owner, branch }) {
   const events = [], when = (t) => Date.parse(t);
   for (let page = 1; ; page++) { const p = await api(`issues/${n}/events?per_page=100&page=${page}`); events.push(...p); if (p.length < 100) break; }
@@ -34,22 +48,47 @@ export async function approval(api, n, { owner, branch }) {
   if (!given) return { wrong: 'GitHub does not say who approved it' };
   // `null` is GitHub's word for "no app". A missing field is not: what cannot be told is no approval
   if (given.actor?.login !== owner || given.performed_via_github_app !== null) return { wrong: `an agent put on "${APPROVED}": only your own hand counts` };
-  const [last] = await api(`activity?ref=${encodeURIComponent('refs/heads/' + branch)}&per_page=1`); // newest first
-  if (!last) return { wrong: 'GitHub does not say when it was last pushed to: merge by hand' };
-  if (!(when(given.created_at) > when(last.timestamp)) || events.some((e) => e.event === 'base_ref_changed' && !(when(e.created_at) < when(given.created_at)))) return { wrong: `it changed after you approved it: ${AGAIN}` };
+  const pushes = await api(`activity?ref=${encodeURIComponent('refs/heads/' + branch)}&per_page=100`); // newest first
+  if (!pushes.length) return { wrong: 'GitHub does not say when it was last pushed to: merge by hand' };
+  const before = pushes.findIndex((p) => when(given.created_at) > when(p.timestamp)), since = before < 0 ? pushes : pushes.slice(0, before);
+  let changed = before < 0; // the push that the approval saw has to be in the list, or what came after it is not known
+  for (const p of since) changed ||= !(await broughtMain(api, p));
+  if (changed || events.some((e) => e.event === 'base_ref_changed' && !(when(e.created_at) < when(given.created_at)))) return { wrong: `it changed after you approved it: ${AGAIN}` };
   return { at: when(given.created_at) };
 }
 
-/** Whether pull request `n` may be merged now, and if not, why. `api(path)` reads from this repository on GitHub. */
-export async function judge(api, n, { wait = 3000 } = {}) {
-  let pr = await api(`pulls/${n}`);
-  const repo = pr.base.repo, sha = pr.head.sha;
+/** What this workflow leaves alone altogether: why, or null. */
+function apart(pr) {
+  const repo = pr.base.repo;
   if (pr.state !== 'open') return no('it is closed', true);
   if (pr.draft) return no('it is a draft', true);
   if (pr.base.ref !== MAIN) return no(`it does not go to ${MAIN}`, true);
   // the repository is public: anyone can open a pull request, and what reaches main goes live
   if (pr.head.repo?.full_name !== repo.full_name || pr.user.login !== repo.owner.login) return no('not from the owner of this repository: merge by hand');
   if (pr.labels.some((l) => l.name.toLowerCase() === HOLD)) return no(`it has the label "${HOLD}"`);
+  return null;
+}
+
+/** The newest checks of this pull request's own last commit. The same commit may stand in another one, of another branch, base or
+ *  repository. Those that this workflow started count too: they ran on the branch alone, which holds all of main or is not merged. */
+async function checks(api, pr) {
+  const { workflow_runs: runs } = await api(`actions/workflows/${CHECK}/runs?head_sha=${pr.head.sha}&per_page=100`);
+  return runs.find((r) => r.head_branch === pr.head.ref && r.head_repository?.full_name === pr.base.repo.full_name
+    && (r.event === 'pull_request' ? !r.pull_requests?.length || r.pull_requests.some((p) => p.number === pr.number) : started(r)));
+}
+const started = (r) => r.event === 'workflow_dispatch' && r.actor?.login === ROBOT;
+
+/** Pull request `n`, once GitHub has worked out whether it conflicts with main, which it does when asked. */
+async function settled(api, n, wait) {
+  let pr = await api(`pulls/${n}`);
+  for (let i = 0; pr.state === 'open' && pr.mergeable === null && i < 5; i++) { await sleep(wait); pr = await api(`pulls/${n}`); }
+  return pr;
+}
+
+/** Whether pull request `n` may be merged now, and if not, why. `api(path)` reads from this repository on GitHub. */
+export async function judge(api, n, { wait = 3000 } = {}) {
+  let pr = await api(`pulls/${n}`);
+  const repo = pr.base.repo, sha = pr.head.sha, out = apart(pr); if (out) return out;
 
   const files = [];
   for (let page = 1; ; page++) { const p = await api(`pulls/${n}/files?per_page=100&page=${page}`); files.push(...p.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean))); if (p.length < 100) break; }
@@ -58,9 +97,7 @@ export async function judge(api, n, { wait = 3000 } = {}) {
 
   if (!pr.labels.some((l) => l.name.toLowerCase() === APPROVED)) return no(`waits for your approval: add the label "${APPROVED}" yourself, here on GitHub`);
 
-  // the newest of this pull request's own: the same commit may stand in another one, of another branch, base or repository
-  const run = (await api(`actions/workflows/${CHECK}/runs?event=pull_request&head_sha=${sha}&per_page=100`)).workflow_runs
-    .find((r) => r.head_branch === pr.head.ref && r.head_repository?.full_name === repo.full_name && (!r.pull_requests?.length || r.pull_requests.some((p) => p.number === n)));
+  const run = await checks(api, pr);
   if (!run) return no('no checks have run on its last commit');
   if (run.status !== 'completed') return no('its checks are running');
   if (run.conclusion !== 'success') return no(`its checks did not pass (${run.conclusion})`);
@@ -69,30 +106,117 @@ export async function judge(api, n, { wait = 3000 } = {}) {
   // The label sets the checks off again: those from before it may have joined the branch with another base, or an older main
   if (!(Date.parse(run.created_at) >= yes.at)) return no(`waits for the checks that your approval sets off. If none come, ${AGAIN}`);
 
-  // The checks ran on the branch joined with main as main was then. If main has moved, nobody has tested what would go live.
   const main = await api(`commits/${MAIN}`), cmp = await api(`compare/${main.sha}...${sha}?per_page=1`);
-  if (cmp.behind_by > 0 && !(Date.parse(main.commit.committer.date) < Date.parse(run.created_at))) return no(`main has moved since its checks: ${AGAIN}, which checks it with main as it is`);
-
   if (files.includes(REGISTER)) {
     const at = (ref) => api(`contents/${REGISTER}?ref=${ref}`, { raw: true });
     if (roles(await at(sha)) !== roles(await at(cmp.merge_base_commit.sha))) return no('merge by hand: it changes the roles in the register');
   }
-  for (let i = 0; pr.mergeable === null && i < 5; i++) { await sleep(wait); pr = await api(`pulls/${n}`); } // GitHub works this out when asked
+  pr = await settled(api, n, wait);
   if (pr.mergeable === null) return no('GitHub has not said whether it conflicts with main');
   if (!pr.mergeable) return no('it conflicts with main');
   if (pr.head.sha !== sha) return no('it has new commits');
+  // GitHub refuses a branch that lacks some of main, and rightly: nobody has tested what would go live. `keepUp` brings it in
+  if (cmp.behind_by > 0) return no('main has moved: it is brought in by itself, and checked again');
   return { merge: true, why: 'approved by the user, and its checks passed', sha };
+}
+
+/** Pull request `n`, if main is to be brought into it: it is ready, its own checks passed, it lacks some of main and does not conflict.
+ *  Approved or not, and also one that the user merges by hand: they press Merge, and need not press "Update branch" first. */
+export async function stale(api, n, { wait = 3000 } = {}) {
+  const pr = await settled(api, n, wait);
+  if (apart(pr) || pr.mergeable !== true) return null; // a conflict is for the session whose branch it is
+  if ((await checks(api, pr))?.conclusion !== 'success') return null;
+  return (await api(`compare/${MAIN}...${pr.head.sha}?per_page=1`)).behind_by > 0 ? pr : null;
+}
+
+const start = (api, ref) => api(`actions/workflows/${CHECK}/dispatches`, { method: 'POST', body: { ref } });
+/** Tells GitHub how checks went that this workflow started, under the name that the protection of main asks for. */
+const vouch = (api, sha, run) => say(api, sha, PASSED, run.conclusion === 'success' ? 'success' : 'failure', run.conclusion === 'success' ? 'Every check passed, with main as it is' : `The checks did not pass (${run.conclusion})`, run.html_url);
+
+/** Takes up what a run before this one left undone, when it was cut off: a commit for which `passed` was announced and never told, or
+ *  told otherwise than its newest checks went. Returns those to wait for. */
+export async function resume(api, { wait, log = console.log } = {}) {
+  const begun = [];
+  for (const { number: n } of await openOnes(api)) {
+    try {
+      const pr = await settled(api, n, wait); if (apart(pr)) continue;
+      const sha = pr.head.sha, ref = pr.head.ref, told = (await api(`commits/${sha}/status`)).statuses.find((s) => s.context === PASSED);
+      if (!told) continue; // its checks speak for themselves
+      const run = await checks(api, pr);
+      if (!run) { await start(api, ref); begun.push({ n, ref, sha }); }
+      else if (run.status !== 'completed') { if (started(run)) begun.push({ n, ref, sha }); }
+      else if ((run.conclusion === 'success') !== (told.state === 'success')) { await vouch(api, sha, run); log(`#${n} its checks: ${run.conclusion}`); }
+    } catch (e) { log(`#${n} failed: ${e.message}`); begun.failed = true; }
+  }
+  return begun;
+}
+
+/** Brings main into every pull request that is `stale`, and starts its checks. GitHub starts none for what a workflow pushes, and does
+ *  not count those that a workflow starts: so `report` tells GitHub how they went. Returns the ones started. */
+export async function keepUp(api, { wait, log = console.log } = {}) {
+  const begun = [];
+  for (const { number: n } of await openOnes(api)) {
+    try {
+      const pr = await stale(api, n, { wait }); if (!pr) continue;
+      const ref = pr.head.ref;
+      let made;
+      try { made = await api('merges', { method: 'POST', body: { base: ref, head: MAIN, commit_message: `Merge branch '${MAIN}' into ${ref}` } }); }
+      catch (e) { // among others: a workflow may not bring in a change to the workflows
+        log(`#${n} main could not be brought in: ${e.message}`);
+        await tell(api, pr.head.sha, 'pending', 'Main has moved, and could not be brought in here: press "Update branch"'); continue;
+      }
+      if (!made) continue; // it holds all of main already
+      await say(api, made.sha, PASSED, 'pending', 'Main was brought in: checking again');
+      await start(api, ref);
+      log(`#${n} main brought in: ${made.sha}`); begun.push({ n, ref, sha: made.sha });
+    } catch (e) { log(`#${n} failed: ${e.message}`); begun.failed = true; }
+  }
+  return begun;
+}
+
+/** Waits for the checks that were started here, and tells GitHub how each went. */
+export async function report(api, begun, { every = 15000, tries = 60, log = console.log } = {}) {
+  let left = begun;
+  for (let i = 0; left.length && i < tries; i++) {
+    await sleep(every);
+    const still = [];
+    for (const b of left) {
+      let run;
+      try { run = (await api(`actions/workflows/${CHECK}/runs?event=workflow_dispatch&head_sha=${b.sha}&per_page=100`)).workflow_runs.find((r) => r.head_branch === b.ref && started(r)); }
+      catch (e) { log(`#${b.n} ${e.message}`); } // GitHub did not answer: asked again
+      if (run?.status !== 'completed') { still.push(b); continue; }
+      await vouch(api, b.sha, run);
+      log(`#${b.n} checked again: ${run.conclusion}`);
+    }
+    left = still;
+  }
+  for (const b of left) log(`#${b.n} its checks did not end in time: the next run looks again`);
+}
+
+const openOnes = (api) => api(`pulls?state=open&base=${MAIN}&sort=created&direction=asc&per_page=100`);
+const short = (text) => (text.length > 140 ? text.slice(0, 139) + '…' : text); // GitHub takes no more
+const say = (api, sha, context, state, text, target_url) => api(`statuses/${sha}`, { method: 'POST', body: { context, state, description: short(text), target_url } });
+async function tell(api, sha, state, text) {
+  const last = (await api(`commits/${sha}/status`)).statuses.find((s) => s.context === 'auto-merge');
+  if (last?.state !== state || last.description !== short(text)) await say(api, sha, 'auto-merge', state, text);
+}
+
+/** Merges what may be, brings main into the rest, waits for their checks, and begins again, until nothing is left to do. It waits here
+ *  because GitHub does not call this workflow when checks end that it started itself. */
+export async function work(api, { rounds = 12, ...o } = {}) {
+  let failed = false;
+  for (let i = 0; i < rounds; i++) {
+    const left = await resume(api, o), out = await sweep(api, o), begun = await keepUp(api, o);
+    failed = !!left.failed || !!begun.failed || out.some((r) => r.failed);
+    if (!left.length && !begun.length) break;
+    await report(api, [...left, ...begun], o);
+  }
+  return !failed;
 }
 
 /** Looks at every open pull request, and merges what may be. Returns what became of each. */
 export async function sweep(api, { dry = false, wait, log = console.log } = {}) {
-  const out = [], open = await api(`pulls?state=open&base=${MAIN}&sort=created&direction=asc&per_page=100`);
-  const tell = async (sha, state, text) => {
-    if (dry) return;
-    const description = text.length > 140 ? text.slice(0, 139) + '…' : text; // GitHub takes no more
-    const last = (await api(`commits/${sha}/status`)).statuses.find((s) => s.context === 'auto-merge');
-    if (last?.state !== state || last.description !== description) await api(`statuses/${sha}`, { method: 'POST', body: { context: 'auto-merge', state, description } });
-  };
+  const out = [], open = await openOnes(api);
   for (const { number: n, title, head } of open) {
     let r;
     try {
@@ -102,7 +226,7 @@ export async function sweep(api, { dry = false, wait, log = console.log } = {}) 
         await api(`pulls/${n}/merge`, { method: 'PUT', body: { merge_method: 'merge', sha: r.sha } });
         r.merged = true;
       }
-      if (!r.quiet) await tell(head.sha, r.merge ? 'success' : 'pending', (r.merge ? 'Merged: ' : 'Not merged: ') + r.why);
+      if (!r.quiet && !dry) await tell(api, head.sha, r.merge ? 'success' : 'pending', (r.merge ? 'Merged: ' : 'Not merged: ') + r.why);
     } catch (e) { r = { ...r, why: `failed: ${e.message}`, failed: true }; } // one that goes wrong does not hold up the rest
     out.push({ n, ...r });
     log(`#${n} ${title}\n   ${r.failed ? r.why : r.merge ? (dry ? 'would merge' : 'merged') + ': ' + r.why : 'left alone: ' + r.why}`);
@@ -126,6 +250,9 @@ export const github = (repo, token) => async (path, { method = 'GET', body, raw 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { GITHUB_REPOSITORY: repo, GITHUB_TOKEN: token, DRY_RUN } = process.env;
   if (!repo || !token) { console.error('GITHUB_REPOSITORY and GITHUB_TOKEN are needed'); process.exit(2); }
-  const out = await sweep(github(repo, token), { dry: /^(1|true)$/.test(DRY_RUN ?? '') });
-  if (out.some((r) => r.failed)) process.exitCode = 1;
+  const api = github(repo, token);
+  if (/^(1|true)$/.test(DRY_RUN ?? '')) {
+    if ((await sweep(api, { dry: true })).some((r) => r.failed)) process.exitCode = 1;
+    for (const { number: n } of await openOnes(api)) if (await stale(api, n)) console.log(`#${n} would have main brought in`);
+  } else if (!(await work(api))) process.exitCode = 1;
 }
