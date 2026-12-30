@@ -1,5 +1,7 @@
 # Change log
 
+**Closed on 30 December 2026: add nothing here.** Each change has a file of its own in [docs/changes/](docs/changes), so that pull requests do not meet at one spot.
+
 ## Living Okanagan
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.

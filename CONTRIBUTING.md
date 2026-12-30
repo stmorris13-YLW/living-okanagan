@@ -18,9 +18,12 @@ and their reasons are in [docs/WORKTREE-PROTOCOL.md](docs/WORKTREE-PROTOCOL.md).
 - **Save.** Push your branch often. A commit that starts with `checkpoint:` is accepted at any time.
 - **Validate.** `npm run typecheck`, `CITY=kelowna npm test`, `CITY=kelowna npm run build`; when shared code changed, `npm test` and `npm run build` too.
   `npm run governance -- risk` says what your changes call for.
+- **Say what changed.** What people would notice goes in a file of its own in [docs/changes/](docs/changes), never in `CHANGELOG.md`: there every two pull requests met.
 - **Hand over.** Update your entry, down to its last rows. `npm run governance -- check` says what is missing; the same check runs on the pull request.
 - **Ask for integration.** Fetch, merge main if it has moved, run the checks again, and open a pull request to `main` that says what it does to other cities and whether it needs a map
   release. Never push to `main`.
+- **Before you call a pull request ready**, look again whether it can merge, as others may have merged since: `git fetch origin main && git merge-tree --write-tree --name-only origin/main HEAD`. It changes nothing, and names the files that conflict.
+  If there are any, say so and settle them first. "Ready" is true only for main as it was then: say which commit.
 - **Only the user merges.** They press Merge, or add the label `merge-approved` themselves on GitHub: the pull request is then merged by itself once `check` passes, and goes live. Added by an agent through an app, as cloud sessions work, the label does not count, and
   no agent adds it anywhere. Open a pull request only when the user has asked for it, and keep it a draft, or give it the label `hold`,
   while anything is still open: a look on screen, a map release it needs. When `main` has moved since the checks ran, or something was pushed after the label, it asks for the label again. Left for the user to merge by hand:
