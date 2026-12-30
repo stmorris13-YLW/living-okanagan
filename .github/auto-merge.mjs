@@ -139,15 +139,16 @@ const vouch = (api, sha, run) => say(api, sha, PASSED, run.conclusion === 'succe
 
 /** Takes up what was left undone when a run was cut off or GitHub did not answer: main brought in and its checks not started, or
  *  cancelled; or `passed` not told, or told otherwise than the newest checks went. Returns those to wait for. */
-export async function resume(api, { wait, log = console.log } = {}) {
+export async function resume(api, { wait, log = console.log, restarted = new Map() } = {}) {
   const begun = [];
   for (const { number: n } of await openOnes(api)) {
     try {
       const pr = await settled(api, n, wait); if (apart(pr)) continue;
       const sha = pr.head.sha, ref = pr.head.ref, told = (await api(`commits/${sha}/status`)).statuses.find((s) => s.context === PASSED);
       const run = await checks(api, pr);
-      if (run ? started(run) && run.conclusion === 'cancelled' : told || (await api(`commits/${sha}`)).author?.login === ROBOT) {
-        await say(api, sha, PASSED, 'pending', 'Main was brought in: checking again'); await start(api, ref); begun.push({ n, ref, sha });
+      const times = restarted.get(sha) ?? 0; // whoever cancels them twice means it
+      if (run ? started(run) && run.conclusion === 'cancelled' && times < 2 : told || (await api(`commits/${sha}`)).author?.login === ROBOT) {
+        restarted.set(sha, times + 1); await say(api, sha, PASSED, 'pending', 'Main was brought in: checking again'); await start(api, ref); begun.push({ n, ref, sha });
       } else if (!run || !told && !started(run)) continue; // the checks of a pull request speak for themselves
       else if (run.status !== 'completed') { if (started(run)) begun.push({ n, ref, sha }); }
       else if (told?.state !== (run.conclusion === 'success' ? 'success' : 'failure')) { await vouch(api, sha, run); log(`#${n} its checks: ${run.conclusion}`); }
@@ -167,10 +168,11 @@ export async function keepUp(api, { wait, log = console.log } = {}) {
       let made;
       try { made = await api('merges', { method: 'POST', body: { base: ref, head: MAIN, commit_message: `Merge branch '${MAIN}' into ${ref}` } }); }
       catch (e) {
-        if (![403, 404, 409, 422].includes(e.status)) throw e; // no answer is not a no: tried again
-        // GitHub's no. As a rule: a workflow may not bring in a change to the workflows
+        // no answer is not a no, and neither is "too many requests", which GitHub may also say with 403: tried again
+        if (![403, 404, 409, 422].includes(e.status) || /rate limit|too many|abuse/i.test(e.message)) throw e;
         log(`#${n} main could not be brought in: ${e.message}`);
-        await tell(api, pr.head.sha, 'pending', 'Main has moved, and could not be brought in here: press "Update branch"'); continue;
+        // a conflict is the session's. Otherwise, as a rule: a workflow may not bring in a change to the workflows
+        await tell(api, pr.head.sha, 'pending', e.status === 409 ? 'Not merged: it conflicts with main' : 'Main has moved, and GitHub does not let this workflow bring it in: press "Update branch"'); continue;
       }
       if (!made) continue; // it holds all of main already
       await say(api, made.sha, PASSED, 'pending', 'Main was brought in: checking again');
@@ -182,15 +184,15 @@ export async function keepUp(api, { wait, log = console.log } = {}) {
 }
 
 /** Waits for the checks that were started here, and tells GitHub how each went. */
-export async function report(api, begun, { every = 15000, tries = 60, log = console.log } = {}) {
+export async function report(api, begun, { every = 20000, tries = 45, log = console.log } = {}) {
   let left = begun;
   for (let i = 0; left.length && i < tries; i++) {
     await sleep(every);
     const still = [];
+    let runs = []; // asked for all at once: GitHub answers a workflow 1,000 times an hour
+    try { runs = (await api(`actions/workflows/${CHECK}/runs?event=workflow_dispatch&per_page=100`)).workflow_runs; } catch (e) { log(e.message); } // asked again
     for (const b of left) {
-      let run;
-      try { run = (await api(`actions/workflows/${CHECK}/runs?event=workflow_dispatch&head_sha=${b.sha}&per_page=100`)).workflow_runs.find((r) => r.head_branch === b.ref && started(r)); }
-      catch (e) { log(`#${b.n} ${e.message}`); } // GitHub did not answer: asked again
+      const run = runs.find((r) => r.head_sha === b.sha && r.head_branch === b.ref && started(r));
       if (run?.status !== 'completed') { still.push(b); continue; }
       if (run.conclusion === 'cancelled') { log(`#${b.n} its checks were cancelled: started again`); continue; } // by `resume`
       await vouch(api, b.sha, run);
@@ -213,10 +215,13 @@ async function tell(api, sha, state, text) {
  *  because GitHub does not call this workflow when checks end that it started itself. */
 export async function work(api, { minutes = 40, again = 3, ...o } = {}) {
   const end = Date.now() + minutes * 60000; // what is left then, the next run takes up: the workflow has a clock of its own
+  const log = o.log ?? console.log; o.restarted = new Map();
   for (let bad = 0; ;) {
-    const left = await resume(api, o), out = await sweep(api, o), late = Date.now() >= end, begun = late ? [] : await keepUp(api, o);
-    const failed = !!left.failed || !!begun.failed || out.some((r) => r.failed);
-    bad = failed ? bad + 1 : 0;
+    const late = Date.now() >= end;
+    let left = [], out = [], begun = [], failed = false;
+    try { left = await resume(api, o); out = await sweep(api, o); if (!late) begun = await keepUp(api, o); } catch (e) { log(`failed: ${e.message}`); failed = true; } // not even the list of what is open
+    failed ||= !!left.failed || !!begun.failed || out.some((r) => r.failed);
+    bad = !failed ? 0 : out.some((r) => r.merged) ? 1 : bad + 1; // one that keeps failing does not end it while others get through
     if (late || bad >= again || !failed && !left.length && !begun.length) return !failed;
     if (left.length || begun.length) await report(api, [...left, ...begun], o); else await sleep(o.every ?? 15000); // GitHub may only be slow
   }
@@ -235,7 +240,10 @@ export async function sweep(api, { dry = false, wait, log = console.log } = {}) 
         r.merged = true;
       }
       if (!r.quiet && !dry) await tell(api, head.sha, r.merge ? 'success' : 'pending', (r.merge ? 'Merged: ' : 'Not merged: ') + r.why);
-    } catch (e) { r = { ...r, why: `failed: ${e.message}`, failed: true }; } // one that goes wrong does not hold up the rest
+    } catch (e) { // one that goes wrong does not hold up the rest
+      if (r?.merge && !r.merged && !dry) await tell(api, head.sha, 'pending', `Not merged: GitHub refused it, and is asked again: ${e.message}`).catch(() => {});
+      r = { ...r, why: `failed: ${e.message}`, failed: true };
+    }
     out.push({ n, ...r });
     log(`#${n} ${title}\n   ${r.failed ? r.why : r.merge ? (dry ? 'would merge' : 'merged') + ': ' + r.why : 'left alone: ' + r.why}`);
   }

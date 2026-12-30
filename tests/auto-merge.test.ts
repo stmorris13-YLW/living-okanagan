@@ -176,8 +176,9 @@ describe('a round', () => {
     expect((await run({ files, statuses: [wrote[0][1]] })).wrote).toEqual([]);
   });
   it('writes nothing in a dry run', async () => { const { out, wrote } = await run({}, { dry: true }); expect(out[0].merge).toBe(true); expect(wrote).toEqual([]); });
-  it('reports a merge GitHub refuses, and starts nothing after it', async () => {
-    const { out, wrote } = await run({ refuse: /merge$/ }); expect(out[0].failed).toBe(true); expect(wrote).toEqual([]);
+  it('reports a merge GitHub refuses, says so on it, and starts nothing after it', async () => {
+    const { out, wrote } = await run({ refuse: /merge$/ }); expect(out[0].failed).toBe(true); expect(out[0].merged).toBeUndefined();
+    expect(wrote).toHaveLength(1); expect(wrote[0][1]).toMatchObject({ context: 'auto-merge', state: 'pending' }); expect(wrote[0][1].description).toMatch(/GitHub refused it/); // said on it, and no checks on main
   });
   it('has nothing to do when nothing is open', async () => { expect((await run({ none: true })).out).toEqual([]); });
 });
@@ -210,6 +211,7 @@ const town = (prs: any[], { fail = [] as string[], refuse = /^$/, status = 403, 
     if (path.includes('/events')) return [label()];
     if (path.startsWith('pulls/')) return { ...pr, head: { ...pr.head } };
     if (path.startsWith('activity')) return pushes[decodeURIComponent(/ref=([^&]+)/.exec(path)![1]).slice(11)];
+    if (path.includes('/runs?event=workflow_dispatch')) return { workflow_runs: runs.filter((r) => r.event === 'workflow_dispatch') };
     if (sha) return { workflow_runs: runs.filter((r) => r.head_sha === sha) };
     if (path.endsWith('/status')) return { statuses: statuses[path.split('/')[1]] ?? [] };
     if (path === 'commits/main') return { sha: `main${tip}` };
@@ -252,6 +254,17 @@ describe('main is brought into what is ready', () => {
       expect(Object.values(t.statuses).flat().filter((x) => /press "Update/.test(x.description))).toEqual([]); if (files) expect(t.statuses[t.all[0].head.sha].find((x) => x.context === 'passed').state).toBe('success');
     }
   });
+  it('takes "too many requests" for no answer, and a conflict for the session\'s, and asks for the button for neither', async () => {
+    const all = (t: any) => Object.values(t.statuses).flat().map((x: any) => x.description).join(); const limited = town([{ approved: true }], { refuse: /^merges$/, status: 403, times: 1 }); limited.move();
+    const api = (p: string, o: any) => limited.api(p, o).catch((e: any) => { throw Object.assign(new Error('403 API rate limit exceeded'), { status: e.status }); });
+    expect(await work(api, limited.o)).toBe(true); expect(limited.did.at(-1)).toBe('merged 1'); expect(all(limited)).not.toMatch(/press/);
+    const t = town([{}], { refuse: /^merges$/, status: 409 }); t.move(); expect(await work(t.api, t.o)).toBe(true); expect(all(t)).toMatch(/conflicts with main/); expect(all(t)).not.toMatch(/press/);
+  });
+  it('goes on after a list it could not read, and with the others while one keeps failing', async () => {
+    const t = town([{ approved: true }]); t.move(); let asked = 0; expect(await work(async (p: string, o: any) => { if (p.startsWith('pulls?') && ++asked === 2) throw new Error('502'); return t.api(p, o); }, t.o)).toBe(true); expect(t.did.at(-1)).toBe('merged 1');
+    const u = town([{ approved: true, has: 1 }, ...Array.from({ length: 6 }, () => ({ approved: true }))]); const api = async (p: string, o: any = {}) => { if (p === 'pulls/1/merge') throw new Error('405 no'); return u.api(p, o); };
+    expect(await work(api, u.o)).toBe(false); expect(u.did.filter((x) => x.startsWith('merged'))).toHaveLength(6); expect(u.statuses[u.all[0].head.sha].some((x) => /GitHub refused it.*405 no/.test(x.description))).toBe(true);
+  });
   it('gives up, and says so, when GitHub keeps failing', async () => { const t = town([{}], { refuse: /^merges$/, status: 502 }); t.move(); expect(await work(t.api, t.o)).toBe(false); });
   it('waits until GitHub knows whether it conflicts', async () => {
     const t = town([{ approved: true }]); t.move(); t.all[0].mergeable = null as any; let asked = 0; const api = async (p: string, o: any) => { if (p === 'pulls/1' && ++asked === 9) t.all[0].mergeable = true; return t.api(p, o); };
@@ -275,6 +288,14 @@ describe('main is brought into what is ready', () => {
     for (const times of [1, 9]) { const t = town([{ approved: true }, {}]); let left = times, asked = 0;
       const api = async (p: string, o: any = {}) => { if (o.body?.ref === 'main') { asked++; if (left-- > 0) throw new Error('502'); } return t.api(p, o); };
       expect(await work(api, t.o)).toBe(true); expect(asked).toBe(2); expect(t.did).toContain('main into 2'); }
+  });
+  it('starts cancelled checks again twice, not for ever', async () => {
+    const t = town([{}]); t.move(); const api = async (p: string, o: any = {}) => { const x = await t.api(p, o); if (p.endsWith('/dispatches')) t.runs[0].conclusion = 'cancelled'; return x; };
+    expect(await work(api, t.o)).toBe(true); expect(t.did).toEqual(['main into 1', 's1m2 pending', 's1m2 pending', 's1m2 pending', 's1m2 failure']);
+  });
+  it('goes by its own checks of that branch when it reports', async () => {
+    const t = town([{}]); t.move(); const begun = await keepUp(t.api, t.o); t.runs[0].status = 'in_progress'; const run = { ...t.runs[0], status: 'completed' };
+    t.runs.unshift({ ...run, actor: { login: 'me' } }, { ...run, head_branch: 'feature/9' }, { ...run, head_sha: 'other' }); await report(t.api, begun, t.o); expect(t.did.at(-1)).toBe('s1m2 pending');
   });
   it('leaves what is a draft or on hold by now, and starts nothing for a push of the session\'s own', async () => {
     for (const o of [{ draft: true }, { labels: [{ name: 'hold' }] }]) { const t = town([{}]); t.move(); await keepUp(t.api, t.o); Object.assign(t.all[0], o); const n = t.did.length; expect(await resume(t.api, t.o)).toHaveLength(0); expect(t.did).toHaveLength(n); }

@@ -36,9 +36,10 @@ jobs:
           let begun = []; // the label sets the checks off too, and `keepUp` waits for them to pass
           for (let i = 0; i < 20 && !begun.length; i++) { if (i) await new Promise((ok) => setTimeout(ok, 20000)); begun = await keepUp(api); }
           if (!begun.length) { console.log('main was not brought in'); process.exit(1); }
+          await report(api, begun);
           const [push] = await real(`activity?ref=${encodeURIComponent('refs/heads/' + begun[0].ref)}&per_page=1`);
           console.log(JSON.stringify(push), 'an approval outlives it:', await broughtMain(real, push));
-          await report(api, begun);
-          console.log('GitHub says:', (await real(`pulls/${n}`)).mergeable_state);
+          let state; for (let i = 0; i < 12 && (!state || state === 'unknown'); i++) { await new Promise((ok) => setTimeout(ok, 5000)); state = (await real(`pulls/${n}`)).mergeable_state; }
+          console.log('GitHub says:', state); // clean: the status counts. blocked: it does not
           JS
           node trial.mjs
