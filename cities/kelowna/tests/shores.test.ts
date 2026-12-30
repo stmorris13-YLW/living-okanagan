@@ -12,7 +12,7 @@ it('each place is near the lake it lies on, and the hills near none', () => {
   expect(at(50.2425, -119.268)).toMatchObject({ name: 'Kalamalka Lake', level: 391.6, main: false });   // Kal Beach
   expect(at(50.25, -119.36)).toMatchObject({ name: 'Okanagan Lake' });   // Okanagan Landing
   expect(at(50.113, -119.379)).toMatchObject({ level: 391.6, main: false });   // Oyama, between Wood and Kalamalka lakes
-  expect(at(49.35, -119.58)).toMatchObject({ name: 'Skaha Lake', main: false }); expect(at(49.35, -119.58)!.level).toBeUndefined();   // the map draws Skaha Lake higher than it is, so no height is told above it
+  expect(at(49.35, -119.58)).toMatchObject({ name: 'Skaha Lake', level: 337.8, main: false });
   expect(at(49.72, -118.93)).toBeNull();   // Big White
 });
 it('the big lakes are where their names stand, and each is known by its own name', () => {

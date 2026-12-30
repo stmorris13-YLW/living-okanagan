@@ -76,7 +76,7 @@ def heights(x, n, sand, lake, level, contours):
     for g, e in cs:
         if e < math.floor(level): continue
         q = shapely.get_coordinates(shapely.segmentize(g, 4)); P.append(q); Z.append(np.full(len(q), e))
-    q = shapely.get_coordinates(shapely.segmentize(edge, 4)); base = math.floor(level) + .1
+    q = shapely.get_coordinates(shapely.segmentize(edge, 4)); base = (math.floor(level) if low is not None else level) + .1
     d = cKDTree(shapely.get_coordinates(shapely.segmentize(low, 1.5))).query(q)[0] if low is not None else np.full(len(q), 1e9); ze = np.where(d < 45, math.floor(level) - np.minimum(d, 14) / 20, base)
     keep = d > 2.5
     if low is not None:   # where the contour runs out in the lake as the map has it, the map's own edge is not at the water
@@ -116,9 +116,10 @@ def untwist(z, where, most=.1):
 class Fine:
     """The map's height grid with finer squares let into it where there are beaches. `grid` is that grid (rows going north from
     gn0, columns east from gx0, `cell` metres apart), `contours(boxes)` gives the contours in some boxes, and `sands` the beaches.
+    `level` is a height, or level(x, n) where the map has two lakes: each beach has that of the water before it.
     `ground(x, n)` is the map's height where part of it is known better than the grid holds it (finer.py): the beaches pass into that."""
     def __init__(s, sands, lake, level, contours, grid, gx0, gn0, cell, ground=None):
-        s.ground = ground; s.g, s.x0, s.n0, s.c = grid, gx0, gn0, cell; s.at = np.full((grid.shape[0] - 1, grid.shape[1] - 1), -1, 'i4'); s.z = []; s._own = None; s.level = level; s.edge = shapely.union_all([shoreline(p, lake) for p in sands]) if sands else Polygon()
+        s.ground = ground; s.g, s.x0, s.n0, s.c = grid, gx0, gn0, cell; s.at = np.full((grid.shape[0] - 1, grid.shape[1] - 1), -1, 'i4'); s.z = []; s._own = None; s.level = level if callable(level) else lambda x, n: np.full(np.shape(x), float(level)); s.edge = shapely.union_all([shoreline(p, lake) for p in sands]) if sands else Polygon()
         s.sand = shapely.union_all(sands) if sands else Polygon(); plain = s.edge.simplify(1.0)
         s.own = shapely.union(s.edge, s.sand)      # bake.py lays the shallows over the land within 16 m of this: a full lake may come up any of the sand, and a little way onto low ground behind it
         s.zone = shapely.union_all([p.simplify(1.0).buffer(LAND + FADE, quad_segs=4) for p in sands] + [plain.buffer(RUN + FADE, quad_segs=4)]) if sands else Polygon()
@@ -126,7 +127,7 @@ class Fine:
         for g in groups:
             b = g.buffer(2).bounds; i0, i1 = math.floor((b[0] - gx0) / cell), math.floor((b[2] - gx0) / cell); j0, j1 = math.floor((b[1] - gn0) / cell), math.floor((b[3] - gn0) / cell); w, v = (i1 - i0 + 1) * K * sub, (j1 - j0 + 1) * K * sub
             x, n = np.meshgrid(gx0 + i0 * cell + np.arange(w + 1) * h, gn0 + j0 * cell + np.arange(v, -1, -1) * h); own = shapely.intersection(s.sand, g); near = [lines[k] for k in lt.query(box(*b).buffer(70), predicate='intersects')] if lt is not None else []
-            z, far = heights(x, n, own, lake, level, near); m = 1 - smooth(far / FADE); z = (z * m + s.coarse(x, n) * (1 - m))[::-1][::sub, ::sub]; m = m[::-1][::sub, ::sub]; z = untwist(z, shapely.dwithin(shapely.points(x, n), own, 9)[::-1][::sub, ::sub])
+            z, far = heights(x, n, own, lake, float(s.level(g.centroid.x, g.centroid.y)), near); m = 1 - smooth(far / FADE); z = (z * m + s.coarse(x, n) * (1 - m))[::-1][::sub, ::sub]; m = m[::-1][::sub, ::sub]; z = untwist(z, shapely.dwithin(shapely.points(x, n), own, 9)[::-1][::sub, ::sub])
             for j in range(j1 - j0 + 1):
                 for i in range(i1 - i0 + 1):
                     p = m[j * K:j * K + K + 1, i * K:i * K + K + 1]
@@ -214,7 +215,7 @@ class Fine:
         trees, or a full lake comes over it"""
         h = s.c / K; out = []
         for j, i in np.argwhere(s.at >= 0):
-            x, n = np.meshgrid(s.x0 + (i + np.arange(K + 1) / K) * s.c, s.n0 + (j + np.arange(K + 1) / K) * s.c); z = s.z[s.at[j, i]]; d = (s.coarse(x, n) - z > by) | (z < s.level + full); q = d[:-1, :-1] | d[1:, 1:] | d[:-1, 1:] | d[1:, :-1]
+            x, n = np.meshgrid(s.x0 + (i + np.arange(K + 1) / K) * s.c, s.n0 + (j + np.arange(K + 1) / K) * s.c); z = s.z[s.at[j, i]]; d = (s.coarse(x, n) - z > by) | (z < s.level(x, n) + full); q = d[:-1, :-1] | d[1:, 1:] | d[:-1, 1:] | d[1:, :-1]
             if q.any(): v, u = np.nonzero(q); a, b = s.x0 + i * s.c + u * h, s.n0 + j * s.c + v * h; out.append(shapely.union_all(shapely.box(a, b, a + h, b + h)))
         return out
     def out(s, x, n):

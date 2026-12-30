@@ -276,7 +276,7 @@ describe('what the programs go by', () => {
   });
   it('gives a role only to the workstream that its row begins with', () => {
     expect(holder('`WS-BRIDGE`, for the release of 26 December')).toBe('WS-BRIDGE'); expect(holder('nobody, since 30 December 2026. `WS-HAIRLINES` had it last, live with the map `ec19c44a2e`')).toBeNull(); expect(holder('`ec19c44a2e`')).toBeNull(); expect(holder('not designated')).toBeNull(); expect(holder(undefined)).toBeNull();
-    expect(parseRegister(register).roles).toEqual({ integration: null, tiles: 'WS-SKAHA' }); // as the register stands. Who is given one is named here too
+    expect(parseRegister(register).roles).toEqual({ integration: null, tiles: null }); // as the register stands. Who is given one is named here too
     const roles = (who: string) => parseRegister(`## Roles\n\n| Role | Who |\n|---|---|\n| Integration owner | ${who} |\n| Map-release owner | ${who} |\n`).roles; expect(roles('`WS-BRIDGE`')).toEqual({ integration: 'WS-BRIDGE', tiles: 'WS-BRIDGE' }); expect(roles('nobody; `WS-BRIDGE` had it')).toEqual({ integration: null, tiles: null });
   });
   it('says what a review is bound to, and keeps merged, verified and accepted apart, in the documents too', () => {

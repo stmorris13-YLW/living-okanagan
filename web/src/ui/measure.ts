@@ -4,6 +4,7 @@ import { toLat, toLon } from '../../../shared/geo.ts';
 import { LOCALE, METRIC } from '../../../shared/units.ts';
 import { CITY, type City } from '../../../shared/city.ts';
 import { U } from '../engine/env.ts';
+import { POOL, standsAt, type Pool } from '../engine/sheet.ts';
 import type { Engine } from '../engine/engine.ts';
 import { lakeBy } from '../live/shores.ts';
 import { h, svg } from './dom.ts';
@@ -57,8 +58,8 @@ export const areaOff = (l: Spot[]) => { const n = l.length; return (along([...l,
 export const heightOff = (r: Rule, surveyed: boolean, slope: number) => r.right[surveyed ? 0 : 1][slope < 0.05 ? 0 : 1];
 
 /** How high the water stands at a point: the lake that the gauge moves by its gauge, another lake that the city knows by its own level, or 'unsure' where the map has it at the wrong height; any other water as the map draws it. The outlines of the lakes are coarse: by the shore the water belongs to the lake if the map has it about as high, and a creek or a pond beside it does not. `big`: the point is in the map's raster of the big lakes (City.onBig), which holds no other water: it belongs to the nearest of them whatever the ground says, which rises under the water by a steep shore. */
-export function surfaceAt(x: number, z: number, o: { tide: number; ground: number; drawn: () => number | null | undefined; big?: boolean }, c: Pick<City, 'lake' | 'lakes' | 'shores'> = CITY): number | 'unsure' {
-  const near = c.shores ? lakeBy(x, -z, c, 1000) : null, lies = near && !near.main && near.level !== undefined ? near.level : c.lake?.level, l = near && (o.big || near.off === 0 && !near.main || Math.abs(o.ground - (lies ?? NaN)) < 0.75) ? near : null; if (l) return l.main ? o.tide : (l.level ?? 'unsure'); return o.ground < o.tide + 0.5 ? o.tide : (o.drawn() ?? o.ground);
+export function surfaceAt(x: number, z: number, o: { tide: number; ground: number; drawn: () => number | null | undefined; big?: boolean }, c: Pick<City, 'lake' | 'lakes' | 'shores'> = CITY, pool: Pool | null = POOL): number | 'unsure' {
+  const near = c.shores ? lakeBy(x, -z, c, 1000) : null, lies = near && !near.main && near.level !== undefined ? near.level : c.lake?.level, l = near && (o.big || near.off === 0 && !near.main || Math.abs(o.ground - (lies ?? NaN)) < 0.75) ? near : null; if (l) return l.main ? o.tide : (l.level ?? 'unsure'); const sheet = standsAt(x, z, o.tide, pool); return o.ground < sheet + 0.5 ? sheet : (o.drawn() ?? o.ground);
 }
 /** What is said of a measurement: the figure, and the line under it. */
 export function told(mode: Mode, l: Spot[], o: { /** the ground at a point */ high?: (p: Spot) => number; surveyed?: boolean; slope?: number; water?: number | 'unsure' | null; loading?: boolean; /** past the edge of the land the map has */ out?: boolean; /** not known (yet) whether it is water */ wet?: 'asked' | 'failed' | null; rule: Rule; metric?: boolean }): { big: string; small: string; part?: boolean } {

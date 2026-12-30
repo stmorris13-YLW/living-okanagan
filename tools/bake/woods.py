@@ -24,3 +24,16 @@ def grid(classes, blocked, order):
         if k in classes: out[classes[k]] = i + 1
     b = blocked.reshape(N, 2, N, 2).any(axis=(1, 3)); out[b] = 0
     return out
+
+def orchards(areas, points):
+    """the kinds of land with every vineyard that holds one of the points made an orchard, and how many were. Records are (shape, class, ...). The points were set in an
+    earlier release of the map's data: where a tenth of them lie in no vineyard or orchard any more, the list is out of date, and the bake stops"""
+    import shapely
+    t = shapely.STRtree(points); out, n, seen = [], 0, set()
+    for a in areas:
+        if a[1] in ('vineyard', 'orchard'):
+            k = t.query(a[0], predicate='intersects'); seen.update(k.tolist())
+            if len(k) and a[1] == 'vineyard': a = (a[0], 'orchard', *a[2:]); n += 1
+        out.append(a)
+    if len(points) - len(seen) > .1 * len(points): raise SystemExit(f'orchards.json: {len(points) - len(seen)} of its {len(points)} fields are not on the map: make it again')
+    return out, n

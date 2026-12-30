@@ -74,6 +74,8 @@ describe('files', () => {
     expect(ok({ lakes: [] })).toBe(true); expect(ok({ lakes: [l, { ...l, names: ['C Lake'], basis: 'estimated' }] })).toBe(true);
     for (const wrong of [{ names: [] }, { names: [''] }, { level: '391' }, { basis: 'guess' }, { source: ' ' }, { date: undefined }]) expect(ok({ lakes: [{ ...l, ...wrong }] }), JSON.stringify(wrong)).toBe(false);
     expect(ok({ lakes: l })).toBe(false); expect(ok({ lakes: [l, { ...l, names: ['B Lake'] }] })).toBe(false); expect(ok({ lake: { names: ['A Lake'], level: 342 }, lakes: [l] })).toBe(false);
+    const lake = { names: ['Big Lake'], level: 400 }, low = { ...l, sheet: [-9000, -9000, 9000, -3000] }; expect(ok({ lake, lakes: [low] })).toBe(true); expect(ok({ lake, lakes: [{ ...low, level: 400 }] }), 'not lower').toBe(false); expect(ok({ lake: undefined, lakes: [low] })).toBe(false); expect(ok({ lake, lakes: [low, { ...low, names: ['C Lake'] }] })).toBe(false);
+    for (const sheet of [[0, 0, 1], [9000, -9000, -9000, -3000], [-9000, -3000, 9000, -9000], ['a', 0, 1, 1], {}]) expect(ok({ lake, lakes: [{ ...l, sheet }] }), JSON.stringify(sheet)).toBe(false);
   });
   it('refuses a signup or a credit it cannot use', () => {
     const base = JSON.parse(readFileSync(join(ROOT, 'cities/seattle/city.json'), 'utf8')), ok = (extra: object) => { try { check({ ...base, ...extra }, 'seattle'); return true; } catch { return false; } };
@@ -152,7 +154,9 @@ describe('renderer portability', () => {
 });
 
 import { waterY } from '../web/src/live/fleet.ts';
+import { standsAt } from '../web/src/engine/sheet.ts';
 describe('where a ship floats', () => {
   it('on the tide at sea, where the water is at sea level', () => { expect(waterY(1.2, -3)).toBe(1.2); });
+  it('on a lower lake at that one\'s level, not at the first one\'s', () => { const p = { x0: -500, x1: 700, z0: 4300, z1: 9000, level: 337.8 }; expect(waterY(standsAt(0, 5000, 341.2, p), 337.8)).toBe(337.8); expect(waterY(standsAt(0, 100, 341.2, p), 337.8)).toBe(341.2); });
   it('on the lake, where the water stands far above the sea (Lake Ontario, about 75 m)', () => { expect(waterY(0, 74.6)).toBe(74.6); });
 });

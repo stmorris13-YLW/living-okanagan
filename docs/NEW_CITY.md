@@ -44,9 +44,12 @@ Then check what it guessed:
   `basis` one of `gauge`, `surveyed` and `estimated`. Lakes that are joined share an entry. Any other lake lies half a metre under the ground
   at its edge, so where that ground is wrong the lake is too. Beside a lake in this list the banks reach down
   into the water however steep they are, and those over 4 m high are drawn as bare stone. Bake again after changing it, and see that the ground beside it fits.
+  **`sheet`** in one entry, `[west, south, east, north]` in metres from the centre, is for a second big lake, lower than the first: within that box the open water,
+  the floor of the land, the beaches and the docks are counted from its level, and the lake is drawn with waves and a bed like the first. Let the box end on the land between
+  the two. The page and the map have to go live together: the shore is baked for the level. Kelowna's Skaha Lake is the example (`web/src/engine/sheet.ts`, `lake_at` in `tools/bake/geo.py`).
 - **`shores`.** The outlines of the lakes in `lake` and `lakes`, by name, coarse: `{ "Wood Lake": [x, n, x, n, ...] }` in metres from the centre. A
   place within 5 km is told its height above that lake, by its name; one further off only its height above the sea. Left out, every height is
-  told above `lake`. Only the first name in `lake` has the level given there. `text.depth` is what the card of a lake says of its depth.
+  told above `lake`. Every name in `lake` has the level given there; a lake with another belongs in `lakes`. `text.depth` is what the card of a lake says of its depth.
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.
@@ -118,6 +121,8 @@ Optional files make the bake better. Add them when you want to, and bake again:
 | `bake/buildings.py`, `bake/kerbs.py` | What the city knows of a detailed neighbourhood, for a box (west, south, east, north): `BUILDINGS(geo, box)` gives (outline, height in metres or `None`, use) and `KERBS(geo, box)` gives (a line along the kerb, the share of it full of parked cars). Without them the widths of streets are typical ones. Kelowna's read its open data. |
 | `bake.json` → `"docks": [names]` | Smaller lakes, by name, whose docks lie 0.9 m over the water, whatever the shore beside them: a cliff would lift them, a flat beach drown them. For ground that is right to a metre; without it a dock is as high as the land beside it. |
 | `static/city/signals.json` | Where traffic signals, stop signs and the crossings by them stand, for the simulated traffic: `signals`, `stops` and `walks`, each `[x, north, x, north, ...]` in whole metres. Without it only the signal posts of detailed neighbourhoods count. Kelowna's comes from `cities/kelowna/bake/signals.py`. |
+| `bake.json` → `"rivers": [{"at": [x, n], "to": "Skaha Lake"}]` | Rivers that fall from one big lake to another and have no name in the map's data. `at` is a point on the water, in metres east and north of the middle of the map; `to` is a lake of `lakes` in `city.json`. Their water then follows the survey's level, and the ground beside them is not lifted to the upper lake. |
+| `orchards.json` in the city's folder | Fields the map's data calls vineyards and you have reason to draw as orchards: `at`, a list of [lon, lat], each inside its field. The bake stops when more than one in ten matches no field. How Kelowna's were found: `cities/kelowna/bake/orchards.py`. |
 | `bake.json` → `"lay": [0.1, [west, south, east, north]]` | Streets cut where the ground folds, so that they lie within that many metres of it, in the box (metres from the middle of the map; leave it out for everywhere) and only in tiles with a hectare of pavement. For a hilly town: it can double the size of a tile. |
 | `bake.json` → `"ease": 0.6` | The same with a lighter hand for every other tile: the corners of the streets are put on the ground as it is drawn, and only what still lies deeper under it than that many metres is cut. For hill roads: the ground under them is parted where it has to be. For hill roads: it adds about 6% to the map. |
 | `bake.json` → `"podiums": true` | A tower mapped only as a part of a building it does not cover is drawn, standing on the rest of the building. |

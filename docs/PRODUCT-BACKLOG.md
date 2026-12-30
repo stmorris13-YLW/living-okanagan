@@ -104,8 +104,8 @@ Search, navigation, layer management, identification, saved locations, measureme
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-001](#map-001--universal-map-search) | Universal map search | P0 | L | autonomous | in_progress |
-| [MAP-002](#map-002--central-layer-management-interface) | Central layer management interface | P0 | L | assessment first | in_progress |
-| [MAP-003](#map-003--universal-identify-and-information-panels) | Universal identify and information panels | P0 | L | assessment first | in_progress |
+| [MAP-002](#map-002--central-layer-management-interface) | Central layer management interface | P0 | L | assessment first | complete |
+| [MAP-003](#map-003--universal-identify-and-information-panels) | Universal identify and information panels | P0 | L | assessment first | complete |
 | [MAP-004](#map-004--camera-presets-and-navigation) | Camera presets and navigation | P1 | M | autonomous | in_progress |
 | [MAP-005](#map-005--saved-locations-and-bookmarks) | Saved locations and bookmarks | P2 | M | autonomous | in_progress |
 | [MAP-006](#map-006--distance-area-and-elevation-measurement) | Distance, area and elevation measurement | P2 | M | autonomous | in_progress |
@@ -194,7 +194,7 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-049](#map-049--unified-data-provenance-framework) | Unified data provenance framework | P0 | M | assessment first | complete |
-| [MAP-050](#map-050--data-freshness-and-health-indicators) | Data freshness and health indicators | P0 | M | autonomous | in_progress |
+| [MAP-050](#map-050--data-freshness-and-health-indicators) | Data freshness and health indicators | P0 | M | autonomous | complete |
 | [MAP-051](#map-051--observed-versus-estimated-visual-language) | Observed versus estimated visual language | P0 | M | assessment first | in_progress |
 | [MAP-052](#map-052--data-coverage-and-confidence-indicators) | Data coverage and confidence indicators | P1 | L | assessment first | in_progress |
 | [MAP-053](#map-053--layer-loading-and-rendering-optimisation) | Layer loading and rendering optimisation | P1 | L | assessment first | proposed |
@@ -283,12 +283,12 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P0, L |
-| Status | in_progress |
+| Status | complete |
 | Suitability | assessment first |
 | Value and outcome | People can see what the map can show, switch it on or off, and understand what each layer is, how it is known and how fresh it is. |
 | Scope | One panel for all layers: groups that suit this region, a filter, presets for common purposes, a line on source, basis and freshness for each, and the remembered choice. |
 | Not included | New data layers themselves; uploading one's own layers; editing data; a layer-ordering tool. |
-| What exists today | The Layers panel (key `L`) says under each layer where it comes from, how it is known and how old it is, with every source, its link and licence a press away. It has a filter, presets with Undo, and groups that the city names itself; layers a city does not have can be hidden. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. In Kelowna so far; the other cities keep their list. |
+| What exists today | The Layers panel (key `L`) says under each layer where it comes from, how it is known and how old it is, with every source, its link and licence a press away. It has a filter, presets with Undo, and groups that the city names itself; layers a city does not have can be hidden. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. In Kelowna so far; the other cities keep their list. Accepted by the user on 30 December 2026, after [the check of each criterion](TOP-PRIORITY-CHECK.md). |
 | Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-03 |
 | Data | Needs each layer's source record and health, which `registry/` and `/api/sources` already hold for feeds. |
 | Technical | Extend `LAYERS` in `web/src/live/layers.ts` within the boundaries Q003 recommends. `LAYERS` is shared by every city: names and groups for this one belong in `city.json`. |
@@ -309,12 +309,12 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P0, L |
-| Status | in_progress |
+| Status | complete |
 | Suitability | assessment first |
 | Value and outcome | Click anything and get the same kind of answer: what it is, what is known, how it is known, how old that is and who says so. |
 | Scope | One panel shape for every kind of feature; a stated order for what a click selects when things overlap; basis, source and age in the same place on each; related actions; what is near. |
 | Not included | New facts about features; editing; comments or reviews by visitors. |
-| What exists today | In Kelowna everything one clicks opens the same card, with one line under the name for how it is known, how old that is and who says so; pressed, it lists every source. What a click selects, and in which order, is in [ARCHITECTURE.md](../ARCHITECTURE.md) and has a test. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. Highways, buses between towns, rail trails, airports, cycling routes and watersheds open the same card where they are pressed: built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. The pipes do not, until PD-05 is decided. The other cities keep their cards. |
+| What exists today | In Kelowna everything one clicks opens the same card, with one line under the name for how it is known, how old that is and who says so; pressed, it lists every source. What a click selects, and in which order, is in [ARCHITECTURE.md](../ARCHITECTURE.md) and has a test. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. Highways, buses between towns, rail trails, airports, cycling routes and watersheds open the same card where they are pressed: built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. The pipes do not, until PD-05 is decided. The other cities keep their cards. Accepted by the user on 30 December 2026, after [the check of each criterion](TOP-PRIORITY-CHECK.md). |
 | Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-02 |
 | Data | Needs source and basis for baked features, which today are described for the map as a whole and not for each feature. |
 | Technical | **Start from `web/src/ui/place.ts`; do not write another card.** What remains is to bring live things, buildings and overlays to the same structure, and to state the picking order. Text from feeds goes through `textContent`, as now. |
@@ -491,7 +491,7 @@ Accepted when:
 | Scope | For each of the 111 areas and the land between them: buildings and their heights, streets, trees, ground, water, places, instruments and close-up detail, each graded by source and method. A ranked list of gaps. |
 | Expected output | A grade for each area and each of the seven [dimensions](GEOGRAPHIC-PROGRAMME.md#how-a-place-is-assessed), with what could not be measured as "unknown"; the areas by [region](GEOGRAPHIC-PROGRAMME.md#the-areas); the gaps ranked by region, each with its opportunity if there is one; which workstream's work each area has; a recommended order; missing and uncertain data; sources tested apart from leads. Made by a script that only reads, for one named map release and its checksum. |
 | Not included | Closing the gaps; judging a neighbourhood workstream's finished work; new data. |
-| What exists today | [The coverage audit](COVERAGE-AUDIT.md) grades 106 of the 112 areas and the four parts of the land between them, for ten kinds of thing, and ranks the gaps for residents and for visitors. Six areas that are reserves, or lie on one by a quarter or more, are left out, and so is reserve land in the others: their communities have not been asked yet ([the rule](GEOGRAPHIC-PROGRAMME.md#first-nations)). Measured on 30 December 2026 on the map `7613a7fb88`. A script makes every grade again from the measures kept with it. |
+| What exists today | [The coverage audit](COVERAGE-AUDIT.md) grades 106 of the 112 areas and the four parts of the land between them, for ten kinds of thing, and ranks the gaps for residents and for visitors. Six areas that are reserves, or lie on one by a quarter or more, are left out, and so is reserve land in the others: their communities have not been asked yet ([the rule](GEOGRAPHIC-PROGRAMME.md#first-nations)). Measured on 30 December 2026 on the map `bf6e420a76`. A script makes every grade again from the measures kept with it. |
 | Depends on | Hard: none. Soft: MAP-049 |
 | Data | The released map, `areas.geojson`, `bake.json`, the registry. Read-only checks of whether better public data exists count as leads until tested. |
 | Technical | A script that only reads, and a report in `docs/`. The result depends on which map is measured: name the release and its checksum, and say which branches will change it. |
@@ -594,7 +594,7 @@ Accepted when:
 | Value and outcome | The lakes, which the region is known for, look and behave as they do. |
 | Scope | Shores of all lakes in the map, each at its own level; depth where it is published; shoreline types; islands, points and creek mouths. |
 | Not included | Beaches, washrooms and launches (WS-BEACHES); docks and marinas (WS-COURTS); swimming advice. |
-| What exists today | Okanagan Lake follows its gauge. Skaha Lake is drawn as part of the same lake, about 3.4 m too high. Wood and Kalamalka Lakes, one water, are drawn 1.5 m apart, and of 150 lakes surveyed by laser 113 are more than 1 m out: [the assessment](LAKES-ASSESSMENT.md). Depth is only an estimate from the distance to shore, and the page says so. A card tells a height above the lake the place is near, by its name, and none near Skaha Lake or in the hills (Q101). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, live. |
+| What exists today | Okanagan Lake follows its gauge. Skaha Lake has a level, a shore and a river of its own since the map release of [WS-SKAHA](workstreams/WS-SKAHA.md). Wood and Kalamalka Lakes, one water, are drawn 1.5 m apart, and of 150 lakes surveyed by laser 113 are more than 1 m out: [the assessment](LAKES-ASSESSMENT.md). Depth is only an estimate from the distance to shore, and the page says so. A card tells a height above the lake the place is near, by its name, and none in the hills (Q101). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, live. |
 | Depends on | Hard: none. Soft: MAP-010. Shared: SI-04, SI-05, SI-09. Data: lake depths: no source verified |
 | Data | Lake level from the Water Survey of Canada, in use. Levels of 158 waters: the federal laser survey. Depth: scanned maps under the open licence of the Province, not opened yet ([sources](LAKES-ASSESSMENT.md#sources-tested)). |
 | Technical | One lake level for the whole engine today. WS-COURTS and WS-BEACHES each need a level for each lake; that has to be one function, agreed before this starts. |
@@ -668,7 +668,7 @@ Accepted when:
 | Value and outcome | Residents and visitors see which land is protected, by whom, and what can be done there. |
 | Scope | City, regional and provincial parks, protected and conservation areas across the valley, with manager, rules in brief and an official link. |
 | Not included | Trail detail (MAP-019), camping (MAP-023), live closures unless a feed is verified. |
-| What exists today | Parks are drawn and named from OpenStreetMap. Neighbourhood workstreams give cards to parks in their areas. 44 parks of Lake Country and Coldstream have a card that names who looks after them (Q025, by [WS-BATCH](workstreams/WS-BATCH.md), live). 22 of the 25 provincial parks, ecological reserves and protected areas on the map have one that names BC Parks (built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026); Ellison, Kekuli Bay and Campbell-Brown wait for the user. The cards of Bear Creek and Fintry parks, Fintry Protected Area, Raymer Bay and Traders Cove say what is there ([the list](WESTSHORE-PLACES.md), Q121), built on 30 December 2026, not yet on main. No layer of protected areas. |
+| What exists today | Parks are drawn and named from OpenStreetMap. Neighbourhood workstreams give cards to parks in their areas. 44 parks of Lake Country and Coldstream have a card that names who looks after them (Q025, by [WS-BATCH](workstreams/WS-BATCH.md), live). 22 of the 25 provincial parks, ecological reserves and protected areas on the map have one that names BC Parks (built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026); Ellison, Kekuli Bay and Campbell-Brown wait for the user. The cards of Bear Creek and Fintry parks, Fintry Protected Area, Raymer Bay and Traders Cove say what is there ([the list](WESTSHORE-PLACES.md), Q121), built on 30 December 2026, live. No layer of protected areas. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-03, SI-08. Data: official park boundaries: the Province's answered, terms not read; others not tested |
 | Data | [The report of Q008](DISCOVERY-DATA.md): the Province's open list of local and regional parks covers the region, and names who manages each. Park boundaries in OpenStreetMap and Overture, in use. |
 | Technical | A layer on the MAP-002 foundation and cards in the shared form. One park has one card, whichever workstream wrote it. |
@@ -693,7 +693,7 @@ Accepted when:
 | Value and outcome | People find a beach that suits them: sand or stones, washrooms, dogs, boat launch. |
 | Scope | Finding and comparing public beaches and waterfront access along all lakes in the map, using shapes and facts that exist. |
 | Not included | Drawing Kelowna's beaches, washrooms and launches, which WS-BEACHES does; lifeguard or water-safety advice. |
-| What exists today | Six public beaches of Penticton have a card, each saying what is not known, such as lifeguards and washrooms. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. Sudbury Beach waits for the user. In Kelowna 11 beaches and shores and 10 washrooms have a card (WS-BEACHES, on main). West Kelowna's 17 public beaches and 2 boat launches have a card each, from the City's own page of each (Q099). Vernon, Coldstream and Kalamalka Lake Park have 10 beaches and 3 launches with a card (Q100). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, live. The west shore from Bear Creek to Killiney Beach has 4 beaches and 2 boat launches with a card ([the list](WESTSHORE-PLACES.md), Q121), built on 30 December 2026, not yet on main. |
+| What exists today | Six public beaches of Penticton have a card, each saying what is not known, such as lifeguards and washrooms. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. Sudbury Beach waits for the user. In Kelowna 11 beaches and shores and 10 washrooms have a card (WS-BEACHES, on main). West Kelowna's 17 public beaches and 2 boat launches have a card each, from the City's own page of each (Q099). Vernon, Coldstream and Kalamalka Lake Park have 10 beaches and 3 launches with a card (Q100). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, live. The west shore from Bear Creek to Killiney Beach has 4 beaches and 2 boat launches with a card ([the list](WESTSHORE-PLACES.md), Q121), built on 30 December 2026, live. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010, MAP-029, MAP-051. Shared: SI-02, SI-07, SI-08, SI-09. Data: beach facts outside Kelowna: not collected |
 | Data | Facts for beaches outside Kelowna are not collected. Water quality for swimming: see MAP-029. |
 | Technical | A view over facts held by WS-BEACHES; agree on their format with it before starting. |
@@ -794,7 +794,7 @@ Accepted when:
 | Value and outcome | The things people ask about are on the map, once each and with something worth reading. |
 | Scope | Museums, viewpoints, public art, heritage places and attractions across the valley, with rules for what is included. |
 | Not included | Paid placement, reviews, general shops; places to eat and stay (MAP-062). |
-| What exists today | 87 landmarks with cards, nearly all in Kelowna. Others are names only. Bear Creek's canyon and Fintry's manor house, octagonal barn and waterfall have a card ([the list](WESTSHORE-PLACES.md), Q121), built on 30 December 2026, not yet on main. |
+| What exists today | 87 landmarks with cards, nearly all in Kelowna. Others are names only. Bear Creek's canyon and Fintry's manor house, octagonal barn and waterfall have a card ([the list](WESTSHORE-PLACES.md), Q121), built on 30 December 2026, live. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-08. Data: rights to descriptions. Decisions: PD-09 |
 | Data | Published descriptions, credited. Wikipedia text is supported by the engine. |
 | Technical | Landmarks live in `city.json`. That file is growing quickly and every workstream edits it; assess whether they should have a file of their own. |
@@ -844,7 +844,7 @@ Accepted when:
 | Value and outcome | The working landscape is legible: what grows where, and when. |
 | Scope | Crops by field where known, the seasons of an orchard and a vineyard, farm gates and markets. |
 | Not included | Yields, farm finances, anything that identifies a private operator who does not sell to the public. |
-| What exists today | Orchards and vineyards have their own ground and rows. 176 makers of wine, beer, cider and spirits have marks, and so have farmers markets. 40 farm stands of Kelowna, from the City's licences, are a layer; the usual harvest of five fruits stands on their cards and those of markets; the edge of the land kept for farming is a layer; orchards blossom in spring. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. The crop of a field is still not known, and 237 fields that are likely orchards are drawn as vineyards. |
+| What exists today | Orchards and vineyards have their own ground and rows. 176 makers of wine, beer, cider and spirits have marks, and so have farmers markets. 40 farm stands of Kelowna, from the City's licences, are a layer; the usual harvest of five fruits stands on their cards and those of markets; the edge of the land kept for farming is a layer; orchards blossom in spring. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. The crop of a field is still not known. 215 fields that the laser survey makes likely orchards are drawn as such by [WS-SKAHA](workstreams/WS-SKAHA.md) (Q119), with its map release. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-051. Shared: SI-02, SI-05, SI-07, SI-10. Data: crops by field: not tested |
 | Data | Orchard and vineyard outlines from OpenStreetMap, in use. Crop data by field: leads, not tested. [The assessment](FARMLAND-ASSESSMENT.md) of 30 December 2026: no open source gives the crop of a field, and many orchards of Kelowna are very likely drawn as vineyards; farm gates come first. |
 | Technical | Seasonal looks need the ground shader, shared with five workstreams. |
@@ -1480,12 +1480,12 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P0, M |
-| Status | in_progress |
+| Status | complete |
 | Suitability | autonomous |
 | Value and outcome | People can tell at a glance whether what they see is current. |
 | Scope | The age of each layer and figure, with limits for "current", "late" and "stopped" by source; a summary for the whole map. |
 | Not included | Alerting staff (MAP-054); fixing feeds. |
-| What exists today | Each baked record says what time it describes, or that it is not known; each live one has limits after which it is late or stopped. Shown under each layer and on each card in Kelowna. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026. The line at the foot of the page names what has stopped (D5): built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. The limits are to be looked at again at the end of January 2027 (D4). |
+| What exists today | Each baked record says what time it describes, or that it is not known; each live one has limits after which it is late or stopped. Shown under each layer and on each card in Kelowna. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026. The line at the foot of the page names what has stopped (D5): built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. The limits are to be looked at again at the end of January 2027 (D4). Accepted by the user on 30 December 2026, after [the check of each criterion](TOP-PRIORITY-CHECK.md). |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-11 |
 | Data | `/api/sources`; dates of baked sources need to be collected. |
 | Technical | Extends the status line and cards. A baked date belongs in the source record. |

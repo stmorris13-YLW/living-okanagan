@@ -237,14 +237,15 @@ def main():
     for a, p in lakes:
         q = a.representative_point(); uq = unit_of(*(np.array([v]) for v in (q.x, q.y)))[0]
         if not uq: continue
-        in_sea = big.contains(q); dist, i = wt.query([q.x, q.y]); shown = bool(in_sea or dist < max(60.0, math.sqrt(a.area) / 2)); LK.append(dict(name=p['GNIS_NAME_1'] or '', ha=round(p['AREA_HA'], 1), unit=names[uq - 1], drawn=shown, level=round(float(LAKE_LEVEL if in_sea else w[i, 2]), 1) if shown else None, at=[round(q.x), round(q.y)]))
+        in_sea = big.contains(q); dist, i = wt.query([q.x, q.y]); shown = bool(in_sea or dist < max(60.0, math.sqrt(a.area) / 2)); LK.append(dict(name=p['GNIS_NAME_1'] or '', ha=round(p['AREA_HA'], 1), unit=names[uq - 1], drawn=shown, level=round(float(lake_at(q.x, q.y) if in_sea else w[i, 2]), 1) if shown else None, at=[round(q.x), round(q.y)]))
     q = np.array([l['at'] for l in LK], float); LV = sources.kept('lake_levels', lambda: levels(q))
     for l, v in zip(LK, LV): l['laser'] = None if v != v else round(float(v), 1)
     put('lakes', count(np.array([names.index(l['unit']) + 1 for l in LK]))); put('lakes_drawn', count(np.array([names.index(l['unit']) + 1 for l in LK if l['drawn']])))
     pts = along([l for l, _ in R['streams']], 50.0); lk = shapely.STRtree(wet); dry = np.ones(len(pts), bool); dry[np.unique(lk.query(pts, predicate='within')[0])] = False; pts = pts[dry]; xy = shapely.get_coordinates(pts); ok = (wt.query(xy)[0] < 25) | shapely.contains_xy(big, xy[:, 0], xy[:, 1]); uu = unit_of(xy[:, 0], xy[:, 1]); put('creeks_km', count(uu) * .05, 1); put('creeks_drawn_km', count(uu, ok) * .05, 1); shore = shapely.boundary(big); say('water', len(LK), 'lakes')
-    skaha = shapely.union_all([a for a, p in R['lakes'] if p['GNIS_NAME_1'] == 'Skaha Lake'] or [shapely.Point(1e9, 1e9)]); towns = R['towns']
+    skaha = shapely.union_all([a for a, p in R['lakes'] if p['GNIS_NAME_1'] == 'Skaha Lake'] or [shapely.Point(1e9, 1e9)]); towns = R['towns']; near = shapely.boundary(skaha.buffer(-6)); near = shapely.intersection(near, shapely.box(X0, N0, X1, N1)); amiss = False
+    if near.length > 1000: sk = shapely.get_coordinates(shapely.line_interpolate_point(near, np.linspace(0, 1, 82)[1:-1], normalized=True)); amiss = not abs(float(np.median(lake_at(*sk.T))) - float(np.nanmedian(sources.kept('skaha_shore', lambda: levels(sk))))) < 3      # `skaha`: by that lake, while the map has it at the wrong height, as it did until 30 December 2026
     for n, a in A:
-        q = a.representative_point(); M[n].update(shore=bool(a.distance(big) < 100), skaha=bool(a.distance(skaha) < 100), town=max([(g_.intersection(a).area, re.sub(r'.* Of ', '', p['ADMIN_AREA_NAME'].title())) for g_, p in towns if g_.intersects(a)] + [(a.area / 2, 'Outside the towns')])[1])
+        q = a.representative_point(); M[n].update(shore=bool(a.distance(big) < 100), skaha=bool(amiss and a.distance(skaha) < 100), town=max([(g_.intersection(a).area, re.sub(r'.* Of ', '', p['ADMIN_AREA_NAME'].title())) for g_, p in towns if g_.intersects(a)] + [(a.area / 2, 'Outside the towns')])[1])
 
     # places: what a visitor looks for, and whether the map names it
     V = visitor(R['places']); known = [(p['n'], p['x'], p['y']) for p in json.load(open(MAP + '/places.json', encoding='utf8'))['poi']]; city = CITY; out = json.load(open(os.path.join(CITY_DIR, 'static/city/outdoors.json'), encoding='utf8'))

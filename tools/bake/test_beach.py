@@ -22,6 +22,18 @@ def test_sand_follows_the_contours_where_there_are_some():
     lines = [(LineString([(x, -400), (x, 400)]), e) for x, e in ((0, 100.0), (10, 101.0), (20, 102.0), (30, 103.0))]; f = fine(lines=lines)
     assert abs(at(f, 10) - 101) < .15 and abs(at(f, 20) - 102) < .15, (at(f, 10), at(f, 20))
 
+def test_each_of_two_lakes_has_beaches_at_its_own_level():
+    """level may be a function of the place: the sand by the lower lake meets that one's water, and the other beach is as it was"""
+    far = box(0, 340, 25, 400); low = lambda x, n: np.where(np.asarray(n) > 200, LEVEL - 4.2, LEVEL); f = B.Fine([SAND, far], LAKE, low, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25); one = fine()
+    assert abs(at(f, 0, 370) - at(one, 0) + 4.2) < .1 and at(f, -34, 370) < LEVEL - 6.2 and at(f, 16, 370) > LEVEL - 4.2, (at(f, 0, 370), at(one, 0)); assert all(at(f, x) == at(one, x) for x in (-34, -6, 0, 6, 14))
+    drowned = shapely.union_all(f.lower(by=99)); assert drowned.contains(Point(3, 0)) and not drowned.contains(Point(20, 370))
+
+def test_when_a_lake_goes_down_the_ground_by_it_only_sinks_and_by_no_more():
+    """the same shore with its lake 4.2 m lower, where nobody measured: no point rises, on the beach or behind it, and none sinks by more than the lake"""
+    east = np.mgrid[0:40, 0:40][1] * 31.25 - 625; grid = lambda level: np.maximum(98 + east / 400, level + np.where(east <= 0, 0, 1.15)); f = lambda level, g: B.Fine([SAND], LAKE, level, lambda boxes: [], g, -625.0, -625.0, 31.25)
+    x, n = np.meshgrid(np.linspace(-60, 200, 131), np.linspace(-200, 200, 101)); old = f(LEVEL, grid(LEVEL))(x, n); d = f(LEVEL - 4.2, grid(LEVEL - 4.2))(x, n) - old
+    assert d.max() < .1 and -4.3 < d.min() < -4, (d.min(), d.max()); high = f(LEVEL, grid(LEVEL + 1))(x, n) - old; assert high.max() > .5, 'would not see ground that rose'
+
 def test_the_rest_of_the_map_keeps_its_own_heights():
     f = fine(); x, n = np.meshgrid(np.linspace(-500, 500, 21), np.linspace(-500, 500, 21)); away = shapely.distance(shapely.points(x, n), SAND) > 150
     assert (f(x, n)[away] == 103).all() and fine(sands=()).z.shape[0] == 0 and at(fine(sands=()), 5) == 103

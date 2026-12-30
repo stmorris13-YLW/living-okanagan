@@ -5,6 +5,7 @@ import { fireEvents, outline } from '../adapters/env/wildfires.ts';
 import { sky, weather } from '../adapters/env/weather.ts';
 import { CITY } from '../../../shared/city.ts';
 import { inBounds } from '../../../shared/model.ts';
+import { standsAt } from '../../../web/src/engine/sheet.ts';
 
 const NOW = Date.parse('2026-12-23T16:20:00Z');
 // as published on 23 December 2026, the geometry shortened
@@ -20,7 +21,11 @@ describe('the map', () => {
     expect(CITY.transit?.map((t) => t.id)).toEqual(['bct', 'bct-vernon', 'bct-south-okanagan']);
     for (const k of ['vehicles', 'trips', 'gtfs'] as const) expect(new Set(CITY.transit?.map((t) => t[k])).size).toBe(3);
   });
-  it('draws Skaha Lake with Okanagan Lake: it is lower, and would lie under it', () => { expect(CITY.lake?.names).toEqual(['Okanagan Lake', 'Skaha Lake']); });
+  it('draws Skaha Lake at its own level, lower than Okanagan Lake, and all that lies south of the one with the other', () => {
+    expect(CITY.lake?.names).toEqual(['Okanagan Lake']); expect(CITY.lakes?.find((l) => l.names.includes('Skaha Lake'))).toMatchObject({ names: ['Skaha Lake'], level: 337.8, basis: 'surveyed' });
+    const inn = (name: string) => { const l = CITY.shores![name]; return new Set(l.flatMap((x, i) => (i % 2 ? [] : [standsAt(x, -l[i + 1], 341.2)]))); };
+    expect([...inn('Skaha Lake')]).toEqual([337.8]); expect([...inn('Okanagan Lake')]).toEqual([341.2]);
+  });
   it('has Kalamalka and Wood Lakes at one level, with the canal that joins them', () => {
     const l = CITY.lakes?.filter((q) => q.names.includes('Wood Lake')); expect(l).toHaveLength(1);
     expect(l![0]).toMatchObject({ names: ['Kalamalka Lake', 'Wood Lake', 'Oyama Canal'], level: 391.6, basis: 'surveyed' });

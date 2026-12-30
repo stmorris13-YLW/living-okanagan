@@ -12,7 +12,7 @@ Q120 of the [work queue](WORK-QUEUE.md#q120): MAP-001, MAP-002, MAP-003, MAP-050
 | [MAP-050](#map-050-how-fresh-it-is), how fresh it is | 4 | 0 | 0 | **yes** |
 | [MAP-051](#map-051-measured-or-guessed), measured or guessed | 2 | 2 | 1 | no: the test with visitors has not been held |
 
-No status was changed: only the user sets an item to `complete`. The parts they were built in (Q004, Q005, Q006, Q033, Q094, Q095, Q096) were each accepted by the user already.
+The check changed no status: only the user sets an item to `complete`, and did so for MAP-002, MAP-003 and MAP-050 the same day. The parts they were built in (Q004, Q005, Q006, Q033, Q094, Q095, Q096) were each accepted by the user already.
 
 **How this was checked.** By reading the code and running the tests, not by looking at the page again. The tests ran on `040d95e` with this branch's changes; what `main` got after that is WS-CYCLING's fourth layer and its key. *Test* means that a test holds it and passes today. *By hand* means that somebody tried it once and wrote it down; nothing would notice if it broke.
 The new layers and cards are switched on for Kelowna only, by `layers` and `cards` in its `city.json`. That is as the items were agreed; where a criterion speaks of every city, it is judged for every city.
@@ -76,7 +76,7 @@ Each needs a yes of its own.
 
 ## What the user can do
 
-- **Accept MAP-002, MAP-003 and MAP-050** as they are.
+- **Accept MAP-002, MAP-003 and MAP-050** as they are. *Done: accepted by the user on 30 December 2026.*
 - **Accept MAP-001**, either as it is, or after gap 1. Recommended: after gap 1: it is small, and closes the criterion fully.
 - **MAP-051**: hold the small test with five people, or say that the item is complete without it. Recommended: hold it, because it is the only proof that visitors read the signs as we mean them.
 

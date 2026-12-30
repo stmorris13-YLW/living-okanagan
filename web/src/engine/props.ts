@@ -72,7 +72,7 @@ void main(){
     float o=hh(I.yzx*.017), t=r2<.20?0.:r2<.44?1.:r2<.58?2.:r2<.67?3.:r2<.80?4.:3.+floor(o*8.)+2.; vec4 c=corner(position.x,t,anc.x,q); p=c.xyz; vPart=c.w+20.; if(anc.x>.5&&distance(modelMatrix[3].xyz+I.xyz*.0625,cameraPosition)<uCarNear) p*=0.;
   } else if(uKind<2.5){ p*=vec3(.86+.3*r2); if(r>mix(.30,.79,uLeaf)) p*=0.; ${'' /* most boats are out of the water in winter */}
     p.y+=sin(uTime*1.1+r*40.)*.035; p.z+=p.y*sin(uTime*.8+r*70.)*.02; }
-  vPh=ph; vQ=p.zy; float s=sin(a), c=cos(a); p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c); vN=vec3(q.x*c+q.z*s,q.y,-q.x*s+q.z*c); vP=p; vec4 w=modelMatrix*vec4(I.xyz*.0625+p,1.); if(uKind>.5&&uKind<2.5&&abs(w.y-p.y-uTide)<3.) w.y=uTide+p.y; ${'' /* boats float at whatever height the water has; on another lake, at that lake's */} vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  vPh=ph; vQ=p.zy; float s=sin(a), c=cos(a); p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c); vN=vec3(q.x*c+q.z*s,q.y,-q.x*s+q.z*c); vP=p; vec4 w=modelMatrix*vec4(I.xyz*.0625+p,1.); if(uKind>.5&&uKind<2.5&&abs(w.y-p.y-stands(w.xz))<3.) w.y=stands(w.xz)+p.y; ${'' /* boats float at whatever height the water has; on another lake, at that lake's */} vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const F = COMMON_FRAG + LOOK + /* glsl */ `
 varying vec3 vW,vP,vN; varying vec2 vQ; varying float vPart,vR,vAng,vPh; uniform float uKind;
 void main(){
