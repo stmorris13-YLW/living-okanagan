@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Task | an agent that reads the Living World list and the repositories of the other cities, finds what they built that this map lacks, holds it against the sources this map already has, and writes the best of it into the backlog as proposals |
-| Status | active |
+| Status | ready for validation |
 | In short | the agent `world-scout`: what other cities built, as proposals in the backlog |
 | Branch | `claude/quirky-mccarthy-glzyvn` |
 | Owner | the session `session_01VtiR9NdhM9FdGBU8XbNuR5` |
@@ -18,12 +18,12 @@
 | Agreed shared files | `.claude/agents/world-scout.md` (WS-GOVERNANCE, agreed by the user on 30 December 2026, for this one new file; no hook, setting or skill) |
 | Modifies | `.claude/agents/world-scout.md` `tools/world.mjs` `tests/world.test.ts` `package.json` `docs/OTHER-CITIES.md` `docs/other-cities.json` `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/changes/2026-12-30-world.md` |
 | Depends on | nothing |
-| Tests | none run yet |
-| Next action | write the scan, run it over every city, and write up what it finds |
-| Stopped at | not stopped |
-| Done | nothing yet |
-| Not done | all of it |
-| Reviewed | none yet |
-| Defects | none known |
-| Decisions | none yet |
-| Ready to integrate | no, just begun |
+| Tests | on `c6e59d2`: typecheck clean; Kelowna 1,642 passed, 67 skipped; Boston 1,164 passed, 36 skipped; Seattle 1,153 passed, 35 skipped; the three builds pass. The scan itself was run over the network: 53 branches of 45 repositories, 1,982 differences, about 10 seconds, about 0.9 GB. Not run: a map bake (none is needed). Not looked at: anything on screen, as nothing drawn changed |
+| Next action | the user reads the pull request and merges it by hand |
+| Stopped at | `c6e59d2` |
+| Done | the agent (`.claude/agents/world-scout.md`) and its scan (`npm run world`, `-- --new`, `-- seen`); the first scan, written up in `docs/OTHER-CITIES.md` with 36 ideas and a verdict on each; MAP-065 (recognisable buildings), MAP-066 (when the sun reaches a place) and MAP-067 (what the season usually brings) as `proposed`; leads in the Data field of 13 items |
+| Not done | police incidents and fire reports have no item: no publisher was found for the Okanagan, and `docs/OTHER-CITIES.md` says what was looked at and which hosts the network refused. The scan is not on a schedule, as that was not asked for |
+| Reviewed | `c6e59d2`, by second-agent: may go forward. Three earlier readings (`bf48cdc`, `9acc003`, `05a7410`) found faults, all put right |
+| Defects | fetching, `--new` and `-- seen` have no automatic test, and were tried by hand. The scan misses a layer whose name is worked out by the code, and a change inside a file already listed. It drops all `GIT_*` settings, so a machine that reaches GitHub only through one of them could fail to fetch. 14 places on the list have no published code |
+| Decisions | the merge. Whether MAP-065 to MAP-067 are wanted, and their place in the queue. Whether to ask the RCMP or the City, and the Kelowna Fire Department, for delayed and coarse counts: nothing has been sent |
+| Ready to integrate | yes, by the user's own hand, as it changes `.claude/agents/`. Pull request 106 (WS-IDEAS) adds to the same places in `docs/PRODUCT-BACKLOG.md` and `docs/PRODUCT-DEPENDENCIES.md`: whichever merges second keeps both sides and counts the items again |
