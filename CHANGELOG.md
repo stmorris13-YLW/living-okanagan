@@ -20,8 +20,8 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 
 ### Sources for landmarks in four more areas (29 December 2026)
 
-- **36 landmarks of the beaches, Pandosy, the Mission and Kettle Valley name a source.**
-- **Four cards are put right by them**: the first phase of the Mission Creek Greenway was completed in 1998, not 1997; Bertram Creek's beaches are pebbly; Gyro Beach has a second zipline, over the water; and Kinsmen Park has a retaining wall and no sandy beach. The map still draws sand there: that takes a map release.
+- **38 landmarks of the beaches, Pandosy, the Mission and Kettle Valley name a source.**
+- **Four cards are put right by them**: the first phase of the Mission Creek Greenway was completed in 1998, not 1997; Bertram Creek's beaches are pebbly; Gyro Beach has a second zipline, over the water; and Kinsmen Park has a retaining wall and no sandy beach. The map still draws sand there: that takes a map release. The cards of the Apple and of the Waterfront Park concession say that the City's map of 2016 marks them a little way off.
 
 ### Sources for landmarks downtown (29 December 2026)
 

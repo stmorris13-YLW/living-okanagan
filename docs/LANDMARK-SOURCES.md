@@ -39,6 +39,7 @@ All read on 29 December 2026. Okanagan Family Fun is a local guide by a mother w
 | Kokanee spawning channel, Children's Fishing Pond | the same plan | both are there. Not in it: 1988 for the channel |
 | Scenic Canyon Regional Park | [Regional District, parks guide for the summer of 2026](https://www.rdco.com/media/k2mprovu/parks-guide-summer-2026-r14.pdf) | the park, on the upper reaches of the Greenway |
 | Kinsmen Beach | [City of Kelowna, sheet on Kinsmen Park as a rental space](https://www.kelowna.ca/sites/files/1/docs/parks-rec/kinsmen_park_fact_sheet.pdf), undated; opened by the user and its text handed over, 30 December 2026 | "A retaining wall runs along the shoreline with no sandy beach", and washrooms open from mid-April to mid-October. **The card spoke of a band of sand, and was corrected. The map still draws one, 9 m deep (`BANDS` in `cities/kelowna/bake/waterfront.py`): that needs a map release** |
+| The Apple, Waterfront Park concession | [City of Kelowna, bid package for three concessions](https://www.kelowna.ca/sites/files/1/docs/business/concession-opportunities/waterfront20gyro20city20park20concession20bid202017.pdf), maps of 21 December 2016; the file handed over by the user, 30 December 2026 | food concessions, one of them the "Gyro Beach (Apple) Concession", the other "Waterfront Park (Tugboat Bay)". **Its maps mark both elsewhere than ours**, measured twice, the second time by an agent that fitted the outlines of the parks (to about 3 m): the Apple at x 372, north -3581, 37 m off, where no building is outlined but the washrooms of 2020, 5 m away, where ours is at 400, -3606; the other at the building of 110 m² at -158, 701, 26 m off, where ours is the one of 225 m² at -171, 678. The cards say so. An arrow drawn by hand is no survey, and either may have moved since. Not in it: the shape of an apple, the washrooms |
 
 The cards that name the open data lead to its front page; there one looks for the list named here, for the parks "Park". The list was read from [the City's map server](https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Planning_and_other/MapServer/14).
 
@@ -56,14 +57,14 @@ The City's site and that of the Kelowna Museums turn automated reading down, so 
 | Rutland Centennial Hall | <https://www.rutlandparksociety.com/> | that the Rutland Park Society runs it, and what is held there. The site first asks for a check that stops automated reading |
 | Kelowna City Hall | none found | a page of the City that names the building |
 
-The other 23, looked for on 29 December 2026. A page that only says that a park has washrooms was not named for one building of them. The addresses of the City come from a search: nobody here has opened them, but for those of Kinsmen Park and Jewell Park, and one given before, node/571122, was gone when the user tried it on 30 December 2026.
+The other 21, looked for on 29 December 2026. A page that only says that a park has washrooms was not named for one building of them. The addresses of the City come from a search: nobody here has opened them, but for those of Kinsmen Park, Jewell Park and the concessions, and one given before, node/571122, was gone when the user tried it on 30 December 2026.
 
 | Landmark | To open | What to look for |
 |---|---|---|
 | Sutherland Bay Beach and its washrooms | <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/sutherland-bay-park> | what is there |
-| Washrooms of Hot Sands Beach, City Park, Gyro Beach, Rotary Beach, Sarsons Beach and Bertram Creek, and the Waterfront Park concession | <https://www.kelowna.ca/our-community/news-events/news/winter-closures-seasonal-hours-begin-kelowna%E2%80%99s-parks-next-week-0> | which building, and when it is open |
+| Washrooms of Hot Sands Beach, City Park, Gyro Beach, Rotary Beach, Sarsons Beach and Bertram Creek | <https://www.kelowna.ca/our-community/news-events/news/winter-closures-seasonal-hours-begin-kelowna%E2%80%99s-parks-next-week-0> | which building, and when it is open |
 | Special events washrooms | <https://www.kelowna.ca/sites/files/1/docs/parks-rec/city_park_rental.pdf> | that they are there |
-| Gyro Beach north washrooms, The Apple | <https://www.kelowna.ca/sites/files/1/docs/business/concession-opportunities/waterfront20gyro20city20park20concession20bid202017.pdf> for The Apple and the Waterfront Park concession; for the north washrooms none found | both. For The Apple there is only a visitor's page of 2013 |
+| Gyro Beach north washrooms | none found | that they are there |
 | Jewel Park play train | none found | the train. The City's page of the park, opened by the user on 30 December 2026, gives its address, size and dog rule, and nothing of what stands there |
 | Curlew Park playground | <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/curlew-park> | the playground |
 | SOPA Square | <https://www.hdrinc.com/ca/node/6533> | the building |
