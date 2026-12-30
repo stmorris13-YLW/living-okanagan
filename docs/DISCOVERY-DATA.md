@@ -304,6 +304,8 @@ more than its bed can really have. The card says that bridges, cuttings and step
 
 **Built since** (Q042): the City of Kelowna's existing network as three layers: 967 lines of painted lane, 115 of separated lane and 278 of shared path, made by `cities/kelowna/bake/cycling.mjs`. **Kelowna only**; elsewhere the map does not tell the kinds apart. Nothing says whether a route is safe or easy.
 
+**And since then** (Q114, 30 December 2026): each line says its street, where the City names one (81 of the 1,421 lines on the map have no name in its list, 28 km, nearly all of them paths), the year it was built, where the City has it (398 of 1,955 records), and whether it is of the City's "primary network". Unpaved paths are a layer apart. 17.4 km of the City's paved paths lie within 25 m of the map's line of the Okanagan Rail Trail and are left to that, so that it is drawn once. That goes by place, not by name: 2.1 km of them are Airport Way in the City's list, where OpenStreetMap has the trail. The path over the William R. Bennett Bridge is not in the City's list, so the network stops at the lake.
+
 **Sources tested**
 
 | Source | Records | What it gives | Terms |
@@ -316,6 +318,14 @@ Kelowna's list: 306.0 km of painted lane, 16.7 of separated lane, 63.1 of paved 
 **How complete, by community.** Kilometres of cycleway in OpenStreetMap: Kelowna 39.1, Rural south 30.0, Penticton 28.2, Summerland 21.0, Vernon 20.3, Rural north 18.2, West Kelowna 9.2, Lake Country 7.2, Coldstream 3.5, Peachland 1.7, Rural centre 0.9, Lumby 0. For Kelowna that shows 89% of the separated lanes, 12 to 17% of the shared paths and 2% of the painted lanes. The other towns are probably no better (judgement).
 
 **Published, not opened:** a search result quotes Penticton with about 22 km of painted lanes. Statistics Canada has a cycling network of 75 municipalities under an open licence; whether any here is among them is not known.
+
+**Leads for the three towns** (Q115 to Q117), from a web search on 30 December 2026. None was opened: their hosts were out of reach. Their terms have to be read first.
+
+| Town | Where to look |
+|---|---|
+| Vernon | the City's [Open Data Catalogue](https://www.vernon.ca/node/205), its Community Bike Map, and the bike network in its [Transportation Plan](https://www.vernon.ca/sites/default/files/2025-12/251211_Transportation%20Plan.pdf) of December 2025 |
+| Penticton | the Open Penticton Data Hub, said to be under an open government licence; the [Canadian Cycling Network Database](https://www150.statcan.gc.ca/n1/en/catalogue/23260004), which a search result says has Penticton; the City's page on [cycling](https://www.penticton.ca/cycling) |
+| West Kelowna | the City's [open data](https://www.westkelownacity.ca/building-business-development/maps-and-gis/open-data/), as shapefiles and at `gis.westkelownacity.ca`; its [Pedestrian and Bicycle Plan](https://www.westkelownacity.ca/media/dbtp0yhv/pedestrian-and-bicycle-plan.pdf) |
 
 **Answer: build for Kelowna; wait elsewhere.** Outside Kelowna the layer must say "separate paths only", or it will look as if there were no lanes.
 
