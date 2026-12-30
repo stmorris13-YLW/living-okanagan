@@ -99,6 +99,6 @@ describe('what is worth saying', () => {
   });
   it('wind only between instruments at the same height, new snow and poor air', () => {
     const w = (id: string, mps: number, h: number) => e('weather-stations', id, 400, [], { met: { mps, deg: 180, h } }); expect(say('wind', [w('Penticton Airport', 8.6, 10), w('Summerland', 0.5, 10), w('Orchard', 0, 1.5)])[0].text).toBe('Windy at Penticton Airport: 31 km/h from the south, while Summerland has almost none.'); expect(say('wind', [w('Orchard', 12, 1.5)])).toEqual([]);
-    expect(say('new-snow', [hill('Big White', 1870, -4, 22), hill('B', 1500, -4, 3)])[0].text).toBe('22 cm more snow at Big White than a day ago.'); const aq = (v: number) => e('air-quality-health', 'Air quality, Central Okanagan', 0, [['Air Quality Health Index', v, '']], { risk: 'High' }); expect(say('air', [aq(8)])[0].text).toBe('The Air Quality Health Index is 8 in the Central Okanagan: high risk.'); expect(say('air', [aq(2)])).toEqual([]);
+    expect(say('new-snow', [hill('Big White', 1870, -4, 22), hill('B', 1500, -4, 3)])[0].text).toBe('22 cm more snow at Big White than a day ago.'); const aq = (v: number) => e('air-quality-health', 'Air quality, Central Okanagan', 0, [['Air Quality Health Index', v, '']], { risk: 'High' }); expect(say('air', [aq(8)])[0].text).toBe('The Air Quality Health Index is 8 in the Central Okanagan: high risk.'); expect(say('air', [{ ...aq(8), t: aq(8).t - 4 * 3600e3 }])).toEqual([]); expect(say('air', [aq(2)])).toEqual([]);
   });
 });

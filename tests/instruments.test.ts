@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { faded } from '../web/src/ui/age.ts';
 import { chipOf } from '../web/src/ui/chips.ts';
 import { digits, extent, isTrace } from '../web/src/ui/spark.ts';
 import { against, airStory, instruments, ticks } from '../web/src/ui/readings.ts';
@@ -12,6 +13,11 @@ const e = (kind: Entity['kind'], source: string, props: object): Entity => ({ id
 describe('what is written beside an instrument', () => {
   it('is its first reading, its own words, or nothing', () => {
     expect(chipOf(e('gauge', 'g', r(1.9, 'm³/s')))).toEqual({ text: '1.9 m³/s' }); expect(chipOf(e('gauge', 'g', { ...r(4.58, 'm'), chip: '' }))).toBeNull(); expect(chipOf(e('sensor', 's', { ...r(2, ''), chip: 'AQHI 2' }))).toEqual({ text: 'AQHI 2' }); expect(chipOf(e('bus', 'b', r(1, 'm')))).toBeNull(); expect(chipOf(e('sensor', 's', r(7, '')))).toBeNull();
+  });
+  it('says how old it is once it is over two hours old, by the reading itself where that has a time of its own', () => {
+    const H = 3600e3, g = e('gauge', 'g', r(1.9, 'm³/s')); expect(chipOf(g, 2 * H)).toEqual({ text: '1.9 m³/s' }); expect(chipOf(g, 3 * H)).toEqual({ text: '1.9 m³/s', old: '3 h' }); expect(chipOf(g)).toEqual({ text: '1.9 m³/s' });
+    const own = { ...g, t: 5 * H, props: { readings: [{ name: 'x', value: 1.9, unit: 'm³/s', t: 0 }] } as Entity['props'] }; expect(chipOf(own, 5 * H)!.old).toBe('5 h'); expect(chipOf({ ...g, t: 5 * H }, 5 * H)!.old).toBeUndefined();
+    expect(faded(0, 49 * H)).toBe('2 d'); expect(faded(0, 3 * H, 9 * H)).toBe('3 h');   // a time in the future is no time
   });
   it('points an arrow where the wind blows to, once there is some', () => { const c = chipOf(e('sensor', 's', { ...r(3, '°C'), met: { mps: 8.6, deg: 180 } }))!; expect(c.to).toBe(0); expect(c.wind).toBe(METRIC ? '31' : '19'); expect(chipOf(e('sensor', 's', { ...r(3, '°C'), met: { mps: 1, deg: 180 } }))!.to).toBeUndefined(); });
 });

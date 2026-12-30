@@ -4,6 +4,7 @@ import { layer, layerOfEntity } from '../live/layers.ts';
 import type { Met } from '../live/field.ts';
 import { curve } from '../live/snow.ts';
 import { digits } from './spark.ts';
+import { faded } from './age.ts';
 import { h } from './dom.ts';
 
 /** The instruments panel: what every sensor on the map says now, set side by side. Each row and dot goes to its instrument. */
@@ -37,17 +38,18 @@ export function airChart(l: Air[], go: (m: Met) => void, /** what more to say of
   rest(); return h('div', { class: 'sparkbox' }, out, s as unknown as Node);
 }
 
-export interface Panel { list: Entity[]; mets: Met[]; warm: boolean; setWarm: (on: boolean) => void; go: (id: string) => void; all: Set<string>; again: () => void; /** where the code and its documents are */ repo?: string }
+export interface Panel { list: Entity[]; mets: Met[]; warm: boolean; setWarm: (on: boolean) => void; go: (id: string) => void; all: Set<string>; again: () => void; /** the time now, by the server: a figure over two hours old is faint and says its age */ now?: number; /** where the code and its documents are */ repo?: string }
 /** against its usual range for the month: under it, in it or over it */
 export function against(v: number, usual?: [number, number]): { word: string; mark: string } | null { return !usual ? null : v < usual[0] ? { word: 'below usual', mark: '▼' } : v > usual[1] ? { word: 'above usual', mark: '▲' } : { word: 'usual', mark: '●' }; }
 export const instruments = (list: Iterable<Entity>) => [...list].filter((e) => (e.kind === 'sensor' || e.kind === 'gauge' || e.kind === 'buoy') && Array.isArray(e.props.readings) && e.props.readings.length > 0);
 
 export function readingsPanel(p: Panel): Node[] {
   const by = new Map<string, Entity[]>(); for (const e of p.list) { const id = layerOfEntity(e)?.id; if (id) by.set(id, [...(by.get(id) ?? []), e]); } const out: Node[] = [h('div', { class: 'dh' }, h('h2', {}, 'Instruments')), h('p', { class: 'credits' }, `${p.list.length} of them are reporting: public weather stations, gauges and monitors, each on the map where it stands.`)];
-  const first = (e: Entity) => (e.props.readings as { name: string; value: number; unit: string }[])[0], row = (e: Entity, v: Node | string, sub?: string) => h('button', { class: 'near rd', onclick: () => p.go(e.id) }, h('span', {}, e.label.replace(/ snow station$/, ''), sub ? h('small', {}, sub) : null), h('em', {}, v));
+  const first = (e: Entity) => (e.props.readings as { name: string; value: number; unit: string; t?: number }[])[0], late = (t: number, own?: number) => { const a = p.now === undefined ? '' : faded(t, p.now, own); return a && `read ${a} ago`; };
+  const row = (e: Entity, v: Node | string, sub?: string) => { const old = late(e.t, first(e)?.t), more = [sub, old].filter(Boolean).join(', '); return h('button', { class: `near rd${old ? ' old' : ''}`, onclick: () => p.go(e.id) }, h('span', {}, e.label.replace(/ snow station$/, ''), more ? h('small', {}, more) : null), h('em', {}, v)); };
   const some = (id: string, rows: Node[], n: number) => (rows.length <= n || p.all.has(id) ? rows : [...rows.slice(0, n), h('button', { class: 'lk more', onclick: () => { p.all.add(id); p.again(); } }, `Show all ${rows.length}`)]), part = (t: string, ...k: (Node | null)[]) => out.push(h('section', { class: 'rds' }, h('h3', {}, t), ...k.filter((x): x is Node => !!x)));
   const air = p.mets.filter((m): m is Air => m.c !== undefined);
-  if (air.length > 2) part('Air', h('p', { class: 'story' }, airStory(air)), airChart(air, (m) => p.go(m.id)), h('label', { class: 'ly' }, h('input', { type: 'checkbox', checked: p.warm, onchange: (e: Event) => p.setWarm((e.target as HTMLInputElement).checked) }), h('i'), h('span', {}, 'Colour the land by it')));
+  if (air.length > 2) part('Air', h('p', { class: 'story' }, airStory(air)), airChart(air, (m) => p.go(m.id), (m) => { const a = m.at === undefined ? '' : late(m.at); return a && `, ${a}`; }), h('label', { class: 'ly' }, h('input', { type: 'checkbox', checked: p.warm, onchange: (e: Event) => p.setWarm((e.target as HTMLInputElement).checked) }), h('i'), h('span', {}, 'Colour the land by it')));
   const wind = (by.get('weatherstations') ?? []).map((e) => ({ e, m: e.props.met as Partial<Met> | undefined })).filter((x) => typeof x.m?.mps === 'number').sort((a, b) => b.m!.mps! - a.m!.mps!); if (wind.length) part('Wind', ...some('wind', wind.map(({ e, m }) => row(e, m!.mps! < 0.4 ? 'calm' : `${m!.deg === undefined ? '' : COMP(m!.deg) + ' '}${speed(m!.mps!)}`, m!.h !== undefined && m!.h < 9 ? `measured at ${Math.round(m!.h * 10) / 10} m` : undefined)), 5));
   const water = by.get('waterlevels') ?? []; if (water.length) { const w = water.map((e) => ({ e, r: first(e), a: against(first(e).value, e.props.usual as [number, number] | undefined) })); part('Water', h('p', { class: 'story' }, `${w.filter((x) => x.a?.mark === '▼').length} below usual for the month, ${w.filter((x) => x.a?.mark === '●').length} usual, ${w.filter((x) => x.a?.mark === '▲').length} above.`), ...some('water', w.map(({ e, r, a }) => row(e, `${digits(r.value, r.value > 100 ? 1 : r.value < 1 ? 0.1 : 1)} ${r.unit}`, a ? `${a.mark} ${a.word}` : undefined)), 6)); }
   const aq = by.get('airquality') ?? []; if (aq.length) part('Air quality', ...aq.map((e) => row(e, `${first(e).value}${e.props.risk ? `, ${String(e.props.risk).toLowerCase()} risk` : ''}`)));

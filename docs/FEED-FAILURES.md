@@ -115,7 +115,7 @@ itself.
 
 ## The page
 
-Written before anything was changed in the page. Numbers 1 and 2, and what is said of the weather warnings, are built since (Q027), number 4 by Q094, and number 5 by the line under each layer (Q004). Seen on 29 December 2026 at 960 by 600, in the evening:
+Written before anything was changed in the page. Numbers 1 and 2, and what is said of the weather warnings, are built since (Q027), number 4 by Q094, number 5 by the line under each layer (Q004), and numbers 3, 6 and 7 by Q102. Seen on 29 December 2026 at 960 by 600, in the evening:
 
 - **All feeds off.** The map, its places and the tour's offer work. "Nothing notable right now", "0 sources live", no weather line. The clock was 18 minutes slow (put right, see above).
 - **Gauges and weather broken**, on a server of its own whose clock was set to 21:59, with other feeds answering. Many more were cut off there too, as nothing was asked of a provider: 5 live, 16 failing.
@@ -132,15 +132,13 @@ Written before anything was changed in the page. Numbers 1 and 2, and what is sa
 | 6 | Data sources reckons "14 min" ago by the visitor's own clock, everything else by the server's. A wrong clock at home gives wrong ages there | `app.ts:398` | use `this.clock` or `live.now()` as the cards do |
 | 7 | A radar picture that fails to load is tried again only when the feed speaks next, up to 6 minutes later | `web/src/live/radar.ts:38` | try once more after 20 seconds |
 
-"No failure leaves an old figure without its age" is therefore met by the server, and by the page but for number 3.
+"No failure leaves an old figure without its age" is met by the server and by the page since Q102 (30 December 2026). A figure on the map whose reading is over 2 hours old is faint and says "3 h ago"; the rows of Conditions now and of the instruments panel say it too. Where one reading of an instrument has a time of its own, that one counts.
 
 ## Left as it is
 
 - One malformed entry can make a whole list a failure (a camera without a caption, for one). The last good list stays, so it is safe, only strict.
 - The list of large earthquakes far away may fail without a word (`E/science/earth.ts:13`); the near ones count.
 - While satellites go on with old orbits the source is called live; only the server's log says that a download failed.
-- The observation "The Air Quality Health Index is …" does not look at the age of the reading (`cities/kelowna/rules.ts`, rule `air`). The reading now ends after 4 hours, which bounds it.
-- The model weather of other cities (`E/env/weather.ts`) still has no end. It is not used in Kelowna.
 - Boston's own feeds were not reviewed one by one. Some take a missing list for an empty one, as DriveBC's did.
 
 ## Next steps
@@ -148,11 +146,11 @@ Written before anything was changed in the page. Numbers 1 and 2, and what is sa
 Each is small, and each needs a yes of its own.
 
 1. **Built (Q027).** Page, numbers 1 and 2: the age in the weather line. Files `web/src/ui/app.ts`, `web/src/main.ts`. Shared interface: none by number; it reads `EnvReading`.
-2. Page, numbers 4 and 5: say which source is down. File `web/src/ui/app.ts`. Belongs with MAP-050, which sets how freshness is shown.
-3. Page, numbers 3, 6 and 7. Files `web/src/ui/chips.ts`, `web/src/ui/readings.ts`, `web/src/ui/app.ts`, `web/src/live/radar.ts`.
+2. **Built (Q094 and Q004).** Page, numbers 4 and 5: say which source is down. File `web/src/ui/app.ts`. Belongs with MAP-050, which sets how freshness is shown.
+3. **Built (Q102).** Page, numbers 3, 6 and 7. Files `web/src/ui/chips.ts`, `web/src/ui/readings.ts`, `web/src/ui/app.ts`, `web/src/live/radar.ts`.
 4. **Built (Q027).** Decide what the map says when the weather warnings have been unreachable for 2 hours. An empty map then looks like "no warnings". Files `K/env/alerts.ts`, `web/src/ui/app.ts`.
-5. Give the model weather an end, and the `air` rule a look at the age. Files `server/src/adapters/env/weather.ts`, `cities/kelowna/rules.ts`.
-6. Say in `docs/ADAPTERS.md` that `ctx.env` takes an end, and that an end is counted from the reading. That file only.
+5. **Built (Q102).** The model weather of other cities ends 3 hours after the hour it is for, and the `air` rule says nothing of a reading over 3 hours old. Files `server/src/adapters/env/weather.ts`, `cities/kelowna/rules.ts`.
+6. **Built.** `docs/ADAPTERS.md` says that `ctx.env` takes an end, and that an end is counted from the reading.
 7. Go through Boston's feeds in the same way. Files `cities/boston/adapters/`, `cities/boston/tests/`.
 
 ## Trying it yourself

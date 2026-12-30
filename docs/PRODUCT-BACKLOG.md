@@ -1572,7 +1572,7 @@ Accepted when:
 | Value and outcome | When a source fails, the rest of the map works and the visitor knows. |
 | Scope | A review of every feed and on-demand request for failure, delay and bad data; the message shown; tests with saved failures. |
 | Not included | New sources; paid fallbacks. |
-| What exists today | Feeds are isolated, back off, keep the last good result and expire, counted from the reading. Every feed was tried with eight kinds of bad answer: [what happens when a feed fails](FEED-FAILURES.md). Built by [WS-BATCH](workstreams/WS-BATCH.md), live since 29 December 2026. The page still shows some figures without their age. |
+| What exists today | Feeds are isolated, back off, keep the last good result and expire, counted from the reading. Every feed was tried with eight kinds of bad answer: [what happens when a feed fails](FEED-FAILURES.md). Built by [WS-BATCH](workstreams/WS-BATCH.md), live since 29 December 2026. A figure on the map over two hours old is faint and says its age, and a radar picture that fails is asked for once more (Q102). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, not yet on main. |
 | Depends on | Hard: none. Soft: MAP-050, MAP-054 |
 | Data | Saved responses, including broken ones. |
 | Technical | Adapter tests in the style of `cities/kelowna/tests/`. No contact with providers in tests. |
