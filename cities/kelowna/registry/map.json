@@ -121,7 +121,7 @@
   "asOf": "2018",
   "credit": "Contains information licensed under the Open Government Licence – Canada",
   "tested": {"at": "2026-12-29", "result": "HTTP 200: the catalogue's record, with its licence"},
-  "limitations": "What has been dug, filled, planted or built since 2018 is not in it. Reserves keep the ground of the elevation tiles.",
+  "limitations": "What has been dug, filled, planted or built since 2018 is not in it. Reserves keep the ground of the elevation tiles. Also what the page says under \"What the map knows here\" of the ground, the heights and the trees: the map is compared with it where the valley was flown (cities/kelowna/audit).",
   "adapter": "cities/kelowna/bake/terrain.py"
  },
  {

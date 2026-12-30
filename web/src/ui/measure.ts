@@ -7,9 +7,10 @@ import { U } from '../engine/env.ts';
 import type { Engine } from '../engine/engine.ts';
 import { lakeBy } from '../live/shores.ts';
 import { h, svg } from './dom.ts';
+import { Profile } from './profile.ts';
 
 /**
- * Measuring on the map: along a line, round an area, and the height of the ground at a point. All of it is worked out in the
+ * Measuring on the map: along a line, with the shape of the ground under it (profile.ts), round an area, and the height of the ground at a point. All of it is worked out in the
  * page. Every figure comes with how far out it may be, and with what it is not for.
  */
 export interface Spot { x: number; z: number; /** how far off the point may be from what was meant, metres */ off: number }
@@ -90,21 +91,24 @@ export class Measure {
   button = h('button', { class: 'ib rule', id: 'b-measure', title: 'Measure a distance, an area or a height', 'aria-label': 'Measure a distance, an area or a height', 'aria-pressed': 'false', onclick: () => (this.on ? this.end() : this.start()) }, svg(ICON, 22));
   on = false; mode: Mode = 'line'; spots: Spot[] = []; private bar: HTMLElement | null = null; private big = h('output'); private small = h('p'); private tabs: HTMLElement[] = []; private undo!: HTMLButtonElement; private copy!: HTMLButtonElement; private stage: SVGSVGElement | null = null; private seen = ''; private v = new THREE.Vector3();
   private asked = 0; private water: number | 'unsure' | null = null; private wet: 'asked' | 'failed' | null = null; private back: ReturnType<typeof setTimeout> | undefined; private say = '';
+  private profile = new Profile({ high: (x, z) => (this.outside({ x, z }) ? null : this.high(x, z)), wet: async (l) => (await this.o.en.city.onWaterAll(l)).map((w, i) => { if (w === false || this.outside(l[i])) return false; const y = surfaceAt(l[i].x, l[i].z, { tide: U.uTide.value, ground: this.high(l[i].x, l[i].z), drawn: () => (typeof w === 'number' ? w : this.o.en.city.water(l[i].x, l[i].z, 400) ?? NaN) , big: w === true }); return Number.isNaN(y) ? 'unsure' : y; }), pick: () => {} });
+  /** which point of the line lies nearest to a place on the screen, within a finger's width */
+  private nearest(cx: number, cy: number): number { const r = this.o.en.canvas.getBoundingClientRect(), m = this.o.en.rig.cam; let b = -1, d = 24; this.profile.s.forEach((p, i) => { const q = this.put(p.x, p.z, m, r.width, r.height), e = q ? Math.hypot(q[0] - cx + r.left, q[1] - cy + r.top) : 99; if (e < d) { d = e; b = i; } }); return b; }
   constructor(private o: Bench) {
     const c = o.en.canvas, mine = (e: Event) => { e.stopImmediatePropagation(); };   // on the map itself, before the listeners that open a card: main.ts knows nothing of this
     c.addEventListener('click', (e) => { if (!this.on) return; mine(e); if (!o.en.rig.wasDrag) this.press(e.clientX, e.clientY, matchMedia('(pointer: coarse)').matches ? 8 : 3); }, true);
-    c.addEventListener('dblclick', (e) => { if (this.on) mine(e); }, true); c.addEventListener('pointermove', (e) => { if (this.on && !e.buttons) mine(e); }, true);
+    c.addEventListener('dblclick', (e) => { if (this.on) mine(e); }, true); c.addEventListener('pointermove', (e) => { if (!this.on || e.buttons) return; mine(e); if (this.profile.s.length) { const i = this.nearest(e.clientX, e.clientY); if (i !== this.profile.at) this.profile.show(i); } }, true);
     addEventListener('keydown', (e) => { if (!this.on || e.key !== 'Escape' || o.busy() || document.querySelector('.veil')) return; e.stopImmediatePropagation(); this.end(); }, true);
   }
   start(mode: Mode = this.mode) {
     if (this.on) return; this.o.clear(); this.on = true; this.button.classList.add('on'); this.button.setAttribute('aria-pressed', 'true'); document.body.classList.add('measuring'); const but = (t: string, f: () => void) => h('button', { onclick: f }, t);
     this.tabs = MODES.map(([m, t]) => but(t, () => this.turn(m))); this.undo = but('Take back', () => { this.spots.pop(); this.changed(); }); this.copy = but('Copy', () => void this.copied());
-    this.bar = h('section', { class: 'ruler', 'aria-label': 'Measuring' }, h('header', {}, h('div', { class: 'tabs', role: 'group', 'aria-label': 'What to measure' }, ...this.tabs), h('button', { class: 'leave', onclick: () => this.end() }, 'Done')), h('div', { class: 'told', role: 'status' }, this.big, this.small),
+    this.bar = h('section', { class: 'ruler', 'aria-label': 'Measuring' }, h('header', {}, h('div', { class: 'tabs', role: 'group', 'aria-label': 'What to measure' }, ...this.tabs), h('button', { class: 'leave', onclick: () => this.end() }, 'Done')), h('div', { class: 'told', role: 'status' }, this.big, this.small), this.profile.el,
       h('div', { class: 'does' }, h('button', { title: 'Set a point in the middle of the view', onclick: () => { const r = this.o.en.canvas.getBoundingClientRect(), [x, y] = this.o.en.rig.shifted; this.press(r.left + r.width / 2 + x, r.top + r.height / 2 + y, 3); } }, 'Point at the cross'), this.undo, this.copy), h('p', { class: 'not' }, NOT));
     this.stage = document.createElementNS(NS, 'svg'); this.stage.setAttribute('class', 'rulings'); this.stage.setAttribute('aria-hidden', 'true'); const ui = document.getElementById('ui')!; document.body.insertBefore(this.stage, ui); document.body.append(this.bar); this.o.foot(this.bar); this.turn(mode); this.tabs[MODES.findIndex(([m]) => m === mode)].focus({ preventScroll: true });
   }
   end() {
-    if (!this.on) return; const had = this.bar!.contains(document.activeElement) || document.activeElement === document.body; this.on = false; this.asked++; this.spots = []; this.bar!.remove(); this.stage!.remove(); this.bar = this.stage = null; this.seen = ''; this.button.classList.remove('on'); this.button.setAttribute('aria-pressed', 'false'); document.body.classList.remove('measuring'); this.o.foot(null); if (had) this.button.focus({ preventScroll: true });
+    if (!this.on) return; const had = this.bar!.contains(document.activeElement) || document.activeElement === document.body; this.on = false; this.asked++; this.spots = []; this.profile.set(null); this.bar!.remove(); this.stage!.remove(); this.bar = this.stage = null; this.seen = ''; this.button.classList.remove('on'); this.button.setAttribute('aria-pressed', 'false'); document.body.classList.remove('measuring'); this.o.foot(null); if (had) this.button.focus({ preventScroll: true });
   }
   /** The points stay when it is a line that becomes an area, or the other way round. */
   private turn(m: Mode) { if (m !== this.mode && (m === 'height' || this.mode === 'height')) this.spots = []; this.mode = m; this.tabs.forEach((b, i) => { const y = MODES[i][0] === m; b.classList.toggle('on', y); b.setAttribute('aria-pressed', String(y)); }); this.changed(); }
@@ -116,29 +120,32 @@ export class Measure {
   }
   private high(x: number, z: number) { return this.o.en.city.height(x, z); }
   private slope(p: Spot) { const d = 15, g = (a: number, b: number) => this.high(p.x + a, p.z + b); return Math.hypot(g(d, 0) - g(-d, 0), g(0, d) - g(0, -d)) / (2 * d); }
-  private outside(p: Spot) { const b = CITY.bounds, la = toLat(p.z), lo = toLon(p.x); return la < b.south || la > b.north || lo < b.west || lo > b.east; }
+  private outside(p: { x: number; z: number }) { const b = CITY.bounds, la = toLat(p.z), lo = toLon(p.x); return la < b.south || la > b.north || lo < b.west || lo > b.east; }
   private changed() {
-    const p = this.spots[0], run = ++this.asked, { city } = this.o.en; this.water = null; this.wet = this.mode === 'height' && p && city.exact && !this.outside(p) ? 'asked' : null; this.tell();
-    if (this.mode !== 'height' || !p) return; if (!city.exact) city.whenExact(() => { if (run === this.asked && this.on) this.changed(); });
-    if (!this.wet) return; city.onWater(p.x, p.z).then((wet) => { if (run !== this.asked) return; this.wet = null; if (!wet) { this.tell(); return; } this.water = surfaceAt(p.x, p.z, { tide: U.uTide.value, ground: this.high(p.x, p.z), drawn: () => city.water(p.x, p.z, 400), big: city.onBig(p.x, p.z) }); this.tell(); }, () => { if (run === this.asked) { this.wet = 'failed'; this.tell(); } });
+    const p = this.spots[0], run = ++this.asked, { city } = this.o.en; this.water = null; this.wet = this.mode === 'height' && p && city.exact && !this.outside(p) ? 'asked' : null; this.profile.set(this.mode === 'line' && city.exact ? this.spots : null); this.tell();
+    if (this.mode === 'area' || !p) return; if (!city.exact) city.whenExact(() => { if (run === this.asked && this.on) this.changed(); });
+    if (this.mode !== 'height' || !this.wet) return; city.onWater(p.x, p.z).then((wet) => { if (run !== this.asked) return; this.wet = null; if (!wet) { this.tell(); return; } this.water = surfaceAt(p.x, p.z, { tide: U.uTide.value, ground: this.high(p.x, p.z), drawn: () => city.water(p.x, p.z, 400), big: city.onBig(p.x, p.z) }); this.tell(); }, () => { if (run === this.asked) { this.wet = 'failed'; this.tell(); } });
   }
   private tell() {
     const p = this.spots[0], t = told(this.mode, this.spots, { rule: this.o.rule, high: (q) => this.high(q.x, q.z), surveyed: !!p && this.o.rule.surveyed.includes(this.o.hood(p.x, p.z) ?? ''), slope: p && this.slope(p), water: this.water, wet: this.wet, out: !!p && this.outside(p), loading: !this.o.en.city.exact });
-    this.big.textContent = t.big; this.big.hidden = !t.big; this.small.textContent = t.small; this.undo.disabled = !this.spots.length; this.copy.disabled = !t.big; this.say = `${{ line: 'Distance', area: 'Area', height: 'Height of the ground' }[this.mode]}: ${t.big}. ${t.small} Measured on ${this.o.name}. ${NOT}`; this.seen = '';
+    this.big.textContent = t.big; this.big.hidden = !t.big; this.small.textContent = t.small; this.undo.disabled = !this.spots.length; this.copy.disabled = !t.big; this.say = `${{ line: 'Distance', area: 'Area', height: 'Height of the ground' }[this.mode]}: ${t.big}. ${t.small}`; this.seen = '';
   }
-  private async copied() { clearTimeout(this.back); try { await navigator.clipboard.writeText(this.say); this.copy.textContent = 'Copied'; } catch { this.copy.textContent = 'The browser did not allow it'; } this.back = setTimeout(() => { this.copy.textContent = 'Copy'; }, 2500); }
+  private async copied() { clearTimeout(this.back); try { await navigator.clipboard.writeText(`${this.say} ${this.profile.says}Measured on ${this.o.name}. ${NOT}`); this.copy.textContent = 'Copied'; } catch { this.copy.textContent = 'The browser did not allow it'; } this.back = setTimeout(() => { this.copy.textContent = 'Copy'; }, 2500); }
 
   // ------------------------------------------------------------ on the map
+  /** where a point of the ground is on the screen */
+  private put(x: number, z: number, cam: THREE.PerspectiveCamera, w: number, hh: number): [number, number] | null { const v = this.v.set(x, Math.max(0, this.high(x, z)) + 1, z).applyMatrix4(cam.matrixWorldInverse); if (v.z > -cam.near) return null; v.applyMatrix4(cam.projectionMatrix); return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * hh]; }
   /** Every frame; nothing is drawn while neither the map nor the points move. */
   update() {
     if (!this.on) return; if (document.body.matches('.scouting,.ambient')) { this.end(); return; } const { en } = this.o, cam = en.rig.cam, w = en.canvas.clientWidth, hh = en.canvas.clientHeight;
-    const key = `${this.spots.length}${this.mode}${w}x${hh}${cam.matrixWorldInverse.elements.map((v) => v.toFixed(4)).join()}${[0, 8, 9].map((i) => cam.projectionMatrix.elements[i].toFixed(4)).join()}${en.city.exact}${this.big.textContent}`; if (key === this.seen) return; this.seen = key;
-    const at = (x: number, z: number): [number, number] | null => { const v = this.v.set(x, Math.max(0, this.high(x, z), 0) + 1, z).applyMatrix4(cam.matrixWorldInverse); if (v.z > -cam.near) return null; v.applyMatrix4(cam.projectionMatrix); return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * hh]; };
+    const key = `${this.spots.length}${this.mode}${w}x${hh}${cam.matrixWorldInverse.elements.map((v) => v.toFixed(4)).join()}${[0, 8, 9].map((i) => cam.projectionMatrix.elements[i].toFixed(4)).join()}${en.city.exact}${this.big.textContent}${this.profile.at}`; if (key === this.seen) return; this.seen = key;
+    const at = (x: number, z: number) => this.put(x, z, cam, w, hh);
     /** a side as it lies over the land, hills and all */
     const side = (a: Spot, b: Spot) => { const n = Math.min(80, Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / Math.max(30, en.mpp * 12)))); let d = '', pen = false; for (let i = 0; i <= n; i++) { const p = at(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n); if (!p) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`; pen = true; } return d; };
     const l = this.spots, area = this.mode === 'area', d = l.slice(1).map((p, i) => side(l[i], p)).join(''), shut = area && l.length > 2 ? side(l[l.length - 1], l[0]) : '', el = (t: string, a: Record<string, string | number>, text?: string) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v)); if (text) e.textContent = text; return e; };
     const out: Element[] = []; if (shut) out.push(el('path', { d: (d + shut).replace(/(?!^)M/g, 'L') + 'Z', class: 'fill' })); for (const c of ['under', 'over']) { if (d) out.push(el('path', { d, class: c })); if (shut) out.push(el('path', { d: shut, class: `${c} shut` })); }
     const P = l.map((p) => at(p.x, p.z)); P.forEach((p) => p && out.push(el('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 5 })));
+    const here = this.profile.s[this.profile.at], hp = here && at(here.x, here.z); if (hp) out.push(el('circle', { cx: hp[0].toFixed(1), cy: hp[1].toFixed(1), r: 7, class: 'here' }));
     const seen = P.filter((p): p is [number, number] => !!p), text = this.big.textContent; if (text && seen.length) { const m = area ? [seen.reduce((s, p) => s + p[0], 0) / seen.length, seen.reduce((s, p) => s + p[1], 0) / seen.length] : [seen[seen.length - 1][0], seen[seen.length - 1][1] - 14]; out.push(el('text', { x: Math.min(w - 60, Math.max(60, m[0])).toFixed(1), y: Math.min(hh - 20, Math.max(80, m[1])).toFixed(1) }, text)); }
     const [sx, sy] = en.rig.shifted, X = w / 2 + sx, Y = hh / 2 + sy; for (const c of ['under', 'over']) out.push(el('path', { class: `${c} cross`, d: `M${X - 9} ${Y}h18M${X} ${Y - 9}v18` })); this.stage!.replaceChildren(...out);
   }

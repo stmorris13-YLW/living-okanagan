@@ -234,6 +234,18 @@ export class City {
     const tx = Math.floor(x / 1000), ty = Math.floor(-z / 1000), k = `${tx}_${ty}`; if (!this.have.g?.has(k)) return false;
     const { s } = await this.decode(`/city/g/${k}.bin?v=${this.version}`); return !!s.wp && inside(s.wp, s.wi, (x - tx * 1000 - 500) * 16, (z + ty * 1000 + 500) * 16);
   }
+  /** the inland water of the tiles that were asked of last: a line that is measured asks for all of them again with each point */
+  private pools = new Map<string, Promise<{ wp: Int16Array; wi: ArrayLike<number> } | null>>();
+  private pool(k: string) {
+    let p = this.pools.get(k); if (p) return p; p = this.decode(`/city/g/${k}.bin?v=${this.version}`).then(({ s }) => (s.wp ? { wp: s.wp.slice(), wi: s.wi.slice() } : null)); p.catch(() => this.pools.delete(k));
+    if (this.pools.size >= 200) this.pools.delete(this.pools.keys().next().value!); this.pools.set(k, p); return p;
+  }
+  /** The same for many points: false on land, true on the big lakes, and on other water the height at which its tile draws it. Each tile is read once, six at a time. */
+  async onWaterAll(l: { x: number; z: number }[]): Promise<(boolean | number)[]> {
+    const out: (boolean | number)[] = l.map(() => false), by = new Map<string, number[]>(), d = this.shoreData, [x0, z0, w, h, nw, nh] = this.shoreBox; if (!d) throw new Error('no shore');
+    l.forEach(({ x, z }, n) => { const i = Math.floor(((x - x0) / w) * nw), j = Math.floor(((z - z0) / h) * nh); if (i >= 0 && j >= 0 && i < nw && j < nh && d[j * nw + i] >= 4) { out[n] = true; return; } const k = `${Math.floor(x / 1000)}_${Math.floor(-z / 1000)}`; if (this.have.g?.has(k)) (by.get(k) ?? by.set(k, []).get(k)!).push(n); });
+    const todo = [...by]; await Promise.all(Array.from({ length: 6 }, async () => { for (let q; (q = todo.pop()); ) { const [k, at] = q, [tx, ty] = k.split('_').map(Number), w = await this.pool(k); if (w) for (const n of at) { const u = (l[n].x - tx * 1000 - 500) * 16, v = (l[n].z + ty * 1000 + 500) * 16; if (!inside(w.wp, w.wi, u, v)) continue; let d = Infinity, y = 0; for (let i = 0; i < w.wp.length; i += 4) { const q = (w.wp[i] - u) ** 2 + (w.wp[i + 2] - v) ** 2; if (q < d) { d = q; y = w.wp[i + 1]; } } out[n] = y / 16 + this.base; } } })); return out;
+  }
   /** The boats a tile brings with it, as x, z, x, z. */
   moored(tx: number, ty: number): number[] { return this.boats.get(`${tx}_${ty}`) ?? []; }
   private get(kind: string, tx: number, ty: number): Tile | null {

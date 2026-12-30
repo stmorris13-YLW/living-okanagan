@@ -1,0 +1,45 @@
+{
+  "note": "Read by cities/kelowna/bake/stay.py. Gone through one by one on 30 December 2026: nobody was called and nobody was there. names: [name in Overture, address there, the name to show, and where it helps the address and the town to show]. keep: HelloBC files these as homes, and they are not. out: [name, address, why]. closed: [name, address, day, the page that says so]. add: [name in HelloBC, kind, address, town, web page]",
+  "names": [
+    ["Hotel Eldorado", "500 Cook Rd", "Eldorado Resort (Hotel Eldorado and Manteo)", "500 Cook Rd", "Kelowna", "https://eldoradoresort.ca/"],
+    ["Best Western Hotels & Resorts", "2402 Highway 97 N", "Best Western Plus Kelowna Hotel & Suites"],
+    ["La Quinta Inn & Suites By Wyndham Kelowna Bc", "1670 Commerce Ave", "La Quinta Inn & Suites by Wyndham Kelowna"],
+    ["Hampton Inn & Suites by Hilton Kelowna Airport BC", "1665 Innovation Drive", "Hampton Inn & Suites by Hilton Kelowna Airport"],
+    ["Accent Inns Kelowna", "1140 Harvey Ave #2", "Accent Inns Kelowna"],
+    ["Delta Hotels Grand Okanagan Resort", "1310 Water St", "Delta Hotels by Marriott Grand Okanagan Resort", "1310 Water St", "Kelowna", "https://www.marriott.com/en-us/hotels/ylwok-delta-hotels-grand-okanagan-resort/"],
+    ["Hotel Zed Kelowna", "1627 Abbott St", "Hotel Zed Kelowna"],
+    ["Fairfield", "602 Eckhardt Avenue West", "Fairfield Inn & Suites by Marriott Penticton"],
+    ["Four Points By Sheraton", "903 Vernon Avenue", "Four Points by Sheraton Penticton"],
+    ["Hostelling International", "464 Ellis Street", "HI Penticton"],
+    ["Hotel Penticton, an Ascend Hotel Collection Member", "950 Westminster Ave W.", "Hotel Penticton"],
+    ["Penticton Slumber Lodge", "274 Lakeshore Dr W", "Penticton Slumber Lodge"],
+    ["Shoreline Resort", "926 Lakeshore Dr W", "Shoreline Resort"],
+    ["Super 8 by Wyndham", "9564 HWY-97", "Super 8 by Wyndham Lake Country", "9564 Highway 97 N", "Lake Country"],
+    ["Nirvana Cabanas Beach Club -The Lakeside Suites", "7593 Okanagan Landing Rd", "Nirvana Cabanas Beach Club"],
+    ["Econo Lodge", "4100 32nd St", "Econo Lodge Vernon"],
+    ["Quality Inn and Suites", "4204 32 St", "Quality Inn & Suites Vernon"],
+    ["Canada's Best Value Inn and Suites", "4006 32 St", "Canadas Best Value Inn & Suites Vernon"],
+    ["Canadas Best Value Inn", "2679 Hwy 97 N", "Canadas Best Value Inn Kelowna"],
+    ["Divya Sutra Plaza and Conference Centre", "4801 27 St", "Divya Sutra Plaza & Conference Centre"],
+    ["The Castle at Swan Lake Hotel", "7905 Greenhow Rd", "The Castle at Swan Lake"],
+    ["Stonegate Resort", "5300 Big White Rd", "Stonegate Resort", "5300 Big White Rd", "Big White"],
+    ["The Bulldog Hotel", "142 Main St", "The Bulldog Hotel", "142 Main St", "SilverStar"],
+    ["Silver Creek Lodge", "155,Silver Lode Lane", "Silver Creek Lodge", "155 Silver Lode Lane", "SilverStar"],
+    ["Snowbird Lodge", "170 Silver Lode Ln", "Snowbird Lodge", "170 Silver Lode Lane", "SilverStar"]
+  ],
+  "keep": ["Canadas Best Value Inn", "Predator Ridge Resort"],
+  "out": [
+    ["Prestige Hotels & Resorts", "516 Lawrence Ave", "the company, not one of its hotels: its page is the company's front page, and its hotels are in the list by name"],
+    ["Sunset Waterfront Resort", "1128 Sunset Dr", "a building of flats, let one by one by several agencies on the booking sites"],
+    ["Barona Beach Resort", "4026 Pritchard Dr", "flats of many owners, let one by one; the page given is that of a letting agency"],
+    ["The Outback Resort", "9845f Eastside Rd", "holiday homes: HelloBC calls it Outback Lakeside Vacation Homes"],
+    ["Naramata Courtyard Suites", "365 Robinson St", "the point is in the middle of Penticton and the address in Naramata; Overture has it a second time there, as serviced flats"],
+    ["Super 8 by Wyndham", "1655 Westgate Rd", "leased by BC Housing as a shelter from April 2020 to March 2024 at least (kelownacapnews.com, castanetkamloops.net/news/West-Kelowna/451978); whether it takes guests again was not found"]
+  ],
+  "closed": [
+    ["Polson Park Motel", "3201 - 24th Ave", "2026-12-30", "https://www.castanetkamloops.net/news/Vernon/623028/Vernon-s-Polson-Park-Motel-is-being-torn-down-to-make-way-for-a-new-supportive-housing-building"]
+  ],
+  "add": [
+    ["Sparkling Hill Resort & Spa", "resort", "888 Sparkling Pl", "Vernon", "https://www.sparklinghill.com"]
+  ]
+}
