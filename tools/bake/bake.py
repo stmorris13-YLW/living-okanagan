@@ -550,10 +550,11 @@ def ground_tile(tx, ty):
     for c, q in cover_: drape(base, q, cells, ct, MAT[c], lie, rnd=shut if c == 'wood' else 0, halve=fine_g)
     low = SHORE.bed if sandy and not fine_g else lie
     for q, k in beds: drape(base, q, cells, ct, MAT['beach'], low, rnd=k, halve=fine_g)
-    cut_ = SHORE.cut if SHORE is not None else None; walls = lambda g, f, on=None: skirt_edges(base, g, bx, f, 7, MAT['seawall'], known_lakes(wt), along=on, cut=cut_)
+    cut_ = (lambda a, b: SHORE.cut(a, b, finer.STEP if fine_g else 1)) if SHORE is not None else None; top_ = lie if fine_g and SHORE is not None else height      # over finer ground a wall ends at the ground as it is drawn
+    walls = lambda g, f, on=None: skirt_edges(base, g, bx, f, 7, MAT['seawall'], known_lakes(wt), along=on, cut=cut_)
     if beds and SHORE.stood.intersects(bx):      # ground on a wall beside the bed of a beach: the outer edge of each at its own height, and a wall between the two, down to that bed
-        bank, rim, foot = beach.rims(land, [q for q, _ in beds], SHORE.stood); walls(dry, height, bank); walls(dry, low, rim); walls(land, height, foot)
-    else: walls(dry, height)
+        bank, rim, foot = beach.rims(land, [q for q, _ in beds], SHORE.stood); walls(dry, top_, bank); walls(dry, low, rim); walls(land, top_, foot)
+    else: walls(dry, top_)
     if sandy:      # the shallows: the same bed again, for the water that lies over it, and as much of the beach as it may come up
         wash = shapely.intersection(shapely.intersection(SHORE.own.simplify(1.0).buffer(16, quad_segs=4), bx), land)
         rocky = shapely.intersection(wash, shapely.union_all([stony_[i].buffer(20) for i in STONES.query(bx.buffer(20), predicate='intersects')] + [Polygon()])) if stony_ else Polygon()

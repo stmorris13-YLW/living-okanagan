@@ -36,7 +36,7 @@ def test_a_lawn_behind_a_wall_stands_clear_of_a_full_lake():
     assert (old(x, n) < LEVEL + .48).any(), 'nothing to put right'; assert abs(f(x, n) - 101.2).max() < .07, f(x, n).min()
 def test_a_wall_leaves_beach_bed_and_the_rest_as_they_were():
     f, old = walled(); x, n = np.meshgrid(np.linspace(-60, 60, 61), np.linspace(-60, 60, 61)); assert (f(x, n) == old(x, n)).all()
-    x, n = np.meshgrid(np.linspace(-60, -.1, 61), np.linspace(-320, 60, 90)); assert abs(f.bed(x, n) - old(x, n)).max() <= 1 / 32, 'the bed rose to the wall'
+    x, n = np.meshgrid(np.linspace(-60, -.1, 61), np.linspace(-320, 60, 90)); assert (f.bed(x, n) - old(x, n)).max() <= 1 / 32, 'the bed rose to the wall'
     x, n = np.meshgrid(np.linspace(150, 500, 30), np.linspace(-500, 500, 50)); assert (f(x, n) == old(x, n)).all()
     q = f.squares(-500, -500, 1000); assert abs(shapely.area(q).sum() - 1e6) < 1 and abs(shapely.union_all(q).area - 1e6) < 1
 def test_a_wall_follows_every_bend_of_the_ground():
@@ -51,8 +51,17 @@ def test_a_wall_follows_every_bend_of_the_ground():
 def test_the_lawn_passes_into_a_beach_that_touches_it():
     f = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25); before = f.z.copy(); f.stand(box(0, -300, 90, -60), LAKE, lambda x, n: np.full(x.shape, 106.0))
     old = lambda x, n: f(x, n, f.bed_); x, n = np.meshgrid(np.linspace(1, 24, 12), np.linspace(-59, 59, 30)); assert abs(f(x, n) - old(x, n)).max() < .2, 'the sand rose with the lawn'
-    assert (f.bed_[:len(before)] == before).all() and at(f, 20, -90) > 105.9 and f.stood.contains(shapely.Point(20, -90)) and f.close(box(10, -290, 11, -280))
+    assert (f.z[:len(before)] >= before - 1 / 16).all() and at(f, 20, -90) > 105.9 and f.stood.contains(shapely.Point(20, -90)) and f.close(box(10, -290, 11, -280))
     x = [at(f, 20, n) for n in np.arange(-90, -58, 1.0)]; assert abs(np.diff(x)).max() < .5, 'a step in the lawn'
+def test_no_sand_is_left_dry_before_a_wall():
+    """the bed of a beach runs on past its end: before a wall it goes down, before the beach it stays"""
+    f = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25); before = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25); f.stand(box(0, -300, 90, -60), LAKE, lambda x, n: np.full(x.shape, 103.0)); low = LEVEL - .8; drawn = B.under([SAND], LAKE)
+    x, n = np.meshgrid(np.linspace(-45, -.5, 40), np.linspace(-110, -60 - B.ENDS - 4, 30)); m = shapely.contains_xy(drawn, x, n); x, n = x[m], n[m]; assert (before(x, n) > low).any(), 'nothing to put right'; assert f.bed(x, n).max() < low - .5, f.bed(x, n).max()
+    x, n = np.meshgrid(np.linspace(-45, -.5, 40), np.linspace(-56, 59, 40)); assert abs(f.bed(x, n) - before(x, n)).max() < .1, 'the beach lost its bed'
+def test_a_wall_follows_finer_ground_too():
+    from finer import Patch, STEP
+    f = B.Fine([], LAKE, LEVEL, lambda boxes: [], np.full((64, 64), 103.0), 0.0, 0.0, 31.25); rng = np.random.default_rng(1); p = Patch((0, 0, 0, 0), lambda x, n: 110 + 8 * np.sin(x / 17) * np.cos(n / 13), lambda x, n: np.full(np.shape(x), 103.0)); a, b = np.array([[120.3, 130.2], [700.1, 811.]]), np.array([[700.1, 811.], [640., 200.]])
+    off = lambda q, r: max(abs(p.drawn(*(q + (r - q) * t).T) - (p.drawn(*q.T) * (1 - t) + p.drawn(*r.T) * t)).max() for t in np.linspace(0, 1, 7)); assert off(*f.cut(a, b)) > .5 and off(*f.cut(a, b, STEP)) < 1e-3, (off(*f.cut(a, b)), off(*f.cut(a, b, STEP)))
 def test_a_square_folded_in_the_bed_alone_is_drawn_in_two():
     f, _ = walled(); c = np.array([[3.], [-200.]]); k = f.at[f.cell(*c)[3][0], f.cell(*c)[2][0]]; n = len(f.squares(-500, -500, 1000)); f.bed_ = f.bed_.copy(); f.bed_[k, 4, 4] += 1; assert len(f.squares(-500, -500, 1000)) > n
 def test_walls_go_all_the_way_round_and_no_further():

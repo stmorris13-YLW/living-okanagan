@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Task | the shore at Kinsmen Park for the next map release: a trial bake, the lawn above a full lake, and walls that follow the ground |
-| Status | awaiting decision |
+| Status | active |
 | Branch | `claude/shore-trial` |
 | Owner | the session `session_01VtiR9S6BsxU6hh634NPs27` |
 | Owns | none |
@@ -11,14 +11,14 @@
 | On main | none |
 | Kind | new |
 | Queue item | `Q083` |
-| Authorisation | the user, 30 December 2026: yes to a trial build here once pull request 85 was merged, without publishing it, with pictures at the default and the full level of the lake. If the lawn floods: a suggested fix first, before anything is changed. Not: a map release, `tiles`, `tiles.env`, a pull request, a merge Later that day, shown the result: yes to the surveyed ground at Kinsmen Park and to closing the gap behind the wall, on this branch, with a rebuild of the trial tiles and nothing published. Closing WS-SHOREFIXES here is this same session's own record |
+| Authorisation | the user, 30 December 2026: yes to a trial build here once pull request 85 was merged, without publishing it, with pictures at the default and the full level of the lake. If the lawn floods: a suggested fix first, before anything is changed. Not: a map release, `tiles`, `tiles.env`, a pull request, a merge Later that day, shown the result: yes to the surveyed ground at Kinsmen Park and to closing the gap behind the wall, on this branch, with a rebuild of the trial tiles and nothing published. Closing WS-SHOREFIXES here is this same session's own record. Then, shown the last trial build: yes to stopping the sand of the next beach where the wall of Kinsmen Park begins, and to closing the older fault, the walls along Knox Mountain and part of the North End; nothing published |
 | Session | `session_01VtiR9S6BsxU6hh634NPs27` |
 | Worktree | the session's own container; the trial map is in its scratch folder, not in `web/public/city` |
 | Agreed shared files | none |
 | Modifies | `tools/bake/beach.py` `tools/bake/bake.py` `tools/bake/test_beach.py` `cities/kelowna/bake/waterfront.py` `cities/kelowna/bake/test_waterfront.py` `docs/changes/2026-12-30-shoretrial.md`, and `docs/workstreams/WS-SHOREFIXES.md` (this session's own, closed after its merge) |
 | Depends on | nothing |
 | Tests | 30 December 2026: types; on `6b806a5`, with main of that day in it: Kelowna 1420 passed, 2 skipped; Boston 952 and 25 (one test of the work queue's wording failed in both and passes since its row was put right); both page builds; all 30 `test_*.py` of the bake. 18 tiles (`-1,-4,1,1`) baked from the same downloads before and after, measured, and looked at in software drawing with the lake at 341.26, 342.0 and 342.48 m. No bake of the whole map, none of another city, no phone |
-| Next action | the user decides on the sand at the north end; then the merge, which is theirs |
+| Next action | the sand at the north end, the walls in the tiles with finer ground, then trial tiles of both |
 | Stopped at | `6b806a5` |
 | Done | At a full lake 52 m² of lawn lie under water, 730 before: about half passes into the beach on purpose, and about 25 m² are a low spot in the survey itself. In the two Kinsmen tiles the ground is over 15 cm off the top of a wall on 0.1% of the points measured, 24% before; in all 18 on 1.3%, 20% before. The ground tiles are 0.9% larger. The washrooms at Tugboat Bay are right |
 | Not done | the sand at the north end; the walls along Knox Mountain and part of the North End; a release |

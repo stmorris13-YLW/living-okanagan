@@ -26,6 +26,7 @@ RUN = 46.0       # how far out the sand is drawn under the water
 FADE = 14.0      # over how many metres the beach's own heights pass into the map's
 LAND = 14.0      # how far behind the sand they hold
 FACE = 7.0       # so far behind the map's shoreline a survey may still see the face of a wall, not the ground on top of it: at Kinsmen Park the two lie 4 m apart
+ENDS, SINK = 12.0, 3.0      # along a wall the bed of the next beach goes down within so many metres, by so much: a low lake would leave it dry
 BACK = 45.0      # how far from the water the map's squares, let down to the lake at their corners, sag
 DRY = 1 / 18     # the slope of a beach nobody has measured
 def fall(d): return np.minimum(d, 22) / 17 + np.maximum(d - 22, 0) / 9      # how far the bed lies below the shore, d metres out
@@ -134,7 +135,7 @@ class Fine:
     def stand(s, park, lake, known):
         """a park that ends at a wall, with no beach. The corners of the map's squares that lie in the lake have the lake's height, and the ground
         behind the wall would sag to them, under a full lake. It gets finer squares, at the heights known(x, n) has for it; on the last
-        FACE metres and out over the water those of the ground behind. Beside a beach it passes into the beach's own. The bed keeps its heights (bed())"""
+        FACE metres and out over the water those of the ground behind. Beside a beach it passes into the beach's own. The bed keeps its heights (bed()), but goes down where it lies before the wall and no longer before its beach"""
         loc = shapely.intersection(lake, park.envelope.buffer(BACK + 30)); land = shapely.intersection(shapely.difference(park, loc), loc.buffer(BACK)); h = s.c / K
         firm = shapely.difference(land, loc.buffer(FACE))
         if firm.is_empty: return
@@ -152,22 +153,30 @@ class Fine:
                 k = s.at[j + j0, i + i0]
                 if k < 0: k = s.at[j + j0, i + i0] = len(s.z); g = np.round(s.coarse(x[q], n[q]) * 16) / 16; s.z.append(g); s.bed_.append(g)
                 s.z[k] = np.round((s.z[k] * (1 - m[q]) + z[q] * m[q]) * 16) / 16
+        if not s.sand.is_empty:
+            b = land.buffer(RUN + FADE).bounds; g = np.arange(K + 1) * h
+            for j in range(max(0, math.floor((b[1] - s.n0) / s.c)), min(s.at.shape[0], math.floor((b[3] - s.n0) / s.c) + 1)):
+                for i in range(max(0, math.floor((b[0] - s.x0) / s.c)), min(s.at.shape[1], math.floor((b[2] - s.x0) / s.c) + 1)):
+                    if (k := s.at[j, i]) < 0: continue
+                    q = shapely.points(*np.meshgrid(s.x0 + i * s.c + g, s.n0 + j * s.c + g)); d = shapely.distance(q, land); t = smooth((shapely.distance(q, s.sand) - d - 2) / (ENDS - 2)) * (1 - smooth((d - RUN) / FADE))
+                    if t.any(): s.bed_[k] = np.round((s.bed_[k] - SINK * t) * 16) / 16
         s.z, s.bed_ = np.array(s.z), np.array(s.bed_); s.zone = shapely.union(s.zone, land.buffer(FADE)); s.stood = shapely.union(s.stood, land)
     def bed(s, x, n): return s(x, n, s.bed_)
-    def cut(s, a, b):
+    def cut(s, a, b, parts=1):
         """the edges a to b, cut wherever the ground bends under them: on the lines of the map's squares, and in finer ones on theirs and
-        on the diagonals they are folded along. A wall drawn straight from corner to corner leaves a slit between it and the ground"""
+        on the diagonals they are folded along. A wall drawn straight from corner to corner leaves a slit between it and the ground.
+        `parts`: as for squares(); where a tile is drawn finer, each of the parts is folded too"""
         A, B = [], []; fine = lambda p: s.at[s.cell(p[..., 0], p[..., 1])[3], s.cell(p[..., 0], p[..., 1])[2]] >= 0
-        def at(p, d, lines):      # where p + t d meets the lines of a family: x, n or x + n a whole number of steps
+        def at(lines):      # where the edge meets the lines of a family: x, n or x + n a whole number of steps
             t = [np.zeros(0)]
             for u, v, c in lines:
                 if abs(v) > 1e-9: k = np.arange(math.ceil(min(u, u + v) / c), math.floor(max(u, u + v) / c) + 1); t.append((k * c - u) / v)
             return np.concatenate(t)
-        h = s.c / K
+        folded = lambda o, d, h: at([(o[0], d[0], h), (o[1], d[1], h), (o.sum(), d.sum(), h)])
         for p, q in zip(np.asarray(a, 'f8'), np.asarray(b, 'f8')):
-            o, d = p - [s.x0, s.n0], q - p; t = np.unique(np.clip(np.r_[0, at(p, d, [(o[0], d[0], s.c), (o[1], d[1], s.c)]), 1], 0, 1)); w = at(p, d, [(o[0], d[0], h), (o[1], d[1], h), (o.sum(), d.sum(), h)])
-            m = (t[1:] + t[:-1]) / 2; f = fine(p + d * m[:, None]); w = w[(w > 0) & (w < 1)]; w = w[f[np.clip(np.searchsorted(t, w) - 1, 0, len(f) - 1)]]
-            t = np.unique(np.r_[t, w]); t = t[np.r_[True, np.diff(t) > 1e-6]]; t[-1] = 1.0; r = p + d * t[:, None]; r[-1] = q; A.append(r[:-1]); B.append(r[1:])
+            o, d = p - [s.x0, s.n0], q - p; t = np.unique(np.clip(np.r_[0, at([(o[0], d[0], s.c), (o[1], d[1], s.c)]), 1], 0, 1)); m = (t[1:] + t[:-1]) / 2; f = fine(p + d * m[:, None])
+            for w, k in ((folded(o, d, s.c / K), f), (folded(o, d, s.c / parts) if parts > 1 else np.zeros(0), ~f)): w = w[(w > 0) & (w < 1)]; m = np.r_[m, w[k[np.clip(np.searchsorted(t, w) - 1, 0, len(f) - 1)]]]
+            t = np.unique(np.r_[t, m[len(f):]]); t = t[np.r_[True, np.diff(t) > 1e-6]]; t[-1] = 1.0; r = p + d * t[:, None]; r[-1] = q; A.append(r[:-1]); B.append(r[1:])
         return np.concatenate(A), np.concatenate(B)
     def cell(s, x, n): fx = np.clip((np.asarray(x, 'f8') - s.x0) / s.c, 0, s.g.shape[1] - 1.001); fn = np.clip((np.asarray(n, 'f8') - s.n0) / s.c, 0, s.g.shape[0] - 1.001); return fx, fn, fx.astype(int), fn.astype(int)
     def coarse(s, x, n):
