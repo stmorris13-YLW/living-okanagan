@@ -129,6 +129,8 @@ export interface City {
   view: { open: Pose; openPhone?: Pose };
   /** saved views offered under Places, and the group each stands in there. None has one, and it is a plain list */
   places?: [string, Partial<Pose>, string?][];
+  /** the lakes of `labels.water` whose water is sampled, with a list of the samples in /city/lakes.json (web/src/live/lakes.ts) */
+  sampled?: string[];
   /** the map of the rocks that the landmarks' `rock` is read from: its name, with how far it can be trusted, and its page */
   rocks?: [string, string];
   /**

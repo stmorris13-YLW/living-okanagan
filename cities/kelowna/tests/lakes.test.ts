@@ -26,6 +26,9 @@ it('agrees with the yearly reports of the Province for Okanagan Lake (2023, tabl
   expect([on(south.c[1], 20230912), on(kelowna.c[1], 20230914), on(arm.c[1], 20230913)]).toEqual([8.3, 7.4, 3.8]);
   expect(Math.round(on(centre.p[1], 20240829)!)).toBe(3); expect(Math.round(on(kelowna.p[1], 20240903)!)).toBe(4);
 });
+it('agrees with the study of Kalamalka and Wood Lakes for 2025 (table 2, shallow)', () => {
+  const k = at('Kalamalka Lake', 'Deep basin'), w = at('Wood Lake', 'Deep basin'); expect([on(k.p[0], 20250408), on(k.p[1], 20250908), on(w.p[0], 20250403), on(w.p[1], 20250909)]).toEqual([6.9, 3.3, 53.7, 14.8]);
+});
 it('has none of the values that cannot be', () => {
   expect(on(at('Skaha Lake', 'Opposite Gillies Creek').c[1], 20060907)).toBeUndefined(); expect(on(at('Okanagan Lake', 'North of Okanagan Centre').c[1], 20080819)).toBeUndefined(); expect(on(at('Ellison Lake', 'Middle of the lake').c[1], 20120917)).toBeUndefined();
 });

@@ -46,6 +46,29 @@ One place in open water for each part of a lake, with a long record and a recent
 4. The four places in Okanagan Lake are told apart, and never averaged into one figure for the lake.
 5. Invasive mussels: a link to the Province's page, and nothing said by us.
 
+## Built, and what the test of the results said
+
+*Added for Q081 on 29 December 2026, after the user opened `coms.api.gov.bc.ca`.*
+
+**Okanagan Lake: the results hold up.** All four files were fetched, and the 102,721 results of the eight places were counted: 1,662 readings of clarity from 1973 to 2026, and 4,301 of total phosphorus. They were held against the Province's own reports on Okanagan Lake for [2023](https://www2.gov.bc.ca/assets/gov/environment/research-monitoring-and-reporting/monitoring/lake-program/reports/okanagan_lake_collaborative_monitoring_agreement_summary_report_2023.pdf) and [2024](https://www2.gov.bc.ca/assets/gov/environment/research-monitoring-and-reporting/monitoring/lake-program/reports/okanagan_lake_collaborative_monitoring_agreement_summary_report_2024.pdf):
+
+| Clarity, April to September 2023, in metres: average, highest, lowest | Report | Counted here |
+|---|---|---|
+| North of Summerland | 6.0, 8.3, 4.1 | 5.97, 8.3, 4.1 |
+| Off Kelowna | 5.3, 7.4, 3.4 | 5.28, 7.4, 3.4 |
+| North of Okanagan Centre | 5.8, 11.4, 2.5 | 5.77, 11.4, 2.5 |
+| Armstrong Arm | 2.8, 3.8, 1.8 | 2.83, 3.8, 1.75 |
+
+For 2024 the highest and lowest agree at three places; their averages differ by up to 0.12 m, as if a reading of April were missing in the file at two of them. The phosphorus of the top layer agrees for both years.
+
+**The reports also showed two wrong values in the Province's data**: 17.1 m of clarity in Armstrong Arm on 15 May 2024 (the report's highest is 6.2 m), and a second bottle off Kelowna on 11 July 2023 with 21.3 µg/L (the report's highest is 9). Neither falls in the two seasons shown. Values like them elsewhere are left out by a rule, which [lakes.py](../cities/kelowna/bake/lakes.py) states and prints: three readings of clarity (north of Okanagan Centre 2008, Skaha Lake 2006, Ellison Lake 2012), and five days on which two bottles do not agree.
+
+**Kalamalka and Wood Lakes: they hold up too**, after the user opened `www.rdno.ca`. All eight values of phosphorus in table 2 of the [2025 study for Greater Vernon Water and Lake Country](https://www.rdno.ca/sites/default/files/2025-07/240601_RPT_LAC_Kal_Lk_2023_Annual_FNL.pdf) (the file's name says 2023, its text is of 2025) are the same here to the last figure: spring and fall, shallow and deep, 0.0069, 0.0058, 0.0033 and 0.0050 mg/L in Kalamalka Lake, 0.0537, 0.0562, 0.0148 and 0.1300 in Wood Lake. The study takes them from the same programme, so this shows that they are read rightly, not that they were measured rightly. Its clarity stands only in a figure, for both programmes together, and was not compared.
+
+**Skaha and Ellison Lakes** were held against no report: none was found. They come from the same programme, by the same methods, and their values stay within what is usual for each lake but for the two left out above.
+
+**What was built**: the card of each of the five lakes, opened from the search or by a press on the lake's name, tells the last clarity and the last phosphorus with day and depth, and shows one sample of each spring (March or April) and one of late summer as two lines over the years. The four places of Okanagan Lake stand apart. Nothing is averaged. The rules above are kept; the Province's objectives are not shown, because they hold for an average or a highest value of a season, which the card does not tell. Run `lakes.py --fresh` about once a year: it fetches more than 2 GB and keeps 6 kB.
+
 ## Recommendation
 
 Build it, small, once the user opens `coms.api.gov.bc.ca` to this environment:
