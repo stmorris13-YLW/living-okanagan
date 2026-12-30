@@ -8,4 +8,4 @@ body:has(.flybar) .tbar.told{bottom:calc(22px + var(--dock,60px))}body:has(.flyb
 @media(max-height:430px){.flybar{left:12px;bottom:12px;transform:none}}
 @media(pointer:coarse){.flybar button{min-height:44px;min-width:44px}}
 .near.tour small{display:block;font-size:11.500px;color:var(--dim);margin-top:2px}
-.flybar button{text-align:center;justify-content:center}body:has(.flybar) .offer{visibility:hidden}
+.flybar button{text-align:center;justify-content:center}body:has(.flybar) section.card{visibility:hidden}

@@ -9,7 +9,7 @@
 .ruler header{display:flex;gap:10px;align-items:center;justify-content:space-between}.ruler button{padding:6px 11px;border-radius:8px;background:#f2eee512;color:var(--ink);font-weight:500}.ruler button:hover{background:#f2eee526}.ruler button:disabled{opacity:.4;cursor:default}.ruler button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ruler .tabs,.ruler .does{display:flex;flex-wrap:wrap;gap:5px}.ruler .tabs button.on,.ruler .tabs button.on:hover{background:var(--acc);color:#1b1712;font-weight:600}
 .ruler .told{margin:9px 0;min-height:44px}.ruler output{display:block;font:500 25px/1.2 var(--serif);font-variant-numeric:tabular-nums}.ruler output[hidden]{display:none}.ruler p{margin:0;color:var(--dim)}.ruler .not{margin-top:8px;font-size:11.500px}
-.measuring :is(.keys,.feedbox,.status,.offer){visibility:hidden}
+.measuring :is(.keys,.feedbox,.status,section.card){visibility:hidden}
 body:has(.tbar:not([hidden])) .ruler,body:has(#tourbar) .ruler{bottom:78px}
 @media(max-width:760px) and (min-height:431px),(max-width:560px){.ruler{left:12px;right:12px;bottom:12px;transform:none;width:auto;padding:10px 13px 9px}.ruler .told{margin:7px 0}body:has(.tbar:not([hidden])) .ruler,body:has(#tourbar) .ruler{bottom:98px}}
 @media(max-height:430px){.ruler{left:12px;bottom:10px;transform:none;width:min(380px,54vw)}.ruler .not{display:none}.ruler .told{min-height:0;margin:6px 0}.ruler output{font-size:20px}}
