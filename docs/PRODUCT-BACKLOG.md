@@ -39,7 +39,7 @@ Two older lists stay as they are. `ROADMAP.md` came with the engine and is about
 - **human decision**: a question only the user can answer comes first. It is named under "Depends on".
 
 **Status**: how far the **item** is: `proposed`, `in_progress`, `complete`, `deferred`, `rejected` or `superseded`, with the meanings of the [work queue](WORK-QUEUE.md#states). The stages in between, readiness and permission are
-kept in the queue only. An item stays `proposed` while it is only being assessed, and is `complete` when all of its criteria are met. All are `proposed`.
+kept in the queue only. An item stays `proposed` while it is only being assessed, and is `complete` when all of its criteria are met. The index below has each item's status.
 
 **What exists today** describes `main` at `ea37126`, which is the live site, unless it names a branch. It was read from the code and from what the workstreams wrote, on 25 December 2026, not looked at on screen. Look again before relying on it.
 

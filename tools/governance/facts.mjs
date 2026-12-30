@@ -35,6 +35,7 @@ export const recorded = (text) => new Map(table(section(text, 'Branches that no 
 
 /** The files that differ between two commits. A file moved is one taken away and one added; a submodule counts whatever its settings say.
  *  Where git gives no answer (the list is too long for it, or it takes too long) that is no "nothing changed": it stops here. */
+export const differing = (top, a, b) => names(top, a, b);
 const names = (top, a, b) => { const out = git(top, 'diff', '--no-renames', '--ignore-submodules=none', '--name-only', '-z', a, b); if (out === null) throw new Error(`git could not list what changed between ${a} and ${b}, so nothing can be said of it.`); return zero(out); };
 /** The files that a branch itself changed after `rev`, a commit on it, up to `head`. What came in from `main` since is not the
  *  branch's change, and was checked where it was made: so `rev` is first joined with the main that `head` holds, as git joins
@@ -55,7 +56,8 @@ const shallowAt = (top) => git(top, 'rev-parse', '--is-shallow-repository') === 
 export function covered(top, main, commit, head) {
   if (!commit) return { on: null, covers: false }; if (!head) return { on: null, covers: null };
   if (git(top, 'cat-file', '-e', `${commit}^{commit}`) === null && shallowAt(top)) return { on: null, covers: null }; // a shallow clone may not hold it
-  const on = git(top, 'merge-base', '--is-ancestor', commit, head) !== null, later = on ? changedAfter(top, main, commit, head)?.filter((f) => !words(f)) ?? null : null;
+  const on = git(top, 'merge-base', '--is-ancestor', commit, head) !== null; let later = null;
+  try { later = on ? changedAfter(top, main, commit, head)?.filter((f) => !words(f)) ?? null : null; } catch { later = null; } // git gave no answer for this branch: that is "could not be told" of it, and no reason to say nothing of all the others
   return { on, covers: on && (later === null ? null : later.length === 0) };
 }
 /** `--offline`: GitHub and the live site are not asked, and count as not looked up. For a machine without them, and for the tests */
@@ -91,7 +93,7 @@ export async function everything(r) {
   const branches = names.map(([name, sha, date]) => {
     const d = distance(top, remote(name)), ahead = d.ahead ?? null, hidden = r.shallow && ahead !== 0, all = d.base ? null : lines(git(top, 'rev-list', remote(name)));
     if (hidden) return { name, sha, date, related: null, ahead: null, behind: null, onMain: null, fresh: false, docsOnly: false, entryOnly: false };
-    const files = d.base && ahead ? zero(git(top, 'diff', '--name-only', '-z', d.base, sha)) : [];
+    const files = d.base && ahead ? zero(git(top, 'diff', '--no-renames', '--ignore-submodules=none', '--name-only', '-z', d.base, sha)) : [];
     // joined in another shape, as by a squash: merging it would change nothing
     const same = ahead > 0 && lines(git(top, 'merge-tree', '--write-tree', main, sha))[0] === tree;
     return { name, sha, date, related: d.base ? true : all.some((c) => cut.has(c)) ? null : false, ahead, behind: r.shallow ? null : d.behind, onMain: ahead === 0 || same, fresh: ahead === 0 && first.has(sha), docsOnly: ahead > 0 && files.length > 0 && files.every((f) => riskOf(f) === 'docs'), entryOnly: ahead > 0 && files.length > 0 && files.every(words) };
@@ -140,7 +142,7 @@ export function one(r, branch) {
   for (const l of added) if (l.startsWith('+++ ')) file = l.slice(6); else if (/^\+.*\b(it|test|describe)\.(skip|only|todo)\s*\(|^\+.*@(unittest|pytest\.mark)\.skip/.test(l)) skips.add(file);
   return {
     reverts: ((s) => s.length > 0 && s.every((x) => x.startsWith('Revert "')))(lines(git(top, 'log', '--no-merges', '--format=%s', `${base}..${head}`))),
-    branch: name, head: git(top, 'rev-parse', head), base, files, unsaved: mine ? r.changed.length : 0, deleted: zero(git(top, 'diff', '--no-renames', '--name-only', '--diff-filter=D', '-z', base, head)),
+    branch: name, head: git(top, 'rev-parse', head), base, files, unsaved: mine ? r.changed.length : 0, deleted: zero(git(top, 'diff', '--no-renames', '--ignore-submodules=none', '--name-only', '--diff-filter=D', '-z', base, head)),
     entry, entries: reg.entries, roles: reg.roles, stopped, known, since: [...later].filter((f) => riskOf(f) !== 'docs'), skips: [...skips],
     review: { commit: read1 ?? null, known: seen, since: touched.filter((f) => !words(f)), docs: touched.filter((f) => words(f) && f !== entry?.file) },
     queue: { main: states(onMain), here: states(items(text(QUEUE))), branch: new Map(onMain.map((q) => [q.id, /branch `([^`]+)`/.exec(q.authorisation)?.[1]])) },
