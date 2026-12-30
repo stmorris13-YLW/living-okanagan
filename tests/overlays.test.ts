@@ -46,6 +46,12 @@ describe('a press', () => {
   it('opens nothing on a layer without a card, or one that is off', async () => { const { at } = await open(['pipe']); expect(at(250, 150)).toBeNull(); expect(at(200, 180)).toBeNull(); });
   it('opens a dot, and says its name for the map once', async () => { const { at, o } = await open(['dots']), named: string[] = []; o.naming((l) => named.push(...l.map((q) => `${q.n} ${q.x} ${q.z} ${q.layer}`))); expect(at(262, 260)).toBe('A dot'); expect(named).toEqual(['A dot 60 60 o:dots']); o.again(); await vi.waitFor(() => expect(at(262, 260)).toBe('A dot')); expect(named).toHaveLength(1); });
   it('has the layers of the key that are on, in the order of the key', async () => { const { o } = await open(['road', 'bus']); expect(o.shown()!.map((q) => q.name)).toEqual(['Buses', 'Roads']); for (const l of LAYERS) l.on = false; expect(o.shown()).toBeNull(); });
+  it('has one key or the other for a layer that is in two, not both', async () => {
+    const had = files.meta, two = { name: 'Two', ids: ['dots', 'road'] }; files.meta = { ...(had as object), keys: [two] }; try {
+      const names = (o: Overlays) => o.keys.map((k) => o.shown(k)?.map((q) => q.name) ?? null); const { o } = await open(['road', 'bus']); expect(o.keys.map((k) => k.name)).toEqual(['All', 'Two']); expect(names(o)).toEqual([['Buses', 'Roads'], null]);
+      const set = (...on: string[]) => { for (const l of LAYERS) if (l.overlay) l.on = on.includes(l.overlay); return names(o); }; expect(set('road')).toEqual([['Roads'], null]); expect(set('road', 'dots')).toEqual([null, ['Dots', 'Roads']]); expect(set('road', 'dots', 'bus')).toEqual([['Buses', 'Roads'], ['Dots', 'Roads']]); expect(set()).toEqual([null, null]);
+    } finally { files.meta = had; }
+  });
   it('is drawn anew on a day when something else goes, and seen from far off', async () => {
     const { o, scene, now, at } = await open(['bus']), wide = () => { let w = 0; scene.traverse((q) => { const m = (q as THREE.Mesh).material as unknown as { dashed?: boolean; linewidth: number } | undefined; if (m?.dashed) w = m.linewidth; }); return w; }; expect(wide()).toBe(4.4);
     now.day = 2; o.update(1); await vi.waitFor(() => expect(wide()).toBe(1.5)); expect(scene.children).toHaveLength(1); o.update(200); await new Promise((r) => setTimeout(r, 20)); expect(scene.children).toHaveLength(1); expect(at(200 + 2 * APART, 180)).toBe('Bus 1');
