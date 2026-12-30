@@ -26,6 +26,10 @@ describe('the list of cities', () => {
     const out = projects(list, undefined, remarks); expect(out.map((p: any) => [p.city, p.elsewhere])).toEqual([['b', true], ['b', false]]); expect(out[1].title).toMatch(/^T # y+…$/); expect(out[1].title.length).toBeLessThan(90);
     expect(remarks).toHaveLength(4); for (const r of remarks) expect(r).not.toContain('\n'); expect(projects({}, undefined)).toEqual([]);
   });
+  it('takes a thing that is no text for nothing', () => {
+    const odd = { toString: 1 }; expect(repoOf(odd)).toBeUndefined(); expect(projects({ cities: [{ id: odd }, { id: 'a', projects: [{ title: odd, url: odd, summary: odd, repo: odd }] }] }, undefined, [])[0]).toMatchObject({ title: '', url: '', summary: '' });
+    expect([...itemsOf(['registry/a.json'], () => JSON.stringify([{ id: odd, status: 'baked' }, { id: 'b', name: odd, provider: odd, status: 'baked' }, { id: 'c', status: odd }])).keys()]).toEqual(['source:b']);
+  });
   it('knows its own repository however the address is written', () => { for (const u of ['https://github.com/Me/Map', 'https://github.com/me/map.git\n', 'https://github.com/me/map/', 'git@github.com:me/map.git']) expect(slugOf(u), u).toBe('me/map'); });
   it('reads the branch that holds the city, not only the default one', () => {
     const heads = { default: 'main', all: { main: '1', toronto: '2', 'vancouver-phase1': '3', 'city/detroit': '4', sydney: '1' } }, of = (city: string, branch?: string) => branchesFor({ city, repo: { branch } }, heads);
@@ -49,6 +53,7 @@ describe('what a repository holds', () => {
   });
   it('finds the rows of the layer list as it is written here', () => { const ours = layersIn(readFileSync('web/src/live/layers.ts', 'utf8')); expect(ours.length).toBeGreaterThan(30); expect(ours).toContainEqual({ id: 'trees', name: 'Trees' }); });
   it('finds a layer that is added elsewhere', () => { expect([...itemsOf(['web/src/live/sun.ts'], () => "if (CITY.x) addLayer({\n  id: 'sun', name: 'Sun', group: 'Nature', on: true });").keys()]).toContain('layer:sun'); });
+  it('is not held up by a file made to be slow', () => { const t = performance.now(); layersIn("{ id: 'a', name: '".repeat(33000)); expect(performance.now() - t).toBeLessThan(2000); });
   it('counts a source only where it is in use, and survives a broken registry', () => {
     const files: Record<string, string> = { 'cities/x/registry/sources.json': JSON.stringify([{ id: 'a', name: 'A', provider: 'P', status: 'integrated' }, { id: 'b', status: 'rejected' }]), 'cities/x/registry/bad.json': '{', 'cities/x/registry/odd.json': '{"sources":{"a":1}}', 'cities/x/registry/none.json': 'null', 'cities/x/registry/_status.json': '[{"id":"c","status":"baked"}]' };
     expect([...itemsOf(Object.keys(files), (f: string) => files[f]).keys()]).toEqual(['source:a']);
@@ -93,10 +98,15 @@ describe('what reaches the disk', () => {
     for (const f of [...mine, 'README.md', 'adapters/café.ts', 'web/src/main.ts', 'photo.png']) put(f, f);
     symlinkSync('/etc/passwd', join(src, 'adapters/link.ts')); sh('add', '-A'); const one = sh('commit-tree', sh('write-tree'), '-m', 'x');
     sh('update-index', '--add', '--cacheinfo', `160000,${one},adapters/sub.ts`); const sha = sh('commit-tree', sh('write-tree'), '-m', 'y');
-    const { files, big } = await filesAt(join(src, '.git'), sha); expect(files.sort()).toEqual(['README.md', 'adapters/café.ts', 'web/src/main.ts']); expect(big).toEqual([]);
-    mkdirSync(out); writeFileSync(join(out, 'old.ts'), ''); await unpack(join(src, '.git'), sha, files, out);
+    const { files, entries, big } = await filesAt(join(src, '.git'), sha); expect(files.sort()).toEqual(['README.md', 'adapters/café.ts', 'web/src/main.ts']); expect(big).toEqual([]);
+    mkdirSync(out); writeFileSync(join(out, 'old.ts'), ''); await unpack(join(src, '.git'), entries, out);
     expect((readdirSync(out, { recursive: true }) as string[]).filter((f) => /\.\w+$/.test(f)).sort()).toEqual(['README.md', 'adapters/café.ts', 'web/src/main.ts']);
     expect([...itemsOf(files, (f: string) => readFileSync(join(out, f), 'utf8')).keys()]).toContain('adapters/café.ts');
+  });
+  it('leaves out what did not come along, and names it if it is code', async () => {
+    const gone = (f: string) => { const id = sh('hash-object', f); rmSync(join(src, '.git/objects', id.slice(0, 2), id.slice(2))); };
+    put('tools/bake/big.py', 'big one'); put('data/big.json', 'big two'); sh('add', 'tools', 'data'); const sha = sh('commit-tree', sh('write-tree'), '-m', 'z'); gone('tools/bake/big.py'); gone('data/big.json');
+    const { files, big } = await filesAt(join(src, '.git'), sha); expect(big).toEqual(['tools/bake/big.py']); expect(files).not.toContain('data/big.json'); expect(files).toContain('README.md');
   });
   it('comes over https and no other way, and a failure says why', async () => {
     await expect(git(['ls-remote', `file://${src}`])).rejects.toThrow(/transport 'file' not allowed/); await expect(git(['ls-remote', 'ext::sh -c true'])).rejects.toThrow(/not allowed/);
