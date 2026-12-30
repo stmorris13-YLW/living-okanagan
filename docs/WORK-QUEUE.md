@@ -122,6 +122,8 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q111 | Orchards in blossom | MAP-024, MAP-042 | implementation | complete | authorised by the user, 30 December 2026: the orchard trees of the map bloom together in spring, before their leaves; no map release; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q112 | How the four towns have warmed: the long records | MAP-030 | implementation | complete | authorised by the user, 30 December 2026: step 3 of docs/CLIMATE-ASSESSMENT.md: the homogenised yearly temperatures of the four towns, with what "homogenised" means; no forecast; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q113 | What the map knows of a place, and how sure it is | MAP-052 | implementation | complete | authorised by the user, 30 December 2026: steps 1 to 4 of docs/COVERAGE-CONFIDENCE-ASSESSMENT.md: the rule as a script and its words where a neighbourhood is opened; no hatching, nothing about reserves; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
+| Q118 | Skaha Lake at its real level | MAP-014 | implementation | in_progress | authorised by the user, 30 December 2026: step 6 of docs/LAKES-ASSESSMENT.md: level, shore, beach, docks and a channel that falls, with one map release, shared with Q119; the user merges; branch `claude/fervent-newton-q6tuib` | nothing |
+| Q119 | The likely orchards of Kelowna drawn as orchards | MAP-024 | implementation | in_progress | authorised by the user, 30 December 2026: step 6 of docs/FARMLAND-ASSESSMENT.md, for the 237 fields the survey found tall plants on, in the map release of Q118; the user merges; branch `claude/fervent-newton-q6tuib` | Q118, for the release |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -2335,6 +2337,42 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Accepted when | the criteria of MAP-052 that this scope touches are met, or the gap is stated |
 | Handover | the entry of WS-TOOLS |
 | Result | on main and live since 30 December 2026 (pull request 93, `8cbd9fe`), accepted by the user on 30 December 2026 |
+
+### Q118
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-014 |
+| Objective | Penticton's southern shore is right |
+| Outcome | Skaha Lake at the level the laser survey found, its shore on the ground beside it, and the river falling to it |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | WS-SKAHA. WS-BEACHES is paused and its work is on main |
+| Before starting | fetch; look at the open branches |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: step 6 of docs/LAKES-ASSESSMENT.md: level, shore, beach, docks and a channel that falls, with one map release, shared with Q119; the user merges; branch `claude/fervent-newton-q6tuib` |
+| Accepted when | the criteria of MAP-014 that this scope touches are met, or the gap is stated |
+| Handover | the entry of WS-SKAHA |
+
+### Q119
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-024 |
+| Objective | An orchard looks like an orchard |
+| Outcome | the 237 fields drawn with trees in place of vines; the others as they are |
+| Priority | P2 |
+| Depends on | Q118, for the release |
+| Workstreams | WS-SKAHA |
+| Before starting | fetch; look at the open branches |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: step 6 of docs/FARMLAND-ASSESSMENT.md, for the 237 fields the survey found tall plants on, in the map release of Q118; the user merges; branch `claude/fervent-newton-q6tuib` |
+| Accepted when | the 237 are drawn as orchards, the other fields are unchanged, and the page says that this is estimated |
+| Handover | the entry of WS-SKAHA |
 
 ## Conflicts found, for the user to settle
 
