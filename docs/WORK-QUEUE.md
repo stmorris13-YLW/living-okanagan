@@ -128,9 +128,9 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q117 | West Kelowna's cycling network by kind | MAP-020 | implementation | proposed | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" | the user's yes, and a source that can be used |
 | Q118 | Skaha Lake at its real level | MAP-014 | implementation | complete | authorised by the user, 30 December 2026: step 6 of docs/LAKES-ASSESSMENT.md: level, shore, beach, docks and a channel that falls, with one map release, shared with Q119; the user merges; branch `claude/fervent-newton-q6tuib` | nothing |
 | Q119 | The likely orchards of Kelowna drawn as orchards | MAP-024 | implementation | complete | authorised by the user, 30 December 2026: step 6 of docs/FARMLAND-ASSESSMENT.md, for the 237 fields the survey found tall plants on, in the map release of Q118; the user merges; branch `claude/fervent-newton-q6tuib` | nothing |
-| Q120 | What is left of the highest-priority items | MAP-001, MAP-002, MAP-003, MAP-050, MAP-051 | assessment | merged | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` | nothing |
-| Q121 | The quiet west shore: cards and views | MAP-017, MAP-018, MAP-022 | implementation | merged | authorised by the user, 30 December 2026: OPP-404: cards and saved views from Bear Creek to Killiney Beach, from official pages; no map release; nothing on or beside a reserve; the user merges; branch `claude/west-shore` | nothing |
-| Q122 | Feeds and tests that nobody had tried | MAP-055 | implementation | merged | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` | nothing |
+| Q120 | What is left of the highest-priority items | MAP-001, MAP-002, MAP-003, MAP-050, MAP-051 | assessment | complete | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` | nothing |
+| Q121 | The quiet west shore: cards and views | MAP-017, MAP-018, MAP-022 | implementation | complete | authorised by the user, 30 December 2026: OPP-404: cards and saved views from Bear Creek to Killiney Beach, from official pages; no map release; nothing on or beside a reserve; the user merges; branch `claude/west-shore` | nothing |
+| Q122 | Feeds and tests that nobody had tried | MAP-055 | implementation | complete | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -2467,12 +2467,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLOSEOUT |
 | Before starting | fetch; look at the open branches |
 | Mode | assessment |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` |
 | Accepted when | every criterion of the five is shown as met with its evidence, or named as open |
 | Handover | the entry of WS-CLOSEOUT |
-| Result | on main since 30 December 2026 (pull request 112, `a4e3e94`), which the user merged |
+| Result | on main since 30 December 2026 (pull request 112, `a4e3e94`), accepted by the user on 30 December 2026 |
 
 ### Q121
 
@@ -2486,12 +2486,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-WESTSHORE |
 | Before starting | fetch; look at the open branches |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: OPP-404: cards and saved views from Bear Creek to Killiney Beach, from official pages; no map release; nothing on or beside a reserve; the user merges; branch `claude/west-shore` |
 | Accepted when | each public place found has one card with its source, or the gap is stated; no place has two cards |
 | Handover | the entry of WS-WESTSHORE |
-| Result | on main since 30 December 2026 (pull request 111, `77d857f`), which the user merged |
+| Result | on main since 30 December 2026 (pull request 111, `77d857f`), accepted by the user on 30 December 2026 |
 
 ### Q122
 
@@ -2505,12 +2505,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CLOSEOUT |
 | Before starting | fetch; look at the open branches |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` |
 | Accepted when | each of Boston's feeds is in the table with a test, and the bake's tests run in `check.yml` |
 | Handover | the entry of WS-CLOSEOUT |
-| Result | on main since 30 December 2026 (pull request 112, `a4e3e94`), which the user merged |
+| Result | on main since 30 December 2026 (pull request 112, `a4e3e94`), accepted by the user on 30 December 2026 |
 
 ## Conflicts found, for the user to settle
 
