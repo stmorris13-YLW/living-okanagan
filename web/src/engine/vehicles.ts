@@ -144,7 +144,7 @@ export function vehicleTable(): { tex: THREE.DataTexture; counts: number[] } {
   if (table) return table; const all = NAMES.map((n) => [2, 1, 0].map((k) => (k === 0 && NAMES.indexOf(n) >= CARS ? SHAPES[n](1) : SHAPES[n](k)))), counts = [0, 0, 0, 0, 0, 0]; let w = 0;
   all.forEach((l, i) => l.forEach((s, k) => { const c = s.part.length, j = (i < CARS ? 0 : 3) + k; counts[j] = Math.max(counts[j], c); w = Math.max(w, c); })); const h = all.length * ROWS, d = new Uint16Array(w * h * 4), H = THREE.DataUtils.toHalfFloat;
   all.forEach((l, i) => l.forEach((s, k) => { const a = (i * ROWS + k * 2) * w * 4, b = a + w * 4; for (let v = 0; v < s.part.length; v++) { for (let o = 0; o < 3; o++) { d[a + v * 4 + o] = H(s.p[v * 3 + o]); d[b + v * 4 + o] = H(s.n[v * 3 + o]); } d[a + v * 4 + 3] = H(s.part[v]); } }));
-  const tex = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.HalfFloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true; return (table = { tex, counts });
+  const tex = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.HalfFloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true; tex.onUpdate = () => { (tex.image as { data: unknown }).data = null; };   /* it is on the graphics card now; a lost card reloads the page */ return (table = { tex, counts });
 }
 /** corners that know nothing but their number: `position` is what three.js counts them by */
 export function numbered(n: number): THREE.BufferAttribute { const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a[i * 3] = i; return new THREE.BufferAttribute(a, 3); }

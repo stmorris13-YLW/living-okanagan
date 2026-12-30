@@ -90,18 +90,19 @@ export class Traffic {
     for (const [k, c] of this.real) if (!now.has(k)) { D.leave(c); this.real.delete(k); }
   }
   update(dt: number) {
-    const en = this.en, mpp = en.mpp, show = this.on && mpp < FAR; if (show !== this.wasOn) { this.wasOn = show; this.group.visible = show || this.posts !== null; if (!show) for (const l of [...this.layers, this.under]) if (l) l.mesh.visible = false; }
+    const en = this.en, mpp = en.mpp, show = this.on && mpp < FAR; if (show !== this.wasOn) { this.wasOn = show; if (!show) for (const l of [...this.layers, this.under]) if (l) l.mesh.visible = false; }
     if (mpp >= FAR || !en.city.meta) return; if (!this.layers.length) this.make(); if (!this.asked) void this.ask(); if (!this.known) return;
     const f = en.rig.focus, r = Math.max(420, Math.min(1700, mpp * 850 + 180)), whole = this.lay(f.x, f.z, r + 60);
     if (!this.fromMap) { if (this.built !== en.city.built) { this.built = en.city.built; const l: number[] = []; for (const t of en.city.signalPosts()) for (let i = 0; i < t.p.length; i += 4) l.push(t.p[i] / 16 + t.cx, t.p[i + 2] / 16 + t.cz); this.net.mark({ signals: l }); this.net.settle(); } }
     const key = this.net.version * 1e4 + en.city.built; if ((this.due -= dt) <= 0) { this.due = 0.4; if (key !== this.seen) { this.seen = key; this.light(f.x, f.z); } this.people(f.x, f.z, r, whole); }
     if (!this.on) { if (this.drive.cars.length) for (const c of this.drive.cars.slice()) this.drive.drop(c); this.cx = 1e9; return; }
-    this.drive.time = U.uTime.value - dt; this.meet(); let left = Math.min(dt, 0.4); while (left > 1e-4) { const h = Math.min(left, 0.06); this.drive.step(h); left -= h; } this.draw(mpp);
+    this.drive.time = U.uTime.value - dt; this.meet(); if (this.warm > 0) { this.warm--; for (let i = 0; i < 8; i++) this.drive.step(0.1); return; }   /* a few seconds of driving before the first look, a few steps in each picture */ let left = Math.min(dt, 0.4); while (left > 1e-4) { const h = Math.min(left, 0.06); this.drive.step(h); left -= h; } this.draw(mpp);
   }
+  private warm = 0;
   private people(x: number, z: number, r: number, whole: boolean) {
     if (!this.on) return; const jump = Math.hypot(x - this.cx, z - this.cz) > r * 0.9; if (jump) { this.open = 0; this.cx = x; this.cz = z; } if (!whole && this.open++ < 12) return; const D = this.drive, cap = MOST[this.en.tier], fr = this.en.frustum, s = this.sph, y = this.en.rig.focus.y;
     const soon = this.open < 100; this.open = 100; if (soon) for (const c of D.cars) if (Math.hypot(c.at.x - x, c.at.z - z) > r * 1.3) c.going = true; this.cx = x; this.cz = z;
-    D.fill(x, z, r, Math.min(1, U.uTraffic.value), cap, soon, (a, b) => { s.center.set(a, y, b); s.radius = 14; return !fr.intersectsSphere(s); }); if (soon) for (let i = 0; i < 40; i++) D.step(0.1);
+    D.fill(x, z, r, Math.min(1, U.uTraffic.value), cap, soon, (a, b) => { s.center.set(a, y, b); s.radius = 14; return !fr.intersectsSphere(s); }); if (soon) this.warm = 5;
   }
   private draw(mpp: number) {
     const cam = this.en.rig.cam.position, fr = this.en.frustum, base = this.en.city.base, big = Math.max(1, Math.min(1.75, mpp / 0.75)), out = 1 - THREE.MathUtils.smoothstep(mpp, FAR * 0.8, FAR), q = Math.max(0.6, this.en.city.quality), day = U.uLamps.value < 0.3, s = this.sph, one = (row: number, x: number, y: number, z: number, hx: number, hz: number, up: number, roll: number, seed: number, fade: number, on: number, L: number, W: number, H: number, lamps: number) => {

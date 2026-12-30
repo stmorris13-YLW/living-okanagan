@@ -125,7 +125,7 @@ export class City {
     this.cleared.push(...circles);
     for (const t of this.tiles.values()) if ((t.kind === 'b' || t.kind === 'm') && t.state === 2 && circles.some(([x, z, r]) => Math.abs(x - t.cx) < 500 + r && Math.abs(z - t.cz) < 500 + r)) this.drop(t);
   }
-  private drop(t: Tile) { for (const o of t.objs) { this.group.remove(o); (o as THREE.Mesh).geometry.dispose(); (o.userData.close as THREE.Mesh | undefined)?.geometry.dispose(); } t.objs = []; t.state = 0; t.info = undefined; delete (t as any).wood; }
+  private drop(t: Tile) { for (const o of t.objs) { this.group.remove(o); (o as THREE.Mesh).geometry.dispose(); const c = o.userData.close as THREE.Mesh | undefined; if (c) { this.group.remove(c); c.geometry.dispose(); } } t.objs = []; t.state = 0; t.info = undefined; delete (t as any).wood; }
   whenExact(fn: () => void) { if (this.exact) fn(); else this.waiting.push(fn); }
   private grid!: Land; private began = 0;
   private lay(l: Land) {
@@ -230,7 +230,7 @@ export class City {
     for (;;) { let n = 0; for (const o of l) { const p = o.userData.cars as Int16Array; for (let i = 0; i < p.length; i += 4) if (d2(o, p, i) < R * R) n++; } if (n <= 60 || R < 12) break; R *= 0.82; }
     for (const o of l) {
       const p = o.userData.cars as Int16Array, u: number[] = []; for (let i = 0; i < p.length; i += 4) if (d2(o, p, i) < (R + 1) ** 2) u.push(p[i], p[i + 1], p[i + 2], p[i + 3]); let c = o.userData.close as THREE.Mesh | undefined; o.userData.near = u.length ? R : 0; if (!u.length) { if (c) c.visible = false; continue; }
-      if (!c) { const g = new THREE.InstancedBufferGeometry(), src = this.propGeo.get(0)![0]; g.setAttribute('position', src.getAttribute('position')); g.setAttribute('anc', src.getAttribute('anc')); g.setAttribute('inst', new THREE.InstancedBufferAttribute(new Int16Array(256 * 4), 4, true).setUsage(THREE.DynamicDrawUsage)); c = new THREE.Mesh(g, propMaterial); c.position.copy(o.position); c.frustumCulled = false; c.renderOrder = 7; c.matrixAutoUpdate = false; c.updateMatrix(); c.updateMatrixWorld(true); c.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (mat.uniforms?.uKind) { mat.uniforms.uKind.value = 0; mat.uniforms.uCarNear.value = 0; mat.uniformsNeedUpdate = true; } }; o.userData.close = c; o.add(c); c.matrixWorldAutoUpdate = false; }
+      if (!c) { const g = new THREE.InstancedBufferGeometry(), src = this.propGeo.get(0)![0]; g.setAttribute('position', src.getAttribute('position')); g.setAttribute('anc', src.getAttribute('anc')); g.setAttribute('inst', new THREE.InstancedBufferAttribute(new Int16Array(256 * 4), 4, true).setUsage(THREE.DynamicDrawUsage)); c = new THREE.Mesh(g, propMaterial); c.position.copy(o.position); c.frustumCulled = false; c.renderOrder = 7; c.matrixAutoUpdate = false; c.updateMatrix(); c.updateMatrixWorld(true); c.onBeforeRender = (_r, _s, _c, _g, mat: any) => { if (mat.uniforms?.uKind) { mat.uniforms.uKind.value = 0; mat.uniforms.uCarNear.value = 0; mat.uniformsNeedUpdate = true; } }; o.userData.close = c; this.group.add(c); /* beside it, not in it: what is in a mesh is drawn with it into the shadows */ }
       const g = c.geometry as THREE.InstancedBufferGeometry, a = g.getAttribute('inst') as THREE.InstancedBufferAttribute, n = Math.min(1024, u.length); (a.array as Int16Array).set(u.slice(0, n)); a.needsUpdate = true; g.instanceCount = n / 4; c.visible = true;
     }
   }
