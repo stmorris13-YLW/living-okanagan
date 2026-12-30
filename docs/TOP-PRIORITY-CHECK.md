@@ -85,4 +85,4 @@ Each needs a yes of its own.
 "What exists today" said "not yet on main" of 22 items whose work is live. For each, the entry of its workstream says that it is on main, and the files are there. Put right on 30 December 2026: 9 of [WS-TEN](workstreams/WS-TEN.md) (pull request 61, live since 29 December), 12 of
 [WS-TOOLS](workstreams/WS-TOOLS.md) (pull requests 89 and 93, live since 30 December) and MAP-061 of [WS-VISITOR](workstreams/WS-VISITOR.md) (pull request 65; there the entry was never brought up to date, and the queue and the code show it).
 MAP-061 and MAP-063 also said that no real phone was tried: the user has tried both and accepted them (Q060, Q088). MAP-018 said that the cards of WS-BEACHES were on its branch; they are on main.
-Three notes on what WS-WORLD proposes stay: that branch is not on main.
+What WS-WORLD proposed came to main while this was written (pull request 108), with its own notes.
