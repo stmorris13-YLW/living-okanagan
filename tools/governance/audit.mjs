@@ -45,8 +45,8 @@ export function lifecycle(f) {
     const merged = on === null ? null : on === true && (!b?.fresh || !!pr), v = e?.checked; // a branch that stands on main is merged if a pull request brought it there, and not begun if none did
     const verified = !v ? null : { tests: v.tests, review: !v.reviewed ? 'none recorded' : !v.commit ? 'names no commit' : v.on === false ? `of ${v.commit}, which is not on its branch` : v.covers === null ? 'could not be looked up' : !v.covers ? `of ${v.commit}, and the code changed after it` : v.form ? `covers the code (${v.commit})` : `of ${v.commit}, which the code has not left; the row is not in its form, and does not say who read it` };
     const accepted = q.state === 'complete', open = !TERMINAL.includes(q.state);
-    const stage = accepted ? 'accepted' : !open ? q.state : merged ? 'merged, awaiting acceptance' : merged === null && ['review', 'merged'].includes(q.state) ? 'unknown' : q.state === 'merged' ? 'said to be merged, and is not' : q.state;
-    return { id: q.id, mode: q.mode, reported: q.state, branch, workstream: e?.id ?? null, implemented: b ? (b.onMain === null ? null : !b.fresh) : pr ? true : null, merged, pull: pr?.number ?? null, commit: pr?.sha ?? null, verified, accepted, stage };
+    const stage = accepted ? 'accepted' : !open ? q.state : merged ? 'merged, awaiting acceptance' : merged === null && (since || shaped || ['review', 'merged'].includes(q.state)) ? 'unknown' : q.state === 'merged' ? 'said to be merged, and is not' : q.state;
+    return { id: q.id, mode: q.mode, reported: q.state, branch, workstream: e?.id ?? null, implemented: b ? (b.onMain === null ? null : !b.fresh) : pr ? true : null, merged, pull: pr?.number ?? null, commit: pr?.sha ?? null, verified, accepted, stage, since };
   });
 }
 
@@ -124,6 +124,8 @@ export function audit(f) {
       }
     }
     const wait = [...stages.values()].filter((x) => x.reported === 'merged' && x.merged);
+    const odd = [...stages.values()].filter((x) => x.since && x.stage === 'unknown'); // counted, so that the audit's numbers and the acceptance list say the same
+    if (odd.length) say('decision', `${plural(odd.length, 'item')} whose branch was merged once and has work since, so that it cannot be told here whether each is on main: ${list(odd.map((x) => x.id), 60)}.`, 'each one\'s workstream says which it is, and writes `merged` in its row or leaves it. `npm run governance -- acceptance` lists them apart.');
     if (wait.length) say('decision', `${plural(wait.length, 'item')} merged and waiting for the user's acceptance: ${list(wait.map((x) => x.id), 60)}.`, '`npm run governance -- acceptance` lists them with what was checked. The user accepts each, or says what is to change; no agent marks them complete.');
     if (!f.issues && f.queue.some((q) => q.issues.length)) say('unknown', 'GitHub did not say how the issues stand.');
   });
