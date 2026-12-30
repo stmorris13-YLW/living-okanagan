@@ -32,7 +32,7 @@ They do **not** cover, and no green check may be quoted for:
 | That the released map is the file that was baked | the map release, below |
 | That the live site shows what was merged | `npm run governance`, after the deployment |
 | A live feed: the tests never call a provider | `npm run probe`, by hand |
-| Whether a source's licence allows the use | level 2: a person or an agent reads the terms. The tests hold only that a record with a licence exists |
+| Whether a source's licence allows the use | level 2: a person or an agent reads the terms. No test can |
 
 ## Level 2: what each class asks for
 

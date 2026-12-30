@@ -200,6 +200,9 @@ describe('the audit', () => {
     expect(finds(w)).toEqual(['unknown branches']); expect(finds({ ...w, entries: [entry('WS-BRIDGE', { Status: 'active', 'On main': 'none', 'Stopped at': undefined })] })).toEqual(['unknown branches']);
     expect(finds({ ...w, queue: q({}) })).toEqual(['unknown branches']); expect(finds({ ...w, queue: q({ state: 'merged' }) })).toEqual(['unknown branches']); // neither "not on main" nor "on main"
     expect(branches(world(w))[0]).toMatchObject({ shallow: true, class: BRANCH.unknown, candidate: false, work: false });
+    // its entry may be an old copy from its branch: nothing is built on what that says of status or of files
+    const old = [entry('WS-BRIDGE', { Status: 'active', Owns: '`web/`' }), entry('WS-OTHER', { Branch: '`feature/other`', Status: 'active', Owns: '`web/src/ui/bridge.ts`' })], two = [branch('feature/bridge', hidden), branch('feature/other', out)];
+    expect(finds({ shallow: true, branches: two, entries: old, queue: q({}) })).toEqual(['unknown branches']); expect(finds({ branches: [branch('feature/bridge', out), two[1]], entries: old, queue: q({}) })).toEqual(expect.arrayContaining(['conflict ownership', 'stale work queue']));
     expect(finds({ shallow: true, branches: [branch('feature/bridge')] })).toEqual([]); // a branch whose newest commit is on main is on main, there too
   });
   it('finds a map that is not there, and a site that shows another', () => {

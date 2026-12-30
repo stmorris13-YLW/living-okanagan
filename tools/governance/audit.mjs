@@ -54,7 +54,10 @@ export function audit(f) {
   const out = [], add = (kind, area, text, fix) => out.push({ kind, area, text, fix }), at = new Map(f.branches.map((b) => [b.name, b])), n0 = () => out.filter((x) => x.kind !== 'verified').length;
   /** says that an area holds, if nothing was found in it */
   const area = (name, ok, body) => { const before = n0(); body((kind, text, fix) => add(kind, name, text, fix)); if (n0() === before && ok) add('verified', name, ok); };
-  const open = f.entries.filter((e) => !e.done), id = (e) => e.id;
+  // In a shallow clone it cannot be told whether a branch's own copy of its entry or main's is the newer one. Of such a workstream
+  // nothing is said: not that it is unfinished, not that it owns a file, not that it lags behind the queue.
+  const unsure = (e) => !!e && at.get(e.branch)?.related === null;
+  const open = f.entries.filter((e) => !e.done && !unsure(e)), id = (e) => e.id;
 
   // ---- main, the branches and the register ----
   /** a branch that is not here may only not have been fetched: GitHub is asked before it is called gone */
@@ -99,7 +102,7 @@ export function audit(f) {
       const branch = /branch `([^`]+)`/.exec(q.authorisation)?.[1], e = f.entries.find((x) => x.branch === branch), b = at.get(branch), life = stages.get(q.id);
       if (q.state === 'complete' && !/^nothing\b/.test(q.waits ?? '')) say('stale', `${q.id} is complete, and still "waits for ${q.waits ?? 'nothing written there'}".`, 'the workstream that did it, or the user, puts "nothing" there.');
       if (q.state === 'complete' && q.mode === 'implementation' && b?.onMain === false && !b.docsOnly) say('conflict', `${q.id} is complete, but ${tick(branch)} is not on main.`, 'an implementation is complete when it is merged.');
-      if (q.state === 'complete' && e && !e.done) say('stale', `${q.id} is complete, but its workstream ${e.id} is "${e.status}".`, `${e.id} says that it is complete, or what is left.`);
+      if (q.state === 'complete' && e && !e.done && !unsure(e)) say('stale', `${q.id} is complete, but its workstream ${e.id} is "${e.status}".`, `${e.id} says that it is complete, or what is left.`);
       if (q.state === 'complete' && !q.result && q.mode === 'implementation') say('missing', `${q.id} is complete without a result.`, 'write what came of it in its section.');
       if (['in_progress', 'review', 'merged'].includes(q.state) && !e) say('missing', `${q.id} is ${q.state}, and no workstream has its branch${branch ? ` ${tick(branch)}` : ''}.`, 'register it, or put the state right.');
       if (['in_progress', 'review'].includes(q.state) && life.merged) say('stale', `${q.id} is ${q.state}, and all of ${tick(branch)} is on main${life.pull ? `, by pull request ${life.pull}` : ''}.`, 'its row says `merged`, with the pull request and the commit. Whether it is complete is the user\'s word.');

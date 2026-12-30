@@ -73,7 +73,7 @@ export async function everything(r) {
   /** what an entry says was checked, held against its branch as it is: whether the review it names still covers the code */
   const checked = (e) => {
     const said = review(e.f.reviewed, `${e.f.owner ?? ''} ${e.f.session ?? ''}`), ref = e.branch && remote(e.branch), there = !!ref && git(top, 'rev-parse', '-q', '--verify', ref) !== null;
-    const known = there && !!said.commit && git(top, 'merge-base', '--is-ancestor', said.commit, ref) !== null, later = known ? zero(git(top, 'diff', '--name-only', '-z', said.commit, ref)).filter((f) => riskOf(f) !== 'docs') : null;
+    const known = there && !!said.commit && git(top, 'merge-base', '--is-ancestor', said.commit, ref) !== null, later = known ? zero(git(top, 'log', '--first-parent', '--no-merges', '--name-only', '--format=', '-z', `${said.commit}..${ref}`)).filter((f) => riskOf(f) !== 'docs') : null; // the branch's own commits since: what came in from main was checked there
     return { tests: !empty(e.f.tests), reviewed: !empty(e.f.reviewed), commit: said.commit, by: said.by, self: said.self, covers: !said.commit ? false : !there ? null : known && later.length === 0 };
   };
   const heads = git(top, 'ls-remote', '--heads', 'origin')?.split('\n').map((l) => l.split('refs/heads/')[1]).filter(Boolean) ?? null;

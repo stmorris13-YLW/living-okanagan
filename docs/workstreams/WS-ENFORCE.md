@@ -11,7 +11,7 @@
 | Interfaces | the row Reviewed of a workstream's entry, which now names a commit; the queue's states, which gain `merged`; what `npm run governance` reports, and its `--json` |
 | On main | none |
 | Kind | new |
-| Queue item | none: how work is done, not the map, as Q017 was. The user's request is its authorisation |
+| Queue item | none: how work is done, not the map. The user's request is its authorisation |
 | Authorisation | the user, 29 December 2026: Governance v2, enforcement and reconciliation, and after the assessment "Approved, with four conditions. Proceed with WS-ENFORCE", in this order: registration, the enforcement fixes, audit and reconciliation fixes, configuration, tests, independent review, a draft pull request and the handover. The conditions: the seven product P0 items in progress do not block this, and are neither changed nor given another priority; of the files WS-GOVERNANCE owns, exactly `docs/WORKTREE-PROTOCOL.md` and `.claude/hooks/lib/repo.mjs` may be changed; merged items stay "merged, awaiting acceptance" until the user accepts them, with one report of them, and none is marked complete; the strict check goes into the repository's file with the exact change to make on GitHub written down, and GitHub's own settings are not touched. Not: a merge, closing an issue, a deployment, deleting a branch, declaring anything accepted |
 | Session | "Governance v2", `session_01VtiR9SpAFSD5dYkQBbatH6` |
 | Worktree | the session's own container |

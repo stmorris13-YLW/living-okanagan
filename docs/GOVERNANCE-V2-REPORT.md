@@ -1,0 +1,85 @@
+# Governance v2: what was found, changed and left (29 December 2026)
+
+The record of WS-ENFORCE, as of main at `a6d43b9`. It is a report of one day and is not kept up to date: `npm run governance` and its `acceptance` and `branches` say how things stand now. Nothing here was merged, accepted, closed or deleted.
+
+## What is enforced now, and was not
+
+| Before | Now | Held by |
+|---|---|---|
+| Any words in the row Reviewed passed. WS-HARDENING and WS-REACH both recorded that their last commit was not read by the reviewer, and both merged | The row names the commit that was read and who read it. Code changed after it, no commit, a commit that is not on the branch, or the builder as reviewer: the pull request does not pass. Documents may change after, and the check says so | `tools/governance/check.mjs`; 7 tests, and one in a real repository that walks each way round it |
+| A merged item stayed `review` or was called `complete`; nothing kept a merge apart from the user's acceptance | The queue's `merged`. The audit finds a row that is behind a merge, and a row that says `merged` when the branch is not on main. No program sets `complete` | `tools/governance/audit.mjs` (`lifecycle`); `npm run governance -- acceptance` |
+| A workstream's entry went on waiting for a merge that had happened | The audit finds it, with the pull request and commit | `audit.mjs` |
+| In a shallow clone the audit reported 3 conflicts and 17 questions that were not so | It says there only what is certain; the rest is "could not be looked up", and `--strict` fails on it. The same audit in a shallow and a whole clone of this repository: the shallow one says nothing the whole one does not | `tools/governance/facts.mjs`, `audit.mjs`; a test that clones both ways |
+| `ec19c44a2e`, a map's name, was read as the holder of the map-release role | A role is held only by the workstream its row begins with | `.claude/hooks/lib/repo.mjs` (`holder`) |
+| An issue was compared with the first queue item that named it, and only the first issue of an item was read | An issue follows what its title names: a backlog item or a queue item. All of an item's issues are read | `audit.mjs`, `facts.mjs` |
+| `main` took a pull request whose checks ran on an older main, when merged by hand | The ruleset file asks for a branch that holds all of main. **Not yet so on GitHub**: the owner's step, below | `.github/rulesets/main.json`; the audit reports the difference until it is made |
+| A `tiles.env` without a checksum would pass the audit | It is a conflict | `audit.mjs` |
+
+## Records brought in step
+
+| Record | Change | Evidence |
+|---|---|---|
+| `docs/WORK-QUEUE.md`, Q050 to Q081 but Q060, and Q083, in all 32; and Q060 | `review` to `merged`, with the last pull request of the branch and its commit under "Waits for". None is `complete` | each branch is wholly on main: pull requests 73 (`fac05c4`), 65 (`d823029`), 71 (`eeb71d2`), 77 (`7ca2bb9`), 87 (`a6d43b9`), 85 (`ee482ff`) |
+| `docs/WORK-QUEUE.md`, Q026 | its row lacked the last cell; now "nothing" | it is `complete` |
+| WS-ACKNOWLEDGE, WS-CHANGELOG, WS-FIRES, WS-PLAY, WS-RECORDS, WS-REACH | "On main" names the pull request and the commit; "Next action" no longer waits for the merge, and keeps what it said before in quotation marks. Status is unchanged: none is complete | pull requests 66 (`b5350b9`), 86 (`4d49362`), 68 (`fdacce2`), 75 (`bf840c4`), 62 (`c881a49`), 87 (`a6d43b9`), each merged |
+
+These six entries belong to other workstreams. They were changed on the user's request of 29 December 2026 to bring workstream records up to date where evidence supports it, in those two rows only.
+
+## Left as they are, for the user
+
+| What | Why it was left |
+|---|---|
+| **33 items merged, not accepted** | Only the user accepts. `npm run governance -- acceptance` lists them by pull request. For 19 of them (pull request 73) the review that is recorded names `2499bd9`, and the branch's code changed after it; for the other 14 the review names no commit, which nothing asked for when they were written |
+| **Issues 9, 10 and 13 are closed**, and the backlog has MAP-010 `proposed`, MAP-049 and MAP-057 `in_progress` | One of the two is wrong for each, and neither is this workstream's to change. Issues 11 and 12 are open and MAP-050 and MAP-051 are in progress: those agree. Q002, the assessment of all three, is rightly complete |
+| **The backlog says "All are `proposed`"** above an index in which 17 are in progress | The backlog's statuses were not to be touched |
+| **Q040 to Q049 are complete, WS-DISCOVERY is "active"** | Its entry is its own, and it has later work |
+| **WS-SHOREFIXES** still says "On main: none" on main | `claude/shore-trial` already holds its entry brought up to date, as complete. Changing it here would clash with that branch |
+| **16 workstreams whose work is all on main and that are not complete** | "That its commits are on main does not say so": the user, or each workstream, says whether the task is finished |
+| **WS-TOOLS has no complete handover** | It is active, on its own branch |
+| **The register's "Where things stand"** has `claude/magical-brahmagupta-rc30dv` at `b8f8f88`; it is at `dfce4ae` | A dated table; read it as of its date |
+
+## Branch inventory
+
+69 branches beside `main`, and this one. From `npm run governance -- branches`:
+
+| Class | Number | |
+|---|---|---|
+| Merged and retained | 62 | every commit is on main |
+| Active | 3 | `claude/youthful-volta-ir1d8a` (WS-TOOLS, 5 commits), `claude/shore-trial` (WS-SHORETRIAL, 2 commits, documents only), and this branch |
+| Awaiting integration | 1 | `claude/four-areas-sources` (WS-FOURAREAS, 1 commit; Q082) |
+| Recovery/archive | 3 | `tiles`, `satellites`, `archive/recovered-work` |
+
+**Three branches hold work that main lacks, and stay as they are**: `claude/youthful-volta-ir1d8a`, `claude/four-areas-sources`, `claude/shore-trial`. Nothing was reset, merged, picked or deleted on them.
+
+**A proposal, and no permission:** for 46 of the 62 merged branches nothing speaks against deleting them: every commit is on main, no pull request is open, and the workstream is finished or there is none. The command lists them by name. The other 16 belong to workstreams that are not complete (the paused ones, those awaiting acceptance, and WS-GOVERNANCE) and are not proposed. No branch is deleted by any program here, and the policy stands: age says nothing, no class is a reason, and only the user deletes a branch, for that branch by name.
+
+## What only the owner can do
+
+1. **Switch on "Require branches to be up to date before merging"** for `main`: the four steps in [DEPLOY.md](DEPLOY.md#protecting-main-and-tiles), after this work is merged. Until then the audit reports that GitHub's rule differs from the file. Mind its cost, written there: bringing main into an approved pull request undoes the approval.
+2. **Merge this pull request by hand.** It changes the checks and the rules, so `auto-merge` leaves it.
+3. **Accept, or not, the 33 merged items.**
+4. **Say which is right** for issues 9, 10 and 13.
+
+## What this makes possible, and what it does not
+
+A program can now ask, and get an answer that does not depend on what an agent says of itself:
+
+| Question | Where |
+|---|---|
+| Is this work authorised, registered, and whose is it? | `check`, as before |
+| Whose files does it change? | `check`, as before |
+| Was it reviewed by another, and does that review cover the code as it is? | `handover --json`: `review.covers`, `review.changedSince` |
+| Is it merged? Is it accepted? | `acceptance --json`: `merged`, `accepted`, `stage` |
+| Which branches hold work, and which could go? | `branches --json`: `work`, `candidate` |
+| Can I trust what the audit says here? | `--strict`, which fails while anything conflicts or could not be looked up |
+
+What stays with a person, and should: the yes to the work, the merge, the acceptance, deleting a branch, and GitHub's settings.
+
+What no program here can tell, still: that the reviewer named really was another, that a test was really run, that somebody really looked. A row is a signature, not a proof. An agent on the owner's own computer with the owner's login still looks like the owner.
+
+What would be worth doing next, in this order:
+
+1. **A reviewer that signs for itself.** Today the builder writes the row Reviewed. A review left by the reviewer where the builder cannot write it, for instance as a check run on the reviewed commit, would turn the signature into evidence.
+2. **The hooks' own reading of the register in a shallow clone.** The session-start report and the guard still read a branch's own copy of an entry where main's is newer, and call a branch that shares no history with main "shallow". They are WS-GOVERNANCE's files and were not part of this.
+3. **The checks' own blind spots**: no browser runs in them. One fixed view, drawn and compared, would move a first part of "seen working" from a person to a program.
+4. **Acceptance as a record with a date**, beside the queue's one word, so that what was accepted, on which commit, can be read later.
