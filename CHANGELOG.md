@@ -12,6 +12,11 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
   our own reading, and the page says so.
 - **Engine, for any city:** `static/city/play.json`. Without it a city looks as before. The camera can come closer than it did, where it is asked to.
 
+### Sources for landmarks in four more areas (29 December 2026)
+
+- **35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley name a source.**
+- **Three cards are put right by them**: the first phase of the Mission Creek Greenway was completed in 1998, not 1997; Bertram Creek's beaches are pebbly; Gyro Beach has a second zipline, over the water.
+
 ### Sources for landmarks downtown (29 December 2026)
 
 - **Ten landmarks downtown and on its waterfront name a source.** For four parks it is the City's open data. Then so did the playground, the water park and the beach of City Park, the Kelowna Curling Club, and the playgrounds and the water park of Rutland.

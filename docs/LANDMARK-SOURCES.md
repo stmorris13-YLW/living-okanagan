@@ -24,8 +24,22 @@ All read on 29 December 2026. Okanagan Family Fun is a local guide by a mother w
 | Ben Lee Waterpark | [Okanagan Family Fun](https://okanaganfamilyfun.com/the-best-water-parks-splash-pads-and-spray-parks-in-the-okanagan/), its list of water parks | a water park at 900 Houghton Road, improved in 2026. Not on it: the day, 2 May 2026, and what is new, which are on a page of the City that was not opened |
 | Ben Lee Park playground | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/ben-lee-park/), page of 6 September 2025 | an accessible playground with an accessible swing. It does not speak of a wheelchair |
 | Rutland Centennial Park playground | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/rutland-centennial-park/), page of 9 May 2026 | an accessible playground with a green and red tractor as its main attraction. Not on it: the orchard theme, and the year 2016 |
+| Tugboat Bay Beach | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/tugboat-bay/), page of 25 August 2025 | a sandy beach in Waterfront Park |
+| Rotary Beach | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/rotary-beach-park/), page of 26 August 2025 | a sandy beach with a swimming area and a playground. Not on it: the hours, and that there are no lifeguards |
+| Strathcona Beach | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/strathcona-beach-park/), page of 5 April 2026 | a sandy beach, a playground, washrooms, no lifeguard |
+| Sarsons Beach | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/sarsons-beach-park/), page of 25 August 2025 | a small sandy beach with a swimming area. Not on it: the hours, and that there are no lifeguards |
+| Bertram Creek Beach | [Okanagan Family Fun](https://okanaganfamilyfun.com/things-to-do-in-kelowna-with-kids/), its list for Kelowna | two pebbly beaches, a playground, washrooms. **The card said a sand beach, and was corrected.** Not on it: beach volleyball |
+| Gyro Beach sand soccer, volleyball, playground, zipline | [Okanagan Family Fun](https://okanaganfamilyfun.com/business/boyce-gyro-beach-park/), page of 6 September 2025 | all four. **It counts two ziplines, one of them over the water; the card spoke of one, and was corrected.** Not on it: how many volleyball courts there are, and what the playground has |
+| Bluebird Beach, Cedar Creek Beach; Kinsmen Park, Osprey Park, Fascieux Creek Wetland, Abbott Park, Watt Park, Mappin Court Park, West Avenue Beach Access, Watt Road Beach Access | City of Kelowna, open data, the list "Park" | the name of the park and its address, and nothing of what is there: not the sand or stones of the two beaches. The list has all of Cedar Creek Park as off leash, the card a part of its beach |
+| Jewel Park | the same | the park, spelled "Jewell Park" there. The card keeps "Jewel" until the City's page has been opened |
+| Kelowna Secondary School, KLO Middle School, Raymer Elementary School | City of Kelowna, open data, [the list "School"](https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Planning_and_other/MapServer/15) | the name and address of each |
+| MNP Place | City of Kelowna, open data, business licences at 4105 Gordon Drive | the arena, a fitness centre and a bar and grill. Not in them: the library, and the former name |
+| The three footbridges of the Mission Creek Greenway, the two of the Regional Park, and the two observation decks | City of Kelowna, open data, [the creek survey](https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Environment/MapServer/9), records of 2017 | a bridge or deck within 10 m of each (the layer is called "Modification - SHIM 2013"). The map was drawn from this survey, so it is their source and no second witness. Not in it: the year 2005, nor that they carry the Greenway; and it does not call the third one steel |
+| Mission Creek Greenway | [Regional District, management plan of June 2021](https://www.rdco.com/media/z5mohs4m/21-10-29_missioncreekmp-final_compressed.pdf) | from Lakeshore Road, a first phase completed in 1998 and a second "by 2005". **The card said 1997, and was corrected** |
+| Kokanee spawning channel, Children's Fishing Pond | the same plan | both are there. Not in it: 1988 for the channel |
+| Scenic Canyon Regional Park | [Regional District, parks guide for the summer of 2026](https://www.rdco.com/media/k2mprovu/parks-guide-summer-2026-r14.pdf) | the park, on the upper reaches of the Greenway |
 
-The cards of the four parks lead to the front page of the open data, as the others that name it do; there one looks for "Park". The list was read from [the City's map server](https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Planning_and_other/MapServer/14).
+The cards that name the open data lead to its front page; there one looks for the list named here, for the parks "Park". The list was read from [the City's map server](https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Planning_and_other/MapServer/14).
 
 On the map the playgrounds have the cards of the play parks, which name more sources, from `cities/kelowna/play.json`. For Rutland Centennial Park these include KelownaNow of 29 June 2016 and a page of the City; WS-PLAY read them, not this workstream.
 
@@ -41,4 +55,21 @@ The City's site and that of the Kelowna Museums turn automated reading down, so 
 | Rutland Centennial Hall | <https://www.rutlandparksociety.com/> | that the Rutland Park Society runs it, and what is held there. The site first asks for a check that stops automated reading |
 | Kelowna City Hall | none found | a page of the City that names the building |
 
-The other 59 are not looked for yet: beaches 22, Pandosy 20, Mission 12, Kettle Valley 5.
+The other 24, looked for on 29 December 2026. A page that only says that a park has washrooms was not named for one building of them. The addresses of the City come from a search: nobody here has opened them, and one given before, node/571122, was gone when the user tried it on 30 December 2026.
+
+| Landmark | To open | What to look for |
+|---|---|---|
+| Sutherland Bay Beach and its washrooms, Kinsmen Beach | <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/sutherland-bay-park>, <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/kinsmen-park> | what each has. For Kinsmen, [Okanagan Family Fun](https://okanaganfamilyfun.com/business/kinsmen-park-kelowna/) says that there is no sandy beach; the card speaks of a band of sand |
+| Washrooms of Hot Sands Beach, City Park, Gyro Beach, Rotary Beach, Sarsons Beach and Bertram Creek, and the Waterfront Park concession | <https://www.kelowna.ca/our-community/news-events/news/winter-closures-seasonal-hours-begin-kelowna%E2%80%99s-parks-next-week-0> | which building, and when it is open |
+| Special events washrooms | <https://www.kelowna.ca/sites/files/1/docs/parks-rec/city_park_rental.pdf> | that they are there |
+| Gyro Beach north washrooms, The Apple | <https://www.kelowna.ca/sites/files/1/docs/business/concession-opportunities/waterfront20gyro20city20park20concession20bid202017.pdf> for The Apple and the Waterfront Park concession; for the north washrooms none found | both. For The Apple there is only a visitor's page of 2013 |
+| Jewel Park play train | <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/jewell-park> | the train, and how the park is spelled |
+| Curlew Park playground | <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/curlew-park> | the playground |
+| SOPA Square | <https://www.hdrinc.com/ca/node/6533> | the building |
+| Bertram Creek picnic shelter | <https://storymaps.arcgis.com/stories/5f4b49980cfa4568aba6c64c7c8da19d> | the shelter |
+| Caban, Cristalina Parc | <https://developkelowna.ca/projects/caban>, <https://developkelowna.ca/projects/cristalina-parc> | the buildings; for Cristalina Parc also whether it is a residence for seniors |
+| Movala | <https://smithandandersen.com/work/movala> | the building |
+| Okanagan College | <https://webapps-1.okanagan.bc.ca/misc/oucmemoirs/web-content/chronology.html> | 1969 |
+| Manteo Beach | <https://www.tourismkelowna.com/listing/manteo-at-eldorado-resort/6021/> | whether the beach is open to all |
+| Kettle Valley Legacy site | <https://www.castanet.net/news/Kelowna/441958/Final-phase-of-Kettle-Valley-development-gets-council-approval> | what was decided, and when |
+| Kettle Valley Village Centre | none found | the plan of the neighbourhood. The City's business licences bear out the shops alone |
