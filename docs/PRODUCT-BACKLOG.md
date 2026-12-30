@@ -274,7 +274,7 @@ Accepted when:
 | Value and outcome | People can see what the map can show, switch it on or off, and understand what each layer is, how it is known and how fresh it is. |
 | Scope | One panel for all layers: groups that suit this region, a filter, presets for common purposes, a line on source, basis and freshness for each, and the remembered choice. |
 | Not included | New data layers themselves; uploading one's own layers; editing data; a layer-ordering tool. |
-| What exists today | The Layers panel (key `L`) says under each layer where it comes from, how it is known and how old it is, with every source, its link and licence a press away. It has a filter, presets with Undo, and groups that the city names itself; layers a city does not have can be hidden. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. In Kelowna so far; the other cities keep their list. |
+| What exists today | The Layers panel (key `L`) says under each layer where it comes from, how it is known and how old it is, with every source, its link and licence a press away. It has a filter, presets with Undo, and groups that the city names itself; layers a city does not have can be hidden. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. In Kelowna so far; the other cities keep their list. |
 | Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-03 |
 | Data | Needs each layer's source record and health, which `registry/` and `/api/sources` already hold for feeds. |
 | Technical | Extend `LAYERS` in `web/src/live/layers.ts` within the boundaries Q003 recommends. `LAYERS` is shared by every city: names and groups for this one belong in `city.json`. |
@@ -300,7 +300,7 @@ Accepted when:
 | Value and outcome | Click anything and get the same kind of answer: what it is, what is known, how it is known, how old that is and who says so. |
 | Scope | One panel shape for every kind of feature; a stated order for what a click selects when things overlap; basis, source and age in the same place on each; related actions; what is near. |
 | Not included | New facts about features; editing; comments or reviews by visitors. |
-| What exists today | In Kelowna everything one clicks opens the same card, with one line under the name for how it is known, how old that is and who says so; pressed, it lists every source. What a click selects, and in which order, is in [ARCHITECTURE.md](../ARCHITECTURE.md) and has a test. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Highways, buses between towns, rail trails, airports, cycling routes and watersheds open the same card where they are pressed: built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. The pipes do not, until PD-05 is decided. The other cities keep their cards. |
+| What exists today | In Kelowna everything one clicks opens the same card, with one line under the name for how it is known, how old that is and who says so; pressed, it lists every source. What a click selects, and in which order, is in [ARCHITECTURE.md](../ARCHITECTURE.md) and has a test. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. Highways, buses between towns, rail trails, airports, cycling routes and watersheds open the same card where they are pressed: built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. The pipes do not, until PD-05 is decided. The other cities keep their cards. |
 | Depends on | Hard: MAP-049, MAP-051, MAP-057. Soft: MAP-050. Shared: SI-01, SI-02 |
 | Data | Needs source and basis for baked features, which today are described for the map as a whole and not for each feature. |
 | Technical | **Start from `web/src/ui/place.ts`; do not write another card.** What remains is to bring live things, buildings and overlays to the same structure, and to state the picking order. Text from feeds goes through `textContent`, as now. |
@@ -326,7 +326,7 @@ Accepted when:
 | Value and outcome | People reach a good view quickly and never feel lost. |
 | Scope | Presets by region and theme, north and tilt controls that can be seen, a way back to the last view, a sense of scale and direction. |
 | Not included | Free-flight or first-person modes (MAP-046); recorded flights (MAP-044). |
-| What exists today | Named views in groups by region, a compass that is pressed for north, a scale that follows height and tilt, and Back to the view before a flight. Before that: smooth flights, key `N`, "Look the same way" at highway cameras, ambient mode. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. In Kelowna so far. |
+| What exists today | Named views in groups by region, a compass that is pressed for north, a scale that follows height and tilt, and Back to the view before a flight. Before that: smooth flights, key `N`, "Look the same way" at highway cameras, ambient mode. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. In Kelowna so far. |
 | Depends on | Hard: none. Soft: MAP-010. Shared: SI-01, SI-08 |
 | Data | None beyond the list of views. |
 | Technical | Views live in `city.json`; controls in `web/src/engine/camera.ts` and the tool rail. The number of views is growing with each neighbourhood, so they need grouping. |
@@ -351,7 +351,7 @@ Accepted when:
 | Value and outcome | Residents keep the places they care about and return to them. |
 | Scope | Save a place or a view with a name of one's own; rename, order and remove; export and import as a file. |
 | Not included | Accounts, cloud sync, sharing of personal lists on the server. |
-| What exists today | Views can be saved, renamed, put in order and removed (up to 100, kept in the browser). A card has a Save button: such an entry opens the place by its lasting id, or the view it was saved with once the place is gone. The list can be saved as a file and added on another device. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
+| What exists today | Views can be saved, renamed, put in order and removed (up to 100, kept in the browser). A card has a Save button: such an entry opens the place by its lasting id, or the view it was saved with once the place is gone. The list can be saved as a file and added on another device. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. |
 | Depends on | Hard: none. Soft: MAP-001, MAP-007. Shared: SI-01 |
 | Data | Only the visitor's own browser storage. Nothing personal leaves the device. |
 | Technical | Extends `renderViews()`. Existing saved views must keep working. Saved places need the stable identifiers of MAP-001. |
@@ -376,7 +376,7 @@ Accepted when:
 | Value and outcome | People can answer "how far, how big, how high" on the map. |
 | Scope | Measure along a line, around an area, and the height at a point; metric first; copy the result. |
 | Not included | Survey-grade measurement, legal boundaries, routing distance along roads. |
-| What exists today | Building cards give height and ground elevation. The ruler by the compass measures a distance, an area or the height of the ground, and says how far off that may be; how the limits were checked is in [KELOWNA.md](KELOWNA.md#choices-worth-knowing). Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
+| What exists today | Building cards give height and ground elevation. The ruler by the compass measures a distance, an area or the height of the ground, and says how far off that may be; how the limits were checked is in [KELOWNA.md](KELOWNA.md#choices-worth-knowing). Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. |
 | Depends on | Hard: none. Soft: MAP-051. Shared: SI-01, SI-04 |
 | Data | The heights the map is built from. Their accuracy differs by place (about 10 m grid in most of the valley, finer where a laser survey is used), and this has to be said with the result. |
 | Technical | Uses `en.city.height()` and `en.city.ground()` in the page. Where there is finer ground these answer from it, so test inside and outside such an area. |
@@ -401,7 +401,7 @@ Accepted when:
 | Value and outcome | A link opens what the sender saw: the place, the view, the layers. |
 | Scope | Links that carry view, selected feature, layers, time of day and season preview; a Share button; a good preview title. |
 | Not included | A server-side link shortener; images made for each link. |
-| What exists today | The address carries the view, what is open, the layers, the time of day and the season, and a Share button copies it. Old links still open. Who opens a link sees the sender's layers for that visit and can go back to their own. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. In Kelowna so far. |
+| What exists today | The address carries the view, what is open, the layers, the time of day and the season, and a Share button copies it. Old links still open. Who opens a link sees the sender's layers for that visit and can go back to their own. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. In Kelowna so far. |
 | Depends on | Hard: MAP-001. Soft: MAP-002. Shared: SI-01 |
 | Data | None. |
 | Technical | The present form of the address must keep working. Features need identifiers that survive a map release (MAP-001, MAP-057). |
@@ -654,7 +654,7 @@ Accepted when:
 | Value and outcome | Residents and visitors see which land is protected, by whom, and what can be done there. |
 | Scope | City, regional and provincial parks, protected and conservation areas across the valley, with manager, rules in brief and an official link. |
 | Not included | Trail detail (MAP-019), camping (MAP-023), live closures unless a feed is verified. |
-| What exists today | Parks are drawn and named from OpenStreetMap. Neighbourhood workstreams give cards to parks in their areas. 44 parks of Lake Country and Coldstream have a card that names who looks after them (Q025, by [WS-BATCH](workstreams/WS-BATCH.md), live). 22 of the 25 provincial parks, ecological reserves and protected areas on the map have one that names BC Parks (built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main); Ellison, Kekuli Bay and Campbell-Brown wait for the user. No layer of protected areas. |
+| What exists today | Parks are drawn and named from OpenStreetMap. Neighbourhood workstreams give cards to parks in their areas. 44 parks of Lake Country and Coldstream have a card that names who looks after them (Q025, by [WS-BATCH](workstreams/WS-BATCH.md), live). 22 of the 25 provincial parks, ecological reserves and protected areas on the map have one that names BC Parks (built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026); Ellison, Kekuli Bay and Campbell-Brown wait for the user. No layer of protected areas. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010. Shared: SI-02, SI-03, SI-08. Data: official park boundaries: the Province's answered, terms not read; others not tested |
 | Data | [The report of Q008](DISCOVERY-DATA.md): the Province's open list of local and regional parks covers the region, and names who manages each. Park boundaries in OpenStreetMap and Overture, in use. |
 | Technical | A layer on the MAP-002 foundation and cards in the shared form. One park has one card, whichever workstream wrote it. |
@@ -679,7 +679,7 @@ Accepted when:
 | Value and outcome | People find a beach that suits them: sand or stones, washrooms, dogs, boat launch. |
 | Scope | Finding and comparing public beaches and waterfront access along all lakes in the map, using shapes and facts that exist. |
 | Not included | Drawing Kelowna's beaches, washrooms and launches, which WS-BEACHES does; lifeguard or water-safety advice. |
-| What exists today | Six public beaches of Penticton have a card, each saying what is not known, such as lifeguards and washrooms. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Sudbury Beach waits for the user. WS-BEACHES has cards for ten Kelowna beaches and washrooms on its branch. West Kelowna's 17 public beaches and 2 boat launches have a card each, from the City's own page of each (Q099). Vernon, Coldstream and Kalamalka Lake Park have 10 beaches and 3 launches with a card (Q100). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, live. |
+| What exists today | Six public beaches of Penticton have a card, each saying what is not known, such as lifeguards and washrooms. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. Sudbury Beach waits for the user. In Kelowna 11 beaches and shores and 10 washrooms have a card (WS-BEACHES, on main). West Kelowna's 17 public beaches and 2 boat launches have a card each, from the City's own page of each (Q099). Vernon, Coldstream and Kalamalka Lake Park have 10 beaches and 3 launches with a card (Q100). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, live. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-010, MAP-029, MAP-051. Shared: SI-02, SI-07, SI-08, SI-09. Data: beach facts outside Kelowna: not collected |
 | Data | Facts for beaches outside Kelowna are not collected. Water quality for swimming: see MAP-029. |
 | Technical | A view over facts held by WS-BEACHES; agree on their format with it before starting. |
@@ -829,7 +829,7 @@ Accepted when:
 | Value and outcome | The working landscape is legible: what grows where, and when. |
 | Scope | Crops by field where known, the seasons of an orchard and a vineyard, farm gates and markets. |
 | Not included | Yields, farm finances, anything that identifies a private operator who does not sell to the public. |
-| What exists today | Orchards and vineyards have their own ground and rows. 176 makers of wine, beer, cider and spirits have marks, and so have farmers markets. 40 farm stands of Kelowna, from the City's licences, are a layer; the usual harvest of five fruits stands on their cards and those of markets; the edge of the land kept for farming is a layer; orchards blossom in spring. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. The crop of a field is still not known, and 237 fields that are likely orchards are drawn as vineyards. |
+| What exists today | Orchards and vineyards have their own ground and rows. 176 makers of wine, beer, cider and spirits have marks, and so have farmers markets. 40 farm stands of Kelowna, from the City's licences, are a layer; the usual harvest of five fruits stands on their cards and those of markets; the edge of the land kept for farming is a layer; orchards blossom in spring. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. The crop of a field is still not known, and 237 fields that are likely orchards are drawn as vineyards. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-051. Shared: SI-02, SI-05, SI-07, SI-10. Data: crops by field: not tested |
 | Data | Orchard and vineyard outlines from OpenStreetMap, in use. Crop data by field: leads, not tested. [The assessment](FARMLAND-ASSESSMENT.md) of 30 December 2026: no open source gives the crop of a field, and many orchards of Kelowna are very likely drawn as vineyards; farm gates come first. |
 | Technical | Seasonal looks need the ground shader, shared with five workstreams. |
@@ -878,7 +878,7 @@ Accepted when:
 | Value and outcome | One look answers "what is it like out there": weather, air, lakes, snow, fire and roads. |
 | Scope | A summary of present conditions for the valley, with each figure linked to its instrument on the map and its age shown. |
 | Not included | Forecasts of our own, health or safety advice, replacing official warnings. |
-| What exists today | In Kelowna the Instruments panel (key `I`) is "Conditions now": alerts, wildfires, lightning and highways with their official pages, then what the instruments say, each figure with its age and source; what is late or silent says so. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. The other cities keep the Instruments panel. |
+| What exists today | In Kelowna the Instruments panel (key `I`) is "Conditions now": alerts, wildfires, lightning and highways with their official pages, then what the instruments say, each figure with its age and source; what is late or silent says so. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. The other cities keep the Instruments panel. |
 | Depends on | Hard: MAP-003, MAP-050. Soft: MAP-002, MAP-051. Shared: SI-01 |
 | Data | Feeds already in use: Environment Canada, Water Survey of Canada, provincial snow stations, BC Wildfire Service, DriveBC. |
 | Technical | Extend `web/src/ui/readings.ts`; no second panel. Figures say observed or estimated in the MAP-051 form. |
@@ -904,7 +904,7 @@ Accepted when:
 | Value and outcome | People compare two places: is it warmer in Penticton, clearer in Vernon, snowier at Big White? |
 | Scope | Two or three chosen places side by side: temperature, wind, air, snow, height. |
 | Not included | Property or liveability scores, rankings of communities. |
-| What exists today | Two or three places side by side in the same panel: temperature, wind, air, snow and height, each with the station that speaks for it and how far away that is, or a word that none is near enough. How near is near enough stands in `web/src/live/conditions.ts`. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. In Kelowna so far. |
+| What exists today | Two or three places side by side in the same panel: temperature, wind, air, snow and height, each with the station that speaks for it and how far away that is, or a word that none is near enough. How near is near enough stands in `web/src/live/conditions.ts`. Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. In Kelowna so far. |
 | Depends on | Hard: MAP-026, MAP-051. Soft: MAP-052. Shared: SI-01 |
 | Data | Same feeds as MAP-026. Distance to the nearest station varies and decides how far a figure can be trusted. |
 | Technical | Uses `web/src/live/field.ts`, which already leaves blank what nobody measures. |
@@ -978,7 +978,7 @@ Accepted when:
 | Value and outcome | People see how this year compares with the past, here. |
 | Scope | Long records of temperature, precipitation and snow at stations in the valley, against normal. |
 | Not included | Projections of future climate (MAP-048), attribution of single events. |
-| What exists today | Water gauges have a usual range from 30 years. The panel Conditions gives the usual and the record of the day for four towns, beside the air now, and unfolded the mean temperature of every year from between 1902 and 1909 to 2020. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. [The assessment](CLIMATE-ASSESSMENT.md). |
+| What exists today | Water gauges have a usual range from 30 years. The panel Conditions gives the usual and the record of the day for four towns, beside the air now, and unfolded the mean temperature of every year from between 1902 and 1909 to 2020. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. [The assessment](CLIMATE-ASSESSMENT.md). |
 | Depends on | Hard: none. Soft: MAP-026, MAP-051. Data: climate archive: tested, terms already in use |
 | Data | Environment Canada's climate archive has daily records of Kelowna, Vernon, Penticton and Summerland since 1899 to 1907, each joined from three to five stations; a homogenised series ends in 2020 ([the assessment](CLIMATE-ASSESSMENT.md)). |
 | Technical | Baked files made by a script like `usual.mjs`; no large tables in the page. |
@@ -1075,7 +1075,7 @@ Accepted when:
 | Value and outcome | People understand how the region connects: roads, buses, airports, paths and water. |
 | Scope | One view of all modes with their main nodes and connections between communities. |
 | Not included | Trip planning; live detail that belongs to MAP-035 and MAP-036. |
-| What exists today | Highways, buses between towns in three systems, where a bus runs on a Sunday, rail trails and airports as layers, each with its source and date, and a tour of six stops, "valley-connects". Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Beside them the live buses, aircraft and highway conditions there were. They lie side by side where they share a road, a bus line broken and thicker the more often one goes, with six named nodes and a key that names what is missing: built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. |
+| What exists today | Highways, buses between towns in three systems, where a bus runs on a Sunday, rail trails and airports as layers, each with its source and date, and a tour of six stops, "valley-connects". Built by [WS-TEN](workstreams/WS-TEN.md), live since 29 December 2026. Beside them the live buses, aircraft and highway conditions there were. They lie side by side where they share a road, a bus line broken and thicker the more often one goes, with six named nodes and a key that names what is missing: built by [WS-CLARITY](workstreams/WS-CLARITY.md), live. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-020, MAP-035, MAP-036. Shared: SI-03. Data: intercity services: no source verified |
 | Data | BC Transit, DriveBC and OpenStreetMap, in use. Intercity buses: no usable source, and [the assessment](TRANSPORT-NETWORK.md) says why. The user decided on 29 December 2026 to leave them as a gap that is named. |
 | Technical | A combination of layers that exist, on the MAP-002 foundation. |
@@ -1222,7 +1222,7 @@ Accepted when:
 | Value and outcome | Residents see how green their street is, and which trees stand there. |
 | Scope | Species and size on click where known, canopy cover by neighbourhood, and change if data allows. |
 | Not included | Trees on private lots as individuals, health of single trees. |
-| What exists today | About 24,600 City of Kelowna trees are drawn by species. A press on one opens a card with its kind, its trunk and the year of the record. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. There is no canopy figure. |
+| What exists today | About 24,600 City of Kelowna trees are drawn by species. A press on one opens a card with its kind, its trunk and the year of the record. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. There is no canopy figure. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-015, MAP-052. Shared: SI-02, SI-06, SI-10. Data: trees of other communities: not tested |
 | Data | City of Kelowna trees, in use. Canopy heights used by WS-NORTHEND are CC BY 4.0. Other communities' trees: not tested. [The assessment](STREET-TREES-ASSESSMENT.md) of 30 December 2026: 24,544 of the trees drawn can be joined to the City’s list, without a new map; a trial gives ten neighbourhoods 14% to 26% canopy. |
 | Technical | Trees are drawn in bulk; selecting one needs an index beside the tiles. |
@@ -1271,7 +1271,7 @@ Accepted when:
 | Value and outcome | The change of light and season is a pleasure in itself, and easy to reach. |
 | Scope | Better presentation of light and season controls, golden-hour and night views, seasonal suggestions. |
 | Not included | A full simulated year (MAP-033). |
-| What exists today | Light by name (dawn, noon, golden hour, dusk, night) and by the hour; seasons and weather, each season under the sun of its middle; pairs of both. Orchards bloom from mid April to mid May. A bar says that it is a preview and gives one press back to now. Real sun and moon, night lighting. Golf opens by daylight. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
+| What exists today | Light by name (dawn, noon, golden hour, dusk, night) and by the hour; seasons and weather, each season under the sun of its middle; pairs of both. Orchards bloom from mid April to mid May. A bar says that it is a preview and gives one press back to now. Real sun and moon, night lighting. Golf opens by daylight. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. |
 | Depends on | Hard: none. Soft: MAP-004, MAP-051. Shared: SI-01 |
 | Data | Computed sun and moon, in use. |
 | Technical | Mainly interface and data; the shaders exist. |
@@ -1320,7 +1320,7 @@ Accepted when:
 | Value and outcome | A visitor sits back and sees the valley. |
 | Scope | Authored flights along the lake, the hills and themes; pause, skip and resume; respect for reduced motion. |
 | Not included | Video export; narration (MAP-047). |
-| What exists today | Ambient mode moves between views. A golf course can be flown over hole by hole. Five authored flights stand in Places: down the lake, Kelowna’s shore, the hills, farmland, the ski hills. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
+| What exists today | Ambient mode moves between views. A golf course can be flown over hole by hole. Five authored flights stand in Places: down the lake, Kelowna’s shore, the hills, farmland, the ski hills. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. |
 | Depends on | Hard: none. Soft: MAP-004, MAP-011, MAP-053. Shared: SI-01, SI-12 |
 | Data | None beyond existing views. |
 | Technical | Reuses the camera flight and the tour bar. The path must clear the terrain. |
@@ -1345,7 +1345,7 @@ Accepted when:
 | Value and outcome | People draw a line and see the shape of the land beneath it. |
 | Scope | A profile along a drawn line with heights, lake surface and named features. |
 | Not included | Geology below ground, unless MAP-016 provides it. |
-| What exists today | A line that is measured shows the ground under it: heights, lakes, and how much taller it is drawn than it is. A point on it is a point on the map. Named places along the line are not shown. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
+| What exists today | A line that is measured shows the ground under it: heights, lakes, and how much taller it is drawn than it is. A point on it is a point on the map. Named places along the line are not shown. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. |
 | Depends on | Hard: MAP-006. Soft: MAP-012, MAP-014. Shared: SI-04 |
 | Data | The heights the map is built from; lake depth only where MAP-014 finds a source. |
 | Technical | Shares the line tool of MAP-006 and the heights of MAP-012. |
@@ -1521,7 +1521,7 @@ Accepted when:
 | Value and outcome | People see where the map knows a lot and where it knows little. |
 | Scope | Coverage and confidence by area and layer, on demand; reasons for low confidence. |
 | Not included | A single score for the whole map. |
-| What exists today | Estimates of wind and temperature fade out where nobody measures. For 102 areas the page tells in words, under Places, how much the map knows of six things and how sure it is, with the reason, and of the weather by the stations of the moment. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. Nothing says so by layer. |
+| What exists today | Estimates of wind and temperature fade out where nobody measures. For 102 areas the page tells in words, under Places, how much the map knows of six things and how sure it is, with the reason, and of the weather by the stations of the moment. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. Nothing says so by layer. |
 | Depends on | Hard: MAP-049, MAP-051. Soft: MAP-010, MAP-050. Shared: SI-03, SI-11 |
 | Data | The results of MAP-010. [The assessment](COVERAGE-CONFIDENCE-ASSESSMENT.md) of 30 December 2026: a rule with two answers, how much is known and how sure, tried on 106 of 112 areas. |
 | Technical | A layer in the shape of an area shade or hatching; rules for confidence have to be simple enough to explain. |
@@ -1723,7 +1723,7 @@ Accepted when:
 | Value and outcome | A visitor who has never been here sees what a place really looks like, and can decide whether to go. The model shows where it is; a photograph shows why. |
 | Scope | One openly licensed photograph on the card of a place, with its maker, licence, year where known, and a link to its page. The best-known places of every region first: beaches, viewpoints, trails, museums, wineries. It loads only when a card is opened. |
 | Not included | Photographs of streets, which the [vision](PRODUCT-VISION.md#in-scope-and-not) leaves out; visitors' own pictures; pictures in which a person can be recognised or that point at a private home; galleries; pictures from tourism or business sites without a licence; places on reserve land before their communities have answered (PD-13); the texts of cards (MAP-022); old photographs (MAP-041); pictures made for tours (MAP-047). |
-| What exists today | 20 cards of places have a photograph from Wikimedia Commons, kept with the map, with its maker, licence and year. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. Until then photographs came only with live things, such as the highway cameras. The engine can already show a picture from Wikimedia Commons with its maker and licence, but only for buildings in the records of a map, and this map has no such list. Read from the code of `dde8f55`; four cards were opened on the live site as it was at `0fece56`. Both on 29 December 2026. |
+| What exists today | 20 cards of places have a photograph from Wikimedia Commons, kept with the map, with its maker, licence and year. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. Until then photographs came only with live things, such as the highway cameras. The engine can already show a picture from Wikimedia Commons with its maker and licence, but only for buildings in the records of a map, and this map has no such list. Read from the code of `dde8f55`; four cards were opened on the live site as it was at `0fece56`. Both on 29 December 2026. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-022, MAP-049. Shared: SI-02, SI-08. Data: photographs: a search found them, licences not read file by file |
 | Data | Wikimedia Commons, a lead: on 29 December 2026 a web search found categories for Knox Mountain Park, the Myra Canyon trestles, Mission Hill Winery, the SS Sicamous and the Kettle Valley Steam Railway. The licence differs from file to file, so each is read on its own page. How many of the places have a usable picture is not known. [The assessment](PHOTOGRAPHS-ASSESSMENT.md) of 30 December 2026 read the licences file by file: 471 usable files for 47 places, and a first list of 35, 21 of them looked at. |
 | Technical | Extend `wiki()` in `server/src/main.ts`, which fetches a picture 640 px wide and its credit, and the card in `web/src/ui/place.ts`; no second card. The list of files belongs with the places, so that no map release is needed. The server must fetch only what is on that list. Measure what a picture adds to the 5 GB of traffic a month that the host includes. |
@@ -1750,7 +1750,7 @@ Accepted when:
 | Value and outcome | Someone standing in the valley sees where they are on the map, and what is around them. |
 | Scope | A button that asks for the visitor's position once it is pressed, shows it with how exact it is, flies there, and lists the nearest places with their distance in a straight line. Switched off as easily as on. |
 | Not included | Routes, directions and travel times, which the [vision](PRODUCT-VISION.md#in-scope-and-not) leaves out; following in the background; keeping or sending positions; notices when something is near. |
-| What exists today | The button, a dot with a ring as wide as the position is unsure, and a list of the eight nearest places. Built by [WS-VISITOR](workstreams/WS-VISITOR.md) on 29 December 2026, not yet on main. In Kelowna so far. Tried with a simulated position only, not on a real phone. |
+| What exists today | The button, a dot with a ring as wide as the position is unsure, and a list of the eight nearest places. Built by [WS-VISITOR](workstreams/WS-VISITOR.md), live since 29 December 2026. In Kelowna so far. Tried by the builder with a simulated position only. The user accepted it on 30 December 2026, after trying it ([Q060](WORK-QUEUE.md#q060)); on which phones is not written there. |
 | Depends on | Hard: none. Soft: MAP-001, MAP-008. Shared: SI-01 |
 | Data | None beyond the position the browser gives, which stays in the page. |
 | Technical | The header has to allow the page itself, and nobody else. The view is kept in the page's address and goes into a shared link, and a card asks `/api/near` with its coordinates: neither may carry the visitor's position unasked, so what is near is worked out in the page. A phone indoors can be hundreds of metres out. |
@@ -1777,7 +1777,7 @@ Accepted when:
 | Value and outcome | Visitors find a meal and a bed near what they came to see, and can find the hotel they have booked. |
 | Scope | Restaurants, cafés, hotels, motels, inns and hostels as marks in layers of their own, found by search by name, by kind and by town, each with a card: kind, address, and its own website. A written rule of what is included, the same for all. |
 | Not included | Ratings, reviews, prices, availability, booking, menus, sponsored places or order; holiday homes and rooms in private houses, which would point at a home; general shops; opening hours without a source and date; campgrounds (MAP-023); wineries and breweries, which are there. |
-| What exists today | Wineries, breweries, cideries and campgrounds have marks and cards. 118 hotels, motels, resorts, inns and hostels are a layer, off at first, and can be searched for. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. There are no restaurants. Before, on the live site on 29 December 2026 the search "restaurant" found one thing, a stadium, and "hotel" two: a walkway and the Naramata Inn. |
+| What exists today | Wineries, breweries, cideries and campgrounds have marks and cards. 118 hotels, motels, resorts, inns and hostels are a layer, off at first, and can be searched for. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. There are no restaurants. Before, on the live site on 29 December 2026 the search "restaurant" found one thing, a stadium, and "hotel" two: a walkway and the Naramata Inn. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-022. Shared: SI-02, SI-07. Data: restaurants: not counted or checked; accommodation: an open list, quality not tested |
 | Data | Overture Maps and OpenStreetMap, both in use: how many places to eat and stay they have here, and how many of those have closed, was not counted. The Province's list of HelloBC accommodation has 193 records, in its open "Sites Registry" layer ([what was found](DISCOVERY-DATA.md)); being listed there is a business's choice. [The assessment](EAT-AND-STAY-ASSESSMENT.md) of 30 December 2026: 1,978 in Overture off reserve land, 834 by a strict rule. No source marks what has closed. |
 | Technical | More kinds in the outdoors data, as the makers of wine and beer are. There may be many in the towns: marks need grouping or a distance at which they appear, and search must still put sights first. Closed businesses need a list that somebody keeps. Whether a map release is needed is for the assessment. |
@@ -1804,7 +1804,7 @@ Accepted when:
 | Value and outcome | A visitor takes home a picture of the view they found, and whoever receives it learns that the map exists. |
 | Scope | One button that makes a picture of the view without the controls, in an upright and a wide form, with the name of the place, the date and light shown, the credits, and the address of the map. Saved to the device, or handed to the phone's own share menu. |
 | Not included | Keeping or sending pictures by the server; posting to social networks; printing and sale; film; pictures made for each link (MAP-007); photographs of places (MAP-060); the visitor's own position. |
-| What exists today | Share copies a link to the view (MAP-007). A button by the compass makes a postcard of it, wide or upright, to save or to hand to the phone’s share menu. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet; the user agreed the design on 30 December 2026 ("The postcards look great"); not tried on a real phone. |
+| What exists today | Share copies a link to the view (MAP-007). A button by the compass makes a postcard of it, wide or upright, to save or to hand to the phone’s share menu. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026; the user agreed the design on 30 December 2026 ("The postcards look great") and accepted it that day, after trying it ([Q088](WORK-QUEUE.md#q088)); on which phones is not written there. |
 | Depends on | Hard: none. Soft: MAP-007, MAP-042. Shared: SI-01 |
 | Data | None new. The credits that the sources ask for, OpenStreetMap's above all, have to be on the picture itself. |
 | Technical | The page does not keep its last frame, so the view is drawn once more for the picture. Labels lie over the canvas as page elements and have to be drawn in, or left out. A phone may lack the memory for a large picture: its size follows the device. |
