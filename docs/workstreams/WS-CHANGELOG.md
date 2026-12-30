@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Task | End the merge conflicts in the change log: each change gets a small file of its own, as the register did |
-| Status | active |
+| Status | ready for validation |
 | In short | a file for each change in `docs/changes/`, instead of one shared `CHANGELOG.md` |
 | Branch | `claude/inspiring-keller-v01a43` |
 | Owner | the session `session_01VtiR9Ne1hkzbKJ77JU9foN` |
@@ -18,5 +18,12 @@
 | Agreed shared files | none |
 | Modifies | `CHANGELOG.md` `CONTRIBUTING.md` |
 | Depends on | nothing |
-| Tests | none yet |
-| Next action | build it |
+| Tests | on `a32063b`, 30 December 2026: types; Kelowna 1326 passed, 56 skipped; Boston 940 passed, 25 skipped; Kelowna's page builds. In a throwaway repository, by `git merge-tree`: two branches that add to the top of `CHANGELOG.md` conflict, two with a file each do not, and a branch with an entry in the old list merges with this one. Not run: Boston's build, as no code of the site changed |
+| Next action | the user decides on a pull request |
+| Stopped at | `a32063b` |
+| Done | `docs/changes/` with how to use it; the old list closed, with a pointer at its top; `tests/changes.test.ts`, which holds names, titles and the closed list; two lines in `CONTRIBUTING.md`: where a change is written down, and to look whether it can merge before calling it ready |
+| Not done | the same two lines in `CLAUDE.md`, the protocol and the build skill, which WS-GOVERNANCE owns |
+| Reviewed | nobody but its builder |
+| Defects | none known. Other shared files, such as the queue and `city.json`, can still conflict |
+| Decisions | whether to open a pull request; whether a yes to the work shall also cover its pull request |
+| Ready to integrate | no: the user has not yet said yes to a pull request |
