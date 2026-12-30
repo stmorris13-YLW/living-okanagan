@@ -15,7 +15,7 @@ export function reviewed(e, r) {
   if (!said.form) out.push([`The row Reviewed of ${e.id} is not in its form, so it does not say who, other than its builder, checked it, and of which commit.`, ROW]);
   if (!said.commit) { if (said.form) out.push([`${e.id} does not say which commit was reviewed.`, ROW]); }
   else if (!r?.known) out.push([`The commit that was reviewed (\`${said.commit}\`) is not on this branch.`, 'write the commit that the reviewer read, in backticks.']);
-  else if (r.since.length) out.push([`${r.since.length} ${r.since.length === 1 ? 'file' : 'files'} changed after the commit that was reviewed (\`${said.commit}\`): ${some(r.since)}. The review does not cover ${r.since.length === 1 ? 'it' : 'them'}.`, 'have the change since then reviewed, and write the new commit in the row Reviewed. Only the workstreams\' entries may change after a review.']);
+  else if (r.since.length) out.push([`${r.since.length} ${r.since.length === 1 ? 'file' : 'files'} changed after the commit that was reviewed (\`${said.commit}\`): ${some(r.since)}. The review does not cover ${r.since.length === 1 ? 'it' : 'them'}.`, 'have the change since then reviewed, and write the new commit in the row Reviewed. Only the workstreams\' entries may change after a review. A file in which main and the branch conflicted when main was brought in counts too, however it was settled: bring main in before the review.']);
   else if (r.docs.length && !out.length) out.push([`Other workstreams' entries changed after the review of \`${said.commit}\`, which it still covers: ${some(r.docs)}.`, 'nothing, if they are what they seem. Entries are the one thing that may change after a review.', true]); // the exception, said aloud: a note, never a failure
   return out;
 }

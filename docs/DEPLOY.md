@@ -88,7 +88,7 @@ They are kept in `.github/rulesets/`. To put them on again, or on another reposi
   1. On GitHub: **Settings > Rules > Rulesets > "main: by pull request only"**.
   2. Under **Require status checks to pass**, tick **Require branches to be up to date before merging**. Leave the required check `passed` and everything else as it is.
   3. **Save changes.** Enforcement status stays **Active**, and the bypass list stays empty.
-  4. `npm run governance` then says "protection of main" is verified. Until step 3 it reports that GitHub's rule has `strict_required_status_checks_policy` false, not true: that finding is this step waiting.
+  4. `npm run governance` then says "protection of main" is verified. Until step 3 it reports that GitHub's rule has `strict_required_status_checks_policy` false, not true: that finding is this step waiting. `npm run governance -- audit --strict` exits 1 until then, because it is a conflict between the file and GitHub.
 
   What it costs: after each merge, every other open pull request is behind, and GitHub refuses it until main is brought in and `passed` has run again ("Update branch", or `git merge origin/main` on its branch, which a yes to the work covers). `auto-merge` cannot merge an approved one that is behind, because GitHub refuses it, and shows that as failed. Bringing main in is a push, and a push after the approval undoes the approval: the label `merge-approved` has to be put on again. So with this on, approve a pull request once it holds main, or expect to approve it twice.
 - **An automatic merge still works**, because the workflow merges by pull request like anyone. So does the branch `satellites`, which its workflow overwrites and which is left unprotected for that reason.

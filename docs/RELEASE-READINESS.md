@@ -77,7 +77,7 @@ Beside the above, in the order of "Map release" in the protocol:
 1. The checks run on `main`; `auto-merge` asks for them after its own merges.
 2. Render deploys. `npm run governance` says whether the live site shows the map that `main` names.
 3. The queue's row becomes `merged`, with the pull request and commit, and the workstream's entry says the same.
-4. The user looks, and accepts or says what is to change: `npm run governance -- acceptance` lists what waits, with what levels 2 and 3 recorded for each. Only then is it `complete`.
+4. The user looks, and accepts or says what is to change: `npm run governance -- acceptance` lists what waits, with whether tests are recorded and what the review covers. What was seen on screen is in each entry's row Tests, and is not in that list. Only then is it `complete`.
 
 ## What no program here can tell
 

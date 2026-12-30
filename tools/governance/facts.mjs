@@ -33,15 +33,18 @@ export const backlog = (text) => new Map(table(text ?? '').map((r) => [/^\[?(MAP
 export const standing = (text) => table(section(text, 'Where things stand')).map(([b, sha]) => ({ branch: ticked(b)[0], sha: ticked(sha)[0] })).filter((x) => x.branch && /^[0-9a-f]{7,40}$/.test(x.sha ?? ''));
 export const recorded = (text) => new Map(table(section(text, 'Branches that no workstream has')).filter((r) => /^`/.test(r[0])).map(([b, cls, why]) => [ticked(b)[0], { class: cls, why }]));
 
-const names = (top, a, b) => zero(git(top, 'diff', '--no-renames', '--name-only', '-z', a, b)); // a file moved is one taken away and one added
+/** The files that differ between two commits. A file moved is one taken away and one added; a submodule counts whatever its settings say.
+ *  Where git gives no answer (the list is too long for it, or it takes too long) that is no "nothing changed": it stops here. */
+const names = (top, a, b) => { const out = git(top, 'diff', '--no-renames', '--ignore-submodules=none', '--name-only', '-z', a, b); if (out === null) throw new Error(`git could not list what changed between ${a} and ${b}, so nothing can be said of it.`); return zero(out); };
 /** The files that a branch itself changed after `rev`, a commit on it, up to `head`. What came in from `main` since is not the
  *  branch's change, and was checked where it was made: so `rev` is first joined with the main that `head` holds, as git joins
  *  them by itself, and `head` is held against that. Whatever differs was done on the branch: a file added, taken out again or
  *  moved, one brought in from another branch, a conflict settled by hand, and a join that kept the branch's side where main had
  *  moved on. Null: it cannot be told here. */
+const NOTHING = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'; // the empty tree: no .gitattributes of the branch's own says how its files are joined
 export function changedAfter(top, main, rev, head) {
   const now = git(top, 'merge-base', main, head); if (!now || git(top, 'merge-base', '--is-ancestor', rev, head) === null) return null;
-  let joined, clash = false; try { joined = execFileSync('git', ['merge-tree', '--write-tree', '--name-only', '--no-messages', rev, now], { cwd: top, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { clash = e.status === 1; joined = clash ? String(e.stdout ?? '') : ''; } // 1: it conflicts, and the tree holds both sides
+  let joined, clash = false; try { joined = execFileSync('git', [`--attr-source=${NOTHING}`, 'merge-tree', '--write-tree', '--name-only', '--no-messages', rev, now], { cwd: top, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { clash = e.status === 1; joined = clash ? String(e.stdout ?? '') : ''; } // 1: it conflicts, and the tree holds both sides
   // Where the two conflict, however it was settled, somebody chose: every such file counts, whatever the tree shows of it
   const [tree, ...rest] = joined.split('\n'), end = rest.indexOf(''), fought = clash ? rest.slice(0, end < 0 ? rest.length : end).filter(Boolean) : [];
   return /^[0-9a-f]{40,64}$/.test(tree) ? [...new Set([...names(top, tree, head), ...fought])].sort() : null;
@@ -91,7 +94,7 @@ export async function everything(r) {
     const files = d.base && ahead ? zero(git(top, 'diff', '--name-only', '-z', d.base, sha)) : [];
     // joined in another shape, as by a squash: merging it would change nothing
     const same = ahead > 0 && lines(git(top, 'merge-tree', '--write-tree', main, sha))[0] === tree;
-    return { name, sha, date, related: d.base ? true : all.some((c) => cut.has(c)) ? null : false, ahead, behind: d.behind, onMain: ahead === 0 || same, fresh: ahead === 0 && first.has(sha), docsOnly: ahead > 0 && files.length > 0 && files.every((f) => riskOf(f) === 'docs'), entryOnly: ahead > 0 && files.length > 0 && files.every(words) };
+    return { name, sha, date, related: d.base ? true : all.some((c) => cut.has(c)) ? null : false, ahead, behind: r.shallow ? null : d.behind, onMain: ahead === 0 || same, fresh: ahead === 0 && first.has(sha), docsOnly: ahead > 0 && files.length > 0 && files.every((f) => riskOf(f) === 'docs'), entryOnly: ahead > 0 && files.length > 0 && files.every(words) };
   });
   /** What an entry says was checked, held against its branch by the rule that `check` goes by. A merged branch is looked at as it
    *  was when it merged: the pull request's merge commit has main before it as its first parent, and the branch as its second. */
