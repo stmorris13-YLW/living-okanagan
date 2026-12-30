@@ -23,7 +23,7 @@ export function handover(c) {
     task: { id: row('Queue item'), objective: row('Task'), authorisation: row('Authorisation') }, workstream: c.entry?.id ?? null, status: row('Status'), agent: { owner: row('Owner'), session: row('Session') },
     branch: c.branch, commit: c.head, base: c.base, ahead: c.ahead, behind: c.behind, describes: c.stopped ?? null, changedSince: c.since, uncommitted: c.unsaved, files: c.files, risk: classify(c.files).map((k) => k.risk),
     // what the builder ran, and what another checked: the second counts only for the commit it names, and only while no code changed after it
-    review: c.entry ? { ...review(row('Reviewed') ?? '', `${row('Owner') ?? ''} ${row('Session') ?? ''}`), onBranch: c.review.known, changedSince: c.review.since, covers: reviewed(c.entry, c.review).every(([t]) => /^Documents changed/.test(t)) && !!c.review.commit } : null,
+    review: c.entry ? { ...review(row('Reviewed') ?? '', `${row('Owner') ?? ''} ${row('Session') ?? ''}`), onBranch: c.review.known, changedSince: c.review.since, covers: !!c.review.commit && reviewed(c.entry, c.review).every(([, , note]) => note) } : null,
     done: row('Done'), notDone: row('Not done'), tests: row('Tests'), reviewed: row('Reviewed'), defects: row('Defects') ?? row('Risks'), dependsOn: row('Depends on'), interfaces: row('Interfaces'), decisions: row('Decisions'), readyToIntegrate: row('Ready to integrate'), nextAction: row('Next action'),
   };
 }

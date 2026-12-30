@@ -22,7 +22,7 @@
 | Stopped at | `commit` that these last rows and Tests describe |
 | Done | what works now |
 | Not done | what was asked for and does not yet, or "none" |
-| Reviewed | who or what other than its builder checked it, and what came out |
+| Reviewed | `commit` that was read, by who or what other than its builder: what came out. Or "none yet" |
 | Defects | faults that are known, or "none known" |
 | Decisions | what the user has to decide, or "none" |
 | Ready to integrate | no, and why; or yes |

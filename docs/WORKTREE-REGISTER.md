@@ -37,7 +37,7 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 | Integration owner | nobody, since 29 December 2026. WS-SILVERSTAR had it last, for the release of 26 December, which is done. The user names the next one when there is something to join. Merging to main stays with the user, on GitHub |
 | Map-release owner | nobody, since 30 December 2026. WS-HAIRLINES had it last, for roads without hairlines, live with the map `ec19c44a2e`. The user names the next one for one release at a time. Each release still needs the user's yes, and only the user merges it to main |
 
-To give a role to a workstream, put its ID here in backticks. With nobody in it, write the word without backticks: the hooks then let no session join branches or change the released map.
+To give a role to a workstream, begin the row with its ID in backticks. With nobody in it, begin with the word: the hooks then let no session join branches or change the released map. Only what the row begins with counts; a map or a workstream named later in it, as above, holds nothing.
 
 Where a role says that the user merges to main, they press Merge, or add the label `merge-approved` themselves: the workflow `auto-merge` then does it once the checks pass, except what it leaves to be merged by hand (the
 user's decision, 25 December 2026; the label since their request of 29 December). See "Integration" in the protocol.

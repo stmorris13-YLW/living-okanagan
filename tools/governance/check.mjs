@@ -9,7 +9,7 @@ export const overlap = (a, b) => a === b || matches(a, b) || matches(b, a);
 /** Whether a row records the user's yes: who, when, and to what */
 export const recorded = (s) => !empty(s) && /\buser\b/i.test(s) && /\b20\d\d\b/.test(s) && s.trim().length > 40;
 const ROW = 'write the row Reviewed as "`commit`, by <who, other than the builder>: <what came out>".';
-/** What is wrong with a review that is written down: [text, what to do]. `r` is what git knows of the commit it names */
+/** What is wrong with a review that is written down: [text, what to do, whether it is only a note]. `r` is what git knows of the commit it names */
 export function reviewed(e, r) {
   const said = review(e.f.reviewed, `${e.f.owner ?? ''} ${e.f.session ?? ''}`), out = [];
   if (said.self) out.push([`${e.id} names its builder as the one who checked it${said.by ? ` ("${said.by}")` : ''}: what the builder ran belongs in the row Tests.`, `have someone or something else check it. ${ROW}`]);
@@ -17,7 +17,7 @@ export function reviewed(e, r) {
   if (!said.commit) out.push([`${e.id} does not say which commit was reviewed, so nothing shows whether the review covers the code as it is.`, ROW]);
   else if (!r?.known) out.push([`The commit that was reviewed (\`${said.commit}\`) is not on this branch.`, 'write the commit that the reviewer read, in backticks.']);
   else if (r.since.length) out.push([`${r.since.length} ${r.since.length === 1 ? 'file' : 'files'} changed after the commit that was reviewed (\`${said.commit}\`): ${some(r.since)}. The review does not cover them.`, 'have the change since then reviewed, and write the new commit in the row Reviewed. Only documents may change after a review.']);
-  else if (r.docs.length && !out.length) out.push([`Documents changed after the review of \`${said.commit}\`, which it still covers, because they are documents only: ${some(r.docs)}.`, 'nothing, if they are what they seem. The rules and the hooks are not documents in this sense.']);
+  else if (r.docs.length && !out.length) out.push([`Documents changed after the review of \`${said.commit}\`, which it still covers, because they are documents only: ${some(r.docs)}.`, 'nothing, if they are what they seem. The rules and the hooks are not documents in this sense.', true]); // the exception, said aloud: a note, never a failure
   return out;
 }
 const YES = ['authorised', 'in_progress', 'review', 'merged', 'complete'];
@@ -61,7 +61,7 @@ export function check(c, { pr = false } = {}) {
     const grave = classes.filter((k) => k.review), what = grave.map((k) => `${k.what} (${some(k.files, 2)})`).join('; ');
     if (grave.length && empty(e.f.reviewed)) add(e.transition ? 'warn' : late, 'validated', `This changes ${what}, and nobody but its builder is said to have checked it.`, 'have a second agent or a person read it, or compare what it makes with what was there before, and write the commit that was read, who read it and the result in the row Reviewed.');
     // A review counts for the commit that was read, and for nothing after it. Where none is required it is still held to that, as a note
-    else if (!docsOnly && !empty(e.f.reviewed)) for (const [text, fix] of reviewed(e, c.review)) add(e.transition || !grave.length ? 'warn' : late, 'reviewed', grave.length ? `${text} This changes ${what}.` : text, fix);
+    else if (!docsOnly && !empty(e.f.reviewed)) for (const [text, fix, note] of reviewed(e, c.review)) add(note || e.transition || !grave.length ? 'warn' : late, 'reviewed', grave.length && !note ? `${text} This changes ${what}.` : text, fix);
     if (classes.some((k) => k.risk === 'feature') && empty(e.f.tests) === false && !/\b(look|looked|screen|seen|browser|picture|pictures|chromium)\b/i.test(`${e.f.tests} ${e.f.reviewed ?? ''}`)) add('warn', 'validated', 'This changes what visitors see, and no look on screen is recorded.', 'look at it, and say in the row Tests what you saw and what you did not look at.');
 
     for (const o of c.entries) if (o.branch !== c.branch && !o.done) for (const p of e.owns) { const q = o.owns.find((x) => overlap(p, x)); if (q) add('error', 'ownership', `${e.id} and ${o.id} both own \`${p}\`${q === p ? '' : ` (\`${q}\`)`}.`, 'ask the user which of them it is, and correct the other.'); }

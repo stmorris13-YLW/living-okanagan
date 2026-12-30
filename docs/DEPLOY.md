@@ -78,13 +78,19 @@ They are kept in `.github/rulesets/`. To put them on again, or on another reposi
 
 | File | What it does | What it is for |
 |---|---|---|
-| `main.json` | changes only by pull request; the check `passed` has to succeed; merge commits only; no forced push; no deletion; no exception for anyone | the live site gets nothing that was not checked, and history stays |
+| `main.json` | changes only by pull request; the check `passed` has to succeed, on a branch that holds all of main; merge commits only; no forced push; no deletion; no exception for anyone | the live site gets nothing that was not checked, and history stays |
 | `tiles.json` | no forced push, no deletion | live sites download older maps from there |
 
 - **Import `main.json` only when the check `passed` is on `main`.** It came with the governance checks. Before that no pull request has it, and none could be merged.
 - **No approving review is asked for.** Everything here is opened under the owner's name, and GitHub lets nobody approve their own pull request: one required review would stop all merging. The label `merge-approved` takes its place, and
   `auto-merge` looks at who put it on. If a second person joins, ask for one review.
-- **"Require branches to be up to date" is off.** `auto-merge` makes sure itself that the checks ran with main as it is. For merges by hand, GitHub shows when a branch is behind: press "Update branch" first.
+- **"Require branches to be up to date before merging" is on in `main.json`** (`strict_required_status_checks_policy: true`), since 29 December 2026, on the user's decision. Until then only `auto-merge` made sure that the checks ran with main as it is, and a merge by hand could put live a combination that nobody had tested. A file here changes nothing on GitHub: **the owner switches it on there**, once, by hand:
+  1. On GitHub: **Settings > Rules > Rulesets > "main: by pull request only"**.
+  2. Under **Require status checks to pass**, tick **Require branches to be up to date before merging**. Leave the required check `passed` and everything else as it is.
+  3. **Save changes.** Enforcement status stays **Active**, and the bypass list stays empty.
+  4. `npm run governance` then says "protection of main" is verified. Until step 3 it reports that GitHub's rule has `strict_required_status_checks_policy` false, not true: that finding is this step waiting.
+
+  What it costs: after each merge, every other open pull request is behind, and GitHub refuses it until main is brought in and `passed` has run again ("Update branch", or `git merge origin/main` on its branch, which a yes to the work covers). `auto-merge` cannot merge an approved one that is behind, because GitHub refuses it, and shows that as failed. Bringing main in is a push, and a push after the approval undoes the approval: the label `merge-approved` has to be put on again. So with this on, approve a pull request once it holds main, or expect to approve it twice.
 - **An automatic merge still works**, because the workflow merges by pull request like anyone. So does the branch `satellites`, which its workflow overwrites and which is left unprotected for that reason.
 - **It cannot tell an agent from the owner.** An agent that merges under the owner's name gets through once the checks pass. The hooks stop Claude Code from that; for others it is a rule, and it shows in the pull request's record.
 - **To take a change back**, press Revert on its pull request and merge that when `passed` is green: it needs no workstream.
