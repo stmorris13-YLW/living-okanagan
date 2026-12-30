@@ -8,16 +8,16 @@ export const overlap = (a, b) => a === b || matches(a, b) || matches(b, a);
 
 /** Whether a row records the user's yes: who, when, and to what */
 export const recorded = (s) => !empty(s) && /\buser\b/i.test(s) && /\b20\d\d\b/.test(s) && s.trim().length > 40;
-const ROW = 'write the row Reviewed as "`commit`, by <a second agent, the user, a person, or a comparison by a program>: <what came out>".';
+const ROW = 'write the row Reviewed as "`commit`, by <a second agent, another session, a reviewer, the user, a person, or a program>: <what came out>".';
 /** What is wrong with a review that is written down: [text, what to do, whether it is only a note]. `r` is what git knows of the commit it names */
 export function reviewed(e, r) {
   const said = review(e.f.reviewed, `${e.f.owner ?? ''} ${e.f.session ?? ''}`), out = [];
   if (said.self) out.push([`${e.id} names its builder as the one who checked it${said.by ? ` ("${said.by}")` : ''}: what the builder ran belongs in the row Tests.`, `have someone or something else check it. ${ROW}`]);
-  else if (!said.other) out.push([`${e.id} does not say who, other than its builder, checked it${said.by ? `: "${said.by}" names neither a second agent, a person nor a comparison by a program` : ''}.`, ROW]);
+  else if (!said.other) out.push([`${e.id} does not say who, other than its builder, checked it${said.by ? `: "${said.by}" does not begin by naming a second agent, another session, a reviewer, the user, a person or a program` : ''}.`, ROW]);
   if (!said.commit) out.push([`${e.id} does not say which commit was reviewed, so nothing shows whether the review covers the code as it is.`, ROW]);
   else if (!r?.known) out.push([`The commit that was reviewed (\`${said.commit}\`) is not on this branch.`, 'write the commit that the reviewer read, in backticks.']);
-  else if (r.since.length) out.push([`${r.since.length} ${r.since.length === 1 ? 'file' : 'files'} changed after the commit that was reviewed (\`${said.commit}\`): ${some(r.since)}. The review does not cover them.`, 'have the change since then reviewed, and write the new commit in the row Reviewed. Only words and pictures may change after a review.']);
-  else if (r.docs.length && !out.length) out.push([`Documents changed after the review of \`${said.commit}\`, which it still covers, because they are documents only: ${some(r.docs)}.`, 'nothing, if they are what they seem. The rules, the hooks, the register and whatever a program runs are not documents in this sense.', true]); // the exception, said aloud: a note, never a failure
+  else if (r.since.length) out.push([`${r.since.length} ${r.since.length === 1 ? 'file' : 'files'} changed after the commit that was reviewed (\`${said.commit}\`): ${some(r.since)}. The review does not cover them.`, 'have the change since then reviewed, and write the new commit in the row Reviewed. Only the workstreams\' entries may change after a review.']);
+  else if (r.docs.length && !out.length) out.push([`Other workstreams' entries changed after the review of \`${said.commit}\`, which it still covers: ${some(r.docs)}.`, 'nothing, if they are what they seem. Entries are the one thing that may change after a review.', true]); // the exception, said aloud: a note, never a failure
   return out;
 }
 const YES = ['authorised', 'in_progress', 'review', 'merged', 'complete'];
@@ -54,7 +54,7 @@ export function check(c, { pr = false } = {}) {
     if (lacks.length) add(e.transition ? 'warn' : late, 'handover', `${e.id} has no complete handover: ${lacks.join(', ')} ${lacks.length > 1 ? 'are' : 'is'} missing.`, `fill in the rows that ${WORKSTREAMS}/TEMPLATE.md lists for stopping.`);
     if (!lacks.includes('Stopped at')) {
       if (!c.known) add(late, 'handover', `The commit under "Stopped at" (${e.f['stopped at']}) is not on this branch.`, 'write the commit that the handover describes, in backticks.');
-      else if (c.since.length) add(late, 'handover', `${c.since.length} files changed after the commit that the handover and its tests describe: ${some(c.since)}.`, 'check again what those changes concern, then bring Tests, Done and "Stopped at" up to date.');
+      else if (c.since.length) add(late, 'handover', `${c.since.length} ${c.since.length === 1 ? 'file' : 'files'} changed after the commit that the handover and its tests describe: ${some(c.since)}.`, 'check again what those changes concern, then bring Tests, Done and "Stopped at" up to date.');
     }
     if (pr && /^no\b/i.test(e.f['ready to integrate'] ?? '')) add('warn', 'handover', `${e.id} says it is not ready to integrate: ${e.f['ready to integrate']}`, 'keep the pull request a draft until it is.');
 

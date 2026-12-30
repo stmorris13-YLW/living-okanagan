@@ -9,8 +9,8 @@ A green check says that the programs ran. It does not say that the change is rig
 
 | Level | What it means | What shows it | Who may say so |
 |---|---|---|---|
-| 1. The checks passed | the programs that run on every pull request ran, and none failed | the check `passed` on GitHub, for the commit that would merge, on a branch that holds all of main | GitHub. Nobody writes it down by hand |
-| 2. Verified | beyond the checks, what the change's class of risk asks for was run, and someone other than the builder read it | the rows Tests and Reviewed of the workstream's entry, each naming the commit it counts for; `npm run governance -- check --pr` holds them against the branch | the builder, for Tests; someone or something else, for Reviewed |
+| 1. The checks passed | the programs that run on every pull request ran, and none failed | the check `passed` on GitHub, for the commit that would merge. GitHub asks for a branch that holds all of main only once the owner has switched that on (see [DEPLOY.md](DEPLOY.md)); until then a check can pass on a branch that main has left behind | GitHub. Nobody writes it down by hand |
+| 2. Verified | beyond the checks, what the change's class of risk asks for was run, and someone other than the builder read it | the rows Tests and Reviewed of the workstream's entry. "Stopped at" names the commit that Tests describes, and Reviewed names the commit that was read; `npm run governance -- check --pr` holds them against the branch | the builder, for Tests; someone or something else, for Reviewed |
 | 3. Seen working | it was looked at as a visitor meets it | the row Tests, in so many words: what was looked at, on what, and what was **not** | whoever looked. A program's look in a software renderer is said to be that |
 | 4. Accepted | the user has said that it does what was asked | the queue's `complete`, and the workstream's `complete`, on the user's word | the user only |
 
@@ -81,4 +81,4 @@ Beside the above, in the order of "Map release" in the protocol:
 
 ## What no program here can tell
 
-That a test was really run, that a review was really made by another, that somebody really looked. The checks see that someone put their name and a commit to it, where it can be read and compared, and that the code has not changed since. Whoever writes a row answers for it.
+That a test was really run, that a review was really made by another, that somebody really looked. The checks see that someone put their name and a commit to it, where it can be read and compared, and that the branch has changed nothing but entries since. Whoever writes a row answers for it.

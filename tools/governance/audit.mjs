@@ -19,7 +19,7 @@ export function branches(f) {
     const prs = (f.pulls ?? []).filter((p) => p.head === b.name), work = b.onMain === false && b.related === true, came = prs.some((p) => p.merged);
     // What the inventory adds. `candidate` is no permission and no class: it says only that nothing here speaks against deleting the
     // branch, if the user says so for it by name. A branch with work that main lacks, an open pull request or unfinished work is never one.
-    const as = (key, why, ask) => ({ ...b, id: e?.id, class: BRANCH[key], key, why, ask, pulls: f.pulls ? prs.map((p) => p.number) : null, work, candidate: key === 'merged' && b.onMain === true && (!b.fresh || came) && !ask && !pr && (!e || e.done) && !!f.pulls });
+    const as = (key, why, ask) => ({ ...b, id: e?.id, class: BRANCH[key], key, why, ask, pulls: f.pulls ? prs.map((p) => p.number) : null, work, candidate: key === 'merged' && b.onMain === true && b.ahead === 0 && (!b.fresh || came) && !ask && !pr && (!e || e.done) && !!f.pulls });
     if (said) { const key = Object.keys(BRANCH).find((k) => BRANCH[k].toLowerCase() === (said.class ?? '').toLowerCase()); return key ? as(key, `the register: ${said.why ?? 'no reason given'}`) : as('unknown', `the register calls it "${said.class}", which is no class`, 'which class is it?'); }
     if (b.related === null) return { ...as('unknown', 'this clone is shallow, and hides where it left main'), shallow: true };
     if (!b.related) return as('unknown', 'shares no history with main, and the register does not say what it is for', 'what is it for?');
@@ -41,7 +41,7 @@ const TERMINAL = ['complete', 'rejected', 'superseded'];
 export function lifecycle(f) {
   return f.queue.map((q) => {
     const branch = /branch `([^`]+)`/.exec(q.authorisation)?.[1] ?? null, b = f.branches.find((x) => x.name === branch), e = f.entries.find((x) => x.branch === branch);
-    const pr = (f.pulls ?? []).filter((p) => p.head === branch && p.merged).sort((x, y) => Date.parse(x.at) - Date.parse(y.at)).at(-1) ?? null, later = !!pr && b?.onMain === false && b.docsOnly, on = b ? (later ? true : b.onMain) : pr ? true : null; // documents written on the branch after its merge do not unmerge it
+    const pr = (f.pulls ?? []).filter((p) => p.head === branch && p.merged).sort((x, y) => Date.parse(x.at) - Date.parse(y.at)).at(-1) ?? null, later = b?.onMain === false && b.entryOnly, blind = !f.pulls && (later || !!b?.fresh), on = blind ? null : b ? (later && pr ? true : b.onMain) : pr ? true : null; // an entry brought up to date on the branch after its merge does not unmerge it; without the pull requests it cannot be told
     const merged = on === null ? null : on === true && (!b?.fresh || !!pr), v = e?.checked; // a branch that stands on main is merged if a pull request brought it there, and not begun if none did
     const verified = !v ? null : { tests: v.tests, review: !v.reviewed ? 'none recorded' : v.self ? 'by its builder' : !v.commit ? 'names no commit' : v.on === false ? `of ${v.commit}, which is not on its branch` : v.covers === null ? 'could not be looked up' : !v.covers ? `of ${v.commit}, and the code changed after it` : v.other ? `covers the code (${v.commit})` : `of ${v.commit}, which the code has not left; it does not say who read it` };
     const accepted = q.state === 'complete', open = !TERMINAL.includes(q.state);
@@ -128,7 +128,7 @@ export function audit(f) {
   });
 
   // ---- validation and handovers ----
-  area('handovers', 'every workstream with work outside main has one', (say) => {
+  area('handovers', f.entries.some(unsure) ? null : 'every workstream with work outside main has one', (say) => { // not said where a branch is hidden
     const out = open.filter((e) => at.get(e.branch)?.onMain === false), no = out.filter((e) => HANDOVER.some((k) => blank(e.f[k.toLowerCase()])));
     if (no.length) say('missing', `Work outside main without a complete handover: ${list(no.map(id))}.`, 'each writes it when it next stops. Entries from before these rows existed have none; `npm run governance -- handover <branch>` puts together what is known.');
   });

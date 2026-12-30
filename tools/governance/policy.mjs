@@ -47,24 +47,24 @@ export function filled(e, template) {
 }
 export { blank, byHand };
 
-/** What may change after a review without putting it out of date: words and pictures. Not the register, which holds the roles, nor
- *  CONTRIBUTING.md and what is under .github/, which carry the rules out, nor anything under docs/ that a program could run. */
-export const words = (file) => riskOf(file) === 'docs' && /\.(md|txt|png|jpe?g|webp|gif)$/i.test(file) && !/^(docs\/WORKTREE-REGISTER\.md$|CONTRIBUTING\.md$|\.github\/)/.test(file);
+/** What may change after a review without putting it out of date: the workstreams' entries, and nothing else. That is where the
+ *  review itself is written down. Any other document may be one that a test or a program reads, and is read again with the rest. */
+export const words = (file) => /^docs\/workstreams\/WS-[\w-]+\.md$/.test(file);
 
 /** What the row Reviewed says: `commit`, by whom: what came out. The commit is the one that was read, so that a later change shows.
- *  `other`: the row says in so many words that it was another: a second agent, the user, a person, a comparison by a program.
- *  `self`: it names the builder. Whoever is neither is nobody, and does not count. Whether the one it names really was another is
- *  not something a program can see: it sees what was signed. */
-const NOT_SELF = /\b(other than|not|independent of|apart from)\s+(its|the|their)?\s*(builders?|authors?|owners?)\b|\b(built|wrote) (none|nothing) of it\b/gi;
-const SELF = /\b(builders?|authors?|implementers?|me|myself|my own|self[- ]?(review|check)\w*|(the same|this) (agent|session)|(agent|session|one) that (built|wrote|made) it|(its|the) owner|nobody|no one|none)\b/i;
-const OTHER = /\b(second|another|other|separate|different|independent)\s+(agent|session|person|reviewer|model|sub-?agent)\b|\bsub-?agent\b|\bthe user\b|\ba person\b|\b(comparison|compared|program|script)\b/i;
+ *  Who is read from how the row begins after "by", up to the first comma, bracket or "that": it has to begin by naming another
+ *  (a second agent, another session, a reviewer, the user, a person, a program), and name nothing of the builder.
+ *  `self`: it names the builder. `other`: it names another. Whoever is neither is nobody, and does not count. Whether the one it
+ *  names really was another is not something a program can see: it sees what was signed, and holds the signer to it. */
+const SELF = /\b(builders?|authors?|implementers?|creators?|i|me|myself|my|own|self|same|this|working|its|owner of (it|this)|nobody|no one|none|no|not|never|without)\b/i;
+const OTHER = /^(an? |the )?((second|another|other|separate|different|independent|fresh|new|review|reviewing|reviewer)( [\w-]+){0,3}? (agent|session|person|reviewer|model|claude)|(independent |second |other )?reviewer|sub-?agent|user|person|human|(repository|map-release|integration) owner|comparison|program|script)\b/i;
 export function review(s, owner = '') {
   if (empty(s)) return { commit: null, by: null, self: false, other: false };
-  const commit = ticked(s).find((x) => /^[0-9a-f]{7,40}$/.test(x)) ?? null, raw = /\bby\s+([^:;]+?)\s*(?=[:;]|$)/i.exec(s)?.[1] ?? null, by = raw?.replace(/`/g, '').replace(/\s+/g, ' ').trim() || null;
-  const mine = [...new Set(ticked(owner).concat(owner.match(/\bsession_\w+/g) ?? []))], same = (a, b) => a.replace(/[`\s]+/g, ' ').trim().toLowerCase() === b.replace(/[`\s]+/g, ' ').trim().toLowerCase();
-  const said = (by ?? '').replace(NOT_SELF, (m) => (/built|wrote/.test(m) ? ' ' : ' another agent ')), named = !!by && mine.some((m) => by.toLowerCase().startsWith(m.toLowerCase()) || same(by, m));
-  const self = !!by && (SELF.test(said) || named || /^(the )?session\b/i.test(by) || same(by, owner));
-  return { commit, by, self, other: !!by && !self && OTHER.test(said) };
+  const commit = ticked(s).find((x) => /^[0-9a-f]{7,40}$/i.test(x))?.toLowerCase() ?? null, raw = /\bby\s+([^:;]+?)\s*(?=[:;]|$)/i.exec(s)?.[1] ?? null, by = raw?.replace(/`/g, '').replace(/\s+/g, ' ').trim() || null;
+  const who = (by ?? '').replace(/\b(?:an? |the )?(agent|session|person|reviewer) other than (?:its|the) builder\b/i, 'another $1').split(/,|\(|\b(?:that|who|which)\b/i)[0].trim(), flat = (x) => x.replace(/[`\s]+/g, ' ').trim().toLowerCase();
+  const mine = [...new Set(ticked(owner).concat(owner.match(/\bsession_\w+/g) ?? []))].map(flat).filter(Boolean);
+  const self = !!by && (SELF.test(who) || mine.some((m) => flat(who).includes(m) && !flat(who).includes(` in ${m}`)) || flat(by) === flat(owner) || /^(the )?(session|agent)$/i.test(who));
+  return { commit, by, self, other: !!by && !self && OTHER.test(who) };
 }
 
 /** The classes a branch can be in. The last is never given by a program: it stands in the register, on the user's word */

@@ -6,7 +6,7 @@ The record of WS-ENFORCE, as of main at `a6d43b9`. It is a report of one day and
 
 | Before | Now | Held by |
 |---|---|---|
-| Any words in the row Reviewed passed. WS-HARDENING and WS-REACH both recorded that their last commit was not read by the reviewer, and both merged | The row names the commit that was read and who read it. Code changed after it (added, taken out again, moved, or brought in from another branch), no commit, a commit that is not on the branch, the builder as reviewer, or nobody that can be told from the builder: the pull request does not pass. Words and pictures may change after, and the check says so. A branch cannot call itself "transition" to get the easier rules | `tools/governance/check.mjs`, `facts.mjs`; tests for each, and one in a real repository that walks each way round it |
+| Any words in the row Reviewed passed. WS-HARDENING and WS-REACH both recorded that their last commit was not read by the reviewer, and both merged | The row names the commit that was read and begins by naming another than the builder. The pull request does not pass when the branch changed anything but a workstream's entry after that commit (a file added, taken out again or moved, one brought in from another branch, a conflict settled by hand, a join that keeps the branch's side where main moved on), when the row names no commit or one that is not on the branch, when it names the builder, or nobody that can be told from the builder. What main brought, joined as git joins it by itself, does not count. A branch cannot call itself "transition" to get the easier rules. **Its limit:** a program sees what was signed, not who signed: a builder who writes "a second agent" untruly is not caught | `tools/governance/check.mjs`, `facts.mjs`, `policy.mjs`; tests for each, one in a real repository that walks each way round it, and independent reviews that tried to get past it |
 | A merged item stayed `review` or was called `complete`; nothing kept a merge apart from the user's acceptance | The queue's `merged`. The audit finds a row that is behind a merge, and a row that says `merged` when the branch is not on main. No program sets `complete` | `tools/governance/audit.mjs` (`lifecycle`); `npm run governance -- acceptance` |
 | A workstream's entry went on waiting for a merge that had happened | The audit finds it, with the pull request and commit | `audit.mjs` |
 | In a shallow clone the audit reported 3 conflicts and 17 questions that were not so | It says there only what is certain; the rest is "could not be looked up", and `--strict` fails on it. The same audit in a shallow and a whole clone of this repository: the shallow one says nothing the whole one does not | `tools/governance/facts.mjs`, `audit.mjs`; a test that clones both ways |
@@ -30,28 +30,30 @@ These six entries belong to other workstreams. They were changed on the user's r
 | What | Why it was left |
 |---|---|
 | **33 items merged, not accepted** | Only the user accepts. `npm run governance -- acceptance` lists them by pull request. For 19 of them (pull request 73) the review that is recorded names `2499bd9`, and the branch's code changed after it; for the other 14 the review names no commit, which nothing asked for when they were written |
-| **Issues 9, 10 and 13 are closed**, and the backlog has MAP-010 `proposed`, MAP-049 and MAP-057 `in_progress` | One of the two is wrong for each, and neither is this workstream's to change. Issues 11 and 12 are open and MAP-050 and MAP-051 are in progress: those agree. Q002, the assessment of all three, is rightly complete |
+| **Issues 9, 10 and 13 are closed**, and the backlog has MAP-010 `proposed`, MAP-049 and MAP-057 `in_progress` | One of the two is wrong for each, and neither is this workstream's to change. WS-RECORDS's entry says it closed issues 10 and 13 on the user's yes; if that stands, it is the backlog's status that is behind. Issues 11 and 12 are open and MAP-050 and MAP-051 are in progress: those agree. Q002, the assessment of all three, is rightly complete |
 | **The backlog says "All are `proposed`"** above an index in which 17 are in progress | The backlog's statuses were not to be touched |
 | **Q040 to Q049 are complete, WS-DISCOVERY is "active"** | Its entry is its own, and it has later work |
 | **WS-SHOREFIXES** still says "On main: none" on main | `claude/shore-trial` already holds its entry brought up to date, as complete. Changing it here would clash with that branch |
 | **16 workstreams whose work is all on main and that are not complete** | "That its commits are on main does not say so": the user, or each workstream, says whether the task is finished |
+| **A pull request is judged by its own copy of the checker** | `.github/workflows/check.yml` runs `tools/governance.mjs` from the pull request's merge checkout, so a pull request that changes the checker is checked by what it changed. It was so before. What guards it: such a change is class release, the check says so, and the user merges it by hand. Found by the second review; changing the workflow was not asked for |
+| **The queue's reader skips a row it cannot read**, such as one with no space after the first bar, and says nothing | As before; found by the second review, not changed |
 | **WS-TOOLS has no complete handover** | It is active, on its own branch |
 | **The register's "Where things stand"** has `claude/magical-brahmagupta-rc30dv` at `b8f8f88`; it is at `dfce4ae` | A dated table; read it as of its date |
 
 ## Branch inventory
 
-69 branches beside `main`, and this one. From `npm run governance -- branches`:
+70 branches beside `main`, this one among them, on 30 December 2026 (UTC). Other sessions were pushing while this was written, so the numbers move: `npm run governance -- branches` gives them as they are.
 
 | Class | Number | |
 |---|---|---|
-| Merged and retained | 62 | every commit is on main |
-| Active | 3 | `claude/youthful-volta-ir1d8a` (WS-TOOLS, 5 commits), `claude/shore-trial` (WS-SHORETRIAL, 2 commits, documents only), and this branch |
-| Awaiting integration | 1 | `claude/four-areas-sources` (WS-FOURAREAS, 1 commit; Q082) |
+| Merged and retained | 62 | all that each holds is on main; for one, `claude/phone-sharpness`, by content and not by its commit |
+| Active | 2 | this branch, and `claude/epic-gates-4vcdz5`, which appeared during this work (7 commits) |
+| Awaiting integration | 3 | `claude/youthful-volta-ir1d8a` (WS-TOOLS, 12 commits), `claude/shore-trial` (WS-SHORETRIAL, 11 commits, pull request 88), `claude/four-areas-sources` (WS-FOURAREAS, 1 commit; Q082) |
 | Recovery/archive | 3 | `tiles`, `satellites`, `archive/recovered-work` |
 
-**Three branches hold work that main lacks, and stay as they are**: `claude/youthful-volta-ir1d8a`, `claude/four-areas-sources`, `claude/shore-trial`. Nothing was reset, merged, picked or deleted on them.
+**Every branch with work that main lacks stays as it was**: the three that were there when this began (`claude/youthful-volta-ir1d8a`, `claude/four-areas-sources`, `claude/shore-trial`) and the one that came since. Nothing was reset, merged, picked, renamed or deleted on any branch.
 
-**A proposal, and no permission:** for 44 of the 62 merged branches nothing speaks against deleting them: all that they hold is on main, no pull request is open, and the workstream is finished or there is none. The command lists them by name. Of the other 18, 16 belong to workstreams that are not complete (the paused ones, those awaiting acceptance, and WS-GOVERNANCE), and two, `kelowna` and `claude/adoring-newton-c7prjg`, stand on main itself with no workstream and no pull request, which is also how a session that has not begun looks. No branch is deleted by any program here, and the policy stands: age says nothing, no class is a reason, and only the user deletes a branch, for that branch by name.
+**A proposal, and no permission:** for 43 of the 62 merged branches nothing speaks against deleting them: every commit is on main, no pull request is open, and the workstream is finished or there is none. The command lists them by name. Of the other 19, 16 belong to workstreams that are not complete (the paused ones, those awaiting acceptance, and WS-GOVERNANCE); two, `kelowna` and `claude/adoring-newton-c7prjg`, stand on main itself with no workstream and no pull request, which is also how a session that has not begun looks; and `claude/phone-sharpness` holds a commit that is not itself on main.
 
 ## What only the owner can do
 

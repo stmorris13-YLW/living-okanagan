@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 // Gathers what the governance checks judge: git, the documents, GitHub and the live site. It only reads, and what cannot be
 // looked up is null, never guessed. What it knows of branches is as of the last `git fetch origin`.
 import { execFile } from 'node:child_process';
@@ -33,12 +34,22 @@ export const standing = (text) => table(section(text, 'Where things stand')).map
 export const recorded = (text) => new Map(table(section(text, 'Branches that no workstream has')).filter((r) => /^`/.test(r[0])).map(([b, cls, why]) => [ticked(b)[0], { class: cls, why }]));
 
 const names = (top, a, b) => zero(git(top, 'diff', '--no-renames', '--name-only', '-z', a, b)); // a file moved is one taken away and one added
-/** The files that a branch itself changed between `rev` and `head`, both on it. What only came in from `main` is left out: that was
- *  checked where it was made. A file counts when it differs between the two and the branch had changed it at either end, so that
- *  taking a change out again, or moving a file away, shows as much as adding one. Null: it cannot be told here. */
+/** The files that a branch itself changed after `rev`, a commit on it, up to `head`. What came in from `main` since is not the
+ *  branch's change, and was checked where it was made: so `rev` is first joined with the main that `head` holds, as git joins
+ *  them by itself, and `head` is held against that. Whatever differs was done on the branch: a file added, taken out again or
+ *  moved, one brought in from another branch, a conflict settled by hand, and a join that kept the branch's side where main had
+ *  moved on. Null: it cannot be told here. */
 export function changedAfter(top, main, rev, head) {
-  const then = git(top, 'merge-base', main, rev), now = git(top, 'merge-base', main, head); if (!then || !now) return null;
-  const own = new Set([...names(top, then, rev), ...names(top, now, head)]); return names(top, rev, head).filter((f) => own.has(f));
+  const now = git(top, 'merge-base', main, head); if (!now || git(top, 'merge-base', '--is-ancestor', rev, head) === null) return null;
+  let joined; try { joined = execFileSync('git', ['merge-tree', '--write-tree', rev, now], { cwd: top, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { joined = e.status === 1 ? String(e.stdout ?? '') : ''; } // 1: it conflicts, and the tree holds both sides
+  const tree = joined.split('\n')[0]; return /^[0-9a-f]{40,64}$/.test(tree) ? names(top, tree, head) : null;
+}
+/** Whether a review of `commit` covers the branch up to `head`: `on`, the commit is on it; `covers`, nothing but entries changed
+ *  on it since. null: could not be told. The acceptance report and `check` both go by this. */
+export function covered(top, main, commit, head) {
+  if (!commit) return { on: null, covers: false }; if (!head) return { on: null, covers: null };
+  const on = git(top, 'merge-base', '--is-ancestor', commit, head) !== null, later = on ? changedAfter(top, main, commit, head)?.filter((f) => !words(f)) ?? null : null;
+  return { on, covers: on && (later === null ? null : later.length === 0) };
 }
 /** `--offline`: GitHub and the live site are not asked, and count as not looked up. For a machine without them, and for the tests */
 export const OFF = { on: false };
@@ -72,11 +83,11 @@ export async function everything(r) {
   // commit is on main is on main. Everything else is unknown (null), and is never guessed.
   const branches = names.map(([name, sha, date]) => {
     const d = distance(top, remote(name)), ahead = d.ahead ?? null, hidden = r.shallow && ahead !== 0, all = d.base ? null : lines(git(top, 'rev-list', remote(name)));
-    if (hidden) return { name, sha, date, related: null, ahead: null, behind: null, onMain: null, fresh: false, docsOnly: false };
+    if (hidden) return { name, sha, date, related: null, ahead: null, behind: null, onMain: null, fresh: false, docsOnly: false, entryOnly: false };
     const files = d.base && ahead ? zero(git(top, 'diff', '--name-only', '-z', d.base, sha)) : [];
     // joined in another shape, as by a squash: merging it would change nothing
     const same = ahead > 0 && lines(git(top, 'merge-tree', '--write-tree', main, sha))[0] === tree;
-    return { name, sha, date, related: d.base ? true : all.some((c) => cut.has(c)) ? null : false, ahead, behind: d.behind, onMain: ahead === 0 || same, fresh: ahead === 0 && first.has(sha), docsOnly: ahead > 0 && files.length > 0 && files.every((f) => riskOf(f) === 'docs') };
+    return { name, sha, date, related: d.base ? true : all.some((c) => cut.has(c)) ? null : false, ahead, behind: d.behind, onMain: ahead === 0 || same, fresh: ahead === 0 && first.has(sha), docsOnly: ahead > 0 && files.length > 0 && files.every((f) => riskOf(f) === 'docs'), entryOnly: ahead > 0 && files.length > 0 && files.every(words) };
   });
   /** What an entry says was checked, held against its branch by the rule that `check` goes by. A merged branch is looked at as it
    *  was when it merged: the pull request's merge commit has main before it as its first parent, and the branch as its second. */
@@ -84,8 +95,7 @@ export async function everything(r) {
     const said = review(e.f.reviewed, `${e.f.owner ?? ''} ${e.f.session ?? ''}`), ref = e.branch && remote(e.branch), b = branches.find((x) => x.name === e.branch);
     const pr = pulls?.filter((p) => p.head.ref === e.branch && p.merged_at && p.merge_commit_sha).sort((x, y) => Date.parse(x.merged_at) - Date.parse(y.merged_at)).at(-1), two = pr && git(top, 'rev-parse', '-q', '--verify', `${pr.merge_commit_sha}^2`);
     const [base, head] = two ? [`${pr.merge_commit_sha}^1`, two] : b && b.onMain === false && b.related ? [main, ref] : [null, null];
-    const on = !said.commit || !head ? null : git(top, 'merge-base', '--is-ancestor', said.commit, head) !== null, later = on ? changedAfter(top, base, said.commit, head)?.filter((f) => !words(f)) ?? null : null;
-    return { tests: !empty(e.f.tests), reviewed: !empty(e.f.reviewed), commit: said.commit, by: said.by, self: said.self, other: said.other, on, covers: !said.commit ? false : on === null ? null : on && (later === null ? null : later.length === 0) };
+    return { tests: !empty(e.f.tests), reviewed: !empty(e.f.reviewed), commit: said.commit, by: said.by, self: said.self, other: said.other, ...covered(top, base, said.commit, head) };
   };
   const heads = OFF.on ? null : git(top, 'ls-remote', '--heads', 'origin')?.split('\n').map((l) => l.split('refs/heads/')[1]).filter(Boolean) ?? null;
   const env = at('cities/kelowna/tiles.env') ?? '', sum = /^CITY_SHA256=([0-9a-f]{64})\s*$/m.test(env), file = /^CITY_FILE=(.*)$/m.exec(env)?.[1] ?? null, version = /-([0-9a-f]{10})\./.exec(file ?? '')?.[1] ?? null;
@@ -111,7 +121,7 @@ export function one(r, branch) {
   const base = git(top, 'merge-base', remote(MAIN), head); if (!base) throw new Error(`Where ${name} left main cannot be seen: run \`git fetch --unshallow origin\`.`);
   const reg = register(r), like = template(top), had = reg.of(name), saved = names(top, base, head), unsaved = mine ? r.changed.flatMap((f) => [f.path, f.from].filter(Boolean)) : [], files = mine ? [...new Set([...mineSince(r), ...saved, ...unsaved])] : saved;
   // "transition" is for work from before the register, and main says which that is: a branch cannot give itself the easier rules
-  const old = entriesIn(top, remote(MAIN)).entries.find((e) => e.branch === name)?.transition ?? false, entry = had && { ...filled(had, like), transition: had.transition && old, claims: had.transition && !old };
+  const old = entriesIn(top, remote(MAIN)).entries.find((e) => e.branch === name && e.id === had?.id)?.transition ?? false, entry = had && { ...filled(had, like), transition: had.transition && old, claims: had.transition && !old };
   const stopped = ticked(entry?.f['stopped at']).find((x) => /^[0-9a-f]{7,40}$/.test(x)), known = !!stopped && git(top, 'merge-base', '--is-ancestor', stopped, head) !== null;
   const later = known ? new Set([...(changedAfter(top, remote(MAIN), stopped, head) ?? names(top, stopped, head)), ...unsaved]) : new Set();
   const read1 = review(entry?.f.reviewed).commit, seen = !!read1 && git(top, 'merge-base', '--is-ancestor', read1, head) !== null;
