@@ -6,7 +6,7 @@ import { expect, it } from 'vitest';
 
 const root = new URL('../static/', import.meta.url), kB = (f: string) => gzipSync(readFileSync(new URL(f, root)), { level: 6 }).length / 1000;
 /** fetched on every visit, before anybody asks for anything. Seen in a browser on 29 December 2026; a new one belongs here too */
-const FIRST = ['city/outdoors.json', 'city/burned.json', 'city/tours/tours.json', 'courses.json', 'city/o/meta.json'];
+const FIRST = ['city/outdoors.json', 'city/burned.json', 'city/tours/tours.json', 'courses.json', 'city/o/meta.json', 'city/gazetteer.json'];
 const LIMIT = { first: 230, one: 160, later: 70 };
 const all = ['', 'city/', 'city/o/', 'city/tours/'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.endsWith('.json')).map((f) => d + f)), later = all.filter((f) => !FIRST.includes(f));
 

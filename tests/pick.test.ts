@@ -19,6 +19,7 @@ describe('what a press on the map opens', () => {
   it('looks no farther than it has to', () => { const a = at(all); pick(a.u); expect(a.asked).toEqual(['mark']); const b = at({ building: { dist: 1 } }); pick(b.u); expect(b.asked).not.toContain('name'); });
   it('takes only what stands out from the map when the press put a panel away', () => {
     expect(pick(at({ building: { dist: 1 }, trail: {} }).u, true)).toBeNull(); expect(pick(at({ vehicle: {}, building: { dist: 1 } }).u, true)?.what).toBe('vehicle'); const a = at({}); pick(a.u, true); expect(a.asked).toEqual(['mark', 'vehicle']);
+    expect(pick(at({ line: {}, building: { dist: 1 } }).u, true)).toBeNull();
   });
 });
 
@@ -31,6 +32,6 @@ describe('what is written down of it', () => {
       vi.resetModules(); vi.stubEnv('CITY', city); const { LAYERS, hidden } = await import('../web/src/live/layers.ts'), table = [...LAYERS, ...hidden], listed = read(`cities/${city}/tests/layers.txt`).split('\n').slice(4).filter((l) => /\s(on|off)\s/.test(l)).map((l) => l.split(/\s+/)[0]); expect(listed.length).toBeGreaterThan(30);
       for (const id of listed) { const l = table.find((q) => q.id === id) ?? { id, ...(id.startsWith('o:') ? { overlay: id.slice(2) } : {}) }; expect([city, id, opens(l) === undefined]).toEqual([city, id, false]); }
     }
-    vi.unstubAllEnvs(); vi.resetModules(); expect(opens({ id: 'o:sewers', overlay: 'sewers' })).toBeNull(); expect(opens({ id: 'something new' })).toBeUndefined();
+    vi.unstubAllEnvs(); vi.resetModules(); expect(opens({ id: 'o:sewers', overlay: 'sewers' })).toBeNull(); expect(opens({ id: 'o:road', overlay: 'road', pressed: true })).toBe('line'); expect(opens({ id: 'something new' })).toBeUndefined();
   });
 });

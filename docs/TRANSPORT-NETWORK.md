@@ -191,8 +191,8 @@ This is judgement, from those pictures.
 | Each mode alone or together | Yes: each file is a switch in the present layer list | MAP-002, for grouping them |
 | "Live", "scheduled" or "mapped" on every line | Yes: in the layer's note, in words | MAP-051, for one sign everywhere |
 | One press for the whole view | Yes: a tour stop can switch layers on and set the view | MAP-002 |
-| Side by side, dashed, named nodes, a key | Needs code in `overlays.ts` | MAP-057, so that it is written once |
-| Selecting a line, a card with times | No | MAP-035, and MAP-003 for roads |
+| Side by side, dashed, named nodes, a key | Built, 30 December 2026: step 4 | |
+| Selecting a line | Built, 30 December 2026, with how many buses a day; times of departure are not told | MAP-035 |
 | Lanes, bridges and works on a road | No | MAP-036, which waits for MAP-003 |
 | Bike lanes by type | No | MAP-020 |
 
@@ -208,8 +208,11 @@ This is judgement, from those pictures.
    Files: `cities/kelowna/static/city/tours/tours.json`, `cities/kelowna/tests/eyes.test.ts` (it counts the tours). Interface: SI-12. No code. After step 1.
 3. **Mend the bus lines (S, and a map release).** *Written and tested on 29 December 2026, on the branch `claude/sharp-fermat-eyaz83` (`tools/bake/cut.py`): with the same timetable files, all 101 directions are whole, 1,421 km of 1,421. Visitors see it after the next map release. The three systems still share numbers in the file.* Join the pieces of a line again after the cut, and keep the three systems apart.
    Files: `tools/bake/shapes.py` with a test, `web/src/live/fleet.ts`, which looks lines up by number. Interface: SI-06; Boston and the other cities use the same code. By the release's owner. Can be done at any time, and does not hold up steps 1 and 2.
-4. **Make it legible (M).** Side by side, dashes, thickness, a fixed order, names, a key. Files: `web/src/live/overlays.ts`, `web/src/live/layers.ts`, `web/src/ui/legend.ts`. Interface: SI-03. After Q003 has said how layers should declare themselves, so that it is not done twice.
-   To look at: the valley by day and night, in summer and winter, and on a phone.
+4. **Make it legible (M).** *Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026.* Side by side, dashes, thickness, a fixed order, names, a key. Files: `web/src/live/overlays.ts`, `web/src/ui/keys.ts`, `cities/kelowna/bake/network.mjs`. Interface: SI-03.
+   Each layer has a place of its own beside the road, `slot` in `o/meta.json`: the highway on it, Kelowna's buses and the South Okanagan's to one side, Vernon's to the other. The script turns all lines the same way, so that "beside" is the same side for all that share a road.
+   Thick from 56 buses a day, about one each half hour in each direction; middling from 14, about one each two hours; faint where none goes on that day. The day is the map's own, so on a Sunday the lines that stop are faint.
+   The nodes are the four exchanges of the Kelowna area where these routes stop, Vernon's downtown exchange and the bridge; the three airports have a layer of their own. An exchange on a reserve would be left out.
+   Each line opens a card with its routes and their buses on a weekday, a Saturday and a Sunday.
 5. **Highway reports on the network (S).** Colour the stretch that has a DriveBC report, with its age. Agree it with MAP-036 first. Interface: SI-03.
 6. **Fill in the modes**, as their own items: stops and frequency (MAP-035), types of cycle route from Kelowna's data (MAP-020), lanes and bridges (MAP-036).
 7. **Intercity buses, shuttles and flights.** Only if the user wants to ask the operators. Until then they are a line in the key.

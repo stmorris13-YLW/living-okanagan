@@ -9,7 +9,7 @@ West Kelowna with Westbank, the two Tsinstikeptum reserves, and the communities 
 | Areas | 19: Tsinstikeptum 9, Tsinstikeptum 10, Gellatly, Westbank Centre, Green Bay, Glenrosa, La Casa, Fintry, West Kelowna Estates / Rose Valley, South Boucherie, Smith Creek, Shannon Lake, Casa Loma, Boucherie Centre, Lakeview Heights, Traders Cove, Killiney Beach, Wilson Landing, Ewings Landing |
 | Why these | Eleven areas lie wholly in the City of West Kelowna. Two are reserves of Westbank First Nation. The six along the shore lie in the electoral area Central Okanagan West, which Traders Cove shares with West Kelowna |
 | Places that are no area | Fintry and Bear Creek provincial parks, Fintry Protected Area, Rose Valley and Shannon lakes, Nahun and Caesars (place names on the west shore with no area) |
-| On the map now | Eleven views of the west side, 20 landmark cards and five models: M.V. Pendozi, the CNR Wharf, Mission Hill's bell tower, Telemark's chalet and Julia's Junction (Q013). 59 courts, 4 golf courses, 22 makers of drink, 4 campgrounds, 4 marinas, 1 water gauge, and 72 named trails that pass through |
+| On the map now | Twelve views of the west side, 20 landmark cards, 19 cards for public beaches and boat launches in West Kelowna (Q099) and five models: M.V. Pendozi, the CNR Wharf, Mission Hill's bell tower, Telemark's chalet and Julia's Junction (Q013). 59 courts, 4 golf courses, 22 makers of drink, 4 campgrounds, 4 marinas, 1 water gauge, and 72 named trails that pass through |
 | Finished work on main | Golf courses (WS-GOLF), courts, trails and marks (WS-COURTS), wildfire outlines |
 | On other branches | none |
 | Workstreams | WS-WESTSIDE: twenty landmarks with their views, five models, and five places drawn close up (Q013) |
@@ -47,7 +47,7 @@ Of 16,738 buildings, 30% have a default height, 70% a machine's estimate and 0% 
 | A — Terrain and natural geography | Present but requiring improvement | relief is there; burned forest is drawn as it was in 2020 |
 | B — Built environment | Incomplete | no surveyed heights, no landmark cards |
 | C — Transport and connectivity | Present but requiring improvement | streets 99% drawn; buses live. Paths, bridges and cycling were not measured |
-| D — Community and destinations | Incomplete | marks, but no card for a park, beach or landmark |
+| D — Community and destinations | Incomplete | marks; cards for landmarks (Q013) and for West Kelowna's public beaches (Q099); none north of the city |
 | E — Agriculture and land use | Present but requiring improvement | vineyard ground without crops |
 | F — Infrastructure | Missing | no pipes, no flood map |
 | G — Time and environmental change | Incomplete | the fire's outline, not its effect; no history |

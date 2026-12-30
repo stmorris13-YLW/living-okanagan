@@ -21,6 +21,8 @@ export function condition(code: number, cloud: number): Wx {
   return code >= 3 || cloud >= 0.6 ? 'cloudy' : 'clear';
 }
 const WORDS: Record<Wx, string> = { clear: 'Clear', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', sleet: 'Sleet', thunder: 'Thunderstorm' };
+/** after this long the model's hour is no longer told as the weather now: counted from the reading, not from the poll */
+const OLD = 3 * 3600e3;
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
 const r = (v: number | undefined, n = 1) => (v === undefined ? undefined : Math.round(v * 10 ** n) / 10 ** n);
 const pct = (v: unknown) => (num(v) === undefined ? undefined : (v as number) / 100);
@@ -42,6 +44,6 @@ export default defineAdapter({
       snowMmH: r(sn === undefined ? undefined : sn * 10 * per, 2), snowDepthM: r(num(c.snow_depth), 3),
       text: WORDS[wx], isDay: c.is_day === 1, wx, sources: ['Open-Meteo current (model)'],
     };
-    ctx.env('weather', Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined && v !== null)), t, 'estimated');
+    ctx.env('weather', Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined && v !== null)), t, 'estimated', t + OLD);
   },
 });

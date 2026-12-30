@@ -14,10 +14,11 @@ import { pathToFileURL } from 'node:url';
 import { toX, toZ } from '../../../shared/geo.ts';
 
 const API = 'https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Transportation/MapServer/0/query', PAGE = 2000;
+const KEL = [['City of Kelowna, open data', 'https://opendata.kelowna.ca/']];
 export const SETS = [
-  { id: 'bikelanes', name: 'Cycling: painted lanes', color: '#e08a3c', kinds: ['Bike Lane'], says: (km) => `${km} km, each side of a road counted; Kelowna only` },
-  { id: 'cycletracks', name: 'Cycling: lanes apart from traffic', color: '#35a866', kinds: ['Cycle Track'], says: (km) => `${km} km; Kelowna only` },
-  { id: 'sharedpaths', name: 'Cycling: paths shared with walkers', color: '#9a6ad6', kinds: ['Shared-Use Pathway, Paved', 'Shared-Use Pathway, Unpaved'], says: (km, by) => `${km} km, ${by[1]} of it not paved; Kelowna only` },
+  { id: 'bikelanes', name: 'Cycling: painted lanes', color: '#e08a3c', kinds: ['Bike Lane'], card: { k: 'Cycling, City of Kelowna', name: 'Painted bike lane', say: 'A lane painted on the road, beside the cars. Its street, its width and the snow clearing are not told here.', from: KEL }, says: (km) => `${km} km, each side of a road counted; Kelowna only` },
+  { id: 'cycletracks', name: 'Cycling: lanes apart from traffic', color: '#35a866', kinds: ['Cycle Track'], card: { k: 'Cycling, City of Kelowna', name: 'Bike lane apart from traffic', say: 'A lane with something between it and the cars.', from: KEL }, says: (km) => `${km} km; Kelowna only` },
+  { id: 'sharedpaths', name: 'Cycling: paths shared with walkers', color: '#9a6ad6', kinds: ['Shared-Use Pathway, Paved', 'Shared-Use Pathway, Unpaved'], card: { k: 'Cycling, City of Kelowna', name: 'Path for walking and cycling', say: 'A path away from the road or beside it, shared by both. Which parts are paved is not told here.', from: KEL }, says: (km, by) => `${km} km, ${by[1]} of it not paved; Kelowna only` },
 ];
 const key = (p) => p.join(), length = (p) => p.slice(1).reduce((u, q, i) => u + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
 /** Lines that meet end to end, two and no more, are one: fewer to send and to draw. */
@@ -40,7 +41,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const dir = new URL('../static/city/o/', import.meta.url), at = new URL('meta.json', dir), these = [];
   for (const s of SETS) {
     const by = await Promise.all(s.kinds.map(lines)), km = by.map((l) => l.reduce((t, p) => t + length(p), 0) / 1000), l = join(by.flat()); if (!l.length) throw new Error(`nothing came for ${s.name}`);
-    writeFileSync(new URL(s.id + '.json', dir), JSON.stringify({ lines: l.map((p) => p.flat()) }) + '\n'); these.push({ id: s.id, name: s.name, color: s.color, group: 'Streets', note: s.says(Math.round(km.reduce((a, b) => a + b)), km.map(Math.round)) }); console.log(s.name, `${l.length} lines,`, these.at(-1).note);
+    writeFileSync(new URL(s.id + '.json', dir), JSON.stringify({ lines: l.map((p) => p.flat()) }) + '\n'); these.push({ id: s.id, name: s.name, color: s.color, group: 'Streets', note: s.says(Math.round(km.reduce((a, b) => a + b)), km.map(Math.round)), card: s.card }); console.log(s.name, `${l.length} lines,`, these.at(-1).note);
   }
   const meta = withThese(JSON.parse(readFileSync(at, 'utf8')), these), hash = createHash('sha256'); for (const o of meta.overlays) hash.update(readFileSync(new URL(o.id + '.json', dir)));   // what the page asks by, so that no old copy of a file is kept
   writeFileSync(at, JSON.stringify({ ...meta, v: hash.digest('hex').slice(0, 10) }, null, 1) + '\n');

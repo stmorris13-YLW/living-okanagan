@@ -1,5 +1,5 @@
 {
- "v": "b2af1f2dad",
+ "v": "6c8b36d736",
  "overlays": [
   {
    "id": "watermains",
@@ -24,91 +24,297 @@
    "name": "Highways",
    "color": "#d9603f",
    "group": "Streets",
-   "note": "mapped: 6, 33, 97, 97A, 97C, as the Province had them on 29 December 2026"
+   "note": "mapped: 6, 33, 97, 97A, 97C, as the Province had them on 30 December 2026",
+   "card": {
+    "k": "Provincial highway",
+    "one": "Highway ",
+    "many": "Highways ",
+    "say": "Reports of the road, and the cameras along it, are in the layers beside this one.",
+    "from": [
+     [
+      "Ministry of Transportation, highway profile",
+      "https://catalogue.data.gov.bc.ca/dataset/ministry-of-transportation-mot-highway-profile"
+     ]
+    ],
+    "ask": "https://www.drivebc.ca/"
+   },
+   "slot": 0,
+   "wide": 4
   },
   {
    "id": "net-bus-kelowna",
    "name": "Buses between towns: Kelowna Regional",
    "color": "#e0a526",
    "group": "Streets",
-   "note": "scheduled, timetable from 27 December 2026 to 24 April 2027"
+   "note": "scheduled, timetable from 27 December 2026 to 24 April 2027",
+   "card": {
+    "k": "Bus between towns, BC Transit Kelowna",
+    "one": "Bus ",
+    "many": "Buses ",
+    "say": "Buses in both directions together, on an ordinary day of the timetable. A holiday may differ.",
+    "from": [
+     [
+      "BC Transit, open data",
+      "https://www.bctransit.com/open-data"
+     ]
+    ],
+    "ask": "https://www.bctransit.com/kelowna/schedules-and-maps/"
+   },
+   "slot": 1,
+   "dash": true
   },
   {
    "id": "net-bus-vernon",
    "name": "Buses between towns: Vernon Regional",
    "color": "#d977c0",
    "group": "Streets",
-   "note": "scheduled, timetable from 27 December 2026 to 31 December 2027"
+   "note": "scheduled, timetable from 27 December 2026 to 31 December 2027",
+   "card": {
+    "k": "Bus between towns, BC Transit Vernon",
+    "one": "Bus ",
+    "many": "Buses ",
+    "say": "Buses in both directions together, on an ordinary day of the timetable. A holiday may differ.",
+    "from": [
+     [
+      "BC Transit, open data",
+      "https://www.bctransit.com/open-data"
+     ]
+    ],
+    "ask": "https://www.bctransit.com/vernon/schedules-and-maps/"
+   },
+   "slot": -1,
+   "dash": true
   },
   {
    "id": "net-bus-south",
    "name": "Buses between towns: South Okanagan",
    "color": "#5ab0f2",
    "group": "Streets",
-   "note": "scheduled, timetable from 27 December 2026 to 3 July 2027"
+   "note": "scheduled, timetable from 27 December 2026 to 3 July 2027",
+   "card": {
+    "k": "Bus between towns, BC Transit South Okanagan",
+    "one": "Bus ",
+    "many": "Buses ",
+    "say": "Buses in both directions together, on an ordinary day of the timetable. A holiday may differ.",
+    "from": [
+     [
+      "BC Transit, open data",
+      "https://www.bctransit.com/open-data"
+     ]
+    ],
+    "ask": "https://www.bctransit.com/south-okanagan-similkameen/schedules-and-maps/"
+   },
+   "slot": 2,
+   "dash": true
   },
   {
    "id": "net-bus-sunday",
    "name": "Buses between towns on a Sunday",
-   "color": "#e0a526",
+   "color": "#f2eee5",
    "group": "Streets",
-   "note": "scheduled, all three timetables, from 27 December 2026 to 24 April 2027"
+   "note": "scheduled, all three timetables, from 27 December 2026 to 24 April 2027",
+   "card": {
+    "k": "Bus between towns, on a Sunday",
+    "one": "Bus ",
+    "many": "Buses ",
+    "say": "Buses in both directions together, on an ordinary day of the timetable. A holiday may differ.",
+    "from": [
+     [
+      "BC Transit, open data",
+      "https://www.bctransit.com/open-data"
+     ]
+    ],
+    "ask": "https://www.bctransit.com/"
+   },
+   "slot": -2,
+   "dash": true,
+   "day": 2
   },
   {
    "id": "net-bus-no-sunday",
    "name": "No bus between towns on a Sunday",
    "color": "#e2483d",
    "group": "Streets",
-   "note": "roads with a bus on weekdays and none within 300 m on a Sunday; scheduled, the same timetables"
+   "note": "roads with a bus on weekdays and none within 300 m on a Sunday; scheduled, the same timetables",
+   "card": {
+    "k": "A road without a bus between towns on a Sunday",
+    "one": "No Sunday bus here: bus ",
+    "many": "No Sunday bus here: buses ",
+    "say": "The counts are of the whole route, both directions together, on an ordinary day of the timetable. This stretch has no bus on a Sunday, even where the route has one elsewhere. A holiday may differ.",
+    "from": [
+     [
+      "BC Transit, open data",
+      "https://www.bctransit.com/open-data"
+     ]
+    ],
+    "ask": "https://www.bctransit.com/"
+   },
+   "slot": 3,
+   "dash": true,
+   "day": 0
   },
   {
    "id": "net-railtrails",
    "name": "Rail trails",
    "color": "#3fae8f",
    "group": "Streets",
-   "note": "mapped, OpenStreetMap of 16 December 2026; what is not open is left out"
+   "note": "mapped, OpenStreetMap of 16 December 2026; what is not open is left out",
+   "card": {
+    "k": "Rail trail",
+    "one": "",
+    "many": "",
+    "from": [
+     [
+      "OpenStreetMap",
+      "https://www.openstreetmap.org/copyright"
+     ]
+    ]
+   },
+   "slot": 0,
+   "wide": 2
   },
   {
    "id": "net-airports",
    "name": "Airports",
    "color": "#8b5cf6",
    "group": "Streets",
-   "note": "mapped, the Province’s list of 20 August 2025: Kelowna, Penticton, Vernon"
+   "note": "mapped, the Province’s list of 20 August 2025: Kelowna, Penticton, Vernon",
+   "card": {
+    "k": "Airport",
+    "one": "",
+    "many": "",
+    "from": [
+     [
+      "Province of British Columbia, BC Airports",
+      "https://catalogue.data.gov.bc.ca/dataset/bc-airports"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "net-nodes",
+   "name": "Bus exchanges and the bridge",
+   "color": "#f2eee5",
+   "group": "Streets",
+   "note": "mapped, where buses between towns wait for one another, by the timetables of 27 December 2026; and the bridge over Okanagan Lake",
+   "card": {
+    "k": "Where the network meets",
+    "one": "",
+    "many": ""
+   }
   },
   {
    "id": "bikelanes",
    "name": "Cycling: painted lanes",
    "color": "#e08a3c",
    "group": "Streets",
-   "note": "306 km, each side of a road counted; Kelowna only"
+   "note": "306 km, each side of a road counted; Kelowna only",
+   "card": {
+    "k": "Cycling, City of Kelowna",
+    "name": "Painted bike lane",
+    "say": "A lane painted on the road, beside the cars. Its street, its width and the snow clearing are not told here.",
+    "from": [
+     [
+      "City of Kelowna, open data",
+      "https://opendata.kelowna.ca/"
+     ]
+    ]
+   }
   },
   {
    "id": "cycletracks",
    "name": "Cycling: lanes apart from traffic",
    "color": "#35a866",
    "group": "Streets",
-   "note": "17 km; Kelowna only"
+   "note": "17 km; Kelowna only",
+   "card": {
+    "k": "Cycling, City of Kelowna",
+    "name": "Bike lane apart from traffic",
+    "say": "A lane with something between it and the cars.",
+    "from": [
+     [
+      "City of Kelowna, open data",
+      "https://opendata.kelowna.ca/"
+     ]
+    ]
+   }
   },
   {
    "id": "sharedpaths",
    "name": "Cycling: paths shared with walkers",
    "color": "#9a6ad6",
    "group": "Streets",
-   "note": "107 km, 43 of it not paved; Kelowna only"
+   "note": "107 km, 43 of it not paved; Kelowna only",
+   "card": {
+    "k": "Cycling, City of Kelowna",
+    "name": "Path for walking and cycling",
+    "say": "A path away from the road or beside it, shared by both. Which parts are paved is not told here.",
+    "from": [
+     [
+      "City of Kelowna, open data",
+      "https://opendata.kelowna.ca/"
+     ]
+    ]
+   }
   },
   {
    "id": "watersheds",
    "name": "Watersheds of the creeks",
    "color": "#2f9c95",
    "group": "Nature",
-   "note": "the land that drains into each of 68 creeks of the Okanagan"
+   "note": "the land that drains into each of 68 creeks of the Okanagan",
+   "card": {
+    "k": "Where the water parts",
+    "one": "Edge of the land of ",
+    "many": "",
+    "say": "Rain and snow that fall on the two sides of this line run down to different creeks.",
+    "from": [
+     [
+      "Province of British Columbia, Freshwater Atlas",
+      "https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-named-watersheds"
+     ]
+    ]
+   }
   },
   {
    "id": "divides",
    "name": "Divides between the rivers",
    "color": "#e0567a",
    "group": "Nature",
-   "note": "where the water parts for the Okanagan, the Shuswap, the Kettle and their neighbours"
+   "note": "where the water parts for the Okanagan, the Shuswap, the Kettle and their neighbours",
+   "card": {
+    "k": "Where the water parts between rivers",
+    "one": "Edge of the land of the ",
+    "many": "",
+    "from": [
+     [
+      "Province of British Columbia, Freshwater Atlas",
+      "https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-named-watersheds"
+     ]
+    ]
+   }
   }
- ]
+ ],
+ "key": {
+  "name": "Between the towns",
+  "ids": [
+   "net-highways",
+   "net-bus-kelowna",
+   "net-bus-vernon",
+   "net-bus-south",
+   "net-bus-sunday",
+   "net-bus-no-sunday",
+   "net-railtrails"
+  ],
+  "thick": [
+   56,
+   14
+  ],
+  "often": [
+   "about every half hour or more",
+   "every two hours or more",
+   "less often"
+  ],
+  "missing": "Not shown, for want of open data: buses between cities, airport and resort shuttles, and where the airlines fly."
+ }
 }
