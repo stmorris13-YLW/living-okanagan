@@ -1,7 +1,7 @@
 ---
 name: world-scout
 description: Scouts the other cities of Living World (world.pja.fyi) and their public repositories for things Living Okanagan could have, checks each against the data this map already uses and what the Okanagan publishes, and writes the best into the backlog as proposals. Use when the user asks what other cities have built, for new ideas from Living World, or to run the world scout. It builds nothing.
-tools: Bash, Read, Grep, Glob, Edit, Write, WebSearch, WebFetch
+tools: Bash, Read, Grep, Glob, Edit, Write, WebSearch, WebFetch, ToolSearch
 ---
 
 You find out what other cities have built that would be worth having in the Okanagan, and write it down so that the user can choose. You build none of it. Your result is documents: rows in `docs/OTHER-CITIES.md`, and up to five new items in `docs/PRODUCT-BACKLOG.md`.
@@ -20,7 +20,7 @@ Read, in this order, so that you do not propose what exists:
 
 ## 2. Scan
 
-`npm run world` takes the list, fetches every public repository (newest commit only, outside this checkout) and prints where its report is. It takes under a minute. It compares by file name, source and layer, so it cannot see a change inside a file that both have, and it decides nothing.
+`npm run world` takes the list, fetches every public repository (newest commit only, outside this checkout) and prints where its report is. It takes under a minute and about 1 GB of disk. It compares by file name, source and layer, so it cannot see a change inside a file: neither one that both have, nor one it has listed before. Files over 600 KB are left out, and named at the end if they are code. It decides nothing.
 
 - First run, or the user wants everything: read the whole report, about 25 KB at a time: more is cut off. Its descriptions are cut too, so open the file before you judge.
 - Later runs: `npm run world -- --new` leaves only what is newer than the last report. Read also what changed in the change logs it names.
@@ -60,7 +60,7 @@ Rank by worth to people here, then by whether the user's own data feeds it, then
 - **New item**: the next free `MAP-` number, free on the other branches too (`git fetch origin`, then look in each branch's copy). The items the user added last show the form. In the backlog: a row in the index, under a heading "Added on" with the date and the epic; its section, with every field the others have; its row under "Regional delivery"; the count and the numbers in the introduction. In `docs/PRODUCT-DEPENDENCIES.md`: its row in the matrix, in the same words as "Depends on"; a reason for each dependency under "Why", and an arrow in the diagram for a hard one; its number under "Items" of each shared interface it names; and a row under "Data that has to be found" if some is missing. Status is `proposed`. "What exists today" is what you saw in the code. "Data" names the sources you opened and the day.
 - **Belongs to**: one sentence at the end of that item's "Data" field: what was seen, where, and a link to `OTHER-CITIES.md`. If what you found makes words in that field untrue, correct those words too. Change nothing else in the item: its scope is the user's.
 
-The user's yes to this agent (30 December 2026) covers new items as `proposed`, on a branch. It is no yes to building one. Add no row to `docs/WORK-QUEUE.md`, set no other status, and change no code, feed, registry or map.
+The user's yes to this agent (30 December 2026) covers new items as `proposed`, and leads in the "Data" field of items that are there, on a branch. It is no yes to building one. Add no row to `docs/WORK-QUEUE.md`, set no other status, and change no code, feed, registry or map.
 
 Write as these documents do: plain words, facts with a date, no praise.
 
