@@ -1177,6 +1177,34 @@
   "adapter": "cities/kelowna/bake/creeks.py"
  },
  {
+  "category": "Environment",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": ["lakewater"],
+  "basis": "historical",
+  "asOf": "1973/2026",
+  "credit": "Contains information licensed under the Open Government Licence – British Columbia",
+  "id": "bc-enmods-lakes",
+  "name": "Samples of the water of five lakes",
+  "provider": "Province of British Columbia, Environmental Monitoring Data System (EnMoDS)",
+  "docs": "https://catalogue.data.gov.bc.ca/dataset/bc-environmental-monitoring-data-system-results",
+  "endpoint": "https://coms.api.gov.bc.ca/api/v1/object/84ed1220-bd51-40a8-9f29-d916144e2dfe",
+  "dataType": "CSV, four files by age for the whole province; the newest has 505 MB",
+  "coverage": "eight places in Okanagan, Skaha, Kalamalka, Wood and Ellison Lakes",
+  "rateLimit": "500 requests a minute; read by hand, about once a year",
+  "updateFrequency": "daily; a lake is sampled from twice in a year to monthly from March to September",
+  "license": "Open Government Licence - British Columbia, https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "HTTP 200: 102,721 results at the eight places; the clarity and the phosphorus of Okanagan Lake in 2023 and 2024 agree with the Province's own yearly reports"
+  },
+  "limitations": "Samples, a few in a year: they never tell how the water is today, nor whether to swim. Most results are marked preliminary, and some are plainly wrong: three readings of clarity and five pairs of bottles that do not agree are left out (cities/kelowna/bake/lakes.py). Nothing is averaged.",
+  "adapter": "cities/kelowna/bake/lakes.py"
+ },
+ {
   "category": "Geodata",
   "auth": "none",
   "pricing": "free",

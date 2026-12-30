@@ -9,6 +9,7 @@ import { both, MAP, type From, type Poi } from '../ui/place.ts';
 import { addLayer, layer, type Layer } from './layers.ts';
 import { heights, long, namesAt, nearestTrail, pathsOf, rankOf, Trails, type Trail } from './trails.ts';
 import { CREEKS, Creeks } from './creeks.ts';
+import { Lakes, WATER, type LakeWater } from './lakes.ts';
 import { type BusNear, rides, STOPS, Stops } from './stops.ts';
 import type { Spot } from './world.ts';
 
@@ -55,6 +56,9 @@ export class Outdoors {
   want(sort?: string): Promise<unknown> { return Promise.all(Object.entries(this.later).filter(([k, l]) => (!sort || k === sort) && layer(l.layer)).map(([, { layer: id, of }]) => of.load(() => { layer(id).n = of.count; this.found(); }))); }
   /** The buses near a place, for its card: the first card that asks fetches the stops, and until they are there, or in a city without them, there is nothing to say. */
   bus(p: Poi): BusNear | null { if (!layer(STOPS) || !rides(p)) return null; void this.want('stop'); return this.later.stop.of.near(p.x, p.z); }
+  /** What the samples of a lake's water say, for its card: the first card that asks fetches them. Null until they are there, and for any other place. */
+  samples(p: Poi): LakeWater | null { if (p.k !== WATER || !this.lakes.names.includes(p.n)) return null; void this.lakes.load(() => this.found()); return this.lakes.water(p.n); }
+  private lakes = new Lakes(CITY.sampled);
   /** what has come of them, for the search and for links */
   lates(): Poi[] { return Object.values(this.later).flatMap((l) => l.of.poi()); }
   file: OutdoorsFile | null = null; trails: Trails | null = null; private courts: Courts | null = null; private docks: Docks | null = null; private source: From = MAP;
