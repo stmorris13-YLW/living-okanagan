@@ -20,7 +20,7 @@ export interface Thing { n: string; /** a line of its card */ r?: [string, strin
 export interface OverlayCard { /** what it is */ k: string; /** the name of all of them */ name?: string; /** before the name of one, or the names of several */ one?: string; many?: string; say?: string; from?: From; /** where to ask what is not told here */ ask?: string }
 export interface OverlayInfo { id: string; name: string; color: string; group?: string; note?: string; card?: OverlayCard; slot?: number; dash?: boolean; wide?: number; day?: number }
 /** The key to layers that are read together: their ids in its order, from how many a day a line is thick and from how many middling, and what is missing. */
-export interface OverlayKey { name: string; ids: string[]; thick: [number, number]; /** the same in words, and for less than both */ often?: [string, string, string]; missing?: string }
+export interface OverlayKey { name: string; ids: string[]; /** none where the lines say nothing of how often */ thick?: [number, number]; /** the same in words, and for less than both */ often?: [string, string, string]; missing?: string }
 interface File { lines?: number[][]; points?: number[]; who?: number[][]; list?: Thing[] }
 /** a dot with a name, and the layer it is shown with */
 export interface Named { n: string; x: number; z: number; layer: string }
@@ -55,14 +55,14 @@ export function coarse(s: number[], off: number): number[] {
 }
 
 export class Overlays {
-  private objs = new Map<string, Built | 'loading'>(); private files = new Map<string, File>(); private info = new Map<string, OverlayInfo>(); private v = ''; private dash = 0; private dashed: LineMaterial[] = []; private tick = 0; key: OverlayKey | null = null;
+  private objs = new Map<string, Built | 'loading'>(); private files = new Map<string, File>(); private info = new Map<string, OverlayInfo>(); private v = ''; private dash = 0; private dashed: LineMaterial[] = []; private tick = 0; key: OverlayKey | null = null; /** all of them, the one with how often first */ keys: OverlayKey[] = [];
   /** @param day what day it is on the map: 0 on a weekday, 1 on a Saturday, 2 on a Sunday */
   constructor(private scene: THREE.Scene, private height: (x: number, z: number) => number, private day: () => number = () => 0) {}
 
   /** Read the list and add its layers. Quiet in a city that has none. */
   async load(): Promise<boolean> {
     try {
-      const r = await fetch('/city/o/meta.json', { priority: 'low' }); if (!r.ok) return false; const m = (await r.json()) as { v: string; overlays: OverlayInfo[]; key?: OverlayKey }; this.v = m.v; this.key = m.key ?? null;
+      const r = await fetch('/city/o/meta.json', { priority: 'low' }); if (!r.ok) return false; const m = (await r.json()) as { v: string; overlays: OverlayInfo[]; key?: OverlayKey; keys?: OverlayKey[] }; this.v = m.v; this.key = m.key ?? null; this.keys = [...(m.key ? [m.key] : []), ...(m.keys ?? [])];
       for (const o of m.overlays) { this.info.set(o.id, o); addLayer({ id: 'o:' + o.id, name: o.name, group: o.group ?? 'Under the city', on: false, icon: 'dot', color: /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#c9a23f', far: 99, note: o.note, overlay: o.id, ...(o.card ? { pressed: true as const } : {}) }); }
       return m.overlays.length > 0;
     } catch { return false; }
@@ -90,8 +90,9 @@ export class Overlays {
   /** how many metres a corner may be off, for the lines that lie beside a road or are broken: none from near by */ private get fine() { return this.dash < 8 ? 0 : this.dash * 1.5; }
   /** One again, for another day or from another height; the old one stands until the new one does. */
   private async redo(id: string) { const l = LAYERS.find((q) => q.overlay === id), b = l && (await this.build(l)), old = this.objs.get(id); if (!b) return; if (!old || old === 'loading') { this.free(b.o); return; } b.o.visible = l!.on; this.drop(id); this.objs.set(id, b); this.scene.add(b.o); }
-  /** The layers of the key that are on, in its order; null where there is no key or none of them is on. */
-  shown(): { info: OverlayInfo; name: string; color: string }[] | null { const l = (this.key?.ids ?? []).flatMap((id) => { const info = this.info.get(id), y = LAYERS.find((q) => q.id === 'o:' + id); return info && y?.on ? [{ info, name: y.name, color: y.color }] : []; }); return l.length ? l : null; }
+  /** The layers of a key that are on, in its order; null where there is no key or none of them is on. A layer may be in two keys: where another key tells of everything that is on of this one, that one is enough. */
+  shown(key: OverlayKey | null = this.key): { info: OverlayInfo; name: string; color: string }[] | null { const on = (k: OverlayKey) => k.ids.filter((id) => LAYERS.find((q) => q.id === 'o:' + id)?.on), mine = key ? on(key) : [], me = key ? this.keys.indexOf(key) : -1; if (this.keys.some((k, i) => { const l = i === me ? [] : on(k); return i !== me && mine.every((id) => l.includes(id)) && (l.length > mine.length || i < me); })) return null;
+    const l = (key?.ids ?? []).flatMap((id) => { const info = this.info.get(id), y = LAYERS.find((q) => q.id === 'o:' + id); return info && y?.on ? [{ info, name: y.name, color: y.color }] : []; }); return l.length ? l : null; }
   /** whose lines are on the map now, by the names on their cards: for a picture of it */
   credits(): string[] { return [...new Set(LAYERS.flatMap((l) => (l.overlay && l.on ? (this.info.get(l.overlay)?.card?.from ?? []).map(([n]) => n) : [])))]; }
   /** 0 on a weekday, 1 on a Saturday, 2 on a Sunday, on the map's own clock */ get today() { return this.day(); }

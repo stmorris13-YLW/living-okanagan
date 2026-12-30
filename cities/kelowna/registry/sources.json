@@ -1229,10 +1229,11 @@
   "shows": [
    "o:bikelanes",
    "o:cycletracks",
-   "o:sharedpaths"
+   "o:sharedpaths",
+   "o:unpavedpaths"
   ],
   "basis": "recorded",
-  "asOf": "2026-12-29",
+  "asOf": "2026-12-30",
   "credit": "Contains information licensed under the Open Government Licence – City of Kelowna",
   "id": "kelowna-cycling",
   "name": "Bike lanes, separated lanes and shared paths",
@@ -1240,15 +1241,15 @@
   "docs": "https://opendata.kelowna.ca/",
   "endpoint": "https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Transportation/MapServer/0",
   "dataType": "ArcGIS REST, lines",
-  "coverage": "the City of Kelowna: 306 km of painted lane, 17 km of separated lane, 107 km of shared path, 43 km of it unpaved",
+  "coverage": "the City of Kelowna: 17 km of lane apart from traffic, 63 km of paved shared path (17 of them the rail trail, drawn from its own layer), 43 km of unpaved path, 306 km of painted lane; with the street of each and, where the City has it, the year it was built",
   "rateLimit": "a few requests by hand, about once a year",
   "updateFrequency": "weekly at the source; baked by hand",
   "license": "Open Government Licence - Kelowna, https://apps.kelowna.ca/images/opendata/opengovernmentlicence.pdf",
   "tested": {
-   "at": "2026-12-29",
-   "result": "HTTP 200: 6,660 lines"
+   "at": "2026-12-30",
+   "result": "HTTP 200: 1,948 lines for cycling, 6,660 with sidewalks"
   },
-  "limitations": "Each side of a road is a line of its own, so 306 km of lane is not 306 km of road. No other town in the valley publishes such a list that was found; their paths show as trails only.",
+  "limitations": "Each side of a road is a line of its own, so 306 km of lane is not 306 km of road. The year is written down for about one line in five. No other town in the valley publishes such a list that was found; their paths show as trails only.",
   "adapter": "cities/kelowna/bake/cycling.mjs"
  },
  {
