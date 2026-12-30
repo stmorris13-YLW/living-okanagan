@@ -1407,6 +1407,34 @@
   "observedLatency": null,
   "class": "static",
   "status": "baked",
+  "shows": ["weatherstations"],
+  "basis": "historical",
+  "asOf": "1902/2020",
+  "credit": "Contains information licensed under the Data Services End-use Licence of Environment and Climate Change Canada",
+  "id": "eccc-homogenised",
+  "name": "The mean temperature of each year in four towns, homogenised",
+  "provider": "Environment and Climate Change Canada",
+  "docs": "https://api.weather.gc.ca/collections/ahccd-annual",
+  "endpoint": "https://api.weather.gc.ca/collections/ahccd-annual/items",
+  "dataType": "GeoJSON, a row for each station and year",
+  "coverage": "Kelowna, Vernon, Penticton and Summerland",
+  "rateLimit": "four requests by hand, when they publish more years",
+  "updateFrequency": "not said; it ends in 2020",
+  "license": "Environment and Climate Change Canada Data Services End-use Licence 2.1.1, https://github.com/ECCC-MSC/open-data/blob/master/docs/licence/readme_en.md (read 2026-12-29)",
+  "tested": {
+   "at": "2026-12-30",
+   "result": "HTTP 200, 471 rows; ten figures compared by hand"
+  },
+  "limitations": "Mended by Environment and Climate Change Canada where a station was moved or replaced, so it is no plain reading. Seven years are missing in the four together. It ends in 2020, and the page gives no cause for what it shows.",
+  "adapter": "cities/kelowna/bake/longyears.mjs"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
   "shows": [
    "play"
   ],

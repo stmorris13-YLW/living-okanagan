@@ -7,7 +7,7 @@ const f = (v = 0) => ({ value: v });
 export const U = {
   uSunDir: v3(0.4, 0.7, 0.3), uSunCol: v3(2.6, 2.4, 2.1), uSkyCol: v3(0.5, 0.6, 0.75), uGndCol: v3(0.3, 0.28, 0.25),
   uHorizon: v3(0.8, 0.85, 0.9), uZenith: v3(0.3, 0.5, 0.8), uFogCol: v3(0.8, 0.85, 0.9), uFogDen: f(0.00002), uHaze: f(0), uFocusDist: f(5000),
-  uYear: f(9999), uNight: f(0), uLamps: f(0), uTime: f(0), uHour: f(12), uWet: f(0), uLeaf: f(1), uAutumn: f(0), uSpring: f(0), uGrass: f(1),
+  uYear: f(9999), uNight: f(0), uLamps: f(0), uTime: f(0), uHour: f(12), uWet: f(0), uLeaf: f(1), uAutumn: f(0), uSpring: f(0), uBloom: f(0), uGrass: f(1),
   /** metres of snow on open ground at eight heights: the first uSnowY.x metres above the sea, the rest uSnowY.y apart */
   uSnowAt: { value: new Float32Array(8) }, uSnowY: { value: new THREE.Vector2(0, 300) }, /** degree-days of frost so far this winter at the same heights */ uFrost: { value: new Float32Array(8) },
   /** how far off the trees stop being drawn one by one, and the share of the woods that keeps its needles */ uTreeFar: f(5000), uEvergreen: f(0.14), /** 1 where the tiles say how closely the woods stand */ uGrown: f(0), /** 1 where the tiles know the slope of the beaches */ uBeach: f(0),
@@ -23,7 +23,7 @@ export const U = {
 export const COMMON_FRAG = /* glsl */ `
 precision highp float; precision highp sampler2D; precision highp sampler2DShadow;
 uniform vec3 uSunDir,uSunCol,uSkyCol,uGndCol,uHorizon,uZenith,uFogCol,uMoonDir;
-uniform float uFogDen,uHaze,uFocusDist,uNight,uLamps,uTime,uHour,uWet,uLeaf,uAutumn,uSpring,uGrass,uShadowOn,uShadowTexel,uShadowWorld,uCloud,uXray,uPx,uMoon,uFlash,uPlain,uTraffic,uTrafficOn,uTide,uWave,uRefl,uReflOn,uTreeFar,uEvergreen,uGrown,uBeach,uEast,uLook; uniform float uSnowAt[8],uFrost[8]; uniform vec2 uSnowY;
+uniform float uFogDen,uHaze,uFocusDist,uNight,uLamps,uTime,uHour,uWet,uLeaf,uAutumn,uSpring,uBloom,uGrass,uShadowOn,uShadowTexel,uShadowWorld,uCloud,uXray,uPx,uMoon,uFlash,uPlain,uTraffic,uTrafficOn,uTide,uWave,uRefl,uReflOn,uTreeFar,uEvergreen,uGrown,uBeach,uEast,uLook; uniform float uSnowAt[8],uFrost[8]; uniform vec2 uSnowY;
 uniform vec2 uCloudOff,uWind; uniform vec4 uHeightBox,uFineBox;
 uniform sampler2DShadow uShadowMap; uniform sampler2D uNoise,uHeight,uFine,uWarm; uniform float uWarmOn; uniform mat4 uShadowMat;
 // true where a 4 km far tile must give way to a loaded 1 km tile. Integer maths, because floating-point powers of two are not exact on every GPU.

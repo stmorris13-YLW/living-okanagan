@@ -15,6 +15,7 @@ import { knownBy } from './card.ts';
 import { ago, fWhen, h, safeUrl } from './dom.ts';
 import { basisMark, shortName, sourceWords } from './known-lines.ts';
 import { against, airChart, airStory, instruments } from './readings.ts';
+import { longYears, type LongYears } from './longyears.ts';
 import { settle } from './settle.ts';
 import { digits } from './spark.ts';
 
@@ -143,7 +144,13 @@ export class Conditions {
       const d = C.towns[n]?.days[i]; if (!d) return []; const [high, low, highest, hy, lowest, ly, of] = d, x = toX(lon), z = toZ(lat), y = this.o.height(x, z), one = speaks('temp', { x, z, y }, by.temp)?.st, odd = one && beside(one.v, d);
       return [h('div', { class: 'near rd', 'data-k': 'y:' + n }, h('span', {}, n, h('small', {}, `Highest on this date ${t(highest)} in ${hy}, lowest ${t(lowest)} in ${ly}, of ${of} years measured`), one ? h('small', {}, `Now ${t(one.v)} at ${one.name}${odd ? `, ${odd}` : ''}`) : null), h('em', {}, high === null || low === null ? 'Not known' : `${t(high)} / ${t(low)}`))];
     });
-    return rows.length ? [h('section', { class: 'rds', 'data-k': 'years' }, h('h3', {}, 'This day in other years'), h('p', { class: 'story' }, `The usual high and low, from ${C.usual[0]} to ${C.usual[1]}, and the records.`), ...this.some('years', rows, 2), h('p', { class: 'credits', 'data-k': 'years-from' }, basisMark('historical'), ` read ${asOfWords(C.read)}, `, safeUrl(C.source[1]) ? h('a', { href: safeUrl(C.source[1]), target: '_blank', rel: 'noopener noreferrer' }, rec ? shortName(rec.provider) : C.source[0]) : C.source[0], '. Each town\'s record is joined from several stations.'))] : [];
+    return rows.length ? [h('section', { class: 'rds', 'data-k': 'years' }, h('h3', {}, 'This day in other years'), h('p', { class: 'story' }, `The usual high and low, from ${C.usual[0]} to ${C.usual[1]}, and the records.`), ...this.some('years', rows, 2), h('p', { class: 'credits', 'data-k': 'years-from' }, basisMark('historical'), ` read ${asOfWords(C.read)}, `, safeUrl(C.source[1]) ? h('a', { href: safeUrl(C.source[1]), target: '_blank', rel: 'noopener noreferrer' }, rec ? shortName(rec.provider) : C.source[0]) : C.source[0], '. Each town\'s record is joined from several stations.'), this.long(U.long))] : [];
+  }
+  /** Every year since the records began: fetched when it is unfolded, and kept so when the panel is drawn again. */
+  private far: LongYears | null = null; private longEl: HTMLElement | null = null;
+  private long(file?: string): Node | null {
+    if (!file) return null; if (this.longEl) return this.longEl; const box = h('div', {}, h('p', { class: 'story' }, 'Fetching the record…')), d = h('details', { class: 'longbox' }, h('summary', {}, 'Every year since the records began'), box) as HTMLDetailsElement;
+    d.addEventListener('toggle', () => { if (!d.open || this.far) return; void fetch(`/city/${file}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((f: LongYears) => { this.far = f; box.replaceChildren(longYears(f)); }, () => box.replaceChildren(h('p', { class: 'story' }, 'The record could not be fetched. Close this and open it again to try once more.'))); }); return (this.longEl = d);
   }
 
   /** All instruments, by what they measure. A group stays when its source has gone quiet, and says so. */
