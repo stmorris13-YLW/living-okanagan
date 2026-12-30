@@ -30,8 +30,9 @@ def test_each_of_two_lakes_has_beaches_at_its_own_level():
 
 def test_when_a_lake_goes_down_the_ground_by_it_only_sinks_and_by_no_more():
     """the same shore with its lake 4.2 m lower, where nobody measured: no point rises, on the beach or behind it, and none sinks by more than the lake"""
-    n, x = np.mgrid[0:40, 0:40] * 31.25 - 625; land = np.where(x <= 0, -9, 101 + x / 400); f = lambda level: B.Fine([SAND], LAKE, level, lambda boxes: [], np.maximum(land - 3, level + np.where(x <= 0, 0, 1.15)), -625.0, -625.0, 31.25)
-    x, n = np.meshgrid(np.linspace(-60, 200, 131), np.linspace(-200, 200, 101)); d = f(LEVEL - 4.2)(x, n) - f(LEVEL)(x, n); assert d.max() < .1 and d.min() > -4.3 and d.min() < -4, (d.min(), d.max())
+    east = np.mgrid[0:40, 0:40][1] * 31.25 - 625; grid = lambda level: np.maximum(98 + east / 400, level + np.where(east <= 0, 0, 1.15)); f = lambda level, g: B.Fine([SAND], LAKE, level, lambda boxes: [], g, -625.0, -625.0, 31.25)
+    x, n = np.meshgrid(np.linspace(-60, 200, 131), np.linspace(-200, 200, 101)); old = f(LEVEL, grid(LEVEL))(x, n); d = f(LEVEL - 4.2, grid(LEVEL - 4.2))(x, n) - old
+    assert d.max() < .1 and -4.3 < d.min() < -4, (d.min(), d.max()); high = f(LEVEL, grid(LEVEL + 1))(x, n) - old; assert high.max() > .5, 'would not see ground that rose'
 
 def test_the_rest_of_the_map_keeps_its_own_heights():
     f = fine(); x, n = np.meshgrid(np.linspace(-500, 500, 21), np.linspace(-500, 500, 21)); away = shapely.distance(shapely.points(x, n), SAND) > 150

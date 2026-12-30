@@ -7,7 +7,7 @@ The page tells some of it in words: see [What a visitor is told](#what-a-visitor
 **Since 30 December nothing here is about reserves.** Their communities have not been asked yet ([the rule](GEOGRAPHIC-PROGRAMME.md#first-nations)). Six areas that are reserves or lie on one by a quarter or more are left out, and so is the land on
 a reserve in any other area and between them. So most totals are smaller than before, with nothing gone from the map. The heights of the North End and Pandosy Village, which are drawn from the City's own outlines, are compared now by those outlines.
 
-**Map measured**: `living-kelowna-city-7613a7fb88.tar.gz`, sha256 `56be874e55d21db305e96dbe96f897b2afcf5d642e7696a262d99b071eee75d2`, baked on 30 December 2026.
+**Map measured**: `living-kelowna-city-bf6e420a76.tar.gz`, sha256 `ea73b2c83e43b31626c5812794a947978b05a16d6ce53df9e7afd6085a63883b`, baked on 30 December 2026.
 
 ## In short
 
@@ -17,7 +17,7 @@ a reserve in any other area and between them. So most totals are smaller than be
 - **That can be mended outside Kelowna from the laser survey**, which covers 102 of the 106 areas.
 - **The ground around Vernon is right.** It lay 5 to 8 m too high in 17 areas from Ewings Landing to Lavington. In all but Ewings Landing it is now within 0.6 m. Eleven areas are still more than 3 m out, most of them north of Kelowna
   and on its east side: see [below](#ground-that-is-still-more-than-3-m-out).
-- **Streets and gardens have half their trees.** Around houses, the laser survey saw about 262,000 treetops; the map draws about 136,000. Penticton is the barest of the towns: 4,500 of 14,900.
+- **Streets and gardens have half their trees.** Around houses, the laser survey saw about 262,000 treetops; the map draws about 140,000. Penticton is the barest of the towns: 4,500 of 14,900.
 - **Creeks are hardly drawn outside the detailed neighbourhoods**: 110 of 967 km.
 - **Half of the places visitors look for have no name on the map**: 415 of 820 were found.
 
@@ -35,6 +35,13 @@ The map grew at the edges and took in SilverStar, so some totals are larger with
 Grades that rose: close-up in 41 areas, ground in 37, heights in 23, instruments in 14, places in 6, and trees, outlines and streets in one each. Two fell: instruments in Lumby from C to D, and trees in the middle of
 the land between from B to C. The laser survey was read for more of that land this time, and no tree changed. The river gauge 3 km from Lumby was not in the live list on 29 December.
 
+## What changed with Skaha Lake and the orchards
+
+The second run of 30 December, on the map `bf6e420a76`. Ground: Penticton, Penticton Airport and South Penticton rose to an A, for the laser survey lies under them now (South Penticton was 2.6 m off, and is 0.5 m). Wiltse fell from B to C: a part of it got the
+surveyed ground, so the whole is nearer to the survey (1.6 m off, before 1.8 m) but less even. Water: South Penticton from C to B, since Skaha Lake stands at its level: 80 places along its shore lay at 338.1 m in the survey, and the map has 337.8 m.
+Trees: East Kelowna and Southeast Kelowna from D to C, Tower Ranch from E to D, by 215 fields that are drawn with fruit trees in place of vines. That these are orchards is an estimate, and the laser saw the plants of a vineyard as well: read it as a
+little less sure than the grades say. Close-up: Fintry from E to D, by its new cards.
+
 ## What to close first
 
 The score is how far an area falls short of a B, times its share of all the homes (or of all the sights), times a weight for the thing itself, added up over
@@ -48,11 +55,11 @@ With every weight set to one, 8 of the first ten for residents and 7 of the firs
 |  | Gap | Score | Areas | Homes |
 |---|---|---|---|---|
 | 1 | Kelowna: close-up | 111.6 | 23 | 22,687 |
-| 2 | Kelowna: trees | 59.7 | 19 | 21,661 |
+| 2 | Kelowna: trees | 56.7 | 19 | 21,661 |
 | 3 | Kelowna: places | 53.1 | 13 | 19,527 |
 | 4 | West Kelowna: close-up | 51.9 | 11 | 11,206 |
 | 5 | Penticton: heights | 42.7 | 7 | 11,242 |
-| 6 | Outside the towns: close-up | 42.4 | 23 | 10,656 |
+| 6 | Outside the towns: close-up | 42.1 | 23 | 10,656 |
 | 7 | Penticton: trees | 38.6 | 7 | 11,242 |
 | 8 | Vernon: heights | 33.4 | 18 | 9,864 |
 | 9 | Kelowna: instruments | 33.3 | 17 | 13,165 |
@@ -72,15 +79,15 @@ With every weight set to one, 8 of the first ten for residents and 7 of the firs
 | 1 | Kelowna: places | 85.2 | 13 | 147 |
 | 2 | Kelowna: close-up | 80.9 | 23 | 93 |
 | 3 | Penticton: close-up | 65.5 | 7 | 122 |
-| 4 | Penticton: water | 52.9 | 5 | 87 |
-| 5 | Penticton: trees | 48.8 | 7 | 122 |
+| 4 | Penticton: trees | 48.8 | 7 | 122 |
+| 5 | Penticton: water | 47.6 | 4 | 65 |
 | 6 | Penticton: heights | 44.6 | 7 | 122 |
 | 7 | Penticton: places | 44.3 | 4 | 87 |
 | 8 | West Kelowna: close-up | 44.3 | 11 | 60 |
-| 9 | Outside the towns: close-up | 43.2 | 23 | 65 |
-| 10 | Kelowna: trees | 36.8 | 19 | 105 |
-| 11 | Between: middle: ground | 35.9 | 1 | 98 |
-| 12 | Between: middle: places | 35.9 | 1 | 98 |
+| 9 | Outside the towns: close-up | 42.8 | 23 | 65 |
+| 10 | Between: middle: ground | 35.9 | 1 | 98 |
+| 11 | Between: middle: places | 35.9 | 1 | 98 |
+| 12 | Kelowna: trees | 33.8 | 19 | 105 |
 | 13 | Vernon: water | 32.7 | 7 | 46 |
 | 14 | Vernon: close-up | 28.5 | 18 | 58 |
 | 15 | Outside the towns: places | 27.4 | 4 | 45 |
@@ -136,7 +143,7 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | Kelowna | Crawford | 713 | B | B | B | A | D | B | - | - | D | E |
 | Kelowna | Dilworth Mountain | 2,108 | B | B | B | A | D | C | E | E | A | D |
 | Kelowna | Downtown Kelowna | 273 | B | C | A | A | A | A | B | C | A | A |
-| Kelowna | East Kelowna | 703 | B | B | B | C | D | C | B | C | B | E |
+| Kelowna | East Kelowna | 703 | B | B | B | C | C | C | B | C | B | E |
 | Kelowna | Gallagher's Canyon | 1,398 | B | B | B | C | C | D | - | B | C | E |
 | Kelowna | Glenmore | 2,119 | B | B | B | A | B | B | - | B | A | E |
 | Kelowna | Guisachan | 2,824 | B | B | B | A | B | B | E | D | A | D |
@@ -153,10 +160,10 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | Kelowna | Pandosy Village | 549 | A | A | A | A | A | A | B | B | A | A |
 | Kelowna | Quail Ridge | 222 | B | C | B | A | D | D | - | D | D | E |
 | Kelowna | Rutland | 6,791 | B | B | A | A | D | A | - | D | A | A |
-| Kelowna | Southeast Kelowna | 817 | B | B | B | C | D | C | - | A | D | E |
+| Kelowna | Southeast Kelowna | 817 | B | B | B | C | C | C | - | A | D | E |
 | Kelowna | Southridge | 289 | B | B | B | A | B | E | - | - | D | E |
 | Kelowna | The Ponds | 409 | B | B | B | A | A | C | E | - | C | E |
-| Kelowna | Tower Ranch | 608 | B | B | B | A | E | D | - | - | E | E |
+| Kelowna | Tower Ranch | 608 | B | B | B | A | D | D | - | - | E | E |
 | Kelowna | UBC Okanagan | 689 | B | B | B | A | D | C | E | D | B | C |
 | Kelowna | Upper Mission | 920 | B | B | B | A | B | C | - | A | C | E |
 | Kelowna | Wilden | 1,121 | B | C | B | A | B | D | B | C | C | E |
@@ -168,13 +175,13 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | Lake Country | Woodsdale | 2,010 | C | C | B | C | C | A | E | C | B | C |
 | Peachland | Peachland | 1,170 | C | C | B | C | C | C | E | C | E | C |
 | Peachland | Trépanier | 983 | C | C | B | C | D | D | E | D | D | C |
-| Penticton | Penticton | 2,177 | B | D | B | C | E | B | E | C | C | C |
-| Penticton | Penticton Airport | 855 | B | D | B | C | E | C | C | - | C | D |
+| Penticton | Penticton | 2,177 | B | D | B | C | E | A | E | C | C | C |
+| Penticton | Penticton Airport | 855 | B | D | B | C | E | A | C | - | C | D |
 | Penticton | Poplar Grove | 398 | B | D | B | C | C | C | B | A | D | D |
 | Penticton | Redlands | 3,091 | B | D | B | C | D | C | E | C | C | C |
-| Penticton | South Penticton | 1,640 | B | D | B | C | D | C | C | D | C | D |
+| Penticton | South Penticton | 1,640 | B | D | B | C | D | A | B | D | C | D |
 | Penticton | Uplands | 547 | B | D | B | C | C | C | B | B | C | D |
-| Penticton | Wiltse | 2,534 | B | D | B | C | E | B | E | E | C | C |
+| Penticton | Wiltse | 2,534 | B | D | B | C | E | C | E | E | C | C |
 | Summerland | Crescent Beach | 558 | B | D | B | C | D | C | B | B | D | D |
 | Summerland | Garnet Valley | 189 | B | D | B | ? | D | C | B | - | D | E |
 | Summerland | Prairie Valley | 834 | B | D | B | C | D | C | - | B | E | D |
@@ -217,7 +224,7 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 | Outside the towns | Ellison | 908 | C | C | B | ? | D | D | - | - | E | E |
 | Outside the towns | Ewings Landing | 63 | C | C | B | C | C | D | B | - | E | E |
 | Outside the towns | Faulder | 141 | C | C | B | ? | C | C | E | - | E | E |
-| Outside the towns | Fintry | 155 | C | C | B | C | C | E | B | - | E | E |
+| Outside the towns | Fintry | 155 | C | C | B | C | C | E | B | - | E | D |
 | Outside the towns | Foothills | 1,548 | C | C | B | C | C | B | - | B | C | D |
 | Outside the towns | Joe Rich | 33 | C | C | D | - | D | B | E | - | E | E |
 | Outside the towns | Kedleston | 523 | C | C | B | C | C | B | - | - | E | E |
@@ -247,12 +254,12 @@ How many of the 106 areas have each grade:
 | Heights | 2 | 23 | 44 | 37 | 0 | 0 | 0 |
 | Streets | 7 | 95 | 2 | 2 | 0 | 0 | 0 |
 | Lights | 28 | 0 | 70 | 0 | 0 | 7 | 1 |
-| Trees | 5 | 7 | 32 | 46 | 12 | 4 | 0 |
-| Ground | 26 | 15 | 42 | 16 | 3 | 4 | 0 |
-| Water | 0 | 39 | 3 | 0 | 30 | 0 | 34 |
+| Trees | 5 | 7 | 34 | 45 | 11 | 4 | 0 |
+| Ground | 29 | 13 | 41 | 16 | 3 | 4 | 0 |
+| Water | 0 | 40 | 2 | 0 | 30 | 0 | 34 |
 | Places | 8 | 14 | 18 | 12 | 5 | 0 | 49 |
 | Instruments | 16 | 18 | 25 | 16 | 31 | 0 | 0 |
-| Close-up | 6 | 2 | 29 | 19 | 50 | 0 | 0 |
+| Close-up | 6 | 2 | 29 | 20 | 49 | 0 | 0 |
 <!-- end spread -->
 
 ### Where building heights come from
@@ -262,7 +269,7 @@ How many of the 106 areas have each grade:
 |---|---|---|---|---|---|
 | City survey, in the neighbourhoods drawn up close | 10,611 | 8.7% | 0.4 m | 1.5 m | neither way |
 | a mapper's own figure in OpenStreetMap | 409 | 0.3% | 1.0 m | 3.4 m | 0.5 m too high |
-| floors counted | 217 | 0.2% | 1.4 m | 3.7 m | 0.6 m too high |
+| floors counted | 217 | 0.2% | 1.4 m | 3.8 m | 0.5 m too high |
 | estimated by machine from pictures (Microsoft) | 42,371 | 34.7% | 1.8 m | 4.0 m | 1.8 m too low |
 | a default for its size and kind: nothing is known | 44,099 | 36.2% | 2.6 m | 4.7 m | 2.4 m too high |
 | the City's survey in the rest of Kelowna, and a few models and rules for one building | 24,242 | 19.9% | 0.5 m | 2.0 m | neither way |
