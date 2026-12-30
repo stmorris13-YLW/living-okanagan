@@ -150,7 +150,8 @@ export class Conditions {
   /** Every year since the records began: fetched when it is unfolded, and kept so when the panel is drawn again. */
   private far: LongYears | null = null; private longEl: HTMLElement | null = null;
   private long(file?: string): Node | null {
-    if (!file) return null; if (this.longEl) return this.longEl; const box = h('div', {}, h('p', { class: 'story' }, 'Fetching the record…')), d = h('details', { class: 'longbox' }, h('summary', {}, 'Every year since the records began'), box) as HTMLDetailsElement;
+    if (!file) return null; if (this.longEl) return this.longEl.isConnected ? h('details', { 'data-k': 'long', 'data-still': '' }) : this.longEl;   // on the page it stays where it is, with the keyboard in it: settle.ts goes by the key
+    const box = h('div', {}, h('p', { class: 'story' }, 'Fetching the record…')), d = h('details', { class: 'longbox', 'data-k': 'long', 'data-still': '' }, h('summary', {}, 'Every year since the records began'), box) as HTMLDetailsElement;
     d.addEventListener('toggle', () => { if (!d.open || this.far) return; void fetch(`/city/${file}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((f: LongYears) => { this.far = f; box.replaceChildren(longYears(f)); }, () => box.replaceChildren(h('p', { class: 'story' }, 'The record could not be fetched. Close this and open it again to try once more.'))); }); return (this.longEl = d);
   }
 

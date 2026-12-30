@@ -1,4 +1,5 @@
 import { CITY } from '../../../shared/city.ts';
+import { height, METRIC } from '../../../shared/units.ts';
 import type { Poi } from '../ui/place.ts';
 
 /**
@@ -49,7 +50,7 @@ export class CityTrees {
     const of = CITY.treelist, K = this.kinds; if (!K || !of || !l.length) return null; const [t, ...more] = l, [n, latin, sort] = K.kinds[t.k] ?? ['Tree', '', ''], other = [...new Set(more.map((q) => K.kinds[q.k]?.[0]).filter((v): v is string => !!v && v !== n))];
     return { n: n || 'Tree', k: 'Tree', x: t.x, z: t.z, w: 0, layers: ['trees'], card: () => ({
       dist: 120, lies: true, text: [`Recorded by ${of.by}.${!n && !latin ? ' The record names no kind.' : latin && !latin.includes(' ') ? ' The record names no species.' : ''}`, other.length ? `Another tree stands at the same spot in the list: ${other.join(', ')}.` : ''].filter(Boolean).join(' '),
-      rows: [['Kind', latin || null], ['Variety', sort || null], ['Trunk', t.d ? `${t.d} cm across, ${t.y ? `recorded in ${t.y}` : 'date of the record not known'}` : 'not recorded'], ['Height', `about ${Math.round(t.h)} m, estimated`]],
+      rows: [['Kind', latin || null], ['Variety', sort || null], ['Trunk', t.d ? `${METRIC ? `${t.d} cm` : `${Math.round(t.d / 2.54)} in`} across, ${t.y ? `recorded in ${t.y}` : 'date of the record not known'}` : 'not recorded'], ['Height', `about ${height(t.h)}, estimated`]],
       drawn: 'The height is estimated from the trunk and the shape is that of its kind: neither was measured on this tree. Its age and health are not in the list.', from: [[`${of.from[0]} (read ${K.read})`, of.from[1]]],
     }) };
   }

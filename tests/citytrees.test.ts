@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CityTrees, type Kinds, meets, type Square, unpack } from '../web/src/live/citytrees.ts';
 import { CITY } from '../shared/city.ts';
+import { METRIC } from '../shared/units.ts';
 
 const down = (o: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }) => { const d = { x: to.x - o.x, y: to.y - o.y, z: to.z - o.z }, l = Math.hypot(d.x, d.y, d.z); return { x: d.x / l, y: d.y / l, z: d.z / l }; };
 const KINDS: Kinds = { read: '2026-12-30', side: 4000, trees: 4, squares: ['0_0', '-1_0'], kinds: [['Norway maple', 'Acer platanoides', 'Crimson King'], ['Pine', 'Pinus', ''], ['Green ash', 'Fraxinus pennsylvanica', '']] };
@@ -30,7 +31,7 @@ describe('a press on a tree of the city’s list', () => {
     serve({ 'kinds.json': KINDS, '0_0.json': HERE }); const c = new CityTrees(), a = look(100, 100, 6), b = look(120, 100, 10); await c.want(a.g, a.d); (CITY as { treelist?: unknown }).treelist = { by: 'the City', from: ['The City, its trees', 'https://example.org/'] };
     try {
       const p = c.card(c.hit(a.o, a.d, a.g, flat)!.trees)!, q = p.card!(); expect([p.n, p.k, p.id]).toEqual(['Norway maple', 'Tree', undefined]); expect(q.text).toBe('Recorded by the City. Another tree stands at the same spot in the list: Green ash.');
-      expect(q.rows).toEqual([['Kind', 'Acer platanoides'], ['Variety', 'Crimson King'], ['Trunk', '34 cm across, recorded in 2024'], ['Height', 'about 10 m, estimated']]); expect(q.drawn).toMatch(/neither was measured/); expect(q.from).toEqual([['The City, its trees (read 2026-12-30)', 'https://example.org/']]);
+      expect(q.rows).toEqual([['Kind', 'Acer platanoides'], ['Variety', 'Crimson King'], ['Trunk', `${METRIC ? '34 cm' : '13 in'} across, recorded in 2024`], ['Height', `about ${METRIC ? '10 m' : '33 ft'}, estimated`]]); expect(q.drawn).toMatch(/neither was measured/); expect(q.from).toEqual([['The City, its trees (read 2026-12-30)', 'https://example.org/']]);
       const s = c.card(c.hit(b.o, b.d, b.g, flat)!.trees)!.card!(); expect(s.text).toBe('Recorded by the City. The record names no species.'); expect(s.rows![2]).toEqual(['Trunk', 'not recorded']);
     } finally { delete (CITY as { treelist?: unknown }).treelist; }
   });

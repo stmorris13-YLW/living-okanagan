@@ -15,7 +15,7 @@ import { SavedList } from './saved.ts';
 import type { Ripe } from '../live/farms.ts';
 import type { Photo } from '../live/photos.ts';
 import { stations } from '../live/conditions.ts';
-import { Coverage, weather } from '../live/coverage.ts';
+import { Coverage, weather, type Row } from '../live/coverage.ts';
 import { again, cardFor, foldName, foot, HOOD, laid, links, MAP, photoOf, ripePart, placeCard, row, type Kid, type Poi, type Telling } from './place.ts';
 import { far } from '../live/outdoors.ts';
 import { WATER, type LakeWater } from '../live/lakes.ts';
@@ -53,7 +53,7 @@ import { MapNav } from './compass.ts';
 import { nearestOf } from './locate.ts';
 import { Trail } from './back.ts';
 import { type View, viewList } from './views.ts';
-import { apart, idOf, isReserve, mayTell, Search, shortFor, shown, type Thing } from './search.ts';
+import { apart, idOf, isReserve, mayTell, Search, shortFor, shown, type Sort, type Thing } from './search.ts';
 /** as long as the second tap of a double tap may take, in ms */
 const TWICE = 450;
 /** how much a stop, a creek, a place to stay or a farm stand counts for beside a street (0.8) and a place (1 or more), where the words fit all of them */
@@ -442,7 +442,7 @@ export class App {
     for (const e of this.live.events.values()) l.push({ n: e.title, k: layerOfEvent(e)?.name ?? 'Event', get s() { return [e.place, e.start ? fWhen(e.start) : ''].filter(Boolean).join(' · '); }, sort: 'event', key: e.id, x: e.lon != null ? toX(e.lon) : Infinity, z: e.lat != null ? toZ(e.lat) : Infinity, w: 0.85, also: [[e.place ?? '', 0.6]], open: () => this.select({ t: 'event', id: e.id }, true) });
     return l;
   }
-  private learnt() { if (!this.known) { this.known = true; const l = this.things(), creeks = new Set(l.filter((t) => t.sort === 'creek').map((t) => t.n)), told = new Set(l.filter((t) => t.sort === 'place').map((t) => t.n)); this.search.learn(l.filter((t) => (t.sort !== 'water' || !creeks.has(t.n)) /* a creek with a card stands for its name on the map */ && (t.sort !== 'stay' || !told.has(t.n)) /* and a landmark for the hotel it is */), this.hoods.map((d) => d.n)); } }
+  private learnt() { if (!this.known) { this.known = true; const l = this.things(), creeks = new Set(l.filter((t) => t.sort === 'creek').map((t) => t.n)), twin = (t: Thing, sort: Sort) => l.some((o) => o.sort === sort && o.n === t.n && Math.hypot(o.x - t.x, o.z - t.z) < 300); this.search.learn(l.filter((t) => (t.sort !== 'water' || !creeks.has(t.n)) /* a creek with a card stands for its name on the map */ && (t.sort !== 'stay' || !twin(t, 'place')) /* and a landmark for the hotel it is */ && (t.sort !== 'place' || !twin(t, 'farm')) /* and a farm for the market it is on the map */), this.hoods.map((d) => d.n)); } }
   private renderSearch() {
     const inp = h('input', { type: 'search', placeholder: 'A place, route, flight, vessel or event', 'aria-label': 'Search', autocomplete: 'off', spellcheck: false, enterkeyhint: 'go' }), out = h('ul', { class: 'res', 'aria-label': 'Results' }), say = h('p', { class: 'hint', role: 'status' }), hint = TEXT.searchHint ?? 'Try a street, a place, a flight or a route.'; let first: Thing | null = null, room = 14;
     const go = (t: Thing) => { this.close(); t.open(); }, run = () => {
@@ -515,10 +515,11 @@ export class App {
   private tourEnd(): Node[] { const by = CITY.by, f = this.signup('bd-email-tour'); return by && f ? [h('p', { class: 'credits end' }, 'That was the last stop. ', CITY.title, ' is by ', by.url ? this.a(by.name, by.url) : by.name, '.'), f] : []; }
   private renderViews() { const go = (p: Partial<Pose>) => this.en.rig.flyTo(p); this.drawer.replaceChildren(...(this.saved?.part() ?? []), ...this.flightList(), ...this.tourList(), h('div', { class: 'dh' }, h('h2', {}, 'Views')), ...viewList(VIEWS, go, this.en.rig.goal), ...this.camList(), h('div', { class: 'dh' }, h('h2', {}, HOOD + 's'), this.hood ? h('button', { onclick: () => this.explore(null) }, 'Leave ' + this.hood) : null), h('div', { class: 'chips' }, ...this.hoods.map((d) => d.n).sort().map((n) => h('button', { class: this.hood === n ? 'on' : '', onclick: () => this.explore(n) }, n))), ...(this.whatHood() ? [h('p', { class: 'quiet' }, this.whatHood()!)] : []), ...(this.outlineNote() ? [h('p', { class: 'quiet', role: 'status' }, `The outline of ${this.hood}: ${this.outlineNote()}`)] : []), ...this.knownHere()); }
   /** what the map knows of the area picked: fetched when one is picked, in a city that has it (live/coverage.ts) */
-  private cover = CITY.coverage ? new Coverage() : null; private coverOpen = false;
+  private cover = CITY.coverage ? new Coverage() : null; private coverOpen = false; private coverWaits = false;
   private knownHere(): Node[] {
     const c = this.cover, d = c && this.hoods.find((x) => x.n === this.hood); if (!c || !d) return []; void c.load(() => { if (this.open === 'places' && this.hood) this.renderPlaces(); }); const l = c.of(d.n); if (!l) return [];
-    const ground = (x: number, z: number) => (this.en.city.exact ? this.en.city.height(x, z) : undefined), now = () => weather({ x: d.x, z: -d.y, y: ground(d.x, -d.y) }, stations(this.live, this.hooks.mets?.() ?? [], (x, z) => ground(x, z) ?? 0), nearWords);
+    const ground = (x: number, z: number) => (this.en.city.exact ? this.en.city.height(x, z) : undefined), now = (): Row => (!this.en.city.exact ? ['not known', null, 'The heights are still loading.'] : weather({ x: d.x, z: -d.y, y: ground(d.x, -d.y) }, stations(this.live, this.hooks.mets?.() ?? [], (x, z) => ground(x, z) ?? 0), nearWords));
+    if (!this.en.city.exact && !this.coverWaits) { this.coverWaits = true; this.en.city.whenExact(() => { if (this.open === 'places' && this.hood) this.renderPlaces(); }); }
     return [coverage(l, now, c.file!, this.coverOpen, (o) => { this.coverOpen = o; })];
   }
   /** who drew the outline of the neighbourhood picked, where that has to be said */

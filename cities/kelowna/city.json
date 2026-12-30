@@ -89,7 +89,11 @@
   "hours": true,
   "flights": true,
   "postcard": true,
-  "stay": { "report": "https://github.com/stmorris13-YLW/living-okanagan/issues/new" },
+  "stay": {
+    "report": "https://github.com/stmorris13-YLW/living-okanagan/issues/new",
+    "rule": "A hotel, motel, resort, inn or hostel is on this map when Overture Maps is at least 95% sure of it, or the Province’s HelloBC list has it too, and it has an address. Private homes, bed and breakfasts and holiday homes are left out, and so is what stands on a First Nations reserve or within 50 m of one. Nobody can pay to be here, and none is ranked.",
+    "list": { "says": "the Province’s HelloBC, as of June 2025", "from": ["HelloBC accommodations, Destination BC (June 2025)", "https://catalogue.data.gov.bc.ca/dataset/hellobc-accommodations-listing"] }
+  },
   "photos": true,
   "coverage": true,
   "blossom": ["04-14", "04-23", "05-05", "05-15"],
