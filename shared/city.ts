@@ -42,8 +42,10 @@ export interface City {
   /**
    * Other lakes whose level is known, in metres above sea level: from a gauge, surveyed, or estimated, with the `source` it was read in and
    * its date. Lakes that are joined share an entry. A lake that is not here lies half a metre under the ground at its edge. Bake again after changing it.
+   * One of them, large and lower than `lake`, may be drawn as that one is, with its waves, depth and beaches: `sheet` is the part of the map where the water
+   * and the land behind it are counted from its level, as [west, south, east, north] in metres from the centre. `lake` itself must lie outside it.
    */
-  lakes?: { names: string[]; level: number; basis: 'gauge' | 'surveyed' | 'estimated'; source: string; date: string }[];
+  lakes?: { names: string[]; level: number; basis: 'gauge' | 'surveyed' | 'estimated'; source: string; date: string; sheet?: [number, number, number, number] }[];
   /**
    * The shores of the lakes a height or a level is told of, by name: x, n, x, n in metres from the centre, a coarse outline (a few hundred metres off is
    * fine). A place is told its height above the lake it is near, and nothing of a lake 40 km away. Only the first of the names in `lake` has the level that
@@ -345,7 +347,10 @@ export function check(c: any, id: string): City {
   for (const l of c.lakes ?? []) {
     if (!Array.isArray(l?.names) || !l.names.length || !l.names.every(text) || !num(l.level, -500, 9000) || !['gauge', 'surveyed', 'estimated'].includes(l.basis) || !text(l.source) || !text(l.date)) bad('each of "lakes" needs its "names", its "level" in metres above sea level, its "basis" (gauge, surveyed or estimated), its "source" and its "date"');
     for (const n of l.names) { if (said.has(n)) bad(`"lakes": ${n} has two levels`); said.add(n); }
+    if (l.sheet !== undefined && !(c.lake && Array.isArray(l.sheet) && l.sheet.length === 4 && l.sheet.every((v: unknown) => num(v, -500000, 500000)) && l.sheet[0] < l.sheet[2] && l.sheet[1] < l.sheet[3])) bad('"sheet" of a lake is [west, south, east, north] in metres from the centre, in a city that has a "lake"');
+    else if (l.sheet !== undefined && l.level >= c.lake.level) bad('a lake with a "sheet" lies lower than "lake"');
   }
+  if ((c.lakes ?? []).filter((l: any) => l.sheet).length > 1) bad('only one of "lakes" can have a "sheet"');
   if (c.shores !== undefined && (!c.shores || typeof c.shores !== 'object' || Array.isArray(c.shores))) bad('"shores" is a list of outlines by the name of the lake');
   for (const [n, l] of Object.entries(c.shores ?? {})) { if (!Array.isArray(l) || l.length < 6 || l.length % 2 || !l.every((v) => num(v, -500000, 500000))) bad(`"shores": ${n} needs at least three points, each as metres east and metres north of the centre`); if (!said.has(n)) bad(`"shores": ${n} is in neither "lake" nor "lakes"`); }
   const no = c.text?.notice;

@@ -49,6 +49,9 @@ L = pickle.load(open(GEO + '/osm/layers.pkl', 'rb'))
 for k, v in (hook('more').MORE(GEO) if hook('more') else {}).items():
     if k == 'road' and L.get('surface'): L['surface'] = [*L['surface'], *[''] * len(v)]
     L[k] = [*L.get(k, []), *v]
+# fields mapped as vineyards that a survey shows to be orchards: cities/<id>/orchards.json, a point in each (Kelowna's is made by bake/orchards.py)
+_or = os.path.join(CITY_DIR, 'orchards.json')
+if os.path.exists(_or): L['area'], n_ = woods.orchards(L['area'], [to_local(shapely.Point(p)) for p in json.load(open(_or, encoding='utf8'))['at']]); log('vineyards drawn as orchards', n_)
 import duckdb
 con = duckdb.connect()
 ov = con.execute(f"select subtype, class, name, is_salt, wkb from '{GEO}/overture/water.parquet' where subtype not in ('physical','human_made')").fetchall()
@@ -75,7 +78,8 @@ wet &= ~pier_r
 if LAKE_LEVEL is None: dtm[pier_r & (dtm < 2.2)] = 2.6
 else:
     lake = rasterize([(g, 1) for g in ocean], out_shape=dtm.shape, transform=T10, dtype='u1', all_touched=True).astype(bool) if ocean else np.zeros_like(wet)
-    dtm[pier_r & lake] = LAKE_LEVEL + 1.0   # docks stand clear of the water
+    LV10 = lake_at(*np.meshgrid(GX0 + (np.arange(W10) + .5) * 10, N_END - (np.arange(H10) + .5) * 10)).astype('f4') if POOL else np.float32(LAKE_LEVEL)      # what the big water stands at, which is lower by a lower lake
+    dtm[pier_r & lake] = (np.broadcast_to(LV10, dtm.shape) + 1.0)[pier_r & lake]   # docks stand clear of the water
 if wet.any() and (~wet).any():
     idx = ndimage.distance_transform_edt(wet, return_distances=False, return_indices=True)
     land10 = dtm[idx[0], idx[1]]
@@ -84,11 +88,17 @@ else:
 # a creek whose water was surveyed: bake/terrain.py, CREEKS(geo, x0, n1) -> [(row, column, its level, weight 0 to 1, where its bed is)]. The bed lies
 # at the water's level and the ground runs down to it, in place of a bed as high as its banks and a guess at the water (surface(), below)
 RUNS = hook('terrain').CREEKS(GEO, GX0, N_END) if hasattr(hook('terrain'), 'CREEKS') else []; low_ = np.zeros(land10.shape, bool)
+# ground that keeps the heights of the elevation tiles beside a lower lake, with no survey and no bed of a river cut in it: bake/terrain.py,
+# KEPT(geo, x0, n1, shape) -> 0 to 1 for each square. What this script itself had raised there, to stand clear of the upper lake, comes off with the lake
+KEEP = hook('terrain').KEPT(GEO, GX0, N_END, land10.shape) if POOL and hasattr(hook('terrain'), 'KEPT') else None
+if KEEP is not None:
+    was = np.maximum(ndimage.gaussian_filter(land10, 0.9), 1.15 + LV10); was[wet & lake] = np.broadcast_to(LV10, was.shape)[wet & lake]
 for r, c, z, w, bed in RUNS:
     s_ = np.s_[r:r + z.shape[0], c:c + z.shape[1]]; land10[s_] += np.where(bed, (z - land10[s_]) * w, 0); low_[s_] |= ndimage.binary_dilation(bed & (w > .5), iterations=2)
 land10 = ndimage.gaussian_filter(land10, 0.9)
-land10 = np.maximum(land10, np.where(low_, .5, 1.15) + (LAKE_LEVEL or 0))   # dry land stands clear of the water, whatever the elevation tiles say
-if LAKE_LEVEL is not None: land10[wet & lake] = LAKE_LEVEL   # boats float at the lake's level, not at the height of the nearest cliff
+land10 = np.maximum(land10, np.where(low_, .5, 1.15) + (0 if LAKE_LEVEL is None else LV10))   # dry land stands clear of the water, whatever the elevation tiles say
+if LAKE_LEVEL is not None: land10[wet & lake] = np.broadcast_to(LV10, land10.shape)[wet & lake]   # boats float at the lake's level, not at the height of the nearest cliff
+if KEEP is not None: land10 += (was - land10) * KEEP; log('ground kept at the heights of the elevation tiles', int((KEEP == 1).sum()), 'squares of 10 m'); del was
 gx = GX0 + np.arange(GW) * CELL; gn = GN0 + np.arange(GH) * CELL
 HG = ndimage.map_coordinates(land10, np.meshgrid((N_END - gn) / 10 - .5, (gx - GX0) / 10 - .5, indexing='ij'), order=1, mode='nearest').astype('f4')
 HG = np.round(HG * Q) / Q
@@ -100,7 +110,7 @@ def bil(G, x, n):
 # the tiles by their numbers and heights(x, n) in metres, nan where it knows none. Those tiles are drawn finer (finer.py).
 _gr = hook('heights'); PATCH = []
 for tiles_, known_ in _gr.HEIGHTS(GEO) if _gr else []:
-    b_ = box(tiles_[0] * TILE, tiles_[1] * TILE, (tiles_[2] + 1) * TILE, (tiles_[3] + 1) * TILE); sea_, pier_ = (shapely.union_all([shapely.intersection(g, b_) for g in gs if g.intersects(b_)] or [Polygon()]) for gs in (ocean, piers)); sea_ = sea_.difference(pier_); shapely.prepare(sea_); lv_ = LAKE_LEVEL if LAKE_LEVEL is not None else 0.0
+    b_ = box(tiles_[0] * TILE, tiles_[1] * TILE, (tiles_[2] + 1) * TILE, (tiles_[3] + 1) * TILE); sea_, pier_ = (shapely.union_all([shapely.intersection(g, b_) for g in gs if g.intersects(b_)] or [Polygon()]) for gs in (ocean, piers)); sea_ = sea_.difference(pier_); shapely.prepare(sea_); lv_ = float(lake_at(b_.centroid.x, b_.centroid.y)) if LAKE_LEVEL is not None else 0.0
     PATCH.append(finer.Patch(tiles_, known_, lambda x, n: bil(HG, x, n), water=lambda x, n: np.where(shapely.contains_xy(sea_, x, n), lv_ if LAKE_LEVEL is not None else bil(HG, x, n), np.nan), floor=lv_ + 1.15, q=Q)); PATCH[-1].coarsen(HG, GX0, GN0, CELL)
     log('finer ground', tiles_, PATCH[-1].H.shape, float(PATCH[-1].H.min()), float(PATCH[-1].H.max()))
 # and what that ground is covered with: bake/cover.py, COVER(geo) -> for each of those pieces cover(X, N, heights), shares from 0 to 1 of
@@ -111,8 +121,9 @@ def patch_at(tx, ty): return next((p for p in PATCH if p.tile(tx, ty)), None)
 LOWG = ndimage.minimum_filter(ndimage.gaussian_filter(HG, 1), 13); LOWG = ndimage.gaussian_filter(LOWG, 4)
 BANKG = ndimage.gaussian_filter(ndimage.minimum_filter(ndimage.gaussian_filter(HG, .7), 5), 1.6)   # the foot of the banks of a creek
 # A tile holds heights as 16-bit sixteenths of a metre, up to 2,047 m. Where the land goes higher they are counted from BASE,
-# the lowest ground of the map (meta.json "base"; 0 where the map fits without).
-BASE = float(math.floor(HG.min())) if HG.max() > 1950 else 0.0
+# the lowest ground of the map (meta.json "base"; 0 where the map fits without). By a second, lower lake the ground lies below BASE: it stays
+# with the main lake, or a page that is open while a new map goes live would add the old one to tiles counted from the new, and stand them metres off.
+BASE = float(math.floor(max(HG.min(), LAKE_LEVEL) if POOL else HG.min())) if HG.max() > 1950 else 0.0
 if HG.max() - BASE > 2030: raise SystemExit(f'the map rises {HG.max() - BASE:.0f} m, more than the 2,030 m a tile can hold: narrow the bounds')
 log('height grid', HG.shape, float(HG.min()), float(HG.max()), 'base', BASE)
 def coarse(x, n):
@@ -129,13 +140,14 @@ def water_level(g):
     p10, p60 = np.percentile(h, [8, 60]); return float(p10), float(p60)
 FRESH = ('Lake', 'Pond', 'Reservoir', 'Lough', 'Loch', 'Lac ', 'Lago') + tuple(BAKE.get('fresh', []))
 def fresh(n): return any(k in (n or '') for k in FRESH)
-W_ITEMS = []
+W_ITEMS = []; RIVERS = shapely.union_all(hook('terrain').RIVERS(GEO)) if hasattr(hook('terrain'), 'RIVERS') else Polygon()      # those whose fall was surveyed: bake/terrain.py, RIVERS(geo) -> [shape]
 for g, n, runs_ in inland:
     for p in shapely.get_parts(g):
         lo, hi = water_level(p); tidal = False
         if not big_ocean.is_empty and lo < 2.2 and p.area > 3000 and p.distance(big_ocean) < 15:
             tidal = p.buffer(10).intersection(big_ocean).area > 20
         known = lake_level(n); lvl = known if known is not None else None if (hi - lo > 5 and p.area > 60000) else max(0.6, lo - 0.5)
+        if runs_ and not RIVERS.is_empty and p.intersection(RIVERS).area > .5 * p.area: lvl = 'river'
         W_ITEMS.append((p, lvl, tidal and not fresh(n), n, runs_))
 names = [w[3] for w in W_ITEMS if w[2]]; log('tidal inland polys', len(names), [x for x in names if x][:20])
 wt_geo = [w[0] for w in W_ITEMS]
@@ -162,7 +174,7 @@ if BAKE.get('beaches') and LAKE_LEVEL is not None and ocean:
         for p in beach.polygons(q):
             if p.area > 25: L['area'].append((p, 'beach', n, 'shingle' if kind else '')); (stony_ if kind else soft_).append(p)
     lines_ = lambda boxes: [(to_local(g), e) for g, e in hs_.CONTOURS(GEO, [tuple(float(v) for v in (*inv(b[0], b[1]), *inv(b[2], b[3]))) for b in boxes])] if hasattr(hs_, 'CONTOURS') else []
-    sands_ = soft_ + stony_; STONES = STRtree(stony_); SHORE = beach.Fine(sands_, big_ocean, LAKE_LEVEL, lines_, HG, GX0, GN0, CELL, coarse)
+    sands_ = soft_ + stony_; STONES = STRtree(stony_); SHORE = beach.Fine(sands_, big_ocean, lake_at if POOL else LAKE_LEVEL, lines_, HG, GX0, GN0, CELL, coarse)
     for g, known_ in mine('WALLED'): SHORE.stand(g, big_ocean, known_)
     bed_ = [beach.under(soft_, big_ocean), beach.under(stony_, big_ocean)]; BEDS = [(p, k) for k, g in enumerate((bed_[0], shapely.difference(bed_[1], bed_[0]))) for p in beach.polygons(g)]
     firm_ = [g for g, c, _, _ in L['area'] if c in ('scrub', 'wetland', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'turf', 'playground', 'pool', *GOLF[1:])]; fm_ = STRtree(firm_)      # what the sand between a beach and the water does not cover
@@ -477,9 +489,10 @@ def skirt_edges(mesh, g, bx, hf, depth, mat, lakes=(), reach=.5, cell=None, alon
             V[0::4] = np.column_stack([a, za, 0 * za]); V[1::4] = np.column_stack([b, zb, 0 * zb]); V[2::4] = np.column_stack([a, banks.foot(za, at, depth), 0 * za]); V[3::4] = np.column_stack([b, banks.foot(zb, at, depth), 0 * zb])
             o = np.arange(n) * 4; M = np.tile([mat, 128, 0, 0], (4 * n, 1)); M[np.repeat(banks.cliff(za, zb, at), 4), 0] = MAT[banks.STONE]; mesh.add(V, M, np.column_stack([o, o + 2, o + 1, o + 1, o + 2, o + 3]))
 
+def big_level(g): return float(lake_at(g.centroid.x, g.centroid.y))      # of the big water in a tile: the two lakes lie further apart than a tile is wide
 def known_lakes(wt, oc):
     """the pieces of water in a tile whose level the city knows, each with that level; `oc`: the big water there, a lake too where the city has its beaches"""
-    return [(q, W_ITEMS[k][1]) for q, k in wt if lake_level(W_ITEMS[k][3]) is not None] + ([(oc, LAKE_LEVEL)] if SHORE is not None and not oc.is_empty else [])
+    return [(q, W_ITEMS[k][1]) for q, k in wt if lake_level(W_ITEMS[k][3]) is not None] + ([(oc, big_level(oc))] if SHORE is not None and not oc.is_empty else [])
 def running(x, n, z):
     """the water of a creek at its surveyed level, and never over its banks; z where it was not surveyed"""
     x, n, z = (np.asarray(v, float) for v in (x, n, z))
@@ -490,7 +503,7 @@ def running(x, n, z):
 def surface(lvl):
     """the height of a water: level, or falling with its valley, or just below its own banks, where a creek is drawn in detail"""
     if lvl is None: return lambda x, n: np.maximum(bil(LOWG, x, n) - 0.4, 0.75)
-    if lvl == 'creek': return lambda x, n: np.maximum(running(x, n, bil(BANKG, x, n) - 0.5), (LAKE_LEVEL or 0.7) + .05)
+    if lvl in ('creek', 'river'): return lambda x, n: np.maximum(running(x, n, bil(BANKG, x, n) - 0.5), (.7 if not LAKE_LEVEL else lake_at(x, n)) + .05)
     if lvl == 'brook': return lambda x, n: height(x, n) - 0.45
     return lambda x, n: np.full(np.shape(x), lvl)
 def wide(k):
@@ -565,8 +578,8 @@ def ground_tile(tx, ty):
         rocky = shapely.intersection(wash, shapely.union_all([stony_[i].buffer(20) for i in STONES.query(bx.buffer(20), predicate='intersects')] + [Polygon()])) if stony_ else Polygon()
         for q, k, f in [(q, k, low) for q, k in beds] + [(rocky, 1, lie), (shapely.difference(wash, rocky), 0, lie)]: drape(sh_, q, cells, ct, k, f, rnd=SHORE.out, halve=fine_g)
     po = pr.difference(land).buffer(0)
-    pz = lambda x, n: np.maximum(height(x, n), 2.5 if SHORE is None else LAKE_LEVEL + .9)      # a dock stands clear of a full lake
-    for d, up in decks.decks(po, pz, [(q, W_ITEMS[k][1]) for q, k in wt if W_ITEMS[k][3] in BAKE.get('docks', []) and isinstance(W_ITEMS[k][1], float)]):
+    pz = lambda x, n: np.maximum(height(x, n), 2.5 if SHORE is None else lake_at(x, n) + .9)      # a dock stands clear of a full lake
+    for d, up in decks.decks(po, pz, [(q, W_ITEMS[k][1]) for q, k in wt if W_ITEMS[k][3] in BAKE.get('docks', []) and isinstance(W_ITEMS[k][1], float)] + ([(oc, big_level(oc))] if POOL and not oc.is_empty and big_level(oc) != LAKE_LEVEL else [])):
         drape(base, d, cells, ct, MAT['pier'], up); skirt_edges(base, d, bx, up, 1.6 if SHORE is None else 2.4, MAT['pier'])
     for q, k in wt:
         hf = surface(W_ITEMS[k][1])
@@ -1139,7 +1152,7 @@ if FINE is not None:
     if LOTS is not None: shapely.prepare(LOTS)
     # boats, lamps, benches
     docks = [p for g, _, _ in L['pier'] if g.distance(FINE) < 420 for p in polys(g)]; boats = detail.berths(docks, shapely.intersection(big_ocean, FINE.buffer(700))) if docks and not big_ocean.is_empty else []
-    for x, n, b in boats: stand('yacht' if detail.chance(x, n, 4) < .27 else 'launch', x, n, b, LAKE_LEVEL if LAKE_LEVEL is not None else 0.4)
+    for x, n, b in boats: stand('yacht' if detail.chance(x, n, 4) < .27 else 'launch', x, n, b, float(lake_at(x, n)) if LAKE_LEVEL is not None else 0.4)
     seen = set()
     for x, n, kind in POSTS:
         if (round(x), round(n)) in seen or not near_.contains(shapely.points(x, n)): continue

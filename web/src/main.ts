@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { Engine, SoftwareOnly } from './engine/engine.ts';
 import { isPhone } from './engine/device.ts';
 import { U } from './engine/env.ts';
+import { restsAt, standsAt } from './engine/sheet.ts';
 import { applySky, blossom, phenology } from './engine/sky.ts';
 import { Weather } from './engine/weather.ts';
 import { Live } from './live/store.ts';
@@ -82,7 +83,7 @@ const live = new Live(), fleet = new Fleet(en), world = new World(en, live, flee
 const traffic = new Traffic(en); traffic.others = () => fleet.onStreets(); fleet.lane = (x, z, hd) => traffic.lane(x, z, hd);
 document.body.insertBefore(labels.el, document.getElementById('ui')); labels.on = pref('labels', true);
 // what the instruments say: written beside each, drawn as wind over the ground and as warmth on it, and used for the weather where you look
-const ground = (x: number, z: number) => Math.max(en.city.height(x, z), U.uTide.value), chips = new Chips(), wind = new WindLayer(en, ground), warm = new WarmthLayer(ground); document.body.insertBefore(chips.el, document.getElementById('ui')); labels.avoid = () => chips.boxes;
+const ground = (x: number, z: number) => Math.max(en.city.height(x, z), standsAt(x, z, U.uTide.value)), chips = new Chips(), wind = new WindLayer(en, ground), warm = new WarmthLayer(ground); document.body.insertBefore(chips.el, document.getElementById('ui')); labels.avoid = () => chips.boxes;
 let mets: Met[] = [], metsDirty = true, metsAt = 0; live.onStatic.push(() => (metsDirty = true)); live.onEnv.push((k) => { if (k === 'snow') metsDirty = true; });
 function readMets(now: number) {
   if (!metsDirty && now - metsAt < 60e3) return; metsDirty = false; metsAt = now; mets = metOf(live.entities.values(), (x, z) => en.city.height(x, z), live.now());
@@ -95,7 +96,7 @@ function readMets(now: number) {
 }
 // the two layers that are weather, not things: the clouds overhead and the radar drape
 weather.cloudsOn = layer('clouds').on; en.city.treesOn = layer('trees').on;
-const loop = new RadarLoop(weather.radar), burned = new Burned((x, z) => !!CITY.lake && en.city.height(x, z) <= CITY.lake.level + 0.4); let wasWarm = false;
+const loop = new RadarLoop(weather.radar), burned = new Burned((x, z) => !!CITY.lake && en.city.height(x, z) <= restsAt(x, z) + 0.4); let wasWarm = false;
 const radar = () => {
   weather.cloudsOn = layer('clouds').on; en.city.treesOn = layer('trees').on; wind.on = clock.isLive && !!layer('wind')?.on;
   // the land carries one picture at a time: whichever was switched on last

@@ -14,6 +14,7 @@ LAKE, CREEK = shapely.box(-1500, -7000, 0, 1000), shapely.box(0, -4720, 4000, -4
 
 # a made-up reserve in the middle of Coldstream, and the pieces of land of "lidar_land"
 RESERVE = AREAS['Coldstream'].representative_point().buffer(300); SHORES, terrain.shores = terrain.shores, lambda geo, names, reach: []      # the real lakes are not in this made-up water
+REAL_RIVERS, terrain.rivers = terrain.rivers, lambda geo: []
 PIECES = terrain.pieces(''); P = len(PIECES)
 MUST, terrain.must = terrain.must, lambda: []      # the real ones are not on this made-up land
 
@@ -56,8 +57,10 @@ def test_each_town_by_its_name():
 
 def test_a_piece_of_land():
     """neighbourhoods that lie together are one piece, with the land between them; none of it on a reserve"""
-    (r, c, z, w), = ground(flat, make=terrain.LAND); assert [g.geom_type for g in PIECES] == ['Polygon'], 'in pieces, with a step of ground between them'
-    for n in BAKE['lidar_land'][0]['areas']: assert PIECES[0].buffer(1).contains(AREAS[n]), n
+    (r, c, z, w), *more = ground(flat, make=terrain.LAND); assert {g.geom_type for g in PIECES} == {'Polygon'}, 'in pieces, with a step of ground between them'
+    for q, g in zip(BAKE['lidar_land'], PIECES):
+        for n in q['areas']: assert g.buffer(1).contains(AREAS[n]), n
+    assert len(more) == P - 1 and all(b[3].max() == 1 for b in more)
     names = {n for q in BAKE['lidar_land'] for n in q['areas']}; assert not names & (set(BAKE['lidar']) | set(BAKE['lidar_ground'])), 'named twice'
     i, j = np.indices(w.shape); x, n = X0 + (c + j + .5) * 10, N1 - (r + i + .5) * 10; on = lambda g: shapely.contains_xy(g, x, n)
     assert terrain.MARGIN >= 60, 'outlines differ by tens of metres'; assert not w[on(RESERVE.buffer(59))].any(), 'the ground of a reserve moved'
@@ -67,7 +70,7 @@ def test_a_piece_of_land():
 def test_the_land_lies_the_right_way_round():
     """a slope up to the north and the east, read in several goes, is that slope in every one"""
     def slope(lon, lat): q = shapely.get_coordinates(to_local(shapely.MultiPoint(np.column_stack([lon.ravel(), lat.ravel()])))); return (400 + q[:, 0] * .003 + q[:, 1] * .01).reshape(lon.shape)
-    (r, c, z, w), = ground(slope, make=terrain.LAND); i, j = np.indices(w.shape); assert min(w.shape) > 1000, 'read in one go'
+    (r, c, z, w), *_ = ground(slope, make=terrain.LAND); i, j = np.indices(w.shape); assert min(w.shape) > 1000, 'read in one go'
     m = np.s_[20:-20, 20:-20]; assert abs(z - (400 + (X0 + (c + j + .5) * 10) * .003 + (N1 - (r + i + .5) * 10) * .01 - terrain.LOWER))[m].max() < .1
 
 def test_a_reserve_that_is_missing_stops_the_bake():
@@ -97,7 +100,7 @@ def test_the_land_round_a_lake():
 def test_land_that_was_not_flown():
     """where the survey stops, the ground goes over into the tiles' without a step"""
     edge = PIECES[0].representative_point().x; half = lambda lon, lat: np.where(shapely.get_coordinates(to_local(shapely.MultiPoint(np.column_stack([lon.ravel(), lat.ravel()]))))[:, 0].reshape(lon.shape) < edge, flat(lon, lat), np.nan)
-    (r, c, z, w), = ground(half, make=terrain.LAND); assert np.isfinite(z).all() and w.max() == 1 and max(abs(np.diff(w, axis=k)).max() for k in (0, 1)) < .08
+    (r, c, z, w), *_ = ground(half, make=terrain.LAND); assert np.isfinite(z).all() and w.max() == 1 and max(abs(np.diff(w, axis=k)).max() for k in (0, 1)) < .08
     assert not w[:, int((edge - X0) // 10) - c + 2:].any()
 
 def test_a_lake_on_a_reserve_is_left_with_it():
@@ -128,6 +131,35 @@ def test_the_creek_runs_downhill():
     assert (np.diff(v) >= -1e-6).all(), 'uphill on the way to the lake'
     off = v - (342 + x * .002 - terrain.LOWER); assert abs(off).max() < .8 and np.median(abs(off)) < .1, (abs(off).max(), np.median(abs(off)))
     assert bed[i, ((x - X0) // 10).astype(int) - c].all() and w[bed].min() >= 0 and (w > 0).sum() < bed.sum() * 12
+
+def test_a_river_falls_from_one_lake_to_the_other():
+    """a river that the map gives no name is known by a point on it, and falls to the lake it runs to; one that is not there stops the bake"""
+    river, low = shapely.box(100, -48000, 130, -43000), shapely.box(-1000, -52000, 1000, -47990)
+    def fall(lon, lat, cell=5): q = shapely.get_coordinates(to_local(shapely.MultiPoint(np.column_stack([lon.ravel(), lat.ravel()])))); return (338 + np.maximum(q[:, 1] + 48000, 0) * .0006 + 2.0 * ~shapely.contains_xy(river, q[:, 0], q[:, 1])).reshape(lon.shape)
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(d + '/overture'); os.makedirs(d + '/misc'); con = duckdb.connect(); con.execute('create table w (name varchar, wkb blob)')
+        for n, g in ((None, river), ('Skaha Lake', low)): con.execute('insert into w values (?, ?)', [n, shapely.to_wkb(back(g))])
+        con.execute(f"copy w to '{d}/overture/water.parquet' (format parquet)"); real = json.load; at = [115, -45000]
+        terrain.json.load = lambda f: {'rivers': [{'at': at, 'to': 'Skaha Lake'}]} if f.name.endswith('bake.json') else real(f)
+        try:
+            (run, to), = REAL_RIVERS(d); assert abs(run.area - river.area) < 1 and abs(to.area - low.area) < 10
+            at[0] = 900
+            try: REAL_RIVERS(d)
+            except SystemExit as e: assert 'rivers' in str(e)
+            else: raise AssertionError('went on without the river')
+        finally: terrain.json.load = real
+        kept = terrain.rivers, terrain.survey, terrain.along; terrain.rivers, terrain.survey, terrain.along = lambda geo: [(run, to)], fall, lambda geo: ([], [])
+        try: (r, c, z, w, bed), = terrain.CREEKS(d, X0, N1)
+        finally: terrain.rivers, terrain.survey, terrain.along = kept
+    j = int((115 - X0) // 10) - c; v = z[(N1 - np.arange(-43100, -47900, -100)) // 10 - r, j]; assert (np.diff(v) <= 1e-6).all() and abs(v[0] - (338 + 4900 * .0006 - terrain.LOWER)) < .1 and abs(v[-1] - 338.06 + terrain.LOWER) < .1, v
+
+def test_what_keeps_the_old_heights_when_the_lake_goes_down():
+    """on a reserve by the lower lake, and 60 m round it, every square keeps the heights of the elevation tiles; the change comes in over 250 m from there, and nothing is kept elsewhere"""
+    here, north = shapely.box(-9000, -47000, -8000, -46000), shapely.box(-9000, 1000, -8000, 2000); real, terrain.reserves = terrain.reserves, lambda geo: [g.buffer(terrain.MARGIN) for g in (here, north)]
+    try: k = terrain.KEPT('', X0, N1, (11100, 7000))
+    finally: terrain.reserves = real
+    at = lambda x, n: float(k[int((N1 - n) // 10), int((x - X0) // 10)]); assert all(at(x, n) == 1 for x, n in ((-8500, -46500), (-7950, -46500), (-8500, -47055))) and at(-7600, -46500) == 0 and 0 < at(-7800, -46500) < 1 and at(-8500, 1500) == 0
+    assert max(abs(np.diff(k, axis=a)).max() for a in (0, 1)) < .07, 'a step'
 
 def test_the_way_of_the_water():
     wet = np.zeros((9, 9), bool); wet[4, :] = True; wet[0, 0] = True; start = np.zeros_like(wet); start[:, 0] = True; start[0, 0] = False; far = terrain.downstream(wet, start)
