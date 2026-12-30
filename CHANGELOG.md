@@ -4,7 +4,7 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
-### Hairlines across roads (29 December 2026, shows from the next map release)
+### Hairlines across roads (30 December 2026, with the map `ec19c44a2e`)
 
 - **Thin lines no longer cut across roads on slopes.** Where one piece of a road was cut to follow the ground and the piece beside it was not, the two came
   apart along their edge, by up to a metre in the hills, and the pavement or the grass below showed through. They share the same corners now.
