@@ -52,7 +52,7 @@ describe('what the city keeps with its code', () => {
     const big = burned.fires.find((f) => f.n === 'Okanagan Mountain Park')!, pts = big.p.flatMap((a) => walk(a[0], burned.step)); expect([big.y, Math.round(big.ha / 1000)]).toEqual([2003, 26]); expect(pts.some(([x, z]) => Math.abs(toLat(z) - 49.76) < 0.05 && Math.abs(toLon(x) + 119.45) < 0.1)).toBe(true);
   });
   it('has a file for each layer it lists: the pipes, what joins the towns (network.test.ts), cycling (cycling.test.ts) and watersheds (watersheds.test.ts)', () => {
-    const m = read('o/meta.json'); expect(m.overlays.map((o: { id: string }) => o.id)).toEqual(['watermains', 'sewers', 'stormdrains', 'net-highways', 'net-bus-kelowna', 'net-bus-vernon', 'net-bus-south', 'net-bus-sunday', 'net-bus-no-sunday', 'net-railtrails', 'net-airports', 'net-nodes', 'bikelanes', 'cycletracks', 'sharedpaths', 'watersheds', 'divides']);
+    const m = read('o/meta.json'); expect(m.overlays.map((o: { id: string }) => o.id)).toEqual(['watermains', 'sewers', 'stormdrains', 'net-highways', 'net-bus-kelowna', 'net-bus-vernon', 'net-bus-south', 'net-bus-sunday', 'net-bus-no-sunday', 'net-railtrails', 'net-airports', 'net-nodes', 'bikelanes', 'cycletracks', 'sharedpaths', 'watersheds', 'divides', 'farmland']);
     for (const o of m.overlays) { const d = read(`o/${o.id}.json`); if (d.points) { expect(d.points).toHaveLength(o.id === 'net-airports' ? 6 : 12); expect(d.who).toHaveLength(d.points.length / 2); continue; } expect(d.lines.length, o.id).toBeGreaterThan(o.id === 'divides' ? 5 : o.id.startsWith('net-') ? 8 : 100); expect(d.lines.every((l: number[]) => l.length >= 4 && l.length % 2 === 0)).toBe(true); }
   });
   it('has tours that lead to places on the map and switch on layers that exist', () => {

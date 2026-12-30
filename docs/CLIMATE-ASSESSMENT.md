@@ -117,4 +117,6 @@ Each needs a yes of its own. None needs a map release.
    **Built on 29 December 2026 ([Q064](WORK-QUEUE.md#q064)), in the panel Conditions and not on the weather card:** "This day in other years" gives the usual high and low of the four towns and the records with their years, and beside
    them the air now where a station speaks for the middle of the town. It is called out of the ordinary only against those figures, never as a sign of a trend. The file is fetched when the panel is first opened.
 3. **The four homogenised lines**, year by year, with a card that says what "homogenised" means. Done when the first, the last and three other years match the source.
+   **Built on 30 December 2026 ([Q112](WORK-QUEUE.md#q112)):** `cities/kelowna/static/city/longyears.json`, 2 kB, made by `bake/longyears.mjs`. Four small pictures in the panel Conditions, to one scale, fetched when unfolded, with what "homogenised" means. The
+   series ends in 2020. It says nothing of why it became warmer, and nothing of years to come.
 4. **The record as a list by station**, with years and holes, so that everyone can see what a figure rests on. The two tables above are its content.

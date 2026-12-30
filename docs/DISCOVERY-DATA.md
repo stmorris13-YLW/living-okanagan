@@ -80,7 +80,7 @@ From `static/city/outdoors.json`, `static/city/places.json` and `cities/kelowna/
 | [Recreation lines](https://catalogue.data.gov.bc.ca/dataset/recreation-line), [recreation polygons](https://catalogue.data.gov.bc.ca/dataset/recreation-polygons), [historic trails](https://catalogue.data.gov.bc.ca/dataset/historic-trails-of-british-columbia) | Open Government Licence - British Columbia | may be used |
 | [Recreation sites subset](https://catalogue.data.gov.bc.ca/dataset/recreation-sites-subset-information-purposes-only), `FTEN_REC_SITE_POINTS_SVW` | the same | **the set to use for camping**: 86 sites in the box, with number of pitches and closure notes. It also holds names and telephone numbers of operators: leave those out |
 | [Agricultural land reserve](https://catalogue.data.gov.bc.ca/dataset/alc-agricultural-land-reserve-polygons), [schools](https://catalogue.data.gov.bc.ca/dataset/bc-schools-k-12-with-francophone-indicators), [libraries](https://catalogue.data.gov.bc.ca/dataset/bc-public-libraries-systems-branches-and-locations), [civic facilities](https://catalogue.data.gov.bc.ca/dataset/civic-facilities), ["Sites Registry"](https://catalogue.data.gov.bc.ca/dataset/sites-registry-open-government-licence-) | the same | may be used |
-| HelloBC [activities](https://catalogue.data.gov.bc.ca/dataset/hellobc-activities-and-attractions-listing), [accommodation](https://catalogue.data.gov.bc.ca/dataset/hellobc-accommodations-listing), [visitor centres](https://catalogue.data.gov.bc.ca/dataset/hellobc-visitor-centres-listing) | Open Government Licence - Destination BC, [a licence of its own](https://www.destinationbc.ca/content/uploads/2019/04/OGL-DestinationBC.pdf), not opened | read it before use |
+| HelloBC [activities](https://catalogue.data.gov.bc.ca/dataset/hellobc-activities-and-attractions-listing), [accommodation](https://catalogue.data.gov.bc.ca/dataset/hellobc-accommodations-listing), [visitor centres](https://catalogue.data.gov.bc.ca/dataset/hellobc-visitor-centres-listing) | Open Government Licence - Destination BC, [a licence of its own](https://www.destinationbc.ca/content/uploads/2019/04/OGL-DestinationBC.pdf). Not opened then; read on 30 December 2026: any lawful use, with its credit line | used for places to stay |
 | [Points of protected lands](https://catalogue.data.gov.bc.ca/dataset/protected-lands-access-restrictions-points), `PA_PRTCTD_LND_FACILITIES_SP` | **Access Only** | not to be used. A park's own page can be linked to by hand |
 | [Recreation sites, status](https://catalogue.data.gov.bc.ca/dataset/recreation-sites-and-trails-rstbc-status), `RST_RESOURCE_POINT_PA_SV` | **Access Only** | not to be used; the subset above takes its place |
 | [Historic places](https://catalogue.data.gov.bc.ca/dataset/historic_places_public_view), `HIST_HISTORIC_ENVIRONMNT_PA_SV` | **Access Only** | not to be used. Kelowna's own heritage register is open; elsewhere each place needs its own source |
@@ -354,7 +354,7 @@ Libraries and schools are complete as far as the lists go. **Halls are not**: th
 | Recreation centres | 26 | Vernon 13, Kelowna 4, Penticton 4, West Kelowna 3, Lake Country 1, Summerland 1 | not measured |
 | Hospitals | 3 | | 3 |
 | Urgent care, walk-in clinics | 5 and 10 | | not measured |
-| Visitor centres | 8 | one in or near each of the towns but Coldstream | not measured. Licence of Destination BC, not opened |
+| Visitor centres | 8 | one in or near each of the towns but Coldstream | not measured. Licence of Destination BC, not opened then; read on 30 December 2026: see above |
 | Playgrounds (OpenStreetMap) | 199 | Kelowna 57, Vernon 44, Penticton 27, West Kelowna 20, Summerland 13, Lake Country 9, Rural north 8, Coldstream 7, Rural south 7, Rural centre 4, Peachland 2, Lumby 1 | drawn, not marked. ODbL |
 
 At least 11 of the 26 "recreation centres" are fields of the military camp in Vernon, so this list needs reading by hand.
@@ -484,7 +484,7 @@ MAP-017 comes first because its list also carries MAP-018. Each step is small an
 
 | Step | What | Files | Shared |
 |---|---|---|---|
-| 1 | Read the catalogue pages and write the terms down. **Done on 29 December 2026**, but for Destination BC's licence | this file | none |
+| 1 | Read the catalogue pages and write the terms down. **Done on 29 December 2026**, but for Destination BC's licence, read a day later | this file | none |
 | 2 | MAP-017: manager and link for the 25 provincial parks | one new file in `cities/kelowna/places/` | SI-08; SI-11 for the source |
 | 3 | MAP-017: names and links of local parks, Lake Country and Coldstream first | the same folder | SI-08, SI-02 if the card needs a line for the manager |
 | 4 | MAP-023: pitches, operator and the missing recreation sites | `cities/kelowna/outdoors.json`, `tools/bake/outdoors.py` | SI-07 |

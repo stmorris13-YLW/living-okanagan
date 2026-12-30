@@ -1,6 +1,10 @@
 # Where the map knows much, and where little
 
-Assessment for [Q091](WORK-QUEUE.md#q091), [MAP-052](PRODUCT-BACKLOG.md#map-052--data-coverage-and-confidence-indicators). Made on 30 December 2026 from the figures of [the coverage audit](COVERAGE-AUDIT.md), which measured the map of 29 December. Nothing in the application was changed.
+Assessment for [Q091](WORK-QUEUE.md#q091), [MAP-052](PRODUCT-BACKLOG.md#map-052--data-coverage-and-confidence-indicators). Made on 30 December 2026 from the figures of [the coverage audit](COVERAGE-AUDIT.md), which measured the map of 29 December. Nothing in the application was changed for it.
+
+**Steps 1 to 4 were built the same day** ([Q113](WORK-QUEUE.md#q113)). The audit was run again on the live map, without the land on reserves and with the heights of the North End and Pandosy Village compared, so the tables here are of the run before.
+The rule is `cities/kelowna/audit/known.py`, and its words are for 102 areas. What came out otherwise than planned: the file is fetched when an area is picked, since the page can only then know whether there is a line to show; names of places have no
+confidence, since it was "medium" everywhere; a figure is rounded before it is judged, so that the word fits the number beside it; the streets are not told, as they are compared with the Province's Digital Road Atlas, whose licence is "Access Only"; and the weather counts three readings, the air's temperature, the wind and the air quality, by the limits of the panel Conditions.
 
 Words used here: **counted** means that a script read it from the audit's own files for this document. **Proposed** is a judgement made here. "Observed", "recorded" and "estimated" mean what [DATA-TRUST.md](DATA-TRUST.md#the-one-proposed) says.
 

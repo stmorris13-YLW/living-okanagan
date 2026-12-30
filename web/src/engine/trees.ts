@@ -22,7 +22,7 @@ const FRAG = COMMON_FRAG + /* glsl */ `
 uniform float uA2C,uCut; varying float vLoad; varying vec3 vW; varying vec3 vN; varying float vR; varying float vY; varying vec3 vLp; varying float vG,vTall; varying vec3 vQ;
 void main(){
   if(uCut>0.&&smoothstep(uCut*.9,uCut,distance(vW,cameraPosition))<h21(gl_FragCoord.xy)+.004) discard; ${'' /* close up, a tree before what is looked at is left out; its shade stays */}
-  bool con=vR>.86; float r2=fract(vR*13.7), r3=fract(vR*31.3); vec3 N=normalize(vN); float bare=con?0.:1.-uLeaf;
+  bool con=vR>.86; float r2=fract(vR*13.7), r3=fract(vR*31.3); vec3 N=normalize(vN); float bloom=vG==7.?uBloom:0., bare=con?0.:(1.-uLeaf)*(1.-bloom); ${'' /* fruit trees flower before they have leaves: the crown is there all the same */}
   float alpha=1.;
   if(bare>.02){
     ${'' /* winter: limbs and twigs up close, a faint haze of branches from afar */}
@@ -40,7 +40,7 @@ void main(){
   ${'' /* autumn by kind: oaks russet, honey locust and birch yellow, ginkgo gold, flowering trees red */}
   if(vG==2.) fall=mix(vec3(.45,.20,.08),vec3(.36,.24,.12),r3); else if(vG==3.) fall=mix(vec3(.72,.60,.14),vec3(.62,.52,.18),r3); else if(vG==4.) fall=vec3(.82,.66,.10); else if(vG==7.) fall=mix(vec3(.62,.12,.10),vec3(.50,.16,.24),r3);
   if(vG==3.) g=mix(g,vec3(.20,.26,.10),.5); if(vG==5.&&r2>.55) g=mix(g,vec3(.20,.30,.33),.6); ${'' /* airy foliage lighter; some spruces blue */} vec3 spr=mix(vec3(.42,.50,.20),vec3(.82,.55,.60),step(.9,r3));
-  if(!con){ g=mix(g,fall,uAutumn*smoothstep(0.,.35,uAutumn+.35-r2*.5)); g=mix(g,spr,uSpring*.6); g=mix(g,mix(vec3(.20,.17,.15),vec3(.27,.23,.20),r2),bare); }
+  if(!con){ g=mix(g,fall,uAutumn*smoothstep(0.,.35,uAutumn+.35-r2*.5)); g=mix(g,spr,uSpring*.6); g=mix(g,mix(vec3(.20,.17,.15),vec3(.27,.23,.20),r2),bare); g=mix(g,mix(vec3(.80,.77,.72),vec3(.80,.58,.62),smoothstep(.55,1.,r3)),bloom*.86); }
   ${'' /* as from the air: a crown is clumps of leaves with gaps between them, not a smooth ball */}
   if(uLook>.5){ float px=length(dFdx(vW)), near=smoothstep(.8,.10,px); vec3 q=vQ+vR*70., w=normalize(cross(dFdx(vQ),dFdy(vQ))); w*=w; ${'' /* in metres: clumps of about two, sprays of leaves in them */}
     vec3 a=vec3(noise(q.zy*.55),noise(q.xz*.55),noise(q.xy*.55)), b=vec3(noise(q.zy*2.1),noise(q.xz*2.1),noise(q.xy*2.1)); float fb=smoothstep(.30,.09,px), fa=smoothstep(1.2,.35,px); a=mix(vec3(.5),a,fa); b=mix(vec3(.5),b,fb); float m1=dot(a,w), m2=dot(b,w), leaf=smoothstep(.26,.72,m1*.62+m2*.38);
@@ -57,7 +57,7 @@ export const treeUniforms = { uKeep: { value: 1 }, uA2C: { value: 1 }, /** how m
 export const treeMaterial = new THREE.ShaderMaterial({ uniforms: { ...U, ...treeUniforms }, vertexShader: COMMON_VERT + V_BODY, fragmentShader: FRAG, alphaToCoverage: true });
 export const treeDepth = new THREE.ShaderMaterial({
   uniforms: { ...U, ...treeUniforms }, vertexShader: COMMON_VERT + V_BODY,
-  fragmentShader: 'precision highp float; uniform float uLeaf; varying vec3 vLp; varying float vR; void main(){ if(vR<=.86&&vLp.y>.2&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<(1.-uLeaf)*.72) discard; }', colorWrite: false,
+  fragmentShader: 'precision highp float; uniform float uLeaf,uBloom; varying vec3 vLp; varying float vR,vG; void main(){ if(vR<=.86&&vLp.y>.2&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<(1.-uLeaf)*(vG==7.?1.-uBloom:1.)*.72) discard; }', colorWrite: false,
 });
 export function treeGeometry(detail: number): THREE.BufferGeometry {
   const g = new THREE.IcosahedronGeometry(detail ? 0.62 : 0.68, detail), p = g.getAttribute('position') as THREE.BufferAttribute;

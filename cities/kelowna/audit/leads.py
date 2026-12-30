@@ -30,7 +30,7 @@ def all_of(url, fields):
 def frame():
     """the areas, and the buildings the map draws"""
     T = pq.read_table('.geo/kelowna/overture/building.parquet').to_pylist(); b = shapely.make_valid(m.to_local(shapely.from_wkb([bytes(r['wkb']) for r in T])))
-    return json.load(open(os.path.join(HERE, 'measures.json')))['units'], dict(m.areas()), b, shapely.centroid(b), np.array([bool(r['height'] or r['num_floors']) for r in T]), shapely.area(b) >= 12
+    return json.load(open(os.path.join(HERE, 'measures.json')))['units'], dict(m.areas()[0]), b, shapely.centroid(b), np.array([bool(r['height'] or r['num_floors']) for r in T]), shapely.area(b) >= 12
 
 def buildings(S, F, towns):
     """a survey of buildings, against the buildings drawn in the areas of those towns: how many it has, and how good its heights are by the laser survey"""

@@ -1,6 +1,6 @@
 # Street trees and canopy: what can be told
 
-Assessment for Q093, [MAP-040](PRODUCT-BACKLOG.md#map-040--urban-tree-and-canopy-intelligence). Made on 30 December 2026. Nothing in the application was changed.
+Assessment for Q093, [MAP-040](PRODUCT-BACKLOG.md#map-040--urban-tree-and-canopy-intelligence). Made on 30 December 2026. Nothing in the application was changed for it.
 
 Words used here: **tested** means that the data was fetched and counted for this document. **Read** means that only its entry in a catalogue or a search result was seen. **Not opened** means that this environment's network, or the site itself, refused. **Judgement** is marked as such.
 
@@ -132,7 +132,7 @@ The table of kinds is 4 kB more, once, in the ways with squares. One file breaks
 
 ## Building it
 
-Each step stands alone. None but the last needs a map release.
+Each step stands alone. None but the last needs a map release. **Steps 1 to 3 were built on 30 December 2026** ([Q104](WORK-QUEUE.md#q104)).
 
 | | Step | Files | Release |
 |---|---|---|---|
