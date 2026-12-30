@@ -10,6 +10,7 @@ import { addLayer, layer, type Layer } from './layers.ts';
 import { heights, long, namesAt, nearestTrail, pathsOf, rankOf, Trails, type Trail } from './trails.ts';
 import { CREEKS, Creeks } from './creeks.ts';
 import { Lakes, WATER, type LakeWater } from './lakes.ts';
+import { lakeBy } from './shores.ts';
 import { type BusNear, rides, STOPS, Stops } from './stops.ts';
 import type { Spot } from './world.ts';
 
@@ -113,8 +114,8 @@ export class Outdoors {
   }
   private where(g: { n?: string; x: number; y: number }) { return g.n || hoodAt(this.en.city.meta.hoods, g.x, g.y) || CITY.name; }
   private title(g: Ground) { const k = Object.keys(g.k); return g.n || (k.length === 1 ? sportWords(k[0], g.k[k[0]]) : 'Courts and playing fields'); }
-  /** no figure is told while the heights are still the coarse ones */
-  private stands(x: number, n: number): [string, string | null] { if (!this.en.city.exact) return ['Elevation', null]; const y = this.en.city.height(x, -n), l = CITY.lake?.level; return ['Elevation', l !== undefined && y - l > 3 ? `${tall(y)} above the sea, ${tall(y - l)} above the lake` : `${tall(y)} above the sea`]; }
+  /** No figure is told while the heights are still the coarse ones. A height above a lake is one above the lake that is near, by its name; far from any, and where the lake's own level is not the map's, only that above the sea is told */
+  private stands(x: number, n: number): [string, string | null] { if (!this.en.city.exact) return ['Elevation', null]; const y = this.en.city.height(x, -n), l = lakeBy(x, n); return ['Elevation', l?.level !== undefined && y - l.level > 3 ? `${tall(y)} above the sea, ${tall(y - l.level)} above ${l.name}` : `${tall(y)} above the sea`]; }
   maker(i: number): Poi {
     const m = this.file!.makers[i]; return { id: `maker:${i}`, n: m.n, k: MAKER[m.k][1], x: m.x, z: -m.y, w: 1, layers: [MAKER[m.k][0]], card: () => ({ dist: 900, site: m.u, open: 'Opening hours, and whether it takes visitors, are not known here: ask before you go.', rows: [['Address', m.a], this.stands(m.x, m.y)], from: this.source.slice(1) }) };
   }
@@ -131,7 +132,7 @@ export class Outdoors {
     return { id: `visit:${i}`, n: this.called(v), k: kind, x: v.x, z: -v.y, w: v.n ? 1 : 0.5, layers: [on], card: () => ({ dist: v.k === 'campground' ? 1100 : 700, site: v.u, open: `${v.t ? `${v.t}. This may have changed since` : v.o?.length ? this.season(v.o) : ask}: ask before you go.`, rows: [['Address', v.a], ['Room for', v.c && `${v.c.toLocaleString(LOCALE)} ${v.c === 1 ? 'party' : 'parties'}, as ${v.s || v.b ? 'listed' : 'mapped'}`], ['Can be booked', v.q && (v.q === v.c ? 'All of its sites' : `${v.q} of its ${v.c} sites`)], ['With power', v.e && `${v.e} sites`], ['For groups', v.l && `${v.l} more sites`], ['In the park', v.f?.join(', ')], this.stands(v.x, v.y)], ...(v.d ? { shape: 'representative' as const, drawn: v.d } : v.g ? { drawn: 'The mark stands at its address, which can be some way from its door.' } : {}), ...(fires || v.r ? { acts: ([['Book a site', v.r], ['Fire bans now', fires]] as const).filter(([, u]) => u).map(([n, u]): [string, () => void] => [n, () => { window.open(u as string, '_blank', 'noopener'); }]) } : {}), from: v.s === undefined ? [...this.source, ...this.list(v.b ?? '')] : this.list(v.s) }) };
   }
   marina(i: number): Poi {
-    const m = this.file!.marinas[i]; return { id: `marina:${i}`, n: m.n, k: 'Marina', x: m.x, z: -m.y, w: 1, layers: ['docks'], card: () => ({ dist: 900, rows: [['Room for', m.b > 9 ? `about ${(m.b > 100 ? Math.round(m.b / 10) * 10 : m.b).toLocaleString(LOCALE)} boats, reckoned from the docks on the map` : null], ['The lake now', this.lake()]], drawn: 'The docks are as mapped. The boats are simulated: nobody publishes which are in.', from: this.source }) };
+    const m = this.file!.marinas[i]; return { id: `marina:${i}`, n: m.n, k: 'Marina', x: m.x, z: -m.y, w: 1, layers: ['docks'], card: () => ({ dist: 900, rows: [['Room for', m.b > 9 ? `about ${(m.b > 100 ? Math.round(m.b / 10) * 10 : m.b).toLocaleString(LOCALE)} boats, reckoned from the docks on the map` : null], ['The lake now', lakeBy(m.x, m.y)?.main === false ? null : this.lake()]], drawn: 'The docks are as mapped. The boats are simulated: nobody publishes which are in.', from: this.source }) };
   }
   ground(i: number): Poi {
     const g = this.file!.grounds[i]; return { id: `ground:${i}`, n: this.title(g), k: `Courts and fields${g.n ? '' : ` · ${this.where(g)}`}`, x: g.x, z: -g.y, w: 0, layers: ['courts'], card: () => ({ dist: 420, rows: [...Object.entries(g.k).map(([k, n]): [string, string] => [SPORT[k][0], `${n} ${SPORT[k][n === 1 ? 1 : 2]}`]), ['Lights', g.l ? 'Some are lit in the evening' : null], ['Surface', g.t ? `${g.t} of artificial turf` : null]], drawn: `The nets, goals, fences and colours are drawn as such courts usually are${g.m ? ", the floodlights where the city's list of lamps has them" : ''}.`, from: this.source }) };

@@ -394,7 +394,7 @@ export class App {
   /** The places nearest to a point: none that is a reserve, or in one. */
   placesNear(x: number, z: number, most: number): Thing[] { this.learnt(); return nearestOf(this.things().filter((t) => t.sort === 'place' && this.search.comparable(t)), { x, z }, most); }
   /** A lake or a bay by the name written on it. Where its water is sampled, its card tells of that. */
-  private water(n: string, x: number, z: number, hi: number): Poi { const p: Poi = { n, k: WATER, x, z, w: 1, ...(CITY.sampled?.includes(n) ? { layers: ['lakewater'] } : {}), card: () => ({ lies: true, dist: Math.min(16000, Math.max(2600, hi * 400)), from: this.hooks.late?.samples(p)?.from }) }; return p; }
+  private water(n: string, x: number, z: number, hi: number): Poi { const p: Poi = { n, k: WATER, x, z, w: 1, ...(CITY.sampled?.includes(n) ? { layers: ['lakewater'] } : {}), card: () => ({ lies: true, dist: Math.min(16000, Math.max(2600, hi * 400)), drawn: TEXT.depth, from: this.hooks.late?.samples(p)?.from }) }; return p; }
   /** The lake whose written name is pressed, where its card has more to say than the name. */
   lakeAt(n: string, x: number, z: number): Poi | null { const q = CITY.sampled?.includes(n) ? CITY.labels?.water?.find((w) => w[0] === n && w[1] === x && w[2] === z) : null; return q ? this.water(...q) : null; }
   /** All that stands still and has a name. */

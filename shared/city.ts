@@ -44,6 +44,12 @@ export interface City {
    * its date. Lakes that are joined share an entry. A lake that is not here lies half a metre under the ground at its edge. Bake again after changing it.
    */
   lakes?: { names: string[]; level: number; basis: 'gauge' | 'surveyed' | 'estimated'; source: string; date: string }[];
+  /**
+   * The shores of the lakes a height or a level is told of, by name: x, n, x, n in metres from the centre, a coarse outline (a few hundred metres off is
+   * fine). A place is told its height above the lake it is near, and nothing of a lake 40 km away. Only the first of the names in `lake` has the level that
+   * is given there; a further one is drawn with it, and is told no level. Left out, every place is near `lake`.
+   */
+  shores?: Record<string, number[]>;
   /** where aircraft are asked for: a point and a radius in nautical miles. Left out, the centre and 40. */
   air?: { lat: number; lon: number; nm: number };
   /** the model drawn for a kind of ship, by AIS class: { "cargo": "bulk" } where cargo ships are mostly bulk carriers */
@@ -155,6 +161,7 @@ export interface City {
     /** the feed of weather warnings, by id, whose silence has to be said, and where the warnings themselves are */ warnings?: { source: string; name: string; url: string };
     /** said of a neighbourhood's outline while it is picked, but for those in `not`, whose outline has another maker */ outline?: { says: string; not: string[] };
     /** where building shapes come from, inside the core model and outside it */
+    /** said on the card of a lake: how deep it is and what its bed is like is estimated, or who measured it */ depth?: string;
     buildingCore?: string; buildingRest?: string;
     form?: string;
     /** after the description in About: what moves here, how it is known and how far behind it is, in the words of shared/known.ts */
@@ -320,6 +327,8 @@ export function check(c: any, id: string): City {
     if (!Array.isArray(l?.names) || !l.names.length || !l.names.every(text) || !num(l.level, -500, 9000) || !['gauge', 'surveyed', 'estimated'].includes(l.basis) || !text(l.source) || !text(l.date)) bad('each of "lakes" needs its "names", its "level" in metres above sea level, its "basis" (gauge, surveyed or estimated), its "source" and its "date"');
     for (const n of l.names) { if (said.has(n)) bad(`"lakes": ${n} has two levels`); said.add(n); }
   }
+  if (c.shores !== undefined && (!c.shores || typeof c.shores !== 'object' || Array.isArray(c.shores))) bad('"shores" is a list of outlines by the name of the lake');
+  for (const [n, l] of Object.entries(c.shores ?? {})) { if (!Array.isArray(l) || l.length < 6 || l.length % 2 || !l.every((v) => num(v, -500000, 500000))) bad(`"shores": ${n} needs at least three points, each as metres east and metres north of the centre`); if (!said.has(n)) bad(`"shores": ${n} is in neither "lake" nor "lakes"`); }
   const no = c.text?.notice;
   if (no !== undefined && !(typeof no === 'string' && no.trim())) bad('"text.notice" is a sentence or two of text');
   const land = c.text?.land;

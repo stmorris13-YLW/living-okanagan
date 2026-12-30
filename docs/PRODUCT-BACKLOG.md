@@ -111,7 +111,7 @@ Regional coverage, neighbourhood detail, terrain, buildings, shorelines, vegetat
 | [MAP-011](#map-011--neighbourhood-detail-expansion) | Neighbourhood detail expansion | P1 | XL | assessment first | proposed |
 | [MAP-012](#map-012--terrain-and-elevation-explorer) | Terrain and elevation explorer | P2 | L | assessment first | proposed |
 | [MAP-013](#map-013--regional-building-intelligence) | Regional building intelligence | P2 | XL | assessment first | proposed |
-| [MAP-014](#map-014--shoreline-and-lake-geography-improvements) | Shoreline and lake geography improvements | P1 | L | assessment first | proposed |
+| [MAP-014](#map-014--shoreline-and-lake-geography-improvements) | Shoreline and lake geography improvements | P1 | L | assessment first | in_progress |
 | [MAP-015](#map-015--forest-and-vegetation-detail) | Forest and vegetation detail | P2 | L | assessment first | proposed |
 | [MAP-016](#map-016--geological-and-natural-features) | Geological and natural features | P3 | L | assessment first | proposed |
 
@@ -552,12 +552,12 @@ Accepted when:
 |---|---|
 | Epic | E02 — Geographic completeness |
 | Priority and effort | P1, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | The lakes, which the region is known for, look and behave as they do. |
 | Scope | Shores of all lakes in the map, each at its own level; depth where it is published; shoreline types; islands, points and creek mouths. |
 | Not included | Beaches, washrooms and launches (WS-BEACHES); docks and marinas (WS-COURTS); swimming advice. |
-| What exists today | Okanagan Lake follows its gauge. Skaha Lake is drawn as part of the same lake, about 3.4 m too high. Wood and Kalamalka Lakes, one water, are drawn 1.5 m apart, and of 150 lakes surveyed by laser 113 are more than 1 m out: [the assessment](LAKES-ASSESSMENT.md). Depth is only an estimate from the distance to shore. |
+| What exists today | Okanagan Lake follows its gauge. Skaha Lake is drawn as part of the same lake, about 3.4 m too high. Wood and Kalamalka Lakes, one water, are drawn 1.5 m apart, and of 150 lakes surveyed by laser 113 are more than 1 m out: [the assessment](LAKES-ASSESSMENT.md). Depth is only an estimate from the distance to shore, and the page says so. A card tells a height above the lake the place is near, by its name, and none near Skaha Lake or in the hills (Q101). Built by [WS-CLARITY](workstreams/WS-CLARITY.md) on 30 December 2026, not yet on main. |
 | Depends on | Hard: none. Soft: MAP-010. Shared: SI-04, SI-05, SI-09. Data: lake depths: no source verified |
 | Data | Lake level from the Water Survey of Canada, in use. Levels of 158 waters: the federal laser survey. Depth: scanned maps under the open licence of the Province, not opened yet ([sources](LAKES-ASSESSMENT.md#sources-tested)). |
 | Technical | One lake level for the whole engine today. WS-COURTS and WS-BEACHES each need a level for each lake; that has to be one function, agreed before this starts. |
