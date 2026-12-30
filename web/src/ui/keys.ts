@@ -3,8 +3,10 @@ import type { Burned } from '../live/burned.ts';
 import { ember, yearOf } from '../live/burned.ts';
 import type { RadarLoop } from '../live/radar.ts';
 import { ago, fTime, h, svg } from './dom.ts';
+import { basisMark } from './known-lines.ts';
 
-/** The keys to what is laid over the land, at the foot of the page while it is on: the radar's hour, and the years of wildfire. */
+/** The keys to what is laid over the land, at the foot of the page while it is on: the radar's hour, the years of wildfire, the wind. Each says how it is known; `KEY_BASIS` is held to the source records by a test. */
+export const KEY_BASIS = { radar: 'observed', burned: 'historical', wind: 'estimated', warmth: 'estimated' } as const;
 const PLAY = 'M8 5l11 7-11 7z', PAUSE = 'M8 5v14M16 5v14', X = 'M6 6l12 12M18 6L6 18';
 const n = (v: number) => v.toLocaleString(LOCALE);
 const button = (label: string, icon: string, fn: () => void) => h('button', { 'aria-label': label, title: label, onclick: fn }, svg(icon, 15)) as HTMLButtonElement;
@@ -21,7 +23,7 @@ export class RadarKey {
     if (shape !== this.shape) {
       this.shape = shape; const s = e.scale ?? [];
       this.el.replaceChildren(h('div', { class: 'kl' }, count > 1 ? this.btn : null, h('span', { class: 'kt' }, e.kind === 'snow' ? 'Snow on the radar' : e.kind === 'rain' ? 'Rain on the radar' : 'Radar'), this.time, this.age, button('Switch the radar off', X, this.off)),
-        ...(count > 1 ? [this.rng] : []), ...(s.length ? [h('div', { class: 'kr' }, h('i', { style: `background:${ramp(s)}` }), h('b', {}, `Light, ${s[0][0]}`), h('b', {}, `${s.at(-1)![0]} ${e.units ?? ''}, heavy`))] : []), ...(e.attribution ? [h('small', {}, e.attribution)] : []));
+        ...(count > 1 ? [this.rng] : []), ...(s.length ? [h('div', { class: 'kr' }, h('i', { style: `background:${ramp(s)}` }), h('b', {}, `Light, ${s[0][0]}`), h('b', {}, `${s.at(-1)![0]} ${e.units ?? ''}, heavy`))] : []), h('small', {}, basisMark(KEY_BASIS.radar), e.attribution ? ` · ${e.attribution}` : ''));
     }
     const key = `${l.at}|${count}|${l.playing}|${f.t}|${Math.floor(now / 60e3)}`; if (key === this.was) return; this.was = key;
     this.time.textContent = f.t ? fTime(f.t) : ''; this.age.textContent = f.t ? `${ago(now - f.t)} ago` : ''; this.rng.max = String(count - 1); this.rng.value = String(l.at);
@@ -37,7 +39,7 @@ export class BurnedKey {
     if (!this.built) {
       this.built = true; this.rng.min = String(f.from); this.rng.max = String(f.to); const at = (a: number) => { const c = ember(a); return `rgba(${c.rgb.join()},${c.a})`; };
       this.el.append(h('div', { class: 'kl' }, this.btn, this.rng, this.year, button('Switch the wildfire years off', X, this.off)), this.say,
-        h('div', { class: 'kr' }, h('i', { style: `background:linear-gradient(90deg,${[0, 5, 20, 50, 110].map(at).join(',')})` }), h('b', {}, 'Burned that year'), h('b', {}, 'a century before')), h('small', {}, `Fire outlines: ${f.credit}. Sizes are of whole fires, on the map or past its edge.`));
+        h('div', { class: 'kr' }, h('i', { style: `background:linear-gradient(90deg,${[0, 5, 20, 50, 110].map(at).join(',')})` }), h('b', {}, 'Burned that year'), h('b', {}, 'a century before')), h('small', {}, basisMark(KEY_BASIS.burned), ` · Fire outlines: ${f.credit}. Sizes are of whole fires, on the map or past its edge.`));
     }
     const key = `${b.year}|${b.playing}`; if (key === this.was) return; this.was = key;
     this.year.textContent = String(b.year); this.rng.value = String(b.year); this.btn.replaceChildren(svg(b.playing ? PAUSE : PLAY, 15)); this.btn.title = b.playing ? 'Pause' : 'Play'; this.btn.setAttribute('aria-label', this.btn.title);
@@ -48,4 +50,15 @@ export class BurnedKey {
 export function yearText(b: Pick<Burned, 'file' | 'year'>): string {
   const y = yearOf(b.file!.fires, b.year), t = y.top; if (!t) return 'No fire mapped here'; const lit = t.c === 'lightning' ? ', lit by lightning' : t.c === 'people' ? ', started by people' : '';
   const name = t.n ? `${t.n}, ` : '', ha = (v: number) => `${n(v)} ha`; return y.n === 1 ? `One fire: ${name}${ha(t.ha)}${lit}` : `${n(y.n)} fires, ${ha(y.ha)}. Largest: ${name}${ha(t.ha)}${lit}`;
+}
+
+/** The wind has no colours to explain, but it has to be said what the threads are, and that nobody measured them where they run. */
+export class WindKey {
+  el = h('div', { class: 'key', hidden: true, role: 'group', 'aria-label': 'Wind' }); private was = -1;
+  constructor(private off: () => void) {}
+  /** @param at how many stations measure the wind now */
+  update(on: boolean, at: number) {
+    this.el.hidden = !on || at < 3; if (this.el.hidden || at === this.was) return; this.was = at;
+    this.el.replaceChildren(h('div', { class: 'kl' }, h('span', { class: 'kt' }, 'Wind over the ground'), basisMark(KEY_BASIS.wind), button('Switch the wind off', X, this.off)), h('small', {}, `The threads run the way it blows, faster where it is stronger. Worked out between ${at} stations; they fade where none is near.`));
+  }
 }

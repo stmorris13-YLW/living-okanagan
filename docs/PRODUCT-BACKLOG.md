@@ -1472,7 +1472,7 @@ Accepted when:
 | Value and outcome | Nobody mistakes a guess for a measurement. |
 | Scope | One vocabulary and one look for observed, estimated, scheduled, historical, simulated and representative, on cards, layers, legends and the map itself. |
 | Not included | New data; changing what is estimated. |
-| What exists today | Six words for how a thing is known, with a sign each, in `shared/known.ts`: observed, recorded, estimated, scheduled, historical, simulated. They stand on cards, layers and keys, not on the map's surface (D3). Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. Not done: the signs in About and on the keys everywhere, the texts in the agreed words, and the test with visitors: steps 6 to 8 of [the assessment](DATA-TRUST.md#the-steps). |
+| What exists today | Six words for how a thing is known, with a sign each, in `shared/known.ts`: observed, recorded, estimated, scheduled, historical, simulated. They stand on cards, layers and keys, not on the map's surface (D3). Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026. About, every key, and the texts of landmarks speak in them too: built by [WS-CLARITY](workstreams/WS-CLARITY.md), not yet on main. Not done: the test with visitors, step 8 of [the assessment](DATA-TRUST.md#the-steps), which is the user's to hold (D8). |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-02, SI-11 |
 | Data | None. |
 | Technical | Join two vocabularies: `Basis` in `shared/model.ts` and `shape` in `place.ts`. The certainty of notices (observed, correlation, inferred) is a third. |

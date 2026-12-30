@@ -78,8 +78,8 @@ function readMets(now: number) {
   // the hills' stations as the snow curve knows them, off the map as well as on it
   for (const s of (live.get('snow') as SnowEnv | undefined)?.stations ?? []) { const x = toX(s.lon), z = toZ(s.lat); if (s.tempC != null && !(s.at && live.now() - s.at > OLD_SNOW) && !mets.some((m) => Math.hypot(m.x - x, m.z - z) < 300)) mets.push({ id: 'mountain-snow:' + s.id, name: s.name, x, z, y: s.z, c: s.tempC, at: s.airAt ?? s.at }); }
   wind.set(mets); warm.set(mets);
-  if (wind.any) addLayer({ id: 'wind', name: 'Wind over the ground', group: 'Harbor & sky', on: false, icon: 'wind', color: '#9ab7cc', far: 99, note: 'estimate', drawn: true });
-  if (warm.any) addLayer({ id: 'warmth', name: 'Air temperature on the land', group: 'Harbor & sky', on: false, icon: 'thermo', color: '#eb6834', far: 99, note: 'estimate', drawn: true });
+  if (wind.any) addLayer({ id: 'wind', name: 'Wind over the ground', group: 'Harbor & sky', on: false, icon: 'wind', color: '#9ab7cc', far: 99, note: 'estimated', drawn: true });
+  if (warm.any) addLayer({ id: 'warmth', name: 'Air temperature on the land', group: 'Harbor & sky', on: false, icon: 'thermo', color: '#eb6834', far: 99, note: 'estimated', drawn: true });
   if (wind.any || warm.any) radar();
 }
 // the two layers that are weather, not things: the clouds overhead and the radar drape
