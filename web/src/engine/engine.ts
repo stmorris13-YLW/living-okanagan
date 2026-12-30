@@ -40,12 +40,21 @@ export class Engine {
   setQuality(q: Tier | 'auto') { this.auto = q === 'auto'; const g = q === 'auto' ? guessTier(this.gpu) : q; this.phone = isPhone(); this.ceiling = this.phone ? TIERS.indexOf('low') : 3; this.apply(g === 'software' ? 'mini' : g); }
   private apply(t: Tier) { const c = SETTINGS[t]; this.tier = t; this.post.aoOn = c.ao; this.post.reflOn = c.refl; this.post.dofMax = c.dof; this.city.quality = c.city; this.city.budget = c.budget; treeUniforms.uA2C.value = c.samples ? 1 : 0; if (this.sRT?.width !== c.shadow) this.setShadow(c.shadow); this.scale = 1; this.slow = this.fast = 0; this.settle = performance.now() + 2500; this.sDirty = true; this.resize(); }
   /** overrides the tier's pixel budget, for stills */ pxBudget: number | null = null;
+  /** what is the visitor's own, or lies over the map for the page alone: it is left out of a picture */ unseen: THREE.Object3D[] = []; /** when the last picture was asked for */ pictured = -1e9;
+  /** device pixels to a CSS pixel for one picture larger than the display */ private large: number | null = null;
+  /**
+   * The view as it is, drawn once more at `k` pixels to a CSS pixel, for a picture: the page keeps no frame to copy. `take` has to copy it before it returns.
+   * Nothing moves on by it, and whatever fails, the map is back at its own size.
+   */
+  still<T>(k: number, take: (c: HTMLCanvasElement) => T): T {
+    const shown = this.unseen.map((o) => o.visible); this.pictured = performance.now(); this.large = k; try { this.resize(); this.sDirty = true; this.frame(0, performance.now()); if (this.r.getContext().isContextLost()) throw new Error('the picture could not be drawn'); return take(this.canvas); } finally { this.large = null; this.unseen.forEach((o, i) => { o.visible = shown[i]; }); this.resize(); this.sDirty = true; this.frame(0, performance.now()); this.settle = performance.now() + 2500; }
+  }
   /** The canvas always matches the display. The scene renders inside a pixel budget and is sharpened up to it. */
   resize() {
-    const p = this.canvas.parentElement!, w = Math.max(1, p.clientWidth), h = Math.max(1, p.clientHeight), c = SETTINGS[this.tier], dpr = Math.min(devicePixelRatio, c.dpr);
-    const ow = Math.round(w * dpr), oh = Math.round(h * dpr), s = Math.min(1, Math.sqrt((this.pxBudget ?? c.maxPx) / (ow * oh))) * this.scale, iw = Math.max(2, Math.round(ow * s)), ih = Math.max(2, Math.round(oh * s));
+    const p = this.canvas.parentElement!, w = Math.max(1, p.clientWidth), h = Math.max(1, p.clientHeight), c = SETTINGS[this.tier], dpr = this.large ?? Math.min(devicePixelRatio, c.dpr);
+    const ow = Math.round(w * dpr), oh = Math.round(h * dpr), s = this.large ? 1 : Math.min(1, Math.sqrt((this.pxBudget ?? c.maxPx) / (ow * oh))) * this.scale, iw = Math.max(2, Math.round(ow * s)), ih = Math.max(2, Math.round(oh * s));
     this.post.samples = c.samples > 2 && iw * ih > 3.3e6 ? 2 : c.samples; /* dense displays need less multisampling */ this.r.setPixelRatio(dpr); this.r.setSize(w, h, false); this.post.sharp = s < 0.99 ? 0.75 : 0.4; this.post.size(iw, ih, ow, oh); this.rig.resize(w, h);
-    U.uPx.value = (2 * Math.tan((this.rig.cam.fov * Math.PI) / 360)) / ih; U.uRes.value.set(iw, ih); U.uReflTex.value = this.post.refl.texture;
+    U.uPx.value = (2 * Math.tan((this.rig.cam.fov * Math.PI) / 360)) / ih; U.uRes.value.set(iw, ih); U.uReflTex.value = this.post.refl.texture; this.rTick = 1; /* what the water reflected is gone with the old size: the next frame draws it again */
   }
   /** One line for the settings panel and bug reports. */
   diag() { return `${this.gpu.replace(/^ANGLE \((.*)\)$/, '$1').replace(/ \(0x[0-9A-Fa-f]+\)/g, '').replace(/Direct3D11 vs_\S+ ps_\S+,?\s*/, 'D3D11 ').slice(0, 90)} · ${this.tier}${this.auto ? ' (auto)' : ''} · ${this.post.w}×${this.post.h} → ${this.post.ow}×${this.post.oh} · ${Math.round(this.fps)} fps`; }
@@ -78,7 +87,7 @@ export class Engine {
     const col = this.r.getClearColor(new THREE.Color()), al = this.r.getClearAlpha(); this.r.setClearColor(0x000000, 0); U.uRefl.value = 1; this.drawList(list, rc, this.post.refl, false); U.uRefl.value = 0; this.r.setClearColor(col, al);
   }
   /** Advance and draw one frame. `manual` is used by the media recorder for deterministic capture. */
-  frame(dt: number, now: number) { this.time += dt; U.uTime.value = this.time % 3600; this.r.info.reset(); this.rig.update(dt); const cam = this.rig.cam; this.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); treeUniforms.uCut.value = this.rig.pose.dist * 0.94 * Math.min(1, Math.max(0, (this.rig.close - 0.25) / 0.7)) /* it moves out from the eye, so that no tree is gone at once */; U.uFocusDist.value = Math.max(220, this.rig.pose.dist); U.uPx.value = (2 * Math.tan((cam.fov * Math.PI) / 360)) / U.uRes.value.y; this.city.update(cam, this.frustum, this.rig.focus); for (const f of this.onFrame) f(dt, now); this.shadow(); this.reflect(); this.post.render(this.scene, cam, { night: this.night, soft: this.soft, dist: this.rig.pose.dist, keen: this.rig.close, time: now / 1000, expo: this.exposure, flash: this.flash }); }
+  frame(dt: number, now: number) { this.time += dt; U.uTime.value = this.time % 3600; this.r.info.reset(); this.rig.update(dt); const cam = this.rig.cam; this.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); treeUniforms.uCut.value = this.rig.pose.dist * 0.94 * Math.min(1, Math.max(0, (this.rig.close - 0.25) / 0.7)) /* it moves out from the eye, so that no tree is gone at once */; U.uFocusDist.value = Math.max(220, this.rig.pose.dist); U.uPx.value = (2 * Math.tan((cam.fov * Math.PI) / 360)) / U.uRes.value.y; this.city.update(cam, this.frustum, this.rig.focus); for (const f of this.onFrame) f(dt, now); if (this.large) for (const o of this.unseen) o.visible = false; this.shadow(); this.reflect(); this.post.render(this.scene, cam, { night: this.night, soft: this.soft, dist: this.rig.pose.dist, keen: this.rig.close, time: now / 1000, expo: this.exposure, flash: this.flash }); }
   manual = false;
   start() {
     let last = performance.now(), acc = 0, n = 0; const loop = () => {

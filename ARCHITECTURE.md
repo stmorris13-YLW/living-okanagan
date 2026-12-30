@@ -85,6 +85,19 @@ that was there before, and a shared link has the last view elsewhere, the openin
 marked, and told no more on another day. Whoever changes what the address or a link holds goes through `Kept.told`. The pieces of map around it are fetched as for any view, so the server can tell the area looked at,
 as it always could. A position older than three minutes goes, and nothing is asked while the page is out of sight.
 
+**Tools on the map.** Each has a switch in `city.json`, and a city without it stays as it was. None sends anything to the server.
+- `"measure": {...}`: a distance, an area or the height of the ground (`web/src/ui/measure.ts`). While it is on it takes the presses on the map
+  before `main.ts` sees them. The object says where the ground was surveyed and how far off a height may be there and elsewhere.
+- `"hours": true`: the light by name, such as dawn or golden hour (`web/src/ui/hours.ts`), and a season shown by the sun of its middle. `Clock.now()`
+  stays the real time, so what is live is never of the hour previewed; the bar at the foot says so.
+- `"flights": true`: flights over the region from `/city/flights.json` (`web/src/live/flights.ts`), fetched when Places is first opened. A flight is a
+  list of views with one smooth curve through them. Whatever moves the map ends its hold, and the camera stays where it is.
+- `"postcard": true`: a picture of the view to save or hand on (`web/src/ui/postcard.ts`). The page keeps no frame, so `Engine.still()` draws one more
+  at the size needed and puts the map back, also when it fails. A view that would tell where the visitor is makes no postcard. The address on it is the city's `home`, or without one that of the page.
+
+`App.tool()` puts a tool's button by the compass, and `App.footed()` lets the page make room for its bar. **Saved views** (`web/src/ui/saved.ts`) are kept
+in the browser as `lb.views`: a name, a view, and perhaps the lasting id of a place. The visitor can save the list as a file and add it elsewhere.
+
 **The city in a year.** A city may bake, for each vertex of its building tiles, the year its building was built: `years/meta.json`
 and `years/<kind>/<tx>_<ty>.bin` (runs of count and year). The building shader throws away a vertex whose year is later than the
 one shown (`uYear`), in the picture and in the shadows alike; a tile without years always shows. The tiles are not changed, and

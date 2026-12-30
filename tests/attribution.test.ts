@@ -22,6 +22,9 @@ describe('the credit line on the map', () => {
     expect(() => check({ ...minimal(), text: { attribution: [['OSM', 'javascript:alert(1)']] } }, 'toronto')).toThrow(/attribution/);
     expect(() => check({ ...minimal(), text: { attribution: [OSM, 'TTC'] } }, 'toronto')).not.toThrow();
   });
+  it('has to be there for a city with postcards: the picture carries it', () => {
+    expect(() => check({ ...minimal(), postcard: true, text: {} }, 'toronto')).toThrow(/postcard/); expect(() => check({ ...minimal(), postcard: true, text: { attribution: [OSM] } }, 'toronto')).not.toThrow();
+  });
 });
 
 describe('the notice', () => {
