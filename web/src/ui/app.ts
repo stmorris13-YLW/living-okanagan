@@ -34,6 +34,7 @@ import type { Met } from '../live/field.ts';
 import type { RadarLoop } from '../live/radar.ts';
 import type { Burned } from '../live/burned.ts';
 import { BurnedKey, RadarKey } from './keys.ts';
+import { feedsNow, feedTitle, feedWords, isAmber } from '../live/feeds.ts';
 import { LayersPanel } from './layers-panel.ts';
 import { reading, told, unreached } from './age.ts';
 import { titled } from './link.ts';
@@ -119,7 +120,7 @@ export class App {
     const s = this.hooks.warmScale?.() ?? null, key = s ? `${s.mid} ${s.reach}` : ''; if (key === this.warmWas) return; this.warmWas = key; this.warmKey.hidden = !s; if (!s) return; const at = (k: number) => temp(s.mid + k * s.reach).replace('-', '−'), t = this.hooks.tint!;
     this.warmKey.replaceChildren(h('span', {}, 'Air temperature'), h('i', { style: `background:linear-gradient(90deg,${Array.from({ length: 13 }, (_, i) => `rgb(${t(i / 6 - 1).map(Math.round).join(',')})`).join(',')})` }), h('b', {}, at(-1)), h('b', {}, at(0)), h('b', {}, at(1)));
   }
-  private renderStatus() { this.renderInstruments(); const hs = [...this.live.health.values()].filter((x) => x.state !== 'dormant'), bad = hs.filter((x) => x.state === 'error' || x.state === 'stale').length, s = this.status; s.className = 'status ' + (!this.live.connected ? 'off' : bad > hs.length * 0.25 ? 'warn' : 'ok'); const mv = [...this.fleet.tracks.values()].length; s.replaceChildren(h('i'), !this.live.connected ? 'Reconnecting…' : `${mv.toLocaleString()} moving · ${this.sensors ? `${this.sensors} instruments · ` : ''}${hs.filter((x) => x.state === 'ok').length} sources live${layer('traffic').on ? ' · street cars simulated' : ''}`); }
+  private renderStatus() { this.renderInstruments(); const f = feedsNow(this.live), s = this.status; s.className = 'status ' + (!this.live.connected ? 'off' : isAmber(f) ? 'warn' : 'ok'); s.title = feedTitle(f, this.live.now()); const moving = `${this.fleet.tracks.size.toLocaleString()} moving`, cars = layer('traffic').on ? ['street cars simulated'] : []; s.replaceChildren(h('i'), h('span', {}, !this.live.connected ? 'Reconnecting…' : (f.stopped.length ? [feedWords(f), moving, ...cars] /* what is wrong comes first */ : [moving, ...(this.sensors ? [`${this.sensors} instruments`] : []), feedWords(f), ...cars]).join(' · '))); }
   // ------------------------------------------------------------ feed
   private feedItems() {
     const now = this.clock.now(), out: { t: number; id: string; text: string; sub: string; w: number; act: () => void; c: string; icon: string }[] = []; const list = this.clock.isLive ? [...this.live.obs.values()] : this.clock.pastObs;
@@ -358,7 +359,7 @@ export class App {
   }
   private layersPanel: LayersPanel | null = null;
   private renderLayers() { (this.layersPanel ??= new LayersPanel({ live: this.live, drawer: this.drawer, changed: () => this.layerChange(), count: (l, c) => this.count(l, c), view: () => [this.sw('Underground', !!this.fleet.xray, (v) => this.underground(v)), this.sw('Names', this.labelsOn(), (v) => this.setLabels(v)), this.sw('Trails', this.fleet.trails, (v) => (this.fleet.trails = v)), this.sw('Plain model', !!get('plain', false), (v) => { put('plain', v); this.hooks.plain(v); })] })).render(); }
-  labelsOn: () => boolean = () => true; setLabels: (v: boolean) => void = () => {}; /** the layers were changed from outside */ layersShown() { this.layerChange(); if (this.open === 'layers') this.renderLayers(); } private layerChange() { saveLayers(); this.world.invalidate(); this.hooks.radar(); saveLayers(); /* of two pictures of the land it leaves one */ this.hooks.overlays?.(); this.renderFeed(); }
+  labelsOn: () => boolean = () => true; setLabels: (v: boolean) => void = () => {}; /** the layers were changed from outside */ layersShown() { this.layerChange(); if (this.open === 'layers') this.renderLayers(); } private layerChange() { saveLayers(); this.renderStatus(); this.world.invalidate(); this.hooks.radar(); saveLayers(); /* of two pictures of the land it leaves one */ this.hooks.overlays?.(); this.renderFeed(); }
   private sw(name: string, v: boolean, fn: (v: boolean) => void) { return h('label', { class: 'ly' }, h('input', { type: 'checkbox', checked: v, onchange: (e: Event) => fn((e.target as HTMLInputElement).checked) }), h('i'), h('span', {}, name), h('b')); }
   private allRows = new Set<string>();
   private conditions: Conditions | null = null;

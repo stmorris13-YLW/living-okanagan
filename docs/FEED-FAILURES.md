@@ -115,7 +115,7 @@ itself.
 
 ## The page
 
-Written before anything was changed in the page. Numbers 1 and 2, and what is said of the weather warnings, are built since (Q027). Seen on 29 December 2026 at 960 by 600, in the evening:
+Written before anything was changed in the page. Numbers 1 and 2, and what is said of the weather warnings, are built since (Q027), number 4 by Q094, and number 5 by the line under each layer (Q004). Seen on 29 December 2026 at 960 by 600, in the evening:
 
 - **All feeds off.** The map, its places and the tour's offer work. "Nothing notable right now", "0 sources live", no weather line. The clock was 18 minutes slow (put right, see above).
 - **Gauges and weather broken**, on a server of its own whose clock was set to 21:59, with other feeds answering. Many more were cut off there too, as nothing was asked of a provider: 5 live, 16 failing.

@@ -1447,7 +1447,7 @@ Accepted when:
 | Value and outcome | People can tell at a glance whether what they see is current. |
 | Scope | The age of each layer and figure, with limits for "current", "late" and "stopped" by source; a summary for the whole map. |
 | Not included | Alerting staff (MAP-054); fixing feeds. |
-| What exists today | Each baked record says what time it describes, or that it is not known; each live one has limits after which it is late or stopped. Shown under each layer and on each card in Kelowna. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026, not yet on main. The one line on the state of all feeds (D5) is not built. The limits are to be looked at again at the end of January 2027 (D4). |
+| What exists today | Each baked record says what time it describes, or that it is not known; each live one has limits after which it is late or stopped. Shown under each layer and on each card in Kelowna. Built by [WS-TEN](workstreams/WS-TEN.md) on 29 December 2026. The line at the foot of the page names what has stopped (D5): built by [WS-CLARITY](workstreams/WS-CLARITY.md), not yet on main. The limits are to be looked at again at the end of January 2027 (D4). |
 | Depends on | Hard: none. Soft: MAP-049. Shared: SI-11 |
 | Data | `/api/sources`; dates of baked sources need to be collected. |
 | Technical | Extends the status line and cards. A baked date belongs in the source record. |
