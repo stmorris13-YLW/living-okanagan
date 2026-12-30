@@ -123,7 +123,7 @@ Parks, beaches, trails, cycling, community amenities, points of interest, campin
 |---|---|---|---|---|---|
 | [MAP-017](#map-017--regional-parks-and-conservation) | Regional parks and conservation | P1 | M | assessment first | in_progress |
 | [MAP-018](#map-018--beaches-and-waterfront-discovery) | Beaches and waterfront discovery | P1 | M | assessment first | in_progress |
-| [MAP-019](#map-019--hiking-and-walking-network) | Hiking and walking network | P1 | L | assessment first | proposed |
+| [MAP-019](#map-019--hiking-and-walking-network) | Hiking and walking network | P1 | L | assessment first | in_progress |
 | [MAP-020](#map-020--cycling-and-active-transportation) | Cycling and active transportation | P1 | L | assessment first | proposed |
 | [MAP-021](#map-021--community-amenities-and-facilities) | Community amenities and facilities | P1 | M | assessment first | proposed |
 | [MAP-022](#map-022--regional-points-of-interest) | Regional points of interest | P2 | M | assessment first | proposed |
@@ -676,12 +676,12 @@ Accepted when:
 |---|---|
 | Epic | E03 — Regional discovery |
 | Priority and effort | P1, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | People choose a walk by length, climb and surface, and see where it goes. |
 | Scope | A connected network of hiking and walking trails, with length, climb, surface and managing body, and a profile for each. |
 | Not included | Turn-by-turn navigation, conditions reports by visitors, difficulty ratings of our own making. |
-| What exists today | Paths are drawn, and 370 named trails have marks and cards. 24 say the length that their owner gives, all of the Central Okanagan district; [elsewhere it waits](DISCOVERY-DATA.md). |
+| What exists today | Paths are drawn, and 370 named trails have marks and cards. 24 say the length that their owner gives, all of the Central Okanagan district; [elsewhere it waits](DISCOVERY-DATA.md). Each card shows the climb and the heights along the trail, reckoned from the ground of the map and marked as estimated (Q103, by [WS-CLARITY](workstreams/WS-CLARITY.md), 30 December 2026, not yet on main). |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-012. Shared: SI-04, SI-07, SI-12. Data: official trail data: not tested |
 | Data | OpenStreetMap by way of Overture, in use. Official trail data of the authorities: leads, not tested. Unofficial trails exist in the map data and need a rule. |
 | Technical | Starts from `outdoors.json` and `web/src/live/trails.ts`. Length and climb are computed from the ground heights. |

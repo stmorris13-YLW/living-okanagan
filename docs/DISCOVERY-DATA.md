@@ -274,6 +274,28 @@ our own lines and names inside those parks. It must be read again in spring, as 
 `cities/kelowna/bake/district.py`. Left out: what is closed (three), on reserve land (one), named in nsyilxcən (one), shorter than 400 m, and the trails of Rose Valley and others on whose ground the map has riders' names, which wait for
 decision 1. The map has 370 named trails now.
 
+**How much a trail climbs, built on 30 December 2026** ([Q103](WORK-QUEUE.md#q103)). The card of a trail says how far it goes up and down and shows the ground along it, marked as estimated. It is reckoned on the page, from the
+ground of the map (`web/src/live/climb.ts`): a height every 10 m of the way, evened out over 100 m, and a turn counts once it comes to 10 m. Where a trail is broken it is told of the longest stretch, and the card says so: 78 of 370.
+20 are nearly level. Nothing is rated.
+
+Beside what the bodies in charge publish:
+
+| Trail | Reckoned here | Published | By |
+|---|---|---|---|
+| Mountain Goat Trail | 550 m over 4.6 km | 540 m over 4.6 km | BC Parks |
+| Goode's Basin Trail | 285 m over 2.4 km | 270 m over 2.3 km | BC Parks |
+| CN Trail | 223 m over 2.0 km | 183 m over 1.9 km | BC Parks |
+| Divide Lake Trail | 983 m over 9.8 km | 1,070 m over 11 km | BC Parks |
+| Lochview Trail | 110 m over 1.5 km | about 95 m of difference over 1.5 km | City of Kelowna |
+| Boulder Trail | 176 m over the longest stretch, 3.7 km | 383 m over 4.9 km | BC Parks |
+
+Four of the five that can be compared are within 16%, and the CN Trail is 22% over. The Boulder Trail cannot be compared: the map has it in two pieces. The figures of BC Parks are from its trail report for Okanagan Mountain Park, and
+the City's from its page on the Lochview Road beach access. **Neither page could be opened from here: the figures were read in a search engine's extracts on 30 December 2026** and have to be checked against the pages. They are
+used only for this comparison and its test (`cities/kelowna/tests/climb.test.ts`), and are not shown on the map.
+
+What it cannot see: the ground has a height every 31 m, so a trestle reads as a dip, and a railway cut into a steep side wavers. The Okanagan Rail Trail's longest stretch comes out at 97 m up and 61 m down over 29 km, which is
+more than its bed can really have. The card says that bridges, cuttings and steps are not in it.
+
 **Before the rest can be ready:** decision 1, and the lists of the other districts and towns.
 
 ## MAP-020 — Cycling and active transportation

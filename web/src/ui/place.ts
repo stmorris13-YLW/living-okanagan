@@ -1,6 +1,8 @@
 import type { City } from '../../../shared/city.ts';
 import { fold } from './search.ts';
 import { METRIC } from '../../../shared/units.ts';
+import type { Climb } from '../live/climb.ts';
+import { climbPart } from './climb.ts';
 import { h, safeUrl, svg } from './dom.ts';
 
 /** Where a thing was read: the words, and the page if there is one. */
@@ -14,6 +16,7 @@ export interface PlaceCard {
   /** what can be done here, before "Go there" and "Website"; true for the first thing to press */ acts?: [string, () => void, true?][];
   /** its own site */ site?: string;
   rows?: [string, string | number | null | undefined][];
+  /** how much a way climbs, with the heights along it: an estimate, and shown as one */ climb?: Climb | null;
   /** what is drawn here without being known: simulated, guessed, our own model */ drawn?: string;
   /** where the facts were read */ from?: From;
   /** how far off to look at it from, in metres */ dist?: number;
@@ -74,7 +77,7 @@ export function placeCard(p: Poi, o: Around): Node[] {
     top: [t?.img && h('img', { class: 'stopimg', src: t.img[0], alt: t.img[1] || '', loading: 'lazy', onerror: (e: Event) => (e.target as HTMLElement).remove() })],
     say: say.map((q) => h('p', {}, q)), open, live: o.live,
     acts: t ? undefined : [...(c.acts ?? []).map(([n, f, first]) => h('button', { class: first ? 'pri' : '', onclick: () => { f(); o.done(); } }, n)), h('button', { onclick: o.go }, 'Go there'), site ? h('a', { href: site, target: '_blank', rel: 'noopener noreferrer' }, 'Website', svg(OUT, 11, 'out')) : null],
-    rows, parts: o.parts, small, end: o.end, fold: t ? undefined : o.fold,
+    rows, parts: [c.climb && climbPart(c.climb), ...(o.parts ?? [])], small, end: o.end, fold: t ? undefined : o.fold,
   });
 }
 /** What the button that opens a short card is called, by what it opens; null when there is nothing to open. */
