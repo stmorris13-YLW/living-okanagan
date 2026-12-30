@@ -57,9 +57,9 @@
   {"id":"o:bikelanes","name":"Cycling: painted lanes","group":"Cycling","on":false},
   {"id":"o:cycletracks","name":"Cycling: lanes apart from traffic","group":"Cycling","on":false},
   {"id":"o:sharedpaths","name":"Cycling: paved shared paths","group":"Cycling","on":false},
-  {"id":"o:unpavedpaths","name":"Cycling: unpaved shared paths","group":"Cycling","on":false},
   {"id":"o:watersheds","name":"Watersheds of the creeks","group":"Lakes & creeks","on":false},
   {"id":"o:divides","name":"Divides between the rivers","group":"Lakes & creeks","on":false},
+  {"id":"o:unpavedpaths","name":"Cycling: unpaved shared paths","group":"Cycling","on":false},
   {"id":"infra","name":"Internet & radio","group":"Weather & sky","on":false}
  ],
  "marks": {"all":647,"by":{"arenas":19,"breweries":33,"camps":105,"cideries":15,"courts":164,"discgolf":4,"distilleries":10,"docks":16,"dogparks":19,"halls":9,"libraries":12,"markets":7,"schools":100,"skateparks":16,"wineries":118}},

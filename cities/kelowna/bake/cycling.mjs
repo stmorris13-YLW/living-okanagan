@@ -8,8 +8,8 @@
  *
  * It writes four files into cities/kelowna/static/city/o/, their lines in meta.json and the key to them, and leaves the rest there alone.
  * The list ends at the city's limits. It has a line to each side of a road that has lanes on both, so its kilometres are not those of
- * roads. The rail trails are layers of their own and lead on to the next towns, so what the City's list has of them is left out here:
- * what it calls the rail trail, or gives no name, and lies on it. A path beside the trail that has a street's name stays.
+ * roads. The rail trails are layers of their own and lead on to the next towns, so what the City's list has of them is left out here,
+ * by where it lies and not by its name: north of the airport the trail runs along what the City calls Airport Way.
  */
 import { readFileSync } from 'node:fs';
 import { join as path } from 'node:path';
@@ -42,8 +42,6 @@ export function named(s) {
 export function things(a, set) {
   const n = named(a.Name) || set.plain, out = []; if (a.AT_Primary === 'Yes') out.push({ n, r: ['Network', 'part of the City’s primary network, its backbone'] }); if (a.Year_Built > 1900) out.push({ n, r: ['Built', String(a.Year_Built)] }); return out.length ? out : [{ n }];
 }
-/** Whether a piece of this name may be the rail trail: by that name, or by none */
-export const mayBeTrail = (name) => /^(|Okanagan Rail Trail)$/.test(named(name));
 /** Whether a piece is the rail trail, which has a layer already: nine tenths of it within 25 m of that. */
 export function onTrail(p, trails, r = 25) {
   let in_ = 0, all = 0; for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10)); for (let j = 0; j < k; j++) { all++; const x = a[0] + ((b[0] - a[0]) * (j + 0.5)) / k, y = a[1] + ((b[1] - a[1]) * (j + 0.5)) / k; if (trails.some((t) => reach(t, x, y, r))) in_++; } } return all > 0 && in_ / all >= 0.9;
@@ -68,12 +66,12 @@ async function page(type, at) {
   const q = new URLSearchParams({ where: `FacilityType='${type}'`, outFields: 'OBJECTID,Name,Year_Built,AT_Primary', orderByFields: 'OBJECTID', outSR: '4326', geometryPrecision: '6', maxAllowableOffset: '0.000005', resultOffset: String(at), resultRecordCount: String(PAGE), f: 'json' });
   for (let k = 0; ; k++) try { const r = await fetch(`${API}?${q}`, { signal: AbortSignal.timeout(60e3), headers: { 'user-agent': 'open-data-client/1.0' } }), j = await r.json(); if (!j.features) throw new Error(JSON.stringify(j).slice(0, 200)); return j; } catch (e) { if (k > 2) throw e; await new Promise((s) => setTimeout(s, 2000 * (k + 1))); }
 }
-async function pieces(set) { const out = []; for (let at = 0; ; at += PAGE) { const j = await page(set.type, at); for (const f of j.features) for (const p of f.geometry?.paths ?? []) out.push([p.map(([lon, lat]) => [Math.round(toX(lon)), Math.round(-toZ(lat))]), things(f.attributes, set), mayBeTrail(f.attributes.Name)]); if (!j.exceededTransferLimit) return out; } }
+async function pieces(set) { const out = []; for (let at = 0; ; at += PAGE) { const j = await page(set.type, at); for (const f of j.features) for (const p of f.geometry?.paths ?? []) out.push([p.map(([lon, lat]) => [Math.round(toX(lon)), Math.round(-toZ(lat))]), things(f.attributes, set)]); if (!j.exceededTransferLimit) return out; } }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const trails = JSON.parse(readFileSync(path(HERE, 'net-railtrails.json'), 'utf8')).lines.map((l) => Array.from({ length: l.length / 2 }, (_, i) => [l[2 * i], l[2 * i + 1]])), made = [];
   for (const s of SETS) {
-    const all = await pieces(s), own = s.id === 'sharedpaths' ? all.filter(([p, , may]) => !may || !onTrail(p, trails)) : all; if (!own.length) throw new Error(`nothing came for ${s.name}`);
+    const all = await pieces(s), own = s.id === 'sharedpaths' ? all.filter(([p]) => !onTrail(p, trails)) : all; if (!own.length) throw new Error(`nothing came for ${s.name}`);
     if (own.length < all.length) console.log(`left to the rail trails: ${all.length - own.length} pieces, ${(all.reduce((t, [p]) => t + long(p), 0) - own.reduce((t, [p]) => t + long(p), 0)).toFixed()} m`);
     made.push({ id: s.id, name: s.name, color: s.color, group: 'Streets', wide: s.wide, ...(s.dash ? { dash: true } : {}), note: s.note(km(own.map(([p]) => p))), card: { k: `${s.k}, City of Kelowna`, one: '', many: '', say: s.say, from, ask }, ...whose(together(own)) });
   }

@@ -1,5 +1,5 @@
 {
- "v": "76abef6dbb",
+ "v": "b12c448e3c",
  "overlays": [
   {
    "id": "watermains",
@@ -208,7 +208,7 @@
    "name": "Cycling: painted lanes",
    "color": "#e08a3c",
    "group": "Streets",
-   "note": "306 km, each side of a road counted; Kelowna only",
+   "note": "327 km, each side of a road counted; Kelowna only",
    "card": {
     "k": "Painted bike lane, City of Kelowna",
     "one": "",
@@ -250,7 +250,7 @@
    "name": "Cycling: paved shared paths",
    "color": "#d48cf0",
    "group": "Streets",
-   "note": "48 km, without the rail trails, which are a layer of their own; Kelowna only",
+   "note": "67 km, without the rail trails, which are a layer of their own; Kelowna only",
    "card": {
     "k": "Paved path for walking and cycling, City of Kelowna",
     "one": "",
@@ -315,7 +315,7 @@
    "name": "Cycling: unpaved shared paths",
    "color": "#e8c9f5",
    "group": "Streets",
-   "note": "43 km; Kelowna only",
+   "note": "46 km; Kelowna only",
    "card": {
     "k": "Unpaved path for walking and cycling, City of Kelowna",
     "one": "",

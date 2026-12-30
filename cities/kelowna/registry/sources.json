@@ -1241,7 +1241,7 @@
   "docs": "https://opendata.kelowna.ca/",
   "endpoint": "https://geoportal.kelowna.ca/arcgis/rest/services/ArcGISOnline/OpenData_Transportation/MapServer/0",
   "dataType": "ArcGIS REST, lines",
-  "coverage": "the City of Kelowna: 17 km of lane apart from traffic, 63 km of paved shared path (15 of them the rail trail, drawn from its own layer), 43 km of unpaved path, 306 km of painted lane; with the street and the year it was built, where the City has them",
+  "coverage": "the City of Kelowna: 17 km of lane apart from traffic, 63 km of paved shared path (17 of them the rail trail, drawn from its own layer), 43 km of unpaved path, 306 km of painted lane; with the street and the year it was built, where the City has them",
   "rateLimit": "a few requests by hand, about once a year",
   "updateFrequency": "weekly at the source; baked by hand",
   "license": "Open Government Licence - Kelowna, https://apps.kelowna.ca/images/opendata/opengovernmentlicence.pdf",

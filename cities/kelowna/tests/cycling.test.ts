@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error a script, without types
-import { join, KEY, mayBeTrail, named, onTrail, SETS, things, together, withThese } from '../bake/cycling.mjs';
+import { join, KEY, named, onTrail, SETS, things, together, withThese } from '../bake/cycling.mjs';
 
 const o = (f: string) => JSON.parse(readFileSync(new URL(`../static/city/o/${f}.json`, import.meta.url), 'utf8')), city = JSON.parse(readFileSync(new URL('../city.json', import.meta.url), 'utf8'));
 const meta = o('meta') as { v: string; keys: { name: string; ids: string[] }[]; overlays: { id: string; name: string; color: string; group?: string; note?: string; wide?: number; dash?: boolean; card?: { name?: string } }[] };
@@ -23,10 +23,8 @@ describe('the cycling layers', () => {
     const named = (id: string, n: string) => files[id]!.who.reduce((t, w, i) => t + (files[id]!.list[w[0]!]!.n === n ? metres(files[id]!.lines[i]!) : 0), 0) / 1000; expect(named('cycletracks', 'Ethel Street')).toBeGreaterThan(4); expect(named('unpavedpaths', 'Mission Creek Greenway')).toBeGreaterThan(17); expect(named('bikelanes', 'Gordon Drive')).toBeGreaterThan(15);
   });
   it('leave the rail trails to their own layer', () => {
-    const trails = (o('net-railtrails').lines as number[][]).map(pairs); const f = files.sharedpaths!, plain = SETS.find((s: { id: string }) => s.id === 'sharedpaths').plain; f.lines.forEach((p, i) => { if (metres(p) > 300 && f.list[f.who[i]![0]!]!.n === plain) expect(onTrail(pairs(p), trails)).toBe(false); }); expect(Object.values(files).flatMap((f) => f.list).some((t) => /rail trail/i.test(t.n))).toBe(false);
+    const trails = (o('net-railtrails').lines as number[][]).map(pairs); for (const p of files.sharedpaths!.lines) if (metres(p) > 300) expect(onTrail(pairs(p), trails)).toBe(false); expect(Object.values(files).flatMap((f) => f.list).some((t) => /rail trail/i.test(t.n))).toBe(false);
     expect(onTrail([[0, 10], [100, 10]], [[[0, 0], [200, 0]]])).toBe(true); expect(onTrail([[0, 0], [0, 100]], [[[0, 0], [200, 0]]])).toBe(false);
-    // A path beside the trail that has a street's name is the City's own: Airport Way stays
-    expect(['Okanagan Rail Trail', 'OKANAGAN RAIL TRAIL', 'PATH', null, 'AIRPORT WAY'].map(mayBeTrail)).toEqual([true, true, true, true, false]); expect(f.list.map((t) => t.n)).toContain('Airport Way');
   });
 });
 
