@@ -137,7 +137,7 @@ The City of Kelowna publishes its [active business licences](https://opendata.ke
 | Overture places from Foursquare | Apache 2.0, written in each row | asks for its licence text, its notice and a word on changes. The rule leaves 5 such rows, all hotels or motels |
 | Overture places from AllThePlaces | CC0 | none asked |
 | OpenStreetMap | ODbL | not used here. Overture says that its places hold none of it |
-| HelloBC accommodation | **the catalogue says two things** | its [own entry](https://catalogue.data.gov.bc.ca/dataset/hellobc-accommodations-listing) names the "Open Government Licence - Destination BC". The same 193 records are in the [Sites Registry](https://catalogue.data.gov.bc.ca/dataset/sites-registry-open-government-licence-), under the Open Government Licence - British Columbia. The text of the first could not be opened |
+| HelloBC accommodation | **the catalogue says two things** | its [own entry](https://catalogue.data.gov.bc.ca/dataset/hellobc-accommodations-listing) names the "Open Government Licence - Destination BC". The same 193 records are in the [Sites Registry](https://catalogue.data.gov.bc.ca/dataset/sites-registry-open-government-licence-), under the Open Government Licence - British Columbia. The text of the first could not be opened then. **Read on 30 December 2026, later:** it allows any lawful use with its credit line, which the page shows. The list has 191 records for this map |
 | Business licences of Kelowna | Open Government Licence, City of Kelowna | its text could not be opened |
 
 Overture's page on licences could not be opened either: what it asks for Foursquare is from a search result.

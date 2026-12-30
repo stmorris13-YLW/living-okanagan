@@ -712,7 +712,7 @@
    "at": "2026-12-25",
    "result": "the ship 40 m long with her roof 5.5 m over the water; two lift towers 8 m over the water; the bell tower 32 m; the chalet 8.3 m"
   },
-  "limitations": "Nothing built after 2018 is in it: not Julia's Junction, nor the city hall. A point is a metre: windows, rails and colours are our own reading."
+  "limitations": "Nothing built after 2018 is in it: not Julia's Junction, nor the city hall. A point is a metre: windows, rails and colours are our own reading. Also what the page says under \"What the map knows here\" of the ground, the heights and the trees: the whole valley compared with it (cities/kelowna/audit)."
  },
  {
   "category": "Geodata",
@@ -1367,7 +1367,7 @@
    "at": "2026-12-29",
    "result": "HTTP 200: 26,756 stretches, 1,754 lakes and 393 named watersheds; followed from ten places, the water ends in the right lakes and rivers"
   },
-  "limitations": "It says where a stream runs, not whether there is water in it. Pipes, ditches and water that is taken out are not in it. Creeks with more than a fifth of their length on reserves, and those that seem to be named in nsyilxcən, are left out. A creek that only touches a reserve is on the map, with its mark at least 30 m outside. Beyond the edge of the map only rivers are named.",
+  "limitations": "It says where a stream runs, not whether there is water in it. Pipes, ditches and water that is taken out are not in it. Creeks with more than a fifth of their length on reserves, and those that seem to be named in nsyilxcən, are left out. A creek that only touches a reserve is on the map, with its mark at least 30 m outside. Beyond the edge of the map only rivers are named. Also what the page says of the creeks under \"What the map knows here\": how many kilometres of the larger ones are drawn (cities/kelowna/audit).",
   "adapter": "cities/kelowna/bake/creeks.py"
  },
  {

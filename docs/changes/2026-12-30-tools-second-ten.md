@@ -8,6 +8,6 @@
 - **Farmland kept for farming**: the edge of the Agricultural Land Reserve, as a layer that starts off.
 - **The shape of the ground** under a line you measure, with the lakes on the way. It says how many times taller it is drawn than it is.
 - **Orchards in blossom** from mid April to mid May, and in the preview of spring.
-- **Every year since the records began**: the mean temperature of each year in Kelowna, Vernon, Penticton and Summerland, in Conditions.
+- **Every year since the records began**: the mean temperature of each year to 2020 in Kelowna, Vernon, Penticton and Summerland, in Conditions. A few years are missing, and left open.
 - **What the map knows here**: pick a neighbourhood under Places and unfold it. In words, how much of what is there has data, how sure that is, and why.
 - **Engine, for any city:** new switches in `city.json`: `treelist`, `stay`, `photos`, `coverage`, `blossom`, `conditions.usual.long`. A city without them stays as it was. The shape of the ground comes with `measure`.
