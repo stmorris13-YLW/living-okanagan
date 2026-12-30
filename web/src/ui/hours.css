@@ -1,0 +1,11 @@
+/* light and season by name (hours.ts) */
+.hour{display:flex;gap:10px;align-items:center;margin:10px 0 2px;color:var(--dim)}.hour input{flex:1;min-width:0}.hour output{min-width:42px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}.d-time .chips[role=group]{margin-top:8px}.d-time .dh .now{color:var(--acc)}
+.tbar.told b{font-weight:600}.tbar.told small{display:block;font-size:11.500px;color:var(--dim)}.tbar.told button{flex:none}
+/* it says so also where the page is put away, and beside a tour */
+.ambient .tbar.told{opacity:.9;pointer-events:auto!important}body:has(#tourbar) .tbar.told{bottom:calc(22px + var(--dock,60px))}
+@media(max-width:760px) and (min-height:431px),(max-width:560px){body:has(#tourbar) .tbar.told{bottom:calc(38px + var(--dock,84px))}}
+@media(pointer:coarse){.hour{min-height:44px}.d-time .quiet .lk{min-height:44px}}
+.chips button.on:hover{background:var(--acc)}
+/* the compass and its neighbours stand above a bar that would else lie under them */
+@media(min-width:761px) and (min-height:431px){body:has(.drawer:not([hidden])):has(.tbar:not([hidden]),#tourbar,.ruler,.flybar) .mapnav{bottom:calc(38px + var(--dock,60px))}}
+@media(min-width:761px) and (max-width:1100px) and (min-height:431px){body:has(.tbar:not([hidden]),#tourbar,.ruler,.flybar) .mapnav{bottom:calc(38px + var(--dock,60px))}}

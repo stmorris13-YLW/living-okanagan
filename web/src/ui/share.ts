@@ -20,7 +20,7 @@ const LONG = 45e3, FEEDS = 10e3;
 export class Share {
   private box = document.getElementById('ui')!.appendChild(h('div', { class: 'linkbox', role: 'status' })); private timer: any; private run = 0; /** a link has been opened in this visit */ linked = false;
   /** what was open once the link had been opened; undefined while it is still being looked for */ private opened: App['sel'] | undefined = undefined;
-  constructor(private app: App, private o: Around) { /* the address may be shortened again before the page hears of it */ addEventListener('hashchange', (e) => { const s = new URL(e.newURL).hash, l = readLink(s); if (!l) return; if (location.hash !== s) history.replaceState(null, '', s); this.open(l, true); }); }
+  constructor(private app: App, private o: Around) { /* the address may be shortened again before the page hears of it */ addEventListener('hashchange', (e) => { const s = new URL(e.newURL).hash, l = readLink(s); if (!l) return; if (location.hash !== s) history.replaceState(null, '', s); this.open(l, true); }); void o.named.then(() => { this.all = true; }); }
 
   // ------------------------------------------------------------ opening
   /** The address stays as it came for as long as it is true, so that it can be loaded again or copied; after that it is the view alone. */
@@ -41,7 +41,7 @@ export class Share {
   /** The notice goes once there is nothing left to go back to: the visitor has chosen for every layer. */
   private async whileLent(run: number) { const up = this.box.firstChild; while (up && run === this.run && this.box.contains(up)) { if (!lentOthers()) { this.box.replaceChildren(); return; } await wait(1000); } }
   private mine() { return h('button', { class: 'mine', onclick: () => { lendLayers(null); this.app.layersShown(); this.say('These are your own layers again.', 5e3); } }, 'Show my layers'); }
-  private async seek(id: string, run: number) {
+  private async seek(id: string, run: number, gone = 'What this link was sent with could not be found on the map now. This is the view it was sent with.', late = 'What this link was sent with could not be fetched. Open the link again in a moment.') {
     const { live, en } = this.o, t0 = performance.now(), since = (t: number) => performance.now() - t, feed = id.startsWith('live:'), house = id.startsWith('building:'); let up = 0;
     let missed = false; if (!feed && !house) await Promise.race([this.o.named.then(async () => { missed = (await this.o.late?.(id.split(':')[0])) === false; }), wait(LONG)]);
     for (;;) {
@@ -49,8 +49,12 @@ export class Share {
       const go = this.find(id); if (go) { go(); this.opened = this.app.sel; return; }
       if (live.connected) up ||= performance.now(); if ((!feed && !house) || since(t0) > LONG || (feed && up && since(up) > FEEDS) || (house && en.city.loadedOnce && !en.city.pending && since(t0) > FEEDS)) break; await wait(300);
     }
-    this.opened = this.app.sel; while (veiled()) await wait(400); if (run !== this.run) return; const others = lentOthers(); this.told ||= others; this.say((missed ? 'What this link was sent with could not be fetched. Open the link again in a moment.' : 'What this link was sent with could not be found on the map now. This is the view it was sent with.'), others ? 0 : 20e3, others ? this.mine() : undefined); if (others) await this.whileLent(run);
+    this.opened = this.app.sel; while (veiled()) await wait(400); if (run !== this.run) return; const others = lentOthers(); this.told ||= others; this.say((missed ? late : gone), others ? 0 : 20e3, others ? this.mine() : undefined); if (others) await this.whileLent(run);
   }
+  /** Opens a place that the visitor saved (saved.ts), or says that the map has it no more. */
+  bring(id: string) { const run = ++this.run; clearTimeout(this.timer); this.box.replaceChildren(); this.opened = undefined; if (lentOthers()) { this.told = false; void this.tellLayers(run); } void this.seek(id, run, 'What you saved here is no longer on the map. This is the view it was saved with.', 'What you saved here could not be fetched. Open it again in a moment.'); }
+  /** Those of these names that nothing on the map has now. A building is known only near by, and a live thing once its feed has come: of those nothing is said. */
+  private all = false; gone(ids: string[]): string[] { const l = ids.filter((id) => !id.startsWith('live:') && !id.startsWith('building:')); if (!this.all || !l.length) return []; const t = this.app.things(); return l.filter((id) => !readStop(id) && !byId(id, t)); }
   /** How to open what a lasting name stands for, or null when it is not here. */
   private find(id: string): (() => void) | null {
     const b = readSpot(id); if (b) { const q = this.o.built(b.x, b.z); return q && b.is(q.name) ? () => this.app.select({ t: 'building', ...q }) : null; }
@@ -61,7 +65,7 @@ export class Share {
 
   // ------------------------------------------------------------ making
   /** The lasting name of what is open, and what to call it; or why it is not in the link. */
-  private chosen(): { id?: string; n?: string; not?: string; /** where it is */ at?: { x: number; z: number } } {
+  chosen(): { id?: string; n?: string; not?: string; /** where it is */ at?: { x: number; z: number } } {
     const { app } = this, s = app.sel, T = this.o.tours, tour = T.current, no = (n: string, why: string) => ({ not: `${n} is not in the link: ${why}.` });
     if (tour && (!s || (s.t === 'place' && s.tell))) { const q = tour.stops[T.at]; return { id: stop(tour.id, T.at), n: tour.title, at: q?.at ? q : undefined }; }
     if (!s) { const t = app.hood ? app.things().find((q) => q.sort === 'area' && q.n === app.hood) : null; return t ? { id: idOf(t), n: t.n, at: t } : {}; }

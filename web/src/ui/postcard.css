@@ -1,0 +1,9 @@
+/* the postcard and what it is made with (postcard.ts) */
+.mapnav .pcard{width:44px;flex:none;color:var(--ink)}
+.pc{margin:auto;padding:14px 18px 12px;border:0;border-radius:14px;background:#15191e;color:var(--ink);font:400 13px/1.45 var(--ui);width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 0 0 1px var(--line),0 12px 50px #000a}.pc::backdrop{background:#0b0d10b0}
+.pc header{display:flex;align-items:center;gap:12px}.pc h2{font:500 20px/1.2 var(--serif);margin:0;flex:1}.pc .tabs{display:flex;gap:5px}
+.pc button{padding:7px 13px;border-radius:8px;background:#f2eee512;color:var(--ink);font-weight:500}.pc button:hover{background:#f2eee526}.pc button:disabled{opacity:.45;cursor:default}.pc :is(button.on,button.on:hover,button.pri,button.pri:hover){background:var(--acc);color:#1b1712;font-weight:600}.pc .pc-x{padding:8px;background:none;display:grid;place-items:center}.pc :is(button,input):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pc-pic{display:grid;place-items:center;margin:12px 0;min-height:120px}.pc canvas{display:block;max-width:100%;max-height:min(58dvh,560px);border-radius:3px;box-shadow:0 4px 22px #0008}
+.pc label{display:flex;align-items:center;gap:10px;color:var(--dim)}.pc input{flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#f2eee50d;color:var(--ink);font:inherit;font-size:16px}
+.pc footer{display:flex;gap:8px;margin:12px 0 8px}.pc footer button{flex:1;text-align:center;justify-content:center;min-height:40px}.pc p{margin:4px 0 0}
+@media(max-height:480px){.pc canvas{max-height:46dvh}}@media(pointer:coarse){.pc button{min-height:44px;min-width:44px}}

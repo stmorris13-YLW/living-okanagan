@@ -1,0 +1,16 @@
+/* measuring on the map (measure.ts): what is drawn lies over it and under the page, light on dark so that it shows by day, by night and on snow */
+.rulings{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.rulings path{fill:none;stroke-linecap:round;stroke-linejoin:round}.rulings .under{stroke:#10141ae0;stroke-width:6}.rulings .over{stroke:#ffd166;stroke-width:2.500}.rulings .shut{stroke-dasharray:7 7}.rulings .cross.under{stroke-width:4.500;opacity:.7}.rulings .cross.over{stroke:#fff;stroke-width:1.500}
+.rulings .fill{fill:#ffd16633;stroke:none}.rulings circle{fill:#ffd166;stroke:#10141a;stroke-width:2.500}
+.rulings text{font:650 16px/1 var(--ui);fill:#fff;stroke:#10141a;stroke-width:4.500;paint-order:stroke;text-anchor:middle;font-variant-numeric:tabular-nums}
+.measuring #city{cursor:crosshair}.measuring .me{opacity:.6}
+.mapnav .rule{width:44px;flex:none;color:var(--ink)}.mapnav .rule.on{background:var(--acc);color:#1b1712}
+.ruler{position:fixed;z-index:6;left:50%;bottom:18px;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));padding:12px 16px 11px;border-radius:14px;background:#15191ef2;color:var(--ink);font:400 13px/1.45 var(--ui);box-shadow:0 0 0 1px var(--line),0 8px 30px #0007}
+.ruler header{display:flex;gap:10px;align-items:center;justify-content:space-between}.ruler button{padding:6px 11px;border-radius:8px;background:#f2eee512;color:var(--ink);font-weight:500}.ruler button:hover{background:#f2eee526}.ruler button:disabled{opacity:.4;cursor:default}.ruler button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ruler .tabs,.ruler .does{display:flex;flex-wrap:wrap;gap:5px}.ruler .tabs button.on,.ruler .tabs button.on:hover{background:var(--acc);color:#1b1712;font-weight:600}
+.ruler .told{margin:9px 0;min-height:44px}.ruler output{display:block;font:500 25px/1.2 var(--serif);font-variant-numeric:tabular-nums}.ruler output[hidden]{display:none}.ruler p{margin:0;color:var(--dim)}.ruler .not{margin-top:8px;font-size:11.500px}
+.measuring :is(.keys,.feedbox,.status,section.card){visibility:hidden}
+body:has(.tbar:not([hidden])) .ruler,body:has(#tourbar) .ruler{bottom:78px}
+@media(max-width:760px) and (min-height:431px),(max-width:560px){.ruler{left:12px;right:12px;bottom:12px;transform:none;width:auto;padding:10px 13px 9px}.ruler .told{margin:7px 0}body:has(.tbar:not([hidden])) .ruler,body:has(#tourbar) .ruler{bottom:98px}}
+@media(max-height:430px){.ruler{left:12px;bottom:10px;transform:none;width:min(380px,54vw)}.ruler .not{margin-top:4px;font-size:11px}.ruler .told{min-height:0;margin:6px 0}.ruler output{font-size:20px}}
+@media(pointer:coarse){.ruler button{min-height:44px;min-width:44px}}

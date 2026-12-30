@@ -121,6 +121,18 @@ export interface City {
   compass?: boolean;
   /** true shows a button that asks the visitor's browser where they are, and shows that on the map; it stays in the page (web/src/ui/locate.ts). Without it the page may not ask at all: see `permissions` below. */
   locate?: boolean;
+  /** true adds a button that makes a postcard of the view, in the page alone (web/src/ui/postcard.ts) */
+  postcard?: boolean;
+  /** true where the city has flights over the region, in /city/flights.json (web/src/live/flights.ts) */
+  flights?: boolean;
+  /** true names the hours of the light (dawn, golden hour, dusk) and shows a season by the sun of its middle, not by today's (web/src/ui/hours.ts) */
+  hours?: boolean;
+  /**
+   * With this the map can be measured: a distance, an area, the height of the ground (web/src/ui/measure.ts). `surveyed`: the neighbourhoods whose ground is from a
+   * survey; `survey` and `rest`: what the ground is read from there and elsewhere, in words that follow "Read from"; `right`: how far out a height is, in metres, on
+   * level ground and on a slope, first where it is surveyed and then elsewhere. Those have to come from a check against something better than the map.
+   */
+  measure?: { surveyed: string[]; survey: string; rest: string; right: [[number, number], [number, number]] };
   /**
    * The Layers panel: with this it shows source, basis and age, a filter and the presets (web/src/ui/layers-panel.ts); without it, the plain list.
    * `groups` names the groups and what stands in each, in order; a layer in none keeps the group it came with. `hide` leaves out rows of the
@@ -189,7 +201,7 @@ export interface City {
   repo?: string;
   /** who made this city's site: shown as "by <name>" under the title and in About, linked when there is a `url` */
   by?: { name: string; url?: string };
-  /** the address this city is published at. The signup form is shown only there (and on localhost), so a copy elsewhere does not carry it. */
+  /** the address this city is published at. The signup form is shown only there (and on localhost), so a copy elsewhere does not carry it. A postcard carries this address. */
   home?: string;
   /**
    * An email signup, shown in About and at the end of a tour. It is a plain form posted to `action` in a new tab, with one
@@ -337,7 +349,7 @@ export function check(c: any, id: string): City {
   const sh = c.text?.short, wa = c.text?.warnings;
   if (sh !== undefined && !(sh && typeof sh === 'object' && !Array.isArray(sh) && Object.values(sh).every((x) => typeof x === 'string' && x))) bad('"text.short" is { short name: name on the map }');
   if (wa !== undefined && !(wa && typeof wa.source === 'string' && typeof wa.name === 'string' && web(wa.url))) bad('"text.warnings" is { source, name, url }');
-  const at = c.text?.attribution;
+  const at = c.text?.attribution; if (c.postcard && !(Array.isArray(at) && at.length)) bad('"postcard" needs "text.attribution": the picture has to carry the credits');
   if (at !== undefined && !(Array.isArray(at) && at.every((x: unknown) => (typeof x === 'string' && x) || (Array.isArray(x) && typeof x[0] === 'string' && x[0] && web(x[1]))))) bad('"text.attribution" is a list of strings and [text, https address] pairs');
   for (const f of c.transit ?? []) {
     const r = f?.rails; if (r === undefined) continue;

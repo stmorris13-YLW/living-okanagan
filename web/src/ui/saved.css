@@ -1,0 +1,2 @@
+/* the saved list and what edits it (saved.ts) */
+.dh .two{display:flex;gap:14px}.sv.edit{align-items:center;gap:2px}.sv.edit input{flex:1;min-width:0;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.sv.edit input:focus{border-color:var(--acc);outline:0}.sv.edit .del:disabled{opacity:.3}.drawer .quiet .lk{color:var(--acc)}@media(pointer:coarse),(max-width:760px){.sv.edit input{font-size:16px;min-height:44px}.sv.edit .del{width:40px;min-height:44px}}

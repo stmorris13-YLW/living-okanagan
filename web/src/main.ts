@@ -1,4 +1,7 @@
 import { Tours } from './live/tours.ts';
+import { Flights } from './live/flights.ts';
+import { previewOf } from './ui/hours.ts';
+import { Postcard } from './ui/postcard.ts';
 import { Future } from './live/future.ts';
 import { PastMaps } from './live/pastmaps.ts';
 import { Overlays } from './live/overlays.ts';
@@ -28,6 +31,7 @@ import { Wire } from './live/wire.ts';
 import { GRADE, Ski, liftKind } from './live/ski.ts';
 import { Outdoors } from './live/outdoors.ts';
 import { PlayParks } from './live/play.ts';
+import { Measure } from './ui/measure.ts';
 import { Scout } from './ui/scout.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
@@ -96,6 +100,7 @@ const radar = () => {
 const burnedFile = burned.load(); void burnedFile.then((any) => { if (!any) return; addLayer({ id: 'burned', name: 'Land that has burned', group: 'Nature', on: false, icon: 'flame', color: '#e0561e', far: 99, note: `${burned.file!.from} to ${burned.file!.to}`, drawn: true }); radar(); });
 // neighbourhood outline
 const hoodLine = new THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe9c98c, transparent: true, opacity: 0.9, depthTest: false })); hoodLine.renderOrder = 46; hoodLine.frustumCulled = false; hoodLine.visible = false; en.scene.add(hoodLine);
+en.unseen.push(hoodLine);
 const hoodDash = new THREE.LineDashedMaterial({ color: 0xe9c98c, transparent: true, opacity: 0.9, depthTest: false }), hoodWhole = hoodLine.material; let hoodStep = 0;
 /** the dashes of a worked-out outline keep about their length on the screen */ const hoodDashes = () => { if (!hoodLine.visible || hoodLine.material !== hoodDash) return; const s = 2 ** Math.round(Math.log2(Math.max(0.05, en.mpp))); if (s !== hoodStep) { hoodStep = s; hoodDash.dashSize = 9 * s; hoodDash.gapSize = 6 * s; } };
 let hood: [number, number][] | null = null, hoodBroken = false; const drawHood = (r: [number, number][] | null, broken = false) => { hood = r; hoodBroken = broken; hoodLine.material = broken ? hoodDash : hoodWhole; hoodLine.visible = !!r; if (!r) return; const P: number[] = []; for (let i = 0; i + 1 < r.length; i++) { const n = Math.max(1, Math.ceil(Math.hypot(r[i + 1][0] - r[i][0], r[i + 1][1] - r[i][1]) / 40)); for (let k = 0; k < n; k++) for (const f of [k / n, (k + 1) / n]) { const x = r[i][0] + (r[i + 1][0] - r[i][0]) * f, z = -(r[i][1] + (r[i + 1][1] - r[i][1]) * f); P.push(x, en.city.height(x, z) + 3, z); } } hoodLine.geometry.dispose(); hoodLine.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); if (broken) { const D = new Float32Array(P.length / 3); let t = 0; for (let i = 0, k = 0; k < D.length; i += 6, k += 2) { D[k] = t; t += Math.hypot(P[i + 3] - P[i], P[i + 4] - P[i + 1], P[i + 5] - P[i + 2]); D[k + 1] = t; } hoodLine.geometry.setAttribute('lineDistance', new THREE.BufferAttribute(D, 1)); } };
@@ -167,10 +172,22 @@ live.onEntity.push((e) => { if (clock.isLive) fleet.set(e); }); live.onDrop.push
 fleet.show = (t) => { const l = layerOfEntity(t.e); return !l || l.on || t.e.id === fleet.selected; };
 /** what the address and a link may say of a view: not where the visitor is */
 const mayTell = (p: Pose): Pose => locate?.kept.told(p, readLink(location.hash)?.view, OPENING) ?? p;
-const share: Share = new Share(app, { en, live, clock, tours, built: builtAt, told: (p) => mayTell(p), clear: () => scout.end(false), late: (sort) => outdoors.want(sort, true), named: Promise.all([placed, skiFile, outdoorsFile, playFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
+/** ends whatever tool has the map; the tools come further down */ let putAway = () => {};
+const share: Share = new Share(app, { en, live, clock, tours, built: builtAt, told: (p) => mayTell(p), clear: () => { scout.end(false); putAway(); }, late: (sort) => outdoors.want(sort, true), named: Promise.all([placed, skiFile, outdoorsFile, playFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
+app.keeps(() => share.chosen(), (l) => share.gone(l), (id) => share.bring(id));
 // where the visitor is, once they press for it: main.ts and share.ts only ask it which views would tell that
-const locate = CITY.locate ? new Locate({ en, tell: (s, ms) => share.say(s, ms, undefined, 'b-here'), pass: (s) => app.say(s), open: () => app.isOpen('here'), toggle: () => app.toggle('here'), near: (x, z, n) => app.placesNear(x, z, n), area: (x, z) => app.areaOf(x, z), doing: () => app.doing(), go: (t) => { app.close(); t.open(); } }) : null;
+const locate = CITY.locate ? new Locate({ en, tell: (s, ms) => share.say(s, ms, undefined, 'b-here'), pass: (s) => app.say(s), open: () => app.isOpen('here'), toggle: () => app.toggle('here'), near: (x, z, n) => app.placesNear(x, z, n), area: (x, z) => app.areaOf(x, z), doing: () => app.doing(), go: (t) => { app.close(); t.open(); } }) : null; if (locate) en.unseen.push(locate['ring']); /* round the visitor's own position: never in a picture */
 if (locate) { app.locates(locate); document.body.insertBefore(locate.dot, document.getElementById('ui')); }
+/** the map by itself, for a tool or a flight */
+const clearFor = () => { if (tours.current) app.tour(null, 0); if (app.ambient) app.setAmbient(false); app.close(); app.select(null); world.hover = fleet.hover = null; canvas.title = ''; canvas.classList.remove('hit', 'named'); };
+// measuring, in the page alone; it takes the presses on the map for itself while it is on
+const measure = CITY.measure ? new Measure({ en, rule: CITY.measure, name: CITY.title ?? CITY.name, clear: () => { flights?.end(); clearFor(); }, busy: () => app.busy, hood: (x, z) => app.hoodAt(x, z), foot: (el) => app.footed(el) }) : null;
+if (measure) { app.tool(measure.button); en.onFrame.push(() => measure.update()); }
+const flights = CITY.flights ? new Flights({ en, clear: () => { const at = { ...en.rig.goal }; measure?.end(); clearFor(); en.rig.onLeave?.(at); }, busy: () => app.busy || !!document.querySelector('dialog[open]'), over: () => !!tours.current || document.body.matches('.scouting,.ambient,.measuring'), foot: (el) => app.footed(el) }) : null;
+if (flights) { app.flies(flights); en.onFrame.push((dt) => flights.update(dt)); }
+// a picture of the view to take home; it is made here and sent nowhere
+const postcard = CITY.postcard ? new Postcard({ en, name: () => app.viewName(), light: () => previewOf(clock), at: () => clock.now(), past: () => !clock.isLive, year: () => app.year, tells: () => !!locate && (locate.kept.tells(en.rig.pose) || locate.kept.tells(en.rig.goal)), say: (s) => share.say(s, 9000, undefined, 'b-postcard'), before: () => { flights?.pause(); measure?.end(); if (!tours.current) app.close(); } }) : null;
+if (postcard) app.tool(postcard.button); putAway = () => { flights?.end(); measure?.end(); };
 live.start(); void fleet.load().then(() => { if (fleet.tracksFile && (CITY.transit ?? []).some((f) => f.rails?.wire)) { const w = new Wire(en, fleet.tracksFile); en.onFrame.push(() => w.update()); } return fleet.prefill(); }).catch(() => {});
 
 // -------------------------------------------------------------- the world follows the data
@@ -237,5 +254,5 @@ const choose = (e: MouseEvent) => {
   else app.select({ t: 'place', poi: q.hit });
 };
 canvas.addEventListener('dblclick', (e) => { if (scout.on) return; const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }, undefined, true); });
-canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
-en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, play, scout, share, locate };
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (performance.now() - en.pictured < 8000) { setTimeout(() => location.reload(), 2500); return; } /* a picture was too much, not the map */ try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
+en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, play, scout, share, locate, measure, flights, postcard };
