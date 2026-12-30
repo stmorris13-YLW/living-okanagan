@@ -801,12 +801,12 @@ Accepted when:
 |---|---|
 | Epic | E03 — Regional discovery |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | The working landscape is legible: what grows where, and when. |
 | Scope | Crops by field where known, the seasons of an orchard and a vineyard, farm gates and markets. |
 | Not included | Yields, farm finances, anything that identifies a private operator who does not sell to the public. |
-| What exists today | Orchards and vineyards have their own ground and rows. 176 makers of wine, beer, cider and spirits have marks, and so have farmers markets. |
+| What exists today | Orchards and vineyards have their own ground and rows. 176 makers of wine, beer, cider and spirits have marks, and so have farmers markets. 40 farm stands of Kelowna, from the City's licences, are a layer; the usual harvest of five fruits stands on their cards and those of markets; the edge of the land kept for farming is a layer; orchards blossom in spring. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. The crop of a field is still not known, and 237 fields that are likely orchards are drawn as vineyards. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-010, MAP-051. Shared: SI-02, SI-05, SI-07, SI-10. Data: crops by field: not tested |
 | Data | Orchard and vineyard outlines from OpenStreetMap, in use. Crop data by field: leads, not tested. [The assessment](FARMLAND-ASSESSMENT.md) of 30 December 2026: no open source gives the crop of a field, and many orchards of Kelowna are very likely drawn as vineyards; farm gates come first. |
 | Technical | Seasonal looks need the ground shader, shared with five workstreams. |
@@ -950,12 +950,12 @@ Accepted when:
 |---|---|
 | Epic | E04 — Environmental intelligence |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | People see how this year compares with the past, here. |
 | Scope | Long records of temperature, precipitation and snow at stations in the valley, against normal. |
 | Not included | Projections of future climate (MAP-048), attribution of single events. |
-| What exists today | Water gauges have a usual range from 30 years. The panel Conditions gives the usual and the record of the day for four towns, beside the air now. [The assessment](CLIMATE-ASSESSMENT.md). |
+| What exists today | Water gauges have a usual range from 30 years. The panel Conditions gives the usual and the record of the day for four towns, beside the air now, and unfolded the mean temperature of every year from between 1902 and 1909 to 2020. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. [The assessment](CLIMATE-ASSESSMENT.md). |
 | Depends on | Hard: none. Soft: MAP-026, MAP-051. Data: climate archive: tested, terms already in use |
 | Data | Environment Canada's climate archive has daily records of Kelowna, Vernon, Penticton and Summerland since 1899 to 1907, each joined from three to five stations; a homogenised series ends in 2020 ([the assessment](CLIMATE-ASSESSMENT.md)). |
 | Technical | Baked files made by a script like `usual.mjs`; no large tables in the page. |
@@ -1194,12 +1194,12 @@ Accepted when:
 |---|---|
 | Epic | E05 — Infrastructure and mobility |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | Residents see how green their street is, and which trees stand there. |
 | Scope | Species and size on click where known, canopy cover by neighbourhood, and change if data allows. |
 | Not included | Trees on private lots as individuals, health of single trees. |
-| What exists today | About 24,600 City of Kelowna trees are drawn by species. They cannot be clicked, and there is no canopy figure. |
+| What exists today | About 24,600 City of Kelowna trees are drawn by species. A press on one opens a card with its kind, its trunk and the year of the record. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. There is no canopy figure. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-015, MAP-052. Shared: SI-02, SI-06, SI-10. Data: trees of other communities: not tested |
 | Data | City of Kelowna trees, in use. Canopy heights used by WS-NORTHEND are CC BY 4.0. Other communities' trees: not tested. [The assessment](STREET-TREES-ASSESSMENT.md) of 30 December 2026: 24,544 of the trees drawn can be joined to the City’s list, without a new map; a trial gives ten neighbourhoods 14% to 26% canopy. |
 | Technical | Trees are drawn in bulk; selecting one needs an index beside the tiles. |
@@ -1248,7 +1248,7 @@ Accepted when:
 | Value and outcome | The change of light and season is a pleasure in itself, and easy to reach. |
 | Scope | Better presentation of light and season controls, golden-hour and night views, seasonal suggestions. |
 | Not included | A full simulated year (MAP-033). |
-| What exists today | Light by name (dawn, noon, golden hour, dusk, night) and by the hour; seasons and weather, each season under the sun of its middle; pairs of both. A bar says that it is a preview and gives one press back to now. Real sun and moon, night lighting. Golf opens by daylight. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
+| What exists today | Light by name (dawn, noon, golden hour, dusk, night) and by the hour; seasons and weather, each season under the sun of its middle; pairs of both. Orchards bloom from mid April to mid May. A bar says that it is a preview and gives one press back to now. Real sun and moon, night lighting. Golf opens by daylight. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
 | Depends on | Hard: none. Soft: MAP-004, MAP-051. Shared: SI-01 |
 | Data | Computed sun and moon, in use. |
 | Technical | Mainly interface and data; the shaders exist. |
@@ -1317,12 +1317,12 @@ Accepted when:
 |---|---|
 | Epic | E06 — Digital twin experiences |
 | Priority and effort | P3, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | People draw a line and see the shape of the land beneath it. |
 | Scope | A profile along a drawn line with heights, lake surface and named features. |
 | Not included | Geology below ground, unless MAP-016 provides it. |
-| What exists today | Not present. |
+| What exists today A line that is measured shows the ground under it: heights, lakes, and how much taller it is drawn than it is. A point on it is a point on the map. Named places along the line are not shown. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. |
 | Depends on | Hard: MAP-006. Soft: MAP-012, MAP-014. Shared: SI-04 |
 | Data | The heights the map is built from; lake depth only where MAP-014 finds a source. |
 | Technical | Shares the line tool of MAP-006 and the heights of MAP-012. |
@@ -1493,12 +1493,12 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P1, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | People see where the map knows a lot and where it knows little. |
 | Scope | Coverage and confidence by area and layer, on demand; reasons for low confidence. |
 | Not included | A single score for the whole map. |
-| What exists today | Estimates of wind and temperature fade out where nobody measures. Nothing comparable elsewhere. |
+| What exists today | Estimates of wind and temperature fade out where nobody measures. For 102 areas the page tells in words, under Places, how much the map knows of seven things and how sure it is, with the reason, and of the weather by the stations of the moment. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. Nothing says so by layer. |
 | Depends on | Hard: MAP-049, MAP-051. Soft: MAP-010, MAP-050. Shared: SI-03, SI-11 |
 | Data | The results of MAP-010. [The assessment](COVERAGE-CONFIDENCE-ASSESSMENT.md) of 30 December 2026: a rule with two answers, how much is known and how sure, tried on 106 of 112 areas. |
 | Technical | A layer in the shape of an area shade or hatching; rules for confidence have to be simple enough to explain. |
@@ -1695,12 +1695,12 @@ Accepted when:
 |---|---|
 | Epic | E03 — Regional discovery |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | A visitor who has never been here sees what a place really looks like, and can decide whether to go. The model shows where it is; a photograph shows why. |
 | Scope | One openly licensed photograph on the card of a place, with its maker, licence, year where known, and a link to its page. The best-known places of every region first: beaches, viewpoints, trails, museums, wineries. It loads only when a card is opened. |
 | Not included | Photographs of streets, which the [vision](PRODUCT-VISION.md#in-scope-and-not) leaves out; visitors' own pictures; pictures in which a person can be recognised or that point at a private home; galleries; pictures from tourism or business sites without a licence; places on reserve land before their communities have answered (PD-13); the texts of cards (MAP-022); old photographs (MAP-041); pictures made for tours (MAP-047). |
-| What exists today | No card of a place has a photograph: 399 landmarks in `cities/kelowna/places/`, none with a picture. Photographs come only with live things, such as the highway cameras. The engine can already show a picture from Wikimedia Commons with its maker and licence, but only for buildings in the records of a map, and this map has no such list. Read from the code of `dde8f55`; four cards were opened on the live site as it was at `0fece56`. Both on 29 December 2026. |
+| What exists today | 20 cards of places have a photograph from Wikimedia Commons, kept with the map, with its maker, licence and year. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. Until then photographs came only with live things, such as the highway cameras. The engine can already show a picture from Wikimedia Commons with its maker and licence, but only for buildings in the records of a map, and this map has no such list. Read from the code of `dde8f55`; four cards were opened on the live site as it was at `0fece56`. Both on 29 December 2026. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-022, MAP-049. Shared: SI-02, SI-08. Data: photographs: a search found them, licences not read file by file |
 | Data | Wikimedia Commons, a lead: on 29 December 2026 a web search found categories for Knox Mountain Park, the Myra Canyon trestles, Mission Hill Winery, the SS Sicamous and the Kettle Valley Steam Railway. The licence differs from file to file, so each is read on its own page. How many of the places have a usable picture is not known. [The assessment](PHOTOGRAPHS-ASSESSMENT.md) of 30 December 2026 read the licences file by file: 471 usable files for 47 places, and a first list of 35, 21 of them looked at. |
 | Technical | Extend `wiki()` in `server/src/main.ts`, which fetches a picture 640 px wide and its credit, and the card in `web/src/ui/place.ts`; no second card. The list of files belongs with the places, so that no map release is needed. The server must fetch only what is on that list. Measure what a picture adds to the 5 GB of traffic a month that the host includes. |
@@ -1749,12 +1749,12 @@ Accepted when:
 |---|---|
 | Epic | E03 — Regional discovery |
 | Priority and effort | P1, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | Visitors find a meal and a bed near what they came to see, and can find the hotel they have booked. |
 | Scope | Restaurants, cafés, hotels, motels, inns and hostels as marks in layers of their own, found by search by name, by kind and by town, each with a card: kind, address, and its own website. A written rule of what is included, the same for all. |
 | Not included | Ratings, reviews, prices, availability, booking, menus, sponsored places or order; holiday homes and rooms in private houses, which would point at a home; general shops; opening hours without a source and date; campgrounds (MAP-023); wineries and breweries, which are there. |
-| What exists today | Wineries, breweries, cideries and campgrounds have marks and cards. On the live site on 29 December 2026 the search "restaurant" found one thing, a stadium, and "hotel" two: a walkway and the Naramata Inn. |
+| What exists today | Wineries, breweries, cideries and campgrounds have marks and cards. 118 hotels, motels, resorts, inns and hostels are a layer, off at first, and can be searched for. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), branch `claude/youthful-volta-ir1d8a`, not on main yet. There are no restaurants. Before, on the live site on 29 December 2026 the search "restaurant" found one thing, a stadium, and "hotel" two: a walkway and the Naramata Inn. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-003, MAP-022. Shared: SI-02, SI-07. Data: restaurants: not counted or checked; accommodation: an open list, quality not tested |
 | Data | Overture Maps and OpenStreetMap, both in use: how many places to eat and stay they have here, and how many of those have closed, was not counted. The Province's list of HelloBC accommodation has 193 records, in its open "Sites Registry" layer ([what was found](DISCOVERY-DATA.md)); being listed there is a business's choice. [The assessment](EAT-AND-STAY-ASSESSMENT.md) of 30 December 2026: 1,978 in Overture off reserve land, 834 by a strict rule. No source marks what has closed. |
 | Technical | More kinds in the outdoors data, as the makers of wine and beer are. There may be many in the towns: marks need grouping or a distance at which they appear, and search must still put sights first. Closed businesses need a list that somebody keeps. Whether a map release is needed is for the assessment. |

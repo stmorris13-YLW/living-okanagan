@@ -58,6 +58,9 @@ A release goes in this order, because the build downloads the file that `tiles.e
 5. Check that `CITY=kelowna npm run build` works.
 6. Ask for the merge to `main`, which puts it live.
 
+With every release the coverage audit is run again, and the words made from it (`measure.py`, `grade.py`, `known.py`: [COVERAGE-AUDIT.md](COVERAGE-AUDIT.md#run-it-again)). Until then `cities/kelowna/tests/coverage.test.ts` fails, since the page would
+tell what was true of the map before.
+
 Only the map-release owner does this: see [Map release](WORKTREE-PROTOCOL.md#map-release) for the commands and the reasons. When several branches change the map,
 merge them first and bake once.
 
@@ -80,6 +83,13 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
   Mountain by 8 m. What the tool says it is good to stands in `measure` in `city.json` (`right`). When an area gets surveyed ground, add it to `surveyed` there.
 - **The five flights** are in `static/city/flights.json`: for each view its middle, how far off, which way and how steep. On the map `ec19c44a2e` the camera
   is never less than 760 m above the ground, far above any building. After changing one, look at the whole flight.
+- **City trees** can be pressed on where the City of Kelowna lists them: `bake/treelist.py` joins the trees that are drawn to its inventory, in squares under `static/city/trees/`. Run it again after a map release that moves or adds trees.
+- **Places to stay** come from `bake/stay.py`. What was decided by hand, such as a place that closed or a wrong name, stands in `stay.json`. The page a visitor reports to is `stay` in `city.json`. Look through what came and went before keeping a new run.
+- **Farm stands** come from the City's licences by `bake/farms.py`, but only those named in `farms.json`, which somebody read one by one. A farm that asks to be left out goes to `leave` there. The licence does not say when a farm is open, and the card says so.
+- **The usual seasons of fruit** are the Province's, for the centre and the north of the valley. They are what is usual: never "now".
+- **Farmland** is the outline of the Agricultural Land Reserve (`bake/farmland.py`), a provincial zone and not a First Nations reserve. Nothing of it is drawn on or along a reserve, and the outline is open there. Not for legal use.
+- **Photographs** lie in `static/city/photos/`, with their makers and licences in `index.json`. Each was looked at by eye before it was taken. To take one out, delete its line and its file.
+- **Orchards bloom** between the days in `blossom` in `city.json`: a look, by the usual weeks of cherry to apple, and no report of this year.
 - **When a lake freezes** is an estimate from the cold since 1 October, its height and its size. Rivers and the big lakes stay open.
   Never use it to judge ice.
 - **Ski lifts** are where OpenStreetMap has them. Nobody publishes which are running, so the chairs go round by the season and

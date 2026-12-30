@@ -1,24 +1,29 @@
 # What the map knows, and what it makes up
 
-An audit of the released map, area by area: all 112 areas and the land between them. Item MAP-010, Q001 in the [work queue](WORK-QUEUE.md).
-First measured on 25 December 2026, and again on 29 December with the map that is live then. Nothing of the map or the page was changed for it.
+An audit of the released map, area by area: 106 of the 112 areas and the land between them. Item MAP-010, Q001 in the [work queue](WORK-QUEUE.md).
+First measured on 25 December 2026, and again on 29 and 30 December, each time with the map that was live then. Nothing of the map was changed for it.
+The page tells some of it in words: see [What a visitor is told](#what-a-visitor-is-told).
 
-**Map measured**: `living-kelowna-city-0358e5ae8e.tar.gz`, sha256 `1c1264828475d9d0981c35a677ca05cf6b9cd6c2dab9d4301be3de0f0552eaf7`, baked on 29 December 2026.
+**Since 30 December nothing here is about reserves.** Their communities have not been asked yet ([the rule](GEOGRAPHIC-PROGRAMME.md#first-nations)). Six areas that are reserves or lie on one by a quarter or more are left out, and so is the land on
+a reserve in any other area and between them. So most totals are smaller than before, with nothing gone from the map. The heights of the North End and Pandosy Village, which are drawn from the City's own outlines, are compared now by those outlines.
+
+**Map measured**: `living-kelowna-city-ec19c44a2e.tar.gz`, sha256 `d64d6d48f38f3dfadb447840b71a01a37c293454c8c6adf02d3d22643517ec0d`, baked on 29 December 2026.
 
 ## In short
 
-- **Streets are sound.** Of 4,175 km of street in the Province's road atlas, 98% are drawn. 106 of the 112 areas get an A or a B.
+- **Streets are sound.** Of 3,853 km of street in the Province's road atlas, 98% are drawn. 102 of the 106 areas get an A or a B.
 - **Kelowna's buildings have their heights now.** 29,813 of the 37,553 there have a surveyed height or, for a few, one from a model or a rule. Usually they are right to half a metre. Outside Kelowna nothing changed: most
   heights are a default for the building's size and kind, usually 2.6 m off, or a machine's estimate from pictures, usually 1.8 m off.
-- **That can be mended outside Kelowna from the laser survey**, which covers 108 of the 112 areas.
-- **The ground around Vernon is right.** It lay 5 to 8 m too high in 17 areas from Ewings Landing to Lavington. In all but Ewings Landing it is now within 0.6 m. Thirteen areas are still more than 3 m out, most of them north of Kelowna
+- **That can be mended outside Kelowna from the laser survey**, which covers 102 of the 106 areas.
+- **The ground around Vernon is right.** It lay 5 to 8 m too high in 17 areas from Ewings Landing to Lavington. In all but Ewings Landing it is now within 0.6 m. Eleven areas are still more than 3 m out, most of them north of Kelowna
   and on its east side: see [below](#ground-that-is-still-more-than-3-m-out).
-- **Streets and gardens have half their trees.** Around houses, the laser survey saw about 275,000 treetops; the map draws about 143,000. Penticton is the barest of the towns: 4,500 of 15,100.
-- **Creeks are hardly drawn outside the detailed neighbourhoods**: 111 of 1,025 km.
-- **Half of the places visitors look for have no name on the map**: 421 of 844 were found.
+- **Streets and gardens have half their trees.** Around houses, the laser survey saw about 262,000 treetops; the map draws about 136,000. Penticton is the barest of the towns: 4,500 of 14,900.
+- **Creeks are hardly drawn outside the detailed neighbourhoods**: 110 of 967 km.
+- **Half of the places visitors look for have no name on the map**: 414 of 820 were found.
 
-## What changed since 25 December
+## What changed between 25 and 29 December
 
+This part counts all 112 areas, as both runs did.
 The map grew at the edges and took in SilverStar, so some totals are larger with nothing new drawn.
 
 | | 25 December | 29 December |
@@ -84,9 +89,9 @@ With every weight set to one, 8 of the first ten for residents and 7 of the firs
 "Outside the towns" is many small places added together, and "close-up" (parked cars, awnings, street furniture, landmarks) takes work in each neighbourhood. So the ranking says where the lack is greatest, not what is
 cheapest to mend. These would close the most for the least, each from one source:
 
-1. **Heights and trees outside Kelowna** from the laser survey. It covers 108 of the 112 areas, and on 25 December 111,043 of the buildings then drawn could be measured in it. Tested. Flown in 2018, so newer buildings need
+1. **Heights and trees outside Kelowna** from the laser survey. It covers 102 of the 106 areas, and on 25 December 111,043 of the buildings then drawn could be measured in it. Tested. Flown in 2018, so newer buildings need
    another source. For the trees in Penticton, the City's own list is better: tested.
-2. **The ground still out of place**, thirteen areas, from the same survey. Tested.
+2. **The ground still out of place**, eleven areas, from the same survey. Tested.
 3. **Creeks** from the Freshwater Atlas, tested, and perhaps the City's own creek survey in Kelowna, tested in part.
 4. **Names of places** for visitors, from the list already used to check them. The list has mistakes of its own, so somebody must look it through.
 
@@ -233,7 +238,7 @@ A to E. `?` could not be graded, `-` means there is none of it there, `*` is bei
 |  | Between: hills | 638 | C | D | B | ? | ? | D | C | D | - | - |
 <!-- end grades -->
 
-How many of the 112 areas have each grade:
+How many of the 106 areas have each grade:
 
 <!-- spread -->
 |  | A | B | C | D | E | ? | - |
@@ -298,10 +303,10 @@ The survey outside the neighbourhoods drawn up close is counted one step lower t
 
 ### Ground that is still more than 3 m out
 
-Too high: McKinley Landing (3.1 m), Black Mountain (3.3), Tower Ranch (3.6), Gallagher's Canyon (3.7), Kelowna Airport (3.9), Parker Cove (4.0), Okanagan 1 (4.1), Fintry (4.2), Kirschner Mountain (4.3), Wilson Landing (4.5),
+Too high: McKinley Landing (3.1 m), Black Mountain (3.3), Tower Ranch (3.6), Gallagher's Canyon (3.7), Kelowna Airport (3.9), Fintry (4.2), Kirschner Mountain (4.3), Wilson Landing (4.5),
 Ellison (4.7) and Ewings Landing (5.1). Too low: Southridge (3.2). The usual cause is a coarser model of the hills that still shapes the ground where no laser survey has been laid in. That was not looked into for each.
 
-## Ten areas compared on screen
+## Nine areas compared on screen
 
 Looked at on 25 December 2026, on the map of that day, and not again since. At night and with the light set to 13:00, from 650 and 1,100 m, on a desktop-sized window in a container without a graphics card. That shows what is there, not how fine it is.
 
@@ -315,12 +320,16 @@ Looked at on 25 December 2026, on the map of that day, and not again since. At n
 | Downtown Vernon | plain blocks, empty car parks, hardly a tree | D heights, E trees, E close-up |
 | Penticton | every street and house, hardly a tree in the streets | B streets, E trees, E close-up |
 | Summerland | houses among woods and open ground whose edges cut straight across gardens | D trees, E close-up |
-| Parker Cove | cabins in woods all over, some trees in the road | C trees, D streets |
 | Big White | village, lifts, runs named and by difficulty; buildings plain | D heights, E close-up. The runs and lifts are good, and no grade here counts them |
 
 The first look changed the audit. Glenrosa had its C for trees from woods away from the houses. Trees are now counted only within 25 m of a house, which lowered the grade of more areas than it raised.
 
 Not looked at: a phone's size, and summer.
+
+## What a visitor is told
+
+`known.py` makes words for the page from the same measures: how much of what is there has data, how sure that is, and why ([the rule](COVERAGE-CONFIDENCE-ASSESSMENT.md#the-rule)). They stand under Places when a neighbourhood is picked. Areas with
+fewer than 100 buildings have none, and neither have the six left out here. The page and its file say nothing of an area without words.
 
 ## Run it again
 
@@ -330,6 +339,7 @@ Not looked at: a phone's size, and summer.
     CITY=kelowna .geo/venv-world/bin/python cities/kelowna/audit/measure.py         # about a minute: measures.json
     CITY=kelowna .geo/venv-world/bin/python cities/kelowna/audit/leads.py           # tests the City's survey: leads.json
     python3 cities/kelowna/audit/grade.py                                        # grades.csv, and the tables in this file
+    python3 cities/kelowna/audit/known.py                                        # the words on the page: static/city/coverage.json
     CITY=kelowna .geo/venv-world/bin/python cities/kelowna/audit/test_audit.py
 
 `grade.py` alone needs no download: it makes every grade and both rankings from `measures.json`, and `--check` says whether this file still agrees. `measure.py` also needs what the bake reads, in `.geo/kelowna`

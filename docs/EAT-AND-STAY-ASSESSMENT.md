@@ -1,6 +1,6 @@
 # Places to eat and stay: is the data good enough?
 
-Assessment for Q089, [MAP-062](PRODUCT-BACKLOG.md#map-062--places-to-eat-and-stay). Made on 30 December 2026. Nothing in the application was changed.
+Assessment for Q089, [MAP-062](PRODUCT-BACKLOG.md#map-062--places-to-eat-and-stay). Made on 30 December 2026. Nothing in the application was changed for it.
 
 Words used here: **measured** means counted for this document from data that was fetched. **Read** means that only a catalogue entry or a search result was seen. **Judgement** is mine. Unmarked numbers are measured.
 
@@ -223,6 +223,10 @@ The rule is not clean. "Big White Ski Resort" passes as a place to stay, a few h
 **The card**: kind, address, its own web page where the address of the page fits the name (572 of 709 and 90 of 125), "Listed by Overture Maps, release of 16 December 2026. We have not checked that it is open.", and a link to report it closed. No telephone numbers, no e-mail addresses, no hours.
 
 ## Steps, each small
+
+**The places to stay were built on 30 December 2026** ([Q105](WORK-QUEUE.md#q105)), alone, as recommended below: 118 of them. The names differ from this table: `cities/kelowna/bake/stay.py`, `cities/kelowna/stay.json` for what
+was decided by hand, `cities/kelowna/static/city/stay.json`, `web/src/live/stay.ts` and `cities/kelowna/tests/stay.test.ts`. A place is taken only when a second source agrees. No bed and breakfasts and no homes are in it, and none on
+or beside a reserve. The card has the way to report one that has closed. Places to eat wait for decision 5.
 
 No map release is needed: the lists are kept with the code, as `outdoors.json` is.
 

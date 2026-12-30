@@ -87,13 +87,19 @@ as it always could. A position older than three minutes goes, and nothing is ask
 
 **Tools on the map.** Each has a switch in `city.json`, and a city without it stays as it was. None sends anything to the server.
 - `"measure": {...}`: a distance, an area or the height of the ground (`web/src/ui/measure.ts`). While it is on it takes the presses on the map
-  before `main.ts` sees them. The object says where the ground was surveyed and how far off a height may be there and elsewhere.
+  before `main.ts` sees them. The object says where the ground was surveyed and how far off a height may be there and elsewhere. Under a distance stands
+  the shape of the ground along it (`web/src/ui/profile.ts`), from the same heights the map is drawn with; the bed of a lake is left blank.
 - `"hours": true`: the light by name, such as dawn or golden hour (`web/src/ui/hours.ts`), and a season shown by the sun of its middle. `Clock.now()`
   stays the real time, so what is live is never of the hour previewed; the bar at the foot says so.
 - `"flights": true`: flights over the region from `/city/flights.json` (`web/src/live/flights.ts`), fetched when Places is first opened. A flight is a
   list of views with one smooth curve through them. Whatever moves the map ends its hold, and the camera stays where it is.
 - `"postcard": true`: a picture of the view to save or hand on (`web/src/ui/postcard.ts`). The page keeps no frame, so `Engine.still()` draws one more
   at the size needed and puts the map back, also when it fails. A view that would tell where the visitor is makes no postcard. The address on it is the city's `home`, or without one that of the page.
+
+**Lists that come late.** What only some visitors look for is fetched when something first needs it: a layer switched on, a word typed in the search, a link. `Late` in
+`web/src/live/late.ts` does that, and `Outdoors.later` (`web/src/live/outdoors.ts`) says when for the places to stay (`stay`), the farm stands (a layer `farms`) and others. Photographs (`"photos": true`) come
+with the first card, and what the map knows of an area (`"coverage": true`, `web/src/live/coverage.ts`) with the first area picked under Places. That file is made by a script that compares the
+map with other surveys, and has to be made again with every map: a test of the city says so.
 
 `App.tool()` puts a tool's button by the compass, and `App.footed()` lets the page make room for its bar. **Saved views** (`web/src/ui/saved.ts`) are kept
 in the browser as `lb.views`: a name, a view, and perhaps the lasting id of a place. The visitor can save the list as a file and add it elsewhere.
