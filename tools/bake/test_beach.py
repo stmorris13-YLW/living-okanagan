@@ -60,7 +60,11 @@ def test_no_sand_is_left_dry_before_a_wall():
     x, n = np.meshgrid(np.linspace(-45, -.5, 40), np.linspace(-56, 59, 40)); assert abs(f.bed(x, n) - before(x, n)).max() < .1, 'the beach lost its bed'
     x, n = np.full(9, -8.), np.linspace(-100, -78, 9); assert np.allclose(before(x, n) - f.bed(x, n), 3, atol=.1), '18 m from the sand the bed is 3 m lower'
 def test_the_bed_never_rises_with_the_lawn():
-    f, old = walled(); x, n = np.meshgrid(np.linspace(-60, 60, 60), np.linspace(-320, 60, 90)); assert (f.bed(x, n) - B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25)(x, n)).max() < .2
+    f, old = walled(); new = np.argwhere((f.at >= 0) & (old.at < 0)); assert len(new); up = 0
+    for j, i in new:
+        x, n = np.meshgrid(f.x0 + i * f.c + np.arange(B.K + 1) * f.c / B.K, f.n0 + j * f.c + np.arange(B.K + 1) * f.c / B.K); k = f.at[j, i]; high = f.z[k] > f.coarse(x, n) + .3; up += high.sum(); assert (f.bed_[k] <= f.coarse(x, n) + 1 / 16).all() and (f.bed_[k] <= f.coarse(x, n) - B.SINK + .1)[high].all(), 'in a new square the bed took the height of the lawn'
+    assert up
+    x, n = np.meshgrid(np.linspace(-60, 60, 60), np.linspace(-320, 60, 90)); assert (f.bed(x, n) - B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25)(x, n)).max() < .2
 def test_a_wall_over_the_maps_own_squares_is_cut_where_they_bend():
     from lay import Ground
     H = 100 + np.random.default_rng(2).uniform(0, 3, (40, 40)); f = B.Fine([], LAKE, LEVEL, lambda boxes: [], H, 0., 0., 31.25); g = Ground(H, 0., 0., 31.25); a, b = np.array([[120.3, 130.2]]), np.array([[700.1, 811.]])
