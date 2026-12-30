@@ -92,6 +92,16 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q081 | Water quality of the lakes | MAP-029 | implementation | merged | authorised by the user, 29 December 2026: the Province's results tested first, then a card for each of the five lakes only if they hold up (docs/WATER-QUALITY-ASSESSMENT.md); links to the yearly reports if the host is not approved. The user approved the host coms.api.gov.bc.ca the same day; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | the user's acceptance. Its branch is on main, last by pull request 87 (`a6d43b9`) |
 | Q082 | Sources for the landmarks of the beaches, Pandosy, the Mission and Kettle Valley | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the third part of MAP-064, the sources found for 35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley, and three cards corrected by them; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/four-areas-sources` | Q071 |
 | Q083 | Kinsmen without sand, and the washrooms at Tugboat Bay as washrooms, in the map itself | MAP-064 | implementation | merged | authorised by the user, 30 December 2026: prepare the three fixes on a new branch from main, without baking or publishing a map; to be asked again before any pull request; no merge, no map release; branch `claude/shore-map-fixes` | the user's acceptance. Its branch is on main, last by pull request 85 (`ee482ff`). It followed Q082 |
+| Q084 | Measure a distance, an area and a height | MAP-006 | implementation | review | authorised by the user, 30 December 2026: a tool that measures along a line, round an area and the height at a point, in the page only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
+| Q085 | Saved places, with names of one's own | MAP-005 | implementation | review | authorised by the user, 30 December 2026: saved places beside saved views, with names, an order, and a file to keep or bring; kept in the browser only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
+| Q086 | Light and season within two presses | MAP-042 | implementation | review | authorised by the user, 30 December 2026: the hours worth seeing by name, from the sun of the day, beside the season, and one press back to now; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
+| Q087 | Flights over the valley | MAP-044 | implementation | review | authorised by the user, 30 December 2026: a few flights written by hand along the lake and the hills, with pause, skip and end; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
+| Q088 | Postcard of a view | MAP-063 | implementation | review | authorised by the user, 30 December 2026: a picture of the view made in the page, upright and wide, with the place, the date and light, and the credits; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
+| Q089 | Places to eat and stay: how many, where, and how sure | MAP-062 | assessment | review | authorised by the user, 30 December 2026: a count by town from the open sources, a check of a sample, and a rule of inclusion for the user to agree; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
+| Q090 | Photographs of places: which there are, on what terms | MAP-060 | assessment | review | authorised by the user, 30 December 2026: a first list of about 30 places with an openly licensed picture each, for the user to agree; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
+| Q091 | Where the map knows much, and where little | MAP-052 | assessment | review | authorised by the user, 30 December 2026: a rule for coverage and confidence by area and layer, tried on what the coverage audit holds; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
+| Q092 | Farmland: what grows where, and who says so | MAP-024 | assessment | review | authorised by the user, 30 December 2026: the open sources of crops by field and of the seasons of orchards and vineyards; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
+| Q093 | Street trees and canopy: what can be told | MAP-040 | assessment | review | authorised by the user, 30 December 2026: what the open lists say of trees by street, and whether a canopy figure by neighbourhood can stand; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -1702,6 +1712,186 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 30 December 2026: prepare the three fixes on a new branch from main, without baking or publishing a map; to be asked again before any pull request; no merge, no map release; branch `claude/shore-map-fixes` |
 | Accepted when | the next map release shows it, looked at on screen, and the two cards no longer call their drawing wrong |
 | Handover | the entry of WS-SHOREFIXES |
+
+### Q084
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-006 |
+| Objective | People can answer "how far, how big, how high" on the map |
+| Outcome | a Measure tool in Kelowna: a line, an area, a height, with how sure each is, and a way to copy it |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-TOOLS. WS-REACH has changed `app.ts`, `main.ts` and `style.css` for its ten items and is not on main: what is new here stands in files of its own, with few lines in those |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts` and `web/src/style.css`, above all `claude/trusting-feynman-p1z7rt` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 30 December 2026: a tool that measures along a line, round an area and the height at a point, in the page only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` |
+| Accepted when | the criteria of MAP-006 are met |
+| Handover | the entry of WS-TOOLS |
+
+### Q085
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-005 |
+| Objective | People keep the places they care about and find them again |
+| Outcome | places and views can be saved, renamed, moved, removed, and taken out and in as a file; what was saved before still opens |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-TOOLS. WS-REACH has changed `app.ts`, `main.ts` and `style.css` for its ten items and is not on main: what is new here stands in files of its own, with few lines in those |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts` and `web/src/style.css`, above all `claude/trusting-feynman-p1z7rt` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 30 December 2026: saved places beside saved views, with names, an order, and a file to keep or bring; kept in the browser only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` |
+| Accepted when | the criteria of MAP-005 are met |
+| Handover | the entry of WS-TOOLS |
+
+### Q086
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-042 |
+| Objective | The change of light and season is easy to reach |
+| Outcome | dawn, noon, golden hour, dusk and night by name, for today or the season looked at; it stays plain that it is a preview |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-TOOLS. WS-REACH has changed `app.ts`, `main.ts` and `style.css` for its ten items and is not on main: what is new here stands in files of its own, with few lines in those |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts` and `web/src/style.css`, above all `claude/trusting-feynman-p1z7rt` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 30 December 2026: the hours worth seeing by name, from the sun of the day, beside the season, and one press back to now; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` |
+| Accepted when | the criteria of MAP-042 are met |
+| Handover | the entry of WS-TOOLS |
+
+### Q087
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-044 |
+| Objective | A visitor sits back and sees the valley |
+| Outcome | flights that keep clear of the ground, can be stopped at any moment, and do not start by themselves |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-TOOLS. WS-REACH has changed `app.ts`, `main.ts` and `style.css` for its ten items and is not on main: what is new here stands in files of its own, with few lines in those |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts` and `web/src/style.css`, above all `claude/trusting-feynman-p1z7rt` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 30 December 2026: a few flights written by hand along the lake and the hills, with pause, skip and end; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` |
+| Accepted when | the criteria of MAP-044 are met |
+| Handover | the entry of WS-TOOLS |
+
+### Q088
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-063 |
+| Objective | A visitor takes home a picture of the view they found |
+| Outcome | a button that makes the picture and saves it or hands it to the phone's share menu; four views for the user to agree |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-TOOLS. WS-REACH has changed `app.ts`, `main.ts` and `style.css` for its ten items and is not on main: what is new here stands in files of its own, with few lines in those |
+| Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts` and `web/src/style.css`, above all `claude/trusting-feynman-p1z7rt` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 30 December 2026: a picture of the view made in the page, upright and wide, with the place, the date and light, and the credits; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` |
+| Accepted when | the criteria of MAP-063 are met; the user has agreed the design (30 December 2026: "The postcards look great"); a look on real phones is still to come |
+| Handover | the entry of WS-TOOLS |
+
+### Q089
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-062 |
+| Objective | The user can decide which places to eat and stay are shown |
+| Outcome | a count by town and kind, how good the sources are, a written rule proposed, and the steps to build it |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | WS-TOOLS. None other at work on it |
+| Before starting | fetch; read what the documents already say of these sources |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 30 December 2026: a count by town from the open sources, a check of a sample, and a rule of inclusion for the user to agree; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` |
+| Accepted when | each source was read, not guessed; the rule can be applied by a program; what was not checked is said |
+| Handover | the entry of WS-TOOLS |
+
+### Q090
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-060 |
+| Objective | The user can agree a first list of pictures |
+| Outcome | the list with maker, licence and year read file by file, and the gaps by region |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | WS-TOOLS. None other at work on it |
+| Before starting | fetch; read what the documents already say of these sources |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 30 December 2026: a first list of about 30 places with an openly licensed picture each, for the user to agree; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` |
+| Accepted when | every licence on the list was read on the page of its file, or the document says that it could not be |
+| Handover | the entry of WS-TOOLS |
+
+### Q091
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-052 |
+| Objective | People could see where the map knows a lot and where it knows little |
+| Outcome | a rule simple enough to explain, its result for every area, and the steps to build it |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | WS-TOOLS. None other at work on it |
+| Before starting | fetch; read what the documents already say of these sources |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 30 December 2026: a rule for coverage and confidence by area and layer, tried on what the coverage audit holds; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` |
+| Accepted when | the rule is written and was run; each low grade has its reason |
+| Handover | the entry of WS-TOOLS |
+
+### Q092
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-024 |
+| Objective | It is known whether the map can say what grows where |
+| Outcome | each source with its licence, date, coverage and a tested sample, and the steps to build |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-TOOLS. None other at work on it |
+| Before starting | fetch; read what the documents already say of these sources |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 30 December 2026: the open sources of crops by field and of the seasons of orchards and vineyards; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` |
+| Accepted when | each source was opened and counted, or the document says that it was not |
+| Handover | the entry of WS-TOOLS |
+
+### Q093
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-040 |
+| Objective | It is known what the map can say of trees, and how surely |
+| Outcome | the fields of the lists counted, a trial figure with its error, and the steps to build |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-TOOLS. None other at work on it |
+| Before starting | fetch; read what the documents already say of these sources |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 30 December 2026: what the open lists say of trees by street, and whether a canopy figure by neighbourhood can stand; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` |
+| Accepted when | counts come from the lists themselves; a figure states its method, year and error |
+| Handover | the entry of WS-TOOLS |
 
 ## Conflicts found, for the user to settle
 

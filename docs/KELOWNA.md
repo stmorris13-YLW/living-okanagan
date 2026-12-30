@@ -74,6 +74,12 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
   on its valley floor, and it would chill every slope at its height. Between stations depth is estimated by height alone, so one side of the valley is taken to have
   as much as the other. The numbers are the Province's raw ones: a station that goes wrong shows on the map until it is fixed, or
   until its line in `STATIONS` is taken out.
+- **Measured heights** are good where the federal laser survey of 2018 was baked in, and rough elsewhere. Checked on 30 December 2026 at 468 points
+  drawn by chance, against the survey's own 1 m model, on the map `ec19c44a2e`. Surveyed and level: 9 of 10 within 0.6 m. Surveyed slopes: within 1.5 m in
+  Vernon and 4.4 m in Kelowna, from few points. Elsewhere: level ground within 3.3 m, slopes within 6 m, the worst 11 m off. Peaks come out low, Dilworth
+  Mountain by 8 m. What the tool says it is good to stands in `measure` in `city.json` (`right`). When an area gets surveyed ground, add it to `surveyed` there.
+- **The five flights** are in `static/city/flights.json`: for each view its middle, how far off, which way and how steep. On the map `ec19c44a2e` the camera
+  is never less than 760 m above the ground, far above any building. After changing one, look at the whole flight.
 - **When a lake freezes** is an estimate from the cold since 1 October, its height and its size. Rivers and the big lakes stay open.
   Never use it to judge ice.
 - **Ski lifts** are where OpenStreetMap has them. Nobody publishes which are running, so the chairs go round by the season and

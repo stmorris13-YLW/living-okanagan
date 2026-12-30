@@ -80,6 +80,11 @@
   "share": true,
   "compass": true,
   "locate": true,
+  "hours": true,
+  "flights": true,
+  "postcard": true,
+  "measure": { "survey": "the federal laser survey of 2018", "rest": "the national elevation model, which is coarser", "right": [[1, 3], [4, 6]],
+    "surveyed": ["Kettle Valley", "Downtown Kelowna", "Pandosy Village", "Capri Landmark", "Midtown", "Rutland", "Lower Mission", "Downtown Vernon", "Alexis Park", "Amblands", "BX Creek Estates", "Bella Vista", "Bella Vista West", "Blue Jay", "Coldstream", "East Hill", "Foothills", "Harwood", "Kedleston", "Lavington", "Middleton Mountain", "Mission Hill", "North Vernon", "Polson", "Roxborough by the Creek", "The Cliffs", "The Terraces", "West Vernon", "Adventure Bay", "Beachcomber Bay", "Predator Ridge", "The Commonage", "Ellison Landing", "Oyama", "Woodsdale"] },
   "cards": true,
   "conditions": {
     "watch": [
@@ -795,5 +800,6 @@
       ]
     ]
   },
-  "repo": "https://github.com/stmorris13-YLW/living-okanagan"
+  "repo": "https://github.com/stmorris13-YLW/living-okanagan",
+  "home": "https://living-okanagan.onrender.com"
 }
