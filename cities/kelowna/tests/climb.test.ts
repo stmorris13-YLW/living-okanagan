@@ -12,8 +12,9 @@ const MAP = new URL('../../../web/public/city/', import.meta.url).pathname, trai
 const TOLD: [string, number, number, number][] = [['Mountain Goat Trail', 4600, 540, 25], ["Goode's Basin Trail", 2300, 270, 25], ['CN Trail', 1900, 183, 45], ['Divide Lake Trail', 11000, 1070, 90], ['Lochview Trail', 1500, 95, 45]];
 
 describe.skipIf(!existsSync(MAP + 'height.bin.gz'))('the climb of the trails', () => {
-  const m = JSON.parse(readFileSync(MAP + 'meta.json', 'utf8')), raw = gunzipSync(readFileSync(MAP + 'height.bin.gz')), H = decodeHeight(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length) as ArrayBuffer, m.gw, m.gh);
-  const ground = (x: number, z: number) => { const fx = (x - m.gx0) / m.cell, fn = (-z - m.gn0) / m.cell, i = Math.floor(fx), j = Math.floor(fn), a = fx - i, b = fn - j, o = j * m.gw + i; return ((H[o] * (1 - a) + H[o + 1] * a) * (1 - b) + (H[o + m.gw] * (1 - a) + H[o + m.gw + 1] * a) * b) / 16 + (m.base ?? 0); };
+  // read when a test asks for it: what stands in a suite that is skipped is run all the same, and a machine that only checks the code has no map
+  const load = () => { const m = JSON.parse(readFileSync(MAP + 'meta.json', 'utf8')), raw = gunzipSync(readFileSync(MAP + 'height.bin.gz')); return { m, H: decodeHeight(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length) as ArrayBuffer, m.gw, m.gh) }; };
+  let map: ReturnType<typeof load> | null = null; const ground = (x: number, z: number) => { const { m, H } = (map ??= load()), fx = (x - m.gx0) / m.cell, fn = (-z - m.gn0) / m.cell, i = Math.floor(fx), j = Math.floor(fn), a = fx - i, b = fn - j, o = j * m.gw + i; return ((H[o] * (1 - a) + H[o + 1] * a) * (1 - b) + (H[o + m.gw] * (1 - a) + H[o + m.gw + 1] * a) * b) / 16 + (m.base ?? 0); };
   it('comes near the published figures where there are some', () => {
     for (const [n, , told, off] of TOLD) { const c = climbOf(trails.find((t) => t.n === n)!, ground)!, most = Math.max(c.up, c.down); expect(Math.abs(most - told), n).toBeLessThan(off); }
   });

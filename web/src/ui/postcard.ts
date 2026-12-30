@@ -24,7 +24,11 @@ export function cut(w: number, hh: number, f: Form, midX = w / 2, midY = hh / 2)
 /** Pixels to a CSS pixel: enough for the card, but never a frame of more than `most` pixels or `side` long. */
 export const density = (w: number, hh: number, cw: number, f: Form, most: number, side: number) => Math.min(picture(f).w / cw, Math.sqrt(most / (w * hh)), side / Math.max(w, hh));
 /** Whose data the picture shows, each named once. */
-export const credits = (always: string[], also: string[] = []) => [...always, ...also.filter((n) => !always.some((a) => a.includes(n)))];
+export const credits = (always: string[], also: string[] = []) => [...always, ...also.filter((n) => !always.some((a) => a.includes(n) || n.startsWith(a)))];
+/** How small the credits are written so that all of them have room under what stands above: the size, how far apart the lines are, and the lines. */
+export function small(t: string, w: number, high: number, most: number, wide: (size: number) => (s: string) => number) {
+  for (const size of [most, 19, 17, 15, 13, 12]) { const l = lines(t, w, wide(size)), step = size * 1.32; if (size === 12 || (l.length - 1) * step + size * 0.8 <= high) return { size, step, l }; } throw new Error('no size');
+}
 /** The second line: the day, and whether the light is that of the day. */
 export function when(o: Words): string {
   const on = (t: number) => new Date(t).toLocaleDateString(LOCALE, { timeZone: CITY.tz, day: 'numeric', month: 'long', year: 'numeric' }), day = on(o.at), fires = o.year == null ? '' : `, with the wildfires up to ${o.year}`;
@@ -79,8 +83,8 @@ export async function paint(c: HTMLCanvasElement, shot: HTMLCanvasElement, f: Fo
   await Promise.all([`500 60px ${SERIF}`, `400 30px ${SANS}`].map((s) => document.fonts.load(s).catch(() => [])));
   const S = SIZE[f], P = picture(f), q = Math.min(1, Math.max(0.6, shot.width / P.w)); c.width = Math.round(S.w * q); c.height = Math.round(S.h * q); const g = c.getContext('2d'); if (!g) throw new Error('no canvas'); g.scale(q, q); g.fillStyle = PAPER; g.fillRect(0, 0, S.w, S.h); g.imageSmoothingQuality = 'high'; g.drawImage(shot, S.m, S.m, P.w, P.h);
   const up = f === 'upright', wide = (font: string) => (s: string) => { g.font = font; return g.measureText(s).width; }, put = (t: string, x: number, y: number, font: string, col: string, right = false) => { g.font = font; g.fillStyle = col; g.textAlign = right ? 'right' : 'left'; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); }, L = S.m + 4, R = S.w - S.m - 4, top = S.m + P.h;
-  const big = `500 ${up ? 58 : 60}px ${SERIF}`, mid = `400 ${up ? 28 : 29}px ${SANS}`, fine = `400 ${up ? 21.5 : 22}px ${SANS}`, own = `500 ${up ? 32 : 34}px ${SERIF}`, host = address(CITY.home ?? location.origin + location.pathname), side = Math.max(wide(own)(CITY.title), wide(mid)(host));
+  const big = `500 ${up ? 58 : 60}px ${SERIF}`, mid = `400 ${up ? 28 : 29}px ${SANS}`, own = `500 ${up ? 32 : 34}px ${SERIF}`, host = address(CITY.home ?? location.origin + location.pathname), side = Math.max(wide(own)(CITY.title), wide(mid)(host));
   const room = R - L - side - 50; put(lines(o.name || CITY.title, room, wide(big), 1)[0] ?? '', L, top + 72, big, INK); const twice = o.name === CITY.title; if (!twice) put(CITY.title, R, top + 62, own, INK, true); put(host, R, top + (twice ? 66 : 101), mid, DIM, true);
   let y = top + 117; for (const l of lines([o.area, when(o)].filter(Boolean).join(' · '), room, wide(mid), 2)) { put(l, L, y, mid, DIM); y += 38; }
-  const by = lines(credits(attribution(CITY).map((a) => (typeof a === 'string' ? a : a[0])), o.also).map((a) => a.replace(/ /g, '\u00a0')).join(' · '), R - L, wide(fine), 3).map((l) => l.replace(/^· | ·$/g, '')); by.forEach((l, i) => put(l, L, S.h - 30 - (by.length - 1 - i) * 29, fine, DIM));
+  const by = small(credits(attribution(CITY).map((a) => (typeof a === 'string' ? a : a[0])), o.also).map((a) => a.replace(/ /g, '\u00a0')).join(' · '), R - L, S.h - 24 - (y - 38 + 12), up ? 21.5 : 22, (n) => wide(`400 ${n}px ${SANS}`)), all = by.l.map((l) => l.replace(/^· | ·$/g, '')); all.forEach((l, i) => put(l, L, S.h - 24 - (all.length - 1 - i) * by.step, `400 ${by.size}px ${SANS}`, DIM));
 }

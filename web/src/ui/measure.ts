@@ -55,11 +55,11 @@ export const areaOff = (l: Spot[]) => { const n = l.length; return (along([...l,
 /** How far out a height is: what the ground was read from, and how steep it is there. Nine in ten were nearer, in the check that the figures come from (docs/KELOWNA.md). */
 export const heightOff = (r: Rule, surveyed: boolean, slope: number) => r.right[surveyed ? 0 : 1][slope < 0.05 ? 0 : 1];
 
-/** What is said of a measurement: the figure, and the line under it. */
-/** How high the water stands at a point: the lake that the gauge moves by its gauge, another lake that the city knows by its own level, or 'unsure' where the map has it at the wrong height; any other water as the map draws it. */
+/** How high the water stands at a point: the lake that the gauge moves by its gauge, another lake that the city knows by its own level, or 'unsure' where the map has it at the wrong height; any other water as the map draws it. The outlines of the lakes are coarse: by the shore the water belongs to the lake if the map has it about as high, and a creek or a pond beside it does not. */
 export function surfaceAt(x: number, z: number, o: { tide: number; ground: number; drawn: () => number | null | undefined }, c: Pick<City, 'lake' | 'lakes' | 'shores'> = CITY): number | 'unsure' {
-  const l = c.shores ? lakeBy(x, -z, c, 100) : null; if (l) return l.main ? o.tide : (l.level ?? 'unsure'); return o.ground < o.tide + 0.5 ? o.tide : (o.drawn() ?? o.ground);
+  const near = c.shores ? lakeBy(x, -z, c, 1000) : null, lies = near && !near.main && near.level !== undefined ? near.level : c.lake?.level, l = near && (near.off === 0 && !near.main || Math.abs(o.ground - (lies ?? NaN)) < 0.75) ? near : null; if (l) return l.main ? o.tide : (l.level ?? 'unsure'); return o.ground < o.tide + 0.5 ? o.tide : (o.drawn() ?? o.ground);
 }
+/** What is said of a measurement: the figure, and the line under it. */
 export function told(mode: Mode, l: Spot[], o: { /** the ground at a point */ high?: (p: Spot) => number; surveyed?: boolean; slope?: number; water?: number | 'unsure' | null; loading?: boolean; /** past the edge of the land the map has */ out?: boolean; /** not known (yet) whether it is water */ wet?: 'asked' | 'failed' | null; rule: Rule; metric?: boolean }): { big: string; small: string; part?: boolean } {
   const n = l.length, M = o.metric ?? METRIC;
   if (mode === 'line') {
