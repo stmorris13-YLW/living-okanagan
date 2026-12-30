@@ -4,7 +4,7 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
-### Hairlines across roads (29 December 2026, shows from the next map release)
+### Hairlines across roads (30 December 2026, with the map `ec19c44a2e`)
 
 - **Thin lines no longer cut across roads on slopes.** Where one piece of a road was cut to follow the ground and the piece beside it was not, the two came
   apart along their edge, by up to a metre in the hills, and the pavement or the grass below showed through. They share the same corners now.
@@ -20,8 +20,8 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 
 ### Sources for landmarks in four more areas (29 December 2026)
 
-- **35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley name a source.**
-- **Three cards are put right by them**: the first phase of the Mission Creek Greenway was completed in 1998, not 1997; Bertram Creek's beaches are pebbly; Gyro Beach has a second zipline, over the water.
+- **38 landmarks of the beaches, Pandosy, the Mission and Kettle Valley name a source.**
+- **Four cards are put right by them**: the first phase of the Mission Creek Greenway was completed in 1998, not 1997; Bertram Creek's beaches are pebbly; Gyro Beach has a second zipline, over the water; and Kinsmen Park has a retaining wall and no sandy beach. The map still draws sand there: that takes a map release. At Tugboat Bay the washrooms and the concession have a card each, on the right buildings.
 
 ### Sources for landmarks downtown (29 December 2026)
 
