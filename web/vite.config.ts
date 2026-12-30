@@ -23,7 +23,9 @@ const city: Plugin = {
     // the same credit About gives, for a reader without scripts
     const link = (t: string, u?: string) => (u ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t)), on = CITY.credit !== false;
     const by = [CITY.by ? `By ${link(CITY.by.name, CITY.by.url)}.` : '', on && CITY.repo !== ENGINE.repo ? `Built on ${link(ENGINE.title, ENGINE.repo)}.` : '', on ? `Part of ${link(...ENGINE.world)}.` : ''].filter(Boolean).join(' ');
-    return html.replaceAll('%CITY_TITLE%', esc(CITY.title)).replaceAll('%CITY_NAME%', esc(CITY.name)).replaceAll('%CITY_REGION%', esc(CITY.region)).replaceAll('%CITY_DESC%', esc(CITY.description)).replaceAll('%CITY_PICTURE%', esc(CITY.text?.picture ?? CITY.title)).replaceAll('%CITY_LD%', () => ld).replaceAll('%CITY_BY%', () => (by ? `<p>${by}</p>` : '')).replaceAll('%CITY_BOOT%', boot).replaceAll('%CITY_TAGS%', () => tagHead(CITY));
+    // the still on that page is a picture of the map, so whose map it is stands there too
+    const own = (CITY.text?.attribution ?? []).map((x) => (typeof x === 'string' ? esc(x) : link(x[0], x[1]))).join(' · '), said = [own, by].filter(Boolean).map((x) => `<p>${x}</p>`).join('');
+    return html.replaceAll('%CITY_TITLE%', esc(CITY.title)).replaceAll('%CITY_NAME%', esc(CITY.name)).replaceAll('%CITY_REGION%', esc(CITY.region)).replaceAll('%CITY_DESC%', esc(CITY.description)).replaceAll('%CITY_PICTURE%', esc(CITY.text?.picture ?? CITY.title)).replaceAll('%CITY_LD%', () => ld).replaceAll('%CITY_BY%', () => said).replaceAll('%CITY_BOOT%', boot).replaceAll('%CITY_TAGS%', () => tagHead(CITY));
   },
   configureServer(s) {
     // the baked tiles, kept gzipped on disk
