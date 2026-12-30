@@ -1,4 +1,4 @@
-import { KNOWN } from '../../../shared/known.ts';
+import { BASES, FORM, KNOWN } from '../../../shared/known.ts';
 import type { Basis } from '../../../shared/model.ts';
 import { ageWords, type LayerTrust } from '../live/trust.ts';
 import { h, safeUrl, svg } from './dom.ts';
@@ -16,6 +16,8 @@ export const knownWords = (t: LayerTrust, now: number) => [t.basis.map((b) => KN
 const ROUND = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', SQUARE = 'M4 4h16v16H4z', SIGN: Record<Basis, string> = { observed: ROUND, recorded: SQUARE, estimated: ROUND + 'M12 3a9 9 0 0 1 0 18z', scheduled: ROUND, historical: SQUARE, simulated: ROUND };
 /** A sign and its word. The sign never stands alone. */
 export const basisMark = (b: Basis) => h('span', { class: 'kn' }, svg(SIGN[b], 11, b), KNOWN[b].word);
+/** The sign for a form that is our own reading. */
+export const formMark = () => h('span', { class: 'kn' }, svg('M12 4l9 16H3z', 11, 'form'), FORM.representative.word);
 /** The line: every way it is known, then its age; late and stopped stand out, in words as well as in colour. */
 export function knownLine(t: LayerTrust, now: number): Node[] {
   const age = ageWords(t, now), out: Node[] = t.basis.map(basisMark); if (age) out.push(h('span', { class: t.ill.length ? 'ill' : '' }, age)); if (!out.length) out.push(h('span', {}, 'Source, basis and age not known')); return out;
@@ -25,3 +27,5 @@ export function sourceList(t: LayerTrust, now: number): Node[] {
   return [h('ul', { class: 'srcs' }, ...t.sources.map((s) => { const url = safeUrl(s.url), age = ageWords(s, now); return h('li', {}, url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, s.name) : h('span', {}, s.name), h('small', {}, s.provider), h('small', {}, s.basis ? basisMark(s.basis) : null, ' ', age ? h('span', { class: s.state === 'late' || s.state === 'stopped' ? 'ill' : '' }, age) : null), h('small', {}, `Licence: ${s.licence}`)); })),
     ...t.basis.map((b) => h('p', {}, `${KNOWN[b].word}: ${KNOWN[b].means}`))];
 }
+/** The whole list of words, for About: the six ways of knowing, then whose form it is, each with its sign and its meaning. */
+export const wordList = (): HTMLElement => h('ul', { class: 'legend' }, ...BASES.map((b) => h('li', {}, basisMark(b), h('span', {}, KNOWN[b].means))), h('li', {}, formMark(), h('span', {}, FORM.representative.means)), h('li', {}, h('span', {}, 'or partly'), h('span', {}, FORM.partly.means)));

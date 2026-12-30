@@ -59,7 +59,7 @@ export const RULES: Rule[] = [
     c.emit({ id: 'new-snow', kind: 'weather', text: `${l[0].cm} cm more snow at ${name(l[0].e)} than a day ago${l[1] ? `, and ${l[1].cm} cm at ${name(l[1].e)}` : ''}.`, certainty: 'observed', ...at(l[0].e), weight: l[0].cm >= 20 ? 0.9 : 0.7, evidence: l.map((x) => x.e) });
   } },
   { id: 'air', run(c) {
-    const l = c.entities('sensor').filter((e) => e.source === 'air-quality-health' && (first(e)?.value ?? 0) >= 4).sort((a, b) => first(b)!.value - first(a)!.value), e = l[0]; if (!e) return;
+    const l = c.entities('sensor').filter((e) => e.source === 'air-quality-health' && c.now - e.t < 3 * H && (first(e)?.value ?? 0) >= 4).sort((a, b) => first(b)!.value - first(a)!.value), e = l[0]; if (!e) return;
     c.emit({ id: 'air', kind: 'air-quality', text: `The Air Quality Health Index is ${first(e)!.value} in the ${e.label.replace(/^.*, /, '')}: ${String(e.props.risk).toLowerCase()} risk.`, certainty: 'observed', ...at(e), weight: first(e)!.value >= 7 ? 0.95 : 0.75, evidence: l });
   } },
 ];

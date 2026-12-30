@@ -36,6 +36,12 @@
       "date": "2018"
     }
   ],
+  "shores": {
+    "Okanagan Lake": [-5270,-11480,-3590,-10890,-420,-8410,-590,-7540,610,-6040,160,-4840,670,-4260,-70,-3010,-110,-1090,-570,-740,-70,200,-520,1320,180,1710,-70,2610,2150,5320,2290,7990,3100,9700,4110,13710,3220,17930,3910,19890,2100,25290,3040,26520,3680,32380,4450,33890,4870,33740,7510,36140,8300,37560,11020,39340,10470,40330,8670,39820,6540,37880,6110,38090,5400,40580,5870,41380,7680,42670,8060,43200,7820,43600,9760,45280,10150,46410,11980,47710,12250,48610,13530,49630,13690,50390,13020,51380,12210,50830,11930,49790,11200,49760,9160,48150,9220,47160,8570,46550,8630,46140,8070,46220,7500,45680,7560,44190,6880,43390,4980,42540,3800,42530,3280,39870,4150,38670,4290,37660,540,34440,-550,32580,-450,28690,370,27920,-780,26180,-660,25250,-640,23240,-80,22090,170,20050,-250,17080,580,14320,140,11990,590,11090,40,10140,260,7190,-290,6280,-100,5600,-670,5290,-880,4330,-1770,4140,-2830,3010,-3040,850,-2020,-20,-1880,-1000,-1310,-970,-2290,-1330,-2610,-3020,-3420,-4380,-4360,-5230,-5550,-5620,-5230,-5750,-5940,-6750,-7040,-7320,-8030,-6930,-8770,-7150,-9050,-8500,-9450,-8800,-10200,-8720,-12230,-9750,-14470,-10300,-15480,-11680,-16830,-11800,-19410,-16590,-18840,-18890,-14950,-24190,-12770,-28680,-11950,-28850,-11660,-30210,-11020,-31100,-11220,-31790,-10650,-33700,-9560,-34140,-8820,-34960,-9120,-35910,-10190,-36500,-9860,-37860,-8750,-39620,-8420,-42920,-6240,-42480,-6500,-42390,-6070,-42300,-6050,-41400,-5210,-39610,-5760,-38880,-5720,-37080,-6760,-33710,-7820,-32230,-7160,-31270,-8880,-28080,-9520,-25960,-12490,-23510,-13090,-21620,-14690,-20110,-15390,-18660,-16420,-17880,-15750,-16830,-15740,-15480,-13900,-13570,-9810,-12170],
+    "Skaha Lake": [-5930,-50140,-6280,-48290,-8000,-48540,-8480,-49830,-7280,-52780,-7210,-54170,-5670,-56420,-6110,-57470,-6030,-60350,-6020,-59970,-5330,-59960,-5090,-58830,-5500,-57790,-4660,-56100],
+    "Kalamalka Lake": [16270,36670,16730,37010,16660,38130,15610,38000,15410,37130,14000,35190,12240,33820,11570,32680,9590,31280,9200,29120,8390,28390,7950,27190,8450,26220,8070,25190,8330,24960,8560,25340,8720,24970,9350,25790,9460,25350,9990,25480,9860,26260,9290,26700,10930,30330,12520,30880,14460,33050,16830,34080,16740,34680,14480,34880,15070,35070],
+    "Wood Lake": [9020,23420,9300,24320,7860,24810,6480,20370,6430,19130,6260,18300,7660,18290,8380,22420]
+  },
   "air": {
     "lat": 49.95,
     "lon": -119.4,
@@ -106,7 +112,7 @@
     "groups": [
       { "name": "Getting around", "ids": ["bus", "busstops", "air", "sea", "traffic", "roads", "construction", "cameras"] },
       { "name": "Cycling", "ids": ["o:cycletracks", "o:bikelanes", "o:sharedpaths"] },
-      { "name": "Between the towns", "ids": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday", "o:net-railtrails", "o:net-airports"] },
+      { "name": "Between the towns", "ids": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-bus-sunday", "o:net-bus-no-sunday", "o:net-railtrails", "o:net-airports", "o:net-nodes"] },
       { "name": "Weather & sky", "ids": ["weatheralerts", "weatherstations", "radar", "clouds", "wind", "warmth", "airquality", "sky", "infra"] },
       { "name": "Lakes & creeks", "ids": ["waterlevels", "docks", "creeks", "o:watersheds", "o:divides"] },
       { "name": "Snow & skiing", "ids": ["snowstations", "lifts", "runs"] },
@@ -124,7 +130,7 @@
       { "name": "A day out", "on": ["trails", "golf", "courts", "discgolf", "dogparks", "skateparks", "arenas", "camps", "docks", "markets"] },
       { "name": "With the children", "on": ["play", "libraries", "trails", "skateparks", "arenas", "markets"] },
       { "name": "Food & drink", "on": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
-      { "name": "Between the towns", "on": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-railtrails", "o:net-airports"] }
+      { "name": "Between the towns", "on": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-railtrails", "o:net-airports", "o:net-nodes"] }
     ],
     "keep": ["traffic", "clouds", "trees", "weatheralerts"],
     "elsewhere": [
@@ -176,6 +182,7 @@
   },
   "text": {
     "layers": { "o:net-bus-kelowna": "Buses: Kelowna Regional", "o:net-bus-vernon": "Buses: Vernon Regional", "o:net-bus-south": "Buses: South Okanagan", "o:net-bus-sunday": "Buses on a Sunday", "o:net-bus-no-sunday": "No bus on a Sunday" },
+    "about": "Buses, planes and boats are observed: each is drawn where it last reported, up to a minute behind for a bus and a few minutes for a plane. The sun stands where it stands now, and the weather is as the stations report it.",
     "land": "Living Okanagan acknowledges that the valley it shows is the traditional, ancestral, unceded territory of the syilx/Okanagan people.",
     "standing": "A personal, non-commercial project built with AI-assisted development. Not affiliated with or endorsed by BC Transit, the City of Kelowna, the City of West Kelowna, the City of Vernon, the City of Penticton, Westbank First Nation, the Okanagan Indian Band, the Penticton Indian Band or any data provider. Provided as is, with no warranty of any kind. Not for navigation, safety, wildfire or travel decisions. No accounts, no tracking.",
     "searchHint": "A street, winery, ski run or bus",
@@ -185,7 +192,8 @@
       "says": "Drawn by this map from where the houses stand. Not an official boundary.",
       "not": ["Capri Landmark", "Midtown", "Downtown Kelowna", "Pandosy Village", "Tsinstikeptum 9", "Tsinstikeptum 10", "Okanagan 1", "Penticton 1"]
     },
-    "form": "City form is from OpenStreetMap and Overture. In the City of Kelowna the street trees and street lights are the City's own inventories, the trees drawn by species; everywhere else the lights are spaced along the streets as an estimate. The forests follow the Province's ecosystem map, zone by zone, with an estimated number and height of trees. Snow on the ground is measured at stations between 460 m and 1,870 m and estimated by height between and above them; which lakes are frozen is estimated from the cold so far. Okanagan Lake stands where its gauge has it. The wind and the air temperature drawn over the land are estimated between weather stations. Downtown, the kerbs come from the City's street parking map and most heights from its survey of buildings; the parked cars, boats, rooftop units, awnings and balconies are representative, the skaters are simulated, and the landmarks are our own models from written descriptions. Lifts and ski runs are where OpenStreetMap has them; the chairs are simulated from the resort's published hours. Neighbourhood outlines are approximate. Colours and windows are stylized.",
+    "form": "Streets, buildings, lifts and ski runs are recorded: by OpenStreetMap, by Overture and by the towns. In the City of Kelowna the street trees and street lights are recorded in the City's own inventories, and the trees are drawn by species; everywhere else the lights are estimated, set out along the streets. Downtown the kerbs come from the City's street parking map, and most heights from its survey of 2021; in the rest of the valley most heights are estimated. The forests follow the Province's ecosystem map, zone by zone; how many trees, and how tall, is estimated. Snow on the ground is observed at stations between 460 m and 1,870 m, and estimated between and above them; which lakes are frozen is estimated from the cold so far. Okanagan Lake stands where its gauge has it. How deep the lakes are is estimated: the colour of the big ones follows the distance to the shore, and the beds at the beaches are representative. The clouds, the wind and the air temperature over the land are estimated from what the stations report, and so are the outlines of neighbourhoods, from where the houses stand. Street cars, parked cars, boats, golfers, skaters and the chairs on the lifts are simulated. Windows, colours, awnings, balconies and rooftop units are representative, and so are the landmarks whose cards say so.",
+    "depth": "How deep the lake is, is estimated: the colour of the water follows the distance to the shore, not a survey. The lake's bed at a beach is representative.",
     "buildingRest": "Footprint: OpenStreetMap and Overture. Height: downtown, mostly the City of Kelowna's 2021 survey; elsewhere recorded where known, otherwise estimated from the kind of building. Sculptures and a few landmarks are our own models, from published descriptions.",
     "attribution": [
       "For interest only, not for navigation or safety",
@@ -282,7 +290,7 @@
         "BC Gazetteer",
         "https://catalogue.data.gov.bc.ca/dataset/bc-gazetteer"
       ],
-      "; recreation sites, schools, libraries, community halls, the towns' parks, and beaches of Penticton: ",
+      "; recreation sites, schools, libraries, community halls, the towns' parks, and beaches of Penticton, West Kelowna and Coldstream: ",
       ["Local and Regional Greenspaces", "https://catalogue.data.gov.bc.ca/dataset/local-and-regional-greenspaces"],
       "; provincial parks: ",
       ["BC Parks, Ecological Reserves, and Protected Areas", "https://catalogue.data.gov.bc.ca/dataset/bc-parks-ecological-reserves-and-protected-areas"],

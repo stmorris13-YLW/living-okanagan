@@ -44,6 +44,9 @@ Then check what it guessed:
   `basis` one of `gauge`, `surveyed` and `estimated`. Lakes that are joined share an entry. Any other lake lies half a metre under the ground
   at its edge, so where that ground is wrong the lake is too. Beside a lake in this list the banks reach down
   into the water however steep they are, and those over 4 m high are drawn as bare stone. Bake again after changing it, and see that the ground beside it fits.
+- **`shores`.** The outlines of the lakes in `lake` and `lakes`, by name, coarse: `{ "Wood Lake": [x, n, x, n, ...] }` in metres from the centre. A
+  place within 5 km is told its height above that lake, by its name; one further off only its height above the sea. Left out, every height is
+  told above `lake`. Only the first name in `lake` has the level given there. `text.depth` is what the card of a lake says of its depth.
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.
@@ -247,6 +250,9 @@ first six in the last steps of its bake; copy and adapt its scripts.
 | Tours | `tours/tours.json` | Lists them in the places panel; flies stop to stop with text, picture and narration | `cities/boston/bake/tours.py` (needs a free key) |
 | Land that has burned | `burned.json` | A layer of past wildfires, with a slider by year and a Play button in the time panel | `cities/kelowna/bake/burned.mjs` (the Province of BC's perimeters) |
 | Years | `years/meta.json`, `years/<kind>/<tx>_<ty>.bin.gz` | A slider in the time panel shows the city as it stood in a year | `cities/boston/bake/years.ts` (needs the records) |
+
+An overlay's lines may say what they are. In its file, `list` has the things and `who`, for each line, the numbers of its own; with a `card` in `o/meta.json` a press on one opens a card. `slot` and `dash` draw a layer beside its road and broken,
+and `key` in `o/meta.json` makes a key to several that are read together. All of it may be left out: Boston's have none.
 
 The formats are described at the top of `web/src/live/records.ts`, `overlays.ts`, `pastmaps.ts`, `future.ts`, `burned.ts` and `tours.ts`. Each layer has its own
 version, so it can be rebuilt and deployed without touching the tiles; `deploy/push.sh` sends what changed. The letters
