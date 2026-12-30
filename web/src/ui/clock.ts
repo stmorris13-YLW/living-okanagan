@@ -2,7 +2,9 @@ import type { Entity, Observation } from '../../../shared/model.ts';
 import type { Live } from '../live/store.ts';
 import type { Fleet } from '../live/fleet.ts';
 import type { World } from '../live/world.ts';
+import { CITY } from '../../../shared/city.ts';
 import { hourIn } from './dom.ts';
+import { dayOf } from './hours.ts';
 
 type Frame = { t: number; rows: [string, string, number, number, number, number, number, string, string][] };
 /** One notion of "now": live, a lighting preview, or playback of recorded frames. */
@@ -14,7 +16,9 @@ export class Clock {
   env<T = any>(k: string): T | undefined { return this.isLive ? this.live.get(k) : (this.pastEnv.get(k) ?? undefined); }
   weather(): any { return this.env('weather'); }
   /** the light of another day of the year, [month, day], together with an hour: a December sun says nothing of a July afternoon */ day: [number, number] | null = null;
-  lightTime() { const now = this.now(); if (this.lightOffset == null) return now; const n = this.day ? Date.UTC(new Date(now).getUTCFullYear(), this.day[0] - 1, this.day[1], 19) : now; return n + (this.lightOffset - hourIn(n)) * 3600e3; }
+/** the moment by whose sun the light is worked out, before an hour is chosen: a season has the sun of its middle where the city names its hours (hours.ts) */
+  dayTime() { const now = this.now(), d = this.day ?? (CITY.hours ? dayOf(this.preview) : null); if (!d) return now; const n = Date.UTC(new Date(now).getUTCFullYear(), d[0] - 1, d[1], 19); return n + (hourIn(now) - hourIn(n)) * 3600e3; }
+  lightTime() { const n = this.lightOffset == null && this.day ? this.now() : this.dayTime(); return this.lightOffset == null ? n : n + (this.lightOffset - hourIn(n)) * 3600e3; }
   lightHour() { return this.lightOffset ?? hourIn(this.now()); }
   setLight(h: number | null) { this.lightOffset = h; this.fire(); }
   async refreshRange() { try { this.range = await (await fetch('/api/history/range')).json(); } catch { /* keep the last */ } }

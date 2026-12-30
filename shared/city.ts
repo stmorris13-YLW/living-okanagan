@@ -115,6 +115,12 @@ export interface City {
   compass?: boolean;
   /** true shows a button that asks the visitor's browser where they are, and shows that on the map; it stays in the page (web/src/ui/locate.ts). Without it the page may not ask at all: see `permissions` below. */
   locate?: boolean;
+  /** true adds a button that makes a postcard of the view, in the page alone (web/src/ui/postcard.ts) */
+  postcard?: boolean;
+  /** true where the city has flights over the region, in /city/flights.json (web/src/live/flights.ts) */
+  flights?: boolean;
+  /** true names the hours of the light (dawn, golden hour, dusk) and shows a season by the sun of its middle, not by today's (web/src/ui/hours.ts) */
+  hours?: boolean;
   /**
    * With this the map can be measured: a distance, an area, the height of the ground (web/src/ui/measure.ts). `surveyed`: the neighbourhoods whose ground is from a
    * survey; `survey` and `rest`: what the ground is read from there and elsewhere, in words that follow "Read from"; `right`: how far out a height is, in metres, on

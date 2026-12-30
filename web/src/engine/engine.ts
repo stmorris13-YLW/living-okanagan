@@ -40,10 +40,18 @@ export class Engine {
   setQuality(q: Tier | 'auto') { this.auto = q === 'auto'; const g = q === 'auto' ? guessTier(this.gpu) : q; this.phone = isPhone(); this.ceiling = this.phone ? TIERS.indexOf('low') : 3; this.apply(g === 'software' ? 'mini' : g); }
   private apply(t: Tier) { const c = SETTINGS[t]; this.tier = t; this.post.aoOn = c.ao; this.post.reflOn = c.refl; this.post.dofMax = c.dof; this.city.quality = c.city; this.city.budget = c.budget; treeUniforms.uA2C.value = c.samples ? 1 : 0; if (this.sRT?.width !== c.shadow) this.setShadow(c.shadow); this.scale = 1; this.slow = this.fast = 0; this.settle = performance.now() + 2500; this.sDirty = true; this.resize(); }
   /** overrides the tier's pixel budget, for stills */ pxBudget: number | null = null;
+  /** device pixels to a CSS pixel for one picture larger than the display */ private large: number | null = null;
+  /**
+   * The view as it is, drawn once more at `k` pixels to a CSS pixel, for a picture: the page keeps no frame to copy. `take` has to copy it before it returns.
+   * Nothing moves on by it, and whatever fails, the map is back at its own size.
+   */
+  still<T>(k: number, take: (c: HTMLCanvasElement) => T): T {
+    this.large = k; try { this.resize(); this.sDirty = true; this.frame(0, performance.now()); if (this.r.getContext().isContextLost()) throw new Error('the picture could not be drawn'); return take(this.canvas); } finally { this.large = null; this.resize(); this.sDirty = true; this.frame(0, performance.now()); this.settle = performance.now() + 2500; }
+  }
   /** The canvas always matches the display. The scene renders inside a pixel budget and is sharpened up to it. */
   resize() {
-    const p = this.canvas.parentElement!, w = Math.max(1, p.clientWidth), h = Math.max(1, p.clientHeight), c = SETTINGS[this.tier], dpr = Math.min(devicePixelRatio, c.dpr);
-    const ow = Math.round(w * dpr), oh = Math.round(h * dpr), s = Math.min(1, Math.sqrt((this.pxBudget ?? c.maxPx) / (ow * oh))) * this.scale, iw = Math.max(2, Math.round(ow * s)), ih = Math.max(2, Math.round(oh * s));
+    const p = this.canvas.parentElement!, w = Math.max(1, p.clientWidth), h = Math.max(1, p.clientHeight), c = SETTINGS[this.tier], dpr = this.large ?? Math.min(devicePixelRatio, c.dpr);
+    const ow = Math.round(w * dpr), oh = Math.round(h * dpr), s = this.large ? 1 : Math.min(1, Math.sqrt((this.pxBudget ?? c.maxPx) / (ow * oh))) * this.scale, iw = Math.max(2, Math.round(ow * s)), ih = Math.max(2, Math.round(oh * s));
     this.post.samples = c.samples > 2 && iw * ih > 3.3e6 ? 2 : c.samples; /* dense displays need less multisampling */ this.r.setPixelRatio(dpr); this.r.setSize(w, h, false); this.post.sharp = s < 0.99 ? 0.75 : 0.4; this.post.size(iw, ih, ow, oh); this.rig.resize(w, h);
     U.uPx.value = (2 * Math.tan((this.rig.cam.fov * Math.PI) / 360)) / ih; U.uRes.value.set(iw, ih); U.uReflTex.value = this.post.refl.texture;
   }

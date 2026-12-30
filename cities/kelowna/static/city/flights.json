@@ -1,0 +1,43 @@
+{"flights":[
+ {"id":"lake","title":"Down the lake","about":"Okanagan Lake, from Vernon to Penticton","marks":[
+  {"n": "Vernon", "at": [50.266, -119.275], "dist": 9000, "az": 215, "tilt": 30},
+  {"n": "The lake’s north arm", "at": [50.215, -119.37], "dist": 9000, "az": 222, "tilt": 24},
+  {"n": "Between Fintry and Carr’s Landing", "at": [50.11, -119.465], "dist": 10000, "az": 190, "tilt": 22},
+  {"n": "Okanagan Centre", "at": [50.0, -119.46], "dist": 10000, "az": 180, "tilt": 22},
+  {"n": "Kelowna and the bridge", "at": [49.9, -119.5], "dist": 8000, "az": 186, "tilt": 25},
+  {"n": "West Kelowna and Okanagan Mission", "at": [49.815, -119.57], "dist": 9000, "az": 206, "tilt": 22},
+  {"n": "The bend at Peachland", "at": [49.745, -119.725], "dist": 9000, "az": 190, "tilt": 22},
+  {"n": "Summerland and Naramata", "at": [49.615, -119.65], "dist": 9500, "az": 172, "tilt": 22},
+  {"n": "Penticton, between two lakes", "at": [49.505, -119.595], "dist": 7500, "az": 178, "tilt": 26}]},
+ {"id":"town","title":"Kelowna’s shore","about":"From Knox Mountain along the beaches to the Mission","marks":[
+  {"n": "Knox Mountain", "at": [49.908, -119.49], "dist": 2600, "az": 200, "tilt": 26},
+  {"n": "The north end of downtown", "at": [49.8935, -119.496], "dist": 2000, "az": 205, "tilt": 30},
+  {"n": "City Park and the lake", "at": [49.885, -119.4985], "dist": 1700, "az": 235, "tilt": 32},
+  {"n": "The bridge", "at": [49.878, -119.503], "dist": 2200, "az": 190, "tilt": 30},
+  {"n": "Pandosy Village", "at": [49.865, -119.495], "dist": 2100, "az": 170, "tilt": 30},
+  {"n": "The beaches of the south", "at": [49.848, -119.49], "dist": 2400, "az": 165, "tilt": 28},
+  {"n": "Okanagan Mission", "at": [49.825, -119.495], "dist": 3200, "az": 150, "tilt": 26}]},
+ {"id":"hills","title":"Hills and trestles","about":"The hills round the city, and Myra Canyon","marks":[
+  {"n": "Knox Mountain", "at": [49.91, -119.488], "dist": 4200, "az": 95, "tilt": 26},
+  {"n": "Dilworth Mountain", "at": [49.91, -119.445], "dist": 4000, "az": 105, "tilt": 28},
+  {"n": "Black Mountain", "at": [49.885, -119.33], "dist": 5500, "az": 120, "tilt": 28},
+  {"n": "The edge of the plateau", "at": [49.83, -119.35], "dist": 5500, "az": 150, "tilt": 28},
+  {"n": "Myra Canyon and its trestles", "at": [49.785, -119.32], "dist": 4500, "az": 165, "tilt": 34},
+  {"n": "The valley, from above the canyon", "at": [49.785, -119.32], "dist": 6500, "az": 300, "tilt": 30}]},
+ {"id":"farms","title":"Orchards and vineyards","about":"Farmland from East Kelowna to the Naramata Bench","marks":[
+  {"n": "East Kelowna", "at": [49.855, -119.405], "dist": 3600, "az": 160, "tilt": 30},
+  {"n": "The Mission’s slopes", "at": [49.83, -119.45], "dist": 4200, "az": 235, "tilt": 28},
+  {"n": "Under Mount Boucherie", "at": [49.843, -119.565], "dist": 3800, "az": 250, "tilt": 30},
+  {"n": "Peachland", "at": [49.77, -119.73], "dist": 9000, "az": 205, "tilt": 24},
+  {"n": "Summerland and Giant’s Head", "at": [49.6, -119.69], "dist": 4800, "az": 190, "tilt": 30},
+  {"n": "Naramata", "at": [49.57, -119.605], "dist": 5000, "az": 135, "tilt": 28},
+  {"n": "The Naramata Bench", "at": [49.535, -119.565], "dist": 3800, "az": 170, "tilt": 30}]},
+ {"id":"snow","title":"To the ski hills","about":"From Kelowna up to Big White, and north to SilverStar","marks":[
+  {"n": "Kelowna", "at": [49.885, -119.47], "dist": 6500, "az": 110, "tilt": 26},
+  {"n": "The high plateau", "at": [49.815, -119.22], "dist": 9500, "az": 115, "tilt": 28},
+  {"n": "Big White", "at": [49.725, -118.935], "dist": 5200, "az": 30, "tilt": 30},
+  {"at": [49.725, -118.935], "dist": 7000, "az": 330, "tilt": 30},
+  {"n": "Forest and lakes between", "at": [50.04, -119.03], "dist": 16000, "az": 355, "tilt": 34},
+  {"n": "Above Lumby and Vernon", "at": [50.29, -119.08], "dist": 9500, "az": 8, "tilt": 28},
+  {"n": "SilverStar", "at": [50.36, -119.062], "dist": 4800, "az": 20, "tilt": 32}]}
+]}

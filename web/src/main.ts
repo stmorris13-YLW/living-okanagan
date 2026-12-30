@@ -1,4 +1,7 @@
 import { Tours } from './live/tours.ts';
+import { Flights } from './live/flights.ts';
+import { previewOf } from './ui/hours.ts';
+import { Postcard } from './ui/postcard.ts';
 import { Future } from './live/future.ts';
 import { PastMaps } from './live/pastmaps.ts';
 import { Overlays } from './live/overlays.ts';
@@ -168,9 +171,16 @@ app.keeps(() => share.chosen(), (l) => share.gone(l), (id) => share.bring(id));
 // where the visitor is, once they press for it: main.ts and share.ts only ask it which views would tell that
 const locate = CITY.locate ? new Locate({ en, tell: (s, ms) => share.say(s, ms, undefined, 'b-here'), pass: (s) => app.say(s), open: () => app.isOpen('here'), toggle: () => app.toggle('here'), near: (x, z, n) => app.placesNear(x, z, n), area: (x, z) => app.areaOf(x, z), doing: () => app.doing(), go: (t) => { app.close(); t.open(); } }) : null;
 if (locate) { app.locates(locate); document.body.insertBefore(locate.dot, document.getElementById('ui')); }
+/** the map by itself, for a tool or a flight */
+const clearFor = () => { if (tours.current) app.tour(null, 0); if (app.ambient) app.setAmbient(false); app.close(); app.select(null); world.hover = fleet.hover = null; canvas.title = ''; canvas.classList.remove('hit', 'named'); };
 // measuring, in the page alone; it takes the presses on the map for itself while it is on
-const measure = CITY.measure ? new Measure({ en, rule: CITY.measure, name: CITY.title ?? CITY.name, clear: () => { if (tours.current) app.tour(null, 0); if (app.ambient) app.setAmbient(false); app.close(); app.select(null); world.hover = fleet.hover = null; canvas.title = ''; canvas.classList.remove('hit', 'named'); }, busy: () => app.busy, hood: (x, z) => app.hoodAt(x, z), foot: (el) => app.footed(el) }) : null;
+const measure = CITY.measure ? new Measure({ en, rule: CITY.measure, name: CITY.title ?? CITY.name, clear: () => clearFor(), busy: () => app.busy, hood: (x, z) => app.hoodAt(x, z), foot: (el) => app.footed(el) }) : null;
 if (measure) { app.tool(measure.button); en.onFrame.push(() => measure.update()); }
+const flights = CITY.flights ? new Flights({ en, clear: () => { const at = { ...en.rig.goal }; clearFor(); en.rig.onLeave?.(at); }, busy: () => app.busy || !!document.querySelector('dialog[open]'), over: () => !!tours.current || document.body.matches('.scouting,.ambient,.measuring'), foot: (el) => app.footed(el) }) : null;
+if (flights) { app.flies(flights); en.onFrame.push((dt) => flights.update(dt)); }
+// a picture of the view to take home; it is made here and sent nowhere
+const postcard = CITY.postcard ? new Postcard({ en, name: () => app.viewName(), light: () => previewOf(clock), at: () => clock.now(), past: () => !clock.isLive, year: () => app.year, tells: () => !!locate?.kept.tells(en.rig.goal), say: (s) => share.say(s, 9000, undefined, 'b-postcard'), before: () => { flights?.pause(); measure?.end(); if (!tours.current) app.close(); } }) : null;
+if (postcard) app.tool(postcard.button);
 live.start(); void fleet.load().then(() => { if (fleet.tracksFile && (CITY.transit ?? []).some((f) => f.rails?.wire)) { const w = new Wire(en, fleet.tracksFile); en.onFrame.push(() => w.update()); } return fleet.prefill(); }).catch(() => {});
 
 // -------------------------------------------------------------- the world follows the data
@@ -237,4 +247,4 @@ const choose = (e: MouseEvent) => {
 };
 canvas.addEventListener('dblclick', (e) => { if (scout.on) return; const p = en.city.ground(en.rig.ray(e.clientX, e.clientY)); const [x, y] = at(e), t = fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); if (t) { app.select({ t: 'entity', id: t.e.id }); app.follow(); } else if (p) en.rig.flyTo({ x: p.x, z: p.z, dist: Math.max(400, en.rig.goal.dist * 0.5) }, undefined, true); });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lb.lost', String(+(sess('lost') ?? 0) + 1)); sessionStorage.removeItem('lb.force'); } catch { /* ignore */ } setTimeout(() => location.reload(), 1200); });
-en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, play, scout, share, locate, measure };
+en.start(); (window as any).lb = { e: en, U, live, fleet, world, app, clock, labels, weather, wind, warm, chips, loop, burned, golf, outdoors, play, scout, share, locate, measure, flights, postcard };
