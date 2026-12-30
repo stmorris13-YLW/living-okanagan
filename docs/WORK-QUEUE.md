@@ -58,39 +58,39 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q047 | Climate history: which records there are, and what can be built | MAP-030 | assessment | complete | authorised by the user, 29 December 2026: the assessment of long weather records in the valley; a document only, no application file changes; the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
 | Q048 | Peachland and Summerland recognisable: their cards | MAP-022 | implementation | complete | authorised by the user, 29 December 2026: about ten places each for Peachland and Summerland, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
 | Q049 | Naramata and Lumby recognisable: their cards | MAP-022 | implementation | complete | authorised by the user, 29 December 2026: up to ten places each for Naramata and Lumby, as names, a short fact and an official link: step 7 of the order suggested; without models and stories (PD-09); the user left the choice of the ten to the agent, past the ten of WS-TEN; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
-| Q050 | BC Parks campgrounds: season, sites and where to book | MAP-023 | implementation | merged | authorised by the user, 29 December 2026: season dates, sites, facilities and a booking link on their cards, from the open BC Parks data service; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q040 |
-| Q051 | Watershed outlines as a layer | MAP-028 | implementation | merged | authorised by the user, 29 December 2026: the outlines of the watersheds that drain into the lakes, step 1 of the assessment; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q046 |
-| Q052 | The usual and the record of each day, as data | MAP-030 | implementation | merged | authorised by the user, 29 December 2026: the usual high and low (1991 to 2020) and the records for each day in four towns, step 1 of the assessment; a file, nothing on the page; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q047 |
-| Q053 | The coverage audit knows SilverStar | MAP-010 | implementation | merged | authorised by the user, 29 December 2026: the audit run again on the present map, with the area SilverStar; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`) |
-| Q054 | Wrong names of parks and fields put right | MAP-021 | implementation | merged | authorised by the user, 29 December 2026: names that the owner writes otherwise, such as Kiwanis Park in Penticton; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q044 |
-| Q055 | Recreation centres and public pools | MAP-021 | implementation | merged | authorised by the user, 29 December 2026: recreation centres and pools of the towns, each read by hand on a page of its owner; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q041 |
-| Q056 | Trails: which lengths are published, and by whom | MAP-019 | assessment | merged | authorised by the user, 29 December 2026: the published trails of the regional district and of BC Parks, compared with those on the map; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q008 |
-| Q057 | Keyboard and screen reader: an audit | MAP-056 | assessment | merged | authorised by the user, 29 December 2026: the audit of keyboard reach, names of controls, contrast and reduced motion; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`) |
-| Q058 | Buses: where they go and how often | MAP-035 | assessment | merged | authorised by the user, 29 December 2026: what the published timetable gives for frequency and reach; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`) |
-| Q059 | BC Parks notices as they are given | MAP-023 | implementation | merged | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q050, and WS-TEN on main |
-| Q060 | Where am I: the visitor's own position on the map | MAP-061 | implementation | merged | authorised by the user, 29 December 2026: MAP-061, "Where am I", the first of MAP-060 to MAP-063 to be built; no merge, no pull request, no map release; branch `claude/inspiring-ramanujan-7ibtg3` | the user's acceptance. Its branch is on main, last by pull request 65 (`d823029`) |
-| Q061 | The bus stops, with what leaves from each | MAP-035 | implementation | merged | authorised by the user, 29 December 2026: a file of the stops of the three systems, with routes and departures by kind of day, step 1 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q058 |
-| Q062 | Bus stops as a layer, by how often a bus comes | MAP-035 | implementation | merged | authorised by the user, 29 December 2026: a layer of the stops with a card for each, step 2 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q061 |
-| Q063 | Trails of the Central Okanagan with their official lengths | MAP-019 | implementation | merged | authorised by the user, 29 December 2026: the trails of the regional district with the lengths it publishes, on the cards that are there; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q056 |
-| Q064 | Conditions: today beside the usual and the record | MAP-030 | implementation | merged | authorised by the user, 29 December 2026: the usual high and low and the records of the day, from the file of Q052, in the panel Conditions; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q052 |
-| Q065 | Where a creek's water goes | MAP-028 | implementation | merged | authorised by the user, 29 December 2026: for each named watershed the way its water takes to the lake and the river, on the label that is there, from the Province's atlas; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`). It followed Q051 |
-| Q066 | Geology and natural features: which sources there are | MAP-016 | assessment | merged | authorised by the user, 29 December 2026: sources and licences of bedrock and surface geology and of named natural features; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`) |
-| Q067 | Street works in the towns: is there a source? | MAP-036 | assessment | merged | authorised by the user, 29 December 2026: whether the City of Kelowna and the other towns publish works and closures in a form that can be read; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`) |
-| Q068 | What a visit weighs, and a guard on it | MAP-053 | assessment | merged | authorised by the user, 29 December 2026: what the page fetches at first and for each layer, measured, with proposed limits and a test that says when a file outgrows them; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`) |
-| Q069 | Water quality of the lakes: is there a source? | MAP-029 | assessment | merged | authorised by the user, 29 December 2026: whether measurements of the lakes are published, how often and on what terms; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | the user's acceptance. Its branch is on main, last by pull request 73 (`fac05c4`) |
-| Q070 | Sources for the landmarks downtown and on its waterfront | MAP-064 | implementation | merged | authorised by the user, 29 December 2026: the first part of MAP-064, sources for the 16 landmarks downtown and on its waterfront that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/downtown-sources` | the user's acceptance. Its branch is on main, last by pull request 71 (`eeb71d2`) |
-| Q071 | Sources for the landmarks of Rutland and the North End | MAP-064 | implementation | merged | authorised by the user, 29 December 2026: the second part of MAP-064, sources for the landmarks of Rutland and the North End that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/rutland-sources` | the user's acceptance. Its branch is on main, last by pull request 77 (`7ca2bb9`). It followed Q070 |
-| Q072 | Bus stops and creeks in the search, and in a shared link | MAP-001 | implementation | merged | authorised by the user, 29 December 2026: bus stops and creeks can be found in search, and a shared link opens their card again, with lasting names; their files load only when needed; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | the user's acceptance. Its branch is on main, last by pull request 87 (`a6d43b9`) |
-| Q073 | Keyboard and screen reader, part one | MAP-056 | implementation | merged | authorised by the user, 29 December 2026: findings 1, 2, 3, 6 and 10 of docs/ACCESSIBILITY-AUDIT.md; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | the user's acceptance. Its branch is on main, last by pull request 87 (`a6d43b9`) |
-| Q074 | Faint text made readable | MAP-056 | implementation | merged | authorised by the user, 29 December 2026: finding 5 of docs/ACCESSIBILITY-AUDIT.md, with every panel looked at by day, by night and over snow; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | the user's acceptance. Its branch is on main, last by pull request 87 (`a6d43b9`) |
-| Q075 | Keyboard and screen reader, part two | MAP-056 | implementation | merged | authorised by the user, 29 December 2026: findings 4, 8 and 11 of docs/ACCESSIBILITY-AUDIT.md; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | the user's acceptance. Its branch is on main, last by pull request 87 (`a6d43b9`) |
-| Q076 | Near a bus, on the cards of places | MAP-035 | implementation | merged | authorised by the user, 29 December 2026: "near a bus" on place cards: the nearest stop, how far in a straight line, and how often a bus comes (docs/BUS-SERVICE.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | the user's acceptance. Its branch is on main, last by pull request 87 (`a6d43b9`). It followed Q072 |
-| Q077 | Where each town tells of its road works | MAP-036 | implementation | merged | authorised by the user, 29 December 2026: a link to each town's own road works page, saying that city streets are not shown here (docs/STREET-WORKS-ASSESSMENT.md); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | the user's acceptance. Its branch is on main, last by pull request 87 (`a6d43b9`) |
-| Q078 | One line on the rock, on six cards | MAP-016 | implementation | merged | authorised by the user, 29 December 2026: one line about the rock on six cards: Knox Mountain, Mount Boucherie, Giant's Head, Pincushion Mountain, Goats Peak and Skaha Bluffs (docs/GEOLOGY-ASSESSMENT.md); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | the user's acceptance. Its branch is on main, last by pull request 87 (`a6d43b9`) |
-| Q079 | The small phone faults still open | MAP-008 | implementation | merged | authorised by the user, 29 December 2026: faults 7, 8, 11 and 13 in docs/PHONE-FAULTS.md, checked first; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | the user's acceptance. Its branch is on main, last by pull request 87 (`a6d43b9`) |
-| Q080 | The creek and its watershed, on river gauge cards | MAP-028 | implementation | merged | authorised by the user, 29 December 2026: the creek and the size of its watershed on river gauge cards (docs/WATERSHEDS-ASSESSMENT.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | the user's acceptance. Its branch is on main, last by pull request 87 (`a6d43b9`) |
-| Q081 | Water quality of the lakes | MAP-029 | implementation | merged | authorised by the user, 29 December 2026: the Province's results tested first, then a card for each of the five lakes only if they hold up (docs/WATER-QUALITY-ASSESSMENT.md); links to the yearly reports if the host is not approved. The user approved the host coms.api.gov.bc.ca the same day; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | the user's acceptance. Its branch is on main, last by pull request 87 (`a6d43b9`) |
-| Q082 | Sources for the landmarks of the beaches, Pandosy, the Mission and Kettle Valley | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the third part of MAP-064, the sources found for 35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley, and three cards corrected by them; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/four-areas-sources` | Q071 |
+| Q050 | BC Parks campgrounds: season, sites and where to book | MAP-023 | implementation | complete | authorised by the user, 29 December 2026: season dates, sites, facilities and a booking link on their cards, from the open BC Parks data service; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q051 | Watershed outlines as a layer | MAP-028 | implementation | complete | authorised by the user, 29 December 2026: the outlines of the watersheds that drain into the lakes, step 1 of the assessment; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q052 | The usual and the record of each day, as data | MAP-030 | implementation | complete | authorised by the user, 29 December 2026: the usual high and low (1991 to 2020) and the records for each day in four towns, step 1 of the assessment; a file, nothing on the page; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q053 | The coverage audit knows SilverStar | MAP-010 | implementation | complete | authorised by the user, 29 December 2026: the audit run again on the present map, with the area SilverStar; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q054 | Wrong names of parks and fields put right | MAP-021 | implementation | complete | authorised by the user, 29 December 2026: names that the owner writes otherwise, such as Kiwanis Park in Penticton; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q055 | Recreation centres and public pools | MAP-021 | implementation | complete | authorised by the user, 29 December 2026: recreation centres and pools of the towns, each read by hand on a page of its owner; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q056 | Trails: which lengths are published, and by whom | MAP-019 | assessment | complete | authorised by the user, 29 December 2026: the published trails of the regional district and of BC Parks, compared with those on the map; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q057 | Keyboard and screen reader: an audit | MAP-056 | assessment | complete | authorised by the user, 29 December 2026: the audit of keyboard reach, names of controls, contrast and reduced motion; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q058 | Buses: where they go and how often | MAP-035 | assessment | complete | authorised by the user, 29 December 2026: what the published timetable gives for frequency and reach; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q059 | BC Parks notices as they are given | MAP-023 | implementation | complete | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q060 | Where am I: the visitor's own position on the map | MAP-061 | implementation | complete | authorised by the user, 29 December 2026: MAP-061, "Where am I", the first of MAP-060 to MAP-063 to be built; no merge, no pull request, no map release; branch `claude/inspiring-ramanujan-7ibtg3` | nothing |
+| Q061 | The bus stops, with what leaves from each | MAP-035 | implementation | complete | authorised by the user, 29 December 2026: a file of the stops of the three systems, with routes and departures by kind of day, step 1 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q062 | Bus stops as a layer, by how often a bus comes | MAP-035 | implementation | complete | authorised by the user, 29 December 2026: a layer of the stops with a card for each, step 2 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q063 | Trails of the Central Okanagan with their official lengths | MAP-019 | implementation | complete | authorised by the user, 29 December 2026: the trails of the regional district with the lengths it publishes, on the cards that are there; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q064 | Conditions: today beside the usual and the record | MAP-030 | implementation | complete | authorised by the user, 29 December 2026: the usual high and low and the records of the day, from the file of Q052, in the panel Conditions; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q065 | Where a creek's water goes | MAP-028 | implementation | complete | authorised by the user, 29 December 2026: for each named watershed the way its water takes to the lake and the river, on the label that is there, from the Province's atlas; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q066 | Geology and natural features: which sources there are | MAP-016 | assessment | complete | authorised by the user, 29 December 2026: sources and licences of bedrock and surface geology and of named natural features; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q067 | Street works in the towns: is there a source? | MAP-036 | assessment | complete | authorised by the user, 29 December 2026: whether the City of Kelowna and the other towns publish works and closures in a form that can be read; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q068 | What a visit weighs, and a guard on it | MAP-053 | assessment | complete | authorised by the user, 29 December 2026: what the page fetches at first and for each layer, measured, with proposed limits and a test that says when a file outgrows them; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q069 | Water quality of the lakes: is there a source? | MAP-029 | assessment | complete | authorised by the user, 29 December 2026: whether measurements of the lakes are published, how often and on what terms; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` | nothing |
+| Q070 | Sources for the landmarks downtown and on its waterfront | MAP-064 | implementation | complete | authorised by the user, 29 December 2026: the first part of MAP-064, sources for the 16 landmarks downtown and on its waterfront that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/downtown-sources` | nothing |
+| Q071 | Sources for the landmarks of Rutland and the North End | MAP-064 | implementation | complete | authorised by the user, 29 December 2026: the second part of MAP-064, sources for the landmarks of Rutland and the North End that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/rutland-sources` | nothing |
+| Q072 | Bus stops and creeks in the search, and in a shared link | MAP-001 | implementation | complete | authorised by the user, 29 December 2026: bus stops and creeks can be found in search, and a shared link opens their card again, with lasting names; their files load only when needed; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q073 | Keyboard and screen reader, part one | MAP-056 | implementation | complete | authorised by the user, 29 December 2026: findings 1, 2, 3, 6 and 10 of docs/ACCESSIBILITY-AUDIT.md; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q074 | Faint text made readable | MAP-056 | implementation | complete | authorised by the user, 29 December 2026: finding 5 of docs/ACCESSIBILITY-AUDIT.md, with every panel looked at by day, by night and over snow; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q075 | Keyboard and screen reader, part two | MAP-056 | implementation | complete | authorised by the user, 29 December 2026: findings 4, 8 and 11 of docs/ACCESSIBILITY-AUDIT.md; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q076 | Near a bus, on the cards of places | MAP-035 | implementation | complete | authorised by the user, 29 December 2026: "near a bus" on place cards: the nearest stop, how far in a straight line, and how often a bus comes (docs/BUS-SERVICE.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q077 | Where each town tells of its road works | MAP-036 | implementation | complete | authorised by the user, 29 December 2026: a link to each town's own road works page, saying that city streets are not shown here (docs/STREET-WORKS-ASSESSMENT.md); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q078 | One line on the rock, on six cards | MAP-016 | implementation | complete | authorised by the user, 29 December 2026: one line about the rock on six cards: Knox Mountain, Mount Boucherie, Giant's Head, Pincushion Mountain, Goats Peak and Skaha Bluffs (docs/GEOLOGY-ASSESSMENT.md); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q079 | The small phone faults still open | MAP-008 | implementation | complete | authorised by the user, 29 December 2026: faults 7, 8, 11 and 13 in docs/PHONE-FAULTS.md, checked first; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q080 | The creek and its watershed, on river gauge cards | MAP-028 | implementation | complete | authorised by the user, 29 December 2026: the creek and the size of its watershed on river gauge cards (docs/WATERSHEDS-ASSESSMENT.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q081 | Water quality of the lakes | MAP-029 | implementation | complete | authorised by the user, 29 December 2026: the Province's results tested first, then a card for each of the five lakes only if they hold up (docs/WATER-QUALITY-ASSESSMENT.md); links to the yearly reports if the host is not approved. The user approved the host coms.api.gov.bc.ca the same day; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q082 | Sources for the landmarks of the beaches, Pandosy, the Mission and Kettle Valley | MAP-064 | implementation | complete | authorised by the user, 29 December 2026: the third part of MAP-064, the sources found for 35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley, and three cards corrected by them; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/four-areas-sources` | nothing |
 | Q083 | Kinsmen without sand, and the washrooms at Tugboat Bay as washrooms, in the map itself | MAP-064 | implementation | merged | authorised by the user, 30 December 2026: prepare the three fixes on a new branch from main, without baking or publishing a map; to be asked again before any pull request; no merge, no map release; branch `claude/shore-map-fixes`. Later that day: a trial bake, then the lawn above a full lake and the slit behind the wall, nothing published; branch `claude/shore-trial` | the user's acceptance. Its branch is on main, last by pull request 85 (`ee482ff`), and its trial by pull request 88 (`e5c925b`). It followed Q082 |
 | Q084 | Measure a distance, an area and a height | MAP-006 | implementation | merged | authorised by the user, 30 December 2026: a tool that measures along a line, round an area and the height at a point, in the page only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | the user's acceptance. On main by pull request 89 (`dc48f02`) |
 | Q085 | Saved places, with names of one's own | MAP-005 | implementation | merged | authorised by the user, 30 December 2026: saved places beside saved views, with names, an order, and a file to keep or bring; kept in the browser only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/youthful-volta-ir1d8a` | the user's acceptance. On main by pull request 89 (`dc48f02`) |
@@ -1133,11 +1133,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: season dates, sites, facilities and a booking link on their cards, from the open BC Parks data service; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | season and sites match BC Parks for all six; the card says which season comes next; the booking link opens the page of BC Parks; fires are never stated |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 64), accepted by the user on 30 December 2026 |
 
 ### Q051
 
@@ -1151,11 +1152,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the outlines of the watersheds that drain into the lakes, step 1 of the assessment; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | the outlines lie on the ridges of the drawn ground at ten places |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 64), accepted by the user on 30 December 2026 |
 
 ### Q052
 
@@ -1169,11 +1171,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the usual high and low (1991 to 2020) and the records for each day in four towns, step 1 of the assessment; a file, nothing on the page; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | ten dates match the source |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 64), accepted by the user on 30 December 2026 |
 
 ### Q053
 
@@ -1187,11 +1190,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the audit run again on the present map, with the area SilverStar; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | its test passes; what changed since the last run is told |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 64), accepted by the user on 30 December 2026 |
 
 ### Q054
 
@@ -1205,11 +1209,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: names that the owner writes otherwise, such as Kiwanis Park in Penticton; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each name changed has a page of the owner; no other name changes |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 64), accepted by the user on 30 December 2026 |
 
 ### Q055
 
@@ -1223,11 +1228,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: recreation centres and pools of the towns, each read by hand on a page of its owner; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each is open to the public by its owner's page; none is on the map twice |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 64), accepted by the user on 30 December 2026 |
 
 ### Q056
 
@@ -1241,11 +1247,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | assessment |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the published trails of the regional district and of BC Parks, compared with those on the map; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | ten trails are compared with a published length |
 | Handover | the entry of WS-DISCOVERY |
+| Result | accepted by the user on 30 December 2026, on main since 29 December 2026 (pull request 64): [the report](DISCOVERY-DATA.md). What it proposes is not authorised by this |
 
 ### Q057
 
@@ -1259,11 +1266,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | assessment |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the audit of keyboard reach, names of controls, contrast and reduced motion; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each fault has the way to see it again, and an order to mend them in |
 | Handover | the entry of WS-DISCOVERY |
+| Result | accepted by the user on 30 December 2026, on main since 29 December 2026 (pull request 64): [the report](ACCESSIBILITY-AUDIT.md). What it proposes is not authorised by this |
 
 ### Q058
 
@@ -1277,11 +1285,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | assessment |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: what the published timetable gives for frequency and reach; a document only; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | the figures for ten stops match the timetable |
 | Handover | the entry of WS-DISCOVERY |
+| Result | accepted by the user on 30 December 2026, on main since 29 December 2026 (pull request 64): [the report](BUS-SERVICE.md). What it proposes is not authorised by this |
 
 ### Q059
 
@@ -1295,11 +1304,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY, with nine others. WS-TEN is at work on the page's shared files: they are left alone |
 | Before starting | fetch; look at the branch of WS-TEN |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | ready: WS-TEN is on main |
 | Authorisation | authorised by the user, 29 December 2026: the notices of BC Parks for the parks on the map, read by the server; the user asked for ten at a time and, on the BC Parks campgrounds, said yes to putting them in the next ten; the choice of the other nine was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each notice links to its park; an ended one goes away |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 72), accepted by the user on 30 December 2026 |
 
 ### Q060
 
@@ -1313,11 +1323,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-VISITOR. WS-PLAY and WS-DISCOVERY have open branches, in other files or other lines |
 | Before starting | fetch; read what it builds on |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: MAP-061, "Where am I", the first of MAP-060 to MAP-063 to be built; no merge, no pull request, no map release; branch `claude/inspiring-ramanujan-7ibtg3` |
 | Accepted when | the criteria of MAP-061 are met. The trial on a real iPhone and a real Android phone needs the user |
 | Handover | the entry of WS-VISITOR |
+| Result | on main and live since 29 December 2026 (pull request 65), accepted by the user on 30 December 2026, after trying it: "60 and 88 work fine" |
 
 ### Q061
 
@@ -1331,11 +1342,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
 | Before starting | fetch; look at the branches of those four |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | ready |
 | Authorisation | authorised by the user, 29 December 2026: a file of the stops of the three systems, with routes and departures by kind of day, step 1 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | the ten stops of the assessment agree; the date of the timetable is in the file |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 72), accepted by the user on 30 December 2026 |
 
 ### Q062
 
@@ -1349,11 +1361,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
 | Before starting | fetch; look at the branches of those four |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | ready |
 | Authorisation | authorised by the user, 29 December 2026: a layer of the stops with a card for each, step 2 of the assessment; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | the three systems are told apart; the card says which day it speaks of; off until asked for |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 72), accepted by the user on 30 December 2026 |
 
 ### Q063
 
@@ -1367,11 +1380,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
 | Before starting | fetch; look at the branches of those four |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | ready |
 | Authorisation | authorised by the user, 29 December 2026: the trails of the regional district with the lengths it publishes, on the cards that are there; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each length is the district's own and says so; nothing on reserve land |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 72), accepted by the user on 30 December 2026 |
 
 ### Q064
 
@@ -1385,11 +1399,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
 | Before starting | fetch; look at the branches of those four |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | ready |
 | Authorisation | authorised by the user, 29 December 2026: the usual high and low and the records of the day, from the file of Q052, in the panel Conditions; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | the years of the usual are said; ten dates agree with the source |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 72), accepted by the user on 30 December 2026 |
 
 ### Q065
 
@@ -1403,11 +1418,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
 | Before starting | fetch; look at the branches of those four |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | ready |
 | Authorisation | authorised by the user, 29 December 2026: for each named watershed the way its water takes to the lake and the river, on the label that is there, from the Province's atlas; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | ten test points end in the right lake; it comes from the atlas, not from a guess |
 | Handover | the entry of WS-DISCOVERY |
+| Result | on main and live since 29 December 2026 (pull request 72), accepted by the user on 30 December 2026 |
 
 ### Q066
 
@@ -1421,11 +1437,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
 | Before starting | fetch; look at the branches of those four |
 | Mode | assessment |
-| State | merged |
+| State | complete |
 | Readiness | ready |
 | Authorisation | authorised by the user, 29 December 2026: sources and licences of bedrock and surface geology and of named natural features; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each source tested and its licence read; a rule for leaving out sensitive places |
 | Handover | the entry of WS-DISCOVERY |
+| Result | accepted by the user on 30 December 2026, on main since 29 December 2026 (pull request 72): [the report](GEOLOGY-ASSESSMENT.md). What it proposes is not authorised by this |
 
 ### Q067
 
@@ -1439,11 +1456,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
 | Before starting | fetch; look at the branches of those four |
 | Mode | assessment |
-| State | merged |
+| State | complete |
 | Readiness | ready |
 | Authorisation | authorised by the user, 29 December 2026: whether the City of Kelowna and the other towns publish works and closures in a form that can be read; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each town looked at, with the day; terms read; a recommendation |
 | Handover | the entry of WS-DISCOVERY |
+| Result | accepted by the user on 30 December 2026, on main since 29 December 2026 (pull request 72): [the report](STREET-WORKS-ASSESSMENT.md). What it proposes is not authorised by this |
 
 ### Q068
 
@@ -1457,11 +1475,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
 | Before starting | fetch; look at the branches of those four |
 | Mode | assessment |
-| State | merged |
+| State | complete |
 | Readiness | ready |
 | Authorisation | authorised by the user, 29 December 2026: what the page fetches at first and for each layer, measured, with proposed limits and a test that says when a file outgrows them; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | each number was measured here and says how; the limits are proposals until the user approves them |
 | Handover | the entry of WS-DISCOVERY |
+| Result | accepted by the user on 30 December 2026, on main since 29 December 2026 (pull request 72): [the report](PERFORMANCE.md). What it proposes is not authorised by this |
 
 ### Q069
 
@@ -1475,11 +1494,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DISCOVERY. WS-LOCATE, WS-PLAY, WS-SLOPES and WS-LEFTOVERS are at work on shared files of the page: those are left alone |
 | Before starting | fetch; look at the branches of those four |
 | Mode | assessment |
-| State | merged |
+| State | complete |
 | Readiness | ready |
 | Authorisation | authorised by the user, 29 December 2026: whether measurements of the lakes are published, how often and on what terms; a document only; the user asked for ten at a time ("Go 10 by 10 and continue you build"); which ten was left to the agent; no map release; branch `claude/keen-heisenberg-age7ve` |
 | Accepted when | source and licence recorded first; if there is none, that is written down |
 | Handover | the entry of WS-DISCOVERY |
+| Result | accepted by the user on 30 December 2026, on main since 29 December 2026 (pull request 72): [the report](WATER-QUALITY-ASSESSMENT.md). What it proposes is not authorised by this |
 
 ### Q070
 
@@ -1493,11 +1513,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-DOWNTOWNSOURCES. WS-DISCOVERY has Q061 to Q069 |
 | Before starting | fetch; look at the branches that change `cities/kelowna/places/` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the first part of MAP-064, sources for the 16 landmarks downtown and on its waterfront that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/downtown-sources` |
 | Accepted when | the criteria of MAP-064 are met for the 16 downtown and on its waterfront: named, or on the list of those not found |
 | Handover | the entry of WS-DOWNTOWNSOURCES, and [LANDMARK-SOURCES.md](LANDMARK-SOURCES.md) |
+| Result | on main and live since 29 December 2026 (pull request 71), accepted by the user on 30 December 2026 |
 
 ### Q071
 
@@ -1511,11 +1532,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-RUTLANDSOURCES, then WS-RUTLANDPLAYSOURCES for the three play areas, which waited for WS-PLAY |
 | Before starting | fetch; look at the branches that change `cities/kelowna/places/` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the second part of MAP-064, sources for the landmarks of Rutland and the North End that name none; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/rutland-sources` |
 | Accepted when | the criteria of MAP-064 are met for the six: named, or on the list of those not found |
 | Handover | the entry of WS-RUTLANDSOURCES, and [LANDMARK-SOURCES.md](LANDMARK-SOURCES.md) |
+| Result | on main and live since 29 December 2026 (pull request 77), accepted by the user on 30 December 2026 |
 
 ### Q072
 
@@ -1529,11 +1551,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
 | Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: bus stops and creeks can be found in search, and a shared link opens their card again, with lasting names; their files load only when needed; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
 | Accepted when | a stop and a creek are found by name; a link opens the same card after the files are made again; a first visit fetches neither file |
 | Handover | the entry of WS-REACH |
+| Result | on main and live since 30 December 2026 (pull request 87), accepted by the user on 30 December 2026 |
 
 ### Q073
 
@@ -1547,11 +1570,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
 | Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: findings 1, 2, 3, 6 and 10 of docs/ACCESSIBILITY-AUDIT.md; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
 | Accepted when | each finding is tried again with the keyboard and no longer shows |
 | Handover | the entry of WS-REACH |
+| Result | on main and live since 30 December 2026 (pull request 87), accepted by the user on 30 December 2026 |
 
 ### Q074
 
@@ -1565,11 +1589,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
 | Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: finding 5 of docs/ACCESSIBILITY-AUDIT.md, with every panel looked at by day, by night and over snow; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
 | Accepted when | 4.5 to 1 or more in every panel by day, by night and over snow |
 | Handover | the entry of WS-REACH |
+| Result | on main and live since 30 December 2026 (pull request 87), accepted by the user on 30 December 2026 |
 
 ### Q075
 
@@ -1583,11 +1608,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
 | Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: findings 4, 8 and 11 of docs/ACCESSIBILITY-AUDIT.md; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
 | Accepted when | each finding is tried again and no longer shows |
 | Handover | the entry of WS-REACH |
+| Result | on main and live since 30 December 2026 (pull request 87), accepted by the user on 30 December 2026 |
 
 ### Q076
 
@@ -1601,11 +1627,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
 | Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: "near a bus" on place cards: the nearest stop, how far in a straight line, and how often a bus comes (docs/BUS-SERVICE.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
 | Accepted when | the stop, the distance and the frequency on ten cards match the file of stops |
 | Handover | the entry of WS-REACH |
+| Result | on main and live since 30 December 2026 (pull request 87), accepted by the user on 30 December 2026 |
 
 ### Q077
 
@@ -1619,11 +1646,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
 | Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: a link to each town's own road works page, saying that city streets are not shown here (docs/STREET-WORKS-ASSESSMENT.md); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
 | Accepted when | every town with a page has its link, and each address was opened or is marked as not opened |
 | Handover | the entry of WS-REACH |
+| Result | on main and live since 30 December 2026 (pull request 87), accepted by the user on 30 December 2026 |
 
 ### Q078
 
@@ -1637,11 +1665,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
 | Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: one line about the rock on six cards: Knox Mountain, Mount Boucherie, Giant's Head, Pincushion Mountain, Goats Peak and Skaha Bluffs (docs/GEOLOGY-ASSESSMENT.md); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
 | Accepted when | each line matches the bedrock map at the point of its card |
 | Handover | the entry of WS-REACH |
+| Result | on main and live since 30 December 2026 (pull request 87), accepted by the user on 30 December 2026 |
 
 ### Q079
 
@@ -1655,11 +1684,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
 | Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: faults 7, 8, 11 and 13 in docs/PHONE-FAULTS.md, checked first; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
 | Accepted when | each was looked for first, and is gone or was gone already |
 | Handover | the entry of WS-REACH |
+| Result | on main and live since 30 December 2026 (pull request 87), accepted by the user on 30 December 2026 |
 
 ### Q080
 
@@ -1673,11 +1703,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
 | Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the creek and the size of its watershed on river gauge cards (docs/WATERSHEDS-ASSESSMENT.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
 | Accepted when | each gauge's creek and area match the Freshwater Atlas, and a gauge that cannot be matched says nothing |
 | Handover | the entry of WS-REACH |
+| Result | on main and live since 30 December 2026 (pull request 87), accepted by the user on 30 December 2026 |
 
 ### Q081
 
@@ -1691,11 +1722,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-REACH. WS-DISCOVERY went before it. No open branch changes the same files of the page |
 | Before starting | fetch; look at the open branches for `web/src/ui/app.ts`, `web/src/main.ts`, `web/src/ui/share.ts` and `web/src/ui/pick.ts` |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the Province's results tested first, then a card for each of the five lakes only if they hold up (docs/WATER-QUALITY-ASSESSMENT.md); links to the yearly reports if the host is not approved. The user approved the host coms.api.gov.bc.ca the same day; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
 | Accepted when | the test is written down before any card; every value on a card has its place, date, depth and unit |
 | Handover | the entry of WS-REACH |
+| Result | on main and live since 30 December 2026 (pull request 87), accepted by the user on 30 December 2026 |
 
 ### Q082
 
@@ -1709,11 +1741,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-FOURAREAS. WS-BEACHES, WS-PANDOSY, WS-MISSION and WS-KETTLE are paused and change none of these files. The ten numbers before this one are on `claude/trusting-feynman-p1z7rt` |
 | Before starting | fetch; look at the branches that change `cities/kelowna/places/` |
 | Mode | implementation |
-| State | review |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 29 December 2026: the third part of MAP-064, the sources found for 35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley, and three cards corrected by them; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/four-areas-sources` |
 | Accepted when | the criteria of MAP-064 are met for the 59: named, or on the list of those not found |
 | Handover | the entry of WS-FOURAREAS, and [LANDMARK-SOURCES.md](LANDMARK-SOURCES.md) |
+| Result | on main and live since 30 December 2026 (pull request 80), accepted by the user on 30 December 2026 |
 
 ### Q083
 
