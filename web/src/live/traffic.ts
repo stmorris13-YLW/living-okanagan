@@ -58,7 +58,7 @@ export class Traffic {
   }
   private flush(l: Layer) { l.mesh.visible = l.n > 0; (l.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = l.n; if (l.n) for (const a of l.at) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * 4); a.needsUpdate = true; } l.n = 0; }
   /** What the map says of signals and stop signs, where a city has a file of them: metres east and north. */
-  private async ask() { this.asked = true; try { const r = await fetch('/city/signals.json', { priority: 'low' }); if (!r.ok) throw new Error(String(r.status)); const j = (await r.json()) as Marks, z = (l: ArrayLike<number>) => Array.from(l, (v, i) => (i % 2 ? -v : v)); this.net.mark({ signals: z(j.signals), stops: z(j.stops) }); this.fromMap = true; } catch { /* then the posts that stand in the tiles are all there is */ } this.known = true; }
+  private async ask() { this.asked = true; try { const r = await fetch('/city/signals.json', { priority: 'low' }); if (!r.ok) throw new Error(String(r.status)); const j = (await r.json()) as Marks, z = (l: ArrayLike<number>) => Array.from(l, (v, i) => (i % 2 ? -v : v)); this.net.mark({ signals: z(j.signals), stops: z(j.stops), walks: z(j.walks ?? []) }); this.fromMap = true; } catch { /* then the posts that stand in the tiles are all there is */ } this.known = true; }
   /** Lays the streets about the place looked at, a tile a frame, and takes up those far off. Tells whether all of them are there. */
   private lay(x: number, z: number, r: number): boolean {
     const c = this.en.city, need = new Set<string>(); let whole = true, one = false;

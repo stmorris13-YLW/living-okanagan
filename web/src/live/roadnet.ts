@@ -31,7 +31,7 @@ export interface Spot { x: number; y: number; z: number; hx: number; hz: number;
 export const spot = (): Spot => ({ x: 0, y: 0, z: 0, hx: 1, hz: 0, up: 0, roll: 0, v: 0 });
 const turn = (p: Float32Array, i: number) => { const a = i * 4 - 4, b = i * 4, c = b + 4, ux = p[b] - p[a], uz = p[b + 2] - p[a + 2], wx = p[c] - p[b], wz = p[c + 2] - p[b + 2]; return Math.abs(Math.atan2(ux * wz - uz * wx, ux * wx + uz * wz)); };
 
-export class Lane extends Path { /** ways on from its end */ out: Way[] = []; /** how much of the street its ends leave to the junctions */ t0 = 0; t1 = 0; to!: Arm; constructor(public edge: Edge, /** from the middle of the road outward */ public idx: number, /** along the line, or against it */ public ahead: boolean) { super(); } }
+export class Lane extends Path { /** ways on from its end */ out: Way[] = []; /** how much of the street its ends leave to the junctions */ t0 = 0; t1 = 0; /** metres before its end where one waits, before a crossing */ hold = 0; to!: Arm; constructor(public edge: Edge, /** from the middle of the road outward */ public idx: number, /** along the line, or against it */ public ahead: boolean) { super(); } }
 /** the way over a junction from one lane into another */
 export class Way extends Path {
   node!: Node; /** left below 0, right above: radians */ turn = 0; weight = 1; /** the higher goes first */ rank = 0; private met: Map<Way, [number, number]> | null = null;
@@ -42,22 +42,22 @@ export class Way extends Path {
 }
 const near = (a: Path, b: Path, d = 2.1): [number, number] | null => { let lo = Infinity, hi = -Infinity; for (let i = 0; i < a.s.length; i++) for (let j = 0; j < b.s.length; j++) if (Math.hypot(a.p[i * 4] - b.p[j * 4], a.p[i * 4 + 2] - b.p[j * 4 + 2]) < d) { lo = Math.min(lo, a.s[i]); hi = Math.max(hi, a.s[i]); } return lo > hi ? null : [lo, hi]; };
 
-export interface Edge { key: string; line: Line; /** metres from the middle of the map */ p: Float32Array; len: number; ends: [Arm, Arm]; f: Lane[]; b: Lane[]; top: number; /** both ends in one crossing of a divided road */ inner: boolean; /** part of a roundabout: 1 driven along the line, -1 against it. The map does not always say that it goes one way */ round: 0 | 1 | -1 }
+export interface Edge { key: string; line: Line; /** metres from the middle of the map */ p: Float32Array; len: number; ends: [Arm, Arm]; f: Lane[]; b: Lane[]; top: number; /** both ends in one crossing of a divided road */ inner: boolean; /** part of a roundabout: 1 driven along the line, -1 against it. The map does not always say that it goes one way */ round: 0 | 1 | -1; /** the roundabout it is part of, and its length */ circle: { len: number } | null }
 /** a street as it stands at a junction */
-export interface Arm { edge: Edge; end: 0 | 1; node: Node; /** away from the junction */ ux: number; uz: number; stop: boolean; /** seconds into the cycle, for a street that has a signal here */ phase: number | null; /** gives way where it comes in: 0 to all, 1 to the main street, 2 to nobody */ rank: number; /** goes round a roundabout */ ring: boolean }
+export interface Arm { edge: Edge; end: 0 | 1; node: Node; /** away from the junction */ ux: number; uz: number; stop: boolean; /** metres in from the junction to the line where traffic waits, where that is known */ bar: number; /** seconds into the cycle, for a street that has a signal here */ phase: number | null; /** gives way where it comes in: 0 to all, 1 to the main street, 2 to nobody */ rank: number; /** goes round a roundabout */ ring: boolean }
 export interface Node { x: number; y: number; z: number; arms: Arm[]; ways: Way[]; signal: Signal | null; key: number }
 /** one set of lights: a junction, or the few of them where a divided road is crossed */
 export interface Signal { nodes: Node[]; x: number; z: number; /** direction of the main street */ ax: number; az: number; off: number }
 /** what the map says stands by the roads: x, z, x, z */
-export interface Marks { signals: ArrayLike<number>; stops: ArrayLike<number> }
+export interface Marks { signals: ArrayLike<number>; stops: ArrayLike<number>; /** crossings by them: traffic waits before one */ walks: ArrayLike<number> }
 
 const cell = (v: number) => Math.round(v / GRID), id = (i: number, j: number) => i * 4194304 + j;
 export class RoadNet {
   edges = new Map<string, Edge>(); nodes = new Map<number, Node>(); signals = new Set<Signal>(); /** counts what was laid or taken up */ version = 0;
-  private tiles = new Map<string, Edge[]>(); private dirty = new Set<Node>(); private lights: number[] = []; private stops: number[] = []; private spots = new Map<number, { x: number; z: number; l: Lane; s: number }[]>(); private spotted = -1;
+  private tiles = new Map<string, Edge[]>(); private dirty = new Set<Node>(); private lights: number[] = []; private stops: number[] = []; private walks: number[] = []; private spots = new Map<number, { x: number; z: number; l: Lane; s: number }[]>(); private spotted = -1;
   constructor(marks?: Marks) { if (marks) this.mark(marks); }
   /** Signals and stop signs, beside those that are known already. */
-  mark(m: Partial<Marks>) { for (const [a, b] of [[this.lights, m.signals], [this.stops, m.stops]] as const) for (let i = 0; b && i + 1 < b.length; i += 2) { let had = false; for (let j = 0; j < a.length && !had; j += 2) had = Math.hypot(a[j] - b[i], a[j + 1] - b[i + 1]) < 1; if (!had) a.push(b[i], b[i + 1]); } for (const n of this.nodes.values()) this.dirty.add(n); }
+  mark(m: Partial<Marks>) { for (const [a, b] of [[this.lights, m.signals], [this.stops, m.stops], [this.walks, m.walks]] as const) for (let i = 0; b && i + 1 < b.length; i += 2) { let had = false; for (let j = 0; j < a.length && !had; j += 2) had = Math.hypot(a[j] - b[i], a[j + 1] - b[i + 1]) < 1; if (!had) a.push(b[i], b[i + 1]); } for (const n of this.nodes.values()) this.dirty.add(n); }
   has(tile: string) { return this.tiles.has(tile); }
   get laid(): Iterable<string> { return this.tiles.keys(); }
   private node(x: number, y: number, z: number): Node {
@@ -69,8 +69,8 @@ export class RoadNet {
     if (this.tiles.has(tile)) return; const mine: Edge[] = [];
     lines.forEach((line, k) => {
       const p = line.p.slice(), n = p.length / 4; let len = 0; for (let i = 0; i < n; i++) { p[i * 4] += cx; p[i * 4 + 2] += cz; if (i) len += Math.hypot(p[i * 4] - p[i * 4 - 4], p[i * 4 + 2] - p[i * 4 - 2]); } if (len < 1) return;
-      const e: Edge = { key: `${tile}/${k}`, line, p, len, ends: null!, f: [], b: [], top: 0, inner: false, round: 0 }, q = (n - 1) * 4, A = this.node(p[0], p[1], p[2]), B = this.node(p[q], p[q + 1], p[q + 2]);
-      if (A === B && len < 20) return; const arm = (end: 0 | 1, node: Node): Arm => { const [ux, uz] = away(p, end); const a: Arm = { edge: e, end, node, ux, uz, stop: false, phase: null, rank: 1, ring: false }; node.arms.push(a); this.dirty.add(node); return a; };
+      const e: Edge = { key: `${tile}/${k}`, line, p, len, ends: null!, f: [], b: [], top: 0, inner: false, round: 0, circle: null }, q = (n - 1) * 4, A = this.node(p[0], p[1], p[2]), B = this.node(p[q], p[q + 1], p[q + 2]);
+      if (A === B && len < 20) return; const arm = (end: 0 | 1, node: Node): Arm => { const [ux, uz] = away(p, end); const a: Arm = { edge: e, end, node, ux, uz, stop: false, bar: 0, phase: null, rank: 1, ring: false }; node.arms.push(a); this.dirty.add(node); return a; };
       e.ends = [arm(0, A), arm(1, B)]; const lanes = Math.min(15, line.info & 15) || 1, one = !!(line.info & ONE), back = one ? 0 : Math.max(1, lanes >> 1), fwd = one ? lanes : Math.max(1, lanes - (lanes >> 1));
       for (let i = 0; i < fwd; i++) { const l = new Lane(e, i, true); l.to = e.ends[1]; e.f.push(l); } for (let i = 0; i < back; i++) { const l = new Lane(e, i, false); l.to = e.ends[0]; e.b.push(l); }
       this.edges.set(e.key, e); mine.push(e);
@@ -85,17 +85,18 @@ export class RoadNet {
   /** Brings the lanes and the junctions up to date with what was laid. */
   settle() {
     if (!this.dirty.size) return; const nodes = new Set(this.dirty), edges = new Set<Edge>(); this.dirty.clear(); this.version++;
-    for (const n of [...nodes]) for (const a of n.arms) if (!a.edge.round && a.edge.len < 60) for (const b of circle(a) ?? []) { b.edge.round = b.end ? -1 : 1; nodes.add(b.node); } this.light(nodes); for (const n of nodes) { this.order(n); for (const a of n.arms) edges.add(a.edge); }
+    for (const n of [...nodes]) for (const a of n.arms) if (!a.edge.round && a.edge.len < 60) { const l = circle(a), O = { len: l?.reduce((q, b) => q + b.edge.len, 0) ?? 0 }; for (const b of l ?? []) { b.edge.round = b.end ? -1 : 1; b.edge.circle = O; nodes.add(b.node); } } this.light(nodes); for (const n of nodes) { this.order(n); for (const a of n.arms) edges.add(a.edge); }
     const round = new Set(nodes); for (const e of edges) { this.lay(e); for (const a of e.ends) round.add(a.node); } for (const n of round) this.join(n);
   }
   /** Which junctions have lights. A crossing of a divided road is two junctions or four, and one set of lights. */
   private light(nodes: Set<Node>) {
-    const lit = new Set<Node>(), about = [...nodes]; for (const n of about) if (n.signal) { for (const m of n.signal.nodes) nodes.add(m); this.signals.delete(n.signal); } for (const n of nodes) { n.signal = null; for (const a of n.arms) { a.phase = null; a.stop = false; } }
+    const lit = new Set<Node>(), about = [...nodes]; for (const n of about) if (n.signal) { for (const m of n.signal.nodes) nodes.add(m); this.signals.delete(n.signal); } for (const n of nodes) { n.signal = null; for (const a of n.arms) { a.phase = null; a.stop = false; a.bar = 0; } }
     for (const [l, set] of [[this.lights, 0], [this.stops, 1]] as const) for (let i = 0; i < l.length; i += 2) {
       const x = l[i], z = l[i + 1]; let best: Node | null = null, d = REACH; for (const n of nodes) { if (n.arms.length < 3 || Math.abs(n.x - x) > d || Math.abs(n.z - z) > d) continue; const e = Math.hypot(n.x - x, n.z - z); if (e < d) { d = e; best = n; } } if (!best) continue;
       if (!set) { lit.add(best); continue; }
-      let arm: Arm | null = null, q = 4; for (const a of best.arms) { const e = off(a.edge.p, x, z); if (e < q && enters(a)) { q = e; arm = a; } } if (d < 4) for (const a of best.arms) { if (enters(a)) a.stop = true; } else if (arm) arm.stop = true;   // a sign at the junction itself is one for every street
+      let arm: Arm | null = null, q = 4; for (const a of best.arms) { const e = off(a.edge.p, x, z); if (e < q && enters(a)) { q = e; arm = a; } } if (d < 4) for (const a of best.arms) { if (enters(a)) a.stop = true; } else if (arm) { arm.stop = true; arm.bar = Math.max(arm.bar, inward(arm, x, z)); }   // a sign at the junction itself is one for every street
     }
+    for (let i = 0; i < this.walks.length; i += 2) { const x = this.walks[i], z = this.walks[i + 1]; for (const n of nodes) if (Math.abs(n.x - x) < 34 && Math.abs(n.z - z) < 34) for (const a of n.arms) { if (off(a.edge.p, x, z) > 2.5) continue; const d = inward(a, x, z) + 3.1; if (d < 34 && d > a.bar) a.bar = d; } }
     const done = new Set<Node>();
     for (const n of lit) {
       if (done.has(n)) continue; const S: Signal = { nodes: [], x: 0, z: 0, ax: 1, az: 0, off: 0 }, todo = [n]; done.add(n);
@@ -117,7 +118,7 @@ export class RoadNet {
     const { line: l, p, len } = e, n = Math.min(15, l.info & 15) || 1, one = !!(l.info & ONE), less = l.mat === HIGHWAY ? (l.info & FINE ? 0.6 : 2.4) : l.mat === AVENUE ? 1.6 : 2, lw = (l.w - less) / n, lit = e.ends.some((a) => a.node.signal);
     e.inner = !!e.ends[0].node.signal && e.ends[0].node.signal === e.ends[1].node.signal; e.top = l.info & RAMP ? 13 : l.mat === HIGHWAY ? (lit || l.info & FINE ? 16.5 : 23) : l.mat === AVENUE ? 14 : 11;
     let [a, b] = [trim(e.ends[0]), trim(e.ends[1])]; const most = len * 0.86; if (a + b > most) { const k = most / (a + b); a *= k; b *= k; }
-    const put = (lane: Lane, side: number) => { const t0 = lane.ahead ? a : b, t1 = lane.ahead ? b : a, q = aside(p, side, a, len - b, lane.ahead); for (const c of lane.cars) c.s += lane.t0 - t0; lane.t0 = t0; lane.t1 = t1; lane.set(q, e.top); };
+    const put = (lane: Lane, side: number) => { const t0 = lane.ahead ? a : b, t1 = lane.ahead ? b : a, q = aside(p, side, a, len - b, lane.ahead); for (const c of lane.cars) c.s += lane.t0 - t0; lane.t0 = t0; lane.t1 = t1; lane.set(q, e.top); const w = lane.to; lane.hold = w.stop || w.phase !== null ? Math.max(0, Math.min((w.bar || (this.walks.length ? 0 : t1 + 3)) - t1, 14, lane.len * 0.6)) : 0; };
     if (e.round) { const w = Math.min(3.6, l.w / 2); e.f.forEach((q, i) => put(q, i * w)); e.b.forEach((q, i) => put(q, -i * w)); return; }
     if (n === 1 && !one) { const w = Math.max(l.w / 4, 1.2); put(e.f[0], w); put(e.b[0], -w); return; }
     const mid = one ? 0 : n >> 1; e.f.forEach((q, i) => put(q, (mid + i + 0.5) * lw - (lw * n) / 2)); e.b.forEach((q, i) => put(q, (mid - 1 - i + 0.5) * lw - (lw * n) / 2));
@@ -181,6 +182,8 @@ function off(p: Float32Array, x: number, z: number) { let d = Infinity; for (let
 /** which way a street leaves its end, over its first metres */
 function away(p: Float32Array, end: 0 | 1): [number, number] { const n = p.length / 4, i0 = end ? n - 1 : 0, st = end ? -1 : 1; let i = i0, L = 0; while (i + st >= 0 && i + st < n && L < 9) { L += Math.hypot(p[(i + st) * 4] - p[i * 4], p[(i + st) * 4 + 2] - p[i * 4 + 2]); i += st; } const x = p[i * 4] - p[i0 * 4], z = p[i * 4 + 2] - p[i0 * 4 + 2], l = Math.hypot(x, z) || 1; return [x / l, z / l]; }
 /** how far short of a junction's middle a street ends: where the roadways that cross it begin, and room for those on foot */
+/** how far along the street from the junction the place beside x, z is */
+function inward(a: Arm, x: number, z: number): number { const p = a.edge.p; let best = Infinity, at = 0, run = 0; for (let i = 0; i + 4 < p.length; i += 4) { const dx = p[i + 4] - p[i], dz = p[i + 6] - p[i + 2], l = Math.hypot(dx, dz) || 1e-6, t = Math.max(0, Math.min(1, ((x - p[i]) * dx + (z - p[i + 2]) * dz) / (l * l))), d = Math.hypot(x - p[i] - dx * t, z - p[i + 2] - dz * t); if (d < best) { best = d; at = run + t * l; } run += l; } return a.end ? run - at : at; }
 function trim(a: Arm): number {
   const n = a.node, h = a.edge.line.w / 2; let t = 0; if (n.arms.length < 2) return 0;
   for (const b of n.arms) { if (b === a) continue; const c = a.ux * b.ux + a.uz * b.uz, s = Math.sqrt(Math.max(0, 1 - c * c)); if (n.arms.length === 2) { t = c < -0.9 ? 0 : Math.min(8, (h * (1 + c)) / Math.max(0.3, s) + 1.5); continue; } if (c < -0.88) continue; t = Math.max(t, (b.edge.line.w / 2 + h * Math.max(0, c)) / Math.max(0.42, s)); }

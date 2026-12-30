@@ -48,9 +48,9 @@ export class Drivers {
   // ---- who goes first
   /** Where a car is along a way it was given leave for: below 0 before it, beyond its length past it. */
   private along(c: Car, w: Way): number { if (c.path === w) return c.s; if (c.path === w.to) return w.len + c.s; let d = c.path.len - c.s; if (c.path instanceof Way) { if (c.path.to === w.from) d += w.from.len; else return w.len + 60; } else if (c.path !== w.from) { let l = c.path as Lane, k = 0; for (const q of c.plan) { if (q === w) break; if (q.from !== l || ++k > 6) return w.len + 60; d += q.len + q.to.len; l = q.to; } } return -d; }
-  /** May it go, d metres from the line? */
+  /** May it go, d metres from the line where it would wait? */
   private may(c: Car, i: number, d: number, now = false): boolean {
-    const w = c.plan[i], n = w.node, arm = w.from.to; if (c.leave.includes(w)) { // leave ends with the green, for one that still can stop
+    const w = c.plan[i], n = w.node, arm = w.from.to, D0 = d + w.from.hold; if (c.leave.includes(w)) { // leave ends with the green, for one that still can stop
       if (arm.phase === null || c.path === w || d < 0.2) return true; const t = RoadNet.shows(arm.phase, this.time); if (t === 0 || (c.v * c.v) / (2 * d) > 3.2) return true; this.release(c, w); return false; }
     if (n.arms.length < 2) return true; const lone = n.arms.length === 2 && w.meets.size === 0; if (lone) return true;
     let lit = false; if (arm.phase !== null) { const t = RoadNet.shows(arm.phase, this.time); if (t === 2 || (t === 1 && d > 0 && (c.v * c.v) / (2 * Math.max(d, 0.1)) < 3)) return false; lit = true; }
@@ -58,17 +58,18 @@ export class Drivers {
     if (d > 28 && !now && arm.phase === null && arm.rank < 2) return false;   // too early to tell
     // room beyond the junction, or it would stand in it
     const need = c.nose + c.tail + 1.5; let room = 0, l = w.to, k = i; for (;;) { const q = l.cars[0] as Car | undefined; if (q && q !== c) { room += q.v > 3 && q.s > 2 ? 99 : q.s - q.tail; break; } room += l.len; if (room > need || k + 1 >= c.plan.length) { if (!l.out.length) room = 99; break; } k++; if (c.plan[k].from !== l) break; room += c.plan[k].len; l = c.plan[k].to; }
+    const O = w.to.edge.circle; if (O && !arm.ring && w.from.edge.circle !== O) { const on = (l: Path) => (l instanceof Way ? l.to.edge.circle === O : (l as Lane).edge?.circle === O); let k = 0; for (const g of this.cars) if (g !== c && (on(g.path) || g.leave.some((x) => x.to.edge.circle === O))) k += g.nose + g.tail; if (k + c.nose + c.tail > O.len * 0.42 && k) return false; }   // a full ring would stand still for good
     const ring = arm.ring; if (!ring && room < need && n.arms.length > 2) return false; if (!ring) for (const q of this.held.get(n) ?? []) if (q !== c && q.leave.some((x) => x !== w && x.to === w.to) && w.to.len < need + q.tail + q.nose) return false;
     // when it would be where the others are
     const v0 = Math.max(c.v, 2), when = (x: number) => { const D = Math.max(0, x), top = 8; const t = (Math.sqrt(v0 * v0 + 2 * 1.6 * D) - v0) / 1.6; return v0 + 1.6 * t > top && v0 < top ? D / ((v0 + top) / 2) : t; };
     const old = c.stood > 14;
-    for (const g of this.held.get(n) ?? []) { if (g === c) continue; for (const x of g.leave) { if (x.node !== n || x.from === w.from) continue; const z = x.meets.get(w), m = w.meets.get(x); if (!z || !m) continue; const p = this.along(g, x); if (p - g.tail > z[1] + 0.8) continue; const clear = (z[1] + 1 - (p - g.tail)) / Math.max(g.v, 1.5); if (p > 0 && g.v > 2.5 && clear < when(d + m[0]) - 0.6) continue; if (p < 0 && when(d + m[1] + c.nose + c.tail) + 1 < (z[0] - p - g.nose) / Math.max(g.v, 4)) continue; return false; } }
+    for (const g of this.held.get(n) ?? []) { if (g === c) continue; for (const x of g.leave) { if (x.node !== n || x.from === w.from) continue; const z = x.meets.get(w), m = w.meets.get(x); if (!z || !m) continue; const p = this.along(g, x); if (p - g.tail > z[1] + 0.8) continue; const clear = (z[1] + 1 - (p - g.tail)) / Math.max(g.v, 1.5); if (p > 0 && g.v > 2.5 && clear < when(D0 + m[0]) - 0.6) continue; if (p < 0 && when(D0 + m[1] + c.nose + c.tail) + 1 < (z[0] - p - g.nose) / Math.max(g.v, 4)) continue; return false; } }
     if (!lone) for (const [x, m] of w.meets) {
       const b = x.from.to; if (x.node !== n) continue; const first = lit && b.phase !== null ? (Math.abs(x.turn) < 0.6 || (x.turn > 0 && w.turn < 0)) && w.turn < -0.35 && b.phase === arm.phase : x.rank > w.rank; if (!first || old) continue;
       if (b.phase !== null && RoadNet.shows(b.phase, this.time) === 2) continue; if (b.stop && !n.signal) continue; const z = x.meets.get(w); if (!z) continue;
-      for (let j = x.from.cars.length - 1; j >= 0; j--) { const g = x.from.cars[j] as Car; if (g === c) continue; if (g.plan[0] && g.plan[0] !== x && !g.real) continue; const D = x.from.len - g.s - g.nose; if (D > 110) break; if (g.v < 0.4 && D > 3) break; const t0 = (D + z[0]) / Math.max(g.v, 3.5), t1 = (D + z[1] + g.nose + g.tail) / Math.max(g.v, 3.5), a = when(d + m[0]), e = when(d + m[1] + c.nose + c.tail); if (t0 < e + 1.2 && t1 > a - 0.8) return false; break; }
+      for (let j = x.from.cars.length - 1; j >= 0; j--) { const g = x.from.cars[j] as Car; if (g === c) continue; if (g.plan[0] && g.plan[0] !== x && !g.real) continue; const D = x.from.len - g.s - g.nose; if (D > 110) break; if (g.v < 0.4 && D > 3) break; const t0 = (D + z[0]) / Math.max(g.v, 3.5), t1 = (D + z[1] + g.nose + g.tail) / Math.max(g.v, 3.5), a = when(D0 + m[0]), e = when(D0 + m[1] + c.nose + c.tail); if (t0 < e + 1.2 && t1 > a - 0.8) return false; break; }
     }
-    if (this.short(c, i) && !this.may(c, i + 1, d + w.len + w.to.len, true)) return false;
+    if (this.short(c, i) && !this.may(c, i + 1, D0 + w.len + w.to.len - w.to.hold, true)) return false;
     c.leave.push(w); const h = this.held.get(n); if (h) h.add(c); else this.held.set(n, new Set([c])); return true;
   }
   /** no room to wait between this junction and the next, inside one crossing */
@@ -77,14 +78,14 @@ export class Drivers {
   private idm(c: Car, gap: number, v: number, top: number, up: number) { const s = Math.max(0.1, gap), dv = c.v - v, want = 2 + Math.max(0, c.v * c.gap + (c.v * dv) / (2 * Math.sqrt(up * SOFT))), free = 1 - (c.v / Math.max(0.5, top)) ** 4, q = (want / s) ** 2; return up * (Math.max(-1.5, free) - q); }
   step(dt: number) {
     this.time += dt; for (const c of this.cars) {
-      if (c.real) continue; const p = c.path, up = 1.7 * this.kinds[c.kind].pep, q = p.cars as Car[], me = q.indexOf(c); p.at(c.s, this.o); const top = this.o.v * c.keen; let a = up * (1 - (c.v / Math.max(0.5, top)) ** 4); if (c.v > top) a = Math.max(a, -2.2);
+      if (c.real) continue; if (!c.plan.length && !(c.path instanceof Way) && c.path.len - c.s < LOOK) this.ahead(c); const p = c.path, up = 1.7 * this.kinds[c.kind].pep, q = p.cars as Car[], me = q.indexOf(c); p.at(c.s, this.o); const top = this.o.v * c.keen; let a = up * (1 - (c.v / Math.max(0.5, top)) ** 4); if (c.v > top) a = Math.max(a, -2.2);
       const lead = q[me + 1]; let seen = false; if (lead) { a = Math.min(a, this.idm(c, lead.s - lead.tail - c.s - c.nose, lead.v, top, up)); seen = true; }
       // those who turned off the same lane a moment ago
       if (p instanceof Way && !lead) for (const w of p.from.out) if (w !== p) { const g = w.cars[0] as Car | undefined; if (g && g.s - g.tail < 3 && g.s > c.s) a = Math.min(a, this.idm(c, g.s - g.tail - c.s - c.nose, g.v, top, up)); }
       let d = p.len - c.s; const stop = (c.v * c.v) / (2 * 1.7) + 9; let from = 0, l: Lane | null = p instanceof Way ? p.to : null;
       if (l) { const g = l.cars[0] as Car | undefined; if (g && !seen) { a = Math.min(a, this.idm(c, d + g.s - g.tail - c.nose, g.v, top, up)); seen = true; } a = this.slow(c, a, d, l.v[0] * c.keen); d += l.len; }
       for (; from < c.plan.length && d - c.nose < Math.max(stop, 30); from++) {
-        const w = c.plan[from], line = d - c.nose - 0.7, behind = lead && from === 0 && !(p instanceof Way) && !(lead.plan[0] && lead.leave.includes(lead.plan[0])); if (behind && w.node.arms.length > 2) { this.release(c, w); break; } if (!this.may(c, from, line)) { if (line < stop) { const need = line > 0.3 ? (c.v * c.v) / (2 * line) : c.v > 0.1 ? HARD * 1.6 : 0; if (need > 0) a = Math.min(a, need > SOFT * 0.8 ? -need : this.idm(c, line + 1.4, 0, top, up)); if (line < 0.4) a = Math.min(a, c.v > 0 ? -HARD : 0); if (line < 3 && c.v < 0.3) c.halted += dt; } break; }
+        const w = c.plan[from], line = d - c.nose - 0.7 - w.from.hold, behind = lead && from === 0 && !(p instanceof Way) && !(lead.plan[0] && lead.leave.includes(lead.plan[0])); if (behind && w.node.arms.length > 2) { this.release(c, w); break; } if (!this.may(c, from, line)) { if (line < stop) { const need = line > 0.3 ? (c.v * c.v) / (2 * line) : c.v > 0.1 ? HARD * 1.6 : 0; if (need > 0) a = Math.min(a, need > SOFT * 0.8 ? -need : this.idm(c, line + 1.4, 0, top, up)); if (line < 0.4) a = Math.min(a, c.v > 0 ? -HARD : 0); if (line < 3 && c.v < 0.3) c.halted += dt; } break; }
         a = this.slow(c, a, d, w.v[0] * c.keen); if (!seen) { let g = w.cars[0] as Car | undefined; for (const o of w.from.out) { const h = o.cars[0] as Car | undefined; if (h && o !== w && h.s - h.tail < 3 && (!g || h.s < g.s)) g = h; } if (g) { a = Math.min(a, this.idm(c, d + g.s - g.tail - c.nose, g.v, top, up)); seen = true; } }
         if (!seen) { const g = w.to.cars[0] as Car | undefined; if (g && g !== c) { a = Math.min(a, this.idm(c, d + w.len + g.s - g.tail - c.nose, g.v, top, up)); seen = true; } } d += w.len + w.to.len;
       }
