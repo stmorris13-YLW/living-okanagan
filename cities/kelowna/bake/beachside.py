@@ -21,7 +21,7 @@ def door(k, wall, at, colour=DOOR):
 def shower(k, x, y):
     """an outdoor shower for sandy feet, on its own square of paving"""
     k.block(x - 1, y - 1, x + 1, y + 1, 0, .07, '#a9a49a'); k.tube([(x, y, 0), (x, y, 2.3), (x + .35, y, 2.42), (x + .55, y, 2.3)], .07, STEEL, 6); k.disc(x + .55, y, .15, 2.17, 2.3, STEEL, 8)
-def block(Kit, outline, high, face, doors, wall=BLOCK, top=DARK, roof='flat', rise=0.0, eave=.7, showers=(), hatches=0):
+def block(Kit, outline, high, face, doors, wall=BLOCK, top=DARK, roof='flat', rise=0.0, eave=.7, showers=()):
     """a washroom: solid walls set in under the eaves, a strip of vents, and doors on the long wall that faces nearest to `face`, in degrees from east"""
     def pieces(x, n, g):
         k = Kit(); p = Polygon(outline); w = p.buffer(-eave, join_style='mitre'); at = high - max(rise, .3); f = np.array([math.cos(math.radians(face)), math.sin(math.radians(face))])
@@ -29,11 +29,9 @@ def block(Kit, outline, high, face, doors, wall=BLOCK, top=DARK, roof='flat', ri
         for s in sides(w):
             if s[3] > 1.6: panel(k, s, s[3] / 2, s[3] - .8, at - .62, at - .22, '#33383b', .04)
         k.add(part_solid(p, at, high, roof, rise or None, floor=True, below=0), top)
-        front = max(sides(w), key=lambda s: s[2] @ f * min(s[3], 9)); step = front[3] / (doors + hatches)
-        for i in range(doors + hatches):
-            m = step * (i + .5)
-            if i < doors: door(k, front, m - .3)
-            else: panel(k, front, m, min(2.4, step * .8), 1.05, 2.2, '#2b2f31', .1); panel(k, front, m, min(2.7, step * .9), .95, 1.08, STEEL, .5); panel(k, front, m, min(2.7, step * .9), 2.3, 2.45, '#c8382e', 1.1)
+        front = max(sides(w), key=lambda s: s[2] @ f * min(s[3], 9)); step = front[3] / doors
+        for i in range(doors):
+            door(k, front, step * (i + .5) - .3)
         for a, b in showers: shower(k, a, b)
         return k.set(x, n, g)
     return pieces
@@ -69,7 +67,7 @@ def models(Kit, _m):
         _m('City Park washrooms', -430.6, -248.0, 4, B([(6.7, .1), (.9, 6.6), (-6.7, -.1), (-.9, -6.6)], 4.1, 220, 3, roof='pyramidal', rise=1.3)),
         _m('Hot Sands Beach washrooms', -547.9, -457.3, 4, B([(4.8, -8.9), (-.1, 10.1), (-4.8, 8.9), (.1, -10.1)], 2.9, 14, 5, eave=.45, showers=((-5.6, 3), (-5.2, 1)))),
         _m('Special events washrooms', -493.0, -455.7, 5, B([(17.6, -4.8), (-12.8, 12.9), (-15.4, 3.2), (10.5, -11.8)], 3.4, 60, 7, wall='#c9bda6', eave=.5)),
-        _m('Waterfront Park concession', -170.7, 677.7, 5, B([(11.5, 4.1), (2.1, 10.6), (-3.7, 3.8), (-7.1, 1.1), (-10.8, -.7), (-6.1, -10.6), (-.5, -7.8), (4.1, -4.1)], 6.4, 130, 3, wall='#cfc6b4', top='#5f6b70', rise=.6, eave=.9, hatches=2)),
+        _m('Waterfront Park washrooms', -170.7, 677.7, 5, B([(11.5, 4.1), (2.1, 10.6), (-3.7, 3.8), (-7.1, 1.1), (-10.8, -.7), (-6.1, -10.6), (-.5, -7.8), (4.1, -4.1)], 6.4, 130, 3, wall='#cfc6b4', top='#5f6b70', rise=.6, eave=.9)),
         _m('Gyro Beach washrooms', 381.4, -3576.4, 4, B(rect(14.7, 9.4, 128), 4.4, 218, 6, wall='#e3ddd0', roof='skillion', rise=1.0, eave=1.1, showers=((-7.6, -4.4), (-6.2, -6.2)))),
         _m('Gyro Beach north washrooms', 323.4, -3486.1, 4, B([(5.2, -3.7), (3.8, 4.9), (-5.1, 3.6), (-4.0, -4.8)], 5.6, 7, 3, wall='#c7b79c', roof='pyramidal', rise=2.4)),
         _m('The Apple', 400.0, -3605.6, 4, apple(Kit, rect(6.4, 6.4, 40), 4.4, 220)),
