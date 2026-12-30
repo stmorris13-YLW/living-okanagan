@@ -11,7 +11,7 @@
 | Interfaces | none: documents only |
 | On main | none |
 | Kind | new |
-| Queue item | none: it brings the record of Q001's item in step, and builds nothing |
+| Queue item | none: it brings a record in step, and builds nothing. The request of the user is its authorisation |
 | Authorisation | the user, 30 December 2026: register first; check the criteria of MAP-010 and tell them each one, met or not; if all are met, set MAP-010 to `complete` in the backlog's index row and its own table, correct wording there that is now untrue, and add a file in `docs/changes/`; if any is not met, change nothing and recommend. A draft pull request to main, taken out of draft when its checks pass. Not: its merge, `merge-approved`, closing or reopening an issue, the status or priority of any other item, anything but documents |
 | Session | "MAP-010 backlog status sync", `session_01VtiR9RxmtedgUL8o14vYGo` |
 | Worktree | the session's own container |
