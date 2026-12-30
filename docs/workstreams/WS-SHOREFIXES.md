@@ -19,7 +19,7 @@
 | Depends on | a map release, whoever makes it |
 | Tests | the 14 files of `cities/kelowna/bake/test_*.py` pass; types clean; Kelowna 1377 passed, 2 skipped; the Kelowna build passes. The two new tests fail on the code before. The building, drawn roughly from its model before and after: three doors, no windows. Not done: a bake, so the shore at Kinsmen has not been seen |
 | Next action | the user says whether a pull request is to be opened |
-| Stopped at | `e793e2b` |
+| Stopped at | `7f520c6` |
 | Done | the three fixes in the code of the bake, and two tests |
 | Not done | the map release, and with it, in `cities/kelowna/places/beaches.json`: the card of Kinsmen Beach no longer says that the sand drawn is wrong, nor that the slope of the bed is representative (no bed is drawn without a beach), and its name and kind, a beach, are looked at again; the card of the Waterfront Park washrooms no longer speaks of serving windows. Not before: until then these are true |
 | Reviewed | an agent that built none of it, 30 December 2026, by the code, the City's park outlines and the tiles of an earlier release: both fixes do what they say; what it found is under Defects and Not done |
