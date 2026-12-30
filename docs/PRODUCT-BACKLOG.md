@@ -1,10 +1,10 @@
 # Product backlog
 
-The 67 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
+The 74 enhancements that could take Living Okanagan toward the [product vision](PRODUCT-VISION.md), in seven permanent epics.
 
 **An entry here is not permission to build it.** Work starts only when its row in the [work queue](WORK-QUEUE.md) says `authorised`. The numbers `MAP-001` to `MAP-057` and the epics are permanent: they
-are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes. MAP-058 and MAP-059 came that way on 25 December 2026, MAP-060 to MAP-064 on 29 December. MAP-065 to MAP-067 were proposed on 30 December
-by the agent `world-scout`, from [what other cities have built](OTHER-CITIES.md).
+are never reused, renumbered or given another meaning. A new item takes the next number, with the user's yes. MAP-058 and MAP-059 came that way on 25 December 2026, MAP-060 to MAP-064 on 29 December,
+MAP-068 to MAP-074 on 30 December. MAP-065 to MAP-067 were proposed the same day by the agent `world-scout`, from [what other cities have built](OTHER-CITIES.md).
 
 ## What is written where
 
@@ -86,6 +86,13 @@ row and its own yes, as the [programme](GEOGRAPHIC-PROGRAMME.md#how-regional-wor
 | MAP-065 | Kelowna first, where the towers and the City's survey are; then the other towns | the palette once; then about ten buildings at a time, downtown first |
 | MAP-066 | the whole map | once |
 | MAP-067 | all regions; kokanee where the Province counted them | the panel once, with one source at a time |
+| MAP-068 | the whole valley, where stations stand at several heights | once |
+| MAP-069 | REG-01 to REG-07 | the rule once, tried on one shore; then all beaches that have a card |
+| MAP-070 | the whole map | once |
+| MAP-071 | REG-01 to REG-07, along Okanagan Lake | once, for the whole lake |
+| MAP-072 | all regions | once |
+| MAP-073 | REG-01 to REG-07, first where a source gives the level | once |
+| MAP-074 | all regions | once, after MAP-068 and MAP-069 |
 
 ## Index
 
@@ -225,6 +232,21 @@ Proposed by the agent `world-scout`. MAP-065 belongs to E02 — Geographic compl
 | [MAP-065](#map-065--recognisable-buildings) | Recognisable buildings | P1 | L | assessment first | proposed |
 | [MAP-066](#map-066--when-the-sun-reaches-a-place) | When the sun reaches a place | P2 | M | autonomous | proposed |
 | [MAP-067](#map-067--what-the-season-usually-brings) | What the season usually brings | P2 | M | assessment first | proposed |
+
+### Added on 30 December 2026, from the user's session on local ideas
+
+MAP-068 belongs to E04 — Environmental intelligence, MAP-069 and MAP-074 to E03 — Regional discovery, MAP-070 to E01 — Map experience, MAP-071 and MAP-073 to E06 — Digital twin experiences, MAP-072 to E05 — Infrastructure and mobility.
+Two more ideas of that day, when the sun reaches a place and when the kokanee run, stand in MAP-066 and MAP-067 and are not repeated here.
+
+| ID | Enhancement | Priority | Effort | Suitability | Status |
+|---|---|---|---|---|---|
+| [MAP-068](#map-068--above-the-cloud) | Above the cloud | P2 | L | assessment first | proposed |
+| [MAP-069](#map-069--beaches-by-wind-and-sun) | Beaches by wind and sun | P2 | L | assessment first | proposed |
+| [MAP-070](#map-070--what-am-i-looking-at) | What am I looking at | P2 | M | autonomous | proposed |
+| [MAP-071](#map-071--the-lake-at-other-levels) | The lake at other levels | P2 | L | human decision | proposed |
+| [MAP-072](#map-072--firefighting-aircraft) | Firefighting aircraft | P3 | M | assessment first | proposed |
+| [MAP-073](#map-073--the-ice-age-lake) | The ice-age lake | P3 | L | assessment first | proposed |
+| [MAP-074](#map-074--where-is-it-nice-right-now) | Where is it nice right now | P2 | M | assessment first | proposed |
 
 ## Items
 
@@ -1911,3 +1933,183 @@ Accepted when:
 - "Usually" stands on every entry, and "now" on none
 - No place is given more exactly than a lake, a stretch of shore or a park
 - A week for which nothing is known says so
+
+### MAP-068 — Above the cloud
+
+| Field | Value |
+|---|---|
+| Epic | E04 — Environmental intelligence |
+| Priority and effort | P2, L |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | On a grey winter day, someone in the valley sees that the hills stand in the sun, and about how high the cloud reaches. |
+| Scope | When the instruments show cold air trapped under warm, and an airport reports cloud or fog: a sheet of cloud lying in the valley at an estimated height, with the hills and the ski villages standing out of it, and a line that gives the height as a range and names the instruments it comes from. Off when the instruments do not say so. |
+| Not included | A forecast; a promise of sunshine at any place; advice on driving or on the roads up, which DriveBC gives; smoke, which has other sources; cloud that is not held in the valley. |
+| What exists today | A rule in `cities/kelowna/rules.ts` says in words when it is warmer up high than on the valley floor, and by how much. The land can be tinted by temperature. The sky takes its cloud from the words of the airport nearer to the view, and nothing shows a cloud that ends at a height. Read from the code at `24594ae` on 30 December 2026, not looked at on screen. |
+| Depends on | Hard: none. Soft: MAP-026, MAP-051, MAP-054. Shared: SI-01, SI-03. Data: height of the cloud: no source opened |
+| Data | In use: the stations on the valley floor and on the mountains, the airports of Kelowna and Penticton, and 18 highway cameras to hold the picture against. Leads, not opened: the airports' coded reports, which can give the height of the base of the cloud. No source for its top was found: that is worked out from the stations between floor and summit, and those are few. |
+| Technical | `web/src/engine/weather.ts` draws sheets of cloud and `env.ts` the haze: extend those. The sheet has to meet the hills softly, and look right from below, from inside and from above. The assessment tries the rule on days that are past before anything is drawn. |
+| Existing work | The temperatures between stations are `web/src/live/field.ts`; the rule is `upside-down` and `lid`. |
+| To look at | From downtown, from the edge of the cloud and from the top of Big White, by day and at night, beside a camera picture of the same hour; a day without trapped air; a phone. |
+
+Accepted when:
+
+- The rule was tried on at least ten past days, and what it got wrong is written down
+- The height is given as a range, with "estimated" and its instruments, and never as a promise of sun
+- On two days somebody has looked outdoors or at the cameras, and the difference is written down
+- With too few or too old readings nothing is drawn, and the line says so
+- Time for a picture, before and after, is written down
+
+### MAP-069 — Beaches by wind and sun
+
+| Field | Value |
+|---|---|
+| Epic | E03 — Regional discovery |
+| Priority and effort | P2, L |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | Someone who wants to go to the lake now sees which public beaches are out of the wind, and which still have sun. |
+| Scope | The public beaches of the map in one list and on the map, each with how sheltered it is from the wind of this hour and whether the sun can reach it, both said to be estimated, with the station they come from. Sorted by what one asks for: calm, sun, or near. |
+| Not included | Whether it is safe to swim or to go out by boat; a forecast; a score or a "best beach"; how full a beach is; private shore; water temperature, until a source is found and tested. |
+| What exists today | Cards for public beaches of Kelowna, West Kelowna, Vernon, Coldstream, Lake Country, Peachland, Summerland and Penticton. The wind between the stations is worked out, and less sure with distance. It takes no account of a headland or a hill that shelters a beach. Read from the code at `24594ae` on 30 December 2026, not looked at on screen. |
+| Depends on | Hard: none. Soft: MAP-018, MAP-026, MAP-051. Shared: SI-01, SI-02. Data: water temperature: no source tested |
+| Data | In use: wind from the stations, the ground of the map, the sun. A lead, not opened, as its host is not open here: whether the Water Survey's lake gauges also give the temperature of the water, as a third party's page for the one at Kelowna suggests. |
+| Technical | Shelter could be worked out from how far the wind has come over open water, and from the hills beside the beach: a rule to be written and tried, not a known one. When the sun reaches a place is an item of its own ([MAP-066](#map-066--when-the-sun-reaches-a-place)): use that, do not build it twice. |
+| Existing work | WS-BEACHES holds the beaches of Kelowna and their facts: agree with it first. `web/src/live/field.ts` works out the wind. |
+| To look at | A day of south wind and one of north wind, on both shores of the lake; the list on a phone; a beach far from any station; winter. |
+
+Accepted when:
+
+- The rule for shelter is written where visitors can read it
+- At four beaches, on two windy days, somebody has looked outdoors, and what the rule got wrong is written down
+- A beach too far from a station says "not known"
+- No beach is called best, safe or fit for swimming
+- Private shore is never shown as public
+
+### MAP-070 — What am I looking at
+
+| Field | Value |
+|---|---|
+| Epic | E01 — Map experience |
+| Priority and effort | P2, M |
+| Status | proposed |
+| Suitability | autonomous |
+| Value and outcome | Someone who stands at a viewpoint turns their phone and learns the names of the hills, creeks and communities before them. |
+| Scope | From the visitor's own position, or from any spot they point at: the view from eye height in the direction the phone points, with the names of what can be seen, and without those that a ridge hides. On a computer, and where the phone gives no direction, one turns the view by hand. |
+| Not included | The phone's camera picture with names laid over it; keeping or sending the position or the direction; routes; names of places on reserve land that are not on the map already (PD-13). |
+| What exists today | "Where am I" shows the visitor's position and lists what is near, whether or not it can be seen. Names of peaks, lakes, creeks and communities are on the map. "Look the same way" stands one where a highway camera stands. Nothing reads which way a phone points. Read from the code at `24594ae` on 30 December 2026, not looked at on screen. |
+| Depends on | Hard: none. Soft: MAP-059, MAP-061. Shared: SI-01 |
+| Data | None new. The ground is out by several metres in places, and trees and buildings hide more than it does. Hills beyond the edge of the map are missing, and have to be said to be. |
+| Technical | A name is seen if the line from the eye to its top clears the ground between: heights are in the page already. An iPhone gives its direction only after it is asked, on a press. A phone's compass can be out by many degrees near metal, so a drag sets it right. |
+| Existing work | `web/src/ui/locate.ts` for the position, `web/src/ui/labels.ts` for names. |
+| To look at | Knox Mountain, the bridge, Munson Mountain and Big White; a real iPhone and a real Android phone, outdoors; permission refused; at night. |
+
+Accepted when:
+
+- From three viewpoints somebody has held the names against what they saw, and the faults are written down
+- A hill behind a ridge is not named
+- Position and direction never reach the server, the page's address or a shared link, and a test holds that
+- It works by hand where the phone gives no direction or the visitor says no
+- Tried on a real iPhone and a real Android phone
+
+### MAP-071 — The lake at other levels
+
+| Field | Value |
+|---|---|
+| Epic | E06 — Digital twin experiences |
+| Priority and effort | P2, L |
+| Status | proposed |
+| Suitability | human decision |
+| Value and outcome | People see how much the lake rises and falls, and what the high water of 2017 meant along the shore. |
+| Scope | A slider for Okanagan Lake between its lowest and its highest day of record, with marks for today, the full lake and 7 June 2017, and the level written beside it. The shore and the beaches follow. Marked as another level for as long as it is on. |
+| Not included | A flood map, a forecast, or levels above the highest of record; an answer for a property or an address; insurance or evacuation; the creeks (MAP-038); studies of the future (MAP-048). |
+| What exists today | Okanagan Lake stands as high as its gauge says, and nobody can move it. [The assessment](LAKES-ASSESSMENT.md) tried its levels of record: at 343.25 m the map puts 779 ha of land under water, about 440 of it by mistake at Penticton, and of 350 places tried elsewhere only 41 in 100 lie that low in the laser survey. **Shown today, it would mislead.** |
+| Depends on | Hard: MAP-014, MAP-051. Soft: MAP-042, MAP-058. Shared: SI-04, SI-09. Data: pictures or outlines of the high water of 2017: not looked for. Decisions: PD-06 |
+| Data | In use: the gauge at Kelowna, whose zero is known, and its records: 341.19 m on 16 April 1974 and 343.25 m on 7 June 2017. The Province gives 342.48 m as the [full lake](https://news.gov.bc.ca/factsheets/factsheet-okanagan-lake-regulation-system), read in a search extract and not opened. To hold the map against: what the water reached in 2017, a lead. |
+| Technical | The level is one number, `uTide`, so moving the water is easy. The shore is the work: the map covers all ground below the level, whether or not water could get there. Skaha Lake has the same number today. |
+| Existing work | Steps for the shore and for Skaha Lake are in [LAKES-ASSESSMENT.md](LAKES-ASSESSMENT.md). |
+| To look at | City Park, Gellatly, the flat of Penticton and a steep shore, at the lowest, the full and the highest level; a phone. |
+
+Accepted when:
+
+- The user has decided whether it is shown, and in what words (PD-06)
+- At 343.25 m the land under water was held against the laser survey, and what is still wrong is written down
+- Land that water could not reach stays dry
+- It says for as long as it is on that this is not the lake today, and official flood information is linked
+- No answer is given for an address
+
+### MAP-072 — Firefighting aircraft
+
+| Field | Value |
+|---|---|
+| Epic | E05 — Infrastructure and mobility |
+| Priority and effort | P3, M |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | In a fire summer people recognise the aircraft they see over the lake, and understand what it is doing. |
+| Scope | Shapes of their own for the kinds that fight fires here, above all the small amphibious ones that fill up on the lake and the large tankers of Penticton's base; and a card that says what the kind is and what it carries. Where an aircraft flies low along the water, "may be filling up". |
+| Not included | How a fire is being fought; where water was dropped, which no feed says; aircraft that the privacy rule hides; notices or alarms; anything that brings people or boats closer. |
+| What exists today | Live aircraft, drawn by class. The small amphibious kind, the Air Tractor 802, is in none of the classes, so it is drawn by its size alone; a Dash 8 tanker is drawn as an airliner. Aircraft of governments and helicopters whose owner is not known are held back. Read from the code at `24594ae` on 30 December 2026, not looked at on screen. |
+| Depends on | Hard: none. Soft: MAP-003, MAP-051. Data: whether they are heard at all: not known before the fire season |
+| Data | The live aircraft feed, in use. **Not known**: whether these aircraft are in it, and whether it hears them low between the hills. The Province describes [the amphibious ones](https://news.gov.bc.ca/releases/2014FLNR0106-000909): 3,025 litres in 12 to 15 seconds. That was read in a search extract, not opened. |
+| Technical | First count, over a week with fires, which of them the feed gives and how low it follows them: about June 2027 at the earliest. Only then the shapes, in `web/src/live/aircraft.ts` and `models.ts`. They would serve other cities too. |
+| Existing work | Classes of aircraft in `web/src/live/aircraft.ts`; what is held back in `server/src/adapters/air/_privacy.ts`. |
+| To look at | Each shape beside the airliner and the light aircraft; one low over the lake; a phone. |
+
+Accepted when:
+
+- A count from a week with fires shows that the feed has them, or the item is put off with that reason
+- The privacy rule holds back all that it did before, and its tests pass
+- Filling up is said as "may be", and a drop is never claimed
+- The card links to the BC Wildfire Service, and says to keep clear
+
+### MAP-073 — The ice-age lake
+
+| Field | Value |
+|---|---|
+| Epic | E06 — Digital twin experiences |
+| Priority and effort | P3, L |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | People see why the silt bluffs and the benches with their vineyards are where they are: they were the bed of a lake that stood far above this one. |
+| Scope | The valley filled to a level of the lake that the melting ice left, said to be a reconstruction, with a few places to look at, such as the bluffs of Penticton and the Naramata Bench, and a short text with its sources. One press leads there and back. |
+| Not included | The advance and retreat of the ice year by year; more than one or two levels; a level without a source; how the land has tilted since, unless a source gives it; what the land and the water mean to the syilx Okanagan people, before PD-09 is answered. |
+| What exists today | The rock of six hills has a line on its card. Nothing tells of the ice. [The assessment](GEOLOGY-ASSESSMENT.md) found no source for what the ice left that is both open and tested. |
+| Depends on | Hard: MAP-051. Soft: MAP-016, MAP-047. Shared: SI-09. Data: level, age and extent of the lake: no source opened |
+| Data | **The deciding question**: a published level for the lake, with its place and age. Leads: a federal map of the young sediments of Kelowna, whose terms were not read, and studies of the glacial lake. The Province's layer is "Access Only" and not to be used. |
+| Technical | The water can be lifted as for another level of the lake (MAP-071), only much higher. Ground, towns and trees would stand under it: whether they are hidden, or seen through the water, is for the assessment. The old shore was not level with today's, as the land has risen since; how much is for the source to say. |
+| Existing work | None. Shares the way to move the water with MAP-071; whichever comes first builds it. |
+| To look at | From above the lake, from the Naramata Bench and from the bluffs; beside today; a phone. |
+
+Accepted when:
+
+- Level, age and extent each name a published source that was opened
+- It says "reconstruction" for as long as it is on, and cannot be taken for a flood
+- The user has seen the text and the first picture, and agreed them
+- Leaving it brings back the lake of today
+
+### MAP-074 — Where is it nice right now
+
+| Field | Value |
+|---|---|
+| Epic | E03 — Regional discovery |
+| Priority and effort | P2, M |
+| Status | proposed |
+| Suitability | assessment first |
+| Value and outcome | Someone with a free afternoon presses one button, and sees where in the valley it is sunny, calm or above the cloud at this hour. |
+| Scope | One button that asks what one is after, such as sun, no wind or snow, and lights up the places where the conditions of the hour fit, each with its reasons and how old the readings are. In winter that may be a hill above the cloud, in summer a calm beach that still has sun. |
+| Not included | Forecasts; routes, travel times and plans for a day, which the [vision](PRODUCT-VISION.md#in-scope-and-not) leaves out; a ranking or a score; sponsored places; advice on safety or on the roads. |
+| What exists today | The conditions of the hour are in one panel, by instrument and not by place; two or three places can be compared. The visitor has to know which places to ask about. Read from the code at `24594ae` on 30 December 2026, not looked at on screen. |
+| Depends on | Hard: MAP-068, MAP-069. Soft: MAP-026, MAP-051. Shared: SI-01 |
+| Data | None new: what MAP-068 and MAP-069 work out, the snow by height, and the places that have a card. |
+| Technical | A view over what the two others give, not a third way to work it out. When the sun reaches a place is an item of its own ([MAP-066](#map-066--when-the-sun-reaches-a-place)). A place too far from an instrument is left out, and the page says so. |
+| Existing work | The Instruments panel, `web/src/ui/conditions.ts`. |
+| To look at | A grey day in January, a windy day in July, a day when nothing fits; a phone. |
+
+Accepted when:
+
+- Each place that lights up gives its reasons, with source and age
+- When nothing fits, or too little is known, it says so
+- No place is called best, and the rule is written where visitors can read it
+- On three days somebody has gone to look at two of the places, and what was wrong is written down
+- It gives no route and no travel time

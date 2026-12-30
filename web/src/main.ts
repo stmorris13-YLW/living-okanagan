@@ -20,7 +20,7 @@ import { setRecords } from './live/trust.ts';
 import { ofThing } from './live/thing-trust.ts';
 import { byDay, Golf } from './live/golf.ts';
 import { pick } from './ui/pick.ts';
-import { CityTrees } from './live/citytrees.ts';
+import { CityTrees, pressed } from './live/citytrees.ts';
 import { treeUniforms } from './engine/trees.ts';
 import { App, VIEWS, type Poi } from './ui/app.ts';
 import { Clock } from './ui/clock.ts';
@@ -239,9 +239,14 @@ canvas.addEventListener('pointermove', (e) => { if (e.buttons || scout.on || per
 /** The place with a card whose name is written under the pointer, or near it: a finger is given more room. Names are the last thing asked about, after whatever stands there. */
 const told = (p: Place) => cardFor(app.poi, p.n, p.x, p.z) ?? (p.cls === 'peak' ? app.poi.find((q) => q.of && q.n === p.n && q.x === p.x && q.z === p.z)?.of : null) ?? app.lakeAt(p.n, p.x, p.z), named = (x: number, y: number) => { const p = labels.at(x, y, matchMedia('(pointer: coarse)').matches ? 15 : 5, (q) => !!told(q)); return p && told(p); };
 canvas.addEventListener('pointermove', (e) => { if (!e.buttons && !scout.on) canvas.classList.toggle('named', !!named(...at(e))); });
-canvas.addEventListener('click', (e) => { if (scout.on) return; if (!en.rig.wasDrag && locate?.hit(...at(e), matchMedia('(pointer: coarse)').matches ? 22 : 15)) locate.openList(); else if (!en.rig.wasDrag) { const tap = () => app.tap(e.clientX, e.clientY, en.city.ground(en.rig.ray(e.clientX, e.clientY)), () => choose(e)), run = ++pressed, t = treesAt(e), wait = t && cityTrees!.want(t.g, t.ray.direction); if (!wait) tap(); else void Promise.race([wait, new Promise((r) => setTimeout(r, 1200))]).then(() => { if (run === pressed) tap(); }); } });
-/** What a press opens where things lie over one another: the order is in ui/pick.ts. Close to the ground, the first press in a square of the city's trees waits a moment for their list, and never long. */
-const cityTrees = CITY.treelist ? new CityTrees() : null; let pressed = 0;
+canvas.addEventListener('click', (e) => { if (scout.on) return; if (!en.rig.wasDrag && locate?.hit(...at(e), matchMedia('(pointer: coarse)').matches ? 22 : 15)) locate.openList(); else if (!en.rig.wasDrag) {
+  const run = ++presses, covered = app.covers, t = treesAt(e), tree = () => { const q = treesAt(e); return !!q && !!cityTrees!.hit(q.ray.origin, q.ray.direction, q.g, (a, b) => en.city.height(a, b), treeUniforms.uCut.value); };
+  // what the visitor is at: from the press on, but for the selection, which the press itself may take away; that from when the page says that it is looking
+  const at0 = () => JSON.stringify([en.rig.goal, app.doing().split('|').slice(0, 3), measure?.on, scout.on]), was = at0(); let doing: string | null = null;
+  void pressed(t && cityTrees!.want(t.g, t.ray.direction), { open: () => app.tap(e.clientX, e.clientY, en.city.ground(en.rig.ray(e.clientX, e.clientY)), () => choose(e)), empty: () => !app.sel && !covered /* it only put a panel away */, still: () => run === presses && (doing === null || (doing === app.doing() && was === at0())), found: tree, looking: () => { if (was !== at0()) { presses++; return; } doing = app.doing(); app.say('Looking up the trees here'); }, none: () => { const q = treesAt(e); app.say(q && cityTrees!.knows(q.g, q.ray.direction) ? 'No tree found here' : 'The list of trees could not be had'); } });
+} });
+/** What a press opens where things lie over one another: the order is in ui/pick.ts. Close to the ground, the first press in a square of the city's trees waits a moment for their list, and tries again if it comes late (live/citytrees.ts). */
+const cityTrees = CITY.treelist ? new CityTrees() : null; let presses = 0;
 const treesAt = (e: MouseEvent) => { if (!cityTrees || !layer('trees')?.on || en.mpp > 0.8) return null; const ray = en.rig.ray(e.clientX, e.clientY), g = en.city.ground(ray); return g && { ray, g }; };
 const choose = (e: MouseEvent) => {
   const [x, y] = at(e), covers = app.covers; if (covers) app.close(); const ray = en.mpp < 5 ? en.rig.ray(e.clientX, e.clientY) : null, ground = () => en.city.ground(en.rig.ray(e.clientX, e.clientY));
