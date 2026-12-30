@@ -29,7 +29,7 @@ What each "finds" is what the page showed on 29 December 2026, looking from the 
 | 17 | `1435 water street` | an address | **Water Street** · street; the number is not known | *the number is not known:* 1. Water Street (Street · Downtown Kelowna) |
 | 18 | `lake country` | a town | **Lake Country** · town | 1. Lake Country (Town); 2. Lake Country Farmers Market (Farmers market); 3. Vernon Creek, Lake Country (Lakes, rivers & creeks) |
 | 19 | `okanagan lake` | a lake | **Okanagan Lake** · water | 1. Okanagan Lake (Water); 2. Okanagan Lake at Kelowna (Lakes, rivers & creeks); 3. Okanagan Lake Provincial Park (Nature reserve · near Peachland) |
-| 20 | `mission creek` | a creek | **Mission Creek** · water | 1. Mission Creek (Water); 2. Mission Creek, East Kelowna (Lakes, rivers & creeks); 3. Mission Creek Greenway (Trail, 1997 and 2005 · Benvoulin) |
+| 20 | `mission creek` | a creek | **Mission Creek** · water | 1. Mission Creek (Water); 2. Mission Creek, East Kelowna (Lakes, rivers & creeks); 3. Mission Creek Greenway (Trail, 1998 and 2005 · Benvoulin) |
 | 21 | `knox mountain` | a mountain | **Knox Mountain** · mountain | 1. Knox Mountain (Mountain); 2. Knox Mountain Hill Climb (Motor race, each May); 3. Knox Mountain Disc Golf Course (Disc golf course) |
 | 22 | `gyro beach` | a beach people call by half its name | **Boyce-Gyro Beach Park** · beach and park | 1. Boyce-Gyro Beach Park (Beach and park); 2. Gyro Beach zipline (Zipline); 3. Gyro Beach washrooms (Washrooms) |
 | 23 | `city park` | a park | **City Park** · park | 1. City Park (Park); 2. City Park playground (Playground); 3. City Park Skatepark (Skatepark) |

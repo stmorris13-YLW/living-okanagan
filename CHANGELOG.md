@@ -4,6 +4,12 @@
 
 Called Living Kelowna until 23 December 2026. The old address, living-kelowna.onrender.com, sends visitors on to the new one.
 
+### Hairlines across roads (29 December 2026, shows from the next map release)
+
+- **Thin lines no longer cut across roads on slopes.** Where one piece of a road was cut to follow the ground and the piece beside it was not, the two came
+  apart along their edge, by up to a metre in the hills, and the pavement or the grass below showed through. They share the same corners now.
+- **Engine, for any city** with `lay` or `ease` in its `bake.json`. For Kelowna it adds about 0.3% to the map.
+
 ### Play parks (29 December 2026)
 
 - **Play parks**: a layer with 38 playgrounds of Kelowna. 15 have a list of what stands in them, with its sources; the others say that none was found. Each tells how much shade there is on a July day, how level it is, and how far water, street, toilets and parking are,
@@ -11,6 +17,11 @@ Called Living Kelowna until 23 December 2026. The old address, living-kelowna.on
 - **Look round the playground**: for 13 of them the pieces are drawn, from the tractor of Rutland Centennial Park to the Ogopogo of Parkinson, and the camera comes down among them, piece by piece, by the light of a July day or of now. Where each stands and what it looks like is
   our own reading, and the page says so.
 - **Engine, for any city:** `static/city/play.json`. Without it a city looks as before. The camera can come closer than it did, where it is asked to.
+
+### Sources for landmarks in four more areas (29 December 2026)
+
+- **35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley name a source.**
+- **Three cards are put right by them**: the first phase of the Mission Creek Greenway was completed in 1998, not 1997; Bertram Creek's beaches are pebbly; Gyro Beach has a second zipline, over the water.
 
 ### Sources for landmarks downtown (29 December 2026)
 

@@ -90,6 +90,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q079 | The small phone faults still open | MAP-008 | implementation | review | authorised by the user, 29 December 2026: faults 7, 8, 11 and 13 in docs/PHONE-FAULTS.md, checked first; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
 | Q080 | The creek and its watershed, on river gauge cards | MAP-028 | implementation | review | authorised by the user, 29 December 2026: the creek and the size of its watershed on river gauge cards (docs/WATERSHEDS-ASSESSMENT.md, step 3); merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
 | Q081 | Water quality of the lakes | MAP-029 | implementation | review | authorised by the user, 29 December 2026: the Province's results tested first, then a card for each of the five lakes only if they hold up (docs/WATER-QUALITY-ASSESSMENT.md); links to the yearly reports if the host is not approved. The user approved the host coms.api.gov.bc.ca the same day; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` | nothing |
+| Q082 | Sources for the landmarks of the beaches, Pandosy, the Mission and Kettle Valley | MAP-064 | implementation | review | authorised by the user, 29 December 2026: the third part of MAP-064, the sources found for 35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley, and three cards corrected by them; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/four-areas-sources` | Q071 |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -1661,6 +1662,24 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 29 December 2026: the Province's results tested first, then a card for each of the five lakes only if they hold up (docs/WATER-QUALITY-ASSESSMENT.md); links to the yearly reports if the host is not approved. The user approved the host coms.api.gov.bc.ca the same day; merging main into this branch and one pull request when the ten are done and reviewed; no merge to main, no map release; branch `claude/trusting-feynman-p1z7rt` |
 | Accepted when | the test is written down before any card; every value on a card has its place, date, depth and unit |
 | Handover | the entry of WS-REACH |
+
+### Q082
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-064 |
+| Objective | Whoever opens the card of a landmark in these four areas learns where its facts come from |
+| Outcome | a page named on each card for which one was read that bears it out, cards corrected where the page says otherwise, and a list of the others with where to look |
+| Priority | P2 |
+| Depends on | Q071 |
+| Workstreams | WS-FOURAREAS. WS-BEACHES, WS-PANDOSY, WS-MISSION and WS-KETTLE are paused and change none of these files. The ten numbers before this one are on `claude/trusting-feynman-p1z7rt` |
+| Before starting | fetch; look at the branches that change `cities/kelowna/places/` |
+| Mode | implementation |
+| State | review |
+| Readiness | no hard dependency is open |
+| Authorisation | authorised by the user, 29 December 2026: the third part of MAP-064, the sources found for 35 landmarks of the beaches, Pandosy, the Mission and Kettle Valley, and three cards corrected by them; on a new branch, to be asked again before any pull request; no merge, no map release; branch `claude/four-areas-sources` |
+| Accepted when | the criteria of MAP-064 are met for the 59: named, or on the list of those not found |
+| Handover | the entry of WS-FOURAREAS, and [LANDMARK-SOURCES.md](LANDMARK-SOURCES.md) |
 
 ## Conflicts found, for the user to settle
 
