@@ -55,14 +55,14 @@ The City's site and that of the Kelowna Museums turn automated reading down, so 
 | Rutland Centennial Hall | <https://www.rutlandparksociety.com/> | that the Rutland Park Society runs it, and what is held there. The site first asks for a check that stops automated reading |
 | Kelowna City Hall | none found | a page of the City that names the building |
 
-The other 24, looked for on 29 December 2026. A page that only says that a park has washrooms was not named for one building of them.
+The other 24, looked for on 29 December 2026. A page that only says that a park has washrooms was not named for one building of them. The addresses of the City come from a search: nobody here has opened them, and one given before, node/571122, was gone when the user tried it on 30 December 2026.
 
 | Landmark | To open | What to look for |
 |---|---|---|
-| Sutherland Bay Beach and its washrooms, Kinsmen Beach | <https://www.kelowna.ca/parks-recreation/find-parks-beaches/parks-beaches> | what each has. For Kinsmen, [Okanagan Family Fun](https://okanaganfamilyfun.com/business/kinsmen-park-kelowna/) says that there is no sandy beach; the card speaks of a band of sand |
-| Washrooms of Hot Sands Beach, City Park, Gyro Beach, Rotary Beach, Sarsons Beach and Bertram Creek, and the Waterfront Park concession | <https://www.kelowna.ca/node/571122> | which building, and when it is open |
+| Sutherland Bay Beach and its washrooms, Kinsmen Beach | <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/sutherland-bay-park>, <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/kinsmen-park> | what each has. For Kinsmen, [Okanagan Family Fun](https://okanaganfamilyfun.com/business/kinsmen-park-kelowna/) says that there is no sandy beach; the card speaks of a band of sand |
+| Washrooms of Hot Sands Beach, City Park, Gyro Beach, Rotary Beach, Sarsons Beach and Bertram Creek, and the Waterfront Park concession | <https://www.kelowna.ca/our-community/news-events/news/winter-closures-seasonal-hours-begin-kelowna%E2%80%99s-parks-next-week-0> | which building, and when it is open |
 | Special events washrooms | <https://www.kelowna.ca/sites/files/1/docs/parks-rec/city_park_rental.pdf> | that they are there |
-| Gyro Beach north washrooms, The Apple | <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/boyce-gyro-beach-park> | both. For The Apple there is only a visitor's page of 2013 |
+| Gyro Beach north washrooms, The Apple | <https://www.kelowna.ca/sites/files/1/docs/business/concession-opportunities/waterfront20gyro20city20park20concession20bid202017.pdf> for The Apple and the Waterfront Park concession; for the north washrooms none found | both. For The Apple there is only a visitor's page of 2013 |
 | Jewel Park play train | <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/jewell-park> | the train, and how the park is spelled |
 | Curlew Park playground | <https://www.kelowna.ca/parks-recreation/parks-beaches/parks-beaches-listing/curlew-park> | the playground |
 | SOPA Square | <https://www.hdrinc.com/ca/node/6533> | the building |
