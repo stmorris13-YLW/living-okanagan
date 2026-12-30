@@ -465,10 +465,11 @@ def skirt_edges(mesh, g, bx, hf, depth, mat, lakes=(), reach=.5, cell=None, alon
             if r is not p.exterior: c = c[::-1]
             m = (c[1:] + c[:-1]) / 2; e = 0.02
             on = (abs(m[:, 0] - x0) < e) | (abs(m[:, 0] - x1) < e) | (abs(m[:, 1] - n0) < e) | (abs(m[:, 1] - n1) < e)
-            if along is not None: on |= shapely.distance(along, shapely.points(m)) > .05
             k = np.where(~on)[0]
             if not len(k): continue
             a, b = c[k], c[k + 1]
+            if along is not None: a, b = beach.upon(a, b, along)
+            if not len(a): continue
             if cut is not None: a, b = cut(a, b)
             if len(lakes): a, b = bent(a, b, ~np.isnan(banks.beside(a, b, lakes, reach)), cell); at = banks.beside(a, b, lakes, reach)
             else: a, b = bent(a, b) if RUNS else (a, b); at = np.full(len(a), np.nan)
@@ -551,9 +552,7 @@ def ground_tile(tx, ty):
     for q, k in beds: drape(base, q, cells, ct, MAT['beach'], low, rnd=k, halve=fine_g)
     cut_ = SHORE.cut if SHORE is not None else None; walls = lambda g, f, on=None: skirt_edges(base, g, bx, f, 7, MAT['seawall'], known_lakes(wt), along=on, cut=cut_)
     if beds and SHORE.stood.intersects(bx):      # ground on a wall beside the bed of a beach: the outer edge of each at its own height, and a wall between the two, down to that bed
-        bank, floor_ = land.boundary, shapely.union_all([q for q, _ in beds]).boundary; walls(dry, height, bank); walls(dry, low, shapely.difference(floor_, bank.buffer(.1)))
-        foot = shapely.intersection(shapely.intersection(bank, floor_.buffer(.1)), SHORE.stood.buffer(1))
-        if not foot.is_empty: walls(land, height, foot)
+        bank, rim, foot = beach.rims(land, [q for q, _ in beds], SHORE.stood); walls(dry, height, bank); walls(dry, low, rim); walls(land, height, foot)
     else: walls(dry, height)
     if sandy:      # the shallows: the same bed again, for the water that lies over it, and as much of the beach as it may come up
         wash = shapely.intersection(shapely.intersection(SHORE.own.simplify(1.0).buffer(16, quad_segs=4), bx), land)

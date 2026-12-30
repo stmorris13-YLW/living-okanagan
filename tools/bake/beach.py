@@ -38,6 +38,22 @@ def shoreline(sand, lake, reach=9.0):
 def joined(sand, lake, but=(), reach=7.0):
     """what lies between a beach and the water where the map leaves a gap between them, less what else is known to be there"""
     loc = shapely.intersection(lake, sand.envelope.buffer(40)); u = shapely.union(sand, loc).buffer(reach).buffer(-reach); g = shapely.intersection(u, sand.buffer(reach + 2)).difference(loc).difference(sand); return (shapely.difference(g, shapely.union_all(list(but))) if len(but) else g).buffer(0)
+def upon(a, b, line, near=.05):
+    """what of the edges a to b lies on a line, cut where the line begins and ends: an edge of the shore may run on past the end of a beach's bed"""
+    A, B = [np.zeros((0, 2))], [np.zeros((0, 2))]
+    if line is None or line.is_empty: return A[0], B[0]
+    ends = shapely.get_coordinates(line)
+    for p, q in zip(np.asarray(a, 'f8'), np.asarray(b, 'f8')):
+        d = q - p; l = d @ d
+        if l < 1e-12: continue
+        t = (ends - p) @ d / l; t = t[(np.hypot(*(p + d * t[:, None] - ends).T) < near) & (t > 0) & (t < 1)]; t = np.unique(np.r_[0, t, 1]); r = p + d * t[:, None]; r[-1] = q
+        k = shapely.distance(line, shapely.points((r[1:] + r[:-1]) / 2)) < near; A.append(r[:-1][k]); B.append(r[1:][k])
+    return np.concatenate(A), np.concatenate(B)
+def rims(land, beds, stood):
+    """where walls go round a piece of ground and the beds beside it, if part of it stands on a wall: (the edge of the ground, at the ground's height;
+    the outer edge of the beds, at theirs; and where the two meet by `stood`, for a wall from the ground down to the bed)"""
+    bank, floor = land.boundary, shapely.union_all(list(beds)).boundary
+    return bank, shapely.difference(floor, bank.buffer(.1)), shapely.intersection(shapely.intersection(bank, floor.buffer(.1)), stood.buffer(1))
 def under(sands, lake):
     """the bed out from the beaches, as far as it is drawn"""
     if not sands: return Polygon()

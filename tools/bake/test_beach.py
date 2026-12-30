@@ -48,6 +48,22 @@ def test_a_wall_follows_every_bend_of_the_ground():
     assert off(m + [.1, .1], m + [31., 31.2]) > .5 and off(c, d) <= 1 / 32, 'not cut where a square is folded'
     assert (p[1:] == q[:-1]).all(1).sum() == len(p) - 1 and (p[0] == a[0]).all() and (q[-1] == b[-1]).all(), 'a hole in the wall'
 
+def test_the_lawn_passes_into_a_beach_that_touches_it():
+    f = B.Fine([SAND], LAKE, LEVEL, lambda boxes: [], np.full((40, 40), 103.0), -625.0, -625.0, 31.25); before = f.z.copy(); f.stand(box(0, -300, 90, -60), LAKE, lambda x, n: np.full(x.shape, 106.0))
+    old = lambda x, n: f(x, n, f.bed_); x, n = np.meshgrid(np.linspace(1, 24, 12), np.linspace(-59, 59, 30)); assert abs(f(x, n) - old(x, n)).max() < .2, 'the sand rose with the lawn'
+    assert (f.bed_[:len(before)] == before).all() and at(f, 20, -90) > 105.9 and f.stood.contains(shapely.Point(20, -90)) and f.close(box(10, -290, 11, -280))
+    x = [at(f, 20, n) for n in np.arange(-90, -58, 1.0)]; assert abs(np.diff(x)).max() < .5, 'a step in the lawn'
+def test_a_square_folded_in_the_bed_alone_is_drawn_in_two():
+    f, _ = walled(); c = np.array([[3.], [-200.]]); k = f.at[f.cell(*c)[3][0], f.cell(*c)[2][0]]; n = len(f.squares(-500, -500, 1000)); f.bed_ = f.bed_.copy(); f.bed_[k, 4, 4] += 1; assert len(f.squares(-500, -500, 1000)) > n
+def test_walls_go_all_the_way_round_and_no_further():
+    """ground on 100 m of shore, a bed beside part of it whose ends are no corner of the shore's: no hole, nothing twice"""
+    land, stood = box(0, 0, 50, 100), box(0, 0, 45, 100); ring = lambda g: (lambda c: (c[:-1], c[1:]))(shapely.get_coordinates(g)); size = lambda p: np.hypot(*(p[1] - p[0]).T).sum()
+    for a, b in ((0, 40), (0, 60), (30, 70)):
+        bed = box(-40, a, 0, b); dry = shapely.union_all([land, bed]); bank, rim, foot = B.rims(land, [bed], stood); up, low, mid = B.upon(*ring(dry), bank), B.upon(*ring(dry), rim), B.upon(*ring(land), foot)
+        assert abs(size(up) + size(low) - dry.length) < .3 and abs(size(low) - (80 + b - a)) < .3, 'the outline'; assert abs(size(mid) - (b - a)) < .3, ('from the ground down to the bed', a, b, size(mid))
+        assert abs(np.concatenate(mid)[:, 0]).max() < .11
+    assert not len(B.upon(*ring(land), shapely.LineString())[0]), 'no line is not every line'
+
 def test_a_tile_is_cut_into_squares_once():
     f = fine(); q = f.squares(-500, -500, 1000); assert abs(shapely.area(q).sum() - 1e6) < 1 and abs(shapely.union_all(q).area - 1e6) < 1
     n = 1024 + 63 * int((f.at[4:36, 4:36] >= 0).sum()); assert n < len(q) <= n + 64 * len(f.z) and (shapely.get_num_coordinates(q) == 5).all() and f.close(box(-50, -50, 50, 50)) and not f.close(box(300, 300, 400, 400))
