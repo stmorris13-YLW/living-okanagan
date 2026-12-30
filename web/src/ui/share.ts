@@ -7,10 +7,11 @@ import type { App } from './app.ts';
 import type { Clock } from './clock.ts';
 import { h, svg } from './dom.ts';
 import { readLink, readSpot, readStop, spot, stop, writeLink, type Link } from './link.ts';
+import { WATER } from '../live/lakes.ts';
 import { byId, fold, idOf, lasts, type Thing } from './search.ts';
 
 type Building = { id: string; name: string; x: number; z: number; top: number; base: number };
-interface Around { en: Engine; live: Live; clock: Clock; tours: Tours; /** the building that stands at a point, where its tile is here */ built: (x: number, z: number) => Building | null; /** settled when all that stands still has a name */ named: Promise<unknown>; /** the view an address may have in place of this one, which would else tell where the visitor is (locate.ts) */ told?: (p: Pose) => Pose; /** what has the page to itself gives it back, with its light, before a link is opened over it */ clear?: () => void }
+interface Around { en: Engine; live: Live; clock: Clock; tours: Tours; /** the building that stands at a point, where its tile is here */ built: (x: number, z: number) => Building | null; /** settled when all that stands still has a name */ named: Promise<unknown>; /** fetches the things of a sort that come only when they are needed: bus stops, creeks. False when they could not be had */ late?: (sort: string) => Promise<boolean>; /** the view an address may have in place of this one, which would else tell where the visitor is (locate.ts) */ told?: (p: Pose) => Pose; /** what has the page to itself gives it back, with its light, before a link is opened over it */ clear?: () => void }
 const X = 'M6 6l12 12M18 6L6 18', wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), /** the loading screen or the notice still lies over the page */ veiled = () => !!document.querySelector('.boot,.veil');
 /** how long to look for what a link names, in ms: at the longest, and for a live thing once the feeds have answered */
 const LONG = 45e3, FEEDS = 10e3;
@@ -42,13 +43,13 @@ export class Share {
   private mine() { return h('button', { class: 'mine', onclick: () => { lendLayers(null); this.app.layersShown(); this.say('These are your own layers again.', 5e3); } }, 'Show my layers'); }
   private async seek(id: string, run: number) {
     const { live, en } = this.o, t0 = performance.now(), since = (t: number) => performance.now() - t, feed = id.startsWith('live:'), house = id.startsWith('building:'); let up = 0;
-    if (!feed && !house) await Promise.race([this.o.named, wait(LONG)]);
+    let missed = false; if (!feed && !house) await Promise.race([this.o.named.then(async () => { missed = (await this.o.late?.(id.split(':')[0])) === false; }), wait(LONG)]);
     for (;;) {
       if (run !== this.run) return; if (this.app.busy) { this.opened = null; return; }   // the visitor has begun with something else
       const go = this.find(id); if (go) { go(); this.opened = this.app.sel; return; }
       if (live.connected) up ||= performance.now(); if ((!feed && !house) || since(t0) > LONG || (feed && up && since(up) > FEEDS) || (house && en.city.loadedOnce && !en.city.pending && since(t0) > FEEDS)) break; await wait(300);
     }
-    this.opened = this.app.sel; while (veiled()) await wait(400); if (run !== this.run) return; const others = lentOthers(); this.told ||= others; this.say('What this link was sent with could not be found on the map now. This is the view it was sent with.', others ? 0 : 20e3, others ? this.mine() : undefined); if (others) await this.whileLent(run);
+    this.opened = this.app.sel; while (veiled()) await wait(400); if (run !== this.run) return; const others = lentOthers(); this.told ||= others; this.say((missed ? 'What this link was sent with could not be fetched. Open the link again in a moment.' : 'What this link was sent with could not be found on the map now. This is the view it was sent with.'), others ? 0 : 20e3, others ? this.mine() : undefined); if (others) await this.whileLent(run);
   }
   /** How to open what a lasting name stands for, or null when it is not here. */
   private find(id: string): (() => void) | null {
@@ -69,7 +70,7 @@ export class Share {
     if (s.t === 'entity') { const t = app.lively().find((q) => q.sort === 'live' && q.key === s.id); return !t ? no('What is open', 'it is no longer reporting') : lasts(t) ? { id: idOf(t), n: t.n, at: t } : no(`${t.k} ${t.n}`, 'it moves on'); }
     if (s.t === 'building') { const b = this.o.built(s.x, s.z); return s.id && b?.id === s.id ? { id: spot(s), n: s.name || 'the building', at: s } : no(s.name || 'This building', 'it has no lasting mark on the map'); }
     const p = s.poi, l = app.things(), q = app.poi.find((v) => v === p || v.of === p || (!!p.id && (v.of ?? v).id === p.id)) ?? p, off = (t: Thing) => Math.hypot(t.x - q.x, t.z - q.z);
-    const t = l.filter((v) => fold(v.n) === fold(q.n) && off(v) < 1000).sort((a, b) => off(a) - off(b))[0]; return t && byId(idOf(t), l) ? { id: idOf(t), n: p.n, at: t } : no(p.n, 'it has no lasting name');
+    const t = p.key !== undefined ? l.find((v) => v.key === p.key && v.sort === p.sort) : l.filter((v) => fold(v.n) === fold(q.n) && (off(v) < 1000 || (v.sort === 'water' && p.k === WATER) /* a long lake has its name in many places */)).sort((a, b) => off(a) - off(b))[0]; return t && byId(idOf(t), l) ? { id: idOf(t), n: p.n, at: t } : no(p.n, 'it has no lasting name');
   }
   /** The link, and what a visitor should know that it does not carry. */
   make(): { url: string; name?: string; not: string[]; /** it is not this view */ moved: boolean } {

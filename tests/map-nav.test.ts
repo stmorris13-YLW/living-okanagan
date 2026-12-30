@@ -29,6 +29,14 @@ describe('the scale', () => {
   });
 });
 
+describe('the arrow keys', () => {
+  it('move the map only when nothing else has used them, and never behind a dialog', () => {
+    const on: Record<string, (e: any) => void> = {}; let open = false; vi.stubGlobal('addEventListener', (k: string, f: any) => { on[k] = f; }); vi.stubGlobal('document', { querySelector: (q: string) => (open && q === 'dialog[open]' ? {} : null) });
+    const r = new CameraRig({ addEventListener() {}, clientWidth: 1600, clientHeight: 900 } as any, () => null, () => 0); r.resize(1600, 900); const target = { closest: () => null };
+    const press = (more = {}) => { r.snap(pose(0)); on.keydown({ key: 'ArrowRight', target, ...more }); for (let i = 0; i < 20; i++) r.update(0.02); on.keyup({ key: 'ArrowRight' }); return Math.hypot(r.goal.x, r.goal.z); };
+    expect(press()).toBeGreaterThan(10); expect(press({ defaultPrevented: true })).toBe(0); open = true; expect(press()).toBe(0); vi.unstubAllGlobals();
+  });
+});
 describe('the compass', () => {
   it('names the point it looks to, however often it has been round', () => { for (const [d, p] of [[0, 'north'], [22, 'north'], [23, 'northeast'], [90, 'east'], [-90, 'west'], [359, 'north'], [540, 'south'], [-1035, 'northeast']] as const) expect(pointOf(d)).toBe(p); });
   it('turns the short way to north, and stays with what is followed', () => {
@@ -51,6 +59,13 @@ describe('Back', () => {
     r.flyTo(l.back(r.goal)!, undefined, true); settle(r); expect(r.pose.x).toBeCloseTo(0, 0); expect(n).toBe(1); expect(l.size).toBe(0); r.startFollow(() => null); expect(n).toBe(2);
   });
   it('is there at once for whoever asked for less motion', () => { vi.stubGlobal('matchMedia', () => ({ matches: true })); const r = rig(() => 700); r.calm = true; vi.stubGlobal('matchMedia', () => ({ matches: true })); r.flyTo({ x: 9000, az: 90 }); vi.unstubAllGlobals(); expect(r.pose.x).toBe(9000); expect(r.focus.y).toBe(700); settle(r, 0.1); expect(r.pose.x).toBe(9000); });
+});
+
+describe('with less motion asked for', () => {
+  const calm = (on: boolean) => { const r = rig(); r.calm = true; r.snap(pose(0)); vi.stubGlobal('matchMedia', () => ({ matches: on })); return r; };
+  it('is beside what is followed at once, and goes on with it', () => { let x = 9000; const r = calm(true); r.startFollow(() => new THREE.Vector3(x, 0, 0)); r.goal.dist = 700; r.update(0.016); expect([r.pose.x, r.pose.dist]).toEqual([9000, 700]); x = 9100; settle(r); expect(r.pose.x).toBeCloseTo(9100, 0); vi.unstubAllGlobals(); });
+  it('does not turn by itself', () => { for (const on of [true, false]) { const r = calm(on), az = r.pose.az; r.drift = 1; settle(r); if (on) expect(r.pose.az).toBe(az); else expect(r.pose.az).not.toBe(az); vi.unstubAllGlobals(); } });
+  it('comes to what is followed on the way for everyone else', () => { const r = calm(false); r.startFollow(() => new THREE.Vector3(9000, 0, 0)); r.update(0.016); expect(r.pose.x).toBeLessThan(4000); vi.unstubAllGlobals(); });
 });
 
 describe('views in groups', () => {

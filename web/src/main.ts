@@ -32,7 +32,7 @@ import { Scout } from './ui/scout.ts';
 import { Rinks } from './live/rinks.ts';
 import { SLOTS, curve, depths, temps, type Curve, type SnowEnv } from './live/snow.ts';
 import { newest, oldest, OLD_SNOW } from './ui/age.ts';
-import { cardFor, landmarkCard, MAP, namesOf, once, settled } from './ui/place.ts';
+import { cardFor, landmarkCard, onPeak, MAP, namesOf, once, settled } from './ui/place.ts';
 import { attributionEl } from './ui/attribution.ts';
 import { at10m, metOf, nearest, windAt, type Met } from './live/field.ts';
 import { WindLayer } from './live/wind.ts';
@@ -40,6 +40,7 @@ import { tint, WarmthLayer } from './live/warmth.ts';
 import { Chips } from './ui/chips.ts';
 import { readLink, viewText } from './ui/link.ts';
 import { Share } from './ui/share.ts';
+import { fold } from './ui/search.ts';
 import type { Pose } from './engine/camera.ts';
 import { Locate } from './ui/locate.ts';
 import { RadarLoop } from './live/radar.ts';
@@ -116,12 +117,12 @@ let aloft: { z: number; tempC?: number; snowM?: number; at?: number } | null = n
 /** what the stations nearest to where you look say, for the line under the title; not from so far out that no one place is looked at */
 let nearby: { tempC?: number; place?: string; windMps?: number; windDir?: number; text?: string; at?: number } | null = null;
 const builtAt = (x: number, z: number) => en.city.pick(new THREE.Ray(new THREE.Vector3(x, 9000, z), new THREE.Vector3(0, -1, 0)));
-const app = new App(en, live, fleet, world, clock, { built: builtAt, aloft: () => aloft, nearby: () => nearby, share: () => void share.send(), mets: () => (en.city.exact ? mets : mets.filter((m) => m.id.startsWith('mountain-snow:') || live.entities.get(m.id)?.alt != null)), warmScale: () => (warm.on ? warm.scale : null), tint, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
+const app = new App(en, live, fleet, world, clock, { built: builtAt, aloft: () => aloft, nearby: () => nearby, share: () => void share.send(), mets: () => (en.city.exact ? mets : mets.filter((m) => m.id.startsWith('mountain-snow:') || live.entities.get(m.id)?.alt != null)), warmScale: () => (warm.on ? warm.scale : null), tint, late: outdoors, radar, loop, burned, drawHood, plain: (v) => (U.uPlain.value = v ? 1 : 0), overlays: () => overlays.sync(), past, future, tours }); app.learnYears(); app.hoods = en.city.meta.hoods; app.labelsOn = () => labels.on; app.setLabels = (v) => { labels.on = v; try { localStorage.setItem('lb.labels', JSON.stringify(v)); } catch { /* ignore */ } };
 // a large map begins on coarse heights: what has been placed by them is placed again once the exact ones are here (what waits for those asks for them itself)
 if (!en.city.exact) for (const f of [() => { metsDirty = true; wind.again(); warm.again(); burned.again(); }, () => world.invalidate(), () => { drawHood(hood); tours.draw(); past.again(); overlays.again(); }, () => app.refreshPanel(true)]) en.city.whenExact(f);
 fetch('/api/sources', { priority: 'low' }).then((r) => r.json()).then((l) => { app.setNames(l); setRecords(l); app.refreshPanel(false); }).catch(() => {});
 // the city's own landmarks have one card, whatever stands there and however it is opened
-const marks = (CITY.landmarks ?? []).map((m): Poi => ({ n: m.name, k: m.kind, x: m.at[0], z: -m.at[1], w: 1, layers: ['landmarks'], card: () => landmarkCard(m, rinks.state(m.name)) })); app.poi = [...marks];
+const marks = (CITY.landmarks ?? []).map((m): Poi => ({ n: m.name, k: m.kind, x: m.at[0], z: -m.at[1], w: 1, layers: ['landmarks'], card: () => landmarkCard(m, rinks.state(m.name), CITY.rocks) })); app.poi = [...marks];
 const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priority: 'low' })).then((d) => {
   const inside = (p: { x: number; y: number }) => inBounds(toLat(-p.y), toLon(p.x)); d.places = d.places.filter(inside); d.poi = d.poi.filter(inside);   // no labels past the edge of the map
   const port = CITY.airport, L: Place[] = [], K: Record<string, string> = { museum: 'Museum', attraction: 'Attraction', theatre: 'Theater', library: 'Library', university: 'University', college: 'College', hospital: 'Hospital', stadium: 'Stadium', park: 'Park', station: 'Station', lighthouse: 'Lighthouse', peak: 'Hill', bay: 'Water', monument: 'Monument', memorial: 'Memorial', fort: 'Fort', aerodrome: 'Airport', terminal: 'Airport terminal', place_of_worship: 'Place of worship', hotel: 'Hotel', artwork: 'Public art', townhall: 'City or town hall', courthouse: 'Courthouse' };
@@ -130,7 +131,7 @@ const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priorit
   for (const q of en.city.meta.hoods) L.push({ n: q.n, x: q.x, z: -q.y, rank: 20 - Math.min(9, q.a / 1.2e6), cls: 'hood', lo: 0.9, hi: towns.has(q.n) ? 3 : 13, pad: 20 });
   const names = new Set(en.city.meta.hoods.map((q) => q.n)); for (const p of d.places) { if (p.n === CITY.name) L.push({ n: CITY.name, x: p.x, z: -p.y, rank: 0, cls: 'city', lo: 13, hi: 400 }); else if (p.k === 'city' || p.k === 'town') L.push({ n: p.n, x: p.x, z: -p.y, rank: p.k === 'city' ? 4 : 8, cls: p.k === 'city' ? 'city' : 'town', lo: 3, hi: p.k === 'city' ? 90 : 46 }); else if (p.k === 'island' || p.k === 'islet') L.push({ n: p.n, x: p.x, z: -p.y, rank: 26, cls: 'isl', lo: 0.6, hi: 11 }); else if (!names.has(p.n) && (p.k !== 'square' || SQUARES?.test(p.n)) && ['suburb', 'neighbourhood', 'village', 'quarter', 'square'].includes(p.k)) L.push({ n: p.n, x: p.x, z: -p.y, rank: p.k === 'suburb' ? 24 : 34, cls: 'sub', lo: 0.6, hi: p.k === 'suburb' ? 9 : 4.2 }); }
   for (const [n, x, z, hi] of CITY.labels?.water ?? []) L.push({ n, x, z, rank: 12, cls: 'water', lo: 0.8, hi });
-  for (const [n, x, z, hi] of CITY.labels?.peaks ?? []) { L.push({ n, x, z, rank: 24, cls: 'peak', lo: 0, hi }); app.poi.push({ n, k: 'Mountain', x, z, w: 1 }); }
+  for (const [n, x, z, hi] of CITY.labels?.peaks ?? []) { L.push({ n, x, z, rank: 24, cls: 'peak', lo: 0, hi }); app.poi.push({ n, k: 'Mountain', x, z, w: 1, of: onPeak(n, x, z, marks) }); }
   // the city's own list of landmarks comes before the map's marks of the same places
   for (const m of CITY.landmarks ?? []) { L.push({ n: m.name, x: m.at[0], z: -m.at[1], rank: 28, cls: 'mark', lo: 0, hi: m.km ?? 2.5, pad: 10 }); app.poi = app.poi.filter((p) => p.n !== m.name || Math.hypot(p.x - m.at[0], p.z + m.at[1]) > 200); } app.poi.push(...marks);
   const top = d.poi.filter((p: any) => p.w && /museum|attraction|stadium|university|library|monument|lighthouse|theatre|park|fort|ship|castle|terminal|zoo|aquarium|college/.test(p.k)).sort((a: any, b: any) => b.a - a.a); const seen = new Set<string>(); let i = 0; for (const p of top) { if (seen.has(p.n) || p.n.length > 34) continue; seen.add(p.n); L.push({ n: p.n, x: p.x, z: -p.y, rank: 40 + i++ * 0.01, cls: 'mark', lo: 0, hi: p.a > 60000 ? 4 : p.a > 6000 ? 2.2 : 1.1, pad: 14 }); if (i > 1400) break; }
@@ -142,7 +143,7 @@ const placed = namesOf(fetch('/city/places.json?v=' + en.city.version, { priorit
       if (!r.g) L.push({ n: r.n, x, z, rank: 44 + r.d * 0.1, cls: 'run r' + r.d, lo: 0, hi: 3.4, when: () => !!layer('runs')?.on }); app.poi.push({ n: r.n, k: `Ski run, ${GRADE[r.d] ?? ''}${r.g ? ', gladed' : ''}${r.l ? ', lit at night' : ''}`, x, z, w: 0, sort: 'run', layers: ['runs'], ...(CITY.cards ? { from: MAP.slice(0, 1) } : {}) }); }
     labels.set(L); app.arrived();
   });
-  outdoors.found = spots;
+  outdoors.found = () => { spots(); app.arrived(); };
   void outdoorsFile.then((f) => {
     if (!f) return; outdoors.join(marks); app.poi = app.poi.filter((p) => p.card || !outdoors.replaces(p)); app.poi.push(...outdoors.poi());   // the same place, with more to say
     L.push(...outdoors.names().filter((q) => !L.some((p) => p.n === q.n && p.cls === 'mark' && Math.hypot(p.x - q.x, p.z - q.z) < 400))); spots(); labels.set(L); app.arrived();
@@ -162,7 +163,7 @@ live.onEntity.push((e) => { if (clock.isLive) fleet.set(e); }); live.onDrop.push
 fleet.show = (t) => { const l = layerOfEntity(t.e); return !l || l.on || t.e.id === fleet.selected; };
 /** what the address and a link may say of a view: not where the visitor is */
 const mayTell = (p: Pose): Pose => locate?.kept.told(p, readLink(location.hash)?.view, OPENING) ?? p;
-const share: Share = new Share(app, { en, live, clock, tours, built: builtAt, told: (p) => mayTell(p), clear: () => scout.end(false), named: Promise.all([placed, skiFile, outdoorsFile, playFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
+const share: Share = new Share(app, { en, live, clock, tours, built: builtAt, told: (p) => mayTell(p), clear: () => scout.end(false), late: (sort) => outdoors.want(sort, true), named: Promise.all([placed, skiFile, outdoorsFile, playFile, golfFile, toursFile, overlaysFile, burnedFile]).then(() => new Promise((r) => setTimeout(r))) }); { const now = location.hash !== came && readLink(location.hash); if (now) share.open(now, true); else if (link) share.open(link); }   // another link may have come while the city loaded
 // where the visitor is, once they press for it: main.ts and share.ts only ask it which views would tell that
 const locate = CITY.locate ? new Locate({ en, tell: (s, ms) => share.say(s, ms, undefined, 'b-here'), pass: (s) => app.say(s), open: () => app.isOpen('here'), toggle: () => app.toggle('here'), near: (x, z, n) => app.placesNear(x, z, n), area: (x, z) => app.areaOf(x, z), doing: () => app.doing(), go: (t) => { app.close(); t.open(); } }) : null;
 if (locate) { app.locates(locate); document.body.insertBefore(locate.dot, document.getElementById('ui')); }
@@ -211,7 +212,7 @@ setTimeout(() => { if (!boot.classList.contains('out')) openUp(2.5); }, 15000);
 const at = (e: PointerEvent | MouseEvent) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as const; }; let hov = 0;
 canvas.addEventListener('pointermove', (e) => { if (e.buttons || scout.on || performance.now() - hov < 40) return; hov = performance.now(); const [x, y] = at(e), m = world.pick(x, y), t = m ? null : fleet.pick(x, y, en.rig.cam, canvas.clientWidth, canvas.clientHeight); world.hover = m?.id ?? null; fleet.hover = t?.e.id ?? null; canvas.classList.toggle('hit', !!(m || t)); canvas.title = m ? (m.ev?.title ?? m.e?.label ?? m.spot?.n ?? '') : t ? t.e.label : ''; });
 /** The place with a card whose name is written under the pointer, or near it: a finger is given more room. Names are the last thing asked about, after whatever stands there. */
-const told = (p: Place) => cardFor(app.poi, p.n, p.x, p.z), named = (x: number, y: number) => { const p = labels.at(x, y, matchMedia('(pointer: coarse)').matches ? 15 : 5, (q) => !!told(q)); return p && told(p); };
+const told = (p: Place) => cardFor(app.poi, p.n, p.x, p.z) ?? (p.cls === 'peak' ? app.poi.find((q) => q.of && q.n === p.n && q.x === p.x && q.z === p.z)?.of : null) ?? app.lakeAt(p.n, p.x, p.z), named = (x: number, y: number) => { const p = labels.at(x, y, matchMedia('(pointer: coarse)').matches ? 15 : 5, (q) => !!told(q)); return p && told(p); };
 canvas.addEventListener('pointermove', (e) => { if (!e.buttons && !scout.on) canvas.classList.toggle('named', !!named(...at(e))); });
 canvas.addEventListener('click', (e) => { if (scout.on) return; if (!en.rig.wasDrag && locate?.hit(...at(e), matchMedia('(pointer: coarse)').matches ? 22 : 15)) locate.openList(); else if (!en.rig.wasDrag) app.tap(e.clientX, e.clientY, en.city.ground(en.rig.ray(e.clientX, e.clientY)), () => choose(e)); });
 /** What a press opens where things lie over one another: the order is in ui/pick.ts. */

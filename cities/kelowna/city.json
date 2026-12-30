@@ -121,8 +121,15 @@
       { "name": "Food & drink", "on": ["wineries", "breweries", "cideries", "distilleries", "markets"] },
       { "name": "Between the towns", "on": ["o:net-highways", "o:net-bus-kelowna", "o:net-bus-vernon", "o:net-bus-south", "o:net-railtrails", "o:net-airports"] }
     ],
-    "keep": ["traffic", "clouds", "trees", "weatheralerts"]
+    "keep": ["traffic", "clouds", "trees", "weatheralerts"],
+    "elsewhere": [
+      { "on": ["construction", "roads"], "say": "Highways only. Works on city streets are not shown here: each town tells of its own.",
+        "pages": [["Kelowna", "https://www.kelowna.ca/roads-transportation/road-report"], ["West Kelowna", "https://www.westkelownacity.ca/city-services/roads-sidewalks-and-street-lights/road-report/"], ["Penticton", "https://www.penticton.ca/city-services/roadwork-construction"], ["Vernon", "https://www.vernon.ca/roads-transportation/road-construction-projects"],
+          ["Lake Country", "https://www.lakecountry.bc.ca/services/roads-sidewalks/construction-updates"], ["Summerland", "https://www.summerland.ca/city-services/works-and-utilities-department/roads"], ["Peachland", "https://www.peachland.ca/services/roads"], ["Coldstream", "https://www.coldstream.ca/community-services/public-works-utilities/roads-drainage"]] }
+    ]
   },
+  "sampled": ["Okanagan Lake", "Skaha Lake", "Kalamalka Lake", "Wood Lake", "Ellison Lake"],
+  "rocks": ["Bedrock geology, Province of British Columbia (a coarse map)", "https://catalogue.data.gov.bc.ca/dataset/bedrock-geology"],
   "transit": [
     {
       "id": "bct",
