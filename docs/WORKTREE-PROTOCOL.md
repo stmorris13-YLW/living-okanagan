@@ -71,7 +71,7 @@ and before asking for integration.
 | More than 15 commits behind main | Builds, full bakes, dependency changes and commits stop until you have reviewed and merged main **[hook]** |
 | Fewer than that | Your judgement. Do not merge or rebase for every unrelated commit on main |
 
-Tests, type checks and every kind of looking are never stopped. Bring main in with `git merge origin/main`: for its pull request a yes to the work covers that ("Integration", below), otherwise when the user agrees. Rebase only when there is a
+Tests, type checks and every kind of looking are never stopped. Bring main in with `git merge origin/main`: for its own pull request a yes to the work covers that ("Integration", below), otherwise when the user agrees. Rebase only when there is a
 reason to, and not a branch others have read.
 
 **Saving is never refused for being out of date.** A commit whose message starts with `checkpoint:` goes through on your own branch
@@ -95,11 +95,15 @@ that throw away uncommitted work, or commits GitHub does not have, are stopped w
 **What a yes to the work covers, without asking again** (the user's decision of 30 December 2026; until then each pull request needed a yes of its own):
 
 - opening one pull request for that work to `main`, as a draft;
-- bringing `main` into its branch, and settling conflicts where both sides can simply be kept, such as two entries in one list. Where one side has to give way, or it is not plain that both can stay, ask;
-- taking it out of draft once its checks have passed, the handover is written, nothing is open, and it can merge with main as it is at that moment. Look right before you say so: `git fetch origin main && git merge-tree --write-tree --name-only origin/main HEAD`
-  changes nothing, and names the files that conflict. If main moves afterwards and it conflicts again, put that right in the same way.
+- bringing `main` into its branch, once that pull request is open or about to be, and settling conflicts where both sides can simply be kept, such as two entries in one list. Where one side has to give way, or it is not plain that both can stay, ask. Not simple, though git may
+  not say so: numbers that must be unique, a file that a script makes (make it again), and any `tiles.env`;
+- taking it out of draft, once its checks have passed, `npm run governance -- check --pr` finds nothing to put right, nothing is open, and it can merge with main as it is at that moment: [CONTRIBUTING.md](../CONTRIBUTING.md#working-on-living-okanagan) has the command. If a check fails after that, make it a draft again. If main
+  moves and it conflicts again, put that right in the same way.
 
-A limit that the user set holds: where the row Authorisation or the queue says "no pull request", or that they are to be asked again, ask. So does `hold`: anyone may put it on, only the user has it taken off. Paused work stays paused.
+**If `merge-approved` is on it already, ask first.** Leaving draft would then put it live, and a push would undo the user's approval, so that they have to give it again.
+
+A limit that the user set holds: where the row Authorisation, the queue or the register says "no pull request", or that they are to be asked again, ask. For work whose yes is from before 30 December 2026, ask once, as before. `hold` holds too: anyone may put it on, only the user has it taken off. Paused work stays paused.
+Where a hook or another page asks for the user's agreement to bring main in, a yes to the work is that agreement, within these limits.
 
 **No agent decides on a merge, or approves one.** The user merges by their own hand on GitHub, in one of two ways:
 

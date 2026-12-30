@@ -172,7 +172,8 @@ describe('what the programs go by', () => {
     for (const p of [...POLICY, '.github/workflows/auto-merge.yml', '.github/auto-merge.mjs', 'docs/WORKTREE-REGISTER.md']) { expect(read(p), p).toContain('merge-approved'); expect(read(p), p).not.toMatch(/ready (one|pull request)( is merged)? by itself|that is ready is merged by itself/); }
   });
   it('gives the pull request with the work, and never the merge, everywhere', () => {
-    for (const p of ['CLAUDE.md', 'AGENTS.md', 'CONTRIBUTING.md', 'docs/WORKTREE-PROTOCOL.md', '.claude/skills/living-ok-build/SKILL.md']) { expect(read(p), p).toMatch(/yes to the work[\s\S]{0,20}covers|covered by the yes to the work/); expect(read(p), p).not.toMatch(/[Tt]hree (separate )?yeses|Open a pull request only (when|if) the user/); }
+    for (const p of ['CLAUDE.md', 'AGENTS.md', 'CONTRIBUTING.md', 'docs/WORKTREE-PROTOCOL.md', '.claude/skills/living-ok-build/SKILL.md']) { expect(read(p), p).toMatch(/yes to the work[\s\S]{0,20}covers|covered by the yes to the work/); expect(read(p), p).not.toMatch(/[Tt]hree (separate )?yeses|Open a pull request only (when|if) the user|Open a pull request(, take one| to `main`, take one)|covers\s+(its pull request\s+and\s+)?(its|the) merge/); expect(read(p), p).toMatch(/hold/); }
+    for (const p of ['CLAUDE.md', 'docs/WORKTREE-PROTOCOL.md']) expect(read(p), p).toMatch(/`merge-approved` is on it already/);
     expect(protocol).toContain('| the merge |'); expect(read('CLAUDE.md')).toMatch(/It is\s+no yes to the merge/);
   });
   it('is in the template, which is itself complete', () => {

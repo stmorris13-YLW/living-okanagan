@@ -54,7 +54,7 @@ describe('/living-ok-build', () => {
     ['leaves complete to the user', /never `complete`/],
     ['never approves a merge', /put the label `merge-approved` on a pull request/],
     ['keeps the two yeses apart', /Two yeses, never one for the other/],
-    ['opens the pull request as a draft, unless told not to', /open it as a draft when the handover is written[\s\S]*If the authorisation says no pull request/],
+    ['opens the pull request as a draft, unless told not to', /\*\*Open its pull request\*\* as a draft[\s\S]*If the authorisation says no pull request, or to ask first/],
     ['records only the authorisation that was given', /and nothing they did not say/],
     ['does not widen its scope', /the scope is what was authorised, however small the step beyond it/],
     ['has material changes checked by another', /your own word is not enough: have it \*\*checked by another\*\*/],

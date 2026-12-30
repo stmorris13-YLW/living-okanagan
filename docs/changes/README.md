@@ -15,4 +15,4 @@ Add a file called `<date>-<name>.md`, where the name is your workstream's, in sm
 - The first line is the title, with the date in brackets, the same day as in the name. If it shows only with a map release, say so there: `(29 December 2026, with the map ...)`.
 - Edit only your own file. The newest is last in the folder, and no list of them is kept: that would be one spot again.
 
-`tests/changes.test.ts` checks the names and titles, and that nothing new goes into the old list.
+`tests/changes.test.ts` checks the names and titles, and that no new title goes into the old list.

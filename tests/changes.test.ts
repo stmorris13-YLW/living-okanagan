@@ -6,8 +6,8 @@ const DIR = 'docs/changes', CLOSED = '2026-12-30';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** The day in a title's brackets, "(29 December 2026, with the map ...)", as 2026-12-29 */
 const day = (title: string) => { const m = /\((\d{1,2}) ([A-Z][a-z]+) (\d{4})\b[^)]*\)\s*$/.exec(title), n = MONTHS.indexOf(m?.[2] ?? ''); return m && n >= 0 ? `${m[3]}-${String(n + 1).padStart(2, '0')}-${m[1]!.padStart(2, '0')}` : null; };
-/** Titles of the closed list that are too new for it. One without a date is left alone: the oldest have none */
-const late = (log: string) => log.split('\n').filter((l) => /^### /.test(l) && (day(l) ?? '') > CLOSED);
+/** Titles of the closed list that are too new for it, or have no date that can be read: only the oldest has none. A line under an old title is not noticed */
+const late = (log: string) => log.split('\n').filter((l) => /^### /.test(l) && l !== '### The first version' && (day(l) ?? '9999') > CLOSED);
 
 describe('what changed', () => {
   it.each(readdirSync(DIR).filter((f) => f !== 'README.md'))('%s has a date and a name, and a title of the same day', (f) => {
@@ -18,6 +18,6 @@ describe('what changed', () => {
   it('goes into no shared list any more', () => { expect(late(readFileSync('CHANGELOG.md', 'utf8')), 'move this to a file of its own: docs/changes/README.md says how').toEqual([]); });
   it('reads dates as they are written', () => {
     expect(day('### Roads in the hills (29 December 2026, with the map `70b27e68ab`)')).toBe('2026-12-29'); expect(day('# A (3 January 2027)')).toBe('2027-01-03'); expect(day('### The first version')).toBeNull();
-    expect(late('### Old (30 December 2026)\n### New (1 January 2027)\n### The first version')).toEqual(['### New (1 January 2027)']);
+    expect(late('### Old (30 December 2026)\n### New (1 January 2027)\n### The first version\n### Undated\n### Short (2 Jan 2027)')).toEqual(['### New (1 January 2027)', '### Undated', '### Short (2 Jan 2027)']);
   });
 });
