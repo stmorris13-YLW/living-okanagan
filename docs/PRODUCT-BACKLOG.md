@@ -1409,7 +1409,7 @@ Accepted when:
 | Value and outcome | The region's stories are told where they happened. |
 | Scope | Tours with text, places, live readings and pictures, on themes the user picks. |
 | Not included | Automatically written stories, stories of living people without consent, Indigenous stories without permission. |
-| What exists today | Two written tours: the valley now (8 stops) and a century of wildfire (9 stops). A third, along the Okanagan Rail Trail (9 stops), is on `claude/nice-newton-yh9198` and not live. On `claude/intelligent-heisenberg-dmeyx9`, not live: three for visitors, from the pages of the visitor offices: a first look (8 stops), wine country route by route (7) and the ale trail (4). Their text waits for the user (Q123). |
+| What exists today | Two written tours: the valley now (8 stops) and a century of wildfire (9 stops). A third, along the Okanagan Rail Trail (9 stops), is on `claude/nice-newton-yh9198` and not live. On `claude/intelligent-heisenberg-dmeyx9`, not live: three for visitors, from the pages of the visitor offices: a first look (8 stops), wine country route by route (7) and the ale trail (4). The user approved their text on 30 December 2026 (Q123). |
 | Depends on | Hard: none. Soft: MAP-009, MAP-041, MAP-049. Shared: SI-08, SI-12. Data: rights to texts and pictures. Decisions: PD-09 |
 | Data | Sources and rights for each text and picture. Lead, 30 December 2026: Living Belgium says on a street's card whom it is named after, from OpenStreetMap and Wikidata, and Living Eindhoven gives monuments and works of art on a building's card ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Tours are data (`tours.json`); little new code. The work is editorial. |
