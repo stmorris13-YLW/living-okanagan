@@ -131,8 +131,8 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q120 | What is left of the highest-priority items | MAP-001, MAP-002, MAP-003, MAP-050, MAP-051 | assessment | complete | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` | nothing |
 | Q121 | The quiet west shore: cards and views | MAP-017, MAP-018, MAP-022 | implementation | complete | authorised by the user, 30 December 2026: OPP-404: cards and saved views from Bear Creek to Killiney Beach, from official pages; no map release; nothing on or beside a reserve; the user merges; branch `claude/west-shore` | nothing |
 | Q122 | Feeds and tests that nobody had tried | MAP-055 | implementation | complete | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` | nothing |
-| Q123 | Visitor tours: a first look, wine country, the ale trail | MAP-047 | implementation | review | authorised by the user, 30 December 2026: three tours in `tours.json`, from the official guides and in our own words, each fact with a source, no line between stops; gaps in the makers listed, not added; PD-09 and PD-13 kept to; a draft pull request until the user has approved the text; no merge, no map release, nobody contacted, no sponsors; branch `claude/intelligent-heisenberg-dmeyx9` | nothing |
-| Q124 | A first visit that asks who you are | MAP-009 | implementation | review | authorised by the user, 30 December 2026: after “I agree”, the choices “I’m visiting”, “I live here” and “Look around by myself”, and after dark “See it by day”; the notice unchanged; tours chosen by id in the city’s settings, no Okanagan names in shared code, other cities as they are; a draft pull request; no merge; branch `claude/intelligent-heisenberg-dmeyx9` | nothing |
+| Q123 | Visitor tours: a first look, wine country, the ale trail | MAP-047 | implementation | merged | authorised by the user, 30 December 2026: three tours in `tours.json`, from the official guides and in our own words, each fact with a source, no line between stops; gaps in the makers listed, not added; PD-09 and PD-13 kept to; a draft pull request until the user has approved the text; no merge, no map release, nobody contacted, no sponsors; branch `claude/intelligent-heisenberg-dmeyx9` | the user's word on whether it does what they asked |
+| Q124 | A first visit that asks who you are | MAP-009 | implementation | merged | authorised by the user, 30 December 2026: after “I agree”, the choices “I’m visiting”, “I live here” and “Look around by myself”, and after dark “See it by day”; the notice unchanged; tours chosen by id in the city’s settings, no Okanagan names in shared code, other cities as they are; a draft pull request; no merge; branch `claude/intelligent-heisenberg-dmeyx9` | the user's word on whether it does what they asked |
 | Q125 | Photographs 22 to 35 of the first list | MAP-060 | implementation | blocked | authorised by the user, 30 December 2026: numbers 22 to 35 of docs/PHOTOGRAPHS-ASSESSMENT.md, each looked at, with its licence, maker and year read again; none with people who can be recognised, of the wrong place or without a card; no way round a refusal by Wikimedia; the user sees all of them first; a draft pull request; no merge; branch `claude/intelligent-heisenberg-dmeyx9` | Wikimedia refused the one request made (HTTP 429). A person opens the fourteen pages, or the user agrees another way |
 | Q126 | What the site costs its host | MAP-053 | assessment | complete | authorised by the user, 30 December 2026: what a visit and an hour of use cost, and what may be cached or left out, against the host's 5 GB; a document only; branch `claude/dazzling-lovelace-maw112` | nothing |
 | Q127 | The test with five visitors, prepared | MAP-051 | assessment | review | authorised by the user, 30 December 2026: prepare the test of measured or guessed; the user holds it; a document only; branch `claude/dazzling-lovelace-maw112` | the user, who holds the test |
@@ -149,9 +149,9 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q138 | Kettle Valley: the ground through its streets | MAP-012 | assessment | proposed | none. What was left of WS-KETTLE when the user closed it, 30 December 2026 | the user's yes |
 | Q139 | BC Transit's timetable made anew | MAP-035 | implementation | proposed | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun | mid-April 2027, and the user's yes |
 | Q140 | The limits for "late" looked at again | MAP-050 | assessment | proposed | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun | the end of January 2027, and the user's yes |
-| Q141 | Five makers of drink the guides list | MAP-025 | implementation | review | authorised by the user, 30 December 2026: "add the five missing places in a follow-up": Ailm Estate, Vows & Vines Vineyard, The Hatching Post, Yellow Dog Brewing and Barley Mill Brew Pub, which the official guides list and the map lacked; no merge, no map release; branch `claude/five-makers` | nothing |
-| Q142 | A lighter page | MAP-053 | implementation | review | authorised by the user, 31 December 2026: "yes, start the task to trim the page size": the page's own program, styles and letters from 487 kB back under the agreed 450 kB; nothing a visitor sees or can do is lost; the limit stays; no merge, no map release; branch `claude/lighter-page` | nothing |
-| Q143 | The button that closes a card, uncovered | MAP-001 | implementation | review | authorised by the user, 31 December 2026: asked "Do you want me to fix the covered close button now, in its own pull request?", they answered "open the pull request once the review is done": the button that closes a card is not covered on a phone; apart from the rest of Q129; no merge, no map release; branch `claude/close-button` | nothing |
+| Q141 | Five makers of drink the guides list | MAP-025 | implementation | merged | authorised by the user, 30 December 2026: "add the five missing places in a follow-up": Ailm Estate, Vows & Vines Vineyard, The Hatching Post, Yellow Dog Brewing and Barley Mill Brew Pub, which the official guides list and the map lacked; no merge, no map release; branch `claude/five-makers` | the user's word on whether it does what they asked |
+| Q142 | A lighter page | MAP-053 | implementation | complete | authorised by the user, 31 December 2026: "yes, start the task to trim the page size": the page's own program, styles and letters from 487 kB back under the agreed 450 kB; nothing a visitor sees or can do is lost; the limit stays; no merge, no map release; branch `claude/lighter-page` | nothing |
+| Q143 | The button that closes a card, uncovered | MAP-001 | implementation | complete | authorised by the user, 31 December 2026: asked "Do you want me to fix the covered close button now, in its own pull request?", they answered "open the pull request once the review is done": the button that closes a card is not covered on a phone; apart from the rest of Q129; no merge, no map release; branch `claude/close-button` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -2548,7 +2548,8 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-WELCOME |
 | Before starting | fetch; look at the open branches |
 | Mode | implementation |
-| State | review |
+| State | merged |
+| Result | on main since 31 December 2026 (UTC), by pull request 119, `0ac55d4`. Merged is not accepted |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: three tours in `tours.json`, from the official guides and in our own words, each fact with a source, no line between stops; gaps in the makers listed, not added; PD-09 and PD-13 kept to; a draft pull request until the user has approved the text; no merge, no map release, nobody contacted, no sponsors; branch `claude/intelligent-heisenberg-dmeyx9` |
 | Accepted when | every fact has a source on file; the user has read and approved the text; each stop was looked at by day and after dark on two sizes |
@@ -2567,7 +2568,8 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-WELCOME |
 | Before starting | fetch; look at the open branches |
 | Mode | implementation |
-| State | review |
+| State | merged |
+| Result | on main since 31 December 2026 (UTC), by pull request 119, `0ac55d4`. Merged is not accepted |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: after “I agree”, the choices “I’m visiting”, “I live here” and “Look around by myself”, and after dark “See it by day”; the notice unchanged; tours chosen by id in the city’s settings, no Okanagan names in shared code, other cities as they are; a draft pull request; no merge; branch `claude/intelligent-heisenberg-dmeyx9` |
 | Accepted when | it can be skipped at once and does not return, never covers a shared link, works by keyboard and screen reader, and other cities are unchanged |
@@ -2877,7 +2879,8 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | [WS-MAKERS](workstreams/WS-MAKERS.md) |
 | Before starting | read [ADDING-A-LAYER.md](ADDING-A-LAYER.md), and the gaps WS-WELCOME found on 30 December 2026 |
 | Mode | implementation |
-| State | review |
+| State | merged |
+| Result | on main since 31 December 2026 (UTC), by pull request 121, `27d7df2`. Merged is not accepted |
 | Readiness | ready |
 | Authorisation | authorised by the user, 30 December 2026: "add the five missing places in a follow-up": Ailm Estate, Vows & Vines Vineyard, The Hatching Post, Yellow Dog Brewing and Barley Mill Brew Pub, which the official guides list and the map lacked; no merge, no map release; branch `claude/five-makers` |
 | Accepted when | the five stand at their addresses, each with a source; nothing else in the file has changed; none lies on a reserve |
@@ -2895,7 +2898,8 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | [WS-LIGHT](workstreams/WS-LIGHT.md) |
 | Before starting | read [PERFORMANCE.md](PERFORMANCE.md#limits) |
 | Mode | implementation |
-| State | review |
+| State | complete |
+| Result | on main since 31 December 2026 (UTC), by pull request 122, `f9e3952`. Accepted by the user, 31 December 2026: "Tried and approved. Same as 122" |
 | Readiness | ready |
 | Authorisation | authorised by the user, 31 December 2026: "yes, start the task to trim the page size": the page's own program, styles and letters from 487 kB back under the agreed 450 kB; nothing a visitor sees or can do is lost; the limit stays; no merge, no map release; branch `claude/lighter-page` |
 | Accepted when | the same count as before gives less than 450 kB; what comes later comes when it is asked for, and says so if it cannot; Boston, Seattle and Toronto are not heavier |
@@ -2913,7 +2917,8 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | [WS-CLOSE](workstreams/WS-CLOSE.md) |
 | Before starting | Q129 is WS-AUDIT's and changes `web/src/ui/app.ts`: stay out of that file |
 | Mode | implementation |
-| State | review |
+| State | complete |
+| Result | on main since 31 December 2026 (UTC), by pull request 123, `d58c9c4`. Accepted by the user, 31 December 2026: "Tried and approved. Same as 122" |
 | Readiness | ready |
 | Authorisation | authorised by the user, 31 December 2026: asked "Do you want me to fix the covered close button now, in its own pull request?", they answered "open the pull request once the review is done": the button that closes a card is not covered on a phone; apart from the rest of Q129; no merge, no map release; branch `claude/close-button` |
 | Accepted when | tried before and after at the sizes of several phones, upright and on their side: what is touched at the closing button is the closing button |
