@@ -133,7 +133,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q122 | Feeds and tests that nobody had tried | MAP-055 | implementation | complete | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` | nothing |
 | Q126 | What the site costs its host | MAP-053 | assessment | complete | authorised by the user, 30 December 2026: what a visit and an hour of use cost, and what may be cached or left out, against the host's 5 GB; a document only; branch `claude/dazzling-lovelace-maw112` | nothing |
 | Q127 | The test with five visitors, prepared | MAP-051 | assessment | review | authorised by the user, 30 December 2026: prepare the test of measured or guessed; the user holds it; a document only; branch `claude/dazzling-lovelace-maw112` | the user, who holds the test |
-| Q128 | GitHub opens the map | MAP-054 | implementation | review | authorised by the user, 30 December 2026: a check that installs the released map, opens one view and runs the tests that are skipped without a map, and ten fresh speed views kept; the user merges by hand; no map release; branch `claude/dazzling-lovelace-maw112` | the user's merge, by hand |
+| Q128 | GitHub opens the map | MAP-054 | implementation | merged | authorised by the user, 30 December 2026: a check that installs the released map, opens one view and runs the tests that are skipped without a map, and ten fresh speed views kept; the user merges by hand; no map release; branch `claude/dazzling-lovelace-maw112` | the user's word on whether it does what they asked |
 | Q129 | Small faults of the page | MAP-001, MAP-008, MAP-056 | implementation | authorised | authorised by the user, 30 December 2026: the offer of a tour no longer covers the bicycle key; the search finds "bike lanes" and watersheds; a test for the keyboard in panels; no map release | WS-WELCOME, which is changing `app.ts` and the same offer |
 | Q130 | Cycling sources for Vernon, Penticton and West Kelowna | MAP-020 | assessment | complete | authorised by the user, 30 December 2026: the sources for Q115 to Q117, all three at once: terms read, lines counted by kind; a document only; branch `claude/dazzling-lovelace-maw112` | nothing |
 | Q131 | The west shore on surveyed ground | MAP-058 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes; a map release to be built |
@@ -2579,7 +2579,8 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-AUDIT. `.github/` has no owner in the register; the user merges changes to it by hand |
 | Before starting | done |
 | Mode | implementation |
-| State | review |
+| State | merged |
+| Result | on main since 31 December 2026 (UTC), by pull request 120, `9674892`. Shown red on GitHub with a broken map. Merged is not accepted |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: a check that installs the released map, opens one view and runs the tests that are skipped without a map, and ten fresh speed views kept; the user merges by hand; no map release; branch `claude/dazzling-lovelace-maw112` |
 | Accepted when | a broken map makes the check fail, shown once; the time it adds is written down |
