@@ -18,12 +18,12 @@
 | Agreed shared files | none |
 | Modifies | `web/src/ui/app.ts` `web/src/ui/first.ts` `web/src/ui/first.css` `web/src/ui/hours.ts` `web/src/ui/hours.css` `web/src/ui/place.ts` `web/src/main.ts` `web/src/live/tours.ts` `web/src/live/thing-trust.ts` `shared/city.ts` `cities/kelowna/city.json` `cities/kelowna/static/city/tours/tours.json` `cities/kelowna/registry/` `cities/kelowna/DATA_SOURCES.md` `cities/kelowna/tests/` `tests/` `README.md` `ARCHITECTURE.md` `docs/KELOWNA.md` `docs/NEW_CITY.md` `docs/PERFORMANCE.md` `docs/PHOTOGRAPHS-ASSESSMENT.md` `docs/PRODUCT-BACKLOG.md` `docs/WORK-QUEUE.md` `docs/changes/` |
 | Depends on | for the photographs: Wikimedia Commons, which refused the one request made on 30 December 2026 (HTTP 429). By the user's rule nothing more was asked |
-| Tests | none yet |
-| Next action | build the first visit |
-| Stopped at | `dba007f` |
-| Done | nothing yet |
-| Not done | all of it |
-| Reviewed | none yet |
-| Defects | none known |
-| Decisions | the user approves the text of the tours and the photographs; then the merge |
-| Ready to integrate | no: a draft until the user has approved the text and the photographs |
+| Tests | on `22204b9`: types clean; Kelowna 1795 passed, 3 skipped; Boston 2634 passed, 36 skipped; Seattle 1213 passed, 35 skipped; the builds of all three pass; the limits held by `weight.test.ts` are kept. In Chromium with software drawing and no live feeds: all 19 stops on 1280 × 800 and on an iPhone 13's size, by day and after dark, and one in summer; the first visit on both, by keyboard alone, over a shared link, and on a page loaded again before and after an answer. Not tried: a real phone, Safari, Firefox, a real screen reader, a stop with live feeds on, the wiring in `app.ts` by a test |
+| Next action | the user reads the text of the three tours and says yes or what to change |
+| Stopped at | `22204b9` |
+| Done | Q123: three tours, 19 stops, each with its guide and the pages of its facts. Q124: a card asks someone new where to begin, chosen by `first` in `city.json`, with the light of day on offer after dark. Two tools no longer lie over the close button of a stop's card on a phone |
+| Not done | Q125, blocked: Wikimedia refused the request for the records of photographs 22 to 35, so none was looked at or added. Hints about the tools, which are in the scope of MAP-009 but not of this work. Places the guides list and the map lacks are only named, in the record `visitor-guides` |
+| Reviewed | `22204b9`, by second-agent: nothing left to put right. Read four times, on `5d4c34a`, `ca6712a`, `23ad330` and `22204b9`: every sentence of the tours against the saved pages, the code, and the merge of main. First 14 findings, then 8, then 5, all put right but these: `app.ts` itself has no test, and the list of sources says of a page read on a day that it "describes" that day, as other cards do |
+| Defects | the page's own program, styles and letters weigh 487 kB on a first visit, over the 450 kB agreed on 29 December 2026. `main` was over it already; this adds about 1.3 kB |
+| Decisions | the user's yes to the text of the tours. How to get the photographs. Which of the missing places to add. Whether the limit of 450 kB goes up or the program is made lighter. Then the merge |
+| Ready to integrate | no: a draft until the user has approved the text; the photographs can follow by themselves if the user agrees |
