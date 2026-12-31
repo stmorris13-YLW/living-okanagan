@@ -3,13 +3,13 @@
 | Field | Value |
 |---|---|
 | Task | the standard land acknowledgement on the site |
-| Status | ready for validation |
+| Status | complete |
 | In short | a land acknowledgement in About |
 | Branch | `claude/zen-cannon-c46yub` |
 | Owner | the session `session_01VtiR9SU6G19CYocPmM3NXy` |
 | Owns | none |
 | Interfaces | a new optional key `text.land` in `city.json`; a city without it looks as before |
-| On main | all of it (pull request 66), merged as `b5350b9` on 2026-12-29 UTC. Merged is not accepted: the user has not yet said that it does what was asked |
+| On main | all of it (pull request 66), merged as `b5350b9` on 2026-12-29 UTC |
 | Kind | new |
 | Queue item | none: a direct request of the user, one sentence of text |
 | Authorisation | the user, 29 December 2026: "Add in the standard land declaration on the site." Read as the one-sentence acknowledgement that local governments here publish. Not: any other name, place or story of the syilx people (PD-13). Later that day: "Yes about is a good place for it. Open a pr", which is a yes to About and to the pull request. Not: the merge |
@@ -19,11 +19,11 @@
 | Modifies | `shared/city.ts` `cities/kelowna/city.json` `web/src/ui/app.ts` `tests/attribution.test.ts` `docs/NEW_CITY.md` `CHANGELOG.md` |
 | Depends on | nothing. `claude/inspiring-ramanujan-7ibtg3` and `claude/ten-leftovers` change other lines of the same files |
 | Tests | on `c3cc6ce`: typecheck; `CITY=kelowna npm test` and `npm test` (Boston) pass, 1,174 and 876; both builds. About looked at in a browser at the size of a computer and a phone, by day. Not run: a real phone |
-| Next action | the user says whether they accept it, or what is to change (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
+| Next action | none: accepted by the user, 30 December 2026 (Kelowna time): "Yes to all", to a list of seven changes that were live and still needed the user's yes, this one among them (written down by WS-AUDIT) |
 | Stopped at | `c3cc6ce` |
 | Done | a land acknowledgement near the top of About, in Kelowna's `city.json`. The words are the common ones here: the Regional District of Central Okanagan has "traditional, ancestral, and unceded" and "syilx / Okanagan people" in the foot of www.rdco.com (read 29 December 2026) |
 | Not done | none |
 | Reviewed | a second agent, which read the whole difference with main, 29 December 2026: no fault in the code, the other cities as before (read, not looked at), the sentence in keeping with the foot of www.rdco.com and outside PD-13. It ran the typecheck and the tests of `attribution` and `city`. One inexact line in the change log, put right |
 | Defects | none known. The Okanagan Nation Alliance's own page on acknowledgements (learn.syilx.org) could not be opened from the cloud session; a search result quotes the same words from it, with "Syilx Okanagan people" |
 | Decisions | none: About is the place, the user said |
-| Ready to integrate | yes; the merge is the user's |
+| Ready to integrate | done: on main, and accepted |

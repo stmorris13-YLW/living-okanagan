@@ -14,6 +14,7 @@ o:cycletracks        off       Cycling            Cycling: lanes apart from traf
 o:sharedpaths        off       Cycling            Cycling: paved shared paths        o/meta.json
 o:unpavedpaths       off       Cycling            Cycling: unpaved shared paths      o/meta.json
 o:bikelanes          off       Cycling            Cycling: painted lanes             o/meta.json
+o:sharedstreets      off       Cycling            Cycling: streets shared with cars  o/meta.json
 o:net-highways       off       Between the towns  Highways                           o/meta.json
 o:net-bus-kelowna    off       Between the towns  Buses: Kelowna Regional            o/meta.json
 o:net-bus-vernon     off       Between the towns  Buses: Vernon Regional             o/meta.json

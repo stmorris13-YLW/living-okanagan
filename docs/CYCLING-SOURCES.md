@@ -1,6 +1,6 @@
 # Cycling networks of Vernon, Penticton and West Kelowna: the sources
 
-Q130 in the [work queue](WORK-QUEUE.md), for MAP-020 and the proposed Q115, Q116 and Q117. An assessment: nothing is drawn. Read on 31 December 2026 (UTC).
+Q130 in the [work queue](WORK-QUEUE.md), for MAP-020 and the proposed Q115, Q116 and Q117. An assessment. Read on 31 December 2026 (UTC). **Accepted by the user on 30 December 2026** (Kelowna time); since then Penticton's lanes and Vernon's paths have been built by [WS-AUDIT](workstreams/WS-AUDIT.md).
 
 **In short.** Penticton's list can be used now. Vernon's paths can be used now, from Statistics Canada; its lanes once the City says that its open terms cover them. For West Kelowna no list of cycling lanes was found, not even there.
 
@@ -56,7 +56,7 @@ The Canadian Cycling Network Database puts the lists of 75 places into the same 
 | Vernon | 136 | 24.3 | shared paths 19.2, unpaved trails 4.8, separated lanes 0.3. **None of the City's painted lanes or road shoulders** |
 | Penticton | 35 | 21.3 | what the City calls existing. By its own column of lengths; measured on the City's lines it is 18.3, and why they differ was not looked into |
 
-**West Kelowna is not in it**: no line has its name, and the 13 lines near it are Kelowna's. The towns' lists were gathered from November 2023 to February 2024, says a search result on its report, so a newer path can be missing.
+**West Kelowna is not in it**: no line has its name, and the 13 lines near it are Kelowna's. The towns' lists were gathered from November 2023 to February 2024, says [its own page](https://www.arcgis.com/home/item.html?id=a23eccc8256f4111a21caf4b45311eed), so a newer path can be missing.
 
 ## Recommended
 

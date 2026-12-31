@@ -14,10 +14,11 @@ import { LAYERS, addLayer, type Layer } from './layers.ts';
  * in meta.json a press on one opens a card. `slot` draws a layer so many places to the right of its road, so that those which share
  * one lie side by side; `dash` draws it broken; and a thing with `per`, how often it goes on a weekday, a Saturday and a Sunday, is
  * drawn thicker the more often it goes today; `day` holds a layer that is about one day to that day. `wide` is how many pixels wide a line
- * without a `per` is, so that two layers of whole lines differ by more than their colour.
+ * without a `per` is, so that two layers of whole lines differ by more than their colour. Where a layer is put together from the lists of
+ * several towns, the card's `of` says for each what is different there, and `of` of a thing which town it is.
  */
-export interface Thing { n: string; /** a line of its card */ r?: [string, string]; per?: [number, number, number] }
-export interface OverlayCard { /** what it is */ k: string; /** the name of all of them */ name?: string; /** before the name of one, or the names of several */ one?: string; many?: string; say?: string; from?: From; /** where to ask what is not told here */ ask?: string }
+export interface Thing { n: string; /** a line of its card */ r?: [string, string]; per?: [number, number, number]; /** whose it is, where the card has several */ of?: string }
+export interface OverlayCard { /** what is different of the lines of one of several towns */ of?: Record<string, Partial<Omit<OverlayCard, 'of'>>>; /** what it is */ k: string; /** the name of all of them */ name?: string; /** before the name of one, or the names of several */ one?: string; many?: string; say?: string; from?: From; /** where to ask what is not told here */ ask?: string }
 export interface OverlayInfo { id: string; name: string; color: string; group?: string; note?: string; card?: OverlayCard; slot?: number; dash?: boolean; wide?: number; day?: number }
 /** The key to layers that are read together: their ids in its order, from how many a day a line is thick and from how many middling, and what is missing. */
 export interface OverlayKey { name: string; ids: string[]; /** none where the lines say nothing of how often */ thick?: [number, number]; /** the same in words, and for less than both */ often?: [string, string, string]; missing?: string }
@@ -37,9 +38,11 @@ export const often = (n: number, [thick, some]: [number, number]) => (n <= 0 ? 0
 export function nameOf(info: OverlayInfo, things: Thing[]): string {
   const c = info.card!, n = [...new Set(things.map((t) => t.n))]; return c.name ?? (n.length ? (n.length > 1 ? (c.many ?? '') : (c.one ?? '')) + (n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0]) : info.name);
 }
+/** The card of the layer as it is for these things: with what is different where they are. */
+const cardOf = (info: OverlayInfo, things: Thing[]): OverlayCard => ({ ...info.card!, ...info.card!.of?.[things.find((t) => t.of)?.of ?? ''] });
 /** What a press on it opens. */
 export function overlayCard(info: OverlayInfo, things: Thing[], x: number, z: number): Poi {
-  const c = info.card!, rows = things.flatMap((t) => (t.r ? [t.r] : []));
+  const c = cardOf(info, things), rows = things.flatMap((t) => (t.r ? [t.r] : []));
   return { n: nameOf(info, things), k: c.k, x, z, w: 0, layers: ['o:' + info.id], card: () => ({ lies: true, ...(c.say ? { text: c.say } : {}), ...(rows.length ? { rows } : {}), ...(c.from ? { from: c.from } : {}), ...(c.ask ? { site: c.ask } : {}) }) };
 }
 /** How far a point of the screen is from a piece of a line on it, moved `off` to the right of the way it runs: all in pixels. */
@@ -94,7 +97,7 @@ export class Overlays {
   shown(key: OverlayKey | null = this.key): { info: OverlayInfo; name: string; color: string }[] | null { const on = (k: OverlayKey) => k.ids.filter((id) => LAYERS.find((q) => q.id === 'o:' + id)?.on), mine = key ? on(key) : [], me = key ? this.keys.indexOf(key) : -1; if (this.keys.some((k, i) => { const l = i === me ? [] : on(k); return i !== me && mine.every((id) => l.includes(id)) && (l.length > mine.length || i < me); })) return null;
     const l = (key?.ids ?? []).flatMap((id) => { const info = this.info.get(id), y = LAYERS.find((q) => q.id === 'o:' + id); return info && y?.on ? [{ info, name: y.name, color: y.color }] : []; }); return l.length ? l : null; }
   /** whose lines are on the map now, by the names on their cards: for a picture of it */
-  credits(): string[] { return [...new Set(LAYERS.flatMap((l) => (l.overlay && l.on ? (this.info.get(l.overlay)?.card?.from ?? []).map(([n]) => n) : [])))]; }
+  credits(): string[] { return [...new Set(LAYERS.flatMap((l) => { const c = l.overlay && l.on ? this.info.get(l.overlay)?.card : undefined; return [c, ...Object.values(c?.of ?? {})].flatMap((q) => (q?.from ?? []).map(([n]) => n)); }))]; }
   /** 0 on a weekday, 1 on a Saturday, 2 on a Sunday, on the map's own clock */ get today() { return this.day(); }
 
   /** What a press at this point of the screen is on: the nearest line or dot of the layers that open a card, within so many pixels. */

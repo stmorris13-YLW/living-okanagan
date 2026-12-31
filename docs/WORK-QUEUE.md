@@ -123,8 +123,8 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q112 | How the four towns have warmed: the long records | MAP-030 | implementation | complete | authorised by the user, 30 December 2026: step 3 of docs/CLIMATE-ASSESSMENT.md: the homogenised yearly temperatures of the four towns, with what "homogenised" means; no forecast; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q113 | What the map knows of a place, and how sure it is | MAP-052 | implementation | complete | authorised by the user, 30 December 2026: steps 1 to 4 of docs/COVERAGE-CONFIDENCE-ASSESSMENT.md: the rule as a script and its words where a neighbourhood is opened; no hatching, nothing about reserves; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q114 | Kelowna's cycling network made whole | MAP-020 | implementation | complete | authorised by the user, 30 December 2026: "Map and add the extensive bike network to Kelowna": the network that is there made whole, with the street of each line, unpaved paths apart, the rail trails joined on, a key and one press to show it; Kelowna only; no merge, no map release; branch `claude/practical-davinci-pmyr4x` | nothing |
-| Q115 | Vernon's cycling network by kind | MAP-020 | implementation | proposed | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" | the user's yes, and a source that can be used |
-| Q116 | Penticton's cycling network by kind | MAP-020 | implementation | proposed | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" | the user's yes, and a source that can be used |
+| Q115 | Vernon's cycling network by kind | MAP-020 | implementation | in_progress | authorised by the user, 30 December 2026: "Yes to all", to Penticton's lanes and Vernon's paths as the next build: the paths only, from Statistics Canada, without the rail trail; no map release; branch `claude/dazzling-lovelace-maw112` | the user, who looks in Vernon's open data catalogue for the bike routes: the lanes on streets need its terms |
+| Q116 | Penticton's cycling network by kind | MAP-020 | implementation | review | authorised by the user, 30 December 2026: "Yes to all", to Penticton's lanes and Vernon's paths as the next build; only what the City calls existing; no map release; branch `claude/dazzling-lovelace-maw112` | the user's merge |
 | Q117 | West Kelowna's cycling network by kind | MAP-020 | implementation | proposed | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" | the user's yes, and a source that can be used |
 | Q118 | Skaha Lake at its real level | MAP-014 | implementation | complete | authorised by the user, 30 December 2026: step 6 of docs/LAKES-ASSESSMENT.md: level, shore, beach, docks and a channel that falls, with one map release, shared with Q119; the user merges; branch `claude/fervent-newton-q6tuib` | nothing |
 | Q119 | The likely orchards of Kelowna drawn as orchards | MAP-024 | implementation | complete | authorised by the user, 30 December 2026: step 6 of docs/FARMLAND-ASSESSMENT.md, for the 237 fields the survey found tall plants on, in the map release of Q118; the user merges; branch `claude/fervent-newton-q6tuib` | nothing |
@@ -134,11 +134,11 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q123 | Visitor tours: a first look, wine country, the ale trail | MAP-047 | implementation | review | authorised by the user, 30 December 2026: three tours in `tours.json`, from the official guides and in our own words, each fact with a source, no line between stops; gaps in the makers listed, not added; PD-09 and PD-13 kept to; a draft pull request until the user has approved the text; no merge, no map release, nobody contacted, no sponsors; branch `claude/intelligent-heisenberg-dmeyx9` | nothing |
 | Q124 | A first visit that asks who you are | MAP-009 | implementation | review | authorised by the user, 30 December 2026: after “I agree”, the choices “I’m visiting”, “I live here” and “Look around by myself”, and after dark “See it by day”; the notice unchanged; tours chosen by id in the city’s settings, no Okanagan names in shared code, other cities as they are; a draft pull request; no merge; branch `claude/intelligent-heisenberg-dmeyx9` | nothing |
 | Q125 | Photographs 22 to 35 of the first list | MAP-060 | implementation | blocked | authorised by the user, 30 December 2026: numbers 22 to 35 of docs/PHOTOGRAPHS-ASSESSMENT.md, each looked at, with its licence, maker and year read again; none with people who can be recognised, of the wrong place or without a card; no way round a refusal by Wikimedia; the user sees all of them first; a draft pull request; no merge; branch `claude/intelligent-heisenberg-dmeyx9` | Wikimedia refused the one request made (HTTP 429). A person opens the fourteen pages, or the user agrees another way |
-| Q126 | What the site costs its host | MAP-053 | assessment | review | authorised by the user, 30 December 2026: what a visit and an hour of use cost, and what may be cached or left out, against the host's 5 GB; a document only; branch `claude/dazzling-lovelace-maw112` | the user's word on the report |
+| Q126 | What the site costs its host | MAP-053 | assessment | complete | authorised by the user, 30 December 2026: what a visit and an hour of use cost, and what may be cached or left out, against the host's 5 GB; a document only; branch `claude/dazzling-lovelace-maw112` | nothing |
 | Q127 | The test with five visitors, prepared | MAP-051 | assessment | review | authorised by the user, 30 December 2026: prepare the test of measured or guessed; the user holds it; a document only; branch `claude/dazzling-lovelace-maw112` | the user, who holds the test |
 | Q128 | GitHub opens the map | MAP-054 | implementation | authorised | authorised by the user, 30 December 2026: a check that installs the released map, opens one view and runs the tests that are skipped without a map, and ten fresh speed views kept; the user merges by hand; no map release | nothing |
 | Q129 | Small faults of the page | MAP-001, MAP-008, MAP-056 | implementation | authorised | authorised by the user, 30 December 2026: the offer of a tour no longer covers the bicycle key; the search finds "bike lanes" and watersheds; a test for the keyboard in panels; no map release | WS-WELCOME, which is changing `app.ts` and the same offer |
-| Q130 | Cycling sources for Vernon, Penticton and West Kelowna | MAP-020 | assessment | review | authorised by the user, 30 December 2026: the sources for Q115 to Q117, all three at once: terms read, lines counted by kind; a document only; branch `claude/dazzling-lovelace-maw112` | the user's word on the report |
+| Q130 | Cycling sources for Vernon, Penticton and West Kelowna | MAP-020 | assessment | complete | authorised by the user, 30 December 2026: the sources for Q115 to Q117, all three at once: terms read, lines counted by kind; a document only; branch `claude/dazzling-lovelace-maw112` | nothing |
 | Q131 | The west shore on surveyed ground | MAP-058 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes; a map release to be built |
 | Q132 | Heights of buildings from the survey, a trial in Penticton | MAP-011 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes |
 | Q133 | Penticton's own street trees | MAP-040 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes; a map release to be shown |
@@ -2392,14 +2392,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | the layers, cards and key that Kelowna has (Q042, Q114), with Vernon in them |
 | Priority | P1 |
 | Depends on | Q114, for the form |
-| Workstreams | none yet |
-| Before starting | open the sources and read their terms: the City of Vernon's Open Data Catalogue and its Community Bike Map; and the bike network in its Transportation Plan of December 2025. OpenStreetMap has 20.3 km of cycleway there. These are leads from a web search on 30 December 2026: none was opened, as their hosts were out of reach of that session |
+| Workstreams | WS-AUDIT |
+| Before starting | done for the paths: [CYCLING-SOURCES.md](CYCLING-SOURCES.md) |
 | Mode | implementation |
-| State | proposed |
-| Readiness | not ready: no source has been tested. If only OpenStreetMap can be used, the layer says "separate paths only", or it will look as if there were no lanes |
-| Authorisation | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" |
+| State | in_progress |
+| Readiness | the paths: tested. The lanes on streets: not ready, until the user has seen whether the catalogue has them and has accepted its terms |
+| Authorisation | authorised by the user, 30 December 2026: "Yes to all", to Penticton's lanes and Vernon's paths as the next build: the paths only, from Statistics Canada, without the rail trail; no map release; branch `claude/dazzling-lovelace-maw112` |
 | Accepted when | the criteria of MAP-020 are met for Vernon ([North Okanagan](regions/north-okanagan.md)); the lanes and paths join the Okanagan Rail Trail at its north end |
-| Handover | none yet |
+| Handover | the entry of WS-AUDIT. The paths are built; the lanes and shoulders on streets are not. The nearest path ends some 570 m from the north end of the rail trail |
 
 ### Q116
 
@@ -2410,14 +2410,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | the layers, cards and key that Kelowna has (Q042, Q114), with Penticton in them |
 | Priority | P1 |
 | Depends on | Q114, for the form |
-| Workstreams | none yet |
-| Before starting | open the sources and read their terms: the Open Penticton Data Hub, and the Canadian Cycling Network Database of Statistics Canada, which is said to have Penticton. OpenStreetMap has 28.2 km of cycleway there. These are leads from a web search on 30 December 2026: none was opened, as their hosts were out of reach of that session |
+| Workstreams | WS-AUDIT |
+| Before starting | done: [CYCLING-SOURCES.md](CYCLING-SOURCES.md) |
 | Mode | implementation |
-| State | proposed |
-| Readiness | not ready: no source has been tested. If only OpenStreetMap can be used, the layer says "separate paths only", or it will look as if there were no lanes |
-| Authorisation | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" |
+| State | review |
+| Readiness | the source is tested, and its terms read: [CYCLING-SOURCES.md](CYCLING-SOURCES.md#penticton) |
+| Authorisation | authorised by the user, 30 December 2026: "Yes to all", to Penticton's lanes and Vernon's paths as the next build; only what the City calls existing; no map release; branch `claude/dazzling-lovelace-maw112` |
 | Accepted when | the criteria of MAP-020 are met for Penticton ([Penticton and South Okanagan](regions/penticton.md)); the lake-to-lake route can be followed from Okanagan Lake to Skaha Lake, and the Kettle Valley Rail Trail joins on |
-| Handover | none yet |
+| Handover | the entry of WS-AUDIT. Not met yet: the lanes apart from traffic have three gaps in the City's own list: 103 m between the laneway and Duncan Avenue West, 66 m between Kinney Avenue and South Main Street, 29 m on South Main Street. So the way from lake to lake is not drawn whole; and the City's list has no paths, so the Kettle Valley Rail Trail does not join on to the lanes |
 
 ### Q117
 
@@ -2601,7 +2601,8 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-AUDIT |
 | Before starting | fetch |
 | Mode | assessment |
-| State | review |
+| State | complete |
+| Result | on main since 30 December 2026 (pull request 117), accepted by the user that day: [the report](HOST-TRAFFIC.md). Agents test on their own copy from now on; the line for the working rules comes with Q128. Fetching the heights in blocks is not authorised by this |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: what a visit and an hour of use cost, and what may be cached or left out, against the host's 5 GB; a document only; branch `claude/dazzling-lovelace-maw112` |
 | Accepted when | the weight of a visit is measured, the host's own figures stand beside it, and each way to save has its cost |
@@ -2673,7 +2674,8 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-AUDIT |
 | Before starting | fetch |
 | Mode | assessment |
-| State | review |
+| State | complete |
+| Result | on main since 30 December 2026 (pull request 117), accepted by the user that day: [the report](CYCLING-SOURCES.md). What it recommends for Penticton and for Vernon's paths is being built (Q116, Q115); Vernon's lanes and West Kelowna are not authorised by this |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: the sources for Q115 to Q117, all three at once: terms read, lines counted by kind; a document only; branch `claude/dazzling-lovelace-maw112` |
 | Accepted when | for each town: a source with its terms and counts, or that none was found |
