@@ -43,7 +43,7 @@ describe('what the map shows names its source', () => {
     expect(bad).toEqual([]); expect(fills(join(ROOT, 'cities/kelowna/adapters/roads/drivebc.ts'), ['drivebc']).sort()).toEqual(['construction', 'roads']);
     const ids = new Set(used.map((r) => r.id)); expect((await loadAdapters()).filter((a) => !a.requires?.length && ids.has(a.id) && !reg.find((r) => r.id === a.id)!.shows?.length).map((a) => a.id)).toEqual([]);
   });
-  it('and no record names a layer that does not exist, or none at all', () => { expect(reg.flatMap((r) => (r.shows ?? []).filter((id) => !exists.has(id)).map((id) => `${r.id}: ${id}`))).toEqual([]); expect(used.filter((r) => !r.shows?.length).map((r) => r.id)).toEqual(['bc-municipalities']); });   // which is only counted with: in which town a bus stop stands
+  it('and no record names a layer that does not exist, or none at all', () => { expect(reg.flatMap((r) => (r.shows ?? []).filter((id) => !exists.has(id)).map((id) => `${r.id}: ${id}`))).toEqual([]); expect(used.filter((r) => !r.shows?.length).map((r) => r.id)).toEqual(['bc-municipalities', 'visitor-guides']); });   // one is only counted with: in which town a bus stop stands; the pages of the other are named by each stop of a tour, and are the source of no layer
   it('and nothing gives something to a layer the city says it has not got', () => { expect(hidden.length).toBeGreaterThan(20); expect(reg.flatMap((r) => (r.shows ?? []).filter((id) => hidden.some((l) => l.id === id)).map((id) => `${r.id}: ${id}`))).toEqual([]); });
   it('keeps the parts of the ground apart from the layers', () => expect(Object.keys(GROUND).filter((id) => first.has(id) || drawn.includes(id))).toEqual([]));
 });
