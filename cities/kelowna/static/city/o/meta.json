@@ -1,5 +1,5 @@
 {
- "v": "492d5c1043",
+ "v": "bf5d84681d",
  "overlays": [
   {
    "id": "watermains",
@@ -208,19 +208,31 @@
    "name": "Cycling: painted lanes",
    "color": "#e08a3c",
    "group": "Streets",
-   "note": "306 km, each side of a road counted; Kelowna only",
+   "note": "306 km in Kelowna, each side of a road counted; 6 in Penticton, each road once; Vernon’s are not drawn",
    "card": {
-    "k": "Painted bike lane, City of Kelowna",
     "one": "",
     "many": "",
     "say": "A lane painted on the road, beside the cars. Whether it is safe, steep or cleared of snow is not told here.",
+    "k": "Painted bike lane, City of Kelowna",
     "from": [
      [
       "City of Kelowna, open data",
       "https://opendata.kelowna.ca/"
      ]
     ],
-    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips"
+    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips",
+    "of": {
+     "penticton": {
+      "k": "Painted bike lane, City of Penticton",
+      "from": [
+       [
+        "City of Penticton, open data",
+        "https://www.arcgis.com/home/item.html?id=a083f8d8cb004932abab4406b28994bd"
+       ]
+      ],
+      "ask": "https://www.penticton.ca/city-services/transportation/active-transportation"
+     }
+    }
    },
    "wide": 1.8
   },
@@ -229,19 +241,41 @@
    "name": "Cycling: lanes apart from traffic",
    "color": "#1f5fd6",
    "group": "Streets",
-   "note": "17 km; Kelowna only",
+   "note": "17 km in Kelowna, 6 in Penticton, under 1 in Vernon",
    "card": {
-    "k": "Bike lane apart from traffic, City of Kelowna",
     "one": "",
     "many": "",
     "say": "A lane with something between it and the cars. Whether it is safe, steep or cleared of snow is not told here.",
+    "k": "Bike lane apart from traffic, City of Kelowna",
     "from": [
      [
       "City of Kelowna, open data",
       "https://opendata.kelowna.ca/"
      ]
     ],
-    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips"
+    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips",
+    "of": {
+     "penticton": {
+      "k": "Bike lane apart from traffic, City of Penticton",
+      "from": [
+       [
+        "City of Penticton, open data",
+        "https://www.arcgis.com/home/item.html?id=a083f8d8cb004932abab4406b28994bd"
+       ]
+      ],
+      "ask": "https://www.penticton.ca/city-services/transportation/active-transportation"
+     },
+     "vernon": {
+      "k": "Bike lane apart from traffic, City of Vernon",
+      "from": [
+       [
+        "Statistics Canada, from the City of Vernon",
+        "https://www.arcgis.com/home/item.html?id=a23eccc8256f4111a21caf4b45311eed"
+       ]
+      ],
+      "ask": ""
+     }
+    }
    },
    "wide": 5
   },
@@ -250,19 +284,31 @@
    "name": "Cycling: paved shared paths",
    "color": "#d48cf0",
    "group": "Streets",
-   "note": "46 km, without the rail trails, which are a layer of their own; Kelowna only",
+   "note": "46 km in Kelowna, 19 in Vernon, without the rail trails, which are a layer of their own",
    "card": {
-    "k": "Paved path for walking and cycling, City of Kelowna",
     "one": "",
     "many": "",
     "say": "A paved path away from the road or beside it, shared by both. Whether it is safe, steep or cleared of snow is not told here.",
+    "k": "Paved path for walking and cycling, City of Kelowna",
     "from": [
      [
       "City of Kelowna, open data",
       "https://opendata.kelowna.ca/"
      ]
     ],
-    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips"
+    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips",
+    "of": {
+     "vernon": {
+      "k": "Paved path for walking and cycling, City of Vernon",
+      "from": [
+       [
+        "Statistics Canada, from the City of Vernon",
+        "https://www.arcgis.com/home/item.html?id=a23eccc8256f4111a21caf4b45311eed"
+       ]
+      ],
+      "ask": ""
+     }
+    }
    },
    "wide": 3.6
   },
@@ -315,22 +361,55 @@
    "name": "Cycling: unpaved shared paths",
    "color": "#e8c9f5",
    "group": "Streets",
-   "note": "43 km; Kelowna only",
+   "note": "43 km in Kelowna, 5 in Vernon, without the rail trails",
    "card": {
-    "k": "Unpaved path for walking and cycling, City of Kelowna",
     "one": "",
     "many": "",
     "say": "A path of gravel or earth, shared by both. Whether it is safe, steep or cleared of snow is not told here.",
+    "k": "Unpaved path for walking and cycling, City of Kelowna",
     "from": [
      [
       "City of Kelowna, open data",
       "https://opendata.kelowna.ca/"
      ]
     ],
-    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips"
+    "ask": "https://www.kelowna.ca/roads-transportation/active-transportation/bicycling/bike-routes-safety-tips",
+    "of": {
+     "vernon": {
+      "k": "Unpaved path for walking and cycling, City of Vernon",
+      "from": [
+       [
+        "Statistics Canada, from the City of Vernon",
+        "https://www.arcgis.com/home/item.html?id=a23eccc8256f4111a21caf4b45311eed"
+       ]
+      ],
+      "ask": ""
+     }
+    }
    },
    "dash": true,
    "wide": 3
+  },
+  {
+   "id": "sharedstreets",
+   "name": "Cycling: streets shared with cars",
+   "color": "#c2b83a",
+   "group": "Streets",
+   "note": "6 km; Penticton only",
+   "card": {
+    "one": "",
+    "many": "",
+    "say": "The city counts this street as part of its cycling network. Bicycles and cars share the lane. Whether it is safe, steep or cleared of snow is not told here.",
+    "k": "Cycling street without a lane of its own, City of Penticton",
+    "from": [
+     [
+      "City of Penticton, open data",
+      "https://www.arcgis.com/home/item.html?id=a083f8d8cb004932abab4406b28994bd"
+     ]
+    ],
+    "ask": "https://www.penticton.ca/city-services/transportation/active-transportation"
+   },
+   "wide": 1.3
   }
  ],
  "key": {
@@ -363,9 +442,10 @@
     "sharedpaths",
     "unpavedpaths",
     "bikelanes",
+    "sharedstreets",
     "net-railtrails"
    ],
-   "missing": "Lanes and paths are those of the City of Kelowna’s list and end at its limits; only the rail trails go on. Nothing here says whether a route is safe."
+   "missing": "Not drawn, but there: Vernon’s lanes on streets, Penticton’s paths, and all of West Kelowna. Each city’s list ends at its limits; only the rail trails go on. Nothing here says whether a route is safe."
   }
  ]
 }

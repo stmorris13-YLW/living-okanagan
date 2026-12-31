@@ -1276,7 +1276,71 @@
    "at": "2026-12-30",
    "result": "HTTP 200: 1,955 records for cycling, 18 of them without a line, and 6,660 with sidewalks"
   },
-  "limitations": "Each side of a road is a line of its own, so 306 km of lane is not 306 km of road. The year is written down for about one record in five. Paths off the streets often have no name: about a quarter of the paved ones and a third of the unpaved, by length. No other town in the valley publishes such a list that was found; their paths show as trails only.",
+  "limitations": "Each side of a road is a line of its own, so 306 km of lane is not 306 km of road. The year is written down for about one record in five. Paths off the streets often have no name: about a quarter of the paved ones and a third of the unpaved, by length. Penticton’s and Vernon’s are records of their own; for the other towns none was found.",
+  "adapter": "cities/kelowna/bake/cycling.mjs"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": [
+   "o:bikelanes",
+   "o:cycletracks",
+   "o:sharedstreets"
+  ],
+  "basis": "recorded",
+  "asOf": "2026-12-31",
+  "credit": "Contains information licensed under the Open Government Licence – City of Penticton",
+  "id": "penticton-cycling",
+  "name": "Street bike lanes of Penticton",
+  "provider": "City of Penticton",
+  "docs": "https://www.arcgis.com/home/item.html?id=a083f8d8cb004932abab4406b28994bd",
+  "endpoint": "https://services1.arcgis.com/ZMQyarkhNAnn8lip/arcgis/rest/services/Transportation_PRD/FeatureServer/822",
+  "dataType": "ArcGIS REST, lines",
+  "coverage": "the City of Penticton, only what its list calls existing: 6.2 km of lane apart from traffic, 5.9 km of painted lane, 6.1 km of street shared with cars; with the street, from the City’s list of road names (layer 810 of the same service)",
+  "rateLimit": "a few requests by hand, about once a year",
+  "updateFrequency": "not known; baked by hand",
+  "license": "Open Government Licence - City of Penticton, https://www.penticton.ca/sites/default/files/docs/our-community/maps-gis/2020-07-02-PDF-Open%20Data%20Government%20Licence.pdf",
+  "tested": {
+   "at": "2026-12-31",
+   "result": "HTTP 200: 92 lines, 35 of them existing, one of those without a shape"
+  },
+  "limitations": "Lanes on streets only: the paths by the river channel and the Kettle Valley Rail Trail are not in it. 57 of its 92 lines are plans and are left out. A road is one line, whether its lanes are on one side or both. When a lane was built is not told.",
+  "adapter": "cities/kelowna/bake/cycling.mjs"
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": [
+   "o:cycletracks",
+   "o:sharedpaths",
+   "o:unpavedpaths"
+  ],
+  "basis": "recorded",
+  "asOf": null,
+  "credit": "Contains information licensed under the Open Government Licence – Canada",
+  "id": "statcan-cycling",
+  "name": "Canadian Cycling Network Database: the paths of Vernon",
+  "provider": "Statistics Canada, from the City of Vernon",
+  "docs": "https://www.arcgis.com/home/item.html?id=a23eccc8256f4111a21caf4b45311eed",
+  "endpoint": "https://services.arcgis.com/wjcPoefzjpzCgffS/arcgis/rest/services/CycleNetwork_2025_gdb/FeatureServer/0",
+  "dataType": "ArcGIS REST, lines",
+  "coverage": "the City of Vernon: 19 km of paved shared path, 5 km of unpaved path, 0.3 km of lane apart from traffic",
+  "rateLimit": "a few requests by hand, about once a year",
+  "updateFrequency": "an edition now and then; baked by hand",
+  "license": "Open Government Licence - Canada, https://open.canada.ca/en/open-government-licence-canada",
+  "tested": {
+   "at": "2026-12-31",
+   "result": "HTTP 200: 136 lines of Vernon, 35 of Penticton, 1,859 of Kelowna, none of West Kelowna"
+  },
+  "limitations": "None of the painted lanes and road shoulders that the City of Vernon’s own list has: its terms for them are not settled. No names. When the City’s list was taken is not told line by line; a newer path can be missing.",
   "adapter": "cities/kelowna/bake/cycling.mjs"
  },
  {

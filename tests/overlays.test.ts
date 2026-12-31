@@ -13,6 +13,10 @@ describe('what a line is called', () => {
   it('opens a card with its source and a line for each thing that has one', () => {
     const p = overlayCard(road, [{ n: '97', r: ['97 North', '10 on a weekday'] }, { n: '6' }], 5, 6); expect(p).toMatchObject({ n: 'Highways 97 and 6', k: 'Highway', x: 5, z: 6, layers: ['o:road'] }); expect(p.card!()).toMatchObject({ lies: true, rows: [['97 North', '10 on a weekday']], from: card.from, site: card.ask, text: 'Something.' });
   });
+  it('says what is different where it is, in a layer put together from several towns', () => {
+    const both: OverlayInfo = { ...road, card: { ...card, of: { there: { k: 'Highway, There', from: [['Who says so there', 'https://example.org/there']], ask: '' } } } }, at = (t: { n: string; of?: string }[]) => { const p = overlayCard(both, t, 0, 0); return { k: p.k, ...p.card!() }; };
+    expect(at([{ n: '6' }])).toMatchObject({ k: 'Highway', from: card.from, site: card.ask }); expect(at([{ n: '6', of: 'elsewhere' }])).toMatchObject({ k: 'Highway', from: card.from }); const there = at([{ n: '6', of: 'there' }]); expect(there).toMatchObject({ k: 'Highway, There', text: 'Something.', from: [['Who says so there', 'https://example.org/there']] }); expect(there).not.toHaveProperty('site');
+  });
 });
 
 describe('where a line is on the screen', () => {
