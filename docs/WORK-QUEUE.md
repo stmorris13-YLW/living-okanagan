@@ -2398,7 +2398,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-AUDIT |
 | Before starting | done for the paths: [CYCLING-SOURCES.md](CYCLING-SOURCES.md) |
 | Mode | implementation |
-| State | review |
+| State | in_progress |
 | Readiness | the paths: tested. The lanes on streets: not ready, until the user has seen whether the catalogue has them and has accepted its terms |
 | Authorisation | authorised by the user, 30 December 2026: "Yes to all", to Penticton's lanes and Vernon's paths as the next build: the paths only, from Statistics Canada, without the rail trail; no map release; branch `claude/dazzling-lovelace-maw112` |
 | Accepted when | the criteria of MAP-020 are met for Vernon ([North Okanagan](regions/north-okanagan.md)); the lanes and paths join the Okanagan Rail Trail at its north end |
