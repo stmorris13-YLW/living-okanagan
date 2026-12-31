@@ -1,8 +1,9 @@
+import type { Vector3 } from 'three';
 import type { Engine } from '../engine/engine.ts';
 import { CITY } from '../../../shared/city.ts';
 import { LOCALE, METRIC, height as tall } from '../../../shared/units.ts';
 import type { Place } from '../ui/labels.ts';
-import { Courts, type Court } from './courts.ts';
+import type { Court, Courts } from './courts.ts';
 import { Docks, type DockTile } from './docks.ts';
 import { dayKey, plainText } from '../ui/dom.ts';
 import { both, MAP, type From, type Poi } from '../ui/place.ts';
@@ -14,6 +15,7 @@ import { FARMS, Farms, type Ripe } from './farms.ts';
 import { type Photo, Photos } from './photos.ts';
 import { STAY, Stays } from './stay.ts';
 import { Lakes, WATER, type LakeWater } from './lakes.ts';
+import { Part } from './late.ts';
 import { lakeBy } from './shores.ts';
 import { type BusNear, rides, STOPS, Stops } from './stops.ts';
 import type { Spot } from './world.ts';
@@ -26,6 +28,7 @@ export interface Ground { n: string; x: number; y: number; k: Record<string, num
 export interface Marina { n: string; x: number; y: number; /** boats its docks have room for, as mapped */ b: number }
 export interface Maker { k: string; n: string; x: number; y: number; a?: string; u?: string }
 export interface Visit { k: string; /** none where the map gives none */ n: string; x: number; y: number; /** the park or the lake it is at */ p?: string; a?: string; u?: string; /** pitches of a campground */ c?: number; /** its seasons, [first day, last day] */ o?: [string, string][]; /** how many of its pitches can be booked, have power, are for groups */ q?: number; e?: number; l?: number; /** what its park has */ f?: string[]; /** where to book */ r?: string; /** what is known of its days or its closing */ t?: string; /** what of the model that stands there is a reading */ d?: string; /** the list it is from, where that is not the map: a key of `lists` */ s?: string; /** the list its pitches and its note are from */ b?: string; /** its place is only that of its address */ g?: number }
+/** how far off courts are fetched and made, in metres: a city that opens nearer than this has them in every first visit */ export const COURTS_FROM = 8900;
 export interface OutdoorsFile { v: string; courts: Court[]; /** floodlights whose place is known: [x, n] */ masts?: [number, number][]; grounds: Ground[]; trails: Trail[]; marinas: Marina[]; /** names the base map may still have for places that closed or are called otherwise now: [name, x, n] */ former?: [string, number, number][]; tiles: Record<string, DockTile>; makers: Maker[]; visits?: Visit[]; /** lists that places here are from: their name, where they are published, and the day they were read */ lists?: Record<string, [name: string, url: string, read: string]>; /** where fires are allowed now: linked to from a campground, never told */ fires?: string }
 export interface Hood { n: string; a: number; r: [number, number][] }
 
@@ -72,7 +75,7 @@ export class Outdoors {
   /** whether some of them are still on their way */ busy(): boolean { return Object.values(this.later).some((l) => l.of.busy); }
   /** what has come of them, for the search and for links */
   lates(): Poi[] { return Object.values(this.later).flatMap((l) => l.of.poi()); }
-  file: OutdoorsFile | null = null; trails: Trails | null = null; private courts: Courts | null = null; private docks: Docks | null = null; private source: From = MAP;
+  file: OutdoorsFile | null = null; trails: Trails | null = null; private courts: Courts | null = null; /** how courts are drawn, wanted only once they can be seen */ private drawn = new Part(() => import('./courts.ts')); private docks: Docks | null = null; private source: From = MAP;
   constructor(private en: Engine, /** the water of the big lake now, in words with its age and who says so, where a gauge gives it */ private lake: () => string | undefined = () => undefined) {}
   async load(): Promise<OutdoorsFile | null> {
     try { const r = await fetch('/city/outdoors.json', { priority: 'low', cache: 'no-cache' }); if (!r.ok) return null; this.file = (await r.json()) as OutdoorsFile; } catch { return null; }
@@ -90,7 +93,7 @@ export class Outdoors {
     if (has(FARMS)) add(FARMS, 'Farm stands', 'City life', 'fruit', '#a8552f', 9, undefined, 'farms licensed to sell to the public', false);
     if (has(STAY)) add(STAY, 'Places to stay', 'City life', 'bed', '#5d5aa0', 9, undefined, 'hotels, motels, resorts and hostels, by one rule', false);
     const s = this.en.scene; this.docks = new Docks(this.en, f.tiles); s.add(this.docks.group);
-    this.en.city.whenExact(() => { this.trails = new Trails(f.trails, h); s.add(this.trails.group); }); this.en.city.whenExact(() => { this.courts = new Courts(f.courts, h, f.masts); s.add(this.courts.group); }); return f;
+    this.en.city.whenExact(() => { this.trails = new Trails(f.trails, h); s.add(this.trails.group); }); return f;
   }
   /** what stands on the map as a mark that can be pressed */
   spots(): Spot[] {
@@ -157,9 +160,14 @@ export class Outdoors {
   card(id: string): Poi | null { const [k, i] = id.split(':'), n = +i; if (k === 'stop' || k === 'creek' || k === 'stay' || k === 'farm') return this.later[k].of.card(n); return this.own.get(id) ?? (!this.file ? null : k === 'maker' ? this.maker(n) : k === 'marina' ? this.marina(n) : k === 'visit' ? this.visit(n) : k === 'ground' ? this.ground(n) : k === 'trail' ? this.trail(n) : null); }
   /** the trail under the pointer, there; near: how many metres off still counts */
   trailAt(x: number, z: number, near: number): Poi | null { if (!this.trails || !layer('trails')?.on) return null; const i = nearestTrail(this.trails.list, x, z, near); return i < 0 ? null : { ...this.card(`trail:${i}`)!, x, z }; }
+  /** The courts are made when somebody first comes near enough to see them (from 9 km off nothing of them shows, and that is where the map opens), on the exact heights. */
+  private court(cam: Vector3, dist: number) {
+    const on = !!layer('courts')?.on, f = this.file!; if (this.courts) { this.courts.update(on, cam, dist); return; } if (!on || dist > COURTS_FROM || !this.en.city.exact || !f.courts.length) return;
+    if (this.drawn.got) { this.courts = new this.drawn.got.Courts(f.courts, (x, z) => this.en.city.height(x, z), f.masts); this.en.scene.add(this.courts.group); this.courts.update(on, cam, dist); } else void this.drawn.want();
+  }
   /** picked: the mark whose card is open */
   update(dt: number, picked: string | null) {
     if (!this.file) return; for (const [k, { layer: id }] of Object.entries(this.later)) if (layer(id)?.on) void this.want(k);
-    const cam = this.en.rig.cam.position, d = this.en.rig.pose.dist; if (this.trails) { this.trails.selected = picked?.startsWith('trail:') ? +picked.slice(6) : -1; this.trails.update(!!layer('trails')?.on, dt); } this.courts?.update(!!layer('courts')?.on, cam, d); this.docks!.update(!!layer('docks')?.on, cam, dt);
+    const cam = this.en.rig.cam.position, d = this.en.rig.pose.dist; if (this.trails) { this.trails.selected = picked?.startsWith('trail:') ? +picked.slice(6) : -1; this.trails.update(!!layer('trails')?.on, dt); } this.court(cam, d); this.docks!.update(!!layer('docks')?.on, cam, dt);
   }
 }

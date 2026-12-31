@@ -163,16 +163,38 @@ What it does not tell: how long it takes on a real connection (that is in [the l
 
 ### Limits
 
-The user agreed to them on 29 December 2026 (PD-10); a higher one needs the user's yes. The first three are held by a test, `cities/kelowna/tests/weight.test.ts`, set a little above what is there today, so that it speaks up when a file grows and not before.
+The user agreed to them on 29 December 2026 (PD-10); a higher one needs the user's yes. The first four are held by a test, `cities/kelowna/tests/weight.test.ts`, set a little above what is there today, so that it speaks up when a file grows and not before.
 
 | What | Today | Limit | Held by |
 |---|---|---|---|
 | the city's own lists on every visit | 196 kB | 230 kB | the test |
 | any one of them | 144 kB | 160 kB | the test |
 | what one layer or panel fetches when asked for | 63 kB | 70 kB | the test |
-| the program, its styles and letters | 417 kB on 29 December; **487 kB** on 30 December 2026, over the limit: a browser's count of what the server sent for the page, its program, styles and the two files of letters it had asked for by the notice | 450 kB | by hand |
+| the page, its program, styles and letters | **438 kB** on 31 December 2026, and 2 kB for its worker ([how it got there](#the-program)) | 450 kB | the test, which builds the page and counts it |
 | a whole first visit, computer or phone | 10.1 MB | 10.5 MB | by hand, after each map release |
 | the same, without the full heights | 3.1 MB | 3.5 MB | by hand, after each map release |
+
+#### The program
+
+Counted on 31 December 2026 for [Q142](WORK-QUEUE.md#q142), before and after, in Chromium with a new visitor who touches nothing; kB as the server sent them, with their headers:
+
+| | Before | After |
+|---|---|---|
+| the program | 413 | 343 |
+| styles | 14 | 13 |
+| the page | 7 | 3 |
+| letters: the text's, the headings', and the slanted ones of the lakes' names | 79 | 79 |
+| all of it, a computer | **512** | **438** |
+| a phone, whose opening view asks for no slanted letters | 488 | 413 |
+
+The 487 kB of 30 December were counted before the map had drawn the names of the lakes, so without their letters.
+
+- **Compressed once, when it is built**, as small as it gets: `web/vite.config.ts` lays an `x.js.br` beside every text file of `dist/`, and the server sends that. It used to do it itself at a middling setting, as nobody can wait for the best one. This gives every city some 32 kB.
+- **What the landmarks' cards say** (those of 447 landmarks with their sources, 24 kB) is a file of its own, `/city/landmarks.json`, made by the build and asked for by the first card that is opened. So a new landmark adds its name and place to every visit, and not its text.
+- **How a playground and a court are drawn** (9 and 6 kB) comes when somebody gets near one: `Part` in `web/src/live/late.ts`. The build keeps all the rest in one file, as two are more to send.
+  A page that was open while the site had a new release may find them gone, if it had not fetched them yet: it says so, and offers to load itself again.
+
+What could follow, should it grow again: the panel of conditions with its charts (some 11 kB), measuring (5), golf (4). None is as easily taken apart.
 
 The largest saving is known: seven of the ten megabytes are the full heights. The map can be seen before they come, so they could wait until somebody comes near enough to the ground. That is work on the engine, and an item of its own.
 

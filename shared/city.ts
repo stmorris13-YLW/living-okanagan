@@ -171,7 +171,8 @@ export interface City {
    * out), found by search and by a press near the name, and told of on one card, which is also that of a building or a hand-built
    * model of the same name.
    */
-  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** the rock it is made of, by the map in `rocks` */ rock?: string; /** who else is named in that line, and their page */ rockToo?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative' | /* some of it was measured or mapped, and some is a reading */ 'partly'; /** it lies on the ground, as letters on a hillside do: its card gives no height */ lies?: true; /** what is drawn here without being known, for the small print of its card */ drawn?: string }[];
+  landmarks?: { name: string; /** what it is, in a word or two */ kind: string; /** metres east and north of "center" */ at: [number, number]; km?: number; about?: string; link?: [string, string]; /** the rock it is made of, by the map in `rocks` */ rock?: string; /** who else is named in that line, and their page */ rockToo?: [string, string]; /** its shape on the map is a reading of what is known, not a survey */ shape?: 'representative' | /* some of it was measured or mapped, and some is a reading */ 'partly'; /** it lies on the ground, as letters on a hillside do: its card gives no height */ lies?: true; /** what is drawn here without being known, for the small print of its card */ drawn?: string; /** not written by hand: the page is built without its texts, see setAside() */ more?: true }[];
+  /** not written by hand: where the page finds the texts put aside, see setAside() */ told?: string;
   labels?: {
     /** names drawn on water and other open ground: [name, x, z, most kilometres of camera distance it shows at] */
     water?: [string, number, number, number][];
@@ -265,6 +266,19 @@ export interface Device {
   windHeightM?: number;
   /** `path` leads to a number: "main.temp", "feeds.0.field1". It is multiplied by `times`, then `plus` is added. `as` lets the map's wind and warmth use it. */
   readings: { name: string; path: string; unit?: string; times?: number; plus?: number; as?: 'air' | 'wind' | 'windFrom' }[];
+}
+
+/** What a card says of a landmark: long, and wanted only once its card is open. The name, the kind and where it stands are on the map from the start. */
+const TOLD = ['about', 'link', 'rock', 'rockToo', 'drawn'] as const;
+export type Told = Partial<Pick<NonNullable<City['landmarks']>[number], (typeof TOLD)[number]>>;
+/**
+ * A city as the page is built with it, and what is put aside for a file of its own (/city/landmarks.json, web/vite.config.ts), by the landmark's name: hundreds of texts
+ * would otherwise come with every visit. A name that two landmarks share keeps its texts in the page, as it could not be told which is meant.
+ */
+export function setAside(c: City): { city: City; told: Record<string, Told> } {
+  const n = new Map<string, number>(), told: Record<string, Told> = {}; for (const m of c.landmarks ?? []) n.set(m.name, (n.get(m.name) ?? 0) + 1);
+  const landmarks = c.landmarks?.map((m) => { const l = TOLD.filter((k) => m[k] !== undefined); if (!l.length || n.get(m.name)! > 1) return m; told[m.name] = Object.fromEntries(l.map((k) => [k, m[k]])); const rest = { ...m, more: true as const }; for (const k of l) delete rest[k]; return rest; });
+  return { city: landmarks ? { ...c, landmarks } : c, told };
 }
 
 /** The engine's own credit, which every city shows in About unless its file says `"credit": false`. */

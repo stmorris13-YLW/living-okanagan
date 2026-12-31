@@ -1,4 +1,4 @@
-import type { City } from '../../../shared/city.ts';
+import type { City, Told } from '../../../shared/city.ts';
 import type { Ripe } from '../live/farms.ts';
 import { licence, type Photo } from '../live/photos.ts';
 import { fold } from './search.ts';
@@ -99,7 +99,8 @@ export function cardFor(l: Poi[], name: string, x: number, z: number, near = 500
 /** The landmark that a peak's name stands for: the peak itself, or the park on it. Its point may be at a trailhead, some way from the top. */
 export const onPeak = (n: string, x: number, z: number, marks: Poi[]): Poi | undefined => marks.filter((m) => fold(m.n).startsWith(fold(n)) && Math.hypot(m.x - x, m.z - z) < 800).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
 /** The card of a landmark from the city's own list. Whose form is drawn is said in "shape", and beside its kind; a test holds the text and the field together. */
-export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null, rocks?: City['rocks']): PlaceCard {
+export function landmarkCard(m: NonNullable<City['landmarks']>[number], open?: string | null, rocks?: City['rocks'], /** its texts, where they are a file of their own; null while they are not here, with what is said until then */ told?: Told | null, wait?: string): PlaceCard {
+  if (m.more) m = { ...m, ...told, ...(told ? {} : { about: wait }) };
   return { shape: m.shape, text: m.about, open: open ?? undefined, drawn: m.drawn, lies: m.lies, ...(m.rock ? { rows: [['Rock', m.rock]] } : {}), from: m.link || m.rock ? [...(m.link ? [m.link] : []), ...(m.rock && rocks ? [rocks, ...(m.rockToo ? [m.rockToo] : [])] : [])] : undefined };
 }
 /** The card of a place that two lists tell of: what the first says goes first, and nothing the second knows is left out. */

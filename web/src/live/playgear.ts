@@ -184,6 +184,8 @@ const MAKE: Record<string, (g: Gear, c: Paint[]) => Shape> = {
 /** the kinds that can be drawn */ export const DRAWN = Object.keys(MAKE);
 /** one piece, in the colours of its playground */
 export function piece(g: Gear, colours: string[] = []): Shape { const c = [0, 1, 2].map((i) => paint(colours[i] ?? ['#2b62a5', '#c8321f', '#e2b32c'][i])); return (MAKE[g.k] ?? (() => new Shape()))(g, c); }
+/** the top of a piece, above the ground */
+export const highest = (g: Gear) => { const p = piece(g).p; let y = 0; for (let i = 1; i < p.length; i += 3) if (p[i] > y) y = p[i]; return y; };
 /** somebody standing by, so that the size of things can be told: a grown-up of 1.7 m and a child of 1.1 m */
 export function folk(): Shape {
   const s = new Shape(), one = (x: number, h: number, top: Paint, legs: Paint) => { const u = h / 1.7; for (const e of [-0.09, 0.09]) s.rod([x + e * u, 0, 0], [x + e * u, 0.8 * u, 0], 0.075 * u, legs, 7); s.pipe([[x, 0.78 * u, 0], [x, 1.1 * u, 0], [x, 1.4 * u, 0]], (t) => (0.15 + 0.04 * Math.sin(t * 3)) * u, top, 9); for (const e of [-1, 1]) s.pipe([[x + e * 0.19 * u, 1.36 * u, 0], [x + e * 0.26 * u, 1.08 * u, 0.02], [x + e * 0.24 * u, 0.82 * u, 0.08 * u]], 0.045 * u, top, 5); s.ball(x, 1.57 * u, 0, 0.115 * (u > 0.8 ? 1 : 0.9), paint('#b98a68'), 0.135 * (u > 0.8 ? 1 : 0.9)); s.ball(x, 1.62 * u, -0.02, 0.122 * (u > 0.8 ? 1 : 0.9), paint('#3a2a20'), 0.11 * (u > 0.8 ? 1 : 0.9)); };

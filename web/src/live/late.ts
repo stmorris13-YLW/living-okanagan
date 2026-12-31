@@ -15,3 +15,19 @@ export abstract class Late<T> {
     return (this.coming ??= (async () => { try { const r = await globalThis.fetch(this.url); if (!r.ok) throw r.status; this.file = (await r.json()) as T; } catch { this.not = performance.now() + AGAIN; } finally { this.coming = null; } if (this.file) done(); })());
   }
 }
+
+/** Whether the page the site gives now is built of another program than the one that asks: `me` is its own address. */
+export const isOld = (page: string, me: string): boolean => /\/assets\/index-[\w-]+\.js"/.test(page) && !page.includes(`/assets/${me.split(/[?#]/)[0].split('/').pop()}"`);
+
+/** A part of the program that is fetched when something first needs it, and once: what is drawn only close to the ground. A visit that never gets there goes without. */
+export class Part<T> {
+  /** Whether the site has had a new release since this page was opened: its parts go by other names then, and no asking brings the old ones. Asked after a failure; set by main.ts, which tells the visitor */
+  static old: () => Promise<boolean> = async () => false; private gone = false;
+  got: T | null = null; private coming: Promise<T | null> | null = null; private not = 0;
+  constructor(private get: () => Promise<T>) {}
+  /** the part, or null when it could not be had; what draws asks at every frame, so it is not fetched again within seconds of a failure. `now`: somebody pressed for it */
+  want(now = false): Promise<T | null> {
+    if (this.got || this.gone || (!now && !this.coming && performance.now() < this.not)) return Promise.resolve(this.got);
+    return (this.coming ??= this.get().then((m) => (this.got = m), async () => { this.gone = await Part.old().catch(() => false); this.not = performance.now() + AGAIN; return null; }).finally(() => { this.coming = null; }));
+  }
+}
