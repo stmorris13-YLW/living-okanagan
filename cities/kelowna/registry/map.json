@@ -71,7 +71,7 @@
   "asOf": "2026-12-16",
   "credit": "Overture Maps Foundation",
   "tested": {"at": "2026-12-29", "result": "HTTP 200: the release of 16 December 2026 is listed, and is the one in outdoors.json"},
-  "limitations": "The date is that of the whole release: when somebody last checked one winery or one court in it is not known. Its listings lack Yellow Dog Brewing in Penticton, and give Vows & Vines Vineyard another street number than Bottleneck Drive does: these two are put in by hand from the BC Ale Trail and Bottleneck Drive, whose pages stand beside them in cities/kelowna/outdoors.json. That Ailm Estate, The Hatching Post and Barley Mill Brew Pub make a drink is from Tourism Kelowna and the BC Ale Trail.",
+  "limitations": "The date is that of the whole release: when somebody last checked one winery or one court in it is not known. Its places lack Yellow Dog Brewing in Penticton, and add a second number to the address of Vows & Vines Vineyard that Bottleneck Drive does not have: these two are put in by hand. Ailm Estate, The Hatching Post and Barley Mill Brew Pub are in it as something else or without certainty, and are kept because Tourism Kelowna and the BC Ale Trail list them. The page for each of the five is in cities/kelowna/outdoors.json.",
   "adapter": "tools/bake/outdoors.py"
  },
  {

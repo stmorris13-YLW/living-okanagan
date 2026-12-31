@@ -90,6 +90,11 @@
       "Britannia Brewing Co": "Britannia Brewing",
       "Tin Whistle Brewing Co": "Tin Whistle Brewing"
     },
+    "from": {
+      "AILM estate": "https://www.tourismkelowna.com/explore/spots/wine/kelowna/",
+      "Barley Mill Brew Pub & Sports Bistro": "https://bcaletrail.ca/breweries/barley-mill-brew-pub/",
+      "The Hatching Post": "https://bcaletrail.ca/breweries/the-hatching-post/"
+    },
     "add": {
       "Vows & Vines Vineyard": { "k": "winery", "at": [-13119, -28243], "a": "20623 McDougald Rd, Summerland", "u": "https://vowsandvinesvineyard.com", "from": ["https://www.bottleneckdrive.com/map-wine-routes"] },
       "Yellow Dog Brewing": { "k": "brewery", "at": [-7146, -43009], "a": "169 Estabrook Ave, Penticton", "u": "https://yellowdogbeer.com/penticton-tasting-room", "from": ["https://bcaletrail.ca/breweries/yellow-dog-brewing-penticton/"] }

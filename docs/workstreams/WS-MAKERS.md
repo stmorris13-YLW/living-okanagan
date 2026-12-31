@@ -23,6 +23,6 @@
 | Done | the five are in the data, with a test |
 | Not done | nothing known |
 | Reviewed | none yet |
-| Defects | made anew as a whole from the same release, `outdoors.json` would also gain some thirty trails near Vernon and lose at least one: older than this work, and left alone by `--makers` |
+| Defects | made anew as a whole from the same release, `outdoors.json` would also gain 51 trails, most of them near Vernon, and give two others another length (Grey Canal Trail, Sidewinder): older than this work, and left alone by `--makers` |
 | Decisions | the merge |
 | Ready to integrate | no: not yet read by a second agent |
