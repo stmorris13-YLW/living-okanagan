@@ -104,6 +104,13 @@ page's own code, and under 1 % more memory.
 
 **On the new map** (`c71a60c715`, with Vernon's surveyed ground), measured on `26dd194` and kept as the run to compare with from now on: in no view is any number that is judged here more than 3 % away from the first results. The two times moved by up to 13 %.
 
+**On the map of 30 December** (`bf6e420a76`, with Skaha Lake at its own level), measured on `26600d1` and kept as the run to compare with from now on. No view had an error. The tool does not judge it against the run before, which was
+on another map. Side by side, a view fetches 5 to 10 % more of the map (0.6 MB of it are the coarse heights, which now come before the full ones), makes 0 to 16 % more draw calls, and the page holds 3 to 12 % more memory. What of this
+is the map and what the day of work between them was not looked into.
+
+**The full heights are counted again.** Since the coarse heights come first (`c4ca18c`), the tool had stopped before the full ones came, and left out 7 MB and about half of the memory. A run made between the two would look far too light; none was
+kept. The time to load is still that of the view, without the full heights.
+
 **Does it flag?** With trees drawn a third further out, on purpose, Knox Mountain came out 8 % up in files, 9 % in draw calls and 12 % in triangles, and the
 run ended with 1.
 
@@ -118,7 +125,7 @@ It opens downtown Kelowna, the second of the ten views, waits until all of it is
 one `tiles.env` names, a file or a tile is missing or broken, there are no streets or buildings close up, the full heights did not come, or the picture is empty. What it looks for is in `tools/dev/opens-judge.mjs`.
 
 **GitHub does it by itself** on every pull request that is more than documents, and on `main`: the job `map` in `.github/workflows/check.yml`. It installs the released map as the host does, runs the tests that are left
-out without a map, and opens the view. `passed` waits for it, so a map that does not open cannot be merged.
+out without a map, and opens the view. `passed` waits for it, so a map that does not open cannot be merged. **What it adds**: the job took 2 min 35 s in its first run (31 December 2026), of which the opening 78 s. The jobs run side by side, and the slowest of the others took 1 min 39 s, so a pull request waits about a minute longer.
 
 **Tried on 31 December 2026** with six maps broken on purpose: heights cut in half, no heights, a list that is not JSON, an older map, buildings that are not tiles, and streets that are missing. Each made it end with 1 and was
 named. The opening view, tried first, let the last two through: it is so far out that it asks for no street. That is why it is downtown.
