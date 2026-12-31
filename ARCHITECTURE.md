@@ -97,7 +97,8 @@ as it always could. A position older than three minutes goes, and nothing is ask
   at the size needed and puts the map back, also when it fails. A view that would tell where the visitor is makes no postcard. The address on it is the city's `home`, or without one that of the page.
 
 **Lists that come late.** What only some visitors look for is fetched when something first needs it: a layer switched on, a word typed in the search, a link. `Late` in
-`web/src/live/late.ts` does that, and `Outdoors.later` (`web/src/live/outdoors.ts`) says when for the places to stay (`stay`), the farm stands (a layer `farms`) and others. Photographs (`"photos": true`) come
+`web/src/live/late.ts` does that, also for parts of the program (`Part`: how courts and playgrounds are drawn), and `Outdoors.later` (`web/src/live/outdoors.ts`) says when for the places to stay (`stay`), the farm stands (a layer `farms`) and others. What the cards of the city's landmarks say is put aside by the build in `/city/landmarks.json` (`setAside` in
+`shared/city.ts`) and comes with the first of those cards. Photographs (`"photos": true`) come
 with the first card, and what the map knows of an area (`"coverage": true`, `web/src/live/coverage.ts`) with the first area picked under Places. That file is made by a script that compares the
 map with other surveys, and has to be made again with every map: a test of the city says so.
 

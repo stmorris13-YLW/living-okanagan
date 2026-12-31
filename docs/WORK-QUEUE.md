@@ -150,7 +150,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q139 | BC Transit's timetable made anew | MAP-035 | implementation | proposed | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun | mid-April 2027, and the user's yes |
 | Q140 | The limits for "late" looked at again | MAP-050 | assessment | proposed | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun | the end of January 2027, and the user's yes |
 | Q141 | Five makers of drink the guides list | MAP-025 | implementation | review | authorised by the user, 30 December 2026: "add the five missing places in a follow-up": Ailm Estate, Vows & Vines Vineyard, The Hatching Post, Yellow Dog Brewing and Barley Mill Brew Pub, which the official guides list and the map lacked; no merge, no map release; branch `claude/five-makers` | nothing |
-| Q142 | A lighter page | MAP-053 | implementation | in_progress | authorised by the user, 31 December 2026: "yes, start the task to trim the page size": the page's own program, styles and letters from 487 kB back under the agreed 450 kB; nothing a visitor sees or can do is lost; the limit stays; no merge, no map release; branch `claude/lighter-page` | nothing |
+| Q142 | A lighter page | MAP-053 | implementation | review | authorised by the user, 31 December 2026: "yes, start the task to trim the page size": the page's own program, styles and letters from 487 kB back under the agreed 450 kB; nothing a visitor sees or can do is lost; the limit stays; no merge, no map release; branch `claude/lighter-page` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -2894,7 +2894,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | [WS-LIGHT](workstreams/WS-LIGHT.md) |
 | Before starting | read [PERFORMANCE.md](PERFORMANCE.md#limits) |
 | Mode | implementation |
-| State | in_progress |
+| State | review |
 | Readiness | ready |
 | Authorisation | authorised by the user, 31 December 2026: "yes, start the task to trim the page size": the page's own program, styles and letters from 487 kB back under the agreed 450 kB; nothing a visitor sees or can do is lost; the limit stays; no merge, no map release; branch `claude/lighter-page` |
 | Accepted when | the same count as before gives less than 450 kB; what comes later comes when it is asked for, and says so if it cannot; Boston, Seattle and Toronto are not heavier |

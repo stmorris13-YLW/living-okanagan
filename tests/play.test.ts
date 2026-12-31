@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CameraRig, cutAt, CLOSE_UP, FAR_OFF, nearing } from '../web/src/engine/camera.ts';
 import { thin } from '../web/src/engine/tiles.ts';
 import { about, gearRow, shadeWords, stops, toRing, turned, type Kind, type Playground } from '../web/src/live/play.ts';
-import { DRAWN, fence, folk, piece, Shape } from '../web/src/live/playgear.ts';
+import { DRAWN, fence, folk, highest, piece, Shape } from '../web/src/live/playgear.ts';
 import { Clock } from '../web/src/ui/clock.ts';
 import { fit, step } from '../web/src/ui/scout.ts';
 
@@ -33,7 +33,7 @@ describe('what the card of a playground says', () => {
   it('rounds a distance to what can be meant by it', () => { expect(about(2)).toMatch(/^about /); expect(about(347)).not.toMatch(/347/); });
   it('knows inside from outside', () => { expect(toRing(square, 5, 5)).toBeCloseTo(-5); expect(toRing(square, 13, 5)).toBeCloseTo(3); });
   it('stops at each piece, not at benches, with its top above the ground', () => {
-    const p = { gear: [{ k: 'saucer', n: 2, at: [[1, 2, 0], [5, 6, 90]] }, { k: 'bench', at: [[3, 3, 0]] }, { k: 'saucer' }] } as unknown as Playground, s = stops(p, { saucer: K, bench: { ...K, n: 'Bench' } });
+    const p = { gear: [{ k: 'saucer', n: 2, at: [[1, 2, 0], [5, 6, 90]] }, { k: 'bench', at: [[3, 3, 0]] }, { k: 'saucer' }] } as unknown as Playground, s = stops(p, { saucer: K, bench: { ...K, n: 'Bench' } }, highest);
     expect(s.map((q) => [q.x, q.z])).toEqual([[1, -2], [5, -6]]); expect(s[0].top).toBeGreaterThan(1.5); expect(s[0].i).toBe(0);
   });
 });

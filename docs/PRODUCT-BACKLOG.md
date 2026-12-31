@@ -1560,7 +1560,7 @@ Accepted when:
 | Value and outcome | The map stays smooth and quick to open as it grows. |
 | Scope | Limits for frame time, memory, first load and traffic by device class; the work needed to keep to them. |
 | Not included | Changing the renderer; lower quality for everyone. |
-| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. The released map is one file of 77 MB, and a visit begins with 9.7 to 10.1 MB, of which 7.0 are the full heights. [What a visit weighs](PERFORMANCE.md#limits) has the limits that the user agreed to on 29 December 2026, and a test holds the city's own lists to them. |
+| What exists today | Four quality tiers that adapt, tiles by distance, a worker for decoding, tools that measure frame time. The released map is one file of 77 MB, and a visit begins with 9.7 to 10.1 MB, of which 7.0 are the full heights. [What a visit weighs](PERFORMANCE.md#limits) has the limits that the user agreed to on 29 December 2026, and a test holds the city's own lists to them, and since 31 December 2026 the page's program, styles and letters (Q142). |
 | Depends on | Hard: none. Soft: MAP-054, MAP-057. Shared: SI-10. Decisions: PD-10 |
 | Data | Measurements from MAP-054, on the released map. Lead, 30 December 2026: Living Kansas City keeps a new layer out of sight until the graphics driver is ready for it, so that the page does not stand still ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Measure first how the release of 25 December changed things: it added ground, trees, courts and cards at once, and its own notes put opening the map and flying downtown on a phone at about 10.5 MB instead of 9.2. |

@@ -1,6 +1,6 @@
 // Lists that come only when they are needed (web/src/live/late.ts): one refusal must not make a good link a dead one.
 import { afterEach, expect, it, vi } from 'vitest';
-import { Late } from '../web/src/live/late.ts';
+import { Late, Part } from '../web/src/live/late.ts';
 
 class L extends Late<number[]> { constructor() { super('/x.json'); } }
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
@@ -16,4 +16,8 @@ it('is busy while it is on its way, and no longer when it has come or was refuse
 it('is waited for by the search while a link asks again soon after a failure: else the search would ask and ask', async () => {
   let give = () => {}; vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new Error('refused')).mockImplementation(() => new Promise((r) => { give = () => r({ ok: true, json: async () => [1] }); })));
   const l = new L(); await l.load(() => {}); void l.load(() => {}, true); expect(l.busy).toBe(true); let settled = false; const p = l.load(() => {}).then(() => { settled = true; }); await new Promise((r) => setTimeout(r, 5)); expect(settled).toBe(false); give(); await p; expect(l.file).toEqual([1]);
+});
+it('fetches a part of the program once for all who ask, and not again within seconds of a failure unless somebody pressed for it', async () => {
+  const get = vi.fn(async () => 'here'), p = new Part(get); expect(p.got).toBeNull(); expect(await Promise.all([p.want(), p.want()])).toEqual(['here', 'here']); expect(await p.want()).toBe('here'); expect(p.got).toBe('here'); expect(get).toHaveBeenCalledTimes(1);
+  const bad = vi.fn<() => Promise<string>>().mockRejectedValueOnce(new Error('gone')).mockResolvedValue('here'), q = new Part(bad); expect(await q.want()).toBeNull(); expect(await q.want()).toBeNull(); expect(bad).toHaveBeenCalledTimes(1); expect(await q.want(true)).toBe('here'); expect(bad).toHaveBeenCalledTimes(2);
 });

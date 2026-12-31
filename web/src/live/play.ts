@@ -6,7 +6,8 @@ import type { Circle } from '../engine/tiles.ts';
 import type { Place } from '../ui/labels.ts';
 import { MAP, type From, type PlaceCard, type Poi } from '../ui/place.ts';
 import { addLayer, layer } from './layers.ts';
-import { fence, folk, piece, Shape, type Gear } from './playgear.ts';
+import { Part } from './late.ts';
+import type { Gear, Shape } from './playgear.ts';
 import type { Spot } from './world.ts';
 
 /**
@@ -43,8 +44,7 @@ export function toRing(r: [number, number][], x: number, y: number): number {
 }
 /** a piece that can be looked at: which line of the list it is, and where it stands on the page's map */
 export interface Stop { /** its line in the list */ i: number; name: string; note: string; say: string; x: number; z: number; /** metres across */ size: number; /** its top, above the ground */ top: number; maybe: boolean }
-const highest = (g: Gear) => { const p = piece(g).p; let y = 0; for (let i = 1; i < p.length; i += 3) if (p[i] > y) y = p[i]; return y; };
-export function stops(p: Playground, kinds: Record<string, Kind>): Stop[] {
+export function stops(p: Playground, kinds: Record<string, Kind>, /** see playgear.ts */ highest: (g: Gear) => number = () => 0): Stop[] {
   return (p.gear ?? []).flatMap((g, i) => { const k = kinds[g.k]; if (!k || !g.at?.length || g.k === 'bench' || g.k === 'table') return []; const [, note] = gearRow(g, k); return g.at.map(([x, y]) => ({ i, name: k.n, note: note === 'Yes' ? '' : note, say: k.say, x, z: -y, size: Math.max(...k.size), top: highest(g), maybe: !!g.maybe })); });
 }
 /** the bearing of a length on the ground, to the turn that lays it along x */
@@ -79,13 +79,15 @@ interface Built { group: THREE.Group; far: { value: number }; solid: THREE.Mesh;
 
 export class PlayParks {
   file: PlayFile | null = null; private built = new Map<number, Built>(); private ready = false; /** the playground being looked round, by its place in the list */ inside = -1; /** begins the look round, where there is a way to */ scout: ((i: number) => void) | null = null;
+  /** how the pieces are drawn, which is much, and wanted only near a playground */ private gear = new Part(() => import('./playgear.ts'));
   constructor(private en: Engine) {}
+  /** before a look round: whether the pieces can be shown */ async pieces(): Promise<boolean> { return !!(await this.gear.want(true)); }
   async load(): Promise<PlayFile | null> {
     try { const r = await fetch('/city/play.json', { priority: 'low', cache: 'no-cache' }); if (!r.ok) return null; this.file = (await r.json()) as PlayFile; } catch { return null; }
     const f = this.file; addLayer({ id: 'play', name: 'Play parks', group: 'City life', on: true, icon: 'play', color: '#d2622a', far: 5, drawn: true, n: f.parks.length });
     this.en.city.clear(f.parks.flatMap((p) => (p.clear ?? []).map(([x, y, r]): Circle => [x, -y, r]))); this.en.city.whenExact(() => (this.ready = true)); return f;
   }
-  stops(i: number): Stop[] { const f = this.file; return f?.parks[i] && !f.parks[i].keep ? stops(f.parks[i], f.kinds) : []; }
+  stops(i: number): Stop[] { const f = this.file; return f?.parks[i] && !f.parks[i].keep ? stops(f.parks[i], f.kinds, this.gear.got?.highest) : []; }
   /** how far from its middle a playground reaches */
   reach(i: number) { const p = this.file!.parks[i]; return Math.max(...p.ring.map(([x, y]) => Math.hypot(x - p.x, y - p.y))); }
   spots(): Spot[] { return (this.file?.parks ?? []).map((p, i) => ({ id: `play:${i}`, n: p.n, x: p.x, z: -p.y, layer: 'play', size: p.gear ? 9 : 7 })); }
@@ -118,7 +120,7 @@ export class PlayParks {
       drawn: !p.gear ? undefined : p.keep ? 'What is drawn here is the general model of the map, not this list.' : `Which pieces there are is as listed. How each one looks, down to its slides, seats and colours, and where it stands inside the playground are our own reading${p.guess ? ', and so are the outline and just where in the park it lies' : ''}. Distances are in a straight line, on the map.`, from: this.sources(p),
     };
   }
-  private build(i: number): Built {
+  private build(i: number, { fence, folk, piece, Shape }: typeof import('./playgear.ts')): Built {
     const f = this.file!, p = f.parks[i], H = (x: number, z: number) => this.en.city.height(x, z), y0 = H(p.x, -p.y), group = new THREE.Group(), far = { value: 1 }, loc = (x: number, n: number) => H(x, -n) - y0; group.position.set(p.x, y0, -p.y);
     const xs = p.ring.map((q) => q[0]), ns = p.ring.map((q) => q[1]), [x0, x1, n0, n1] = [Math.min(...xs) - 1, Math.max(...xs) + 1, Math.min(...ns) - 1, Math.max(...ns) + 1], w = Math.ceil(x1 - x0) + 1, h = Math.ceil(n1 - n0) + 1, P: number[] = [], S: number[] = [], I: number[] = [];
     for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { const x = x0 + a, n = n0 + b; P.push(x - p.x, loc(x, n) + 0.13, p.y - n); S.push(toRing(p.ring, x, n)); }
@@ -138,7 +140,7 @@ export class PlayParks {
   private casting: THREE.Object3D[] = [];
   update() {
     const f = this.file; if (!f || !this.ready) return; const c = this.en.rig.cam.position, off = (p: Playground) => Math.hypot(c.x - p.x, c.z + p.y, c.y - this.en.city.height(p.x, -p.y)); const k = Math.min(1, this.en.rig.cam.fov / 20);   // a long lens sees further
-    let made = false; f.parks.forEach((p, i) => { if (!p.gear || p.keep) return; const d = off(p) * k; let b = this.built.get(i); if (!b) { if (d > GONE || made) return; made = true; this.built.set(i, (b = this.build(i))); this.en.sDirty = true; } b.group.visible = d < GONE; b.far.value = Math.min(1, Math.max(0, (GONE - d) / (GONE - SEEN))); b.folk.visible = this.inside === i; });
+    let made = false; f.parks.forEach((p, i) => { if (!p.gear || p.keep) return; const d = off(p) * k; let b = this.built.get(i); if (!b) { if (d > 2 * GONE) return; const G = this.gear.got; if (!G) { void this.gear.want(); return; } if (d > GONE || made) return; made = true; this.built.set(i, (b = this.build(i, G))); this.en.sDirty = true; } b.group.visible = d < GONE; b.far.value = Math.min(1, Math.max(0, (GONE - d) / (GONE - SEEN))); b.folk.visible = this.inside === i; });
     const now = [...this.built.values()].filter((b) => b.group.visible).flatMap((b) => [b.solid, b.folk]); if (now.length !== this.casting.length || now.some((o, i) => o !== this.casting[i])) { this.en.casters = this.en.casters.filter((o) => !this.casting.includes(o)).concat(now); this.casting = now; }
   }
 }

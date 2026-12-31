@@ -15,3 +15,14 @@ export abstract class Late<T> {
     return (this.coming ??= (async () => { try { const r = await globalThis.fetch(this.url); if (!r.ok) throw r.status; this.file = (await r.json()) as T; } catch { this.not = performance.now() + AGAIN; } finally { this.coming = null; } if (this.file) done(); })());
   }
 }
+
+/** A part of the program that is fetched when something first needs it, and once: what is drawn only close to the ground. A visit that never gets there goes without. */
+export class Part<T> {
+  got: T | null = null; private coming: Promise<T | null> | null = null; private not = 0;
+  constructor(private get: () => Promise<T>) {}
+  /** the part, or null when it could not be had; what draws asks at every frame, so it is not fetched again within seconds of a failure. `now`: somebody pressed for it */
+  want(now = false): Promise<T | null> {
+    if (this.got || (!now && !this.coming && performance.now() < this.not)) return Promise.resolve(this.got);
+    return (this.coming ??= this.get().then((m) => (this.got = m), () => { this.not = performance.now() + AGAIN; return null; }).finally(() => { this.coming = null; }));
+  }
+}
