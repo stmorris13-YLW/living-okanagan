@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Task | three things for visitors: tours (MAP-047), a first visit that asks who you are (MAP-009), more photographs (MAP-060), so that the site can be shown to Tourism Kelowna |
-| Status | active |
-| In short | visitor tours, a first visit with a choice, and more photographs |
+| Status | ready for validation |
+| In short | visitor tours and a first visit with a choice; the photographs wait for Wikimedia |
 | Branch | `claude/intelligent-heisenberg-dmeyx9` |
 | Owner | the session `session_01VtiR9SnjBoUjZLswenUBkQ` |
 | Owns | none |
-| Interfaces | a new setting `first` in `city.json`: which tours someone new is offered, by id, and whether the day is offered after dark. A city without it stays as it was |
+| Interfaces | a new optional setting `first` in `city.json`: which tours someone new is offered, by id, and whether the day is offered after dark. New optional fields of a tour: `from` at a stop (the pages its facts are from) and `read` on the tour (the day they were read). `--over` beside `--dock` on the page: the height of the preview bar above a tour's bar. A city without them stays as it was |
 | On main | none |
 | Kind | new |
 | Queue item | `Q123` `Q124` `Q125` |
@@ -16,8 +16,8 @@
 | Session | `LO · WELCOME · Visitor tours and first visit`, `session_01VtiR9SnjBoUjZLswenUBkQ` |
 | Worktree | the session's own container |
 | Agreed shared files | none |
-| Modifies | `web/src/ui/app.ts` `web/src/style.css` `shared/city.ts` `cities/kelowna/city.json` `cities/kelowna/static/city/tours/tours.json` `cities/kelowna/static/city/photos/` `cities/kelowna/tests/` `tests/` `docs/NEW_CITY.md` `docs/PHOTOGRAPHS-ASSESSMENT.md` `docs/PRODUCT-BACKLOG.md` `docs/WORK-QUEUE.md` `docs/changes/` |
-| Depends on | access to the official guides and to Wikimedia Commons, which this container's network does not allow yet |
+| Modifies | `web/src/ui/app.ts` `web/src/ui/first.ts` `web/src/ui/first.css` `web/src/ui/hours.ts` `web/src/ui/hours.css` `web/src/ui/place.ts` `web/src/main.ts` `web/src/live/tours.ts` `web/src/live/thing-trust.ts` `shared/city.ts` `cities/kelowna/city.json` `cities/kelowna/static/city/tours/tours.json` `cities/kelowna/registry/` `cities/kelowna/DATA_SOURCES.md` `cities/kelowna/tests/` `tests/` `README.md` `ARCHITECTURE.md` `docs/KELOWNA.md` `docs/NEW_CITY.md` `docs/PERFORMANCE.md` `docs/PHOTOGRAPHS-ASSESSMENT.md` `docs/PRODUCT-BACKLOG.md` `docs/WORK-QUEUE.md` `docs/changes/` |
+| Depends on | for the photographs: Wikimedia Commons, which refused the one request made on 30 December 2026 (HTTP 429). By the user's rule nothing more was asked |
 | Tests | none yet |
 | Next action | build the first visit |
 | Stopped at | `dba007f` |

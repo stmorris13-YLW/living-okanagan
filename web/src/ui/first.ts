@@ -20,7 +20,7 @@ export function firstCard(l: Choice[], clock: Clock, take: (tour: string | null)
   const night = CITY.first?.day && clock.isLive && dark(clock), said = h('p', { class: 'quiet', role: 'status' }), light = h('button', { onclick: () => { if (day()) backToNow(clock); else seeDay(clock); } });
   const day = () => clock.lightOffset != null || !!clock.preview;
   const turned = () => { const says = day() ? 'A preview of the light at noon. What moves and what is read is still of now.' : `It is dark over ${CITY.name} now.`; if (said.textContent !== says) said.textContent = says; light.textContent = day() ? 'Back to now' : 'See it by day'; };
-  const el = h('section', { class: 'card first', 'aria-label': 'Where would you like to begin?', tabIndex: -1, onkeydown: (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); take(null); } } },
+  const el = h('section', { class: 'card first', 'aria-label': 'Where would you like to begin?', tabIndex: -1, onkeydown: (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.body?.classList.contains('bare') /* H has put the page away, and this with it */) { e.stopPropagation(); take(null); } } },
     h('p', {}, h('b', {}, 'Where would you like to begin?')),
     h('ul', {}, ...l.map((c) => h('li', {}, h('button', { onclick: () => take(c.tour.id) }, h('b', {}, c.says), ' ', h('span', {}, `Tour: ${c.tour.title}, ${c.tour.stops.length} stops`)))), h('li', {}, h('button', { onclick: () => take(null) }, h('b', {}, 'Look around by myself')))),
     night ? h('div', { class: 'byday' }, said, light) : null);
@@ -50,7 +50,7 @@ export class FirstVisit {
   owed() { const { o } = this; if (CITY.first && !o.met.get() && (!o.linked() || this.own)) session((s) => s.setItem(ASKING, '1')); }
   /** `quiet` when the keyboard goes to the card next, which says it by itself. */
   ask(quiet = false) {
-    const { o } = this; if (!CITY.first || this.card || o.met.get() || (o.linked() && !this.own)) return; this.owed(); const l = choices(CITY.first.tours, o.tours()); this.waits = !l.length; if (!l.length || o.busy()) return;
+    const { o } = this; if (!CITY.first || this.card || o.met.get() || (o.linked() && !this.own)) return; this.owed(); const l = choices(CITY.first.tours, o.tours()); this.waits = !l.length; if (this.waits) return; if (o.busy()) { this.forget(); return; }
     this.card = firstCard(l, o.clock(), (id) => { const had = !!this.card?.el.contains(document.activeElement); this.answered(); o.go(id, had); }); o.put(this.card.el); if (!quiet) o.tell('Where would you like to begin? The choices are on the page.');
   }
   /** The tours have come. */ late() { if (this.waits) this.ask(); }

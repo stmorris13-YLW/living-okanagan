@@ -67,6 +67,11 @@ describe('when someone new is asked', () => {
   it('is not in the way of someone who is at something, and to begin with something else is an answer', () => {
     kept = new Map(); const p = page(); p.busy = true; p.first.ask(); expect(p.up).toHaveLength(0); const q = page(); q.first.ask(); q.first.watch(); expect(q.met).toBe(false); q.busy = true; q.first.watch(); expect([q.met, q.up[0].gone]).toEqual([true, true]);
   });
+  it('is not owed any more once the visitor has begun with something', () => { kept = new Map(); const p = page({ tours: [] }); p.first.ask(); p.tours = L; p.busy = true; p.first.late(); expect(p.up).toHaveLength(0); const q = page({ linked: true, again: true }); q.first.ask(); expect(q.up).toHaveLength(0); });
+  it('is not answered by an Escape while the page is put away', () => {
+    kept = new Map(); const p = page(), doc = document as unknown as { body?: object }; p.first.ask(); const e = (p.first.card!.el as unknown as El).on.keydown, esc = { key: 'Escape', stopPropagation() {} };
+    doc.body = { classList: { contains: () => true } }; e(esc); expect(p.met).toBe(false); doc.body = undefined; e(esc); expect(p.met).toBe(true);
+  });
   it('works where nothing can be kept', () => { vi.stubGlobal('sessionStorage', { getItem() { throw new Error('no'); }, setItem() { throw new Error('no'); }, removeItem() { throw new Error('no'); } }); const p = page({ again: true }); p.first.ask(); press(p, 0); expect(p.went).toEqual(['look']); });
   it('asks nothing in a city without choices', () => { const p = page(); CITY.first = undefined; p.first.ask(); expect(p.up).toHaveLength(0); });
 });
