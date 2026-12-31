@@ -4,7 +4,7 @@
 |---|---|
 | Task | Kettle Valley up close: landmarks, buildings, streets and paths |
 | Kind | transition |
-| Status | checkpointed, paused |
+| Status | complete |
 | In short | new work: main first |
 | On main | all but its unfinished ground change |
 | Session | "Governance transition checkpoint" (was "Kettle Valley build"), `session_01VtiR9Pi9Wix85FfgjprS11`. Verified session: idle |
@@ -19,4 +19,4 @@
 | Tests | run on `146ac49`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. No bake or build. The session's report: a bake of its own tiles runs. No test suite, type check or full bake |
 | Risks | **The last change to `bake.py`, to `height()` and `drape()`, is half finished and cuts the ground through some streets: it must not be merged as it is**. The rest does not need it |
 | Can resume | when the user says so; must coordinate shared files |
-| Next action | wait for the user. Then finish or remove the ground-drawing change |
+| Next action | none here: closed by the user on 30 December 2026; what was left is Q138. The half-finished change to `height()` and `drape()` stays out of main (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |

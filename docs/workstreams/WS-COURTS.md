@@ -4,7 +4,7 @@
 |---|---|
 | Task | Courts, trails, docks, wineries, breweries, cideries and lake level |
 | Kind | transition |
-| Status | checkpointed |
+| Status | complete |
 | In short | new work: main first |
 | On main | all of it |
 | Session | "Courts, trails, docks and wineries details", `session_01VtiR9Sw7DbVfU769J7td4T`. Verified session: idle, nothing unpushed |
@@ -19,4 +19,4 @@
 | Tests | reported: types pass, `test_outdoors.py` 13 of 13, 310 passed and 2 skipped (Kelowna), 2 failed (Boston, on a machine that holds Kelowna's map). None yet for the new drawing code |
 | Risks | lake level is not started. Trails, cards, search, winter, night and phones have not been looked at |
 | Can resume | with limited coordination: its own files freely, but not `main.ts`, `style.css` or `app.ts` before GOLF is settled, nor Mission Recreation Park |
-| Next action | look at trails, marks, cards and search on screen, fix what is wrong, and add client tests |
+| Next action | none here: closed by the user on 30 December 2026; what was left is Q137 (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
