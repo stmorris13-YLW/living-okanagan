@@ -1,6 +1,6 @@
 # The quiet west shore: its places
 
-The west shore of Okanagan Lake from Bear Creek to Killiney Beach: Q121 in the [work queue](WORK-QUEUE.md), [OPP-404](regions/westside.md#opp-404--the-quiet-west-shore) in REG-04. Built on 30 December 2026, not yet on main. Cards and saved views only: no map release, no model, nothing on or beside a reserve, and no syilx story told.
+The west shore of Okanagan Lake from Bear Creek to Killiney Beach: Q121 in the [work queue](WORK-QUEUE.md), [OPP-404](regions/westside.md#opp-404--the-quiet-west-shore) in REG-04. Built on 30 December 2026, on main since that day (pull request 111). Cards and saved views only: no map release, no model, nothing on or beside a reserve, and no syilx story told.
 
 Everything below was read on **30 December 2026**. Positions are `x`, `z` in the map's local metres, with `z` to the south. "Reserve" is the distance from the mark to the nearest reserve outline in the Province's list.
 

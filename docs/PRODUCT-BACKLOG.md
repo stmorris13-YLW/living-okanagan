@@ -110,7 +110,7 @@ Search, navigation, layer management, identification, saved locations, measureme
 | [MAP-005](#map-005--saved-locations-and-bookmarks) | Saved locations and bookmarks | P2 | M | autonomous | in_progress |
 | [MAP-006](#map-006--distance-area-and-elevation-measurement) | Distance, area and elevation measurement | P2 | M | autonomous | in_progress |
 | [MAP-007](#map-007--shareable-map-views-and-deep-links) | Shareable map views and deep links | P1 | M | autonomous | in_progress |
-| [MAP-008](#map-008--mobile-interaction-improvements) | Mobile interaction improvements | P1 | L | assessment first | proposed |
+| [MAP-008](#map-008--mobile-interaction-improvements) | Mobile interaction improvements | P1 | L | assessment first | in_progress |
 | [MAP-009](#map-009--guided-map-exploration) | Guided map exploration | P2 | M | assessment first | in_progress |
 
 ### E02 — Geographic completeness
@@ -120,12 +120,12 @@ Regional coverage, neighbourhood detail, terrain, buildings, shorelines, vegetat
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-010](#map-010--regional-geographic-coverage-audit) | Regional geographic coverage audit | P0 | M | autonomous | complete |
-| [MAP-011](#map-011--neighbourhood-detail-expansion) | Neighbourhood detail expansion | P1 | XL | assessment first | proposed |
+| [MAP-011](#map-011--neighbourhood-detail-expansion) | Neighbourhood detail expansion | P1 | XL | assessment first | in_progress |
 | [MAP-012](#map-012--terrain-and-elevation-explorer) | Terrain and elevation explorer | P2 | L | assessment first | proposed |
 | [MAP-013](#map-013--regional-building-intelligence) | Regional building intelligence | P2 | XL | assessment first | proposed |
 | [MAP-014](#map-014--shoreline-and-lake-geography-improvements) | Shoreline and lake geography improvements | P1 | L | assessment first | in_progress |
 | [MAP-015](#map-015--forest-and-vegetation-detail) | Forest and vegetation detail | P2 | L | assessment first | proposed |
-| [MAP-016](#map-016--geological-and-natural-features) | Geological and natural features | P3 | L | assessment first | proposed |
+| [MAP-016](#map-016--geological-and-natural-features) | Geological and natural features | P3 | L | assessment first | in_progress |
 
 ### E03 — Regional discovery
 
@@ -137,9 +137,9 @@ Parks, beaches, trails, cycling, community amenities, points of interest, campin
 | [MAP-018](#map-018--beaches-and-waterfront-discovery) | Beaches and waterfront discovery | P1 | M | assessment first | in_progress |
 | [MAP-019](#map-019--hiking-and-walking-network) | Hiking and walking network | P1 | L | assessment first | in_progress |
 | [MAP-020](#map-020--cycling-and-active-transportation) | Cycling and active transportation | P1 | L | assessment first | in_progress |
-| [MAP-021](#map-021--community-amenities-and-facilities) | Community amenities and facilities | P1 | M | assessment first | proposed |
-| [MAP-022](#map-022--regional-points-of-interest) | Regional points of interest | P2 | M | assessment first | proposed |
-| [MAP-023](#map-023--camping-and-outdoor-recreation) | Camping and outdoor recreation | P2 | M | assessment first | proposed |
+| [MAP-021](#map-021--community-amenities-and-facilities) | Community amenities and facilities | P1 | M | assessment first | in_progress |
+| [MAP-022](#map-022--regional-points-of-interest) | Regional points of interest | P2 | M | assessment first | in_progress |
+| [MAP-023](#map-023--camping-and-outdoor-recreation) | Camping and outdoor recreation | P2 | M | assessment first | in_progress |
 | [MAP-024](#map-024--agriculture-orchards-and-vineyards) | Agriculture, orchards and vineyards | P2 | L | assessment first | in_progress |
 | [MAP-025](#map-025--tourism-and-destination-discovery) | Tourism and destination discovery | P2 | L | assessment first | proposed |
 
@@ -151,8 +151,8 @@ Environmental conditions, location comparisons, watersheds, lake ecosystems, wat
 |---|---|---|---|---|---|
 | [MAP-026](#map-026--environmental-conditions-dashboard) | Environmental conditions dashboard | P1 | M | autonomous | in_progress |
 | [MAP-027](#map-027--location-based-environmental-comparison) | Location-based environmental comparison | P1 | M | autonomous | in_progress |
-| [MAP-028](#map-028--watershed-and-drainage-explorer) | Watershed and drainage explorer | P2 | L | assessment first | proposed |
-| [MAP-029](#map-029--lake-ecosystem-and-water-quality) | Lake ecosystem and water quality | P2 | L | assessment first | proposed |
+| [MAP-028](#map-028--watershed-and-drainage-explorer) | Watershed and drainage explorer | P2 | L | assessment first | in_progress |
+| [MAP-029](#map-029--lake-ecosystem-and-water-quality) | Lake ecosystem and water quality | P2 | L | assessment first | in_progress |
 | [MAP-030](#map-030--historical-climate-explorer) | Historical climate explorer | P2 | L | assessment first | in_progress |
 | [MAP-031](#map-031--wildfire-landscape-recovery) | Wildfire landscape recovery | P2 | L | assessment first | proposed |
 | [MAP-032](#map-032--environmental-anomaly-detection) | Environmental anomaly detection | P2 | L | assessment first | proposed |
@@ -165,8 +165,8 @@ Transport, transit, roads, utilities, floodplains, stormwater, development activ
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
 | [MAP-034](#map-034--regional-transport-network-explorer) | Regional transport network explorer | P1 | L | assessment first | in_progress |
-| [MAP-035](#map-035--transit-network-and-service-coverage) | Transit network and service coverage | P2 | L | autonomous | proposed |
-| [MAP-036](#map-036--road-and-highway-infrastructure-explorer) | Road and highway infrastructure explorer | P2 | L | assessment first | proposed |
+| [MAP-035](#map-035--transit-network-and-service-coverage) | Transit network and service coverage | P2 | L | autonomous | in_progress |
+| [MAP-036](#map-036--road-and-highway-infrastructure-explorer) | Road and highway infrastructure explorer | P2 | L | assessment first | in_progress |
 | [MAP-037](#map-037--regional-utility-infrastructure) | Regional utility infrastructure | P2 | XL | human decision | proposed |
 | [MAP-038](#map-038--floodplain-and-stormwater-geography) | Floodplain and stormwater geography | P2 | L | human decision | proposed |
 | [MAP-039](#map-039--development-and-construction-tracker) | Development and construction tracker | P3 | XL | human decision | proposed |
@@ -200,7 +200,7 @@ Data provenance, freshness, confidence, coverage, reusable layer architecture, p
 | [MAP-053](#map-053--layer-loading-and-rendering-optimisation) | Layer loading and rendering optimisation | P1 | L | assessment first | proposed |
 | [MAP-054](#map-054--map-performance-monitoring) | Map performance monitoring | P1 | M | autonomous | in_progress |
 | [MAP-055](#map-055--graceful-external-data-failure-handling) | Graceful external data failure handling | P1 | M | autonomous | in_progress |
-| [MAP-056](#map-056--accessibility-and-keyboard-navigation) | Accessibility and keyboard navigation | P2 | L | assessment first | proposed |
+| [MAP-056](#map-056--accessibility-and-keyboard-navigation) | Accessibility and keyboard navigation | P2 | L | assessment first | in_progress |
 | [MAP-057](#map-057--reusable-regional-layer-architecture) | Reusable regional layer architecture | P0 | L | assessment first | complete |
 
 ### Added on 25 December 2026
@@ -209,7 +209,7 @@ Both belong to E02 — Geographic completeness. They stand here so that the numb
 
 | ID | Enhancement | Priority | Effort | Suitability | Status |
 |---|---|---|---|---|---|
-| [MAP-058](#map-058--surveyed-ground-for-the-whole-region) | Surveyed ground for the whole region | P1 | L | assessment first | proposed |
+| [MAP-058](#map-058--surveyed-ground-for-the-whole-region) | Surveyed ground for the whole region | P1 | L | assessment first | in_progress |
 | [MAP-059](#map-059--places-and-their-official-boundaries) | Places and their official boundaries | P1 | M | assessment first | in_progress |
 
 ### Added on 29 December 2026
@@ -435,7 +435,7 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P1, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | The map is as useful on a phone, where many people will meet it, as on a desktop. |
 | Scope | Touch targets, panels that leave the map visible, gestures, reading in sunlight, data use on a mobile connection. |
@@ -512,7 +512,7 @@ Accepted when:
 |---|---|
 | Epic | E02 — Geographic completeness |
 | Priority and effort | P1, XL |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | Each community becomes recognisable to the people who live there: its landmarks, streets, buildings and paths. |
 | By region | Three communities in three regions are suggested first: OPP-702, OPP-401 and OPP-101. Kelowna's next neighbourhoods are OPP-302. The communities outside Kelowna come first, Penticton before the others: the user's answer to PD-14 |
@@ -639,7 +639,7 @@ Accepted when:
 |---|---|
 | Epic | E02 — Geographic completeness |
 | Priority and effort | P3, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | The valley's origin becomes visible: glacial lake benches, volcanic hills, canyons and springs. |
 | Scope | Named natural features with short explanations; an optional geology layer. |
@@ -764,7 +764,7 @@ Accepted when:
 |---|---|
 | Epic | E03 — Regional discovery |
 | Priority and effort | P1, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | New and existing residents find libraries, schools, clinics, arenas and public washrooms. |
 | Scope | Public facilities across the region by kind, with name, operator and link. |
@@ -789,7 +789,7 @@ Accepted when:
 |---|---|
 | Epic | E03 — Regional discovery |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | The things people ask about are on the map, once each and with something worth reading. |
 | Scope | Museums, viewpoints, public art, heritage places and attractions across the valley, with rules for what is included. |
@@ -814,7 +814,7 @@ Accepted when:
 |---|---|
 | Epic | E03 — Regional discovery |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | Visitors and residents find where to camp, launch, fish and ski. |
 | Scope | Campgrounds, recreation sites, launches and ski areas with operator, season and booking link. |
@@ -939,7 +939,7 @@ Accepted when:
 |---|---|
 | Epic | E04 — Environmental intelligence |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | People see where the water of a place comes from and where it goes. |
 | Scope | Watershed boundaries, the creeks in each, and the path of water from a chosen point to the lake. |
@@ -963,7 +963,7 @@ Accepted when:
 |---|---|
 | Epic | E04 — Environmental intelligence |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | People understand the health of the lakes from measurements, not impressions. |
 | Scope | Published water quality and temperature by place and date, invasive species information, and what each measure means. |
@@ -1109,7 +1109,7 @@ Accepted when:
 |---|---|
 | Epic | E05 — Infrastructure and mobility |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | autonomous |
 | Value and outcome | Residents see where buses go, how often, and which areas they do not serve. |
 | Scope | Routes, stops and frequency from the published timetable; walking distance to stops. |
@@ -1134,7 +1134,7 @@ Accepted when:
 |---|---|
 | Epic | E05 — Infrastructure and mobility |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | People see how the road network is built and what is happening on it. |
 | Scope | Road class, lanes, bridges, intersections, planned works and cameras as something to explore. |
@@ -1630,7 +1630,7 @@ Accepted when:
 |---|---|
 | Epic | E07 — Data and platform foundations |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | People who cannot use a mouse, or cannot see the map well, can still use it. |
 | Scope | An audit, then fixes: keyboard reach, focus, names for controls, contrast, reduced motion, and a list form of what the map shows. |
@@ -1681,7 +1681,7 @@ Accepted when:
 |---|---|
 | Epic | E02 — Geographic completeness |
 | Priority and effort | P1, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | Shores, banks and hillside streets have their true shape in every community, and not only in Kelowna. Everything else stands on the ground, so everything else looks right. |
 | Scope | The ground of the communities the laser survey covers, one region at a time: heights from the survey, streets, buildings, trees and shores laid on it again, and the year and error written down. |

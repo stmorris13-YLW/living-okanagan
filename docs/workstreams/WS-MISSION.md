@@ -4,7 +4,7 @@
 |---|---|
 | Task | Mission Creek, the H2O Centre's park, the Regional Park and Scenic Canyon |
 | Kind | transition |
-| Status | checkpointed, paused |
+| Status | complete |
 | In short | new work: main first |
 | On main | all of it |
 | Session | "Mission Creek and H20 area", `session_01VtiR9RX83C1BAVAEvu38rB`. Verified session: idle |
@@ -19,4 +19,4 @@
 | Tests | run on `b8a5f69`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. The numbers test fails, as it should: 48 to 50 and 9 to 17 are not agreed. No bake or build. The session's report: `test_detail.py` 10 of 10 and types pass, both before the last edits. `npm test` and builds not run |
 | Risks | Known fault: the ground hides parts of the infields and some paths. The two map files it replaced need no saving: see "Still to be cleared up" |
 | Can resume | when the user says so; must coordinate shared files |
-| Next action | wait for the user. Then agree the ground type numbers |
+| Next action | none here: closed by the user on 30 December 2026, all of it on main. Its known fault, ground over parts of the infields and some paths, is now in Q137 (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |

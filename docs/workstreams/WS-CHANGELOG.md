@@ -19,7 +19,7 @@
 | Modifies | `CHANGELOG.md` `CONTRIBUTING.md` `AGENTS.md` `CLAUDE.md` `docs/WORKTREE-PROTOCOL.md` `.claude/skills/living-ok-build/SKILL.md` `.github/PULL_REQUEST_TEMPLATE.md` `tests/governance.test.ts` `tests/living-ok-build-skill.test.ts` |
 | Depends on | nothing |
 | Tests | on `195d71d`, 30 December 2026: types; Kelowna 1328 passed, 56 skipped; Boston 942 passed, 25 skipped; Seattle 931 passed, 24 skipped; the page builds of all three. In a throwaway repository, by `git merge-tree`: two branches that add to the top of `CHANGELOG.md` conflict, two with a file each do not, and a branch with an entry in the old list merges with this one |
-| Next action | the user accepts it, or says what is to change: `npm run governance -- acceptance`. Before pull request 86 merged, this row read: "the user merges the pull request by hand, as it changes the rules" (brought up to date by WS-ENFORCE on the user's request of 29 December 2026; nothing else in this entry was changed) |
+| Next action | the user says whether they accept it, or what is to change (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
 | Stopped at | `195d71d` |
 | Done | `docs/changes/` with how to use it; the old list closed, with a pointer at its top, and a test that keeps new titles out of it. The rule that a yes to the work covers its pull request, in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, the protocol, the build skill and the template, with tests that hold them together |
 | Not done | the messages of the hooks and `docs/INTEGRATION.md` still speak of the user's agreement to bring main in. The protocol says that a yes to the work is that agreement |

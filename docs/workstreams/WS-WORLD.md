@@ -9,7 +9,7 @@
 | Owner | the session `session_01VtiR9S7WGQWjuUDEdr6DVw`, a scheduled run |
 | Owns | none |
 | Interfaces | none changed |
-| On main | the agent, its scan and the first scan (pull request 108), merged as `86ae7fe` on 2026-12-30 UTC. Merged is not accepted: the user has not yet said that it does what was asked. Not on main: the first weekly run |
+| On main | all of it: the agent, its scan and the first scan (pull request 108, `86ae7fe`), and the first weekly run (pull request 113), 30 December 2026. Merged is not accepted (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
 | Kind | new |
 | Queue item | none: the user asked for it directly. How work is found, not the map |
 | Authorisation | the user, 30 December 2026, as the text of the scheduled task "Weekly world scout" gives it: "Run weekly. Add anything to the backlog". Read there as a yes to the weekly scan, to new items in the backlog as `proposed` without a limit of five, to leads in the "Data" field of items that are there, and to the pull request. Not: building any item, a place in the queue, the merge. The agent itself was authorised the same day (pull request 108) |
@@ -19,7 +19,7 @@
 | Modifies | `docs/OTHER-CITIES.md` `docs/PRODUCT-BACKLOG.md` `docs/changes/2026-12-30-world-weekly.md` |
 | Depends on | nothing |
 | Tests | on `0a70cc4`, with main brought in: typecheck clean; Kelowna 1,687 passed, 67 skipped; the Kelowna build passes. The scan ran over the network: 53 branches of 45 repositories, none changed. Not run: Boston, as no shared code changed; a map bake, as none is needed |
-| Next action | the user reads the pull request and merges it |
+| Next action | the user says whether they accept it, or what is to change (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
 | Stopped at | `0a70cc4` |
 | Done | the first weekly run: no repository had changed since the first scan, so no new item. Leads in the Data field of MAP-041 and MAP-068. The rows of `docs/OTHER-CITIES.md` that wait for a source were looked at again |
 | Not done | police incidents and fire reports still have no item: no publisher was found for the Okanagan. Clouds, power outages and northern lights still wait for a source or its terms |
