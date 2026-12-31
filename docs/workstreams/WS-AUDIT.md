@@ -20,7 +20,7 @@
 | Depends on | nothing |
 | Tests | on `dba007f` with the map `bf6e420a76`: types clean; Kelowna 1,768 passed, 3 skipped; Boston 2,615 and 36; Seattle 1,194 and 35; Toronto 1,210 and 32; the 38 test files of the bake and the audit; Kelowna and Boston built. The live site opened in Chromium, on a computer and an imitated phone |
 | Next action | the user reads [the report](../AUDIT-2026-12-30.md) and answers its section 9 |
-| Stopped at | the report is written; nothing half done |
+| Stopped at | `6f2ee0d`: the report is written; nothing half done |
 | Done | the report: the state checked, the findings with their evidence, ten tasks proposed, a plan |
 | Not done | a real phone, a graphics card, a screen reader, other cities on screen; more in the last part of the report |
 | Reviewed | none: documents only |
