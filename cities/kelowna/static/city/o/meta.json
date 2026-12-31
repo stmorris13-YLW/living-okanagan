@@ -1,5 +1,5 @@
 {
- "v": "bf5d84681d",
+ "v": "1760688114",
  "overlays": [
   {
    "id": "watermains",
@@ -400,7 +400,7 @@
     "one": "",
     "many": "",
     "say": "A street on the City’s list of bike lanes where bicycles and cars share the lane. Whether it is safe, steep or cleared of snow is not told here.",
-    "k": "Cycling street without a lane of its own, City of Penticton",
+    "k": "Street shared with cars, City of Penticton",
     "from": [
      [
       "City of Penticton, open data",
@@ -409,7 +409,8 @@
     ],
     "ask": "https://www.penticton.ca/city-services/transportation/active-transportation"
    },
-   "wide": 1.3
+   "dash": true,
+   "wide": 1.5
   }
  ],
  "key": {
@@ -445,7 +446,7 @@
     "sharedstreets",
     "net-railtrails"
    ],
-   "missing": "Not drawn, but there: Vernon’s lanes on streets, Penticton’s paths, and all of West Kelowna. Each city’s list ends at its limits; only the rail trails go on. Nothing here says whether a route is safe."
+   "missing": "Not drawn, but there: Vernon’s lanes on streets, Penticton’s paths, and all of West Kelowna. For other towns no list was found. Each city’s list ends at its limits; only the rail trails go on. Nothing here says whether a route is safe."
   }
  ]
 }

@@ -26,4 +26,4 @@
 | Reviewed | a second agent read `41ac65b` and found one middling and six small faults; five are put right in `fd38e38`, which nobody but the builder has read |
 | Defects | after 2 hours without perimeters the feed is called "error" though the fires are fresh; fires from such a poll are not kept over a restart |
 | Decisions | none. The user settled `CHANGELOG.md` on 29 December 2026: every entry kept |
-| Ready to integrate | yes; the merge is the user's |
+| Ready to integrate | done: on main, and accepted |

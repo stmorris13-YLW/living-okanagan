@@ -26,4 +26,4 @@
 | Reviewed | none yet |
 | Defects | of the scan, as before: fetching, `--new` and `-- seen` have no automatic test. It misses a layer whose name is worked out by the code, and a change inside a file already listed. 14 places on the list have no published code. In `docs/PRODUCT-DEPENDENCIES.md`, "Data that has to be found" still says of MAP-068 "no source opened", which is no longer exact; the authorisation covers only the Data field, so it was left |
 | Decisions | the merge. Whether to ask the RCMP or the City, and the Kelowna Fire Department, for delayed and coarse counts: nothing has been sent. Whether these runs may reach the hosts that `docs/OTHER-CITIES.md` names as refused. Whether MAP-065 to MAP-067 are wanted |
-| Ready to integrate | yes. Documents only, so no second reader is required |
+| Ready to integrate | done: on main, and accepted |

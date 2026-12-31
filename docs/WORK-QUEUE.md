@@ -2414,7 +2414,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Readiness | the source is tested, and its terms read: [CYCLING-SOURCES.md](CYCLING-SOURCES.md#penticton) |
 | Authorisation | authorised by the user, 30 December 2026: "Yes to all", to Penticton's lanes and Vernon's paths as the next build; only what the City calls existing; no map release; branch `claude/dazzling-lovelace-maw112` |
 | Accepted when | the criteria of MAP-020 are met for Penticton ([Penticton and South Okanagan](regions/penticton.md)); the lake-to-lake route can be followed from Okanagan Lake to Skaha Lake, and the Kettle Valley Rail Trail joins on |
-| Handover | the entry of WS-AUDIT. Not met yet: the City's list has no paths, so the Kettle Valley Rail Trail does not join on to the lanes |
+| Handover | the entry of WS-AUDIT. Not met yet: the lanes apart from traffic have three gaps in the City's own list: 103 m between the laneway and Duncan Avenue West, 66 m between Kinney Avenue and South Main Street, 29 m on South Main Street. So the way from lake to lake is not drawn whole; and the City's list has no paths, so the Kettle Valley Rail Trail does not join on to the lanes |
 
 ### Q117
 

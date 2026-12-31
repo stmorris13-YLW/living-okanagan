@@ -1306,7 +1306,7 @@
   "license": "Open Government Licence - City of Penticton, https://www.penticton.ca/sites/default/files/docs/our-community/maps-gis/2020-07-02-PDF-Open%20Data%20Government%20Licence.pdf",
   "tested": {
    "at": "2026-12-31",
-   "result": "HTTP 200: 92 lines, 35 of them existing, one of those without a shape"
+   "result": "HTTP 200: 92 lines, 35 of them existing, all drawn; one of the 57 planned ones has no shape"
   },
   "limitations": "Lanes on streets only: the paths by the river channel and the Kettle Valley Rail Trail are not in it. 57 of its 92 lines are plans and are left out. A road is one line, whether its lanes are on one side or both. When a lane was built is not told.",
   "adapter": "cities/kelowna/bake/cycling.mjs"
@@ -1324,7 +1324,7 @@
    "o:unpavedpaths"
   ],
   "basis": "recorded",
-  "asOf": null,
+  "asOf": "2023-11/2024-02",
   "credit": "Contains information licensed under the Open Government Licence – Canada",
   "id": "statcan-cycling",
   "name": "Canadian Cycling Network Database: the paths of Vernon",
@@ -1340,7 +1340,7 @@
    "at": "2026-12-31",
    "result": "HTTP 200: 136 lines of Vernon, 35 of Penticton, 1,859 of Kelowna, none of West Kelowna"
   },
-  "limitations": "None of the painted lanes and road shoulders that the City of Vernon’s own list has: its terms for them are not settled. No names. When the City’s list was taken is not told line by line; a newer path can be missing.",
+  "limitations": "None of the painted lanes and road shoulders that the City of Vernon’s own list has: its terms for them are not settled. No names. The towns’ lists were gathered from November 2023 to February 2024, and were published by them between 2018 and 2024: a newer path can be missing.",
   "adapter": "cities/kelowna/bake/cycling.mjs"
  },
  {

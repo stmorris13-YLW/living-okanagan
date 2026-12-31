@@ -56,7 +56,7 @@ The Canadian Cycling Network Database puts the lists of 75 places into the same 
 | Vernon | 136 | 24.3 | shared paths 19.2, unpaved trails 4.8, separated lanes 0.3. **None of the City's painted lanes or road shoulders** |
 | Penticton | 35 | 21.3 | what the City calls existing. By its own column of lengths; measured on the City's lines it is 18.3, and why they differ was not looked into |
 
-**West Kelowna is not in it**: no line has its name, and the 13 lines near it are Kelowna's. The towns' lists were gathered from November 2023 to February 2024, says a search result on its report, so a newer path can be missing.
+**West Kelowna is not in it**: no line has its name, and the 13 lines near it are Kelowna's. The towns' lists were gathered from November 2023 to February 2024, says [its own page](https://www.arcgis.com/home/item.html?id=a23eccc8256f4111a21caf4b45311eed), so a newer path can be missing.
 
 ## Recommended
 

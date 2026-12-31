@@ -26,4 +26,4 @@
 | Reviewed | none yet |
 | Defects | none known. A merge with WS-WORLD, tried in a scratch folder, conflicts at four places in each of the two documents: both sides are kept, and the number of items in the first line is counted again |
 | Decisions | PD-06, for MAP-071 only: may the lake be shown at another level, and in what words |
-| Ready to integrate | yes, once the user has read it |
+| Ready to integrate | done: on main, and accepted |

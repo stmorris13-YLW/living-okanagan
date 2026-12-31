@@ -26,4 +26,4 @@
 | Reviewed | a second agent, which read the whole difference with main, 29 December 2026: no fault in the code, the other cities as before (read, not looked at), the sentence in keeping with the foot of www.rdco.com and outside PD-13. It ran the typecheck and the tests of `attribution` and `city`. One inexact line in the change log, put right |
 | Defects | none known. The Okanagan Nation Alliance's own page on acknowledgements (learn.syilx.org) could not be opened from the cloud session; a search result quotes the same words from it, with "Syilx Okanagan people" |
 | Decisions | none: About is the place, the user said |
-| Ready to integrate | yes; the merge is the user's |
+| Ready to integrate | done: on main, and accepted |

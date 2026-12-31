@@ -25,7 +25,7 @@
 | Reviewed | an agent that built none of it read the change at `3aa9457`: 15 findings; and once more what was put right, at `d063470`: 13 of them fixed, the ordinary view untouched, six small things left. All six are put right in `574038e`; those last lines were checked by the builder only |
 | Defects | both found are put right: `637774e` had a preset among the groups of layers in `city.json`, which broke the list of layers; a portable toilet and zip lines of Ballou Park were told of Rowcliffe Park |
 | Decisions | the user's: when the pull request is taken out of draft and merged. The agent's own: where a piece stands, its colours and its look are representative, and the page says so; five outlines are plain shapes, because the map has none; old houses in Burne Park are left out, because the City's park covers them (an inference); kelowna.ca refuses automated reading, and that was not got round |
-| Ready to integrate | done: on main since pull request 75, and accepted |
+| Ready to integrate | done: on main, and accepted |
 
 ## What the merge with main settled
 

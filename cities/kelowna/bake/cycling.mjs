@@ -34,14 +34,14 @@ export const SETS = [
   { id: 'sharedpaths', name: 'Cycling: paved shared paths', color: '#d48cf0', wide: 3.6, type: 'Shared-Use Pathway, Paved', vernon: 'multi_use_path', plain: 'Path for walking and cycling', k: 'Paved path for walking and cycling', say: `A paved path away from the road or beside it, shared by both. ${NOT}`, note: (n) => `${n.kelowna} km in Kelowna, ${n.vernon} in Vernon, without the rail trails, which are a layer of their own` },
   { id: 'unpavedpaths', name: 'Cycling: unpaved shared paths', color: '#e8c9f5', wide: 3, dash: true, type: 'Shared-Use Pathway, Unpaved', vernon: 'gravel_trail', plain: 'Unpaved path for walking and cycling', k: 'Unpaved path for walking and cycling', say: `A path of gravel or earth, shared by both. ${NOT}`, note: (n) => `${n.kelowna} km in Kelowna, ${n.vernon} in Vernon, without the rail trails` },
   { id: 'bikelanes', name: 'Cycling: painted lanes', color: '#e08a3c', wide: 1.8, type: 'Bike Lane', penticton: 'Standard Bicycle', plain: 'Painted bike lane', k: 'Painted bike lane', say: `A lane painted on the road, beside the cars. ${NOT}`, note: (n) => `${n.kelowna} km in Kelowna, each side of a road counted; ${n.penticton} in Penticton, each road once; Vernon’s are not drawn` },
-  { id: 'sharedstreets', name: 'Cycling: streets shared with cars', color: '#c2b83a', wide: 1.3, penticton: 'Shared Bicycle Lane', plain: 'Street shared with cars', k: 'Cycling street without a lane of its own', say: `A street on the City’s list of bike lanes where bicycles and cars share the lane. ${NOT}`, note: (n) => `${n.penticton} km; Penticton only` },
+  { id: 'sharedstreets', name: 'Cycling: streets shared with cars', color: '#c2b83a', wide: 1.5, dash: true, penticton: 'Shared Bicycle Lane', plain: 'Street shared with cars', k: 'Street shared with cars', say: `A street on the City’s list of bike lanes where bicycles and cars share the lane. ${NOT}`, note: (n) => `${n.penticton} km; Penticton only` },
 ];
 /** The key on the map, with the rail trails after them. */
-export const KEY = { name: 'By bicycle', ids: [...SETS.map((s) => s.id), 'net-railtrails'], missing: 'Not drawn, but there: Vernon’s lanes on streets, Penticton’s paths, and all of West Kelowna. Each city’s list ends at its limits; only the rail trails go on. Nothing here says whether a route is safe.' };
+export const KEY = { name: 'By bicycle', ids: [...SETS.map((s) => s.id), 'net-railtrails'], missing: 'Not drawn, but there: Vernon’s lanes on streets, Penticton’s paths, and all of West Kelowna. For other towns no list was found. Each city’s list ends at its limits; only the rail trails go on. Nothing here says whether a route is safe.' };
 
 const WORDS = { RD: 'Road', ST: 'Street', AVE: 'Avenue', DR: 'Drive', CR: 'Crescent', CT: 'Court', BLVD: 'Boulevard', HWY: 'Highway', N: 'North', S: 'South', E: 'East', W: 'West', KLO: 'KLO', GEID: 'GEID' };
 /** names that the list writes in its own way; '' is no name but a word for what it is */
-const OWN = { PATH: '', TRAIL: '', RAMP: '', OVERPASS: '', 'SUMMITT DR': 'Summit Drive', 'DEHART RD': 'DeHart Road', 'GEID FLUMETRAIL': 'GEID Flume Trail', 'MISSION GREENWAY': 'Mission Creek Greenway', 'RUTLAND NEIGHBOURHOOD BIKEWAYS': 'Rutland neighbourhood bikeways' };
+const OWN = { PATH: '', TRAIL: '', RAMP: '', OVERPASS: '', LANEWAY: '', 'SUMMITT DR': 'Summit Drive', 'DEHART RD': 'DeHart Road', 'GEID FLUMETRAIL': 'GEID Flume Trail', 'MISSION GREENWAY': 'Mission Creek Greenway', 'RUTLAND NEIGHBOURHOOD BIKEWAYS': 'Rutland neighbourhood bikeways' };
 /** "MCCURDY RD E" as one reads it: "McCurdy Road East" */
 export function named(s) {
   const n = (s ?? '').trim().toUpperCase(); if (n in OWN) return OWN[n];
@@ -76,15 +76,15 @@ export function part(p, a, b) {
   const all = long(p), out = []; let at = 0; const on = (i, d) => { const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]), f = l ? d / l : 0; return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f]; };
   for (let i = 1; i < p.length; i++) { const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]), s = a * all, e = b * all; if (at + l >= s && at <= e) { if (!out.length) out.push(on(i, Math.max(0, s - at))); out.push(at + l > e ? on(i, e - at) : p[i]); } at += l; } return out;
 }
-/** Penticton measures its lanes in metres along a route, and tells the names of the streets on it the same way: so a lane is cut where the street changes its name. Its own word for a lane without a street is "Laneway". */
+/** Penticton measures its lanes in metres along a route, and tells the names of the streets on it the same way: so a lane is cut where the street changes its name. `n` is null where the City has no name for it. */
 export function streets(lane, names) {
   const [a, b] = [lane.FROMMEASURE, lane.TOMEASURE], l = names.filter((q) => q.ROUTEID === lane.ROUTEID && Math.min(b, q.TOMEASURE) - Math.max(a, q.FROMMEASURE) > 1).sort((p, q) => p.FROMMEASURE - q.FROMMEASURE), out = [];
   for (const q of l) { const s = Math.max(a, q.FROMMEASURE), e = Math.min(b, q.TOMEASURE), n = named(q.ROADNAME), last = out.at(-1); if (last && last.n === n) last.to = (e - a) / (b - a); else out.push({ n, from: (s - a) / (b - a), to: (e - a) / (b - a) }); }
-  if (!out.length) return [{ n: '', from: 0, to: 1 }]; out[0].from = 0; out.at(-1).to = 1; for (let i = 1; i < out.length; i++) out[i].from = out[i - 1].to; return out;
+  if (!out.length) return [{ n: null, from: 0, to: 1 }]; out[0].from = 0; out.at(-1).to = 1; for (let i = 1; i < out.length; i++) out[i].from = out[i - 1].to; return out;
 }
 
 async function ask(url, q) {
-  for (let k = 0; ; k++) try { const r = await fetch(`${url}/query?${new URLSearchParams({ f: 'json', outSR: '4326', geometryPrecision: '6', ...q })}`, { signal: AbortSignal.timeout(60e3), headers: { 'user-agent': 'open-data-client/1.0' } }), j = await r.json(); if (!j.features) throw new Error(JSON.stringify(j).slice(0, 200)); return j; } catch (e) { if (k > 2) throw e; await new Promise((s) => setTimeout(s, 2000 * (k + 1))); }
+  for (let k = 0; ; k++) try { const r = await fetch(`${url}/query?${new URLSearchParams({ f: 'json', outSR: '4326', geometryPrecision: '6', ...q })}`, { signal: AbortSignal.timeout(60e3), headers: { 'user-agent': 'open-data-client/1.0' } }), j = await r.json(); if (!j.features) throw new Error(JSON.stringify(j).slice(0, 200)); if (j.exceededTransferLimit && !q.resultOffset) throw new Error('more than one answer holds: ' + url); return j; } catch (e) { if (k > 2) throw e; await new Promise((s) => setTimeout(s, 2000 * (k + 1))); }
 }
 const metres = (paths) => (paths ?? []).map((p) => p.map(([lon, lat]) => [toX(lon), -toZ(lat)])), whole = (p) => p.map((q) => q.map(Math.round));
 /** What each town's list has of a kind: [[line, [thing, ...]], ...] */
@@ -96,7 +96,7 @@ const LISTS = {
   async penticton(set) {
     if (!set.penticton) return []; const j = await ask(PENTICTON + '/822', { where: `PROPEXIST='Existing' AND LANETYPE='${set.penticton}'`, outFields: 'ROUTEID,FROMMEASURE,TOMEASURE', orderByFields: 'OBJECTID' }), ids = [...new Set(j.features.map((f) => f.attributes.ROUTEID))];
     const names = (await ask(PENTICTON + '/810', { where: `ROUTEID IN (${ids.map((i) => `'${i}'`)})`, outFields: 'ROUTEID,FROMMEASURE,TOMEASURE,ROADNAME', returnGeometry: 'false' })).features.map((f) => f.attributes);
-    return j.features.flatMap((f) => { const l = metres(f.geometry?.paths); if (l.length > 1) throw new Error('a lane in several pieces: its street cannot be told'); return l.flatMap((p) => streets(f.attributes, names).map((q) => [whole(part(p, q.from, q.to)), [{ n: q.n || set.plain, of: 'penticton' }]])); });
+    return j.features.flatMap((f) => { const l = metres(f.geometry?.paths); if (l.length !== 1) throw new Error(`a lane in ${l.length} pieces: its street cannot be told`); const on = streets(f.attributes, names); if (on.some((q) => q.n === null)) throw new Error(`no street for ${f.attributes.ROUTEID}`); return l.flatMap((p) => on.map((q) => [whole(part(p, q.from, q.to)), [{ n: q.n || set.plain, of: 'penticton' }]])); });
   },
   async vernon(set) { return set.vernon ? (await ask(STATCAN, { where: `municipality='Vernon' AND province_territory='bc' AND canbics_class='${set.vernon}'`, outFields: 'OBJECTID', orderByFields: 'OBJECTID' })).features.flatMap((f) => metres(f.geometry?.paths).map((p) => [whole(p), [{ n: set.plain, of: 'vernon' }]])) : []; },
 };

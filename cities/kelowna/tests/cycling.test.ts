@@ -15,7 +15,7 @@ const townOf = (f: File, i: number) => f.list[f.who[i]![0]!]!.of ?? 'kelowna', i
 
 describe('the cycling layers', () => {
   it('are one to each kind, among the streets, and say whose they are', () => { for (const s of SETS as { id: string; name: string; color: string; type?: string; penticton?: string; vernon?: string }[]) { const m = meta.overlays.find((q) => q.id === s.id)!; expect(m).toMatchObject({ name: s.name, color: s.color, group: 'Streets' }); expect(m.note).toMatch(/^\d+ km.*(Kelowna|Penticton|Vernon)/); const f = files[s.id]!, here = new Set(f.lines.map((_, i) => townOf(f, i))); expect([...here].sort()).toEqual([...(s.type ? ['kelowna'] : []), ...(s.penticton ? ['penticton'] : []), ...(s.vernon ? ['vernon'] : [])]); expect(meta.overlays.filter((q) => q.color === s.color)).toHaveLength(1); } });
-  it('are told apart without their colour: no two are as wide, and what is not paved is broken', () => { const l = meta.keys.find((k) => k.name === KEY.name)!.ids.map((id) => meta.overlays.find((q) => q.id === id)!); expect(new Set(l.map((q) => q.wide)).size).toBe(l.length); expect(l.filter((q) => q.dash).map((q) => q.id)).toEqual(['unpavedpaths']); });
+  it('are told apart without their colour: no two are as wide, and what is not paved, or has no lane of its own, is broken', () => { const l = meta.keys.find((k) => k.name === KEY.name)!.ids.map((id) => meta.overlays.find((q) => q.id === id)!); expect(new Set(l.map((q) => q.wide)).size).toBe(l.length); expect(l.filter((q) => q.dash).map((q) => q.id)).toEqual(['unpavedpaths', 'sharedstreets']); });
   it('are switched on with the rail trails by one press, and have a key together', () => { const p = city.layers.presets.find((q: { name: string }) => q.name === KEY.name); expect(p.on).toEqual(KEY.ids.map((id: string) => 'o:' + id)); expect(meta.keys).toContainEqual(KEY); });
   it('leave the rest where it was', () => { expect(meta.overlays.map((q) => q.id)).toEqual(expect.arrayContaining(['watermains', 'sewers', 'stormdrains', 'watersheds', 'farmland'])); expect(withThese({ v: 'x', overlays: [{ id: 'a' }, { id: 'b', name: 'old' }] }, [{ id: 'b', name: 'new' }])).toEqual({ v: 'x', overlays: [{ id: 'a' }, { id: 'b', name: 'new' }] }); });
   it('have the length they tell, and lie within the city they are of', () => {
@@ -28,11 +28,11 @@ describe('the cycling layers', () => {
   });
   it('say of each line whose list it is from, and where to read on', () => {
     for (const s of SETS) { const c = meta.overlays.find((q) => q.id === s.id)!.card!, f = files[s.id]!; for (const k of f.list) if (k.of && !c.k.includes('City of Penticton')) { const o = c.of![k.of]!; expect(o.k.toLowerCase()).toContain(`city of ${k.of}`); expect(o.from[0]![0]).toMatch(k.of === 'vernon' ? /^Statistics Canada/ : /^City of Penticton/); if (k.of === 'vernon') expect(o.ask).toBe(''); } }
-    expect(KEY.missing).toMatch(/Vernon’s lanes on streets/); expect(KEY.missing).toMatch(/Penticton’s paths/); expect(KEY.missing).toMatch(/West Kelowna/);
+    expect(KEY.missing).toMatch(/Vernon’s lanes on streets/); expect(KEY.missing).toMatch(/Penticton’s paths/); expect(KEY.missing).toMatch(/West Kelowna/); expect(KEY.missing).toMatch(/other towns no list was found/);
   });
-  it('cross Penticton from lake to lake by lanes apart from traffic', () => {
+  it('reach across Penticton by lanes apart from traffic, with gaps of up to about 100 m that are in the City\'s list', () => {
     const f = files.cycletracks!, l = f.lines.filter((_, i) => townOf(f, i) === 'penticton').map(pairs), seen = new Set([l.findIndex((p) => p.some((q) => q[1]! > -43000))]); expect([...seen][0]).toBeGreaterThanOrEqual(0);
-    for (let more = true; more; ) { more = false; l.forEach((p, i) => { if (!seen.has(i) && [...seen].some((j) => l[j]!.some((a) => p.some((b) => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!) < 150)))) { seen.add(i); more = true; } }); }
+    for (let more = true; more; ) { more = false; l.forEach((p, i) => { if (!seen.has(i) && [...seen].some((j) => l[j]!.some((a) => p.some((b) => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!) < 110)))) { seen.add(i); more = true; } }); }
     const n = [...seen].flatMap((i) => l[i]!.map((q) => q[1]!)); expect(Math.max(...n) - Math.min(...n)).toBeGreaterThan(5000); expect(new Set(f.list.filter((k) => k.of === 'penticton').map((k) => k.n))).toContain('South Main Street');
   });
   it('leave the rail trails to their own layer', () => {
@@ -47,7 +47,7 @@ describe('how the lines are made', () => {
   it('cuts a lane of Penticton where its street changes its name', () => {
     const lane = { ROUTEID: 'A', FROMMEASURE: 100, TOMEASURE: 300 }, q = (ROADNAME: string, FROMMEASURE: number, TOMEASURE: number, ROUTEID = 'A') => ({ ROUTEID, FROMMEASURE, TOMEASURE, ROADNAME });
     expect(streets(lane, [q('FAIRVIEW RD', 200, 900), q('Martin St', 0, 200), q('Other St', 0, 900, 'B')])).toEqual([{ n: 'Martin Street', from: 0, to: 0.5 }, { n: 'Fairview Road', from: 0.5, to: 1 }]);
-    expect(streets(lane, [q('Kinney Ave', 0, 150), q('Kinney Ave', 151, 400)])).toEqual([{ n: 'Kinney Avenue', from: 0, to: 1 }]); expect(streets(lane, [])).toEqual([{ n: '', from: 0, to: 1 }]);
+    expect(streets(lane, [q('Kinney Ave', 0, 150), q('Kinney Ave', 151, 400)])).toEqual([{ n: 'Kinney Avenue', from: 0, to: 1 }]); expect(streets(lane, [])).toEqual([{ n: null, from: 0, to: 1 }]); expect(streets(lane, [q('Laneway', 0, 900)])).toEqual([{ n: '', from: 0, to: 1 }]);
     expect(part([[0, 0], [10, 0], [10, 10]], 0.25, 0.75)).toEqual([[5, 0], [10, 0], [10, 5]]); expect(part([[0, 0], [10, 0]], 0, 1)).toEqual([[0, 0], [10, 0]]);
   });
   it('joins lines that meet, but not where three do, nor two that are not the same', () => {
