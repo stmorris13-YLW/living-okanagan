@@ -1,7 +1,7 @@
 # How heavy the map is, and whether the site is well
 
-Two checks, both run by hand. One measures ten fixed views and says when something got heavier than before. The other asks a running site
-whether it and its feeds are well. Neither knows anything about visitors, and neither uses a paid service.
+Three checks. One measures ten fixed views and says when something got heavier than before. One [opens the map](#does-the-map-open) on each pull
+request. The last asks a running site whether it and its feeds are well. None of them knows anything about visitors, and neither uses a paid service.
 
 ## The ten views
 
