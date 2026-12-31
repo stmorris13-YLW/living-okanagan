@@ -146,6 +146,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q138 | Kettle Valley: the ground through its streets | MAP-012 | assessment | proposed | none. What was left of WS-KETTLE when the user closed it, 30 December 2026 | the user's yes |
 | Q139 | BC Transit's timetable made anew | MAP-035 | implementation | proposed | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun | mid-April 2027, and the user's yes |
 | Q140 | The limits for "late" looked at again | MAP-050 | assessment | proposed | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun | the end of January 2027, and the user's yes |
+| Q141 | Five makers of drink the guides list | MAP-025 | implementation | review | authorised by the user, 30 December 2026: "add the five missing places in a follow-up": Ailm Estate, Vows & Vines Vineyard, The Hatching Post, Yellow Dog Brewing and Barley Mill Brew Pub, which the official guides list and the map lacked; no merge, no map release; branch `claude/five-makers` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -2801,6 +2802,24 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun |
 | Accepted when | each limit is kept or changed, with the reason |
 | Handover | to come, with its workstream |
+
+### Q141
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-025 |
+| Objective | A winery or brewery that the valley's own guides name is on the map |
+| Outcome | the five have a mark, a card, and are found by search |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | [WS-MAKERS](workstreams/WS-MAKERS.md) |
+| Before starting | read [ADDING-A-LAYER.md](ADDING-A-LAYER.md), and the gaps WS-WELCOME found on 30 December 2026 |
+| Mode | implementation |
+| State | review |
+| Readiness | ready |
+| Authorisation | authorised by the user, 30 December 2026: "add the five missing places in a follow-up": Ailm Estate, Vows & Vines Vineyard, The Hatching Post, Yellow Dog Brewing and Barley Mill Brew Pub, which the official guides list and the map lacked; no merge, no map release; branch `claude/five-makers` |
+| Accepted when | the five stand at their addresses, each with a source; nothing else in the file has changed; none lies on a reserve |
+| Handover | [WS-MAKERS](workstreams/WS-MAKERS.md) |
 
 ## Conflicts found, for the user to settle
 

@@ -7,7 +7,8 @@ needs no new tiles (web/src/live/outdoors.ts draws it).
 It reads Overture Maps (as overture_layers.py does) and keeps the rows it downloads in .geo/<CITY>/overture/rows; --fresh gets the newest
 release. What the map cannot know (which listings are shops, what a place calls itself) a city may say in cities/<CITY>/outdoors.json:
 see docs/NEW_CITY.md. Places from other lists (a province's campsites, schools) stand in cities/<CITY>/listed.json, made by a script of the
-city's own; they are put in at every run. --listed puts in only those, and leaves the rest of outdoors.json as it is. Coordinates here are local metres, x east and n north; the file's units are given where each part is made."""
+city's own; they are put in at every run. --listed puts in only those, and leaves the rest of outdoors.json as it is; --makers makes only the makers of drink
+anew, from the release the file was made of, while Overture still has it. Coordinates here are local metres, x east and n north; the file's units are given where each part is made."""
 import collections, json, math, os, pickle, re, sys, unicodedata, numpy as np, shapely, shapely.ops
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon
@@ -234,6 +235,7 @@ def marinas(outlines, listed, call=None, also=(), skip=()):
 
 # ------------------------------------------------------------------ where wine, beer, cider and spirits are made
 MAKES = {'winery': 'winery', 'brewery': 'brewery', 'distillery': 'distillery'}
+DRINKS = {*MAKES, 'cidery', 'meadery'}
 CIDER, MEAD, NOT = re.compile(r'\bcider|cidery', re.I), re.compile(r'\bmead(ery)?\b|honey wine', re.I), re.compile(r'\b(Tours?|Trail|Route|Wine Shop(pe)?|Accessories)\b', re.I)
 CONFIDENT = .95   # listings come from businesses' own pages; below this many are closed, moved or listed twice
 COMMON = {'winery', 'estate', 'cellars', 'farm', 'farms', 'brewing', 'brewery', 'wine', 'wines', 'family', 'vineyard', 'vineyards', 'company', 'cider', 'cidery', 'craft', 'distillery', 'spirits', 'organic'}
@@ -256,8 +258,13 @@ def web(u):
 
 def makers(rows, inside, say=None, common=()):
     """[{k winery|brewery|cidery|distillery|meadery, n, x, y, a address, u page}] of the places that make a drink and pour it. rows: Overture places.
-    say: what the city knows better: {"vague": [words of towns that are none], "skip": [names], "closed": {name: a page that says it has closed or been replaced}, "also": [names below CONFIDENT], "kind": {name: kind}, "call": {name: name}, "page": {name: address}}"""
+    say: what the city knows better: {"vague": [words of towns that are none], "skip": [names], "closed": {name: a page that says it has closed or been replaced}, "also": [names below CONFIDENT], "kind": {name: kind}, "call": {name: name}, "page": {name: address},
+    "add": {name: {k, at [x, n], a, u, from [the pages that say so]}} of those the listings lack or have wrong: it stands in place of a listing of that name within 1500 m,
+    "from": {name: a page that says what is made there}, for whoever reads the file}"""
     say = say or {}; also, kind, call, page = (say.get(k, {}) for k in ('also', 'kind', 'call', 'page')); skip = {*say.get('skip', ()), *say.get('closed', ())}; out = []; seen = collections.defaultdict(list)
+    for n, q in say.get('add', {}).items():
+        if q['k'] not in DRINKS or not inside(q['at']): raise SystemExit(f'"add" in outdoors.json: {n} is of no known kind, or lies off the map')
+        seen[re.sub('(ltd|inc|co|company)$', '', flat(n.replace('&', 'and')))].append((q['at'], '')); out.append(dict(k=q['k'], n=n, x=q['at'][0], y=q['at'][1], **{i: q[i] for i in 'au' if q.get(i)}))
     for r in sorted(rows, key=lambda r: (-(r.get('confidence') or 0), r['id'])):
         n = re.sub(r'\s+', ' ', name(r)).strip(); k = MAKES.get(r.get('basic_category'))
         if not n or n in skip or r.get('operating_status') not in (None, 'open'): continue
@@ -378,6 +385,14 @@ def main():
     from geo import CITY, CITY_DIR, LAKE_NAMES, N, E, S, W, fwd, to_local
     if '--listed' in sys.argv:
         f = os.path.join(CITY_DIR, 'static', 'city', 'outdoors.json'); o = with_listed(json.load(open(f, encoding='utf8')), CITY_DIR); write(f, o); return print(f, 'visits', dict(collections.Counter(q['k'] for q in o['visits'])))
+    if '--makers' in sys.argv:
+        from geo import CITY_ID, ROOT; from overture_layers import fetch
+        f = os.path.join(CITY_DIR, 'static', 'city', 'outdoors.json'); o = json.load(open(f, encoding='utf8')); p = os.path.join(CITY_DIR, 'outdoors.json'); say = json.load(open(p, encoding='utf8')) if os.path.exists(p) else {}; limit = shapely.box(*(float(v) for v in fwd(W, S)), *(float(v) for v in fwd(E, N)))
+        d = os.path.join(ROOT, '.geo', CITY_ID, 'overture', 'rows'); kept = os.path.exists(f'{d}/place.pkl') and open(f'{d}/release').read().strip() == o['v']
+        L = pickle.load(open(f'{d}/place.pkl', 'rb')) if kept else fetch('places', 'place', o['v'])[1]; inside = lambda q: limit.contains(Point(q))
+        for r in L: r['at'] = xy(to_local(shapely.from_wkb(r['geometry'])))
+        o['makers'] = makers(L, inside, say.get('makers'), {flat(CITY['name']), *map(flat, CITY.get('region', '').split())}); o['former'] = former(L, inside, [say.get(k, {}) for k in ('makers', 'marinas', 'visits')])
+        write(f, with_listed(o, CITY_DIR)); return print(f, 'makers', dict(collections.Counter(q['k'] for q in o['makers'])))
     rel, R = rows('--fresh' in sys.argv); p = os.path.join(CITY_DIR, 'outdoors.json'); say = json.load(open(p, encoding='utf8')) if os.path.exists(p) else {}
     limit = shapely.box(*(float(v) for v in fwd(W, S)), *(float(v) for v in fwd(E, N)))
     geo = lambda r: (lambda g: g if g.is_valid else g.buffer(0))(to_local(shapely.from_wkb(r['geometry'])))

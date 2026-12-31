@@ -391,7 +391,7 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Region | REG-01 to REG-07 |
 | Dimensions | E, G |
 | Backlog | MAP-024 |
-| On the map now | Orchards and vineyards have their own ground and rows; 176 makers of wine, beer, cider and spirits have marks |
+| On the map now | Orchards and vineyards have their own ground and rows; 181 makers of wine, beer, cider and spirits have marks |
 | Missing or weak | What grows where, farmland protected by law, and the look of blossom and harvest |
 | Sources and terms | Agricultural land reserve and land-use inventories (Province of BC): leads, not tested |
 | Accuracy | By field and crop only, never by farmer |
