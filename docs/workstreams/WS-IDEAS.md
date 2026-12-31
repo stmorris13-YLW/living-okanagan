@@ -9,7 +9,7 @@
 | Owner | the session `session_01VtiR9PUDcfZELscJvCqSKd` |
 | Owns | none |
 | Interfaces | none changed. The layout that `tests/product-backlog.test.ts` checks is kept |
-| On main | none |
+| On main | all of it (pull request 106), 30 December 2026 (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
 | Kind | new |
 | Queue item | none: the user asked for it directly. Documents only |
 | Authorisation | the user, 30 December 2026: "Add all the to the backlog", said of the eight ideas and the button put to them in the message before. Read as a yes to new items as `proposed`. Not: building any of them, a place in the queue, the merge |
@@ -19,7 +19,7 @@
 | Modifies | `docs/PRODUCT-BACKLOG.md` `docs/PRODUCT-DEPENDENCIES.md` `docs/changes/2026-12-30-ideas.md` |
 | Depends on | nothing. WS-WORLD (`claude/quirky-mccarthy-glzyvn`) adds MAP-065 to MAP-067 at the same places of the same two files, and is not on main: whoever comes second keeps both sides |
 | Tests | on `55262d1`, 30 December 2026: `npm run typecheck` clean; `CITY=kelowna npm test` 1,617 passed, 67 skipped, none failed, with `tests/product-backlog.test.ts` in it. Not run: the builds and the tests for Boston, as only documents changed. Nothing was looked at on screen: what the items say exists today was read from the code |
-| Next action | the user reads the seven items and merges, or says what to change |
+| Next action | the user says whether they accept it, or what is to change; none of its seven items is authorised by that (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
 | Stopped at | `55262d1` |
 | Done | MAP-068 to MAP-074 are in the backlog as `proposed`, with their dependencies, reasons and missing data |
 | Not done | first and last sun, and the kokanee run, were not written: WS-WORLD has both among its proposals (MAP-066 and MAP-067), and they reach the backlog with its branch |

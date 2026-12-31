@@ -14,8 +14,10 @@ It is not a control system, a forecast, or a promise that everything on the scre
 is missing.
 
 **Where it stands** (`main`, 25 December 2026): 100 km of the valley from Vernon to Penticton and up to Big White, with real terrain; live buses, aircraft, weather, water, snow, air, fires and roads from more than 50 instruments and 18 cameras;
-a century of wildfire; Kelowna's water and drain pipes; much of Kelowna up close, from Knox Mountain and downtown to Mission Creek and Kettle Valley; golf courses, trails, courts, docks and makers of wine, beer and cider with a card each; and two tours. **What it does not have**: historical maps, building
-records, water quality, flood maps, a layer of development projects, or close detail outside parts of Kelowna. Those are ambitions in the backlog, not features.
+a century of wildfire; Kelowna's water and drain pipes; much of Kelowna up close, from Knox Mountain and downtown to Mission Creek and Kettle Valley; golf courses, trails, courts, docks and makers of wine, beer and cider with a card each; and two tours. **What it did not have then**: historical maps, building
+records, water quality, flood maps, a layer of development projects, or close detail outside parts of Kelowna.
+
+**Added since** (`main`, 30 December 2026): the quality of the lakes' water, watersheds, bus stops, farms and orchards, City trees, Kelowna's cycling network, photographs, places to stay, long records of the weather, and how each thing is known; landmarks in Penticton, Vernon and West Kelowna. What is still missing stands in the [backlog](PRODUCT-BACKLOG.md).
 
 ## Who it is for
 

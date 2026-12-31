@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Task | what a tourist would miss: ten improvements that were not in the backlog, the four the user chose added to it, and now the first of them built: MAP-061, where am I |
-| Status | ready for validation |
+| Status | complete |
 | In short | MAP-060 to MAP-063 are in the backlog on main (pull request 63). MAP-061, a button that shows the visitor their own position, is built on this branch |
 | Branch | `claude/inspiring-ramanujan-7ibtg3` |
 | Owner | the session `session_01VtiR9PexHZnDzoTLEkEjzD` |
@@ -19,7 +19,7 @@
 | Modifies | `web/src/main.ts` `web/src/ui/app.ts` `web/src/ui/share.ts` `web/src/style.css` `server/src/main.ts` `shared/city.ts` `cities/kelowna/city.json` `docs/PRODUCT-BACKLOG.md` `docs/WORK-QUEUE.md` `CHANGELOG.md` `README.md` `ARCHITECTURE.md` |
 | Depends on | nothing. WS-PLAY and WS-DISCOVERY change other lines of `city.json`, the change log and the queue |
 | Tests | On `6685da0`, joined with main: types, `CITY=kelowna npm test` (1253 passed), `npm test` for Boston (901 passed), Seattle's tests, and the three builds. Looked at on screen in a browser without a graphics card and with a simulated position: phone upright by day, phone on its side, computer by night; permission refused, outside the map, a rough position, walking on, the dot tapped, a search begun meanwhile, and pressed at a place the address already had. Not looked at: a real phone, summer and winter, Boston's page |
-| Next action | the user merges the pull request, then tries it on a real iPhone and a real Android phone on the live site |
+| Next action | none: the user accepted it on 30 December 2026 (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
 | Stopped at | `6685da0` |
 | Done | the button, the dot and its ring, the list of what is near, the refusals, the header, the address and the links |
 | Not done | the trial on a real iPhone and a real Android phone, which needs the user |

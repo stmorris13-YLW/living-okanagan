@@ -55,7 +55,7 @@ These are the branches of the first releases, by pull requests 3, 8, 16 and 19. 
 | `claude/awesome-curie-qynmlx` (WS-MISSION) | `7fcac66` | nothing |
 | `claude/sweet-feynman-xvfl5h` (WS-MIDTOWN) | `93e08a5` | nothing. Its session made `claude/next-release` |
 | `claude/dreamy-gates-wgleo5` (WS-KETTLE) | `d99165b` | nothing by git's count, but its unfinished `height()` and `drape()` were **left out by hand** when it was merged |
-| `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND) | `b8f8f88` | **4 commits**: the newest work on the North End, last pushed on 25 December. The only branch here with work that main lacks |
+| `claude/magical-brahmagupta-rc30dv` (WS-NORTHEND) | `dfce4ae` | nothing: looked up again on 30 December 2026 |
 | `claude/modest-ptolemy-5amail` (WS-PANDOSY) | `3332b34` | nothing. Gyro Beach Park came with pull request 8 |
 | `claude/practical-allen-jpphmr` (WS-BEACHES) | `ad89b25` | nothing, with pull request 8 |
 | `claude/rutland`, which has no entry of its own | `c38f5e0` | nothing, with pull request 8 |

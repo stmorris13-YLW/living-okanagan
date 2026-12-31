@@ -319,6 +319,8 @@ Kelowna's list: 306.0 km of painted lane, 16.7 of separated lane, 63.1 of paved 
 
 **Published, not opened:** a search result quotes Penticton with about 22 km of painted lanes. Statistics Canada has a cycling network of 75 municipalities under an open licence; whether any here is among them is not known.
 
+**The three towns were looked into on 31 December 2026**: [CYCLING-SOURCES.md](CYCLING-SOURCES.md). What follows is older.
+
 **Leads for the three towns** (Q115 to Q117), from a web search on 30 December 2026. None was opened: their hosts were out of reach. Their terms have to be read first.
 
 | Town | Where to look |

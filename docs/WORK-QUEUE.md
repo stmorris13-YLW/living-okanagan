@@ -112,7 +112,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q101 | Heights against the right lake, and depth said to be estimated | MAP-014 | implementation | complete | authorised by the user, 30 December 2026: steps 2 and 9 of docs/LAKES-ASSESSMENT.md as far as they need no map release: a height is told above the lake it belongs to, and the page says that depth and lake beds are estimated; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
 | Q102 | No old reading without its age | MAP-055 | implementation | complete | authorised by the user, 30 December 2026: numbers 3 and 7 of the page in docs/FEED-FAILURES.md, and its next steps 5 and 6: old figures on the map faded and with their age, one more try for a radar picture, an end for the model weather, the air rule, and the guide for adapters; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
 | Q103 | Climb and a profile for each trail | MAP-019 | implementation | complete | authorised by the user, 30 December 2026: the climb along each named trail and its profile, worked out from the ground of the map and marked as estimated; no rating of our own; one branch and one draft pull request for the ten; no merge, no map release, nothing added on reserve land; branch `claude/epic-gates-4vcdz5` | nothing |
-| Q104 | A press on a City tree says what it is | MAP-040 | implementation | merged | authorised by the user, 30 December 2026: a card for the trees of the City of Kelowna's list: kind, trunk and the year of the record; none for a tree that is not on it; the user asked for ten at a time ("Go 10 by 10 and continue you build"), and, asked for street trees, places to stay and photographs as the first of the next ten, "Yes to all"; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | the user's acceptance. Its branch is on main, by pull request 93 (`8cbd9fe`) |
+| Q104 | A press on a City tree says what it is | MAP-040 | implementation | complete | authorised by the user, 30 December 2026: a card for the trees of the City of Kelowna's list: kind, trunk and the year of the record; none for a tree that is not on it; the user asked for ten at a time ("Go 10 by 10 and continue you build"), and, asked for street trees, places to stay and photographs as the first of the next ten, "Yes to all"; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q105 | Places to stay | MAP-062 | implementation | complete | authorised by the user, 30 December 2026: a layer of hotels, motels, resorts, inns and hostels by the rule of docs/EAT-AND-STAY-ASSESSMENT.md, off at first; no homes, no bed and breakfasts, none on or beside a reserve; the user asked for ten at a time ("Go 10 by 10 and continue you build"), and, asked for street trees, places to stay and photographs as the first of the next ten, "Yes to all"; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q106 | Photographs on the cards of places | MAP-060 | implementation | complete | authorised by the user, 30 December 2026: the 21 openly licensed photographs that were looked at, kept with the map, each with maker, licence and year; the user asked for ten at a time ("Go 10 by 10 and continue you build"), and, asked for street trees, places to stay and photographs as the first of the next ten, "Yes to all"; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q107 | Farm gates of Kelowna | MAP-024 | implementation | complete | authorised by the user, 30 December 2026: marks for the farms that sell to the public by the City's licences, none under a person's name, none on a reserve; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
@@ -122,7 +122,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q111 | Orchards in blossom | MAP-024, MAP-042 | implementation | complete | authorised by the user, 30 December 2026: the orchard trees of the map bloom together in spring, before their leaves; no map release; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q112 | How the four towns have warmed: the long records | MAP-030 | implementation | complete | authorised by the user, 30 December 2026: step 3 of docs/CLIMATE-ASSESSMENT.md: the homogenised yearly temperatures of the four towns, with what "homogenised" means; no forecast; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q113 | What the map knows of a place, and how sure it is | MAP-052 | implementation | complete | authorised by the user, 30 December 2026: steps 1 to 4 of docs/COVERAGE-CONFIDENCE-ASSESSMENT.md: the rule as a script and its words where a neighbourhood is opened; no hatching, nothing about reserves; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
-| Q114 | Kelowna's cycling network made whole | MAP-020 | implementation | review | authorised by the user, 30 December 2026: "Map and add the extensive bike network to Kelowna": the network that is there made whole, with the street of each line, unpaved paths apart, the rail trails joined on, a key and one press to show it; Kelowna only; no merge, no map release; branch `claude/practical-davinci-pmyr4x` | nothing |
+| Q114 | Kelowna's cycling network made whole | MAP-020 | implementation | complete | authorised by the user, 30 December 2026: "Map and add the extensive bike network to Kelowna": the network that is there made whole, with the street of each line, unpaved paths apart, the rail trails joined on, a key and one press to show it; Kelowna only; no merge, no map release; branch `claude/practical-davinci-pmyr4x` | nothing |
 | Q115 | Vernon's cycling network by kind | MAP-020 | implementation | proposed | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" | the user's yes, and a source that can be used |
 | Q116 | Penticton's cycling network by kind | MAP-020 | implementation | proposed | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" | the user's yes, and a source that can be used |
 | Q117 | West Kelowna's cycling network by kind | MAP-020 | implementation | proposed | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" | the user's yes, and a source that can be used |
@@ -131,6 +131,20 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q120 | What is left of the highest-priority items | MAP-001, MAP-002, MAP-003, MAP-050, MAP-051 | assessment | complete | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` | nothing |
 | Q121 | The quiet west shore: cards and views | MAP-017, MAP-018, MAP-022 | implementation | complete | authorised by the user, 30 December 2026: OPP-404: cards and saved views from Bear Creek to Killiney Beach, from official pages; no map release; nothing on or beside a reserve; the user merges; branch `claude/west-shore` | nothing |
 | Q122 | Feeds and tests that nobody had tried | MAP-055 | implementation | complete | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` | nothing |
+| Q126 | What the site costs its host | MAP-053 | assessment | review | authorised by the user, 30 December 2026: what a visit and an hour of use cost, and what may be cached or left out, against the host's 5 GB; a document only; branch `claude/dazzling-lovelace-maw112` | the user's word on the report |
+| Q127 | The test with five visitors, prepared | MAP-051 | assessment | review | authorised by the user, 30 December 2026: prepare the test of measured or guessed; the user holds it; a document only; branch `claude/dazzling-lovelace-maw112` | the user, who holds the test |
+| Q128 | GitHub opens the map | MAP-054 | implementation | authorised | authorised by the user, 30 December 2026: a check that installs the released map, opens one view and runs the tests that are skipped without a map, and ten fresh speed views kept; the user merges by hand; no map release | nothing |
+| Q129 | Small faults of the page | MAP-001, MAP-008, MAP-056 | implementation | authorised | authorised by the user, 30 December 2026: the offer of a tour no longer covers the bicycle key; the search finds "bike lanes" and watersheds; a test for the keyboard in panels; no map release | WS-WELCOME, which is changing `app.ts` and the same offer |
+| Q130 | Cycling sources for Vernon, Penticton and West Kelowna | MAP-020 | assessment | review | authorised by the user, 30 December 2026: the sources for Q115 to Q117, all three at once: terms read, lines counted by kind; a document only; branch `claude/dazzling-lovelace-maw112` | the user's word on the report |
+| Q131 | The west shore on surveyed ground | MAP-058 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun | the user's yes; a map release to be built |
+| Q132 | Heights of buildings from the survey, a trial in Penticton | MAP-011 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun | the user's yes |
+| Q133 | Penticton's own street trees | MAP-040 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun | the user's yes; a map release to be shown |
+| Q134 | Names for the sights of Vernon and Penticton | MAP-022 | implementation | proposed | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun | the user's yes, and their agreement to the list |
+| Q135 | Recognisable buildings downtown | MAP-065 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun | the user's yes |
+| Q136 | Beaches: docks, launches and three old faults | MAP-018 | assessment | proposed | none. What was left of WS-BEACHES when the user closed it, 30 December 2026 | the user's yes |
+| Q137 | Courts, trails and docks looked at on screen | MAP-019, MAP-021 | assessment | proposed | none. What was left of WS-COURTS when the user closed it, 30 December 2026 | the user's yes |
+| Q138 | Kettle Valley: the ground through its streets | MAP-012 | assessment | proposed | none. What was left of WS-KETTLE when the user closed it, 30 December 2026 | the user's yes |
+| Q139 | Pandosy Village: a saved view, labels and credits | MAP-011 | implementation | proposed | none. What was left of WS-PANDOSY when the user closed it, 30 December 2026 | the user's yes |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -2168,11 +2182,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-TOOLS. WS-CLARITY (its own ten, on `claude/epic-gates-4vcdz5`) also changes shared files of the page: whoever is second keeps both |
 | Before starting | fetch; look at that branch |
 | Mode | implementation |
-| State | merged |
+| State | complete |
 | Readiness | no hard dependency is open that this scope needs |
 | Authorisation | authorised by the user, 30 December 2026: a card for the trees of the City of Kelowna's list: kind, trunk and the year of the record; none for a tree that is not on it; the user asked for ten at a time ("Go 10 by 10 and continue you build"), and, asked for street trees, places to stay and photographs as the first of the next ten, "Yes to all"; no merge, no map release; branch `claude/youthful-volta-ir1d8a` |
 | Accepted when | the criteria of MAP-040 that this scope touches are met, or the gap is stated |
 | Handover | the entry of WS-TOOLS |
+| Result | on main since 30 December 2026 (pull request 93, `8cbd9fe`; the press that finds a tree, pull request 107, `040d95e`), accepted by the user on 30 December 2026 |
 
 ### Q105
 
@@ -2357,11 +2372,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-CYCLING. WS-PRESSES and WS-TRAFFIC change other lines of `app.ts` and `main.ts`: whoever is second keeps both |
 | Before starting | fetch; look at those branches |
 | Mode | implementation |
-| State | review |
+| State | complete |
 | Readiness | no hard dependency is open |
 | Authorisation | authorised by the user, 30 December 2026: "Map and add the extensive bike network to Kelowna": the network that is there made whole, with the street of each line, unpaved paths apart, the rail trails joined on, a key and one press to show it; Kelowna only; no merge, no map release; branch `claude/practical-davinci-pmyr4x` |
 | Accepted when | the criteria of MAP-020 are met for Kelowna: kinds told apart without colour alone; every line has a kind; the network can be followed to where the rail trails leave the city; the rail trails appear once |
 | Handover | the entry of WS-CYCLING |
+| Result | on main since 30 December 2026 (pull request 109, `75d82b7`), accepted by the user on 30 December 2026 |
 
 ### Q115
 
@@ -2512,6 +2528,258 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Handover | the entry of WS-CLOSEOUT |
 | Result | on main since 30 December 2026 (pull request 112, `a4e3e94`), accepted by the user on 30 December 2026 |
 
+### Q126
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-053 |
+| Objective | The site is not stopped for want of traffic |
+| Outcome | [HOST-TRAFFIC.md](HOST-TRAFFIC.md) |
+| Priority | P0 |
+| Depends on | nothing. PD-10 is answered in part |
+| Workstreams | WS-AUDIT |
+| Before starting | fetch |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: what a visit and an hour of use cost, and what may be cached or left out, against the host's 5 GB; a document only; branch `claude/dazzling-lovelace-maw112` |
+| Accepted when | the weight of a visit is measured, the host's own figures stand beside it, and each way to save has its cost |
+| Handover | the entry of WS-AUDIT |
+
+### Q127
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-051 |
+| Objective | Whether somebody new can tell what is measured from what is not |
+| Outcome | [VISITOR-TEST.md](VISITOR-TEST.md): what to say, ten things to find, a form, and what to do with the answers |
+| Priority | P1 |
+| Depends on | nothing. D8 is settled by holding it |
+| Workstreams | WS-AUDIT |
+| Before starting | read step 8 of [DATA-TRUST.md](DATA-TRUST.md#the-steps) |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: prepare the test of measured or guessed; the user holds it; a document only; branch `claude/dazzling-lovelace-maw112` |
+| Accepted when | the five forms are in, without names, and the result is written down |
+| Handover | the entry of WS-AUDIT |
+
+### Q128
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-054 |
+| Objective | A map that does not open is caught before it is merged |
+| Outcome | a check on each pull request that touches the page or the map; the kept speed run made anew |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | none yet. `.github/` is WS-GOVERNANCE's |
+| Before starting | fetch; the pull request of WS-AUDIT first |
+| Mode | implementation |
+| State | authorised |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: a check that installs the released map, opens one view and runs the tests that are skipped without a map, and ten fresh speed views kept; the user merges by hand; no map release |
+| Accepted when | a broken map makes the check fail, shown once; the time it adds is written down |
+| Handover | to come, with its workstream |
+
+### Q129
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-001, MAP-008, MAP-056 |
+| Objective | Visitors do not meet these first |
+| Outcome | the three put right, each with a test |
+| Priority | P1 |
+| Depends on | nothing hard |
+| Workstreams | none yet. WS-WELCOME changes the same files |
+| Before starting | fetch; look at `claude/intelligent-heisenberg-dmeyx9`: its first visit may have settled the offer already |
+| Mode | implementation |
+| State | authorised |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: the offer of a tour no longer covers the bicycle key; the search finds "bike lanes" and watersheds; a test for the keyboard in panels; no map release |
+| Accepted when | before and after on a phone and a computer; the tests fail on the code before |
+| Handover | to come, with its workstream |
+
+### Q130
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-020 |
+| Objective | Q115 to Q117 can be judged |
+| Outcome | [CYCLING-SOURCES.md](CYCLING-SOURCES.md) |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | WS-AUDIT |
+| Before starting | fetch |
+| Mode | assessment |
+| State | review |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: the sources for Q115 to Q117, all three at once: terms read, lines counted by kind; a document only; branch `claude/dazzling-lovelace-maw112` |
+| Accepted when | for each town: a source with its terms and counts, or that none was found |
+| Handover | the entry of WS-AUDIT |
+
+### Q131
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-058 |
+| Objective | The new cards of the west shore stand on true ground |
+| Outcome | Fintry, Ewings Landing and Wilson Landing on the laser survey ([OPP-001](GEOGRAPHIC-OPPORTUNITIES.md#opp-001--surveyed-ground-beyond-kelowna)) |
+| Priority | P1 |
+| Depends on | a map release and its owner |
+| Workstreams | none yet. SI-04, SI-06 |
+| Before starting | fetch; read the register for the map-release role |
+| Mode | assessment |
+| State | proposed |
+| Readiness | not assessed |
+| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun |
+| Accepted when | the error of the ground before and after; pictures of the shore |
+| Handover | to come, with its workstream |
+
+### Q132
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011 |
+| Objective | Penticton's buildings are as high as they are |
+| Outcome | a trial, tested first on Kelowna's own survey ([OPP-005](GEOGRAPHIC-OPPORTUNITIES.md#opp-005--building-heights-outside-kelowna-from-the-laser-survey)) |
+| Priority | P1 |
+| Depends on | nothing for the trial; a map release to be shown |
+| Workstreams | none yet. SI-06 |
+| Before starting | fetch |
+| Mode | assessment |
+| State | proposed |
+| Readiness | not assessed |
+| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun |
+| Accepted when | the error in metres against Kelowna's survey, and what share of buildings it covers |
+| Handover | to come, with its workstream |
+
+### Q133
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-040 |
+| Objective | Penticton's streets have their real trees |
+| Outcome | the City's list of 9,682 trees, counted on 31 December 2026, under the Open Government Licence - City of Penticton ([OPP-012](GEOGRAPHIC-OPPORTUNITIES.md#opp-012--street-trees-and-lights-outside-kelowna)) |
+| Priority | P2 |
+| Depends on | a map release |
+| Workstreams | none yet. SI-06, SI-10 |
+| Before starting | fetch; its fields and dates have not been looked at |
+| Mode | assessment |
+| State | proposed |
+| Readiness | not assessed |
+| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun |
+| Accepted when | the count by area, before and after; no tree twice |
+| Handover | to come, with its workstream |
+
+### Q134
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-022 |
+| Objective | Somebody who looks for a known place finds it |
+| Outcome | a list for the user to agree, then names on the map ([OPP-016](GEOGRAPHIC-OPPORTUNITIES.md#opp-016--names-for-the-places-people-look-for)) |
+| Priority | P1 |
+| Depends on | nothing hard. No histories (PD-09) |
+| Workstreams | none yet. SI-08 |
+| Before starting | fetch |
+| Mode | implementation |
+| State | proposed |
+| Readiness | not assessed |
+| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun |
+| Accepted when | closed and doubled places left out; each name with its source and date |
+| Handover | to come, with its workstream |
+
+### Q135
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-065 |
+| Objective | Somebody who knows downtown Kelowna knows it on the map |
+| Outcome | a palette and the first ten buildings, judged, with pictures |
+| Priority | P1 |
+| Depends on | nothing for the assessment; a map release to be shown |
+| Workstreams | none yet. SI-05, SI-06, SI-10 |
+| Before starting | fetch; read MAP-065 |
+| Mode | assessment |
+| State | proposed |
+| Readiness | not assessed |
+| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun |
+| Accepted when | each building judged beside a licensed photograph, and the list agreed by the user |
+| Handover | to come, with its workstream |
+
+### Q136
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-018 |
+| Objective | The shore is right where people swim |
+| Outcome | whether three faults reported on 24 December are still there: a strip of water without shallows, trees in the lake, an olive lawn at Gyro; and which docks and launches are missing |
+| Priority | P2 |
+| Depends on | nothing to look; a map release to mend |
+| Workstreams | none yet |
+| Before starting | look at the released map first: later releases changed the shore |
+| Mode | assessment |
+| State | proposed |
+| Readiness | not assessed |
+| Authorisation | none. What was left of WS-BEACHES when the user closed it, 30 December 2026 |
+| Accepted when | each fault shown as gone or as still there, with a picture |
+| Handover | to come, with its workstream |
+
+### Q137
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-019, MAP-021 |
+| Objective | What was built is also seen to be right |
+| Outcome | trails, marks, cards and search looked at in winter, at night and on a phone, and the tests that the page's part lacks |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | none yet |
+| Before starting | fetch; the level of Skaha Lake is done (Q118) |
+| Mode | assessment |
+| State | proposed |
+| Readiness | not assessed |
+| Authorisation | none. What was left of WS-COURTS when the user closed it, 30 December 2026 |
+| Accepted when | a list of faults with pictures, each mended or named |
+| Handover | to come, with its workstream |
+
+### Q138
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-012 |
+| Objective | Nobody merges the half-finished change by mistake, and what it was for is known |
+| Outcome | whether the finer ground of `height()` and `drape()` is still wanted after the later work on hill roads, or is dropped |
+| Priority | P3 |
+| Depends on | nothing |
+| Workstreams | none yet. The change is on `claude/dreamy-gates-wgleo5` only and cuts the ground through streets |
+| Before starting | read the entry of WS-KETTLE |
+| Mode | assessment |
+| State | proposed |
+| Readiness | not assessed |
+| Authorisation | none. What was left of WS-KETTLE when the user closed it, 30 December 2026 |
+| Accepted when | a yes or no with the reason, from a look at Kettle Valley on the released map |
+| Handover | to come, with its workstream |
+
+### Q139
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-011 |
+| Objective | Pandosy Village can be found and says where it is from |
+| Outcome | the saved view, the labels and the credits that were left |
+| Priority | P3 |
+| Depends on | nothing |
+| Workstreams | none yet |
+| Before starting | see first which of the three later work brought already |
+| Mode | implementation |
+| State | proposed |
+| Readiness | not assessed |
+| Authorisation | none. What was left of WS-PANDOSY when the user closed it, 30 December 2026 |
+| Accepted when | each of the three is there, or named as there already |
+| Handover | to come, with its workstream |
+
 ## Conflicts found, for the user to settle
 
 First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 06:15 UTC. Other sessions are pushing meanwhile, so look again before relying on it.
@@ -2521,7 +2789,7 @@ First written on 25 December 2026, 03:10 to 04:00 UTC, and looked at again at 06
 | C1 | Two lists of ground numbers | **settled**: the release fixed them, and `SHARED-NUMBERS.md` says the same | nothing |
 | C2 | The register was behind | **mostly settled**: its shared part is kept up to date on main. The entries of the first eight workstreams still say what they said on 24 December | each renews its own entry when it next works |
 | C3 | Work that was not registered | **settled**: the Rail Trail is WS-RAILTRAIL and `claude/next-release` is WS-RELEASE, each on its own branch until merged. `claude/rutland` is joined in the second | nothing |
-| C4 | **Work outside main**: Beaches, Gyro and Rutland on `claude/next-release`; the Rail Trail; WS-NORTHEND's surveyed ground | **mostly settled**, looked up on 29 December 2026: all of it is on main (pull requests 8, 16, 19 and 22) but four commits of WS-NORTHEND on `claude/magical-brahmagupta-rc30dv` | whether WS-NORTHEND goes on |
+| C4 | **Work outside main**: Beaches, Gyro and Rutland on `claude/next-release`; the Rail Trail; WS-NORTHEND's surveyed ground | **settled**, looked up on 30 December 2026: all of it is on main | nothing |
 | C5 | The rules, the skill and this backlog were on three branches | **settled**: all on main (pull requests 1, 4 and 5) | nothing |
 | C6 | GitHub Issues were off | **settled** on 25 December 2026: the user turned them on. The links that led to the original project are put right | nothing |
 
@@ -2534,7 +2802,7 @@ On main since 25 December 2026: golf, courts, the North End, Mission, Midtown an
 | WS-GOLF: golf courses, the shared card | `claude/youthful-meitner-pq0brv` | MAP-001, MAP-002, MAP-003, MAP-044, MAP-051 | the same structure for everything that is not a place. **No item for golf courses**: it would be a duplicate |
 | WS-COURTS: courts, trails, docks, makers of drink, places to go | `claude/confident-darwin-qfntw6` | MAP-001, MAP-014, MAP-018 to MAP-025 | regional completeness, finding and comparing, official sources |
 | WS-PANDOSY: Pandosy Village, Gyro | `claude/modest-ptolemy-5amail` | MAP-011, MAP-013, MAP-017 | later neighbourhoods only |
-| WS-NORTHEND: North End, Knox Mountain, finer ground | `claude/magical-brahmagupta-rc30dv`, going on | MAP-011, MAP-012, MAP-015, MAP-019, MAP-040 | reading terrain as information, the rest of the valley's forest |
+| WS-NORTHEND: North End, Knox Mountain, finer ground | `claude/magical-brahmagupta-rc30dv`, all on main | MAP-011, MAP-012, MAP-015, MAP-019, MAP-040 | reading terrain as information, the rest of the valley's forest |
 | WS-MISSION: Mission Creek, the recreation and regional parks | `claude/awesome-curie-qynmlx` | MAP-011, MAP-015, MAP-017, MAP-028 | protected areas and watersheds as a whole |
 | WS-MIDTOWN: Midtown, Highway 97. The same session made `next-release` | `claude/sweet-feynman-xvfl5h` | MAP-011, MAP-034, MAP-036, MAP-039 | information about roads, not their drawing |
 | WS-BEACHES: beaches, washrooms, launches | `claude/practical-allen-jpphmr` | MAP-011, MAP-014, MAP-018, MAP-029 | beaches outside Kelowna, comparing, water quality |
@@ -2568,4 +2836,6 @@ made when its item is about to be authorised, not all at once.
 - A new row takes the next number after looking at main and the open branches. Numbers are not reused.
 - How work is done, rather than the map, has no backlog item: such a row says "none" under Backlog, and is there when the user asks for one.
 - Finished, rejected and superseded rows stay, with their date.
+- There is no Q018: the number was never on main and is not used again.
+- On 30 December 2026 the user confirmed the acceptance of Q050 to Q082 and Q084 to Q093 as one list, as well as of Q104 and Q114.
 - A state from `authorised` on needs the record of the yes; the test fails without it.
