@@ -80,6 +80,10 @@ class Makers(unittest.TestCase):
     def test_what_has_closed_or_changed_its_name(self):
         rows = [self.row('Old Winery'), self.row('Shut Cider', street='2 Hill Rd'), self.row('Hill Winery', street='3 Hill Rd')]; say = {'call': {'Old Winery': 'New Winery'}, 'closed': {'Shut Cider': 'https://news.ca/shut'}}
         self.assertEqual([q['n'] for q in o.makers(rows, lambda q: True, say)], ['Hill Winery', 'New Winery']); self.assertEqual([q[0] for q in o.former(rows, lambda q: True, [say, {}])], ['Old Winery', 'Shut Cider'])
+    def test_one_put_in_by_hand_stands_in_place_of_a_listing(self):
+        say = {'add': {'New Brewing': {'k': 'brewery', 'at': [40, 0], 'a': '9 Hill Rd, Naramata', 'u': 'https://newbrewing.ca', 'from': ['https://guide.ca/new']}}}
+        self.assertEqual(o.makers([], lambda q: True, say), [dict(k='brewery', n='New Brewing', x=40, y=0, a='9 Hill Rd, Naramata', u='https://newbrewing.ca')]); got = o.makers([self.row('New Brewing Co', 'brewery'), self.row('New Brewing', 'brewery', (9000, 0))], lambda q: True, say); self.assertEqual([(q['x'], q['a']) for q in got], [(40, '9 Hill Rd, Naramata'), (9000, '1 Hill Rd, Naramata')])
+        self.assertRaises(SystemExit, o.makers, [], lambda q: False, say); self.assertRaises(SystemExit, o.makers, [], lambda q: True, {'add': {'New Bakery': {'k': 'bakery', 'at': [0, 0]}}})
     def test_only_a_place_s_own_page(self):
         self.assertEqual(o.own_page('Hill Winery', 'http://www.HillWinery.ca/?utm=1'), 'https://www.hillwinery.ca'); self.assertEqual(o.own_page('Hill Winery', 'https://www.news.ca/hill'), ''); self.assertEqual(o.own_page('Hill Winery', 'https://linktr.ee/hillwinery'), 'https://linktr.ee/hillwinery'); self.assertEqual(o.own_page('Kelowna Winery', 'https://kelownanews.com', {'kelowna'}), '')
 

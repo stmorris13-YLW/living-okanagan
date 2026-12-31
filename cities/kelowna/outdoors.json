@@ -58,15 +58,17 @@
   },
   "makers": {
     "vague": ["Okanagan"],
-    "also": ["Flight Club", "Quail's Gate Winery", "Bella Sparkling Winery", "Monster Vineyards", "Pamplemousse Jus Natural Winery Inc.", "OnZi Wines", "Cutwater Brewing and Lounge", "Freddy's Brewpub", "Double Cross Cidery", "Tony's Craft Cidery", "Legend Distillery", "Wiseacre Distillery"],
+    "also": ["AILM estate", "Flight Club", "Quail's Gate Winery", "Bella Sparkling Winery", "Monster Vineyards", "Pamplemousse Jus Natural Winery Inc.", "OnZi Wines", "Cutwater Brewing and Lounge", "Freddy's Brewpub", "Double Cross Cidery", "Tony's Craft Cidery", "Legend Distillery", "Wiseacre Distillery"],
     "closed": {
       "The Vibrant Vine": "https://www.castanet.net/news/Kelowna/639598/Cut-price-sales-of-two-Okanagan-wineries-raise-concerns-about-falling-farmland-values-in-BC",
       "Forbidden Spirits": "https://okanaganedge.net/2025/03/20/distillerys-future-in-limbo/",
       "Kind Brewing": "https://www.brewersjournal.ca/2024/08/09/new-brewery-opens-its-doors-in-west-kelowna/"
     },
     "skip": ["Fitzpatrick Family Vineyards", "Lock and Worth Winery", "Jason Parkes Customs", "MotherLove Ferments", "Mission Creek Wine Cellars", "Vernon Vintners", "Wine Central", "Winston Estate Vineyard"],
-    "kind": { "OnZi Wines": "winery", "Freddy's Brewpub": "brewery", "Ve Oh Lay Acres Honey Winery and Farm": "meadery" },
+    "kind": { "Barley Mill Brew Pub & Sports Bistro": "brewery", "The Hatching Post": "brewery", "OnZi Wines": "winery", "Freddy's Brewpub": "brewery", "Ve Oh Lay Acres Honey Winery and Farm": "meadery" },
     "call": {
+      "AILM estate": "Ailm Estate",
+      "Barley Mill Brew Pub & Sports Bistro": "Barley Mill Brew Pub",
       "Quail's Gate Winery": "Quails' Gate Estate Winery",
       "St Hubertus & Oak Bay Estate Winery": "St. Hubertus & Oak Bay Estate Winery",
       "Pamplemousse Jus Natural Winery Inc.": "Pamplemousse Jus",
@@ -88,6 +90,15 @@
       "Britannia Brewing Co": "Britannia Brewing",
       "Tin Whistle Brewing Co": "Tin Whistle Brewing"
     },
-    "page": { "Greata Ranch Estate Winery": "https://www.fitzwine.com", "Okanagan Crush Pad": "https://www.haywirewinery.com", "Quail's Gate Winery": "https://www.quailsgate.com", "Railside Brewing Ltd": "https://railsidebrewing.ca", "Lang Vineyards": "" }
+    "from": {
+      "AILM estate": "https://www.tourismkelowna.com/explore/spots/wine/kelowna/",
+      "Barley Mill Brew Pub & Sports Bistro": "https://bcaletrail.ca/breweries/barley-mill-brew-pub/",
+      "The Hatching Post": "https://bcaletrail.ca/breweries/the-hatching-post/"
+    },
+    "add": {
+      "Vows & Vines Vineyard": { "k": "winery", "at": [-13119, -28243], "a": "20623 McDougald Rd, Summerland", "u": "https://vowsandvinesvineyard.com", "from": ["https://www.bottleneckdrive.com/map-wine-routes"] },
+      "Yellow Dog Brewing": { "k": "brewery", "at": [-7146, -43009], "a": "169 Estabrook Ave, Penticton", "u": "https://yellowdogbeer.com/penticton-tasting-room", "from": ["https://bcaletrail.ca/breweries/yellow-dog-brewing-penticton/"] }
+    },
+    "page": { "The Hatching Post": "https://hatchingpostbeer.com", "Barley Mill Brew Pub & Sports Bistro": "https://www.barleymillpub.com", "Greata Ranch Estate Winery": "https://www.fitzwine.com", "Okanagan Crush Pad": "https://www.haywirewinery.com", "Quail's Gate Winery": "https://www.quailsgate.com", "Railside Brewing Ltd": "https://railsidebrewing.ca", "Lang Vineyards": "" }
   }
 }
