@@ -38,7 +38,7 @@ any time, start the commit message with `checkpoint:`. Do not merge or rebase fo
 ## Checks
 
 `npm run typecheck`, `CITY=kelowna npm test` and `CITY=kelowna npm run build` before a handoff; also `npm test` and `npm run build` (Boston) when shared code changed. `npm run governance -- risk` says what your changes call for, and whether someone else has to check them. Never two full bakes at once. Look
-at what you changed on screen. Report only what you ran.
+at what you changed on screen, on a build of your own: the live site only once, after a release, for its host counts the traffic. Report only what you ran.
 
 ## Work from before these rules
 

@@ -124,7 +124,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q113 | What the map knows of a place, and how sure it is | MAP-052 | implementation | complete | authorised by the user, 30 December 2026: steps 1 to 4 of docs/COVERAGE-CONFIDENCE-ASSESSMENT.md: the rule as a script and its words where a neighbourhood is opened; no hatching, nothing about reserves; the user asked for ten at a time ("Go 10 by 10 and continue you build"), which of the others was left to the agent; no merge, no map release; branch `claude/youthful-volta-ir1d8a` | nothing |
 | Q114 | Kelowna's cycling network made whole | MAP-020 | implementation | complete | authorised by the user, 30 December 2026: "Map and add the extensive bike network to Kelowna": the network that is there made whole, with the street of each line, unpaved paths apart, the rail trails joined on, a key and one press to show it; Kelowna only; no merge, no map release; branch `claude/practical-davinci-pmyr4x` | nothing |
 | Q115 | Vernon's cycling network by kind | MAP-020 | implementation | in_progress | authorised by the user, 30 December 2026: "Yes to all", to Penticton's lanes and Vernon's paths as the next build: the paths only, from Statistics Canada, without the rail trail; no map release; branch `claude/dazzling-lovelace-maw112` | the user, who looks in Vernon's open data catalogue for the bike routes: the lanes on streets need its terms |
-| Q116 | Penticton's cycling network by kind | MAP-020 | implementation | review | authorised by the user, 30 December 2026: "Yes to all", to Penticton's lanes and Vernon's paths as the next build; only what the City calls existing; no map release; branch `claude/dazzling-lovelace-maw112` | the user's merge |
+| Q116 | Penticton's cycling network by kind | MAP-020 | implementation | merged | authorised by the user, 30 December 2026: "Yes to all", to Penticton's lanes and Vernon's paths as the next build; only what the City calls existing; no map release; branch `claude/dazzling-lovelace-maw112` | the user's word on whether it does what they asked |
 | Q117 | West Kelowna's cycling network by kind | MAP-020 | implementation | proposed | none. Put in the backlog by the user, 30 December 2026: "Add to the backlog that this needs to be done for Vernon, Penticton and West Kelowna too" | the user's yes, and a source that can be used |
 | Q118 | Skaha Lake at its real level | MAP-014 | implementation | complete | authorised by the user, 30 December 2026: step 6 of docs/LAKES-ASSESSMENT.md: level, shore, beach, docks and a channel that falls, with one map release, shared with Q119; the user merges; branch `claude/fervent-newton-q6tuib` | nothing |
 | Q119 | The likely orchards of Kelowna drawn as orchards | MAP-024 | implementation | complete | authorised by the user, 30 December 2026: step 6 of docs/FARMLAND-ASSESSMENT.md, for the 237 fields the survey found tall plants on, in the map release of Q118; the user merges; branch `claude/fervent-newton-q6tuib` | nothing |
@@ -136,7 +136,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q125 | Photographs 22 to 35 of the first list | MAP-060 | implementation | blocked | authorised by the user, 30 December 2026: numbers 22 to 35 of docs/PHOTOGRAPHS-ASSESSMENT.md, each looked at, with its licence, maker and year read again; none with people who can be recognised, of the wrong place or without a card; no way round a refusal by Wikimedia; the user sees all of them first; a draft pull request; no merge; branch `claude/intelligent-heisenberg-dmeyx9` | Wikimedia refused the one request made (HTTP 429). A person opens the fourteen pages, or the user agrees another way |
 | Q126 | What the site costs its host | MAP-053 | assessment | complete | authorised by the user, 30 December 2026: what a visit and an hour of use cost, and what may be cached or left out, against the host's 5 GB; a document only; branch `claude/dazzling-lovelace-maw112` | nothing |
 | Q127 | The test with five visitors, prepared | MAP-051 | assessment | review | authorised by the user, 30 December 2026: prepare the test of measured or guessed; the user holds it; a document only; branch `claude/dazzling-lovelace-maw112` | the user, who holds the test |
-| Q128 | GitHub opens the map | MAP-054 | implementation | authorised | authorised by the user, 30 December 2026: a check that installs the released map, opens one view and runs the tests that are skipped without a map, and ten fresh speed views kept; the user merges by hand; no map release | nothing |
+| Q128 | GitHub opens the map | MAP-054 | implementation | review | authorised by the user, 30 December 2026: a check that installs the released map, opens one view and runs the tests that are skipped without a map, and ten fresh speed views kept; the user merges by hand; no map release; branch `claude/dazzling-lovelace-maw112` | the user's merge, by hand |
 | Q129 | Small faults of the page | MAP-001, MAP-008, MAP-056 | implementation | authorised | authorised by the user, 30 December 2026: the offer of a tour no longer covers the bicycle key; the search finds "bike lanes" and watersheds; a test for the keyboard in panels; no map release | WS-WELCOME, which is changing `app.ts` and the same offer |
 | Q130 | Cycling sources for Vernon, Penticton and West Kelowna | MAP-020 | assessment | complete | authorised by the user, 30 December 2026: the sources for Q115 to Q117, all three at once: terms read, lines counted by kind; a document only; branch `claude/dazzling-lovelace-maw112` | nothing |
 | Q131 | The west shore on surveyed ground | MAP-058 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes; a map release to be built |
@@ -2413,7 +2413,8 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-AUDIT |
 | Before starting | done: [CYCLING-SOURCES.md](CYCLING-SOURCES.md) |
 | Mode | implementation |
-| State | review |
+| State | merged |
+| Result | on main since 31 December 2026 (UTC), by pull request 118, `9bfe03e`. Merged is not accepted |
 | Readiness | the source is tested, and its terms read: [CYCLING-SOURCES.md](CYCLING-SOURCES.md#penticton) |
 | Authorisation | authorised by the user, 30 December 2026: "Yes to all", to Penticton's lanes and Vernon's paths as the next build; only what the City calls existing; no map release; branch `claude/dazzling-lovelace-maw112` |
 | Accepted when | the criteria of MAP-020 are met for Penticton ([Penticton and South Okanagan](regions/penticton.md)); the lake-to-lake route can be followed from Okanagan Lake to Skaha Lake, and the Kettle Valley Rail Trail joins on |
@@ -2635,14 +2636,14 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | a check on each pull request that touches the page or the map; the kept speed run made anew |
 | Priority | P1 |
 | Depends on | nothing |
-| Workstreams | none yet. `.github/` has no owner in the register; the user merges changes to it by hand |
-| Before starting | fetch; the pull request of WS-AUDIT first |
+| Workstreams | WS-AUDIT. `.github/` has no owner in the register; the user merges changes to it by hand |
+| Before starting | done |
 | Mode | implementation |
-| State | authorised |
+| State | review |
 | Readiness | no hard dependency is open that this scope needs |
-| Authorisation | authorised by the user, 30 December 2026: a check that installs the released map, opens one view and runs the tests that are skipped without a map, and ten fresh speed views kept; the user merges by hand; no map release |
+| Authorisation | authorised by the user, 30 December 2026: a check that installs the released map, opens one view and runs the tests that are skipped without a map, and ten fresh speed views kept; the user merges by hand; no map release; branch `claude/dazzling-lovelace-maw112` |
 | Accepted when | a broken map makes the check fail, shown once; the time it adds is written down |
-| Handover | to come, with its workstream |
+| Handover | the entry of WS-AUDIT, and [PERFORMANCE.md](PERFORMANCE.md#does-the-map-open) |
 
 ### Q129
 

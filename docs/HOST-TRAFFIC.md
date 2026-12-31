@@ -45,7 +45,7 @@ Over the plan, a first visit costs about US$0.0015, and a thousand of them US$1.
 | | What | Saves | Costs | Needs |
 |---|---|---|---|---|
 | A | **A payment method at the host** | nothing, but the site no longer stops | about US$0.45 a month at today's pace | the user |
-| B | **Look at a build of one's own, not at the live site**, but for the last look after a release | probably most of today's traffic (inference) | nothing | **agreed by the user, 30 December 2026**; a line in the working rules |
+| B | **Look at a build of one's own, not at the live site**, but for the last look after a release | probably most of today's traffic (inference) | nothing | **agreed by the user, 30 December 2026**, and in the working rules (`CLAUDE.md`) |
 | C | **Fetch the full heights in blocks, where the visitor looks** | up to 7.0 MB of 10.2 for who stays far out or in one town; nothing for who flies the whole valley | days of work in the ground's code, for every city (SI-04) | an item of its own, and a trial first |
 | D | Round the heights to 0.25 m | 1.7 MB of each first visit | ground less true than it was surveyed | not recommended |
 | E | Pack the same heights better | **nothing**: three other ways of packing and a stronger packer were tried, and none was smaller | | dropped |
