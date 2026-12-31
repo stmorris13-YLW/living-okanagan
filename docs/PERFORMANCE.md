@@ -1,7 +1,7 @@
 # How heavy the map is, and whether the site is well
 
 Three checks. One measures ten fixed views and says when something got heavier than before. One [opens the map](#does-the-map-open) on each pull
-request. The last asks a running site whether it and its feeds are well. None of them knows anything about visitors, and neither uses a paid service.
+request. The last asks a running site whether it and its feeds are well. None of them knows anything about visitors, and none uses a paid service.
 
 ## The ten views
 
@@ -106,6 +106,24 @@ page's own code, and under 1 % more memory.
 
 **Does it flag?** With trees drawn a third further out, on purpose, Knox Mountain came out 8 % up in files, 9 % in draw calls and 12 % in triangles, and the
 run ended with 1.
+
+## Does the map open?
+
+```sh
+CITY=kelowna npm run build && CITY=kelowna DISABLE_ADAPTERS=. npm start     # a build of your own
+CITY=kelowna node tools/dev/opens.mjs                                      # in another window
+```
+
+It opens downtown Kelowna, the second of the ten views, waits until all of it is there, draws it once and ends with **0**, or with **1** and what is wrong: the page does not start or stumbles, it is another map than the
+one `tiles.env` names, a file or a tile is missing or broken, there are no streets or buildings close up, the full heights did not come, or the picture is empty. What it looks for is in `tools/dev/opens-judge.mjs`.
+
+**GitHub does it by itself** on every pull request that is more than documents, and on `main`: the job `map` in `.github/workflows/check.yml`. It installs the released map as the host does, runs the tests that are left
+out without a map, and opens the view. `passed` waits for it, so a map that does not open cannot be merged.
+
+**Tried on 31 December 2026** with six maps broken on purpose: heights cut in half, no heights, a list that is not JSON, an older map, buildings that are not tiles, and streets that are missing. Each made it end with 1 and was
+named. The opening view, tried first, let the last two through: it is so far out that it asks for no street. That is why it is downtown.
+
+**What it does not see**: a fault in another part of the valley, how fast or smooth the map is, live feeds, and whether it looks right.
 
 ## What a visit weighs
 
