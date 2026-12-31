@@ -2836,6 +2836,6 @@ made when its item is about to be authorised, not all at once.
 - A new row takes the next number after looking at main and the open branches. Numbers are not reused.
 - How work is done, rather than the map, has no backlog item: such a row says "none" under Backlog, and is there when the user asks for one.
 - Finished, rejected and superseded rows stay, with their date.
-- There is no Q018: the number was never on main and is not used again.
+- The number after Q017 was left out: no item ever had it on main, and it is not used again.
 - On 30 December 2026 the user confirmed the acceptance of Q050 to Q082 and Q084 to Q093 as one list, as well as of Q104 and Q114.
 - A state from `authorised` on needs the record of the yes; the test fails without it.
