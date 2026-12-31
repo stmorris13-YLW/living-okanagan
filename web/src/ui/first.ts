@@ -46,10 +46,12 @@ export class FirstVisit {
   card: { el: HTMLElement; turned: () => void } | null = null; private waits = false; private own: boolean;
   constructor(private o: Around, again = reloaded()) { this.own = again && !!session((s) => s.getItem(ASKING)); if (!this.own) this.forget(); }
   private forget() { session((s) => s.removeItem(ASKING)); }
+  /** The question will come, once the notice is answered or the tours are here: a page loaded again before then still owes it. */
+  owed() { const { o } = this; if (CITY.first && !o.met.get() && (!o.linked() || this.own)) session((s) => s.setItem(ASKING, '1')); }
   /** `quiet` when the keyboard goes to the card next, which says it by itself. */
   ask(quiet = false) {
-    const { o } = this; if (!CITY.first || this.card || o.met.get() || (o.linked() && !this.own)) return; const l = choices(CITY.first.tours, o.tours()); this.waits = !l.length; if (!l.length || o.busy()) return;
-    this.card = firstCard(l, o.clock(), (id) => { const had = !!this.card?.el.contains(document.activeElement); this.answered(); o.go(id, had); }); o.put(this.card.el); session((s) => s.setItem(ASKING, '1')); if (!quiet) o.tell('Where would you like to begin? The choices are on the page.');
+    const { o } = this; if (!CITY.first || this.card || o.met.get() || (o.linked() && !this.own)) return; this.owed(); const l = choices(CITY.first.tours, o.tours()); this.waits = !l.length; if (!l.length || o.busy()) return;
+    this.card = firstCard(l, o.clock(), (id) => { const had = !!this.card?.el.contains(document.activeElement); this.answered(); o.go(id, had); }); o.put(this.card.el); if (!quiet) o.tell('Where would you like to begin? The choices are on the page.');
   }
   /** The tours have come. */ late() { if (this.waits) this.ask(); }
   /** Looked at again and again: has the visitor begun with something else? */ watch() { if (this.card && this.o.busy()) this.answered(); }

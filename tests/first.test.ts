@@ -55,6 +55,11 @@ describe('when someone new is asked', () => {
     kept = new Map(); page().first.ask(); const r = page({ linked: true }); r.first.ask(); expect(r.up).toHaveLength(0); const s = page({ linked: true, again: true }); s.first.ask(); expect(s.up).toHaveLength(0);
     kept = new Map(); page().first.ask(); const u = page({ linked: true, again: true }); u.first.uncover(); u.first.ask(); expect(u.up).toHaveLength(0);
   });
+  it('is still owed on a page loaded again under the notice, or before the tours were there', () => {
+    kept = new Map(); page().first.owed(); const p = page({ linked: true, again: true }); p.first.owed(); p.first.ask(); expect(p.up).toHaveLength(1);
+    kept = new Map(); page({ tours: [] }).first.ask(); const q = page({ linked: true, again: true }); q.first.ask(); expect(q.up).toHaveLength(1);
+    kept = new Map(); page({ linked: true }).first.owed(); const r = page({ linked: true, again: true }); r.first.ask(); expect(r.up).toHaveLength(0);
+  });
   it('waits for the tours, and then says so to those who listen', () => {
     kept = new Map(); const p = page({ tours: [] }); p.first.ask(); expect(p.up).toHaveLength(0); expect(p.met).toBe(false); p.tours = L; p.first.late(); expect(p.up).toHaveLength(1); expect(p.told).toContain('begin'); p.first.late(); expect(p.up).toHaveLength(1);
     kept = new Map(); const q = page(); q.first.ask(true); expect(q.told).toBe('');
