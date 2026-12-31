@@ -19,4 +19,4 @@
 | Tests | run on `095e975`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. The numbers test fails, as it should: prop 9 is not agreed. No bake or build. The session's report: types pass, 310 passed and 2 skipped (Kelowna), bake tests pass. None for the new code; no production build |
 | Risks | The three landmark models have never been seen on the map. Its detail area reaches into MISSION's |
 | Can resume | when the user says so; must coordinate shared files |
-| Next action | none: closed by the user on 30 December 2026. All of it is on main. Its session was paused and said that the three models had not been seen on the map (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
+| Next action | none here: closed by the user on 30 December 2026, all of it on main. That its three models had never been seen on the map is now in Q137 (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |

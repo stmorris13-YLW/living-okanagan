@@ -36,7 +36,7 @@ Q130 in the [work queue](WORK-QUEUE.md), for MAP-020 and the proposed Q115, Q116
 | BIKE ROUTE | 2 | 2.8 |
 | CYCLETRACK | 5 | 0.8 |
 
-- **A lane on each side of a road seems to be a line of its own**: two thirds of the lane kilometres have another lane line within 25 m. So 71.8 km of lane is not 71.8 km of road.
+- **A lane on each side of a road seems to be a line of its own**: about 95% of the lane kilometres have another lane line within 25 m. So the roads with lanes are probably nearer to half of 71.8 km.
 - The list goes south along the lakes as far as Kelowna: about 56 km of its paths and trails lie south of Vernon. That is probably the rail trail, which the map has already and must draw once.
 - **"Road shoulder" is not a cycling lane.** It needs a kind and words of its own, or to be left out. That is a choice for the user.
 - **The terms on the City's [catalogue](https://www.vernon.ca/government-services/maps-gis/open-data-catalogue)** allow copying, changing and publishing, also for business, if the City of Vernon is named as the source and no endorsement is implied. The user of the data takes on the risk and holds the City harmless. The page asks a person to accept them; that was not done for the user, so whether the bike routes are in the catalogue was not seen. If they are, taking them from there settles the question.

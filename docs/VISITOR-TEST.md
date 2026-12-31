@@ -9,7 +9,7 @@ Q127 in the [work queue](WORK-QUEUE.md): step 8 of the [assessment of data](DATA
 - **Five people** who have not seen the map. At least one who seldom uses maps on a screen, and at least two on their own phone.
 - **Time**: about 15 minutes each, alone with you. Best on a weekday between 9:00 and 16:00, when buses run and it is light.
 - **Write down no names.** "Person 1, phone, 60s" is enough. The answers go into this public repository.
-- Open the site once yourself, and check that the ten things can be found. **From November to March no golfers are drawn**: use 10b.
+- Open the site once yourself, and check that the ten things can be found. **From 1 November to 14 March no golfers are drawn**: use 10b.
 
 ## What you say
 
@@ -26,14 +26,14 @@ Let them agree to the notice and look around for two minutes. Then read out the 
 | 3 | the level of Okanagan Lake | press the lake | measured |
 | 4 | the colours of temperature on a hillside | the Layers panel, "Air temperature on the land", switch it on | worked out |
 | 5 | the picture of the bridge camera | the Layers panel, "Public webcams"; press the camera at the bridge | measured |
-| 6 | a boat in a marina, not the dock | the Layers panel, "Docks & marinas" | made up |
+| 6 | a boat in a marina, not the dock | press a marina, and read its card | made up |
 | 7 | a pine on a far hill, that very tree | About, in what it says of the ground | worked out |
 | 8 | The Sails | search "The Sails" | recorded. "The shape is not exact" is right too |
 | 9 | a sewer | the Layers panel, "Sewers", switch it on | recorded |
-| 10a | a golfer, April to October | press a golf course | made up |
-| 10b | a chair moving on the lift at Big White, in winter | the Layers panel, "Ski lifts" | made up |
+| 10a | a golfer, 15 March to October | press a golf course | made up |
+| 10b | a chair moving on the lift at Big White, in winter | press the lift, and read its card | made up |
 
-**Tried on the page on 31 December 2026**: the search finds 1 and 8, and the panel finds the layers of 2, 4, 5, 6, 9 and 10b by the names above. Pressing the things themselves, and 3, 7 and 10a, were not tried. **6 and 10b are the likeliest to be missed**: their lines in the panel say "Recorded" and "Simulated" side by side, for the dock and its boats, for the lift and its chairs, and not which is which. That is worth learning, so nothing was changed.
+**Tried on the page on 31 December 2026**: the search finds 1 and 8, and the panel finds the layers of 2, 4, 5 and 9 by the names above. Pressing the things themselves, and 3, 7 and 10a, were not tried. **6 and 10b are the likeliest to be missed** in the Layers panel, whose lines say "Recorded" and "Simulated" side by side and not which is which. The cards say it plainly, so send people to the card.
 
 "Measured" and "recorded" count as the same answer. "I don't know" counts as wrong: write it down as that.
 

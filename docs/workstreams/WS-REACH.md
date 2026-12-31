@@ -9,7 +9,7 @@
 | Owner | the session `session_01VtiR9P2hhsNX2hrf7cb6Pi` |
 | Owns | none |
 | Interfaces | the search's list of things and the links of cards (SI-01, SI-02) gain bus stops and creeks |
-| On main | all of it (pull request 87), merged as `a6d43b9` on 2026-12-30 UTC. Merged is not accepted: the user has not yet said that it does what was asked |
+| On main | all of it (pull request 87), merged as `a6d43b9` on 2026-12-30 UTC |
 | Kind | new |
 | Queue item | `Q072` `Q073` `Q074` `Q075` `Q076` `Q077` `Q078` `Q079` `Q080` `Q081` |
 | Authorisation | the user, 29 December 2026, naming the ten and their order: "What I say yes to: the work, merging main into your own branch when it has moved, and opening one pull request when the ten are done and reviewed. The merge to main is mine." Limits, in their words: "Nothing new on reserve land, and no nsyilxcən names or syilx stories, until the communities have been consulted"; "Ellison and Kekuli Bay campgrounds keep their plain mark"; "A first visit stays under 10.5 MB, and the map's own lists under 230 kB"; "Fire bans are linked to, never stated"; "No map release, and don't write to anyone for me". They approved the host coms.api.gov.bc.ca the same day |

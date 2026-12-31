@@ -19,4 +19,4 @@
 | Tests | run on `ed83381`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. No bake or build. The session's report: 73 bake tests, 310 passed and 2 skipped (Kelowna), types pass. No full bake or production build |
 | Risks | `web/public/city` there is a mixture of maps and must not be packaged |
 | Can resume | when the user says so; must coordinate shared files |
-| Next action | none here: closed by the user on 30 December 2026; what was left is Q139 (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
+| Next action | none: closed by the user on 30 December 2026. The saved views, labels and credits it was waiting for are on main (`b3968ec`, `ad6e4d1`) (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |

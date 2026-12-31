@@ -19,4 +19,4 @@
 | Tests | run on `b88eac2`: types, Kelowna's tests (308 passed, 4 skipped) and the bake's own tests pass. No bake or build. The session's report: types pass, 310 passed and 2 skipped, 64 bake tests. None for the new code |
 | Risks | Known faults: a strip of water without shallows, trees in the lake, an olive lawn at Gyro |
 | Can resume | when the user says so; must coordinate shared files |
-| Next action | none here: closed by the user on 30 December 2026; what was left is Q136 (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
+| Next action | none here: closed by the user on 30 December 2026; its session called it about a third done. What was left is Q136 (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |

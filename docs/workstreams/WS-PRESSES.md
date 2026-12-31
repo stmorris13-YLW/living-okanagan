@@ -10,7 +10,7 @@
 | Interfaces | `Late` (`web/src/live/late.ts`) tells whether its list is on its way (`busy`), and so does the hook `late` of the page |
 | On main | all of it (pull request 107, `040d95e`), 30 December 2026 (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
 | Kind | new |
-| Queue item | `Q104`, which is not accepted until this is live |
+| Queue item | `Q104` |
 | Authorisation | the user, 30 December 2026: "Accept and please fix", when asked whether they accept Q105 to Q113 and whether to fix those two faults on a new branch, with a pull request for them to merge. No map release |
 | Session | `session_01VtiR9S6BsxU6hh634NPs27` |
 | Worktree | the session's own container |

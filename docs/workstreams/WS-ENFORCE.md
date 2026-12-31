@@ -9,7 +9,7 @@
 | Owner | the session `session_01VtiR9SpAFSD5dYkQBbatH6` |
 | Owns | none |
 | Interfaces | the row Reviewed of a workstream's entry, which now names a commit; the queue's states, which gain `merged`; what `npm run governance` reports, and its `--json` |
-| On main | all but the last step (pull requests 90 and 95, `2800ad0`) |
+| On main | all of it (pull requests 90, 95 and 98) |
 | Kind | new |
 | Queue item | none: how work is done, not the map. The user's request is its authorisation |
 | Authorisation | the user, 29 December 2026: Governance v2, enforcement and reconciliation, and after the assessment "Approved, with four conditions. Proceed with WS-ENFORCE", in this order: registration, the enforcement fixes, audit and reconciliation fixes, configuration, tests, independent review, a draft pull request and the handover. The conditions: the seven product P0 items in progress do not block this, and are neither changed nor given another priority; of the files WS-GOVERNANCE owns, exactly `docs/WORKTREE-PROTOCOL.md` and `.claude/hooks/lib/repo.mjs` may be changed; merged items stay "merged, awaiting acceptance" until the user accepts them, with one report of them, and none is marked complete; the strict check goes into the repository's file with the exact change to make on GitHub written down, and GitHub's own settings are not touched. Not: a merge, closing an issue, a deployment, deleting a branch, declaring anything accepted. On 30 December 2026, after the merge: "Update the backlog for MAP-049 and MAP-057", which lifts the first condition for those two items only. Later that day, of what was still outstanding: "Do what you are able to without conflicting with other sessions" |

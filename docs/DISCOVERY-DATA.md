@@ -317,7 +317,7 @@ Kelowna's list: 306.0 km of painted lane, 16.7 of separated lane, 63.1 of paved 
 
 **How complete, by community.** Kilometres of cycleway in OpenStreetMap: Kelowna 39.1, Rural south 30.0, Penticton 28.2, Summerland 21.0, Vernon 20.3, Rural north 18.2, West Kelowna 9.2, Lake Country 7.2, Coldstream 3.5, Peachland 1.7, Rural centre 0.9, Lumby 0. For Kelowna that shows 89% of the separated lanes, 12 to 17% of the shared paths and 2% of the painted lanes. The other towns are probably no better (judgement).
 
-**Published, not opened:** a search result quotes Penticton with about 22 km of painted lanes. Statistics Canada has a cycling network of 75 municipalities under an open licence; whether any here is among them is not known.
+**Published, not opened:** a search result quotes Penticton with about 22 km of painted lanes. Statistics Canada has a cycling network of 75 municipalities under an open licence: Kelowna, Vernon's paths and Penticton are in it, West Kelowna is not ([CYCLING-SOURCES.md](CYCLING-SOURCES.md)).
 
 **The three towns were looked into on 31 December 2026**: [CYCLING-SOURCES.md](CYCLING-SOURCES.md). What follows is older.
 

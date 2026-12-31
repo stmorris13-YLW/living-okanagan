@@ -17,7 +17,7 @@ is missing.
 a century of wildfire; Kelowna's water and drain pipes; much of Kelowna up close, from Knox Mountain and downtown to Mission Creek and Kettle Valley; golf courses, trails, courts, docks and makers of wine, beer and cider with a card each; and two tours. **What it did not have then**: historical maps, building
 records, water quality, flood maps, a layer of development projects, or close detail outside parts of Kelowna.
 
-**Added since** (`main`, 30 December 2026): the quality of the lakes' water, watersheds, bus stops, farms and orchards, City trees, Kelowna's cycling network, photographs, places to stay, long records of the weather, and how each thing is known; landmarks in Penticton, Vernon and West Kelowna. What is still missing stands in the [backlog](PRODUCT-BACKLOG.md).
+**Added since** (`main`, 30 December 2026): the quality of the lakes' water, watersheds, bus stops, farms and orchards, City trees, Kelowna's cycling network, photographs, places to stay, long records of the weather, and how each thing is known; landmarks in Penticton, Vernon and West Kelowna. **Still missing**: historical maps, building records, flood maps, a layer of development projects, and close detail in most places outside Kelowna. Those are ambitions in the [backlog](PRODUCT-BACKLOG.md), not features.
 
 ## Who it is for
 

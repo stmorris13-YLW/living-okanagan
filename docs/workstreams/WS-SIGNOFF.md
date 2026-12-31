@@ -19,10 +19,10 @@
 | Modifies | `docs/WORK-QUEUE.md`: State, "Waits for" and Result of the 43 items, and one line of the criteria of Q088 |
 | Depends on | nothing. Pull requests 90 and 91 are on main and brought in |
 | Tests | 30 December 2026, documents only, on `dd8fd03`, with main `ef0c662` in it: types clean; Kelowna's tests 1528 passed, 66 skipped (no map is installed here). Not run: other cities, builds, a look on screen |
-| Next action | none: everything it did is on main, and nothing waits for it (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
+| Next action | none: closed with the streams whose work is all on main, as the audit of 30 December 2026 recommended and the user agreed (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
 | Stopped at | `dd8fd03` |
 | Done | Q050 to Q082 and Q084 to Q093 are complete, each with a result. Each one's pull request is merged, and the live site ran main at `e5c925b` (Render, 30 December 2026), which holds them all. Main is brought in: its version of the queue was taken whole, and the acceptance put on it again |
-| Not done | Q083 stays `merged`: no map release shows it yet. That is under way in WS-SHORERELEASE (pull request 96 names its map-release owner). Q094 to Q103 reached main after the user's words and were not put to them. Not changed either: the entries of the workstreams that built the items, and the statuses of the backlog, where MAP-061 and MAP-063 still say that no real phone was tried |
+| Not done | Q083 stays `merged`: no map release shows it yet. That is under way in WS-SHORERELEASE (pull request 96 names its map-release owner). Q094 to Q103 reached main after the user's words and were not put to them. Not changed either: the entries of the workstreams that built the items, and the statuses of the backlog, where MAP-061 and MAP-063 still say that no real phone was tried. Since then: Q083 is complete, and the user accepted Q094 to Q103 |
 | Reviewed | none yet |
 | Defects | none known |
 | Decisions | the merge |

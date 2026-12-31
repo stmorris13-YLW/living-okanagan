@@ -12,7 +12,7 @@ The record of WS-ENFORCE, begun with main at `a6d43b9` and finished with it at `
 | In a shallow clone the audit reported 3 conflicts and 17 questions that were not so | It says there only what is certain; the rest is "could not be looked up", and `--strict` fails on it. The same audit was run in fresh shallow clones of this repository, of depth 8 and 50, and in the whole one: the shallow ones give no conflict, question or "verified" that the whole one does not, and propose no branch for deletion | `tools/governance/facts.mjs`, `audit.mjs`; a test that clones both ways |
 | `ec19c44a2e`, a map's name, was read as the holder of the map-release role | A role is held only by the workstream its row begins with | `.claude/hooks/lib/repo.mjs` (`holder`) |
 | An issue was compared with the first queue item that named it, and only the first issue of an item was read | An issue follows what its title names: a backlog item or a queue item. All of an item's issues are read | `audit.mjs`, `facts.mjs` |
-| `main` took a pull request whose checks ran on an older main, when merged by hand | The ruleset file asks for a branch that holds all of main. So on GitHub since 30 December 2026, 13:33 UTC: the owner's step, below, is done | `.github/rulesets/main.json`; the audit reports the difference until it is made |
+| `main` took a pull request whose checks ran on an older main, when merged by hand | The ruleset file asks for a branch that holds all of main. So on GitHub since 30 December 2026, 13:33 UTC: the owner's step, below, is done | `.github/rulesets/main.json` |
 | A `tiles.env` without a checksum would pass the audit | It is a conflict | `audit.mjs` |
 
 ## Records brought in step
@@ -58,7 +58,7 @@ These six entries belong to other workstreams. They were changed on the user's r
 
 ## What only the owner can do
 
-1. **Switch on "Require branches to be up to date before merging"** for `main`: the four steps in [DEPLOY.md](DEPLOY.md#protecting-main-and-tiles), after this work is merged. Until then the audit reports that GitHub's rule differs from the file. Mind its cost, written there: bringing main into an approved pull request undoes the approval.
+1. **Done on 30 December 2026.** **Switch on "Require branches to be up to date before merging"** for `main`: the four steps in [DEPLOY.md](DEPLOY.md#protecting-main-and-tiles), after this work is merged. Until then the audit reports that GitHub's rule differs from the file. Mind its cost, written there: bringing main into an approved pull request undoes the approval.
 2. **Merge this pull request by hand.** It changes the checks and the rules, so `auto-merge` leaves it.
 3. **Accept, or not, the 33 merged items.**
 4. **Say which is right** for issues 9, 10 and 13.

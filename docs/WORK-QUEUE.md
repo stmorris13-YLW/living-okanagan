@@ -136,15 +136,16 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q128 | GitHub opens the map | MAP-054 | implementation | authorised | authorised by the user, 30 December 2026: a check that installs the released map, opens one view and runs the tests that are skipped without a map, and ten fresh speed views kept; the user merges by hand; no map release | nothing |
 | Q129 | Small faults of the page | MAP-001, MAP-008, MAP-056 | implementation | authorised | authorised by the user, 30 December 2026: the offer of a tour no longer covers the bicycle key; the search finds "bike lanes" and watersheds; a test for the keyboard in panels; no map release | WS-WELCOME, which is changing `app.ts` and the same offer |
 | Q130 | Cycling sources for Vernon, Penticton and West Kelowna | MAP-020 | assessment | review | authorised by the user, 30 December 2026: the sources for Q115 to Q117, all three at once: terms read, lines counted by kind; a document only; branch `claude/dazzling-lovelace-maw112` | the user's word on the report |
-| Q131 | The west shore on surveyed ground | MAP-058 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun | the user's yes; a map release to be built |
-| Q132 | Heights of buildings from the survey, a trial in Penticton | MAP-011 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun | the user's yes |
-| Q133 | Penticton's own street trees | MAP-040 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun | the user's yes; a map release to be shown |
-| Q134 | Names for the sights of Vernon and Penticton | MAP-022 | implementation | proposed | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun | the user's yes, and their agreement to the list |
-| Q135 | Recognisable buildings downtown | MAP-065 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun | the user's yes |
+| Q131 | The west shore on surveyed ground | MAP-058 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes; a map release to be built |
+| Q132 | Heights of buildings from the survey, a trial in Penticton | MAP-011 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes |
+| Q133 | Penticton's own street trees | MAP-040 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes; a map release to be shown |
+| Q134 | Names for the sights of Vernon and Penticton | MAP-022 | implementation | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes, and their agreement to the list |
+| Q135 | Recognisable buildings downtown | MAP-065 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes |
 | Q136 | Beaches: docks, launches and three old faults | MAP-018 | assessment | proposed | none. What was left of WS-BEACHES when the user closed it, 30 December 2026 | the user's yes |
-| Q137 | Courts, trails and docks looked at on screen | MAP-019, MAP-021 | assessment | proposed | none. What was left of WS-COURTS when the user closed it, 30 December 2026 | the user's yes |
+| Q137 | Courts, trails, docks and close models looked at on screen | MAP-019, MAP-021 | assessment | proposed | none. What was left of WS-COURTS, WS-MIDTOWN and WS-MISSION when the user closed them, 30 December 2026 | the user's yes |
 | Q138 | Kettle Valley: the ground through its streets | MAP-012 | assessment | proposed | none. What was left of WS-KETTLE when the user closed it, 30 December 2026 | the user's yes |
-| Q139 | Pandosy Village: a saved view, labels and credits | MAP-011 | implementation | proposed | none. What was left of WS-PANDOSY when the user closed it, 30 December 2026 | the user's yes |
+| Q139 | BC Transit's timetable made anew | MAP-035 | implementation | proposed | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun | mid-April 2027, and the user's yes |
+| Q140 | The limits for "late" looked at again | MAP-050 | assessment | proposed | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun | the end of January 2027, and the user's yes |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -2573,7 +2574,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | a check on each pull request that touches the page or the map; the kept speed run made anew |
 | Priority | P1 |
 | Depends on | nothing |
-| Workstreams | none yet. `.github/` is WS-GOVERNANCE's |
+| Workstreams | none yet. `.github/` has no owner in the register; the user merges changes to it by hand |
 | Before starting | fetch; the pull request of WS-AUDIT first |
 | Mode | implementation |
 | State | authorised |
@@ -2632,7 +2633,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Mode | assessment |
 | State | proposed |
 | Readiness | not assessed |
-| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun |
+| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only |
 | Accepted when | the error of the ground before and after; pictures of the shore |
 | Handover | to come, with its workstream |
 
@@ -2650,7 +2651,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Mode | assessment |
 | State | proposed |
 | Readiness | not assessed |
-| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun |
+| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only |
 | Accepted when | the error in metres against Kelowna's survey, and what share of buildings it covers |
 | Handover | to come, with its workstream |
 
@@ -2668,7 +2669,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Mode | assessment |
 | State | proposed |
 | Readiness | not assessed |
-| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun |
+| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only |
 | Accepted when | the count by area, before and after; no tree twice |
 | Handover | to come, with its workstream |
 
@@ -2686,7 +2687,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Mode | implementation |
 | State | proposed |
 | Readiness | not assessed |
-| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun |
+| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only |
 | Accepted when | closed and doubled places left out; each name with its source and date |
 | Handover | to come, with its workstream |
 
@@ -2704,7 +2705,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Mode | assessment |
 | State | proposed |
 | Readiness | not assessed |
-| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: the user agreed that it stands in the queue, not that it is begun |
+| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only |
 | Accepted when | each building judged beside a licensed photograph, and the list agreed by the user |
 | Handover | to come, with its workstream |
 
@@ -2732,7 +2733,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 |---|---|
 | Backlog | MAP-019, MAP-021 |
 | Objective | What was built is also seen to be right |
-| Outcome | trails, marks, cards and search looked at in winter, at night and on a phone, and the tests that the page's part lacks |
+| Outcome | trails, marks, cards and search looked at in winter, at night and on a phone, and the tests that the page's part lacks. Also: Midtown's three landmark models, which their session never saw on the map; and Mission Creek, where the ground hid parts of the infields and some paths |
 | Priority | P2 |
 | Depends on | nothing |
 | Workstreams | none yet |
@@ -2740,7 +2741,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Mode | assessment |
 | State | proposed |
 | Readiness | not assessed |
-| Authorisation | none. What was left of WS-COURTS when the user closed it, 30 December 2026 |
+| Authorisation | none. What was left of WS-COURTS, WS-MIDTOWN and WS-MISSION when the user closed them, 30 December 2026 |
 | Accepted when | a list of faults with pictures, each mended or named |
 | Handover | to come, with its workstream |
 
@@ -2750,7 +2751,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 |---|---|
 | Backlog | MAP-012 |
 | Objective | Nobody merges the half-finished change by mistake, and what it was for is known |
-| Outcome | whether the finer ground of `height()` and `drape()` is still wanted after the later work on hill roads, or is dropped |
+| Outcome | whether the finer ground of `height()` and `drape()` is still wanted after the later work on hill roads, or is dropped; and whether Kettle Valley gets real roof shapes, which waited for WS-PANDOSY's `forms.py` |
 | Priority | P3 |
 | Depends on | nothing |
 | Workstreams | none yet. The change is on `claude/dreamy-gates-wgleo5` only and cuts the ground through streets |
@@ -2766,18 +2767,36 @@ It was number 26 until that number reached main with the ground round Vernon; th
 
 | Field | Value |
 |---|---|
-| Backlog | MAP-011 |
-| Objective | Pandosy Village can be found and says where it is from |
-| Outcome | the saved view, the labels and the credits that were left |
-| Priority | P3 |
+| Backlog | MAP-035 |
+| Objective | Bus stops do not show a timetable that has ended |
+| Outcome | the stops and departures from BC Transit's new files, with `stops.py --fresh`; Kelowna's timetable ends on 24 April 2027 |
+| Priority | P1 |
 | Depends on | nothing |
 | Workstreams | none yet |
-| Before starting | see first which of the three later work brought already |
+| Before starting | see that BC Transit has published the next timetable; read [BUS-SERVICE.md](BUS-SERVICE.md) |
 | Mode | implementation |
 | State | proposed |
 | Readiness | not assessed |
-| Authorisation | none. What was left of WS-PANDOSY when the user closed it, 30 December 2026 |
-| Accepted when | each of the three is there, or named as there already |
+| Authorisation | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun |
+| Accepted when | the date on the page is that of the new timetable, and the checks of BUS-SERVICE.md pass again |
+| Handover | to come, with its workstream |
+
+### Q140
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-050 |
+| Objective | A feed is called late when it is, and not before |
+| Outcome | each source's limit held against how often it really came in a month |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | none yet |
+| Before starting | read [DATA-TRUST.md](DATA-TRUST.md) |
+| Mode | assessment |
+| State | proposed |
+| Readiness | not assessed |
+| Authorisation | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun |
+| Accepted when | each limit is kept or changed, with the reason |
 | Handover | to come, with its workstream |
 
 ## Conflicts found, for the user to settle

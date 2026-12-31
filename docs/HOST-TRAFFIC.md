@@ -2,7 +2,7 @@
 
 Q126 in the [work queue](WORK-QUEUE.md), for MAP-053 and PD-10. An assessment: it changes nothing on the site. Measured on 31 December 2026 (UTC), on `dba007f` with the map `bf6e420a76`.
 
-**In short.** At the pace of the last week the site sends about 8 GB a month, and the plan includes 5. Going over costs cents if the host has a payment method, and stops the site until the next month if it has not. The cheapest answer is a payment method. The largest saving in the page is one file: the full heights of the land, 7.0 of the 10.2 MB of a first visit.
+**In short.** At the pace of the last week the site sends about 8 GB a month, and the plan includes 5. Going over costs cents if the host has a payment method, and stops the site until the next month if it has not. The surest answer is a payment method; the cheapest is to stop testing on the live site. The largest saving in the page is one file: the full heights of the land, 7.0 of the 10.2 MB of a first visit.
 
 ## What the plan says
 
@@ -17,7 +17,7 @@ Read on 31 December 2026 on Render's pages on [traffic](https://render.com/docs/
 
 The host's own figures, 23 to 30 December 2026, in MB by day (UTC): 206, 93, 516, 79, 2, 28, 460, 714. **About 2.1 GB in eight days**, so about 8 GB in a month of the same.
 
-Who fetched it is not known: the free plan gives neither requests nor their addresses. The busy hours are those of releases and of checks by agents (285 MB in the hour after the map of 30 December went live), so **much of it is probably our own looking, not visitors** (inference). The audit of 30 December alone took about 234 MB.
+Who fetched it is not known: the free plan gives neither requests nor their addresses. The busiest hour, 285 MB, followed a new map on 30 December. **Much of it is probably our own looking after releases, not visitors** (inference). The audit of 30 December alone took about 234 MB.
 
 ## What a visit weighs
 
@@ -31,11 +31,11 @@ Counted byte by byte between the built page and its server on one machine, in Ch
 | of it the program | 1.0 | 1.0 |
 | of it the squares of the map in view | 1.0 | 0.8 |
 | Coming back, with the browser's store kept | **0.03 MB** | not measured |
-| Flying to ten places in the valley | **14.7 MB** | 14.6 MB |
+| Flying to ten places in the valley, on top of the first visit | **14.7 MB** | 14.6 MB |
 | Live data for an hour, page left open | about 0.9 MB, from 40 seconds in one evening | not measured |
 
 - **5 GB is about 490 first visits, or 200 with a tour of ten places** (worked out from the table).
-- Coming back is almost free, because files carry the map's version and are kept for a year. **A new map makes every visitor fetch all of it again.** By the history of `cities/kelowna/tiles.env`, 23 different maps were named in it from 23 to 30 December 2026, up to nine changes on one day.
+- Coming back is almost free, because files carry the map's version and are kept for a year. **A new map makes every visitor fetch all of it again.** By the history of `cities/kelowna/tiles.env`, 20 different maps reached main from 23 to 30 December 2026.
 - A window without a store, such as a fresh browser in a container, pays the whole price each time. That is how agents look at the live site.
 
 Over the plan, a first visit costs about US$0.0015, and a thousand of them US$1.50.
