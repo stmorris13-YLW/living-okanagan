@@ -275,6 +275,9 @@ and no new bake.
 makers. Under `trails`, `"shut": { "<name of the trail>": { "from": [x, n], "to": [x, n] } }` gives the two ends of such a piece, in metres east and north of
 the city's centre. The page draws it in short red dashes, and the trail's card says how long it is. Kelowna's Rail Trail is the example.
 
+**A maker of drink the map lacks or has wrong.** Under `makers`, `"add": { "<name>": { "k": "brewery", "at": [x, n], "a": "<address>", "u": "<its own page>", "from": ["<the page that says so>"] } }` puts one in, and a listing of the
+same name that comes later is not put in twice. `python tools/bake/outdoors.py --makers` makes only the makers anew, from the release the file was made of, and leaves courts, trails and docks as they are.
+
 **Places from lists of your own.** `cities/<id>/listed.json` gives `outdoors.py` places that the base map lacks or knows less of: campgrounds, libraries, halls and schools, each with its list, the day it was read,
 and what was left out and why. `python tools/bake/outdoors.py --listed` puts in only those and leaves the rest of `outdoors.json` as it is. Under `former` stand names of the base map that search should not show any more: a place
 that closed, or one whose card writes the name better. Kelowna makes its file with `cities/kelowna/bake/listed.py`.
