@@ -2,13 +2,14 @@
 
 Q130 in the [work queue](WORK-QUEUE.md), for MAP-020 and the proposed Q115, Q116 and Q117. An assessment: nothing is drawn. Read on 31 December 2026 (UTC).
 
-**In short.** Penticton's list can be used now. Vernon's can be used once the City says that its open terms cover it. For West Kelowna no list of cycling lanes was found.
+**In short.** Penticton's list can be used now. Vernon's paths can be used now, from Statistics Canada; its lanes once the City says that its open terms cover them. For West Kelowna no list of cycling lanes was found, not even there.
 
 | Town | Source | Lines | Terms | Can it be used? |
 |---|---|---|---|---|
 | Penticton | City of Penticton, [Street Bike Lane](https://www.arcgis.com/home/item.html?id=a083f8d8cb004932abab4406b28994bd) ("Schedule F Bicycle Networks") | 92, of them **35 existing** | [Open Government Licence - City of Penticton](https://www.penticton.ca/sites/default/files/docs/our-community/maps-gis/2020-07-02-PDF-Open%20Data%20Government%20Licence.pdf), read in full | **yes** |
 | Vernon | City of Vernon, [Bike Routes](https://www.arcgis.com/home/item.html?id=90e4507777bb4afc93c174ec5164de1e), changed in April 2025 | 364 | none written on it | **ask first** |
 | Vernon | the same list, [archive copy](https://www.arcgis.com/home/item.html?id=c8a3d5943dd74aa0bef706ca9a9bd05e), lines of April 2022 | 355 | older terms on the copy: no word that it may be copied or published | **ask first**, and it is older |
+| Vernon, paths only | Statistics Canada, [Canadian Cycling Network Database](https://www.arcgis.com/home/item.html?id=a23eccc8256f4111a21caf4b45311eed) | 136 | [Open Government Licence - Canada](https://open.canada.ca/en/open-government-licence-canada), named on the item | **yes** |
 | West Kelowna | the City's [open data](https://www.westkelownacity.ca/building-business-development/maps-and-gis/open-data/) | no list of cycling | terms of use, "free of any restrictive licences" | **nothing to use yet** |
 
 ## Penticton
@@ -45,12 +46,22 @@ Q130 in the [work queue](WORK-QUEUE.md), for MAP-020 and the proposed Q115, Q116
 
 The City's list of open files has roads, addresses, parcels, heights and hydrants, but none named for cycling. The roads file may say which roads have lanes; its host, `gis.westkelownacity.ca`, breaks the connection from here, so it was not opened. The City's cycling plan could not be opened at the address the search gives (404). Its plans are maps in PDF: tracing one is not using open data.
 
-Statistics Canada's [Canadian Cycling Network Database](https://www.arcgis.com/home/item.html?id=a23eccc8256f4111a21caf4b45311eed) covers 75 places under the Open Government Licence - Canada. **Whether West Kelowna is among them is not known**: its host is not open to this session.
+## Statistics Canada's list
+
+The Canadian Cycling Network Database puts the lists of 75 places into the same five kinds. Asked for the whole valley, it has three of our towns:
+
+| Town | Lines | Km | What is in it |
+|---|---|---|---|
+| Kelowna | 1,859 | 422.5 | the City's list, which the map has already |
+| Vernon | 136 | 24.3 | shared paths 19.2, unpaved trails 4.8, separated lanes 0.3. **None of the City's painted lanes or road shoulders** |
+| Penticton | 35 | 21.3 | what the City calls existing. By its own column of lengths; measured on the City's lines it is 18.3, and why they differ was not looked into |
+
+**West Kelowna is not in it**: no line has its name, and the 13 lines near it are Kelowna's. The towns' lists were gathered from November 2023 to February 2024, says a search result on its report, so a newer path can be missing.
 
 ## Recommended
 
 1. **Penticton first**, "Existing" only, in the kinds and colours of Kelowna's layers. Small, and no new map is needed.
-2. **Vernon next**, once the user has looked into the catalogue: accept its terms, and see whether the bike routes are in it. If not, one question to its GIS office: do the same terms cover the list of 2025?
+2. **Vernon's paths with it**, from Statistics Canada, without the stretches that are the rail trail. The key then has to say that Vernon's lanes on streets are not drawn. **The lanes later**, once the user has looked into the catalogue: accept its terms, and see whether the bike routes are in it. If not, one question to its GIS office: do the same terms cover the list of 2025?
 3. **West Kelowna waits.** Ask the City whether it has the lanes as data. Until then the key goes on saying where the lanes end.
 
 The words on the map have to say what a town's list is: Penticton's leaves out paths, Vernon's counts road shoulders. "No lanes drawn" must not read as "no lanes there".
