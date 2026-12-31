@@ -137,6 +137,12 @@ export interface City {
   /** true names the hours of the light (dawn, golden hour, dusk) and shows a season by the sun of its middle, not by today's (web/src/ui/hours.ts) */
   hours?: boolean;
   /**
+   * What someone new is offered once they have begun, in their own words: `{ "tours": [{ "says": "I’m visiting", "id": "first-look" }], "day": true }`. The tours are
+   * named by their id in tours.json, so their order there does not matter; to look around alone is always offered. `day` offers the light of day after dark, as
+   * a preview, and needs `hours`. Left out, the first tour of the list is offered by its name.
+   */
+  first?: { tours: { says: string; id: string }[]; day?: boolean };
+  /**
    * With this the map can be measured: a distance, an area, the height of the ground (web/src/ui/measure.ts). `surveyed`: the neighbourhoods whose ground is from a
    * survey; `survey` and `rest`: what the ground is read from there and elsewhere, in words that follow "Read from"; `right`: how far out a height is, in metres, on
    * level ground and on a slope, first where it is surveyed and then elsewhere. Those have to come from a check against something better than the map.
@@ -353,6 +359,9 @@ export function check(c: any, id: string): City {
   if ((c.lakes ?? []).filter((l: any) => l.sheet).length > 1) bad('only one of "lakes" can have a "sheet"');
   if (c.shores !== undefined && (!c.shores || typeof c.shores !== 'object' || Array.isArray(c.shores))) bad('"shores" is a list of outlines by the name of the lake');
   for (const [n, l] of Object.entries(c.shores ?? {})) { if (!Array.isArray(l) || l.length < 6 || l.length % 2 || !l.every((v) => num(v, -500000, 500000))) bad(`"shores": ${n} needs at least three points, each as metres east and metres north of the centre`); if (!said.has(n)) bad(`"shores": ${n} is in neither "lake" nor "lakes"`); }
+  const fi = c.first, words = (v: unknown) => typeof v === 'string' && !!v.trim();
+  if (fi !== undefined && !(Array.isArray(fi?.tours) && fi.tours.length > 0 && fi.tours.length <= 4 && fi.tours.every((t: any) => words(t?.says) && typeof t.id === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t.id)) && (fi.day === undefined || typeof fi.day === 'boolean'))) bad('"first" needs "tours", one to four of { "says", "id" }, with the id of a tour in tours.json; "day" is true or false');
+  if (fi?.day && c.hours !== true) bad('"first": "day" needs "hours": the preview has to be labelled, with a way back');
   const no = c.text?.notice;
   if (no !== undefined && !(typeof no === 'string' && no.trim())) bad('"text.notice" is a sentence or two of text');
   const land = c.text?.land;

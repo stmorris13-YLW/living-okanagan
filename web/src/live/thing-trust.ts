@@ -1,4 +1,4 @@
-import { CERTAINTY, GROUND } from '../../../shared/known.ts';
+import { asOfWords, CERTAINTY, GROUND } from '../../../shared/known.ts';
 import type { Basis, Observation, SourceRecord } from '../../../shared/model.ts';
 import { ago, fWhen } from '../ui/dom.ts';
 import { shortName, sourceWords } from '../ui/known-lines.ts';
@@ -66,5 +66,8 @@ export function ofPlace(layers: string[], from: From | undefined, live: LiveStat
   const t = trustOf('*', live, l), dates = new Set(t.sources.map((s) => s.asOf)), n = t.sources.length;
   return { basis: t.basis, age: n && dates.size === 1 ? ageWords(t, now) : '', who: n > 1 ? `one or more of ${n} sources` : sourceWords(t), trust: t, ...(n > 1 ? { all: LAYERS.find((x) => x.id === layers[0])?.name ?? GROUND[layers[0] as keyof typeof GROUND] ?? '' } : {}) };
 }
-/** What somebody tells, such as a stop of a tour: only who tells it is known. */
-export const ofTelling = (who = ''): Known => ({ basis: [], age: '', who, trust: bare([]) });
+/** What somebody tells, such as a stop of a tour: only who tells it is known, unless it names the pages its facts are from and the day they were read. */
+export function ofTelling(who = '', pages?: { from: [name: string, url: string][]; read: string }, live?: LiveState): Known {
+  if (!pages?.from.length || !live) return { basis: [], age: '', who, trust: bare([]) };
+  const t = trustOf('*', live, pages.from.map(([n, u]) => ({ id: 'page:' + u, name: n, provider: n, docs: u, license: 'facts only, told in our own words', status: 'baked', shows: ['*'], basis: 'recorded', asOf: pages.read }) as unknown as SourceRecord)); return { basis: t.basis, age: `read ${asOfWords(pages.read)}`, who: sourceWords(t), trust: t };
+}
