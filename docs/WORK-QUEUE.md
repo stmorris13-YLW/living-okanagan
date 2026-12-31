@@ -131,6 +131,9 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q120 | What is left of the highest-priority items | MAP-001, MAP-002, MAP-003, MAP-050, MAP-051 | assessment | complete | authorised by the user, 30 December 2026: check each criterion against main, put outdated notes right, name what is left; no item set complete without their word; branch `claude/closeout-feeds` | nothing |
 | Q121 | The quiet west shore: cards and views | MAP-017, MAP-018, MAP-022 | implementation | complete | authorised by the user, 30 December 2026: OPP-404: cards and saved views from Bear Creek to Killiney Beach, from official pages; no map release; nothing on or beside a reserve; the user merges; branch `claude/west-shore` | nothing |
 | Q122 | Feeds and tests that nobody had tried | MAP-055 | implementation | complete | authorised by the user, 30 December 2026: step 7 of docs/FEED-FAILURES.md (Boston's feeds), the list of distant earthquakes, and the bake's own tests on GitHub; the user merges by hand; branch `claude/closeout-feeds` | nothing |
+| Q123 | Visitor tours: a first look, wine country, the ale trail | MAP-047 | implementation | in_progress | authorised by the user, 30 December 2026: three tours in `tours.json`, from the official guides and in our own words, each fact with a source, no line between stops; gaps in the makers listed, not added; PD-09 and PD-13 kept to; a draft pull request until the user has approved the text; no merge, no map release, nobody contacted, no sponsors; branch `claude/intelligent-heisenberg-dmeyx9` | nothing |
+| Q124 | A first visit that asks who you are | MAP-009 | implementation | in_progress | authorised by the user, 30 December 2026: after “I agree”, the choices “I’m visiting”, “I live here” and “Look around by myself”, and after dark “See it by day”; the notice unchanged; tours chosen by id in the city’s settings, no Okanagan names in shared code, other cities as they are; a draft pull request; no merge; branch `claude/intelligent-heisenberg-dmeyx9` | nothing |
+| Q125 | Photographs 22 to 35 of the first list | MAP-060 | implementation | in_progress | authorised by the user, 30 December 2026: numbers 22 to 35 of docs/PHOTOGRAPHS-ASSESSMENT.md, each looked at, with its licence, maker and year read again; none with people who can be recognised, of the wrong place or without a card; no way round a refusal by Wikimedia; the user sees all of them first; a draft pull request; no merge; branch `claude/intelligent-heisenberg-dmeyx9` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -2511,6 +2514,63 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Accepted when | each of Boston's feeds is in the table with a test, and the bake's tests run in `check.yml` |
 | Handover | the entry of WS-CLOSEOUT |
 | Result | on main since 30 December 2026 (pull request 112, `a4e3e94`), accepted by the user on 30 December 2026 |
+
+### Q123
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-047 |
+| Objective | A visitor is shown round by the official routes |
+| Outcome | three tours: a first look at the Okanagan, wine country route by route, and the ale trail by area |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-WELCOME |
+| Before starting | fetch; look at the open branches |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: three tours in `tours.json`, from the official guides and in our own words, each fact with a source, no line between stops; gaps in the makers listed, not added; PD-09 and PD-13 kept to; a draft pull request until the user has approved the text; no merge, no map release, nobody contacted, no sponsors; branch `claude/intelligent-heisenberg-dmeyx9` |
+| Accepted when | every fact has a source on file; the user has read and approved the text; each stop was looked at by day and after dark on two sizes |
+| Handover | the entry of WS-WELCOME |
+| Result | none yet |
+
+### Q124
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-009 |
+| Objective | Someone new finds a beginning that suits them |
+| Outcome | a card of choices, once, with the light of day on offer after dark, labelled as a preview |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | WS-WELCOME |
+| Before starting | fetch; look at the open branches |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: after “I agree”, the choices “I’m visiting”, “I live here” and “Look around by myself”, and after dark “See it by day”; the notice unchanged; tours chosen by id in the city’s settings, no Okanagan names in shared code, other cities as they are; a draft pull request; no merge; branch `claude/intelligent-heisenberg-dmeyx9` |
+| Accepted when | it can be skipped at once and does not return, never covers a shared link, works by keyboard and screen reader, and other cities are unchanged |
+| Handover | the entry of WS-WELCOME |
+| Result | none yet |
+
+### Q125
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-060 |
+| Objective | More places show what they really look like |
+| Outcome | those of the fourteen that pass, on their cards in the format of the first twenty |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | WS-WELCOME |
+| Before starting | fetch; look at the open branches |
+| Mode | implementation |
+| State | in_progress |
+| Readiness | no hard dependency is open that this scope needs |
+| Authorisation | authorised by the user, 30 December 2026: numbers 22 to 35 of docs/PHOTOGRAPHS-ASSESSMENT.md, each looked at, with its licence, maker and year read again; none with people who can be recognised, of the wrong place or without a card; no way round a refusal by Wikimedia; the user sees all of them first; a draft pull request; no merge; branch `claude/intelligent-heisenberg-dmeyx9` |
+| Accepted when | each was looked at and shows its place, with maker, licence, year and page; the user has approved them |
+| Handover | the entry of WS-WELCOME |
+| Result | none yet |
 
 ## Conflicts found, for the user to settle
 

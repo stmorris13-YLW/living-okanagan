@@ -111,7 +111,7 @@ Search, navigation, layer management, identification, saved locations, measureme
 | [MAP-006](#map-006--distance-area-and-elevation-measurement) | Distance, area and elevation measurement | P2 | M | autonomous | in_progress |
 | [MAP-007](#map-007--shareable-map-views-and-deep-links) | Shareable map views and deep links | P1 | M | autonomous | in_progress |
 | [MAP-008](#map-008--mobile-interaction-improvements) | Mobile interaction improvements | P1 | L | assessment first | proposed |
-| [MAP-009](#map-009--guided-map-exploration) | Guided map exploration | P2 | M | assessment first | proposed |
+| [MAP-009](#map-009--guided-map-exploration) | Guided map exploration | P2 | M | assessment first | in_progress |
 
 ### E02 — Geographic completeness
 
@@ -184,7 +184,7 @@ Historical maps, seasonal and day/night experiences, geographic comparisons, aut
 | [MAP-044](#map-044--automated-regional-flyovers) | Automated regional flyovers | P2 | M | autonomous | in_progress |
 | [MAP-045](#map-045--interactive-terrain-cross-sections) | Interactive terrain cross-sections | P3 | L | autonomous | in_progress |
 | [MAP-046](#map-046--immersive-street-level-exploration) | Immersive street-level exploration | P3 | XL | human decision | proposed |
-| [MAP-047](#map-047--guided-regional-storytelling) | Guided regional storytelling | P2 | L | human decision | proposed |
+| [MAP-047](#map-047--guided-regional-storytelling) | Guided regional storytelling | P2 | L | human decision | in_progress |
 | [MAP-048](#map-048--scenario-based-environmental-visualisation) | Scenario-based environmental visualisation | P3 | XL | human decision | proposed |
 
 ### E07 — Data and platform foundations
@@ -460,7 +460,7 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | A first-time visitor learns what the map can do and finds something worth seeing within a minute. |
 | Scope | A short introduction to the controls, suggested starting points for residents and for visitors, and hints that can be dismissed for good. |
@@ -1404,7 +1404,7 @@ Accepted when:
 |---|---|
 | Epic | E06 — Digital twin experiences |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | human decision |
 | Value and outcome | The region's stories are told where they happened. |
 | Scope | Tours with text, places, live readings and pictures, on themes the user picks. |
