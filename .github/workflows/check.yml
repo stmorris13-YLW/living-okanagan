@@ -153,9 +153,6 @@ jobs:
         run: npm test
       - if: steps.what.outputs.open
         run: npm run build
-      - name: TRIAL, taken out again in the next commit. One tile is broken on purpose
-        if: steps.what.outputs.open
-        run: for k in g b m; do echo broken > web/public/city/$k/0_0.bin.gz; done; ls -la web/public/city/g/0_0.bin.gz
       - name: It opens
         if: steps.what.outputs.open
         run: |

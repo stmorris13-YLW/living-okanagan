@@ -121,14 +121,15 @@ CITY=kelowna npm run build && CITY=kelowna DISABLE_ADAPTERS=. npm start     # a 
 CITY=kelowna node tools/dev/opens.mjs                                      # in another window
 ```
 
-It opens downtown Kelowna, the second of the ten views, waits until all of it is there, draws it once and ends with **0**, or with **1** and what is wrong: the page does not start or stumbles, it is another map than the
+It opens downtown Kelowna, the second of the ten views, waits until all of it is there, draws it once and ends with **0**, or with **1** and what is wrong: the page does not start or stumbles, something cannot be drawn, it is another map than the
 one `tiles.env` names, a file or a tile is missing or broken, there are no streets or buildings close up, the full heights did not come, or the picture is empty. What it looks for is in `tools/dev/opens-judge.mjs`.
 
 **GitHub does it by itself** on every pull request that is more than documents, and on `main`: the job `map` in `.github/workflows/check.yml`. It installs the released map as the host does, runs the tests that are left
 out without a map, and opens the view. `passed` waits for it, so a map that does not open cannot be merged. **What it adds**: the job took 2 min 35 s in its first run (31 December 2026), of which the opening 78 s. The jobs run side by side, and the slowest of the others took 1 min 39 s, so a pull request waits about a minute longer.
 
-**Tried on 31 December 2026** with six maps broken on purpose: heights cut in half, no heights, a list that is not JSON, an older map, buildings that are not tiles, and streets that are missing. Each made it end with 1 and was
-named. The opening view, tried first, let the last two through: it is so far out that it asks for no street. That is why it is downtown.
+**Tried on 31 December 2026**, on copies, with six maps broken on purpose: heights cut in half, no heights, a list that is not JSON, an older map, buildings that are not tiles, and streets that are missing; and with a page whose buildings
+could not be drawn. Each made it end with 1 and was named. **On GitHub too**: with one tile broken for the trial, `map` failed and named it, and `passed` failed with it ([the run](https://github.com/stmorris13-YLW/living-okanagan/actions/runs/52912915229)). The opening
+view, tried first, let missing streets through: it is so far out that it asks for none. That is why it is downtown.
 
 **What it does not see**: a fault in another part of the valley, how fast or smooth the map is, live feeds, and whether it looks right.
 
