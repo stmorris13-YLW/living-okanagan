@@ -42,8 +42,11 @@ async function measure(b, v, o) {
     if (it.title !== o.title) throw new Error(`${o.url} shows "${it.title}", and CITY=${city} is "${o.title}"`);
     // without a card one frame takes seconds, and files are taken in frame by frame: leave the drawing out until all are there
     const slow = software(it.gpu); await p.evaluate(({ v, slow }) => { const e = lb.e; if (slow) { lb.undrawn = [e.shadow, e.reflect, e.post.render]; e.shadow = e.reflect = () => {}; e.post.render = () => {}; } lb.clock.preview = v.season ?? null; lb.clock.setLight(v.light ?? 13); }, { v, slow });
-    const whole = () => p.waitForFunction(() => { const c = lb.e.city, s = c.stats(), k = s.pending + s.queue + c.inflight + (c.exact === false ? 1 : 0); /* the full heights come after the coarse ones, and are part of a visit */ lb.calm = k ? 0 : (lb.calm ?? 0) + 1; return lb.calm > 20; }, null, { timeout: o.wait, polling: 50 });
+    const whole = () => p.waitForFunction(() => { const c = lb.e.city, s = c.stats(), k = s.pending + s.queue + c.inflight; lb.calm = k ? 0 : (lb.calm ?? 0) + 1; return lb.calm > 20; }, null, { timeout: o.wait, polling: 50 });
     await whole(); const loadMs = await p.evaluate(() => Math.round(performance.now() - 1000));
+    // the full heights come after the coarse ones, once the view is there: no part of its time, but of what a visit fetches and holds
+    // (they wait for `loadedOnce`, which is held back above, or for a minute since `began`: so let the minute be over)
+    await p.evaluate(() => { lb.e.city.began = -Infinity; }); await p.waitForFunction(() => { lb.calm = 0; return lb.e.city.exact !== false; }, null, { timeout: o.wait, polling: 100 }); await whole();
     let frameMs; if (!slow) { const l = []; for (let i = 0; i < 9; i++) { await p.waitForTimeout(600); l.push(await p.evaluate(() => lb.e.frameMs)); } frameMs = l.sort((a, b) => a - b)[4]; }
     // from here frame by frame: the sky and the snow settle undrawn, then a few whole frames, each with its shadows and reflections
     const d = await p.evaluate(({ slow, picture }) => {
