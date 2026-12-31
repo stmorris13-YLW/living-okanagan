@@ -38,7 +38,7 @@ export function backToNow(c: Clock) { c.preview = null; c.day = null; c.lightOff
 /** worked out once for each day that is looked at */
 let last: { day: string; o: Record<Named, number> } | null = null; const today = (c: Clock) => { const t = c.dayTime(), day = dayKey(t); if (last?.day !== day) last = { day, o: hoursOf(t) }; return last.o; };
 const set = (c: Clock, look: Look, k: Named | null) => { c.day = null; c.preview = look; c.lightOffset = k ? today(c)[k] : c.lightOffset; c.fire(); };
-/** After dark: the sun is as low as at the end of dawn's twilight, or lower, and the lamps are lit. */
+/** After dark: the sun is as low as where dawn begins, or lower, and the lamps are lit. */
 export const dark = (c: Clock) => sunMoon(c.lightTime()).sun.alt < -4;
 /** The map by the light of noon, as the preview the Time drawer has: only the light, and it is said to be one until it is put back. */
 export const seeDay = (c: Clock) => set(c, c.preview, 'noon');

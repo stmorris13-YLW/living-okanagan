@@ -291,7 +291,8 @@ they were read, on the tour. The card then says "Recorded", the day, and lists t
 ```
 
 Each button starts the tour with that `id`, wherever it stands in the file, and "Look around by myself" is always the last. A tour that is not there is not offered. `day` offers the light of
-day after dark, as the preview of the Time drawer, and needs `hours`. The question is asked once, after the notice, and never in a visit that a link opened.
+day after dark, as the preview of the Time drawer, and needs `hours`. The question is asked once, after the notice, and never in a visit that a link opened. The map writes its view into the address, so a page saved or sent from the address bar counts as a link too;
+only a page loaded again while the question stood asks again.
 
 ## Staying up to date
 

@@ -69,5 +69,5 @@ export function ofPlace(layers: string[], from: From | undefined, live: LiveStat
 /** What somebody tells, such as a stop of a tour: only who tells it is known, unless it names the pages its facts are from and the day they were read. */
 export function ofTelling(who = '', pages?: { from: [name: string, url: string][]; read: string }, live?: LiveState): Known {
   if (!pages?.from.length || !live) return { basis: [], age: '', who, trust: bare([]) };
-  const t = trustOf('*', live, pages.from.map(([n, u]) => ({ id: 'page:' + u, name: n, provider: n, docs: u, license: 'facts only, told in our own words', status: 'baked', shows: ['*'], basis: 'recorded', asOf: pages.read }) as unknown as SourceRecord)); return { basis: t.basis, age: `read ${asOfWords(pages.read)}`, who: sourceWords(t), trust: t };
+  const t = trustOf('*', live, pages.from.map(([n, u]) => ({ id: 'page:' + u, name: n, provider: n.split(': ')[0], docs: u, license: 'none stated: facts only, told in our own words', status: 'baked', shows: ['*'], basis: 'recorded', asOf: pages.read }) as unknown as SourceRecord)); return { basis: t.basis, age: `read ${asOfWords(pages.read)}`, who: sourceWords(t), trust: t };
 }

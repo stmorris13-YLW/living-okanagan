@@ -26,7 +26,7 @@ describe('the tours for visitors', () => {
     // a word of a maker's name that is also a place, a grape or a plain word says nothing
     const makers = (read('../static/city/outdoors.json').makers as { n: string }[]).map((m) => m.n); for (const s of all) for (const n of makers) expect(s.t.toLowerCase().includes(n.toLowerCase()), `${s.n}: ${n}`).toBe(false);
   });
-  it('give Myra Canyon its two tunnels, not the 22 of one guide', () => { expect(said('first-look')).toContain('18 trestle bridges and through two tunnels'); expect(said('first-look')).not.toContain('22'); });
+  it('give Myra Canyon its two tunnels, not the 22 of one guide', () => { expect(said('first-look')).toMatch(/over 18 bridges, .* and through two tunnels/); expect(said('first-look')).not.toContain('22'); });
   it('say so where a place has a season', () => { for (const n of ['Knox Mountain Park', 'Kalamalka Lake', 'Big White', 'Myra Canyon', 'The Naramata Bench', 'Penticton']) expect(of('first-look').stops.find((s) => s.n === n)!.t, n).toMatch(/season|winter|summer|spring|warm months|May/); });
 });
 
