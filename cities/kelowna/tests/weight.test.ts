@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { build, type Rollup } from 'vite';
 import { expect, it } from 'vitest';
+import { CITY } from '../../../shared/city.ts';
+import { COURTS_FROM } from '../../../web/src/live/outdoors.ts';
 
 const root = new URL('../static/', import.meta.url), kB = (f: string) => gzipSync(readFileSync(new URL(f, root)), { level: 6 }).length / 1000;
 /** fetched on every visit, before anybody asks for anything. Seen in a browser on 29 December 2026; a new one belongs here too */
@@ -27,6 +29,8 @@ it('the page, its program, its styles and the letters it begins with are 450 kB 
   // what is fetched before anybody presses anything, seen in a browser on 31 December 2026: the letters of the page, of its headings, and of the lakes' names. A part of the program that is loaded later is not counted
   const first = output.filter((f) => (f.type === 'chunk' ? !f.isDynamicEntry : /\.(css|html)$|worker.*\.js$|(instrument-sans-latin-wght-normal|newsreader-latin-(500-normal|400-italic))-[^.]*\.woff2$/.test(f.fileName)));
   expect(first.map((f) => f.fileName.replace(/-.{8}\./, '.')).sort()).toEqual(['assets/index.css', 'assets/index.js', 'assets/instrument-sans-latin-wght-normal.woff2', 'assets/newsreader-latin-400-italic.woff2', 'assets/newsreader-latin-500-normal.woff2', 'assets/tile.worker.js', 'index.html']);
+  // the map opens too far off to need the courts, which would come with every visit else
+  for (const v of [CITY.view.open, CITY.view.openPhone!]) expect(v.dist).toBeGreaterThan(COURTS_FROM);
   // and this much does wait: how a playground and a court are drawn, and what the cards of the landmarks say
   const later = output.filter((f) => f.type === 'chunk' && f.isDynamicEntry).map((f) => f.fileName.replace(/-.{8}\./, '.')); expect(later).toEqual(expect.arrayContaining(['assets/courts.js', 'assets/playgear.js'])); const main = output.find((f) => f.type === 'chunk' && !f.isDynamicEntry) as Rollup.OutputChunk; expect(main.code).toContain('Stuart Park Ice Rink'); expect(main.code).not.toContain('Spirit of Sail, by Robert Dow Reid');
   expect(first.reduce((n, f) => n + size(f), 0)).toBeLessThan(450);

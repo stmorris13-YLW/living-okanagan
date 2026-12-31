@@ -66,7 +66,7 @@ export default defineConfig({
   root,
   publicDir: join(root, 'static'),
   build: { outDir: out, emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 1200,
-    // what the parts that come later share with the page stays in one file with it: apart, the two are 6 kB more to send
+    // what the parts that come later share with the page stays in one file with it: apart, the two are more to send
     rolldownOptions: { output: { codeSplitting: { groups: [{ name: (id) => (LATER.test(id) ? null : 'index'), includeDependenciesRecursively: false }] } } } },
   server: { port: 5173, host: true, proxy: { '/api': 'http://localhost:8787' } },
   plugins: [city],

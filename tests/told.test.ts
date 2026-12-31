@@ -21,6 +21,6 @@ describe('the texts of the landmarks, put aside for a file of their own', () => 
     const f = vi.fn(async () => ({ ok: false, status: 503 }) as Response); vi.stubGlobal('fetch', f); void T.load(done); expect(say()).toMatch(/^Loading/); await turn(); expect(say()).toMatch(/could not be loaded/); expect(done).not.toHaveBeenCalled();
     void T.load(done); expect(f).toHaveBeenCalledTimes(1);   // not again at once
     const G = new Texts('/x'), g = vi.fn(async () => ({ ok: true, json: async () => ({ [m.name]: { about: 'Here.' } }) }) as unknown as Response); vi.stubGlobal('fetch', g); void G.load(done); void G.load(done); await turn(); void G.load(done);
-    expect(g).toHaveBeenCalledTimes(1); expect(G.of(m.name)).toEqual({ about: 'Here.' }); expect(G.of('toString')).toBeNull();
+    expect(g).toHaveBeenCalledTimes(1); expect(G.of(m.name)).toEqual({ about: 'Here.' }); expect(G.of('toString')).toBeNull(); expect(G.wait).toMatch(/Reload the page/);
   });
 });

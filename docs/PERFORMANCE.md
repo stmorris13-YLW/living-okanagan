@@ -190,8 +190,9 @@ Counted on 31 December 2026 for [Q142](WORK-QUEUE.md#q142), before and after, in
 The 487 kB of 30 December were counted before the map had drawn the names of the lakes, so without their letters.
 
 - **Compressed once, when it is built**, as small as it gets: `web/vite.config.ts` lays an `x.js.br` beside every text file of `dist/`, and the server sends that. It used to do it itself at a middling setting, as nobody can wait for the best one. This gives every city some 32 kB.
-- **What the landmarks' cards say** (449 texts with their sources, 24 kB) is a file of its own, `/city/landmarks.json`, made by the build and asked for by the first card that is opened. So a new landmark adds its name and place to every visit, and not its text.
+- **What the landmarks' cards say** (those of 447 landmarks with their sources, 24 kB) is a file of its own, `/city/landmarks.json`, made by the build and asked for by the first card that is opened. So a new landmark adds its name and place to every visit, and not its text.
 - **How a playground and a court are drawn** (9 and 6 kB) comes when somebody gets near one: `Part` in `web/src/live/late.ts`. The build keeps all the rest in one file, as two are more to send.
+  A page that was open while the site had a new release finds them gone: it says so, and offers to load itself again.
 
 What could follow, should it grow again: the panel of conditions with its charts (some 11 kB), measuring (5), golf (4). None is as easily taken apart.
 

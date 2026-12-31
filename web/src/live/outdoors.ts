@@ -28,6 +28,7 @@ export interface Ground { n: string; x: number; y: number; k: Record<string, num
 export interface Marina { n: string; x: number; y: number; /** boats its docks have room for, as mapped */ b: number }
 export interface Maker { k: string; n: string; x: number; y: number; a?: string; u?: string }
 export interface Visit { k: string; /** none where the map gives none */ n: string; x: number; y: number; /** the park or the lake it is at */ p?: string; a?: string; u?: string; /** pitches of a campground */ c?: number; /** its seasons, [first day, last day] */ o?: [string, string][]; /** how many of its pitches can be booked, have power, are for groups */ q?: number; e?: number; l?: number; /** what its park has */ f?: string[]; /** where to book */ r?: string; /** what is known of its days or its closing */ t?: string; /** what of the model that stands there is a reading */ d?: string; /** the list it is from, where that is not the map: a key of `lists` */ s?: string; /** the list its pitches and its note are from */ b?: string; /** its place is only that of its address */ g?: number }
+/** how far off courts are fetched and made, in metres: a city that opens nearer than this has them in every first visit */ export const COURTS_FROM = 8900;
 export interface OutdoorsFile { v: string; courts: Court[]; /** floodlights whose place is known: [x, n] */ masts?: [number, number][]; grounds: Ground[]; trails: Trail[]; marinas: Marina[]; /** names the base map may still have for places that closed or are called otherwise now: [name, x, n] */ former?: [string, number, number][]; tiles: Record<string, DockTile>; makers: Maker[]; visits?: Visit[]; /** lists that places here are from: their name, where they are published, and the day they were read */ lists?: Record<string, [name: string, url: string, read: string]>; /** where fires are allowed now: linked to from a campground, never told */ fires?: string }
 export interface Hood { n: string; a: number; r: [number, number][] }
 
@@ -161,7 +162,7 @@ export class Outdoors {
   trailAt(x: number, z: number, near: number): Poi | null { if (!this.trails || !layer('trails')?.on) return null; const i = nearestTrail(this.trails.list, x, z, near); return i < 0 ? null : { ...this.card(`trail:${i}`)!, x, z }; }
   /** The courts are made when somebody first comes near enough to see them (from 9 km off nothing of them shows, and that is where the map opens), on the exact heights. */
   private court(cam: Vector3, dist: number) {
-    const on = !!layer('courts')?.on, f = this.file!; if (this.courts) { this.courts.update(on, cam, dist); return; } if (!on || dist > 8900 || !this.en.city.exact || !f.courts.length) return;
+    const on = !!layer('courts')?.on, f = this.file!; if (this.courts) { this.courts.update(on, cam, dist); return; } if (!on || dist > COURTS_FROM || !this.en.city.exact || !f.courts.length) return;
     if (this.drawn.got) { this.courts = new this.drawn.got.Courts(f.courts, (x, z) => this.en.city.height(x, z), f.masts); this.en.scene.add(this.courts.group); this.courts.update(on, cam, dist); } else void this.drawn.want();
   }
   /** picked: the mark whose card is open */
