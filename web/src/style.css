@@ -150,7 +150,7 @@ body:has(.drawer:not([hidden])) .mapnav{right:350px}body:has(.d-sources:not([hid
 @media(max-width:760px) and (min-height:431px),(max-width:560px){.mapnav,body:has(.drawer:not([hidden])) .mapnav{right:12px;top:70px;bottom:auto;flex-direction:column-reverse;align-items:flex-end}.mapnav .back{width:44px;padding:0}.mapnav .back span{display:none}.scale{width:auto;height:30px;padding:0 8px;gap:2px;align-items:flex-end}.scale b{font-size:11px}
 body:has(.drawer:not([hidden])) .mapnav{top:auto;bottom:calc(38px + var(--dock,0px));flex-direction:row}
 /* a tall card reaches up to these buttons: it lies over them, and lets nothing through, or a touch at its closing button would meet the ruler. Whoever goes through them with the keyboard still sees them */
-.panel{background:#181c21}.panel:not([hidden])~.mapnav:not(:has(:focus-visible)){z-index:-1}}
+.panel{background:#181c21}.rm-mono .panel{background:#030b06}.panel:not([hidden])~.mapnav:not(:has(:focus-visible)){z-index:-1}}
 @media(max-height:430px) and (min-width:561px){.mapnav,body:has(.drawer:not([hidden])) .mapnav{right:12px;top:74px;bottom:auto;flex-direction:column-reverse;align-items:flex-end}.mapnav .back{width:44px;padding:0}.mapnav .back span{display:none}.scale{width:auto;height:30px;padding:0 8px;gap:2px;align-items:flex-end}body:has(.panel:not([hidden]),.drawer:not([hidden])) .mapnav{right:calc(min(318px,46vw) + 26px)}}
 
 /* the Layers panel of a city that names its own groups (web/src/ui/layers-panel.ts): source, how it is known and age under each layer */

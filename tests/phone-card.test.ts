@@ -10,6 +10,6 @@ const blocks = css.split(PHONE).slice(1).map((b) => { let open = 1, i = 0; for (
 it('lays an open card over the buttons of the map, but for whoever goes through them with the keyboard', () => {
   const its = blocks.filter((b) => b.includes('.mapnav{') || b.includes('.mapnav,')); expect(its.length).toBeGreaterThan(0);
   expect(its.some((b) => b.includes('.panel:not([hidden])~.mapnav:not(:has(:focus-visible)){z-index:-1}'))).toBe(true);
-  expect(its.some((b) => /[\n}]\.panel\{background:#[0-9a-f]{6}\}/.test(b))).toBe(true); // and nothing shines through it
+  expect(its.some((b) => /[\n}]\.panel\{background:#[0-9a-f]{6}\}/.test(b))).toBe(true); expect(its.some((b) => /\.rm-mono \.panel\{background:#[0-9a-f]{6}\}/.test(b))).toBe(true); // and nothing shines through it, in its other dress neither
 });
 it('has the buttons after the card on the page, which that rule needs', () => { expect(app).toMatch(/this\.drawer, this\.panel, [^;]*this\.nav\.el[^;]*this\.corner/); });
