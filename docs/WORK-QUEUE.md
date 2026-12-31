@@ -151,6 +151,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q140 | The limits for "late" looked at again | MAP-050 | assessment | proposed | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun | the end of January 2027, and the user's yes |
 | Q141 | Five makers of drink the guides list | MAP-025 | implementation | review | authorised by the user, 30 December 2026: "add the five missing places in a follow-up": Ailm Estate, Vows & Vines Vineyard, The Hatching Post, Yellow Dog Brewing and Barley Mill Brew Pub, which the official guides list and the map lacked; no merge, no map release; branch `claude/five-makers` | nothing |
 | Q142 | A lighter page | MAP-053 | implementation | review | authorised by the user, 31 December 2026: "yes, start the task to trim the page size": the page's own program, styles and letters from 487 kB back under the agreed 450 kB; nothing a visitor sees or can do is lost; the limit stays; no merge, no map release; branch `claude/lighter-page` | nothing |
+| Q143 | The button that closes a card, uncovered | MAP-001 | implementation | review | authorised by the user, 31 December 2026: asked "Do you want me to fix the covered close button now, in its own pull request?", they answered "open the pull request once the review is done": the button that closes a card is not covered on a phone; apart from the rest of Q129; no merge, no map release; branch `claude/close-button` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -2899,6 +2900,24 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 31 December 2026: "yes, start the task to trim the page size": the page's own program, styles and letters from 487 kB back under the agreed 450 kB; nothing a visitor sees or can do is lost; the limit stays; no merge, no map release; branch `claude/lighter-page` |
 | Accepted when | the same count as before gives less than 450 kB; what comes later comes when it is asked for, and says so if it cannot; Boston, Seattle and Toronto are not heavier |
 | Handover | [WS-LIGHT](workstreams/WS-LIGHT.md) |
+
+### Q143
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-001 |
+| Objective | A visitor with a phone can close any card at the first touch |
+| Outcome | no button of the map lies over a card on a phone |
+| Priority | P1 |
+| Depends on | nothing |
+| Workstreams | [WS-CLOSE](workstreams/WS-CLOSE.md) |
+| Before starting | Q129 is WS-AUDIT's and changes `web/src/ui/app.ts`: stay out of that file |
+| Mode | implementation |
+| State | review |
+| Readiness | ready |
+| Authorisation | authorised by the user, 31 December 2026: asked "Do you want me to fix the covered close button now, in its own pull request?", they answered "open the pull request once the review is done": the button that closes a card is not covered on a phone; apart from the rest of Q129; no merge, no map release; branch `claude/close-button` |
+| Accepted when | tried before and after at the sizes of several phones, upright and on their side: what is touched at the closing button is the closing button |
+| Handover | [WS-CLOSE](workstreams/WS-CLOSE.md) |
 
 ## Conflicts found, for the user to settle
 
