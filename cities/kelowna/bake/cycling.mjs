@@ -84,7 +84,7 @@ export function streets(lane, names) {
 }
 
 async function ask(url, q) {
-  for (let k = 0; ; k++) try { const r = await fetch(`${url}/query?${new URLSearchParams({ f: 'json', outSR: '4326', geometryPrecision: '6', ...q })}`, { signal: AbortSignal.timeout(60e3), headers: { 'user-agent': 'open-data-client/1.0' } }), j = await r.json(); if (!j.features) throw new Error(JSON.stringify(j).slice(0, 200)); if (j.exceededTransferLimit && !q.resultOffset) throw new Error('more than one answer holds: ' + url); return j; } catch (e) { if (k > 2) throw e; await new Promise((s) => setTimeout(s, 2000 * (k + 1))); }
+  for (let k = 0; ; k++) try { const r = await fetch(`${url}/query?${new URLSearchParams({ f: 'json', outSR: '4326', geometryPrecision: '6', ...q })}`, { signal: AbortSignal.timeout(60e3), headers: { 'user-agent': 'open-data-client/1.0' } }), j = await r.json(); if (!j.features) throw new Error(JSON.stringify(j).slice(0, 200)); if (j.exceededTransferLimit && q.resultOffset === undefined) throw new Error('more than one answer holds: ' + url); return j; } catch (e) { if (k > 2) throw e; await new Promise((s) => setTimeout(s, 2000 * (k + 1))); }
 }
 const metres = (paths) => (paths ?? []).map((p) => p.map(([lon, lat]) => [toX(lon), -toZ(lat)])), whole = (p) => p.map((q) => q.map(Math.round));
 /** What each town's list has of a kind: [[line, [thing, ...]], ...] */
@@ -98,7 +98,7 @@ const LISTS = {
     const names = (await ask(PENTICTON + '/810', { where: `ROUTEID IN (${ids.map((i) => `'${i}'`)})`, outFields: 'ROUTEID,FROMMEASURE,TOMEASURE,ROADNAME', returnGeometry: 'false' })).features.map((f) => f.attributes);
     return j.features.flatMap((f) => { const l = metres(f.geometry?.paths); if (l.length !== 1) throw new Error(`a lane in ${l.length} pieces: its street cannot be told`); const on = streets(f.attributes, names); if (on.some((q) => q.n === null)) throw new Error(`no street for ${f.attributes.ROUTEID}`); return l.flatMap((p) => on.map((q) => [whole(part(p, q.from, q.to)), [{ n: q.n || set.plain, of: 'penticton' }]])); });
   },
-  async vernon(set) { return set.vernon ? (await ask(STATCAN, { where: `municipality='Vernon' AND province_territory='bc' AND canbics_class='${set.vernon}'`, outFields: 'OBJECTID', orderByFields: 'OBJECTID' })).features.flatMap((f) => metres(f.geometry?.paths).map((p) => [whole(p), [{ n: set.plain, of: 'vernon' }]])) : []; },
+  async vernon(set) { return set.vernon ? (await ask(STATCAN, { where: `municipality='Vernon' AND province_territory='bc' AND canbics_class='${set.vernon}'`, outFields: 'OBJECTID', orderByFields: 'OBJECTID' })).features.flatMap((f) => { const l = metres(f.geometry?.paths); if (!l.length) throw new Error(`a path of Vernon without a shape: ${f.attributes.OBJECTID}`); return l.map((p) => [whole(p), [{ n: set.plain, of: 'vernon' }]]); }) : []; },
 };
 const total = (l) => l.reduce((t, [p]) => t + long(p), 0);
 
