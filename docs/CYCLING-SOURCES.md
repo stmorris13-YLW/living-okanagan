@@ -1,6 +1,6 @@
 # Cycling networks of Vernon, Penticton and West Kelowna: the sources
 
-Q130 in the [work queue](WORK-QUEUE.md), for MAP-020 and the proposed Q115, Q116 and Q117. An assessment: nothing is drawn. Read on 31 December 2026 (UTC).
+Q130 in the [work queue](WORK-QUEUE.md), for MAP-020 and the proposed Q115, Q116 and Q117. An assessment. Read on 31 December 2026 (UTC). **Accepted by the user on 30 December 2026** (Kelowna time); since then Penticton's lanes and Vernon's paths have been built by [WS-AUDIT](workstreams/WS-AUDIT.md).
 
 **In short.** Penticton's list can be used now. Vernon's paths can be used now, from Statistics Canada; its lanes once the City says that its open terms cover them. For West Kelowna no list of cycling lanes was found, not even there.
 

@@ -399,7 +399,7 @@
    "card": {
     "one": "",
     "many": "",
-    "say": "The city counts this street as part of its cycling network. Bicycles and cars share the lane. Whether it is safe, steep or cleared of snow is not told here.",
+    "say": "A street on the City’s list of bike lanes where bicycles and cars share the lane. Whether it is safe, steep or cleared of snow is not told here.",
     "k": "Cycling street without a lane of its own, City of Penticton",
     "from": [
      [

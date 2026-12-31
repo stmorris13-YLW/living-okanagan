@@ -21,7 +21,7 @@ Sources were tested on 29 December 2026. The map data is the copy in the reposit
 | MAP-017 parks | **Build, first** | an official list with links covers the eight larger towns; Lumby and most rural areas are thin |
 | MAP-018 beaches | **Build, after MAP-017** | public access to the water is listed for every lakeside community, thinly for Vernon |
 | MAP-019 trails | **Ready for the regional parks of the Central Okanagan, wait elsewhere** | the district publishes 57 named trails with their length; elsewhere it needs a rule for unofficial trails |
-| MAP-020 cycling | **Build for Kelowna; wait elsewhere** | one good city list; other towns' painted lanes are unknown |
+| MAP-020 cycling | **Build for Kelowna; wait elsewhere** (since then Penticton's lanes and Vernon's paths have been built: [CYCLING-SOURCES.md](CYCLING-SOURCES.md)) | one good city list; other towns' painted lanes are unknown |
 | MAP-021 facilities | **Build, small** | the Province's open lists name what is missing |
 | MAP-022 points of interest | **Build as names and links; stories wait** | Peachland, Summerland and Lumby have no card; stories need decision PD-09 |
 | MAP-023 camping | **Build, small** | 78 campgrounds are marked; an open official list adds pitches, closures and more sites |

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Task | the ambient traffic made again: cars that stop at lights, fewer of them, more kinds of cars and trucks, and better models for every road vehicle, the bus included |
-| Status | ready for validation |
+| Status | complete |
 | In short | ambient traffic as real models that stop at lights, and a better bus |
 | Branch | `claude/awesome-bohr-mjx717` |
 | Owner | the session `session_01VtiR9NxwjfyCG7Sv5iBMEd` |
@@ -19,7 +19,7 @@
 | Modifies | `web/src/engine/ground.ts` `web/src/engine/env.ts` `web/src/engine/tiles.ts` `web/src/engine/tile.worker.ts` `web/src/engine/props.ts` `web/src/live/models.ts` `web/src/live/fleet.ts` `web/src/main.ts` `cities/kelowna/city.json` `cities/kelowna/registry/sources.json` `ARCHITECTURE.md` `docs/DATA-TRUST.md` `docs/NEW_CITY.md` |
 | Depends on | nothing |
 | Tests | on `c71ea7d`, 30 December 2026, with main in it: `npm run typecheck` clean; `CITY=kelowna npm test` 1,748 passed, 3 skipped; `npm test` (Boston) 1,194 passed, 36 skipped; both builds pass; all 32 bake tests in Python pass. Memory of the page against main, by `tools/dev/perf.mjs` at `e5a66b8`: Downtown Kelowna 64.6 to 72.4 MB, Downtown Vernon 54.0 to 61.2 MB, within the limits. Looked at on screen, with a software renderer: every shape and the buses by day and by night, junctions, queues, snow, phone size. Not looked at: any other city, a real phone, a real graphics card |
-| Next action | the user says whether they accept it, or what is to change (brought up to date by WS-AUDIT on the user's yes of 30 December 2026; the rest of this entry is as its session left it) |
+| Next action | none: accepted by the user, 30 December 2026 (Kelowna time): "Yes to all", to a list of seven changes that were live and still needed the user's yes, this one among them (written down by WS-AUDIT) |
 | Stopped at | `c71ea7d` |
 | Done | vehicles as real shapes from one table (`web/src/engine/vehicles.ts`); lanes, junctions and lights (`web/src/live/roadnet.ts`); cars that obey them (`web/src/live/drivers.ts`); fewer cars; new buses, in their lane; signals, stop signs and crossings of the valley (`cities/kelowna/bake/signals.py`) |
 | Not done | `cities/kelowna/DATA_SOURCES.md` was not made again: `npm run registry` writes the health of the feeds into it, and most feeds cannot be reached from this container. The picture that the user meant ("appear like below") never arrived |
