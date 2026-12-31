@@ -5,6 +5,9 @@ Assessment for Q090, [MAP-060](PRODUCT-BACKLOG.md#map-060--photographs-of-places
 **Built the same day** ([Q106](WORK-QUEUE.md#q106)): 20 of the 21 that were looked at are on their cards, kept with the map in `cities/kelowna/static/city/photos/`, each under 70 kB, with maker, licence, year and a link to its page. A few
 were cut to fit the card, and say so. One was left out. No more requests were made to Wikimedia.
 
+**Numbers 22 to 35 are still only read.** On 30 December 2026 one request was made for the records of all fourteen ([Q125](WORK-QUEUE.md#q125)). Wikimedia refused it (HTTP 429, too many requests),
+and by the user's rule nothing more was asked. No picture was added. A person has to open them from the list below.
+
 Words used here: **looked at** means that a small copy of the picture was opened and checked by eye. **Read** means that its licence, maker, year and description were read from the record of the file on Wikimedia Commons, but the picture was not seen. **Judgement** is marked as such.
 
 ## The answer

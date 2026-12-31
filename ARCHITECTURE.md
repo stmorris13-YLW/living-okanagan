@@ -69,7 +69,7 @@ when a card is opened. Boston's list comes from `cities/boston/bake/fetch_wiki.p
 **Tours.** A city may bake a list of guided tours, `tours/tours.json`: stops with a place, text, and the addresses of a recording
 and a picture, which the server relays (`/city/tours/audio/...`, `/city/tours/img/...`). The places panel lists them and a bar at the
 foot of the screen runs one (`web/src/live/tours.ts`). Boston's come from `cities/boston/bake/tours.py`, which needs a free National
-Park Service key at bake time only.
+Park Service key at bake time only. Someone new is offered the first tour, or is asked where to begin (`first` in `city.json`, `web/src/ui/first.ts`).
 
 **Links.** The address bar shows the camera (`#x,z,dist,az,tilt`). The Share button makes a longer address that also has the layers that
 differ from the map's own choice, the light, the season or weather preview, and the lasting name of what is open (`idOf` in

@@ -284,7 +284,18 @@ that closed, or one whose card writes the name better. Kelowna makes its file wi
 
 **A tour can be written by hand.** A stop needs a name `n`, a place `at: [lat, lon]` and its text `t`. It can also set the view (`v: { dist, az, tilt }`),
 show what a camera or an instrument says at that moment (`e`, the thing's id), go to a year of wildfires (`y`) and switch layers on while it lasts
-(`l`, their ids; overlays are `o:<id>`). `"route": false` leaves out the line between stops. The first tour in the file is offered to new visitors, once.
+(`l`, their ids; overlays are `o:<id>`). `"route": false` leaves out the line between stops. A tour written from other people's pages names them: `from: [[name, address], …]` at each stop, and `read`, the day
+they were read, on the tour. The card then says "Recorded", the day, and lists the pages as its sources.
+
+**The first visit.** Without a setting, the first tour in the file is offered to new visitors, once. A city can instead ask where they would like to begin, with `first` in `city.json`:
+
+```json
+"first": { "tours": [{ "says": "I’m visiting", "id": "first-look" }, { "says": "I live here", "id": "valley-now" }], "day": true }
+```
+
+Each button starts the tour with that `id`, wherever it stands in the file, and "Look around by myself" is always the last. A tour that is not there is not offered. `day` offers the light of
+day after dark, as the preview of the Time drawer, and needs `hours`. The question is asked once, after the notice, and never in a visit that a link opened. The map writes its view into the address, so a page saved or sent from the address bar counts as a link too;
+only a page loaded again while the question stood asks again.
 
 ## Staying up to date
 

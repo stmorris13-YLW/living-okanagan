@@ -111,7 +111,7 @@ Search, navigation, layer management, identification, saved locations, measureme
 | [MAP-006](#map-006--distance-area-and-elevation-measurement) | Distance, area and elevation measurement | P2 | M | autonomous | in_progress |
 | [MAP-007](#map-007--shareable-map-views-and-deep-links) | Shareable map views and deep links | P1 | M | autonomous | in_progress |
 | [MAP-008](#map-008--mobile-interaction-improvements) | Mobile interaction improvements | P1 | L | assessment first | in_progress |
-| [MAP-009](#map-009--guided-map-exploration) | Guided map exploration | P2 | M | assessment first | proposed |
+| [MAP-009](#map-009--guided-map-exploration) | Guided map exploration | P2 | M | assessment first | in_progress |
 
 ### E02 — Geographic completeness
 
@@ -184,7 +184,7 @@ Historical maps, seasonal and day/night experiences, geographic comparisons, aut
 | [MAP-044](#map-044--automated-regional-flyovers) | Automated regional flyovers | P2 | M | autonomous | in_progress |
 | [MAP-045](#map-045--interactive-terrain-cross-sections) | Interactive terrain cross-sections | P3 | L | autonomous | in_progress |
 | [MAP-046](#map-046--immersive-street-level-exploration) | Immersive street-level exploration | P3 | XL | human decision | proposed |
-| [MAP-047](#map-047--guided-regional-storytelling) | Guided regional storytelling | P2 | L | human decision | proposed |
+| [MAP-047](#map-047--guided-regional-storytelling) | Guided regional storytelling | P2 | L | human decision | in_progress |
 | [MAP-048](#map-048--scenario-based-environmental-visualisation) | Scenario-based environmental visualisation | P3 | XL | human decision | proposed |
 
 ### E07 — Data and platform foundations
@@ -460,12 +460,12 @@ Accepted when:
 |---|---|
 | Epic | E01 — Map experience |
 | Priority and effort | P2, M |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | assessment first |
 | Value and outcome | A first-time visitor learns what the map can do and finds something worth seeing within a minute. |
 | Scope | A short introduction to the controls, suggested starting points for residents and for visitors, and hints that can be dismissed for good. |
 | Not included | Narrated stories (MAP-047); recorded flights (MAP-044). |
-| What exists today | A welcome message, a notice to accept, two tours, and the ambient mode. No introduction to the tools. |
+| What exists today | A welcome message, a notice to accept, tours, and the ambient mode. No introduction to the tools. On `claude/intelligent-heisenberg-dmeyx9`, not live: someone new is asked where to begin, as a visitor, as a resident or alone, and after dark is offered the light of day (Q124). Hints about the tools are not part of it. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-004. Shared: SI-01, SI-12 |
 | Data | None beyond existing views and tours. |
 | Technical | Reuses the tour bar in `web/src/live/tours.ts`. Must not stand in the way of a visitor who arrives by a link. |
@@ -1404,12 +1404,12 @@ Accepted when:
 |---|---|
 | Epic | E06 — Digital twin experiences |
 | Priority and effort | P2, L |
-| Status | proposed |
+| Status | in_progress |
 | Suitability | human decision |
 | Value and outcome | The region's stories are told where they happened. |
 | Scope | Tours with text, places, live readings and pictures, on themes the user picks. |
 | Not included | Automatically written stories, stories of living people without consent, Indigenous stories without permission. |
-| What exists today | Two written tours: the valley now (8 stops) and a century of wildfire (9 stops). A third, along the Okanagan Rail Trail (9 stops), is on `claude/nice-newton-yh9198` and not live. |
+| What exists today | Two written tours: the valley now (8 stops) and a century of wildfire (9 stops). A third, along the Okanagan Rail Trail (9 stops), is on `claude/nice-newton-yh9198` and not live. On `claude/intelligent-heisenberg-dmeyx9`, not live: three for visitors, from the pages of the visitor offices: a first look (8 stops), wine country route by route (7) and the ale trail (4). The user approved their text on 30 December 2026 (Q123). |
 | Depends on | Hard: none. Soft: MAP-009, MAP-041, MAP-049. Shared: SI-08, SI-12. Data: rights to texts and pictures. Decisions: PD-09 |
 | Data | Sources and rights for each text and picture. Lead, 30 December 2026: Living Belgium says on a street's card whom it is named after, from OpenStreetMap and Wikidata, and Living Eindhoven gives monuments and works of art on a building's card ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Tours are data (`tours.json`); little new code. The work is editorial. |
@@ -1738,7 +1738,7 @@ Accepted when:
 | Value and outcome | A visitor who has never been here sees what a place really looks like, and can decide whether to go. The model shows where it is; a photograph shows why. |
 | Scope | One openly licensed photograph on the card of a place, with its maker, licence, year where known, and a link to its page. The best-known places of every region first: beaches, viewpoints, trails, museums, wineries. It loads only when a card is opened. |
 | Not included | Photographs of streets, which the [vision](PRODUCT-VISION.md#in-scope-and-not) leaves out; visitors' own pictures; pictures in which a person can be recognised or that point at a private home; galleries; pictures from tourism or business sites without a licence; places on reserve land before their communities have answered (PD-13); the texts of cards (MAP-022); old photographs (MAP-041); pictures made for tours (MAP-047). |
-| What exists today | 20 cards of places have a photograph from Wikimedia Commons, kept with the map, with its maker, licence and year. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. Until then photographs came only with live things, such as the highway cameras. The engine can already show a picture from Wikimedia Commons with its maker and licence, but only for buildings in the records of a map, and this map has no such list. Read from the code of `dde8f55`; four cards were opened on the live site as it was at `0fece56`. Both on 29 December 2026. |
+| What exists today | 20 cards of places have a photograph from Wikimedia Commons, kept with the map, with its maker, licence and year. Built by [WS-TOOLS](workstreams/WS-TOOLS.md), live since 30 December 2026. Until then photographs came only with live things, such as the highway cameras. The engine can already show a picture from Wikimedia Commons with its maker and licence, but only for buildings in the records of a map, and this map has no such list. Numbers 22 to 35 of the first list were asked for on 30 December 2026 and Wikimedia refused (Q125). Read from the code of `dde8f55`; four cards were opened on the live site as it was at `0fece56`. Both on 29 December 2026. |
 | Depends on | Hard: none. Soft: MAP-003, MAP-022, MAP-049. Shared: SI-02, SI-08. Data: photographs: a search found them, licences not read file by file |
 | Data | Wikimedia Commons, a lead: on 29 December 2026 a web search found categories for Knox Mountain Park, the Myra Canyon trestles, Mission Hill Winery, the SS Sicamous and the Kettle Valley Steam Railway. The licence differs from file to file, so each is read on its own page. How many of the places have a usable picture is not known. [The assessment](PHOTOGRAPHS-ASSESSMENT.md) of 30 December 2026 read the licences file by file: 471 usable files for 47 places, and a first list of 35, 21 of them looked at. |
 | Technical | Extend `wiki()` in `server/src/main.ts`, which fetches a picture 640 px wide and its credit, and the card in `web/src/ui/place.ts`; no second card. The list of files belongs with the places, so that no map release is needed. The server must fetch only what is on that list. Measure what a picture adds to the 5 GB of traffic a month that the host includes. |

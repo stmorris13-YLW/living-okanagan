@@ -96,6 +96,19 @@
   "compass": true,
   "locate": true,
   "hours": true,
+  "first": {
+    "tours": [
+      {
+        "says": "I’m visiting",
+        "id": "first-look"
+      },
+      {
+        "says": "I live here",
+        "id": "valley-now"
+      }
+    ],
+    "day": true
+  },
   "flights": true,
   "postcard": true,
   "stay": {

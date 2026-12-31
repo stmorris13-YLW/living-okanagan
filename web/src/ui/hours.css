@@ -4,6 +4,12 @@
 /* it says so also where the page is put away, and beside a tour */
 .ambient .tbar.told{opacity:.9;pointer-events:auto!important}body:has(#tourbar) .tbar.told{bottom:calc(22px + var(--dock,60px))}
 @media(max-width:760px) and (min-height:431px),(max-width:560px){body:has(#tourbar) .tbar.told{bottom:calc(38px + var(--dock,84px))}}
+/* on a phone the card of a stop stands on both bars, and the end of its words is not under one of them */
+@media(max-width:760px) and (min-height:431px),(max-width:560px){body:has(#tourbar):has(.tbar.told:not([hidden])) .panel{bottom:calc(38px + var(--dock,0px) + var(--over,0px));max-height:max(150px,min(52vh,calc(100vh - 170px - var(--dock,0px) - var(--over,0px))))}body:has(#tourbar):has(.tbar.told:not([hidden])) .panel.told{max-height:max(150px,min(42vh,calc(100vh - 170px - var(--dock,0px) - var(--over,0px))))}}
+/* and two tools make room for a stop's card: they would lie over its close button. On the smallest, so does the compass */
+@media(max-width:760px) and (min-height:431px) and (max-height:760px),(max-width:560px) and (max-height:760px){body:has(#tourbar):has(.panel:not([hidden])) :is(#b-measure,#b-postcard){display:none}}
+@media(max-width:760px) and (min-height:431px) and (max-height:660px),(max-width:560px) and (max-height:660px){body:has(#tourbar):has(.tbar.told:not([hidden])):has(.panel:not([hidden])) .mapnav{display:none}}
+@media(max-height:430px) and (min-width:561px){body:has(#tourbar) .tbar.told{bottom:calc(46px + var(--dock,60px))}}
 @media(pointer:coarse){.hour{min-height:44px}.d-time .quiet .lk{min-height:44px}}
 .chips button.on:hover{background:var(--acc)}
 /* the compass and its neighbours stand above a bar that would else lie under them */

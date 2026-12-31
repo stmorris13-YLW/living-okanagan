@@ -80,6 +80,12 @@ describe('the line under the name', () => {
   it('does not have the card made again when only its age has changed', () => { const l = (min: number) => liveCard({ kick: ['Bus'], name: '8' }, knownBy(ofThing({ source: 'bus', t: NOW - min * MIN, basis: 'observed' }, live({ id: 'bus' }), W, R), NOW)); expect(beside(l(1))).toBe(beside(l(9))); });
 });
 
+describe('a stop of a tour', () => {
+  it('names the pages its facts are from and the day they were read, where it has them', () => {
+    const k = ofTelling('Us', { from: [['A Guide', 'https://guide.example/a'], ['A Park', 'https://park.example/']], read: '2026-12-30' }, live()); expect(k).toMatchObject({ basis: ['recorded'], age: expect.stringMatching(/^read .*2026/) }); expect(k.trust.sources.map((s) => [s.name, s.url])).toEqual([['A Guide', 'https://guide.example/a'], ['A Park', 'https://park.example/']]);
+    const e = knownBy(k, NOW, {}); expect(text(e)).toContain('A Guide'); expect(text(e)).not.toContain('not known'); expect(ofTelling('Us', { from: [], read: '2026-12-30' }, live())).toEqual(ofTelling('Us'));
+  });
+});
 describe('the one structure', () => {
   const by = () => knownBy(ofTelling('X'), NOW, {}), full: Thing = { kick: ['Bus'], name: '8', top: ['picture'], say: ['It says.'], rows: ['fact'], parts: ['trace'], acts: ['Follow'], note: 'Small.' };
   it('has one order for a live thing and for a place', () => {

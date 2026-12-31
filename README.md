@@ -30,8 +30,9 @@ ideas shared from [Living Vancouver](https://github.com/mattsname/living-vancouv
 - **Eyes on the road:** 18 highway cameras. Open one and choose "Look the same way" to stand where it stands.
 - **The last hour of weather radar**, moving over the hills, and lightning where it is counted.
 - **A century of wildfire:** 631 fires since 1919, year by year, on the land they burned.
-- **Three tours:** the valley as it is this minute, told with its instruments and cameras; the fires that shaped the hills; and the
-  Okanagan Rail Trail from end to end, about 50 km flown along its own line.
+- **Seven tours:** a first look at the Okanagan, its wine routes and its ale trail, for visitors; the valley as it is this minute, told with its
+  instruments and cameras; the fires that shaped the hills; the Okanagan Rail Trail from end to end, about 50 km flown along its own line; and how the
+  towns are joined. Someone new is asked where they would like to begin.
 - **Under the streets:** Kelowna's water mains, sewers and storm drains.
 - **Your own sensors**, from Home Assistant, ThingSpeak or anything that answers with JSON, and every reading as open data at
   `/api/sensors`: [docs/IOT.md](docs/IOT.md).

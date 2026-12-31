@@ -170,7 +170,7 @@ The user agreed to them on 29 December 2026 (PD-10); a higher one needs the user
 | the city's own lists on every visit | 196 kB | 230 kB | the test |
 | any one of them | 144 kB | 160 kB | the test |
 | what one layer or panel fetches when asked for | 63 kB | 70 kB | the test |
-| the program, its styles and letters | 417 kB | 450 kB | `perf.mjs`, by hand |
+| the program, its styles and letters | 417 kB on 29 December; **487 kB** on 30 December 2026, over the limit: a browser's count of what the server sent for the page, its program, styles and the two files of letters it had asked for by the notice | 450 kB | by hand |
 | a whole first visit, computer or phone | 10.1 MB | 10.5 MB | by hand, after each map release |
 | the same, without the full heights | 3.1 MB | 3.5 MB | by hand, after each map release |
 
