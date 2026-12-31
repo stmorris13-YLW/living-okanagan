@@ -1,5 +1,5 @@
 // What counts as a map that opened: tools/dev/opens-judge.mjs. The opening itself needs a browser and the map: GitHub does it (check.yml).
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error a plain script, with no types of its own
 import { LEAST, wrong } from '../tools/dev/opens-judge.mjs';
@@ -19,5 +19,10 @@ describe('a map that is opened', () => {
 
 it('is opened on every pull request that is more than documents, with the map that is released', () => {
   const yml = readFileSync('.github/workflows/check.yml', 'utf8'), job = /\n {2}map:\n([\s\S]*?)\n\n/.exec(yml)![1]!; for (const s of ['sh tools/get-city.sh', 'npm test', 'node tools/dev/opens.mjs']) expect(job).toContain(s);
-  const docs = new RegExp(/grep -qvE '([^']+)'/.exec(job)![1]!); for (const f of ['docs/WORK-QUEUE.md', 'README.md', '.claude/hooks/x.mjs']) expect(f, f).toMatch(docs); for (const f of ['web/src/main.ts', 'cities/kelowna/tiles.env', 'cities/kelowna/README.md', 'package.json', '.github/workflows/check.yml']) expect(f, f).not.toMatch(docs);
+  const docs = new RegExp(/grep -qvE '([^']+)'/.exec(job)![1]!); for (const f of ['docs/WORK-QUEUE.md', 'README.md', '.claude/hooks/x.mjs']) expect(f, f).toMatch(docs); for (const f of ['web/src/main.ts', 'cities/kelowna/tiles.env', 'cities/kelowna/README.md', 'docs/coverage.json', 'package.json', '.github/workflows/check.yml']) expect(f, f).not.toMatch(docs);
+  // a file moved into docs/ counts where it was, and a document that a test with the map reads is more than a document
+  expect(job).toContain('git diff --no-renames --name-only'); const also = new RegExp(`^${/grep -qxE '([^']+)'/.exec(job)![1]!}$`), dir = 'cities/kelowna/tests/';
+  const needMap = readdirSync(dir).filter((f) => f.endsWith('.ts')).map((f) => readFileSync(dir + f, 'utf8')).filter((s) => /skipIf|runIf|it\.skip|describe\.skip/.test(s)), read = new Set(needMap.flatMap((s) => [...s.matchAll(/['"`][./]*(docs\/[\w-]+\.md)['"`]/g)].map((m) => m[1]!)));
+  expect(read.size).toBeGreaterThan(1); for (const f of read) expect(f, f).toMatch(also);
+  expect(readFileSync('tools/dev/opens.mjs', 'utf8')).toMatch(/p\.on\('console'.*Shader Error/);
 });

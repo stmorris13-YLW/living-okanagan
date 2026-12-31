@@ -14,7 +14,8 @@ const seen = { started: false, whole: false, waited: wait, errors: [], refused: 
 const b = await launch(1100, 700);
 try {
   const p = await b.newPage({ viewport: { width: 1100, height: 700 } }), path = (u) => new URL(u).pathname;
-  p.on('pageerror', (e) => seen.errors.push(e.message.slice(0, 200))); p.on('response', (r) => { if (r.status() >= 400 && path(r.url()).startsWith('/city/')) seen.refused.push(`${r.status()} ${path(r.url())}`); });
+  p.on('pageerror', (e) => seen.errors.push(e.message.slice(0, 200))); p.on('console', (m) => { if (m.type() === 'error' && /THREE\.|Shader Error/.test(m.text())) seen.errors.push(m.text().replace(/\s+/g, ' ').slice(0, 200)); /* what cannot be drawn is said only there */ });
+  p.on('response', (r) => { if (r.status() >= 400 && path(r.url()).startsWith('/city/')) seen.refused.push(`${r.status()} ${path(r.url())}`); });
   p.on('requestfailed', (r) => { if (path(r.url()).startsWith('/city/') && r.failure()?.errorText !== 'net::ERR_ABORTED') seen.refused.push(`${r.failure()?.errorText} ${path(r.url())}`); });
   await p.addInitScript(() => { localStorage.setItem('lb.met', 'true'); sessionStorage.setItem('lb.force', '1'); /* it is drawn without a graphics card here, which the page refuses otherwise */ });
   await p.goto(url + at, { waitUntil: 'commit' });

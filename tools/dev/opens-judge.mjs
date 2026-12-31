@@ -21,5 +21,5 @@ export function wrong(seen, want) {
   const none = [['g', 'ground and streets'], ['b', 'buildings']].filter(([k]) => !seen.kinds[k]).map(([, n]) => n); if (none.length) l.push(`nothing close up of: ${none.join(', ')}`);
   if (!seen.heights && !seen.failed.length) l.push('the full heights of the ground did not come');
   if (seen.colours < LEAST.colours || seen.oneColour > LEAST.oneColour) l.push(`the picture is all but empty: ${seen.colours} colours, one of them on ${Math.round(seen.oneColour * 100)} % of it`);
-  return [...l, ...seen.errors.map((e) => `error on the page: ${e}`)];
+  return [...l, ...[...new Set(seen.errors)].slice(0, 5).map((e) => `error on the page: ${e}`)];
 }
