@@ -412,7 +412,7 @@ Read from the branches on 25 December 2026, 05:10 UTC. "On" means that the works
 | MAP-017 | Names and managers: the Province's open list, terms read ([DISCOVERY-DATA.md](DISCOVERY-DATA.md)). Outlines of protected areas: see there (OPP-003) |
 | MAP-018 | Beach facts outside Kelowna: not collected |
 | MAP-019 | Official trail data: not tested |
-| MAP-020 | Kelowna's cycling network: in use since Q042. Vernon, Penticton and West Kelowna (Q115 to Q117): leads, none opened yet |
+| MAP-020 | Kelowna's cycling network: in use since Q042. Penticton's lanes and Vernon's paths: tested, and built by Q116 and Q115. Vernon's lanes: found, their terms not settled. West Kelowna (Q117): no list found |
 | MAP-021 | Libraries, halls and schools: the Province's open lists, in use since Q041. Municipal lists: not tested |
 | MAP-022 | Rights to descriptions |
 | MAP-023 | The Province's recreation sites: open, in use since Q040. Provincial campgrounds: not tested (OPP-004) |
