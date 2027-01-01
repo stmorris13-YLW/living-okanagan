@@ -17,12 +17,12 @@
 | Agreed shared files | none |
 | Modifies | `cities/kelowna/places/` `cities/kelowna/static/city/tours/tours.json` `cities/kelowna/registry/sources.json` `cities/kelowna/DATA_SOURCES.md` `cities/kelowna/tests/` `docs/LANDMARK-SOURCES.md` `docs/KELOWNA.md` `docs/PRODUCT-BACKLOG.md` `docs/WORK-QUEUE.md` `docs/changes/` |
 | Depends on | nothing |
-| Tests | 1 January 2027: `npm run typecheck`, `CITY=kelowna npm test` (1,768 passed, 68 skipped) and `CITY=kelowna npm run build`, all without errors. Eight stops and four cards looked at on a local build with the released map, at 1400 by 900 and 390 by 844. Boston not run: no shared code changed |
+| Tests | 1 January 2027, at `40392c9`: `npm run typecheck`, `CITY=kelowna npm test` (1,768 passed, 68 skipped) and `CITY=kelowna npm run build`, all without errors. On a local build with the released map: every stop and card at 1400 by 900 before the corrections to the text, and every one whose text changed at 390 by 844 after them. Boston not run: no shared code changed |
 | Next action | the user reads the pull request and merges it, or says what to change |
-| Stopped at | `5d8bd54` and the corrections after it, on `claude/bold-turing-e3ksdi` |
+| Stopped at | `40392c9` |
 | Done | four cards; the tour `january`, 8 stops; tests, sources and documents |
 | Not done | the place of the lodge of Sovereign Lake: no open record of it was found, so the mark is at the car park and the card says so. The sites of Kelowna Nordic, Sovereign Lake and the theatre could not be opened from here. What is on, saunas and restaurants: left out on purpose |
-| Reviewed | 1 January 2027, by an agent that did not build it: every sentence against its page. Seven points, all put right: length, drops and signal at Myra Canyon, winter tires for both ski hills, two phrases too near the source, two figures without their source, one record, the line on age |
+| Reviewed | `c7f1e96`, by second-agent: two sentences and two small points open, each then changed as it proposed. It had read every sentence against its page at `5d8bd54` and found seven things, put right: the length and height of Myra Canyon, winter tires for both ski hills, two phrases too near their source, two figures without theirs, one record, the line on age |
 | Defects | none known |
 | Decisions | none |
 | Ready to integrate | yes, by the user |
