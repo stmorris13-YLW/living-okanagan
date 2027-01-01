@@ -4,13 +4,13 @@ import type { Tour } from '../../../web/src/live/tours.ts';
 import { choices } from '../../../web/src/ui/first.ts';
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')), { tours } = read('../static/city/tours/tours.json') as { tours: Tour[] }, city = read('../city.json');
-const OURS = ['first-look', 'wine-country', 'ale-trail'], of = (id: string) => tours.find((t) => t.id === id)!, all = OURS.flatMap((id) => of(id).stops), said = (id: string) => of(id).stops.map((s) => s.t).join(' ');
+const OURS = ['first-look', 'wine-country', 'ale-trail', 'january'], of = (id: string) => tours.find((t) => t.id === id)!, all = OURS.flatMap((id) => of(id).stops), said = (id: string) => of(id).stops.map((s) => s.t).join(' ');
 const HOSTS = ['www.tourismkelowna.com', 'visitpenticton.com', 'bcaletrail.ca', 'www.bottleneckdrive.com', 'bcparks.ca'];
 
 describe('the tours for visitors', () => {
   it('draw no line between stops, say when their pages were read, and claim no endorsement', () => {
     for (const id of OURS) { const t = of(id); expect(t.route, id).toBe(false); expect(t.path).toBeUndefined(); expect(t.read).toMatch(/^2\d{3}-\d\d-\d\d$/); expect(t.credit).toContain('not endorsed'); }
-    expect(OURS.map((id) => of(id).stops.length)).toEqual([8, 7, 4]);
+    expect(OURS.map((id) => of(id).stops.length)).toEqual([8, 7, 4, 8]);
   });
   it('link each stop to an official guide, and name the pages of its facts', () => {
     for (const s of all) { expect(s.from?.length, s.n).toBeGreaterThan(0); for (const [name, url] of s.from!) { expect(name.length).toBeGreaterThan(3); expect(HOSTS, url).toContain(new URL(url).host); } expect(s.from!.map((f) => f[1]), s.n).toContain(s.u); }

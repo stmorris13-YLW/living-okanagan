@@ -868,7 +868,7 @@ Accepted when:
 | Value and outcome | Visitors plan a day: what to see, in which season, near what. |
 | Scope | Themes and seasonal suggestions built from places already on the map. |
 | Not included | Advertising, booking, sponsored ranking, accommodation prices. |
-| What exists today | Views, landmarks and two tours. Nothing by theme or season. |
+| What exists today | Views, landmarks and tours. Three tours for visitors by theme, and one by season, January in the valley (8 stops, Q144), on `claude/bold-turing-e3ksdi`, 1 January 2027, not live. |
 | Depends on | Hard: none. Soft: MAP-002, MAP-009, MAP-022. Shared: SI-02. Data: event listings: no feed verified |
 | Data | Places from MAP-017 to MAP-024. Event listings: no feed verified for this region. Lead, 30 December 2026: Living Windsor-Essex reads its tourism board's calendar, and Living Eindhoven, whose calendars forbid that, shows permits and entries checked by hand; no feed with terms was found here ([OTHER-CITIES.md](OTHER-CITIES.md)). |
 | Technical | Lists in data over existing places; no new kind of place. |

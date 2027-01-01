@@ -7,6 +7,7 @@
     ["SilverStar summit", {"x": 31109, "z": -53669, "dist": 3600, "az": 215, "tilt": 16}]
   ],
   "landmarks": [
-    {"name": "SilverStar", "kind": "Ski resort", "at": [31407, 52605], "km": 6, "about": "A ski village at 1,609 m on Silver Star Mountain, 22 km northeast of Vernon. The runs fall 760 m from top to bottom, and there are 133 of them. About 7 m of snow falls in a year, and none is made by machine. The old forest fire lookout still stands at the top of the gondola.", "link": ["SilverStar", "https://www.skisilverstar.com/"]}
+    {"name": "SilverStar", "kind": "Ski resort", "at": [31407, 52605], "km": 6, "about": "A ski village at 1,609 m on Silver Star Mountain, 22 km northeast of Vernon. The runs fall 760 m from top to bottom, and there are 133 of them. About 7 m of snow falls in a year, and none is made by machine. The old forest fire lookout still stands at the top of the gondola.", "link": ["SilverStar", "https://www.skisilverstar.com/"]},
+    {"name": "Sovereign Lake Nordic Centre", "kind": "Cross-country ski trails", "at": [28143, 52820], "km": 5, "about": "Trails for cross-country skiing and snowshoeing in Silver Star Provincial Park, beside the ski resort. BC Parks gives 50 km of groomed trails, a day lodge, a ski school and rentals. Tourism Kelowna counts more than 100 km together with SilverStar's own trails. The mark stands at the car park where Sovereign Lake Road ends, not at the lodge.", "link": ["BC Parks", "https://bcparks.ca/silver-star-park/"]}
   ]
 }

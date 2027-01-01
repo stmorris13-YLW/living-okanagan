@@ -152,6 +152,7 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q141 | Five makers of drink the guides list | MAP-025 | implementation | review | authorised by the user, 30 December 2026: "add the five missing places in a follow-up": Ailm Estate, Vows & Vines Vineyard, The Hatching Post, Yellow Dog Brewing and Barley Mill Brew Pub, which the official guides list and the map lacked; no merge, no map release; branch `claude/five-makers` | nothing |
 | Q142 | A lighter page | MAP-053 | implementation | review | authorised by the user, 31 December 2026: "yes, start the task to trim the page size": the page's own program, styles and letters from 487 kB back under the agreed 450 kB; nothing a visitor sees or can do is lost; the limit stays; no merge, no map release; branch `claude/lighter-page` | nothing |
 | Q143 | The button that closes a card, uncovered | MAP-001 | implementation | review | authorised by the user, 31 December 2026: asked "Do you want me to fix the covered close button now, in its own pull request?", they answered "open the pull request once the review is done": the button that closes a card is not covered on a phone; apart from the rest of Q129; no merge, no map release; branch `claude/close-button` | nothing |
+| Q144 | Four places for the winter, and January in the valley | MAP-022, MAP-025, MAP-047 | implementation | review | authorised by the user, 1 January 2027: asked "Should I go ahead and build the four place cards and the January list?", they answered "Yes": cards for Kelowna Nordic, Sovereign Lake Nordic Centre, Kelowna Community Theatre and Kelowna Visitor Centre, and a tour of the valley in January; no dated events, saunas or restaurants; no merge, no map release; branch `claude/bold-turing-e3ksdi` | nothing |
 
 Q004, Q005 and Q006 all change the same three files (SI-01), so **only one of them can be in progress at a time**.
 
@@ -2918,6 +2919,24 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 31 December 2026: asked "Do you want me to fix the covered close button now, in its own pull request?", they answered "open the pull request once the review is done": the button that closes a card is not covered on a phone; apart from the rest of Q129; no merge, no map release; branch `claude/close-button` |
 | Accepted when | tried before and after at the sizes of several phones, upright and on their side: what is touched at the closing button is the closing button |
 | Handover | [WS-CLOSE](workstreams/WS-CLOSE.md) |
+
+### Q144
+
+| Field | Value |
+|---|---|
+| Backlog | MAP-022, MAP-025, MAP-047 |
+| Objective | A visitor in January finds what the valley offers then, each thing at a place on the map |
+| Outcome | cards for two Nordic ski centres, the Kelowna Community Theatre and the Kelowna Visitor Centre; a tour of the valley in January |
+| Priority | P2 |
+| Depends on | nothing |
+| Workstreams | [WS-WINTER](workstreams/WS-WINTER.md) |
+| Before starting | `tours.json` and its tests came with WS-WELCOME, which is on main: keep to the rules in `visitors.test.ts` |
+| Mode | implementation |
+| State | review |
+| Readiness | ready |
+| Authorisation | authorised by the user, 1 January 2027: asked "Should I go ahead and build the four place cards and the January list?", they answered "Yes": cards for Kelowna Nordic, Sovereign Lake Nordic Centre, Kelowna Community Theatre and Kelowna Visitor Centre, and a tour of the valley in January; no dated events, saunas or restaurants; no merge, no map release; branch `claude/bold-turing-e3ksdi` |
+| Accepted when | each card names a source that somebody opened and stands at its place; every stop of the tour leads to a place with a card or to marks that are on the map; no date, price, opening hour or favourite; looked at on a computer's and a phone's size; the tests and the build pass |
+| Handover | [WS-WINTER](workstreams/WS-WINTER.md) |
 
 ## Conflicts found, for the user to settle
 
