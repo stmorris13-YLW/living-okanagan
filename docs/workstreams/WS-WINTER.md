@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Task | four places for the winter that the map lacks, and a tour "January in the valley" (MAP-022, MAP-025, MAP-047), from Tourism Kelowna's newsletter of 1 January 2027 |
-| Status | active |
+| Status | ready for validation |
 | Branch | `claude/bold-turing-e3ksdi` |
 | Owner | the session `session_01VtiR9NhubtcdV7jrruCmCz` |
 | Owns | none |
@@ -17,12 +17,12 @@
 | Agreed shared files | none |
 | Modifies | `cities/kelowna/places/` `cities/kelowna/static/city/tours/tours.json` `cities/kelowna/registry/sources.json` `cities/kelowna/DATA_SOURCES.md` `cities/kelowna/tests/` `docs/LANDMARK-SOURCES.md` `docs/KELOWNA.md` `docs/PRODUCT-BACKLOG.md` `docs/WORK-QUEUE.md` `docs/changes/` |
 | Depends on | nothing |
-| Tests | none yet |
-| Next action | find where each of the four stands, from an open source |
-| Stopped at | not yet |
-| Done | nothing yet |
-| Not done | all of it |
-| Reviewed | none yet |
+| Tests | 1 January 2027: `npm run typecheck`, `CITY=kelowna npm test` (1,768 passed, 68 skipped) and `CITY=kelowna npm run build`, all without errors. Eight stops and four cards looked at on a local build with the released map, at 1400 by 900 and 390 by 844. Boston not run: no shared code changed |
+| Next action | the user reads the pull request and merges it, or says what to change |
+| Stopped at | `5d8bd54` and the corrections after it, on `claude/bold-turing-e3ksdi` |
+| Done | four cards; the tour `january`, 8 stops; tests, sources and documents |
+| Not done | the place of the lodge of Sovereign Lake: no open record of it was found, so the mark is at the car park and the card says so. The sites of Kelowna Nordic, Sovereign Lake and the theatre could not be opened from here. What is on, saunas and restaurants: left out on purpose |
+| Reviewed | 1 January 2027, by an agent that did not build it: every sentence against its page. Seven points, all put right: length, drops and signal at Myra Canyon, winter tires for both ski hills, two phrases too near the source, two figures without their source, one record, the line on age |
 | Defects | none known |
 | Decisions | none |
-| Ready to integrate | no: not built |
+| Ready to integrate | yes, by the user |

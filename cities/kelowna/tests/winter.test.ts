@@ -27,5 +27,5 @@ it('each stop of January leads to a place with a card, or to marks it switches o
   expect([toLat(0), toLon(0)]).toEqual([CITY.center.lat, CITY.center.lon]);
 });
 it('names no dated event, which would stand there long after it is over, and keeps the word on drinking and driving', () => {
-  const said = tour.stops.map((s) => s.t).join(' '); expect(said).not.toMatch(/festival|\b20\d\d\b|January \d/i); expect(tour.stops.find((s) => s.l?.includes('wineries'))!.t).toMatch(/drinking and driving\. In BC you must be 19 or older/);
+  const said = tour.stops.map((s) => s.t).join(' '); expect(said).not.toMatch(/festival|\b20\d\d\b|January \d/i); expect(tour.stops.find((s) => s.l?.includes('wineries'))!.t).toMatch(/drinking and driving\. You must be 19 or older/);
 });

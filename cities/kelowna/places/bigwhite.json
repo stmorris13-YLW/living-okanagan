@@ -11,6 +11,6 @@
     ["From the lake to Big White", {"x": 15000, "z": 7500, "dist": 76000, "az": 112, "tilt": 26}]
   ],
   "landmarks": [
-    {"name": "Kelowna Nordic", "kind": "Cross-country ski trails", "at": [23425, -11948], "km": 5, "about": "Trails for cross-country skiing and snowshoeing in the forest by McCulloch Road, looked after by the Kelowna Nordic Ski and Snowshoe Club. The Province's list of recreation sites has about 75 km of groomed ski trails, nearly 70 km for snowshoes, and cabins to warm up in. They start at 1,268 m. There is a fee, and dogs may only go on the trails marked for them.", "link": ["Tourism Kelowna", "https://www.tourismkelowna.com/experiences/active-outdoors/winter-activities/nordic-skiing/"]}
+    {"name": "Kelowna Nordic", "kind": "Cross-country ski trails", "at": [23425, -11948], "km": 5, "about": "Trails for cross-country skiing and snowshoeing in the forest by McCulloch Road, looked after by the Kelowna Nordic Ski and Snowshoe Club. Tourism Kelowna counts 75 km groomed for skis. The Province's list of recreation sites adds nearly 70 km for snowshoes, and heated cabins. The trails start at 1,268 m. There is a fee, and dogs may only go on the trails marked for them.", "link": ["Tourism Kelowna", "https://www.tourismkelowna.com/experiences/active-outdoors/winter-activities/nordic-skiing/"]}
   ]
 }
