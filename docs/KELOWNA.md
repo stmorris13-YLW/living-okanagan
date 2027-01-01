@@ -168,9 +168,10 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
   Kelowna's: there are no water mains in it for Rutland or Black Mountain and few for Glenmore, where other utilities supply the water.
 - **The tours** are in `static/city/tours/tours.json`. The figures in the wildfire tour have to match `burned.json`: `npm test` checks. The
   text leaves out the homes that were lost, by choice. The Rail Trail's flies along a line of its own, which `bake/railtrail.py` makes.
-- **The three tours for visitors** (`first-look`, `wine-country`, `ale-trail`) are written from the pages of the visitor offices, which each stop names. Read those
+- **The four tours for visitors** (`first-look`, `wine-country`, `ale-trail`, `january`) are written from the pages of the visitor offices, which each stop names. Read those
   pages again before each season, and change `read`. They describe routes and pick out no business, copy nothing, and give no hours, prices or directions; those for
   wine and ale ask for a ride without drinking and driving and give the age, 19. `tests/visitors.test.ts` holds them to it. Which tours someone new is offered is `first` in `city.json`.
+  `january` names no dated event and says nothing that ends with one winter; `tests/winter.test.ts` holds it and its four places to that.
 - **The piece of the Rail Trail that is not open**, 2.6 km south from Beaver Lake Road, was still so in August 2026. When it opens, take it out in
   three places and run both scripts again: `"shut"` in `outdoors.json` (`tools/bake/outdoors.py`), the gap in `bake/railtrail.py`, and what the
   tour and the cards in `places/railtrail.json` say of it.

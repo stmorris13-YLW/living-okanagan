@@ -25,6 +25,8 @@
     {"name": "City Park", "kind": "Park", "at": [-420, -430], "km": 4.0, "link": ["City of Kelowna, open data", "https://opendata.kelowna.ca/"]},
     {"name": "Hot Sands Beach", "kind": "Beach", "at": [-549, -482], "km": 2.0, "link": ["Okanagan Family Fun", "https://okanaganfamilyfun.com/business/kelowna-city-park/"]},
     {"name": "City Park Water Park", "kind": "Splash pad", "shape": "partly", "at": [-450, -292], "km": 1.2, "about": "The spray features are representative: nobody publishes where each one stands.", "link": ["Okanagan Family Fun", "https://okanaganfamilyfun.com/business/city-park-water-park/"]},
-    {"name": "City Park playground", "kind": "Playground", "shape": "partly", "at": [-509, -387], "km": 1.0, "about": "The play equipment is representative.", "link": ["Okanagan Family Fun", "https://okanaganfamilyfun.com/business/kelowna-city-park/"]}
+    {"name": "City Park playground", "kind": "Playground", "shape": "partly", "at": [-509, -387], "km": 1.0, "about": "The play equipment is representative.", "link": ["Okanagan Family Fun", "https://okanaganfamilyfun.com/business/kelowna-city-park/"]},
+    {"name": "Kelowna Community Theatre", "kind": "Theatre", "at": [36, 248], "km": 1.2, "about": "A stage in the Cultural District for concerts, plays and dance recitals. What is on is in the theatre's own calendar.", "link": ["Tourism Kelowna", "https://www.tourismkelowna.com/experiences/arts-entertainment/cultural-district/"]},
+    {"name": "Kelowna Visitor Centre", "kind": "Visitor centre", "at": [-122, 33], "km": 1.2, "about": "Tourism Kelowna's office downtown, with maps, tips, and help with booking a place to stay or a tour. The way in is level and the front doors open without a touch. It has no parking of its own: that is on the streets and in the parkades nearby.", "link": ["Tourism Kelowna", "https://www.tourismkelowna.com/contact/visitor-centre/"]}
   ]
 }
