@@ -22,7 +22,7 @@
 | Stopped at | `40392c9` |
 | Done | four cards; the tour `january`, 8 stops; tests, sources and documents |
 | Not done | the place of the lodge of Sovereign Lake: no open record of it was found, so the mark is at the car park and the card says so. The sites of Kelowna Nordic, Sovereign Lake and the theatre could not be opened from here. What is on, saunas and restaurants: left out on purpose |
-| Reviewed | `c7f1e96`, by second-agent: two sentences and two small points open, each then changed as it proposed. It had read every sentence against its page at `5d8bd54` and found seven things, put right: the length and height of Myra Canyon, winter tires for both ski hills, two phrases too near their source, two figures without theirs, one record, the line on age |
+| Reviewed | `40392c9`, by second-agent: nothing open. It had read every sentence against its page at `5d8bd54` and `c7f1e96`; what it found there was put right: the length and height of Myra Canyon, winter tires for both ski hills, two phrases too near their source, two figures without theirs, one record, the line on age, which trails are lit at Telemark |
 | Defects | none known |
 | Decisions | none |
 | Ready to integrate | yes, by the user |
