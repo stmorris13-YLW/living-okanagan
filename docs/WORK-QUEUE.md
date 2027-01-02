@@ -141,10 +141,10 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q130 | Cycling sources for Vernon, Penticton and West Kelowna | MAP-020 | assessment | complete | authorised by the user, 30 December 2026: the sources for Q115 to Q117, all three at once: terms read, lines counted by kind; a document only; branch `claude/dazzling-lovelace-maw112` | nothing |
 | Q131 | The west shore on surveyed ground | MAP-058 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes; a map release to be built |
 | Q132 | Heights of buildings from the survey, a trial in Penticton | MAP-011 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes |
-| Q133 | Penticton's own street trees | MAP-040 | implementation | review | authorised by the user, 1 January 2027: asked which map work should go out with the bridge, "Add 133 and 136 please"; no merge; branch `claude/eager-hopper-jhrsg9` | the map release |
+| Q133 | Penticton's own street trees | MAP-040 | implementation | merged | authorised by the user, 1 January 2027: asked which map work should go out with the bridge, "Add 133 and 136 please"; no merge; branch `claude/eager-hopper-jhrsg9` | the release of the map, then the user's word on whether it does what they asked |
 | Q134 | Names for the sights of Vernon and Penticton | MAP-022 | implementation | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes, and their agreement to the list |
 | Q135 | Recognisable buildings downtown | MAP-065 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes |
-| Q136 | Beaches: docks, launches and three old faults | MAP-018 | implementation | review | authorised by the user, 1 January 2027: asked which map work should go out with the bridge, "Add 133 and 136 please"; no merge; branch `claude/eager-hopper-jhrsg9` | the map release |
+| Q136 | Beaches: docks, launches and three old faults | MAP-018 | implementation | merged | authorised by the user, 1 January 2027: asked which map work should go out with the bridge, "Add 133 and 136 please"; no merge; branch `claude/eager-hopper-jhrsg9` | the release of the map, then the user's word on whether it does what they asked |
 | Q137 | Courts, trails, docks and close models looked at on screen | MAP-019, MAP-021 | assessment | proposed | none. What was left of WS-COURTS, WS-MIDTOWN and WS-MISSION when the user closed them, 30 December 2026 | the user's yes |
 | Q138 | Kettle Valley: the ground through its streets | MAP-012 | assessment | proposed | none. What was left of WS-KETTLE when the user closed it, 30 December 2026 | the user's yes |
 | Q139 | BC Transit's timetable made anew | MAP-035 | implementation | proposed | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun | mid-April 2027, and the user's yes |
@@ -2734,12 +2734,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-BRIDGE |
 | Before starting | fetch; its fields and dates have not been looked at |
 | Mode | implementation |
-| State | review |
+| State | merged |
 | Readiness | its list is read and its licence settled |
 | Authorisation | authorised by the user, 1 January 2027: asked which map work should go out with the bridge, "Add 133 and 136 please"; no merge; branch `claude/eager-hopper-jhrsg9` |
 | Accepted when | the count by area, before and after; no tree twice |
 | Handover | the entry of WS-BRIDGE |
-| Result | about 8,200 of the 8,785 trees that stand on the list. Mapped trees in and round the town, on the released map and on a trial bake: 832 before, 8,424 after, none within a metre of another. By area: Penticton 437 to 2,397, Redlands 11 to 1,356, South Penticton 0 to 1,221, Wiltse 6 to 629, Poplar Grove 0 to 484, Uplands 6 to 393, the airport 0 to 248, West Bench 56 to 215. Built, and waits for its map release. A press on one does not tell its kind: that is not built |
+| Result | on main since 2 January 2027 (pull request 125, `d97efee`), which the user merged; drawn with the map `b09792fd81`. About 8,200 of the 8,785 trees that stand on the list. Mapped trees in and round the town, on the map before and on a trial bake: 832 before, 8,424 after, none within a metre of another. By area: Penticton 437 to 2,397, Redlands 11 to 1,356, South Penticton 0 to 1,221, Wiltse 6 to 629, Poplar Grove 0 to 484, Uplands 6 to 393, the airport 0 to 248, West Bench 56 to 215. A press on one does not tell its kind: that is not built |
 
 ### Q134
 
@@ -2789,12 +2789,12 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Workstreams | WS-BRIDGE |
 | Before starting | look at the released map first: later releases changed the shore |
 | Mode | implementation |
-| State | review |
+| State | merged |
 | Readiness | each fault looked at on the released map |
 | Authorisation | authorised by the user, 1 January 2027: asked which map work should go out with the bridge, "Add 133 and 136 please"; no merge; branch `claude/eager-hopper-jhrsg9` |
 | Accepted when | each fault shown as gone or as still there, with a picture |
 | Handover | the entry of WS-BRIDGE |
-| Result | two faults are gone; trees in the lake were still there and are mended for the next map: [the shore check](SHORE-CHECK.md), which also lists the docks and launches that are missing. Cards for three launches in Kelowna are not built: they wait for a yes |
+| Result | on main since 2 January 2027 (pull request 125, `d97efee`), which the user merged; drawn with the map `b09792fd81`. Two faults are gone; trees in the lake were still there and are mended: [the shore check](SHORE-CHECK.md), which also lists the docks and launches that are missing. Cards for three launches in Kelowna are not built: they wait for a yes |
 
 ### Q137
 

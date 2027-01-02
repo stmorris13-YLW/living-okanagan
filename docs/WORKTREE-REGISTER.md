@@ -35,7 +35,7 @@ These count only as they stand on `main`. A branch cannot give itself a role.
 | Role | Who |
 |---|---|
 | Integration owner | nobody, since 29 December 2026. WS-SILVERSTAR had it last, for the release of 26 December, which is done. The user names the next one when there is something to join. Merging to main stays with the user, on GitHub |
-| Map-release owner | `WS-BRIDGE`, for one release: the William R. Bennett Bridge, Penticton's own trees (Q133) and the shore at the beaches (Q136), by the user's yes of 1 January 2027; nobody again once it is live. The user names the next one for one release at a time. Each release still needs the user's yes, and only the user merges it to main |
+| Map-release owner | nobody, since 2 January 2027. WS-BRIDGE had it last, for the William R. Bennett Bridge, Penticton's own trees and the shore at the beaches, live with the map `b09792fd81`. The user names the next one for one release at a time. Each release still needs the user's yes, and only the user merges it to main |
 
 To give a role to a workstream, begin the row with its ID in backticks. With nobody in it, begin with the word: the hooks then let no session join branches or change the released map. Only what the row begins with counts; a map or a workstream named later in it, as above, holds nothing.
 

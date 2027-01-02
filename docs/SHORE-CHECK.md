@@ -1,16 +1,16 @@
 # The shore where people swim: three old faults, docks and launches
 
-For Q136 ([MAP-018](PRODUCT-BACKLOG.md)). Looked at on 2 January 2027 (UTC), on the released map `bf6e420a76`. The faults were written down on 24 December 2026, on a trial of the beaches that was not finished (`b88eac2`).
+For Q136 ([MAP-018](PRODUCT-BACKLOG.md)). Looked at on 2 January 2027 (UTC), on the map that was live then, `bf6e420a76`. The faults were written down on 24 December 2026, on a trial of the beaches that was not finished (`b88eac2`).
 
-| Fault of 24 December 2026 | On the released map | What was done |
+| Fault of 24 December 2026 | On that map | What was done |
 |---|---|---|
 | A strip of water without shallows at City Park and Gyro | **gone**. Of 142,200 m² of sand drawn under the water of Okanagan Lake, 39 m² have no clear water over them, in one spot by the mouth of Mission Creek | nothing |
 | Gyro's lawn olive | **gone**: it is the green of the other lawns | nothing |
-| Trees standing in the lake | **still there, and less**: under a full lake 45 mapped trees stood up to 0.5 m in the water, and up to 1 m at Okanagan Landing | mended for the next map: see below |
+| Trees standing in the lake | **still there, and less**: under a full lake 45 mapped trees stood up to 0.5 m in the water, and up to 1 m at Okanagan Landing | mended with the map `b09792fd81`: see below |
 
 One thing of the same kind was seen on the way: at the north end of Kinsmen Park, where the shore turns from sand to a low wall, the clear water over the shallows ends on a straight edge. It is how the map draws a walled shore, and was left.
 
-![City Park and Gyro on the released map, and trees at Okanagan Landing and Kinsmen Park before and after](media/shore-check.jpg)
+![City Park and Gyro on that map, and trees at Okanagan Landing and Kinsmen Park before and after](media/shore-check.jpg)
 
 The pictures are of the whole map, drawn on a build of our own. Where nobody has mapped a tree's kind, its shape is chance, so some look different before and after.
 

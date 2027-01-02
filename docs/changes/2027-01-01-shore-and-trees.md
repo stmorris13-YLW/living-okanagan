@@ -1,6 +1,7 @@
-# Penticton's trees, and trees that stood in the lake (1 January 2027, with the next map)
+# Penticton's trees, and trees that stood in the lake (1 January 2027, with the map `b09792fd81`)
 
 - **Penticton has its own trees.** About 8,200 street and park trees from the City's list take the place of the few hundred that OpenStreetMap has there, each of its kind and as tall as the City writes it down. One in four has no size in the list: it is drawn only where the laser survey of 2018 saw something stand. Trees on a reserve, or within 60 m of one, are left out.
 - **No mapped tree by a beach stands in the water any more, even at a full lake.** Of those on the map, 45 did: the ground under them was up to half a metre too low, and up to a metre at Okanagan Landing. It is lifted there, and round new trees of Penticton that would have stood so; at some of them the water's edge moves by a few metres. Mapped trees more than a metre out in the water or inside a building are left out.
+- **The new year shows**: about 1,050 street trees of Kettle Valley, whose heights come from the laser survey of 2018, are drawn up to 0.3 m taller, for one more year's growth, and their cards say the same height.
 - **Two older faults of the beaches are gone**, and were looked for: the strip of water without shallows, and the olive lawn at Gyro. [What was found](../SHORE-CHECK.md), with the docks and boat launches that the map lacks.
 - **Engine, for any city with `"beaches"`:** the lifted ground and the trees left out are for every such city. Others are baked as before.
