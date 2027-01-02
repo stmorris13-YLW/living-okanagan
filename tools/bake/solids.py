@@ -150,6 +150,46 @@ def joint_height(ground, levels, ground_road):
     if ground_road: return float(ground)
     return float(ground) + max(levels) * LEVEL if levels else None
 
+# ---------------------------------------------------------------------------------------------------- bridges whose shape is known
+# bake.json "decks": [{"name", "line": [[x, n], [x, n]], "reach", "middle", "half", "heights": [[metres along the line, metres above the water]], "banks": [[from, to, half width]]}]
+# A bridge that somebody has measured is laid as high as it is, where any other gets a gentle arch. Everything on a bridge within "reach" metres of the line
+# from its one end to the other is that bridge: both its roadways and the path beside them. "middle" is how far left of the line the middle of the deck is, and "half" half its width.
+MEET = 60.0      # metres over which a deck comes to the height of the ground it ends on
+class Deck:
+    def __init__(d, said, water):
+        d.a, b = np.asarray(said['line'], float); d.long = float(np.hypot(*(b - d.a))); d.u = (b - d.a) / d.long; d.v = np.array([-d.u[1], d.u[0]])
+        d.name, d.water, d.reach, d.middle = said['name'], float(water), float(said.get('reach', 15)), float(said.get('middle', 0)); d.half = float(said.get('half', d.reach)); d.S, d.Z = np.asarray(said['heights'], float).T; d.banks, d.off = said.get('banks', []), (0.0, 0.0)
+        if (np.diff(d.S) <= 0).any(): raise SystemExit(f'bake.json "decks": the heights of {d.name} do not follow one another')
+    def along(d, x, n):
+        """how far along the line a place is, and how far left of it"""
+        x, n = np.asarray(x, float) - d.a[0], np.asarray(n, float) - d.a[1]; return x * d.u[0] + n * d.u[1], x * d.v[0] + n * d.v[1]
+    def has(d, line):
+        """is a road on this bridge? Both its ends and its middle are by the line"""
+        c = np.array([line.interpolate(t, normalized=True).coords[0][:2] for t in (0, .5, 1)]); s, o = d.along(c[:, 0], c[:, 1]); return bool((np.abs(o) <= d.reach).all() and (s > -d.reach).all() and (s < d.long + d.reach).all())
+    def meet(d, height):
+        """come down, or up, to the ground at both ends"""
+        e = [d.a + d.u * s + d.v * d.middle for s in (0, d.long)]; d.off = tuple(float(height(np.array([q[0]]), np.array([q[1]]))[0]) - d.water - float(np.interp(s, d.S, d.Z)) for q, s in zip(e, (0, d.long))); return d
+    def above(d, s):
+        """how high the deck is above the water, `s` metres along it"""
+        s = np.asarray(s, float); m = min(MEET, d.long); f = lambda t: (1 - np.clip(t / m, 0, 1)) ** 2 * (1 + 2 * np.clip(t / m, 0, 1)); return np.interp(s, d.S, d.Z) + d.off[0] * f(s) + d.off[1] * f(d.long - s)
+    def at(d, x, n): return d.water + d.above(d.along(x, n)[0])
+    def meta(d):
+        """what the page is told of it (web/src/engine/decks.ts)"""
+        e = np.arange(0, min(MEET, d.long / 2) + 1, 5.0); s = np.unique(np.concatenate([e, d.long - e, d.S[(d.S > 0) & (d.S < d.long)]]));      # where it bends to meet the ground, close enough for the page to draw straight lines between
+        return dict(line=[[round(float(v), 2) for v in q] for q in (d.a, d.a + d.u * d.long)], middle=d.middle, half=d.half, heights=[[round(float(a), 1), round(float(b), 2)] for a, b in zip(s, d.water + d.above(s))])
+    def banked(d, x, n, ground):
+        """the ground with the banks the road climbs to the bridge on, where the ground the map has is too low for it. A bank falls away over twice its half width"""
+        s, o = d.along(x, n); z = d.water + np.interp(s, d.S, d.Z)
+        for a, b, w in d.banks: t = np.clip((np.abs(o - d.middle) - w) / w, 0, 1); ground = ground + np.maximum(z - ground, 0) * np.where((s >= a) & (s <= b), 1 - t * t * (3 - 2 * t), 0.0)
+        return ground
+    def site(d, by=0.0):
+        """where those banks are, and `by` metres round them"""
+        from shapely.geometry import Polygon
+        at = lambda s, o: d.a + d.u * s + d.v * (d.middle + o); return shapely.union_all([Polygon([at(a - by, -2 * w - by), at(b + by, -2 * w - by), at(b + by, 2 * w + by), at(a - by, 2 * w + by)]) for a, b, w in d.banks] or [Polygon()])
+    def stretches(d, p, inside):
+        """[(first, last)] of the points of a road on it that a tile draws: a page leaves out a tile it does not see, with all that is in it, so a long bridge is cut where the tiles meet. `inside`: is the middle between each two points in this tile?"""
+        m = inside((p[1:] + p[:-1]) / 2); e = np.flatnonzero(np.diff(np.concatenate([[0], m.astype(int), [0]]))); return list(zip(e[::2].tolist(), e[1::2].tolist()))
+
 # ---------------------------------------------------------------------------------------------------- landmark models
 def residual(footprint, model):
     """what of a building a hand-built model (x, n, radius, outline) does not cover, if enough to keep, else None"""

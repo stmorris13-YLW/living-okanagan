@@ -9,7 +9,7 @@ Words used here: **tested** means that the data was fetched and counted for this
 1. **A press on a City tree can tell what it is.** 24,544 of the 24,564 trees on the City's list are drawn within 10 cm of where the list has them. The index is 118 kB compressed, to be fetched in pieces when asked for. No map release is needed.
 2. **A canopy figure by neighbourhood can be made, and only roughly.** The trial gives 14% for Downtown and 26% for Wilden, as in 2018. For the areas together the error is about 5 points either way; for one alone it may be more.
 3. **It must not be read as exact, nor as today's.** The best survey is from 2018. No source here can tell change.
-4. **Outside Kelowna one list of trees is known, Penticton's.** It could not be opened today.
+4. **Outside Kelowna one list of trees is known, Penticton's.** It could not be opened today. *(Opened on 2 January 2027 and built for the next map: Q133.)*
 
 ## The City of Kelowna's list
 

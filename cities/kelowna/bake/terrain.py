@@ -52,15 +52,15 @@ def surveyed(key='lidar'):
     areas = {f['properties']['name']: f['geometry'] for f in json.load(open(os.path.join(CITY, 'areas.geojson'), encoding='utf8'))['features']}
     return [(n, shapely.geometry.shape(areas[n])) for n in names]
 
-def standing(geo, lon, lat, reach=2):
+def standing(geo, lon, lat, reach=2, areas=None):
     """how high whatever stands at each of these places stood when the survey was flown, the highest within `reach` metres; nan where
-    it was not surveyed"""
+    it was not surveyed. `areas` are [(name, outline in lon/lat)] to look in, in place of bake.json "lidar" and its neighbourhoods"""
     import rasterio, shapely
     from rasterio.warp import transform, transform_bounds
     from rasterio.windows import Window, from_bounds
     from scipy import ndimage
     lon, lat = np.asarray(lon, float), np.asarray(lat, float); out = np.full(len(lon), np.nan)
-    for name, area in surveyed():
+    for name, area in surveyed() if areas is None else areas:
         path = os.path.join(geo, 'misc', 'standing_' + name.lower().replace(' ', '_') + '.npz')
         if not os.path.exists(path):
             got = {}

@@ -456,6 +456,33 @@
   "auth": "none",
   "pricing": "free",
   "observedLatency": null,
+  "class": "static",
+  "status": "baked",
+  "shows": ["trees"],
+  "basis": "recorded",
+  "asOf": "2027-01-01",
+  "credit": "Contains information licensed under the Open Government Licence – City of Penticton",
+  "id": "penticton-trees",
+  "name": "City owned trees of Penticton",
+  "provider": "City of Penticton",
+  "docs": "https://www.arcgis.com/home/item.html?id=e0905b0677bf4b468b57fb52d2d725db",
+  "endpoint": "https://services1.arcgis.com/ZMQyarkhNAnn8lip/arcgis/rest/services/Parks_PRD/FeatureServer/1355",
+  "dataType": "points, read by page",
+  "coverage": "the City of Penticton",
+  "rateLimit": "not published; read once for a bake",
+  "updateFrequency": "not stated; last changed on 1 January 2027",
+  "license": "Open Government Licence - City of Penticton, https://www.penticton.ca/sites/default/files/docs/our-community/maps-gis/2020-07-02-PDF-Open%20Data%20Government%20Licence.pdf",
+  "tested": {
+   "at": "2027-01-02",
+   "result": "HTTP 200: 9,684 records, of them 8,785 trees that stand; about 8,200 are drawn"
+  },
+  "limitations": "One tree in four has no size in the list: it is drawn only where the laser survey of 2018 saw something stand, as tall as that and what it has grown since. Trees on a reserve, or within 60 m of one, more than a metre out in the water or inside a building, are left out. Trees in private gardens are mostly not in the list."
+ },
+ {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
   "class": "historical",
   "status": "baked",
   "shows": ["trees", "cover"],
@@ -713,7 +740,36 @@
    "result": "the ship 40 m long with her roof 5.5 m over the water; two lift towers 8 m over the water; the bell tower 32 m; the chalet 8.3 m"
   },
   "limitations": "Nothing built after 2018 is in it: not Julia's Junction, nor the city hall. A point is a metre: windows, rails and colours are our own reading."
+ }, {
+  "category": "Geodata",
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "class": "historical",
+  "status": "baked",
+  "shows": [
+   "landmarks"
+  ],
+  "basis": "recorded",
+  "asOf": "2018",
+  "credit": "Contains information licensed under the Open Government Licence – Canada",
+  "id": "bridge-laser-survey",
+  "name": "The William R. Bennett Bridge measured by laser (federal elevation mosaic, flown 2018)",
+  "provider": "Natural Resources Canada, HRDEM Mosaic",
+  "docs": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
+  "endpoint": "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/",
+  "dataType": "the top of what stands there, a point a metre: how high the deck is every 20 m along it, and how wide, written into cities/kelowna/bake.json (\"decks\")",
+  "coverage": "the bridge, the first 130 m of bank on the Kelowna side and the last 40 m of the one in the west",
+  "rateLimit": "none published; read once",
+  "updateFrequency": "rarely; flown in 2018",
+  "license": "Open Government Licence – Canada",
+  "tested": {
+   "at": "2027-01-01",
+   "result": "1,065 m; 22.0 m over the water at the top, 2.7 m on the pontoons, 6.8 m at the Kelowna shore; 26 m wide"
+  },
+  "limitations": "It sees the deck and nothing under it. Further west the bank comes down to this map's own ground, up to 4 m lower than the survey has it, so that nothing changes near the Tsinstikeptum reserve. The number and length of the pontoons and the lanes are from Wikipedia (CC BY-SA 4.0). Where piers, columns and lamps stand is reckoned from the photograph on the card, to a few metres; girders and colours are our own reading."
  },
+
  {
   "category": "Geodata",
   "auth": "none",
