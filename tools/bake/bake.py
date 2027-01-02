@@ -102,8 +102,12 @@ if KEEP is not None: land10 += (was - land10) * KEEP; log('ground kept at the he
 gx = GX0 + np.arange(GW) * CELL; gn = GN0 + np.arange(GH) * CELL
 HG = ndimage.map_coordinates(land10, np.meshgrid((N_END - gn) / 10 - .5, (gx - GX0) / 10 - .5, indexing='ij'), order=1, mode='nearest').astype('f4')
 DECKS = [Deck(d, LAKE_LEVEL or 0.0) for d in BAKE.get('decks', [])]      # bridges whose shape is known (solids.Deck), and the banks their roads climb on
-for d_ in DECKS: HG = d_.banked(*np.meshgrid(gx, gn), HG).astype('f4')
-HG = np.round(HG * Q) / Q
+BANK = -np.round(HG * Q) / Q
+def banked(x, n, z):
+    for d in DECKS: z = d.banked(x, n, z)
+    return z
+HG = banked(*np.meshgrid(gx, gn), HG).astype('f4')
+HG = np.round(HG * Q) / Q; BANK += HG      # how much of the map's grid is such a bank
 def bil(G, x, n):
     fx = np.clip((np.asarray(x) - GX0) / CELL, 0, GW - 1.001); fn = np.clip((np.asarray(n) - GN0) / CELL, 0, GH - 1.001)
     i, j = fx.astype(int), fn.astype(int); a, b = fx - i, fn - j
@@ -176,8 +180,9 @@ if BAKE.get('beaches') and LAKE_LEVEL is not None and ocean:
         for p in beach.polygons(q):
             if p.area > 25: L['area'].append((p, 'beach', n, 'shingle' if kind else '')); (stony_ if kind else soft_).append(p)
     lines_ = lambda boxes: [(to_local(g), e) for g, e in hs_.CONTOURS(GEO, [tuple(float(v) for v in (*inv(b[0], b[1]), *inv(b[2], b[3]))) for b in boxes])] if hasattr(hs_, 'CONTOURS') else []
-    sands_ = soft_ + stony_; STONES = STRtree(stony_); SHORE = beach.Fine(sands_, big_ocean, lake_at if POOL else LAKE_LEVEL, lines_, HG, GX0, GN0, CELL, coarse)
+    sands_ = soft_ + stony_; STONES = STRtree(stony_); SHORE = beach.Fine(sands_, big_ocean, lake_at if POOL else LAKE_LEVEL, lines_, HG, GX0, GN0, CELL, (lambda x, n: coarse(x, n) - bil(BANK, x, n)) if DECKS else coarse)
     for g, known_ in mine('WALLED'): SHORE.stand(g, big_ocean, known_)
+    if DECKS: SHORE.raised(shapely.union_all([d.site(CELL) for d in DECKS]), banked, coarse)
     bed_ = [beach.under(soft_, big_ocean), beach.under(stony_, big_ocean)]; BEDS = [(p, k) for k, g in enumerate((bed_[0], shapely.difference(bed_[1], bed_[0]))) for p in beach.polygons(g)]
     firm_ = [g for g, c, _, _ in L['area'] if c in ('scrub', 'wetland', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'turf', 'playground', 'pool', *GOLF[1:])]; fm_ = STRtree(firm_)      # what the sand between a beach and the water does not cover
     GAPS = [(p, k) for k, l in enumerate((soft_, stony_)) for q in l for p in beach.polygons(beach.joined(q, big_ocean, [firm_[i] for i in fm_.query(q.buffer(10), predicate='intersects')]))]; bd_tree, gp_tree = STRtree([b[0] for b in BEDS]), STRtree([b[0] for b in GAPS])

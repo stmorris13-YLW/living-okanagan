@@ -162,6 +162,16 @@ class Fine:
                     q = shapely.points(*np.meshgrid(s.x0 + i * s.c + g, s.n0 + j * s.c + g)); d = shapely.distance(q, land); t = smooth((shapely.distance(q, s.sand) - d - 2) / (ENDS - 2)) * (1 - smooth((d - RUN) / FADE))
                     if t.any(): s.bed_[k] = np.round((s.bed_[k] - SINK * t) * 16) / 16
         s.z, s.bed_ = np.array(s.z), np.array(s.bed_); s.zone = shapely.union(s.zone, land.buffer(FADE)); s.stood = shapely.union(s.stood, land)
+    def raised(s, site, by, ground):
+        """ground that is built up inside `site`, like the bank a bridge's road climbs on: by(x, n, ground) gives its height. It is steeper than the map's own
+        squares can hold, so every square it touches gets finer ones. `ground(x, n)` is the map's height with the bank in its grid, which is the ground of this from here on"""
+        h = s.c / K; b = site.bounds; a = np.arange(K + 1) * h; s.z, s.bed_ = list(s.z), list(s.bed_)
+        for j in range(max(0, math.floor((b[1] - s.n0) / s.c)), min(s.at.shape[0], math.floor((b[3] - s.n0) / s.c) + 1)):
+            for i in range(max(0, math.floor((b[0] - s.x0) / s.c)), min(s.at.shape[1], math.floor((b[2] - s.x0) / s.c) + 1)):
+                x, n = np.meshgrid(s.x0 + i * s.c + a, s.n0 + j * s.c + a); k = s.at[j, i]; z, bed = (s.z[k], s.bed_[k]) if k >= 0 else [np.round(s.coarse(x, n) * 16) / 16] * 2; up = [np.round(by(x, n, v) * 16) / 16 for v in (z, bed)]
+                if k >= 0: s.z[k], s.bed_[k] = up
+                elif (up[0] != z).any() or (np.abs(ground(x, n) - z) > 1 / 16).any(): s.at[j, i] = len(s.z); s.z.append(up[0]); s.bed_.append(up[1])
+        s.z, s.bed_ = (np.array(v).reshape(-1, K + 1, K + 1) for v in (s.z, s.bed_)); s.zone = shapely.union(s.zone, site); s.ground = ground
     def bed(s, x, n): return s(x, n, s.bed_)
     def cut(s, a, b, parts=0):
         """the edges a to b, cut wherever the ground bends under them: on the lines of the map's squares, and in finer ones on theirs and

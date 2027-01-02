@@ -81,7 +81,7 @@ def test_no_site_is_an_error():
 
 def test_models_follow_the_slope():
     land = lambda x, n: 500 + (np.asarray(x) + 1650) * .06 - (np.asarray(n) + 10440) * .05
-    ours = [m for m in L.MODELS if m.get('land')]; assert len(ours) >= 3
+    ours = [m for m in L.MODELS if m.get('land') and not m.get('spread')]; assert len(ours) >= 3      # a bridge meets the ground at its ends alone (test_bridge.py)
     for m in ours:
         x, n = (m['lon'] - L.LON) * L.M_LON, (m['lat'] - L.LAT) * L.M_LAT; g = float(land(x, n)); V = np.vstack([np.asarray(p[0]) for p in m['pieces'](x, n, g, land)])
         assert np.isfinite(V).all() and (V[:, 2] - land(V[:, 0], V[:, 1])).max() < 18, m['name']

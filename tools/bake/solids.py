@@ -181,6 +181,10 @@ class Deck:
         s, o = d.along(x, n); z = d.water + np.interp(s, d.S, d.Z)
         for a, b, w in d.banks: t = np.clip((np.abs(o - d.middle) - w) / w, 0, 1); ground = ground + np.maximum(z - ground, 0) * np.where((s >= a) & (s <= b), 1 - t * t * (3 - 2 * t), 0.0)
         return ground
+    def site(d, by=0.0):
+        """where those banks are, and `by` metres round them"""
+        from shapely.geometry import Polygon
+        at = lambda s, o: d.a + d.u * s + d.v * (d.middle + o); return shapely.union_all([Polygon([at(a - by, -2 * w - by), at(b + by, -2 * w - by), at(b + by, 2 * w + by), at(a - by, 2 * w + by)]) for a, b, w in d.banks] or [Polygon()])
     def stretches(d, p, inside):
         """[(first, last)] of the points of a road on it that a tile draws: a page leaves out a tile it does not see, with all that is in it, so a long bridge is cut where the tiles meet. `inside`: is the middle between each two points in this tile?"""
         m = inside((p[1:] + p[:-1]) / 2); e = np.flatnonzero(np.diff(np.concatenate([[0], m.astype(int), [0]]))); return list(zip(e[::2].tolist(), e[1::2].tolist()))
