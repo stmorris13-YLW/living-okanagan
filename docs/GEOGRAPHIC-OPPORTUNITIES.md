@@ -416,9 +416,9 @@ Not added, because an item covers it: heights outside Kelowna and close detail (
 | Region | REG-01, REG-02, REG-04, REG-05, REG-06, REG-07 |
 | Dimensions | A, B |
 | Backlog | MAP-040 |
-| On the map now | Kelowna has about 24,600 trees and 16,800 lights from its City. Elsewhere: only the trees OpenStreetMap has, and lamps spaced by rule |
+| On the map now | Kelowna has about 24,600 trees and 16,800 lights from its City, and Penticton about 8,200 trees from its own (Q133). Elsewhere: only the trees OpenStreetMap has, and lamps spaced by rule |
 | Missing or weak | The trees and lights of the other municipalities |
-| Sources and terms | City of Penticton, city-owned trees: tested by the audit, terms not read. Others: not found. Canopy height (CC BY 4.0), used on Knox Mountain, could stand in, marked as estimated |
+| Sources and terms | City of Penticton, city-owned trees: in use, under its Open Government Licence. Others: not found. Canopy height (CC BY 4.0), used on Knox Mountain, could stand in, marked as estimated |
 | Accuracy | An estimate must say so |
 | Depends on | SI-06, SI-10 |
 | May it begin | Only with the user's yes in the queue |

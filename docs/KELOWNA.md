@@ -84,7 +84,7 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
 - **The five flights** are in `static/city/flights.json`: for each view its middle, how far off, which way and how steep. On the map `ec19c44a2e` the camera
   is never less than 760 m above the ground, far above any building. After changing one, look at the whole flight.
 - **Penticton's trees** come from the City of Penticton's own list (`bake/trees.py`, which says what is left out and why). A press on one does not tell its kind yet.
-- **City trees** can be pressed on where the City of Kelowna lists them: `bake/treelist.py` joins the trees that are drawn to its inventory, in squares under `static/city/trees/`. Run it again after a map release that moves or adds trees.
+- **City trees** can be pressed on where the City of Kelowna lists them: `bake/treelist.py` joins the trees that are drawn to its inventory, in squares under `static/city/trees/`. Run it again with every map release, with the new map installed: a tree that the map does not draw gets no card.
 - **Places to stay** come from `bake/stay.py`. What was decided by hand, such as a place that closed or a wrong name, stands in `stay.json`. The page a visitor reports to, the rule on every card and the name of the second list are `stay` in `city.json`. Look through what came and went before keeping a new run.
 - **Farm stands** come from the City's licences by `bake/farms.py`, but only those named in `farms.json`, which somebody read one by one. A farm that asks to be left out goes to `leave` there. The licence does not say when a farm is open, and the card says so.
 - **The usual seasons of fruit** are the Province's, for the centre and the north of the valley. They are what is usual: never "now".
@@ -211,7 +211,7 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
   2026. When it answers, use its outlines in `bake/areas.py` and bake again. Its terms, which include an indemnity, have to be
   accepted, and the city credited.
 - **Greens, tees and bunkers for the ten courses without them.** The way to get them is to map them in OpenStreetMap, then bake again.
-- **Vernon's and Penticton's own data**: street trees, street lights and neighbourhood outlines, if the cities publish them. Until
-  then their lights and outlines are estimates and they have only the trees OpenStreetMap has.
+- **Vernon's and Penticton's own data**: street lights and neighbourhood outlines, and Vernon's street trees, if the cities publish them. Until
+  then their lights and outlines are estimates, and Vernon has only the trees OpenStreetMap has.
 - **A name for the whole valley**, now that the map is more than Kelowna.
 - **The globe.** Ask for the listing on [Living World](https://github.com/RealMithrandir/living-world/issues/new?template=city.yml).

@@ -9,7 +9,7 @@ Penticton, Naramata, Poplar Grove, West Bench, Skaha Hills and the northern part
 | Areas | 11: Penticton 1, Skaha Hills, Naramata, Redlands, Penticton, Uplands, Penticton Airport, South Penticton, West Bench, Poplar Grove, Wiltse |
 | Why these | Seven areas lie in the City of Penticton (89% or more). Naramata is in Okanagan-Similkameen E, West Bench in F. Penticton 1 is a reserve of the Penticton Indian Band, and Skaha Hills stands on it for 77% |
 | Places that are no area | Skaha Bluffs Provincial Park, Penticton 2 and Penticton 3A (reserves), Chute Lake (a locality above Naramata, in REG-08 by rule) |
-| On the map now | Views of Penticton, its airport and Naramata. No landmark card. 79 courts, 4 golf courses, 62 makers of drink, 5 campgrounds, 2 marinas, 2 water gauges, live buses, and 67 named trails that pass through |
+| On the map now | Views of Penticton, its airport and Naramata. No landmark card. 79 courts, 4 golf courses, 62 makers of drink, 5 campgrounds, 2 marinas, 2 water gauges, live buses, and 67 named trails that pass through. Since 2 January 2027 also about 8,200 street and park trees from the City's list |
 | Finished work on main | Golf courses (WS-GOLF), courts, trails, docks and marks (WS-COURTS) |
 | On other branches | none |
 | Workstreams | WS-PENTICTON has finished. WS-SKAHA built Skaha Lake's level |
@@ -44,7 +44,7 @@ Of 17,336 buildings, 73% have a default height, 25% a machine's estimate and 0% 
 
 | Dimension | Grade | Why |
 |---|---|---|
-| A — Terrain and natural geography | Present but requiring improvement | ground 1 to 2 m off; Skaha Lake at the wrong level; few street trees; 1.4 of 9.6 km of creek |
+| A — Terrain and natural geography | Present but requiring improvement | ground 1 to 2 m off; Skaha Lake at the wrong level (mended since, Q118); few street trees (mended since in Penticton, Q133); 1.4 of 9.6 km of creek |
 | B — Built environment | Incomplete | no surveyed heights, no landmark cards |
 | C — Transport and connectivity | Present but requiring improvement | streets 99% drawn; buses live. Paths, bridges and cycling were not measured |
 | D — Community and destinations | Incomplete | many marks, no cards |

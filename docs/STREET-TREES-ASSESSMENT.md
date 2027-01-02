@@ -9,7 +9,7 @@ Words used here: **tested** means that the data was fetched and counted for this
 1. **A press on a City tree can tell what it is.** 24,544 of the 24,564 trees on the City's list are drawn within 10 cm of where the list has them. The index is 118 kB compressed, to be fetched in pieces when asked for. No map release is needed.
 2. **A canopy figure by neighbourhood can be made, and only roughly.** The trial gives 14% for Downtown and 26% for Wilden, as in 2018. For the areas together the error is about 5 points either way; for one alone it may be more.
 3. **It must not be read as exact, nor as today's.** The best survey is from 2018. No source here can tell change.
-4. **Outside Kelowna one list of trees is known, Penticton's.** It could not be opened today. *(Opened on 2 January 2027 and built for the next map: Q133.)*
+4. **Outside Kelowna one list of trees is known, Penticton's.** It could not be opened today. *(Opened on 2 January 2027 and built, on the map since `b09792fd81`: Q133.)*
 
 ## The City of Kelowna's list
 
@@ -103,7 +103,7 @@ The trial's method, on the City's own outlines of those districts, gives 15% for
 
 **Yes, for the City's trees.** Trees are drawn in bulk and the drawing does not know which is which. But the list and the map share their places, so the place is the key.
 
-- **How to match.** Tested on the map release that is installed: 24,544 of the 24,564 listed trees (99.9%) have a drawn tree within 10 cm. Why the 20 others are missing was not looked into; the bake leaves out trees that would grow through a landmark's model. No drawn tree that is not on the list stands within 3 m of one that is.
+- **How to match.** Tested on the map release that is installed: 24,544 of the 24,564 listed trees (99.9%) have a drawn tree within 10 cm. The 20 others would grow through the model of a landmark, and the bake leaves such trees out *(looked into on 2 January 2027)*. *(On the map `b09792fd81` 88 are missing: it now also leaves out trees in the water or more than a metre inside a building. They have no card.)* No drawn tree that is not on the list stands within 3 m of one that is.
 - **Trees close together.** 2% have another listed tree within 1 m. The nearest is taken. In 17 pairs closer than 50 cm the two have different names: there the card names both.
 - **What the press hits.** A crown is metres wide and stands above the ground, so the point on the ground behind it may lie far from the trunk. The line of sight has to be held against the listed trees near it, each a post as tall as it is drawn.
 - **Where it stands in the order.** After marks and vehicles, and against a building by which is nearer, as a planned building is. Only close up, and only with the Trees layer on.
