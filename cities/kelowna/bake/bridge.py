@@ -3,7 +3,7 @@ this is what carries it, from the same heights: five piers at the west end, wher
 under the two slopes, and the deck straight on them in between.
 
   How high the deck is, and how wide    Natural Resources Canada, HRDEM Mosaic, the surface: a laser survey flown in 2018, a point a metre (terrain.py names it and its licence)
-  690 m of pontoons, nine, 25 m wide, three lanes west and two east, the path on the south side      Wikipedia, "William R. Bennett Bridge", read on 1 January 2027
+  690 m of pontoons, nine, 25 m wide, three lanes west and two east, the path on the south side      Wikipedia, "William R. Bennett Bridge" (CC BY-SA 4.0), read on 1 January 2027
   Where the piers, columns, lamps and the west end of the pontoons are      reckoned from the photograph on the bridge's card (photos/index.json), by laying the surveyed deck over it
 
 Measured: the deck. Reckoned, to a few metres: what stands under it. Ours alone: the girders, the thickness of things and all colours.

@@ -732,7 +732,7 @@
   "docs": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
   "endpoint": "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/",
   "dataType": "the top of what stands there, a point a metre: how high the deck is every 20 m along it, and how wide, written into cities/kelowna/bake.json (\"decks\")",
-  "coverage": "the bridge and the 100 m of bank before each end",
+  "coverage": "the bridge, the 150 m of bank on the Kelowna side and the last 40 m of the one in the west",
   "rateLimit": "none published; read once",
   "updateFrequency": "rarely; flown in 2018",
   "license": "Open Government Licence – Canada",
@@ -740,7 +740,7 @@
    "at": "2027-01-01",
    "result": "1,065 m; 22.0 m over the water at the top, 2.7 m on the pontoons, 6.8 m at the Kelowna shore; 26 m wide"
   },
-  "limitations": "It sees the deck and nothing under it. Where piers, columns and lamps stand is reckoned from the photograph on the card, to a few metres; girders and colours are our own reading."
+  "limitations": "It sees the deck and nothing under it. Further west the bank comes down to this map's own ground, up to 3.5 m lower than the survey has it, so that nothing changes near the Tsinstikeptum reserve. The number and length of the pontoons and the lanes are from Wikipedia (CC BY-SA 4.0). Where piers, columns and lamps stand is reckoned from the photograph on the card, to a few metres; girders and colours are our own reading."
  },
 
  {

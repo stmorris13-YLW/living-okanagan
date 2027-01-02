@@ -175,7 +175,8 @@ class Deck:
     def at(d, x, n): return d.water + d.above(d.along(x, n)[0])
     def meta(d):
         """what the page is told of it (web/src/engine/decks.ts)"""
-        s = np.unique(np.concatenate([[0, d.long], d.S[(d.S > 0) & (d.S < d.long)]])); return dict(line=[[round(float(v), 2) for v in q] for q in (d.a, d.a + d.u * d.long)], middle=d.middle, half=d.half, heights=[[round(float(a), 1), round(float(b), 2)] for a, b in zip(s, d.water + d.above(s))])
+        e = np.arange(0, min(MEET, d.long / 2) + 1, 5.0); s = np.unique(np.concatenate([e, d.long - e, d.S[(d.S > 0) & (d.S < d.long)]]));      # where it bends to meet the ground, close enough for the page to draw straight lines between
+        return dict(line=[[round(float(v), 2) for v in q] for q in (d.a, d.a + d.u * d.long)], middle=d.middle, half=d.half, heights=[[round(float(a), 1), round(float(b), 2)] for a, b in zip(s, d.water + d.above(s))])
     def banked(d, x, n, ground):
         """the ground with the banks the road climbs to the bridge on, where the ground the map has is too low for it. A bank falls away over twice its half width"""
         s, o = d.along(x, n); z = d.water + np.interp(s, d.S, d.Z)

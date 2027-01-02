@@ -119,7 +119,7 @@ class Fine:
     `level` is a height, or level(x, n) where the map has two lakes: each beach has that of the water before it.
     `ground(x, n)` is the map's height where part of it is known better than the grid holds it (finer.py): the beaches pass into that."""
     def __init__(s, sands, lake, level, contours, grid, gx0, gn0, cell, ground=None):
-        s.ground = ground; s.g, s.x0, s.n0, s.c = grid, gx0, gn0, cell; s.at = np.full((grid.shape[0] - 1, grid.shape[1] - 1), -1, 'i4'); s.z = []; s._own = None; s.level = level if callable(level) else lambda x, n: np.full(np.shape(x), float(level)); s.edge = shapely.union_all([shoreline(p, lake) for p in sands]) if sands else Polygon()
+        s.ground = ground; s.banks = Polygon(); s.g, s.x0, s.n0, s.c = grid, gx0, gn0, cell; s.at = np.full((grid.shape[0] - 1, grid.shape[1] - 1), -1, 'i4'); s.z = []; s._own = None; s.level = level if callable(level) else lambda x, n: np.full(np.shape(x), float(level)); s.edge = shapely.union_all([shoreline(p, lake) for p in sands]) if sands else Polygon()
         s.sand = shapely.union_all(sands) if sands else Polygon(); plain = s.edge.simplify(1.0)
         s.own = shapely.union(s.edge, s.sand)      # bake.py lays the shallows over the land within 16 m of this: a full lake may come up any of the sand, and a little way onto low ground behind it
         s.zone = shapely.union_all([p.simplify(1.0).buffer(LAND + FADE, quad_segs=4) for p in sands] + [plain.buffer(RUN + FADE, quad_segs=4)]) if sands else Polygon()
@@ -171,7 +171,7 @@ class Fine:
                 x, n = np.meshgrid(s.x0 + i * s.c + a, s.n0 + j * s.c + a); k = s.at[j, i]; z, bed = (s.z[k], s.bed_[k]) if k >= 0 else [np.round(s.coarse(x, n) * 16) / 16] * 2; up = [np.round(by(x, n, v) * 16) / 16 for v in (z, bed)]
                 if k >= 0: s.z[k], s.bed_[k] = up
                 elif (up[0] != z).any() or (np.abs(ground(x, n) - z) > 1 / 16).any(): s.at[j, i] = len(s.z); s.z.append(up[0]); s.bed_.append(up[1])
-        s.z, s.bed_ = (np.array(v).reshape(-1, K + 1, K + 1) for v in (s.z, s.bed_)); s.zone = shapely.union(s.zone, site); s.ground = ground
+        s.z, s.bed_ = (np.array(v).reshape(-1, K + 1, K + 1) for v in (s.z, s.bed_)); s.banks = site; s.ground = ground
     def bed(s, x, n): return s(x, n, s.bed_)
     def cut(s, a, b, parts=0):
         """the edges a to b, cut wherever the ground bends under them: on the lines of the map's squares, and in finer ones on theirs and
@@ -219,7 +219,7 @@ class Fine:
             out.append(shapely.box(a[~t], b[~t], a[~t] + h, b[~t] + h)); a, b = a[t], b[t]
             for tri in (((0, 0), (1, 0), (0, 1), (0, 1), (0, 0)), ((1, 0), (1, 1), (0, 1), (0, 1), (1, 0))): out.append(shapely.polygons(np.stack([np.column_stack([a + u * h, b + v * h]) for u, v in tri], 1)))
         return np.concatenate(out)
-    def close(s, g): return not s.zone.is_empty and s.zone.intersects(g)
+    def close(s, g, banks=True): return not s.zone.is_empty and s.zone.intersects(g) or banks and not s.banks.is_empty and s.banks.intersects(g)
     def lower(s, by=.45, full=.5):
         """the squares where nothing wild may be planted: the ground stands well below the map's there, by whose own grid a page plants its
         trees, or a full lake comes over it"""

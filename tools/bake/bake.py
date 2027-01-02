@@ -364,6 +364,9 @@ def densify(c, step):
     for k in range(len(d)):
         for j in range(1, n[k] + 1): out.append(c[k] + (c[k + 1] - c[k]) * (j / n[k]))
     return np.asarray(out)
+def denser(c, step, site, near):
+    """the same, and in steps of `near` where it passes through `site`: the rest of the line is as it would be without one"""
+    c = densify(c, step); by = shapely.intersects(shapely.linestrings(np.stack([c[:-1], c[1:]], 1)), site); return np.vstack([c[:1]] + [densify(c[k:k + 2], near if by[k] else step)[1:] for k in range(len(c) - 1)])
 def ribbon(mesh, c, w, mat, z, info=0, cap=True, along0=0.0, skirt=0.0, skmat=None):
     """a strip along a line, z its height at each point; or z(x, n), and both its edges lie on that ground"""
     if len(c) < 2: return
@@ -563,7 +566,8 @@ def ground_tile(tx, ty):
     if not hasland and inl.area < 1 and not crossed: return None
     fine_g = patch_at(tx, ty) is not None; cells = SHORE.squares(x0, n0, TILE, finer.STEP if fine_g else 1) if sandy else grid_cells(x0, n0, TILE, 32 * (finer.STEP if fine_g else 1)); ct = STRtree(cells)
     # over finer ground a road bends more often, and each of its edges lies on the slope
-    step = 4 if sandy else 6 if fine_g else 24; on = (lambda c: height) if fine_g else (lambda c: height(c[:, 0], c[:, 1])); lie = height if not fine_g else SHORE.over(patch_at(tx, ty).drawn) if sandy else patch_at(tx, ty).drawn; trod = lambda x, n: lie(x, n) + .2      # in open country a road or a trail bends less finely than the slope under it
+    step = 4 if sandy and SHORE.close(bx, False) else 6 if fine_g else 24; dense = (lambda c: denser(c, step, SHORE.banks, 4)) if sandy and step == 24 else (lambda c: densify(c, step));      # a bank is no beach: it makes only the roads on it finer, not all those of its tile
+    on = (lambda c: height) if fine_g else (lambda c: height(c[:, 0], c[:, 1])); lie = height if not fine_g else SHORE.over(patch_at(tx, ty).drawn) if sandy else patch_at(tx, ty).drawn; trod = lambda x, n: lie(x, n) + .2      # in open country a road or a trail bends less finely than the slope under it
     base, ov_, st, wa, sh_ = Mesh(), Mesh(), Mesh(), Mesh(), Mesh()
     cover_ = covered(land, bx)
     if QUARTERS is not None and QUARTERS.intersects(bx):      # in a detailed neighbourhood the ground nothing else covers is paved
@@ -612,7 +616,7 @@ def ground_tile(tx, ty):
     def pieces(k, lo=0.0, hi=None):
         g = ROADS[k][0]
         for p in clip_lines(g if hi is None else shapely.ops.substring(g, lo, hi), bx.buffer(0.01)):
-            c = densify(shapely.get_coordinates(p)[:, :2], step); s0 = float(shapely.line_locate_point(g, shapely.points(c[0]))); yield c, s0
+            c = dense(shapely.get_coordinates(p)[:, :2]); s0 = float(shapely.line_locate_point(g, shapely.points(c[0]))); yield c, s0
     P = {k: list(pieces(k)) for k in surf}
     if fine_g:      # across a steep slope a road's own two edges let the grass through: tar under it, on the ground itself
         tar = [shapely.linestrings(c).buffer(ROADS[k][3] / 2 - .15, cap_style='flat') for k in surf if ROADS[k][1] < 8 for c, _ in P[k] if len(c) > 1 and patch_at(tx, ty).wild(c)]
@@ -646,7 +650,7 @@ def ground_tile(tx, ty):
             for lo, hi, no in ((0, a, 128), (a, L_ - b, 0), (L_ - b, L_, 128)):
                 if hi - lo < .05: continue
                 for p in clip_lines(shapely.ops.substring(g, lo, hi), bx.buffer(.01)):
-                    c = densify(shapely.get_coordinates(p)[:, :2], step); ribbon(rd_, c, w, mat, on(c), info | 64 | no, cap=bool(no), along0=float(shapely.line_locate_point(g, shapely.points(c[0]))))
+                    c = dense(shapely.get_coordinates(p)[:, :2]); ribbon(rd_, c, w, mat, on(c), info | 64 | no, cap=bool(no), along0=float(shapely.line_locate_point(g, shapely.points(c[0]))))
             continue
         a, b = ENDS.get(k, (0, 0)); L_ = ROADS[k][0].length      # the rest of a street whose ends are down already: round only where nothing crosses it
         if L_ - a - b > .05:
@@ -654,15 +658,15 @@ def ground_tile(tx, ty):
     for k in rn_tree.query(bx.buffer(40), predicate='intersects'):
         g, kd, w = RUN[k]
         if kd == 'taxiway':
-            for p in clip_lines(g, bx): c = densify(shapely.get_coordinates(p)[:, :2], step); ribbon(ov_, c, w, MAT['taxiway'], on(c))
+            for p in clip_lines(g, bx): c = dense(shapely.get_coordinates(p)[:, :2]); ribbon(ov_, c, w, MAT['taxiway'], on(c))
     for k in rn_tree.query(bx.buffer(40), predicate='intersects'):
         g, kd, w = RUN[k]
         if kd == 'runway':
-            for p in clip_lines(g, bx): c = densify(shapely.get_coordinates(p)[:, :2], step); ribbon(ov_, c, max(w, 30), MAT['runway'], on(c), 0, cap=False, along0=float(shapely.line_locate_point(g, shapely.points(c[0]))))
+            for p in clip_lines(g, bx): c = dense(shapely.get_coordinates(p)[:, :2]); ribbon(ov_, c, max(w, 30), MAT['runway'], on(c), 0, cap=False, along0=float(shapely.line_locate_point(g, shapely.points(c[0]))))
     for k in rl_tree.query(bx, predicate='intersects'):
         g, kd, br, tn, nm, sv = RAILS[k]
         if br: continue
-        for p in clip_lines(g, bx): c = densify(shapely.get_coordinates(p)[:, :2], step); ribbon(ov_, c, 3.0, MAT['rail'], on(c), 1 if kd in ('light_rail', 'tram') else 0, cap=False, along0=float(shapely.line_locate_point(g, shapely.points(c[0]))))
+        for p in clip_lines(g, bx): c = dense(shapely.get_coordinates(p)[:, :2]); ribbon(ov_, c, 3.0, MAT['rail'], on(c), 1 if kd in ('light_rail', 'tram') else 0, cap=False, along0=float(shapely.line_locate_point(g, shapely.points(c[0]))))
     for q, col in PAINT.get((tx, ty), []): rd_.add(np.column_stack([q, height(q[:, 0], q[:, 1]), np.zeros(4)]), np.tile([MAT['paint'], 128, 0, col], (4, 1)), [0, 1, 2, 0, 2, 3])
     for tag, arr, tree in (('r', ROADS, rd_tree), ('t', RAILS, rl_tree)):
         for k in tree.query(bx, predicate='intersects'):
@@ -708,7 +712,7 @@ def far_tile(tx, ty):
         g, cl, mat, w, br, ly, one, nl, _, link, _ = ROADS[k]
         if cl > 4: continue
         for p in clip_lines(g.simplify(4), bx):
-            c = densify(shapely.get_coordinates(p)[:, :2], 125); z = coarse(c[:, 0], c[:, 1])
+            c = densify(shapely.get_coordinates(p)[:, :2], 20 if ('r', k) in TOLD else 125); z = coarse(c[:, 0], c[:, 1])
             if ('r', k) in PROF: s, pp, zz = PROF[('r', k)]; z = np.maximum(z, np.interp([shapely.line_locate_point(g, shapely.points(q)) for q in c], s, zz))
             ribbon(st if br else ov_, c, w + (2.5 if cl < 4 else 1.0), mat, z, min(nl, 15) | (16 if one else 0), cap=False)
     for k in rl_tree.query(bx, predicate='intersects'):

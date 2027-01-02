@@ -54,7 +54,7 @@ def test_a_wall_leaves_beach_bed_and_the_rest_as_they_were():
 def test_ground_that_is_built_up_has_finer_squares_and_ends_where_it_should():
     f = fine(); x, n = np.meshgrid(np.linspace(-60, 400, 231), np.linspace(-200, 200, 201)); before, bed = f(x, n), f.bed(x, n); squares = len(f.z); by = lambda x, n, z: np.where((np.abs(n) < 22) & (x > 3), np.maximum(z, 107.0), z)
     f.raised(box(0, -25, 300, 25), by, lambda x, n: np.full(np.shape(x), 103.0)); on = (np.abs(n) < 18) & (x > 8) & (x < 300); off = (np.abs(n) > 27) | (x < -2)
-    assert len(f.z) > squares and f.z.shape == f.bed_.shape and (f(x, n)[on] >= 107).all() and np.allclose(f(x, n)[off], before[off]) and np.allclose(f.bed(x, n)[off], bed[off]) and f.close(box(250, -5, 260, 5))
+    assert len(f.z) > squares and f.z.shape == f.bed_.shape and (f(x, n)[on] >= 107).all() and np.allclose(f(x, n)[off], before[off]) and np.allclose(f.bed(x, n)[off], bed[off]) and f.close(box(250, -5, 260, 5)) and not f.close(box(250, -5, 260, 5), False)      # no beach there
 def test_a_wall_follows_every_bend_of_the_ground():
     """from the cut edges alone, straight between their ends, the ground is nowhere further off than half a step of a tile's heights, a sixteenth of a metre"""
     f, _ = walled(); a, b = np.array([[.3, -320.], [.3, 58.], [140., 10.]]), np.array([[.3, 58.], [140., 10.], [77., -200.]]); p, q = f.cut(a, b)
