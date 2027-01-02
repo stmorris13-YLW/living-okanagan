@@ -21,6 +21,7 @@ ABUT = AFLOAT[0] + 12 - SPAN * 6             # the west abutment, where the bank
 BENTS = 20.5                                 # from one row of columns to the next
 WIDE, TOP, KEEL = 12.5, 2.0, -1.4            # half a pontoon's width, how far it stands out of the water, and how far down it is drawn
 LAMPS = 63.0
+LIT = np.arange(710 - LAMPS * 11, Deck(SAID, 0).long, LAMPS)      # where along it a pair of them stands
 TILE = 1000.0                                # the map's tiles: the long parts are cut where the bridge goes from one into the next, for the page leaves out a tile it does not see
 PALE, TAN, STEEL, DARK, SEAM, GREY = '#cfc4ab', '#bfb399', '#a79c88', '#7c776e', '#6d675c', '#b9b3a6'
 
@@ -72,7 +73,7 @@ def build(Kit, x, n, g, land=None):
             if i + 1 < len(row) and min(u, z(row[i + 1]) - 1.5) - TOP > 3.5 and i % 2 == 0:      # and along
                 t = row[i + 1]; w = z(t) - .12 - SLAB - .9
                 for o in (-9.6, 9.6): k.bar((s, o, TOP + .2), (t, o, w - .9), .2, STEEL); k.bar((s, o, u - .9), (t, o, TOP + .2), .2, STEEL)
-    for s in np.arange(710 - LAMPS * 11, d.long, LAMPS):      # a pair of lamps, each with an arm over the road
+    for s in LIT:      # a pair of lamps, each with an arm over the road
         for o in (-1, 1): e = o * (HALF - .15); k.bar((s, e, z(s) + .3), (s, e, z(s) + 10.2), .11, GREY); k.bar((s, e, z(s) + 10.2), (s, e - o * 2.6, z(s) + 10.7), .09, GREY); q = sorted((e - o * 3.4, e - o * 2.5)); k.block(s - .18, q[0], s + .18, q[1], z(s) + 10.6, z(s) + 10.8, GREY)
     for p in range(len(k.parts)): v, t, sty, c = k.parts[p]; v = v.copy(); v[:, 0] -= d.long / 2; k.parts[p] = (v, t, sty, c)
     return k.set(x, n, g, math.degrees(math.atan2(d.u[1], d.u[0])))
@@ -80,4 +81,5 @@ def build(Kit, x, n, g, land=None):
 def models(Kit, _m):
     d = Deck(SAID, 0); x, n = d.a + d.u * d.long / 2 + d.v * d.middle; half = 46.0
     boxes = [(c[0] - x - half, c[1] - n - 24, c[0] - x + half, c[1] - n + 24) for c in (d.a + d.u * s + d.v * d.middle for s in np.arange(half, d.long, 2 * half))]      # what a click finds it by: along the bridge, and not the lake all round
-    return [_m(SAID['name'], x, n, 21, lambda x, n, g, *land: build(Kit, x, n, g, *land), land=True, boxes=boxes, spread=d.long / 2 + 20)]
+    lamps = [(*(d.a + d.u * s + d.v * (d.middle + o * (HALF - 3.1)) - (x, n)), float(d.above(s)) + 10.5) for s in LIT for o in (-1, 1)]
+    return [_m(SAID['name'], x, n, 21, lambda x, n, g, *land: build(Kit, x, n, g, *land), land=True, boxes=boxes, lamps=lamps, spread=d.long / 2 + 20)]

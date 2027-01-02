@@ -93,7 +93,7 @@ export class Outdoors {
     if (has(FARMS)) add(FARMS, 'Farm stands', 'City life', 'fruit', '#a8552f', 9, undefined, 'farms licensed to sell to the public', false);
     if (has(STAY)) add(STAY, 'Places to stay', 'City life', 'bed', '#5d5aa0', 9, undefined, 'hotels, motels, resorts and hostels, by one rule', false);
     const s = this.en.scene; this.docks = new Docks(this.en, f.tiles); s.add(this.docks.group);
-    this.en.city.whenExact(() => { this.trails = new Trails(f.trails, h); s.add(this.trails.group); }); return f;
+    this.en.city.whenExact(() => { this.trails = new Trails(f.trails, (x, z) => this.en.city.road(x, z)); s.add(this.trails.group); }); return f;
   }
   /** what stands on the map as a mark that can be pressed */
   spots(): Spot[] {

@@ -43,6 +43,10 @@ def test_it_is_seen_from_both_ends():
 def test_a_click_finds_the_bridge_and_not_the_lake():
     assert all(max(b[2] - b[0], b[3] - b[1]) < 100 for b in M['boxes']); x = [b[0] for b in M['boxes']]; assert len(x) > 8 and min(b[0] for b in M['boxes']) + MID[0] > -1660 and max(b[2] for b in M['boxes']) + MID[0] < -500
 
+def test_every_lamp_shines_where_its_head_is():
+    V = np.vstack([v for v, _ in parts()]); L = np.array(M['lamps']); assert len(L) == 2 * len(B.LIT) >= 30
+    for a, b, up in L: d = np.linalg.norm(V - [MID[0] + a, MID[1] + b, WATER + up], axis=1); assert d.min() < .8, d.min()
+
 if __name__ == '__main__':
     for n, f in list(globals().items()):
         if n.startswith('test_'): f(); print('ok', n)

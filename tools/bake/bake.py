@@ -830,6 +830,9 @@ if os.path.exists(_lm):
     import importlib.util
     _spec = importlib.util.spec_from_file_location('city_landmarks', _lm); _mod = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_mod)
     for m in _mod.MODELS: LM_MODELS.append((m, *(float(v) for v in fwd(m['lon'], m['lat']))))
+GLOW = collections.defaultdict(list)      # lamps a model carries, (x, n, how high above its ground), which shine where it holds them and not over the street
+for m, x, n in LM_MODELS:
+    for a, b, up in m.get('lamps', []): GLOW[(int((x + a) // TILE), int((n + b) // TILE))].append((x + a, n + b, float(height(np.array([x]), np.array([n]))[0]) + up))
 LM_XYR = [(x, n, m['radius'], m.get('outline')) for m, x, n in LM_MODELS]
 log('landmark models', len(LM_MODELS))
 def landmark(nm):
@@ -1381,6 +1384,7 @@ def building_tile(tx, ty):
         la[:, 0] = np.clip(np.round((li[:, 0] - ox) * Q), -32767, 32767)
         la[:, 1] = np.clip(np.round((z - BASE) * Q), -32767, 32767)
         la[:, 2] = np.clip(np.round(-(li[:, 1] - on) * Q), -32767, 32767)
+    if (tx, ty) in GLOW: gl = np.array(GLOW[tx, ty]); la = np.vstack([la, np.clip(np.round(np.column_stack([gl[:, 0] - ox, gl[:, 2] - 7.5 - BASE, on - gl[:, 1], gl[:, 0] * 0]) * Q), -32767, 32767).astype('i2')])      # the page shows a lamp 7.5 m above its foot
     pr_ = sorted(PROPS.get((tx, ty), []), key=lambda p: (p[3] // 512, p[0])); pa = np.zeros((len(pr_), 4), 'i2')   # what stands about, kind by kind (detail.PROP)
     for k, (x, n, z, c) in enumerate(pr_): pa[k] = round((x - ox) * Q), round((z - BASE) * Q), round(-(n - on) * Q), c
     if len(tr) or len(la) or cg is not None or len(pa): write(f'{OUT}/t/{tx}_{ty}.bin', {}, {'t': tr if len(tr) else None, 'l': la if len(la) else None, 'c': cg, 'p': pa if len(pa) else None})
