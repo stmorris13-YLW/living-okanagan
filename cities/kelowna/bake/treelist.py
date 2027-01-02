@@ -4,7 +4,7 @@
   CITY=kelowna .geo/venv-world/bin/python cities/kelowna/bake/treelist.py [--fresh]     about a minute the first time
 
 The page draws trees in bulk and does not know which is which; the place is the key. So the places and heights here are those that trees.py gives the bake, and a tree that the installed map does not draw
-is left out here: one that trees.py leaves out, and one that the bake did, for it stood in the water or inside a building. Install the released map first (tools/get-city.sh). The City gives a trunk's width, a kind and for some trees the day of the record; no height, no age, no health. "spp." says that the species is not known. Trees on
+is left out here: one that trees.py leaves out, and one that the bake did, for it stood in the water, inside a building or in a landmark's model. Install the released map first (tools/get-city.sh). The City gives a trunk's width, a kind and for some trees the day of the record; no height, no age, no health. "spp." says that the species is not known. Trees on
 reserve land are left out (docs/PRODUCT-BACKLOG.md, PD-13): run listed.py first, which fetches the outlines."""
 import collections, datetime, json, math, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', '..', 'tools', 'bake')]
@@ -35,7 +35,8 @@ def drawn(at):
     sys.path.append(os.path.join(HERE, '..', 'audit')); from measure import TILE, tile
     at = np.asarray(at, float).reshape(-1, 2); near = {(c + i, r + j) for c, r in {tuple(q) for q in np.floor(at / TILE).astype(int).tolist()} for i in (-1, 0, 1) for j in (-1, 0, 1)}
     there = [np.column_stack([t[:, 0] / 16 + (c + .5) * TILE, (r + .5) * TILE - t[:, 2] / 16]) for c, r in sorted(near) for t in tile('t', c, r, {'t'}).values()]
-    return cKDTree(np.concatenate(there)).query(at, distance_upper_bound=NEAR)[0] <= NEAR if there else np.zeros(len(at), bool)
+    assert there, 'no tree on the installed map: run tools/get-city.sh first'
+    return cKDTree(np.concatenate(there)).query(at, distance_upper_bound=NEAR)[0] <= NEAR
 
 def main(fresh=False):
     import shapely, terrain, trees
