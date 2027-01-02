@@ -147,6 +147,21 @@ def test_shallows_cover_all_of_the_sand_and_fade_out():
 def test_nothing_wild_grows_under_a_full_lake():
     low = shapely.union_all(fine().lower()); assert low.covers(Point(-3, 0)) and low.covers(Point(2, 0)) and not low.covers(Point(100, 0))
 
+def test_a_mapped_tree_out_in_the_water_is_astray():
+    pond = box(50, 0, 60, 10).difference(box(54, 4, 56, 6)); assert B.astray([(-5, 0), (-.5, 0), (3, 0), (52, 2), (55, 5), (200, 5)], [[LAKE], [pond], []]).tolist() == [True, False, False, True, False, False]      # on the island in the pond it stands
+    assert len(B.astray([], [[LAKE]])) == 0
+
+def test_a_mapped_tree_stands_on_dry_ground():
+    f, was = fine(), fine(); places = [(1.0, 0.0), (22.0, 30.0), (900.0, 900.0)]; assert at(f, 1) < LEVEL + .5 <= at(f, 22, 30), (at(f, 1), at(f, 22, 30))
+    assert f.rooted(places) == 1 and at(f, 1) >= LEVEL + .5 and f.rooted(places) == 0      # the tree in the dry and the one off the beaches change nothing, and once is enough
+    x, n = np.meshgrid(np.arange(-60, 60, 2.0), np.arange(-90, 90, 2.0)); up = f(x, n) - was(x, n); assert (up >= 0).all() and up.max() < 1.2 and not up[np.hypot(x - 1, n) > 16].any()
+    assert np.allclose(f.bed(x, n) - was.bed(x, n), up)      # the bed under it too, or the tree would stand over the water
+
+def test_ground_lifted_for_a_tree_leaves_no_crack():
+    """by the last of the finer squares the ground stays what the map's own squares have it beside them"""
+    f, was = fine(), fine(); j, i = np.argwhere(f.at >= 0)[-1]; x, n = f.x0 + (i + 1) * f.c - 1.0, f.n0 + (j + .5) * f.c; f.rooted([(x, n)], full=9.0); g = np.linspace(0, 1, 33); e = f.x0 + (i + 1) * f.c - 1e-9
+    assert f.at[j, i + 1] < 0 and at(f, x, n) > at(was, x, n) and np.allclose(f(np.full(33, e), f.n0 + (j + g) * f.c), was(np.full(33, e), f.n0 + (j + g) * f.c), atol=1e-6)
+
 def test_steep_squares_are_not_left_bent():
     r = np.random.default_rng(1); z = r.random((9, 9)) * 3; w = np.ones((9, 9), bool); t = lambda a: np.abs(a[:-1, :-1] + a[1:, 1:] - a[:-1, 1:] - a[1:, :-1])
     assert t(z).max() > 1 and t(B.untwist(z, w)).max() < .2 and (B.untwist(z, ~w) == z).all() and abs(B.untwist(z, w).mean() - z.mean()) < .2

@@ -63,6 +63,15 @@ def strip(park, lake, deep=7.0):
     """the shore of a waterfront park as the lake leaves it, where no beach is mapped: a band along the water"""
     loc = shapely.intersection(lake, park.envelope.buffer(30)); return shapely.intersection(loc.buffer(deep), park.buffer(5)).difference(loc).buffer(-.4).buffer(.4)
 
+def astray(at, kinds, by=1.0):
+    """which places stand more than `by` metres inside one of the outlines in `kinds`, lists of polygons: less is within what a map may be off by"""
+    out = np.zeros(len(at), bool); p = shapely.points(np.asarray(at, 'f8').reshape(-1, 2))
+    for gs in kinds:
+        g = np.array(list(gs), object)
+        if not len(g) or not len(p): continue
+        i, k = STRtree(g).query(p, predicate='within'); far = shapely.distance(p[i], shapely.boundary(g[k])) > by; out[i[far]] = True
+    return out
+
 def heights(x, n, sand, lake, level, contours):
     """How high the ground and the bed stand at the points of a regular grid (x and n are its columns and rows, 2-D, n falling down
     the rows) about one stretch of beach. contours are [(line, metres)]; returns (z, far): far is how far each point is from where
@@ -172,6 +181,25 @@ class Fine:
                 if k >= 0: s.z[k], s.bed_[k] = up
                 elif (up[0] != z).any() or (np.abs(ground(x, n) - z) > 1 / 16).any(): s.at[j, i] = len(s.z); s.z.append(up[0]); s.bed_.append(up[1])
         s.z, s.bed_ = (np.array(v).reshape(-1, K + 1, K + 1) for v in (s.z, s.bed_)); s.banks = site; s.ground = ground
+    def rooted(s, at, full=.5, over=.06, slope=1 / 6):
+        """lifts the ground round trees that somebody has mapped, `at` their places, where a full lake would stand round the trunk: no real tree grows
+        there, so it is the ground that is too low. The finer square it stands on is dry, and the land falls from there at `slope` to what it was; what the lake covers at its usual
+        level stays as it is, or the water's edge would bulge round every trunk. Tells how many"""
+        if not len(at) or not len(s.z): return 0
+        x, n = np.asarray(at, 'f8').T; i, j = np.floor((x - s.x0) / s.c).astype(int), np.floor((n - s.n0) / s.c).astype(int); ok = (i >= 0) & (j >= 0) & (j < s.at.shape[0]) & (i < s.at.shape[1]); ok[ok] = s.at[j[ok], i[ok]] >= 0
+        x, n = x[ok], n[ok]; top = s.level(x, n) + full + over; low = np.flatnonzero(s(x, n) < top - over); h = s.c / K; wide = h * math.sqrt(2); a = np.arange(K + 1) * h; s.z, s.bed_ = np.array(s.z), np.array(s.bed_)
+        for t in low:
+            far = wide + 3 / slope      # as far as the lift can reach: no ground by a beach lies 3 m under a full lake
+            for j in range(max(0, math.floor((n[t] - far - s.n0) / s.c)), min(s.at.shape[0], math.floor((n[t] + far - s.n0) / s.c) + 1)):
+                for i in range(max(0, math.floor((x[t] - far - s.x0) / s.c)), min(s.at.shape[1], math.floor((x[t] + far - s.x0) / s.c) + 1)):
+                    k = s.at[j, i]
+                    if k < 0: continue
+                    X, N = np.meshgrid(s.x0 + i * s.c + a, s.n0 + j * s.c + a); up = np.ceil((top[t] - slope * np.maximum(np.hypot(X - x[t], N - n[t]) - wide, 0)) * 16) / 16
+                    under = (np.abs(X - x[t]) < h) & (np.abs(N - n[t]) < h); up[~under & (s.z[k] < top[t] - over - full + .1)] = -np.inf
+                    for dj, di in ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)):      # next to a square of the map's own the edge stays, or there would be a crack
+                        if not (0 <= j + dj < s.at.shape[0] and 0 <= i + di < s.at.shape[1]) or s.at[j + dj, i + di] < 0: up[{-1: 0, 0: slice(None), 1: K}[dj], {-1: 0, 0: slice(None), 1: K}[di]] = -np.inf
+                    s.z[k] = np.maximum(s.z[k], up); s.bed_[k] = np.maximum(s.bed_[k], up)
+        return len(low)
     def bed(s, x, n): return s(x, n, s.bed_)
     def cut(s, a, b, parts=0):
         """the edges a to b, cut wherever the ground bends under them: on the lines of the map's squares, and in finer ones on theirs and

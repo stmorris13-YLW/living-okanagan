@@ -141,10 +141,10 @@ What comes next from the [product backlog](PRODUCT-BACKLOG.md), whether it is re
 | Q130 | Cycling sources for Vernon, Penticton and West Kelowna | MAP-020 | assessment | complete | authorised by the user, 30 December 2026: the sources for Q115 to Q117, all three at once: terms read, lines counted by kind; a document only; branch `claude/dazzling-lovelace-maw112` | nothing |
 | Q131 | The west shore on surveyed ground | MAP-058 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes; a map release to be built |
 | Q132 | Heights of buildings from the survey, a trial in Penticton | MAP-011 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes |
-| Q133 | Penticton's own street trees | MAP-040 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes; a map release to be shown |
+| Q133 | Penticton's own street trees | MAP-040 | implementation | review | authorised by the user, 1 January 2027: asked which map work should go out with the bridge, "Add 133 and 136 please"; no merge; branch `claude/eager-hopper-jhrsg9` | the map release |
 | Q134 | Names for the sights of Vernon and Penticton | MAP-022 | implementation | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes, and their agreement to the list |
 | Q135 | Recognisable buildings downtown | MAP-065 | assessment | proposed | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only | the user's yes |
-| Q136 | Beaches: docks, launches and three old faults | MAP-018 | assessment | proposed | none. What was left of WS-BEACHES when the user closed it, 30 December 2026 | the user's yes |
+| Q136 | Beaches: docks, launches and three old faults | MAP-018 | implementation | review | authorised by the user, 1 January 2027: asked which map work should go out with the bridge, "Add 133 and 136 please"; no merge; branch `claude/eager-hopper-jhrsg9` | the map release |
 | Q137 | Courts, trails, docks and close models looked at on screen | MAP-019, MAP-021 | assessment | proposed | none. What was left of WS-COURTS, WS-MIDTOWN and WS-MISSION when the user closed them, 30 December 2026 | the user's yes |
 | Q138 | Kettle Valley: the ground through its streets | MAP-012 | assessment | proposed | none. What was left of WS-KETTLE when the user closed it, 30 December 2026 | the user's yes |
 | Q139 | BC Transit's timetable made anew | MAP-035 | implementation | proposed | none. Agreed by the user as a date to keep, 30 December 2026 (R-8 of the audit); the work itself is not begun | mid-April 2027, and the user's yes |
@@ -2731,14 +2731,15 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | the City's list of 9,682 trees, counted on 31 December 2026, under the Open Government Licence - City of Penticton ([OPP-012](GEOGRAPHIC-OPPORTUNITIES.md#opp-012--street-trees-and-lights-outside-kelowna)) |
 | Priority | P2 |
 | Depends on | a map release |
-| Workstreams | none yet. SI-06, SI-10 |
+| Workstreams | WS-BRIDGE |
 | Before starting | fetch; its fields and dates have not been looked at |
-| Mode | assessment |
-| State | proposed |
-| Readiness | not assessed |
-| Authorisation | none. Proposed by WS-AUDIT, 30 December 2026: one of ten tasks put to the user, who said yes to the first five only |
+| Mode | implementation |
+| State | review |
+| Readiness | its list is read and its licence settled |
+| Authorisation | authorised by the user, 1 January 2027: asked which map work should go out with the bridge, "Add 133 and 136 please"; no merge; branch `claude/eager-hopper-jhrsg9` |
 | Accepted when | the count by area, before and after; no tree twice |
-| Handover | to come, with its workstream |
+| Handover | the entry of WS-BRIDGE |
+| Result | 8,229 trees of the 8,785 that stand on the list; 832 listed trees were drawn in and round the town before, 8,485 after, none within a metre of another. Built, and waits for its map release. A press on one does not tell its kind: that is not built |
 
 ### Q134
 
@@ -2785,14 +2786,15 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Outcome | whether three faults reported on 24 December are still there: a strip of water without shallows, trees in the lake, an olive lawn at Gyro; and which docks and launches are missing |
 | Priority | P2 |
 | Depends on | nothing to look; a map release to mend |
-| Workstreams | none yet |
+| Workstreams | WS-BRIDGE |
 | Before starting | look at the released map first: later releases changed the shore |
-| Mode | assessment |
-| State | proposed |
-| Readiness | not assessed |
-| Authorisation | none. What was left of WS-BEACHES when the user closed it, 30 December 2026 |
+| Mode | implementation |
+| State | review |
+| Readiness | each fault looked at on the released map |
+| Authorisation | authorised by the user, 1 January 2027: asked which map work should go out with the bridge, "Add 133 and 136 please"; no merge; branch `claude/eager-hopper-jhrsg9` |
 | Accepted when | each fault shown as gone or as still there, with a picture |
-| Handover | to come, with its workstream |
+| Handover | the entry of WS-BRIDGE |
+| Result | two faults are gone; trees in the lake were still there and are mended for the next map: [the shore check](SHORE-CHECK.md), which also lists the docks and launches that are missing. Cards for three launches in Kelowna are not built: they wait for a yes |
 
 ### Q137
 

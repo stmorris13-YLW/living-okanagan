@@ -83,6 +83,7 @@ fits, and more on a map over 102 km from north to south: 28 m for this one, whic
   Mountain by 8 m. What the tool says it is good to stands in `measure` in `city.json` (`right`). When an area gets surveyed ground, add it to `surveyed` there.
 - **The five flights** are in `static/city/flights.json`: for each view its middle, how far off, which way and how steep. On the map `ec19c44a2e` the camera
   is never less than 760 m above the ground, far above any building. After changing one, look at the whole flight.
+- **Penticton's trees** come from the City of Penticton's own list (`bake/trees.py`, which says what is left out and why). A press on one does not tell its kind yet.
 - **City trees** can be pressed on where the City of Kelowna lists them: `bake/treelist.py` joins the trees that are drawn to its inventory, in squares under `static/city/trees/`. Run it again after a map release that moves or adds trees.
 - **Places to stay** come from `bake/stay.py`. What was decided by hand, such as a place that closed or a wrong name, stands in `stay.json`. The page a visitor reports to, the rule on every card and the name of the second list are `stay` in `city.json`. Look through what came and went before keeping a new run.
 - **Farm stands** come from the City's licences by `bake/farms.py`, but only those named in `farms.json`, which somebody read one by one. A farm that asks to be left out goes to `leave` there. The licence does not say when a farm is open, and the card says so.

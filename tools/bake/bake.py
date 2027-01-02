@@ -909,6 +909,12 @@ if _cr:
         kept_ += int(ok.sum())
     shapely.prepare(KNOWN); log('crowns', kept_)
 
+if SHORE is not None:      # with beaches the shore is drawn to the metre: no mapped tree stands out in the water or through a roof, and none with its foot under a full lake
+    _l = [(k, t) for k, v in OSM_TREES.items() for t in v]; _out = beach.astray([t[:2] for _, t in _l], [ocean_parts, wt_geo, bg]); OSM_TREES = collections.defaultdict(list)
+    for (k, t), o_ in zip(_l, _out):
+        if not o_: OSM_TREES[k].append(t)
+    log('mapped trees in water or a building, left out', int(_out.sum())); log('trees a full lake would stand round, lifted', SHORE.rooted([t[:2] for v in OSM_TREES.values() for t in v]))
+
 LIGHTS = collections.defaultdict(list); POSTS = []
 for x, y in L.get('lamp', []):
     LIGHTS[(int(x // TILE), int(y // TILE))].append((x, y))
