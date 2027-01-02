@@ -3,9 +3,9 @@ tools/bake/bake.py: TREES(geo) gives (lon, lat, height in metres, group) for eac
 colours the renderer gives it (tools/bake/solids.py TREE). A trunk's girth says little of a tree's height where the trees are young and
 the hillside dry: in the neighbourhoods surveyed by laser (bake.json "lidar") no tree is drawn taller than it can have grown to since.
 
-Penticton writes down how tall a tree is, for three in four, and that is what is drawn. The survey does not overrule it: it put 781 of the 2,208 broad-leaved trees
-of 8 m or more at under 60% of that, but 32 of the 760 conifers, and the trunks side with the City: what it missed were bare crowns. The other trees have a place and
-little more, so they are drawn only where the survey saw something stand, as tall as that. Left out: what the City marks as gone, stumps, places for a tree to come, dead trees, and every tree on a
+Penticton writes down how tall a tree is, for three in four, and that is what is drawn. The survey does not overrule it: with nine years' growth added it put 781 of the 2,208 broad-leaved
+trees of 8 m or more at under 60% of that, but 32 of the 760 conifers, and the trunks side with the City: what it missed were bare crowns. The other trees have a place and
+little more, so they are drawn only where the survey saw something stand, as tall as that and what it has grown since. Left out: what the City marks as gone, stumps, places for a tree to come, dead trees, and every tree on a
 reserve or within terrain.MARGIN of one. The City's remarks are never read: some name people."""
 import datetime, json, math, os, re, sys, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,7 +13,7 @@ from opendata import layer
 from solids import TREE
 
 RULES = [   # first match wins, on "genus species 'cultivar' common name"
-    (r'columnar|fastigiat|pyramidal|armstrong|^ginkgo|^pyrus|bowhall', 'columnar'),
+    (r'columnar|fastigiat|pyramidal|armstrong|^ginkg?o|^pyrus|bowhall', 'columnar'),
     (r'^(syringa|amelanchier|malus|cercis|prunus|magnolia|crataegus|cornus|cotinus|styrax|koelreuteria|rhus|corylus)\b|^acer (palmatum|ginnala|tataricum|campestre)', 'flowering'),
     (r'^quercus', 'oak'),
     (r'^(gleditsia|gymnocladus|robinia|betula|cercidiphyllum|styphnolobium|sophora)\b', 'airy'),
@@ -48,9 +48,18 @@ def listed(geo):
         os.makedirs(os.path.dirname(path), exist_ok=True); json.dump([[*f['geometry']['coordinates'][:2], f['properties']] for f in got if f['geometry']], open(path + '.part', 'w')); os.replace(path + '.part', path)
     return json.load(open(path))
 
+def named(p):
+    """the genus and the species of one of Penticton's trees. Most of its species begin with the genus, and some are only the rest of a name: "White", of a Cedrus"""
+    g, s = (' '.join(str(p.get(k) or '').split()) for k in ('GENUS', 'SPECIES')); return s if s.lower().startswith(g.lower()) else f'{g} {s}'.strip()
+
+def clear(at, kept, spare=5.0):
+    """which places are off the reserves and the whole of terrain.MARGIN from them: `kept`, from terrain.reserves(), cuts its corners by up to 4.6 m"""
+    import shapely
+    land = shapely.union_all(kept).buffer(spare); shapely.prepare(land); return ~shapely.contains_xy(land, *at.T)
+
 def sized(p, then, grown):
     """(height, group) of one of Penticton's trees, or None where nothing says that it stands. `then` is how tall what stood there was when the survey was flown"""
-    g = group(' '.join(str(p.get(k) or '') for k in ('GENUS', 'SPECIES'))); tall, wide = float(p.get('HEIGHT') or 0), float(p.get('DBH') or 0)
+    g = group(named(p)); tall, wide = float(p.get('HEIGHT') or 0), float(p.get('DBH') or 0)
     if g == TREE['broad'] and p.get('TYPE') == 'Coniferous': g = TREE['pine']      # of no kind that is told: most of the town's are ponderosa pines
     if tall or wide:
         return min(TALLEST, max(2.0, tall or height(wide, g))), g
@@ -64,10 +73,10 @@ def apart(at, near=1.0):
 def PENTICTON(geo):
     import numpy as np, shapely, terrain
     from geo import fwd
-    rows = listed(geo); lon, lat = np.array([r[:2] for r in rows], float).T; at = np.column_stack(fwd(lon, lat)); land = shapely.union_all(terrain.reserves(geo)); shapely.prepare(land)
-    south = np.arange(lat.min() - 1e-4, lat.max() + 1e-4, .02); w, e = lon.min() - 1e-4, lon.max() + 1e-4      # the town in pieces of 2 km, each small enough to read
-    then = terrain.standing(geo, lon, lat, areas=[(f"Penticton trees {i}", shapely.box(w, s, e, s + .02)) for i, s in enumerate(south)]); grown = GROWTH * max(0, datetime.date.today().year - terrain.FLOWN)
-    said = [sized(p, t, grown) for (*_, p), t in zip(rows, then)]; keep = [s is not None for s in said]; free = ~shapely.contains_xy(land, *at.T); ix = [i for i, k in enumerate(keep) if k and free[i]]; ix = [i for i, k in zip(ix, apart(at[ix])) if k]
+    rows = listed(geo); lon, lat = np.array([r[:2] for r in rows], float).T; at = np.column_stack(fwd(lon, lat)); free = clear(at, terrain.reserves(geo))
+    down, up = lambda v: math.floor(v * 50), lambda v: math.ceil(v * 50); w, e = down(lon.min()), up(lon.max())      # the town in pieces of 2 km, each small enough to read, and named for where it lies: the list may change
+    then = terrain.standing(geo, lon, lat, areas=[(f"Penticton trees {s} {w} {e}", shapely.box(w / 50, s / 50, e / 50, (s + 1) / 50)) for s in range(down(lat.min()), up(lat.max()))]); grown = GROWTH * max(0, datetime.date.today().year - terrain.FLOWN)
+    said = [sized(p, t, grown) for (*_, p), t in zip(rows, then)]; keep = [s is not None for s in said]; ix = [i for i, k in enumerate(keep) if k and free[i]]; ix = [i for i, k in zip(ix, apart(at[ix])) if k]
     return [(lon[i], lat[i], *said[i]) for i in ix]
 
 def TREES(geo):

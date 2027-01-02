@@ -180,8 +180,8 @@ class Fine:
         s.z, s.bed_ = (np.array(v).reshape(-1, K + 1, K + 1) for v in (s.z, s.bed_)); s.banks = site; s.ground = ground
     def rooted(s, at, full=.5, over=.06, slope=1 / 6):
         """lifts the ground round trees that somebody has mapped, `at` their places, where a full lake would stand round the trunk: no real tree grows
-        there, so it is the ground that is too low. The finer square it stands on is dry, and the land falls from there at `slope` to what it was; what the lake covers at its usual
-        level stays as it is, or the water's edge would bulge round every trunk. Tells how many"""
+        there, so it is the ground that is too low. The finer square it stands on is dry, and the land falls from there at `slope` to what it was; beyond that square
+        what the lake covers at its usual level stays as it is, or the water's edge would bulge round every trunk: it moves by a few metres at some. Tells how many"""
         if not len(at) or not len(s.z): return 0
         x, n = np.asarray(at, 'f8').T; i, j = np.floor((x - s.x0) / s.c).astype(int), np.floor((n - s.n0) / s.c).astype(int); ok = (i >= 0) & (j >= 0) & (j < s.at.shape[0]) & (i < s.at.shape[1]); ok[ok] = s.at[j[ok], i[ok]] >= 0
         x, n = x[ok], n[ok]; top = s.level(x, n) + full + over; low = np.flatnonzero(s(x, n) < top - over); h = s.c / K; wide = h * math.sqrt(2); a = np.arange(K + 1) * h; s.z, s.bed_ = np.array(s.z), np.array(s.bed_)

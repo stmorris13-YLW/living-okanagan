@@ -476,7 +476,7 @@
    "at": "2027-01-02",
    "result": "HTTP 200: 9,684 records, of them 8,785 trees that stand; about 8,200 are drawn"
   },
-  "limitations": "One tree in four has no size in the list: it is drawn only where the laser survey of 2018 saw something stand, as tall as that. Trees on a reserve, or within 60 m of one, more than a metre out in the water or inside a building, are left out. Trees in private gardens are mostly not in the list."
+  "limitations": "One tree in four has no size in the list: it is drawn only where the laser survey of 2018 saw something stand, as tall as that and what it has grown since. Trees on a reserve, or within 60 m of one, more than a metre out in the water or inside a building, are left out. Trees in private gardens are mostly not in the list."
  },
  {
   "category": "Geodata",
