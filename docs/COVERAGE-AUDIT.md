@@ -12,14 +12,14 @@ a reserve in any other area and between them. So most totals are smaller than be
 ## In short
 
 - **Streets are sound.** Of 3,853 km of street in the Province's road atlas, 98% are drawn. 102 of the 106 areas get an A or a B.
-- **Kelowna's buildings have their heights now.** 29,813 of the 37,553 there have a surveyed height or, for a few, one from a model or a rule. Usually they are right to half a metre. Outside Kelowna nothing changed: most
+- **Kelowna's buildings have their heights now.** 29,815 of the 37,553 there have a surveyed height or, for a few, one from a model or a rule. Usually they are right to half a metre. Outside Kelowna nothing changed: most
   heights are a default for the building's size and kind, usually 2.6 m off, or a machine's estimate from pictures, usually 1.8 m off.
 - **That can be mended outside Kelowna from the laser survey**, which covers 102 of the 106 areas.
 - **The ground around Vernon is right.** It lay 5 to 8 m too high in 17 areas from Ewings Landing to Lavington. In all but Ewings Landing it is now within 0.6 m. Eleven areas are still more than 3 m out, most of them north of Kelowna
   and on its east side: see [below](#ground-that-is-still-more-than-3-m-out).
 - **Streets and gardens have half their trees.** Around houses, the laser survey saw about 262,000 treetops; the map draws about 144,000. Summerland is the barest of the towns: 5,300 of 16,200. Penticton was, with 4,500 of 14,900, until its own list was drawn: 8,600 now.
 - **Creeks are hardly drawn outside the detailed neighbourhoods**: 110 of 967 km.
-- **Half of the places visitors look for have no name on the map**: 415 of 820 were found.
+- **Half of the places visitors look for have no name on the map**: 416 of 820 were found.
 
 ## What changed between 25 and 29 December
 
@@ -102,14 +102,14 @@ With every weight set to one, 8 of the first ten for residents and 6 of the firs
 cheapest to mend. These would close the most for the least, each from one source:
 
 1. **Heights and trees outside Kelowna** from the laser survey. It covers 102 of the 106 areas, and on 25 December 111,043 of the buildings then drawn could be measured in it. Tested. Flown in 2018, so newer buildings need
-   another source. For the trees in Penticton, the City's own list is better: tested.
+   another source. The trees in Penticton are done: they come from the City's own list.
 2. **The ground still out of place**, eleven areas, from the same survey. Tested.
 3. **Creeks** from the Freshwater Atlas, tested, and perhaps the City's own creek survey in Kelowna, tested in part.
 4. **Names of places** for visitors, from the list already used to check them. The list has mistakes of its own, so somebody must look it through.
 
 ## Sources suggested
 
-Tested on 25 December 2026 against the map of that day, and not again since: `leads.py` also asks a map server of Penticton's, which this session's network did not reach. The first row has since been used, and the second around Vernon.
+First tested on 25 December 2026. What `leads.py` asks was tested again on 2 January 2027, against the map `b09792fd81`: the Regional District, the City of Kelowna and the City of Penticton. The other rows are as they were in December. The first row has since been used, the second around Vernon, and Penticton's trees.
 
 | Source | For | Tested | What the test showed |
 |---|---|---|---|
@@ -120,8 +120,8 @@ Tested on 25 December 2026 against the map of that day, and not again since: `le
 | City of Kelowna, creeks and creek banks | creeks in Kelowna | **in part** | it answers: 489 creek lines, 249 of banks. Not compared with the map |
 | City of Kelowna, contours at 1 m | ground in Kelowna | **in part** | it answers: 99,362 lines. Used today only at Knox Mountain. The laser survey is simpler to use |
 | City of Penticton, city-owned trees | trees in Penticton | **yes** | 9,684 records, most with a kind and a height; 5,053 are within 25 m of a house. **On the map since `b09792fd81`**, about 8,200 of them. The laser survey saw something over 2 m at 6,057 of them; the rest may be young, or planted since 2018 |
-| Regional District of Central Okanagan, buildings | heights in the country areas | **yes** | 12,613 outlines, all with a height, usually 0.7 m off for 2,216 buildings checked. Good for Ellison, Kelowna Airport, Fintry, La Casa, Killiney Beach, Ewings Landing and Joe Rich. Has none in West Kelowna or Lake Country, and 44 in Peachland |
-| Regional District of Central Okanagan, roads | streets | **yes** | 2,275 km, of which 71 km are not in the Province's atlas. Not needed: the streets are already sound |
+| Regional District of Central Okanagan, buildings | heights in the country areas | **yes** | 12,613 outlines, all with a height, usually 0.7 m off for 2,074 buildings checked. Good for Ellison, Kelowna Airport, Fintry, La Casa, Killiney Beach, Ewings Landing and Joe Rich. Has none in West Kelowna or Lake Country, and 44 in Peachland |
+| Regional District of Central Okanagan, roads | streets | **yes** | 2,275 km, of which 58 km are not in the Province's atlas. Not needed: the streets are already sound |
 | City of West Kelowna, map server | West Kelowna | **no** | it drops the connection |
 | City of Vernon | trees, buildings | **no** | a search of the public catalogue found nothing |
 
@@ -129,7 +129,7 @@ Kelowna's server gave errors early on 25 December and worked an hour later, so a
 
 ## Under way
 
-Nothing, on 29 December. The North End's detail and the surveyed ground of the older neighbourhoods, which carried a star here on 25 December, are on the map that was measured. A star would mark such work again.
+Nothing, on 2 January 2027. The North End's detail and the surveyed ground of the older neighbourhoods, which carried a star here on 25 December, are on the map that was measured. A star would mark such work again.
 
 ## The grades
 

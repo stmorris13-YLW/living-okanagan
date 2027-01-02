@@ -103,7 +103,7 @@ The trial's method, on the City's own outlines of those districts, gives 15% for
 
 **Yes, for the City's trees.** Trees are drawn in bulk and the drawing does not know which is which. But the list and the map share their places, so the place is the key.
 
-- **How to match.** Tested on the map release that is installed: 24,544 of the 24,564 listed trees (99.9%) have a drawn tree within 10 cm. Why the 20 others are missing was not looked into; the bake leaves out trees that would grow through a landmark's model. No drawn tree that is not on the list stands within 3 m of one that is.
+- **How to match.** Tested on the map release that is installed: 24,544 of the 24,564 listed trees (99.9%) have a drawn tree within 10 cm. Why the 20 others are missing was not looked into; the bake leaves out trees that would grow through a landmark's model. *(On the map `b09792fd81` 88 are missing: since then it also leaves out trees in the water or more than a metre inside a building. They have no card.)* No drawn tree that is not on the list stands within 3 m of one that is.
 - **Trees close together.** 2% have another listed tree within 1 m. The nearest is taken. In 17 pairs closer than 50 cm the two have different names: there the card names both.
 - **What the press hits.** A crown is metres wide and stands above the ground, so the point on the ground behind it may lie far from the trunk. The line of sight has to be held against the listed trees near it, each a post as tall as it is drawn.
 - **Where it stands in the order.** After marks and vehicles, and against a building by which is nearer, as a planned building is. Only close up, and only with the Trees layer on.
