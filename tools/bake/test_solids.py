@@ -119,6 +119,21 @@ def test_a_road_passing_under_a_bridge_end_does_not_join_it():
     under = np.array([[-50.0, 0.4], [50.0, 0.4]]); joined = np.array([[0.0, 0.0], [0.0, 80.0]])
     assert not S.joins(under, (0.0, 0.0)) and S.joins(joined, (0.0, 0.0))
 
+def test_a_told_deck():
+    """a bridge 400 m long, due east along n = 100, its middle 5 m to the north, 20 m up in the middle over water at 342"""
+    from shapely.geometry import LineString
+    d = S.Deck(dict(name='b', line=[[0, 100], [400, 100]], reach=20, middle=5, half=13, heights=[[-50, 1], [0, 8], [200, 20], [400, 6]], banks=[[-50, 30, 20]]), 342)
+    assert d.has(LineString([(0, 100), (200, 101), (400, 100)])) and d.has(LineString([(400, 110), (0, 110)])) and d.has(LineString([(0, 95), (400, 95)]))      # both roadways and the path
+    assert not d.has(LineString([(0, 130), (400, 130)])) and not d.has(LineString([(200, -200), (200, 400)])) and not d.has(LineString([(-200, 100), (200, 100)]))      # beside it, under it, and the road that leads to it
+    assert np.allclose(d.at([0, 100, 200, 400], [100] * 4), [350, 356, 362, 348])
+    d.meet(lambda x, n: np.where(x < 200, 347.0, 350.0)); z = d.at(np.arange(0, 401.), np.full(401, 100.))
+    assert abs(z[0] - 347) < 1e-6 and abs(z[-1] - 350) < 1e-6 and abs(z[200] - 362) < 1e-6 and np.abs(np.diff(z)).max() < .2      # down to the ground at both ends, with no step
+    m = d.meta(); assert m['heights'][0] == [0.0, 347.0] and m['heights'][-1] == [400.0, 350.0] and m['line'] == [[0.0, 100.0], [400.0, 100.0]]
+    low = np.full(5, 343.0); g = d.banked(np.array([-60., -25, 0, 0, 0]), np.array([105., 105, 105, 170, 100]), low)
+    assert np.allclose(g, [343, 346.5, 350, 343, 350]) and np.allclose(d.banked(np.array([0.]), np.array([105.]), np.array([400.])), 400)      # it only ever fills
+    p = np.column_stack([np.arange(0, 401, 8.), np.full(51, 100.)]); w, e = d.stretches(p, lambda q: q[:, 0] < 200), d.stretches(p, lambda q: q[:, 0] >= 200)
+    assert w == [(0, 25)] and e == [(25, 50)] and d.stretches(p, lambda q: q[:, 0] > 900) == []      # two tiles share the road, and no piece of it is in both or in neither
+
 if __name__ == '__main__':
     fails = 0
     for k, f in list(globals().items()):

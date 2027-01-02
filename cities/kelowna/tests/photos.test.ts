@@ -15,7 +15,7 @@ describe('the photographs', () => {
   });
   it('are small, and of the size the list says', () => { for (const p of F.photos) { const f = new URL(p[3] + '.webp', at), b = readFileSync(f); expect(statSync(f).size, p[0]).toBeLessThan(70_000); expect(b.toString('latin1', 8, 15), p[0]).toBe('WEBPVP8'); expect([b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff], p[0]).toEqual([p[4], p[5]]); expect(b.includes('EXIF'), `${p[0]}: it still says where and with what it was taken`).toBe(false); } });
   it('stand on the card of their own place, and not on that of another by the same name', () => {
-    const own = F.photos.filter((p) => { const m = places.find((l) => l.name === p[0]); return m && Math.hypot(m.at[0] - p[1], m.at[1] - p[2]) < 100; }).map((p) => p[0]); expect(F.photos.map((p) => p[0]).filter((n) => !own.includes(n))).toEqual(['Knox Mountain Park', 'William R. Bennett Bridge', 'CedarCreek Estate Winery', 'Kalamalka Lake']);   // from the map, the makers of wine, and the names of the water
+    const own = F.photos.filter((p) => { const m = places.find((l) => l.name === p[0]); return m && Math.hypot(m.at[0] - p[1], m.at[1] - p[2]) < 100; }).map((p) => p[0]); expect(F.photos.map((p) => p[0]).filter((n) => !own.includes(n))).toEqual(['Knox Mountain Park', 'CedarCreek Estate Winery', 'Kalamalka Lake']);   // from the map, the makers of wine, and the names of the water
     expect(P.of({ n: 'Quails’ Gate Estate Winery', x: -5042, z: 4946 })?.[3]).toBe('quails-gate'); expect(P.of({ n: 'City Park', x: 16000, z: -42000 })).toBeNull(); expect(P.of({ n: 'City Park Skatepark', x: -464, z: 314 })).toBeNull();
   });
 });

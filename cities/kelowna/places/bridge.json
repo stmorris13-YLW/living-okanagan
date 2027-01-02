@@ -1,0 +1,8 @@
+{
+  "order": 69,
+  "group": "Westside",
+  "places": [],
+  "landmarks": [
+    {"name": "William R. Bennett Bridge", "kind": "Floating bridge, 2008", "shape": "representative", "at": [-1083.9, -860.2], "km": 4, "about": "The road between Kelowna and West Kelowna. Nine concrete pontoons, 690 m of them end to end, carry the middle and the east of it. At the west end it stands on piers, high enough for boats to pass under. The deck here is as high and as wide as a laser survey of 2018 found it. Where the piers and columns stand is reckoned from a photograph, and girders and colours are our own reading.", "link": ["Wikipedia", "https://en.wikipedia.org/wiki/William_R._Bennett_Bridge"]}
+  ]
+}

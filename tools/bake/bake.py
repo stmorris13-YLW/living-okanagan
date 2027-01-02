@@ -23,7 +23,7 @@ from rasterio.transform import Affine
 from multiprocessing import Pool
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
-from solids import hbyte, extrude, part_levels, parts_usable, parts_cover, part_solid, part_material, level_profile, joint_height, joins, LEVEL, clears, replaces, residual, TINT
+from solids import Deck, hbyte, extrude, part_levels, parts_usable, parts_cover, part_solid, part_material, level_profile, joint_height, joins, LEVEL, clears, replaces, residual, TINT
 import woods, ski, detail, beach, forms, finer, golf, lay, decks, banks
 
 GEO, OUT = sys.argv[1], sys.argv[2]
@@ -101,6 +101,8 @@ if LAKE_LEVEL is not None: land10[wet & lake] = np.broadcast_to(LV10, land10.sha
 if KEEP is not None: land10 += (was - land10) * KEEP; log('ground kept at the heights of the elevation tiles', int((KEEP == 1).sum()), 'squares of 10 m'); del was
 gx = GX0 + np.arange(GW) * CELL; gn = GN0 + np.arange(GH) * CELL
 HG = ndimage.map_coordinates(land10, np.meshgrid((N_END - gn) / 10 - .5, (gx - GX0) / 10 - .5, indexing='ij'), order=1, mode='nearest').astype('f4')
+DECKS = [Deck(d, LAKE_LEVEL or 0.0) for d in BAKE.get('decks', [])]      # bridges whose shape is known (solids.Deck), and the banks their roads climb on
+for d_ in DECKS: HG = d_.banked(*np.meshgrid(gx, gn), HG).astype('f4')
 HG = np.round(HG * Q) / Q
 def bil(G, x, n):
     fx = np.clip((np.asarray(x) - GX0) / CELL, 0, GW - 1.001); fn = np.clip((np.asarray(n) - GN0) / CELL, 0, GH - 1.001)
@@ -271,8 +273,12 @@ def meets(i, q):
     if not near: return None
     on_ground = any(not ROADS[j][4] or layer_of(ROADS[j]) < 1 for j in near)
     return joint_height(g, [layer_of(ROADS[i])] + [layer_of(ROADS[j]) for j in near if ROADS[j][4] and layer_of(ROADS[j]) >= 1], on_ground)
+for d_ in DECKS: d_.meet(height)
+TOLD = {}
 for i, r in enumerate(ROADS):
     if not r[4]: continue
+    told = next((d for d in DECKS if d.has(r[0])), None)
+    if told: s, p, _ = profile(r[0], False); PROF[('r', i)] = [s, p, told.at(p[:, 0], p[:, 1])]; TOLD[('r', i)] = told; continue
     if layer_of(r) < 1: PROF[('r', i)] = list(profile(r[0], True, r[1])); continue
     s, p, z = profile(r[0], False)
     PROF[('r', i)] = [s, p, level_profile(s, z, layer_of(r), meets(i, p[0]), meets(i, p[-1]))]
@@ -657,6 +663,9 @@ def ground_tile(tx, ty):
         for k in tree.query(bx, predicate='intersects'):
             if (tag, k) not in PROF: continue
             s, p, z = PROF[(tag, k)]; m = p[len(p) // 2]
+            if (tag, k) in TOLD:      # its deck is the model's: only the road on it is laid here
+                for a_, b_ in TOLD[tag, k].stretches(p, lambda q: (q[:, 0] >= x0) & (q[:, 0] < x0 + TILE) & (q[:, 1] >= n0) & (q[:, 1] < n0 + TILE)): ribbon(st, p[a_:b_ + 1], ROADS[k][3], ROADS[k][2], z[a_:b_ + 1] + 0.05, min(ROADS[k][7], 15) | (16 if ROADS[k][6] else 0), cap=False, along0=float(s[a_]))
+                continue
             if not (x0 <= m[0] < x0 + TILE and n0 <= m[1] < n0 + TILE): continue
             if tag == 'r': w, mat, info = ROADS[k][3], ROADS[k][2], min(ROADS[k][7], 15) | (16 if ROADS[k][6] else 0); cl = ROADS[k][1]
             else: w, mat, info, cl = 3.6, MAT['rail'], 0, 2
@@ -1326,14 +1335,18 @@ def building_tile(tx, ty):
             if kind != 'unit': emit_mid(s_, z0 + (foot if up else 0), z0 + (eave + ridge) / 2, sty, r, tint)
 
     for m, mx, mn in LM_MODELS:
-        if (int(mx // TILE), int(mn // TILE)) != (tx, ty): continue
+        spread = m.get('spread')      # a model too long for one tile: each has the parts whose middle is in it
+        if not spread and (int(mx // TILE), int(mn // TILE)) != (tx, ty) or spread and not bx.intersects(box(mx - spread, mn - spread, mx + spread, mn + spread)): continue
+        here = lambda x, n: not spread or (int(x // TILE), int(n // TILE)) == (tx, ty)
         ground = float(height(np.array([mx]), np.array([mn]))[0]); top_all = ground
         made = [(np.asarray(v, float), t, sty_n, tint) for v, t, sty_n, tint in (m['pieces'](mx, mn, ground, height) if m.get('land') else m['pieces'](mx, mn, ground))]; seen_far = m['radius'] > 20 or max(float(v[:, 2].max()) for v, _, _, _ in made) - ground > 14     # a statue is not drawn from across the valley
+        made = [q for q in made if here((q[0][:, 0].min() + q[0][:, 0].max()) / 2, (q[0][:, 1].min() + q[0][:, 1].max()) / 2)]
         for v, t, sty_n, tint in made:
             base, top = float(v[:, 2].min()), float(v[:, 2].max()); top_all = max(top_all, top)
             for MM in (B, M): MM.add(v, base, STY[sty_n], 0.5, t, top, ox, on, tint)
             if seen_far: tall.append((v, base, STY[sty_n], 0.5, t, top, 1e6, tint))
-        rec(mx - m['radius'], mn - m['radius'], mx + m['radius'], mn + m['radius'], ground, top_all, m['name'])
+        for b_ in m.get('boxes') or [(-m['radius'], -m['radius'], m['radius'], m['radius'])]:
+            if here(mx + (b_[0] + b_[2]) / 2, mn + (b_[1] + b_[3]) / 2): rec(mx + b_[0], mn + b_[1], mx + b_[2], mn + b_[3], ground, top_all, m['name'])      # a long one has several
     out = None
     if B.n:
         nl = [''] * (len(names) + 1)
@@ -1427,6 +1440,6 @@ if __name__ == '__main__':
         if name and c <= 5:
             p = g.interpolate(.5, normalized=True); k = (name, round(p.x / 2500), round(p.y / 2500))
             if k not in st or g.length > st[k][2]: st[k] = (round(p.x), round(p.y), g.length)
-    json.dump(dict(lat0=LAT0, lon0=LON0, mLat=M_LAT, mLon=M_LON, tile=TILE, cell=CELL, gx0=GX0, gn0=GN0, gw=GW, gh=GH, base=BASE, mats=list(MAT), styles=list(STY), canopy=[CANOPY[k] for k in C_ORDER], evergreen=evergreen, ski=bool(LIFTS), golf=bool(COURSES), **(dict(fine=[p.meta() for p in PATCH]) if PATCH else {}), beaches=SHORE is not None and len(SHORE.z) > 0, tiles=man, hoods=hd, built=time.strftime('%Y-%m-%d'), city=CITY_ID), open(f'{OUT}/meta.json', 'w'), separators=(',', ':'))
+    json.dump(dict(lat0=LAT0, lon0=LON0, mLat=M_LAT, mLon=M_LON, tile=TILE, cell=CELL, gx0=GX0, gn0=GN0, gw=GW, gh=GH, base=BASE, mats=list(MAT), styles=list(STY), canopy=[CANOPY[k] for k in C_ORDER], evergreen=evergreen, ski=bool(LIFTS), golf=bool(COURSES), **(dict(fine=[p.meta() for p in PATCH]) if PATCH else {}), **(dict(decks=[d.meta() for d in DECKS]) if DECKS else {}), beaches=SHORE is not None and len(SHORE.z) > 0, tiles=man, hoods=hd, built=time.strftime('%Y-%m-%d'), city=CITY_ID), open(f'{OUT}/meta.json', 'w'), separators=(',', ':'))
     json.dump(dict(places=places, poi=poi, streets=[[k[0], v[0], v[1]] for k, v in st.items()]), open(f'{OUT}/places.json', 'w'), separators=(',', ':'))
     log('done', dict(tot), {k: len(v) for k, v in man.items()})

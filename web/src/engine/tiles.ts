@@ -14,6 +14,7 @@ import { landOf, type Land } from './land.ts';
 import { EVERY, left, worthThinning } from '../../../shared/heights.ts';
 import type { Job } from './tile.worker.ts';
 import { download } from './download.ts';
+import { deckAt, type DeckMeta } from './decks.ts';
 import { Finer, type FineMeta } from './finer.ts';
 import { plant, type Wood } from './canopy.ts';
 import { shallowsMaterial } from './shallows.ts';
@@ -25,7 +26,7 @@ import { lampMaterial, treeDepth, treeGeometry, treeMaterial, treeUniforms } fro
 export interface CityMeta {
   lat0: number; lon0: number; tile: number; cell: number; gx0: number; gn0: number; gw: number; gh: number; built: string; v?: string;
   /** whether its tiles know the slope of the beaches (tools/bake/beach.py) */ beaches?: boolean;
-  /** what tile heights are counted from, metres above the sea (0 where the bake does not say) */ base?: number; /** the kinds of wood its tiles name (canopy.ts), and the share that keeps its needles */ canopy?: Wood[]; evergreen?: number; /** there are ski lifts and runs in ski.json */ ski?: boolean; /** the tiles have golf courses, listed in golf.json */ golf?: boolean; /** ground known better than the rest (finer.ts) */ fine?: FineMeta[];
+  /** what tile heights are counted from, metres above the sea (0 where the bake does not say) */ base?: number; /** the kinds of wood its tiles name (canopy.ts), and the share that keeps its needles */ canopy?: Wood[]; evergreen?: number; /** there are ski lifts and runs in ski.json */ ski?: boolean; /** the tiles have golf courses, listed in golf.json */ golf?: boolean; /** ground known better than the rest (finer.ts) */ fine?: FineMeta[]; /** bridges whose height is known (decks.ts) */ decks?: DeckMeta[];
   tiles: Record<'g' | 'f' | 'b' | 'm' | 'l' | 't', [number, number][]>; hoods: { n: string; x: number; y: number; a: number; r: [number, number][] }[]; styles: string[];
 }
 type Decoded = { head: any; s: Sections; bytes: number; /** the middle lines of its streets, of a tile of ground */ lines?: Line[] };
@@ -144,6 +145,8 @@ export class City {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.positions, 3)); g.setAttribute('pos4', new THREE.BufferAttribute(p4, 4)); g.setAttribute('attr', new THREE.BufferAttribute(at, 4, true));
     const o = (this.around = new THREE.Mesh(g, this.mats.base)); o.frustumCulled = false; o.renderOrder = 1; this.group.add(o);
   }
+  /** the height of what one drives on: the deck of a bridge, if its height is known, and the ground elsewhere */
+  road(x: number, z: number): number { return deckAt(this.meta.decks, x, z) ?? this.height(x, z); }
   height(x: number, z: number): number {
     for (const f of this.finer) if (f.at.holds(x, z)) return f.at.height(x, z);
     const m = this.meta, q = this.grid, fx = Math.min(Math.max((x - m.gx0) / q.cell, 0), q.w - 1.001), fn = Math.min(Math.max((-z - m.gn0) / q.cell, 0), q.h - 1.001), i = fx | 0, j = fn | 0, a = fx - i, b = fn - j, H = q.metres, o = j * q.w + i;
