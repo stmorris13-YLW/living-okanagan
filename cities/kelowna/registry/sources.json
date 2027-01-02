@@ -474,9 +474,9 @@
   "license": "Open Government Licence - City of Penticton, https://www.penticton.ca/sites/default/files/docs/our-community/maps-gis/2020-07-02-PDF-Open%20Data%20Government%20Licence.pdf",
   "tested": {
    "at": "2027-01-02",
-   "result": "HTTP 200: 9,684 records, of them 8,785 trees that stand; 8,229 are drawn"
+   "result": "HTTP 200: 9,684 records, of them 8,785 trees that stand; about 8,200 are drawn"
   },
-  "limitations": "One tree in four has no size in the list: it is drawn only where the laser survey of 2018 saw something stand, as tall as that. Trees on a reserve, or within 60 m of one, are left out. Trees in private gardens are mostly not in the list."
+  "limitations": "One tree in four has no size in the list: it is drawn only where the laser survey of 2018 saw something stand, as tall as that. Trees on a reserve, or within 60 m of one, more than a metre out in the water or inside a building, are left out. Trees in private gardens are mostly not in the list."
  },
  {
   "category": "Geodata",

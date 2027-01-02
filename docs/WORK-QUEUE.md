@@ -2739,7 +2739,7 @@ It was number 26 until that number reached main with the ground round Vernon; th
 | Authorisation | authorised by the user, 1 January 2027: asked which map work should go out with the bridge, "Add 133 and 136 please"; no merge; branch `claude/eager-hopper-jhrsg9` |
 | Accepted when | the count by area, before and after; no tree twice |
 | Handover | the entry of WS-BRIDGE |
-| Result | 8,229 trees of the 8,785 that stand on the list; 832 listed trees were drawn in and round the town before, 8,485 after, none within a metre of another. Built, and waits for its map release. A press on one does not tell its kind: that is not built |
+| Result | about 8,200 of the 8,785 trees that stand on the list. Mapped trees in and round the town, on the released map and on a trial bake: 832 before, 8,464 after, none within a metre of another. By area: Penticton 437 to 2,397, Redlands 11 to 1,356, South Penticton 0 to 1,221, Wiltse 6 to 629, Poplar Grove 0 to 484, Uplands 6 to 393, the airport 0 to 271, West Bench 56 to 224. Built, and waits for its map release. A press on one does not tell its kind: that is not built |
 
 ### Q134
 
