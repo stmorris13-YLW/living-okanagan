@@ -566,7 +566,7 @@ def ground_tile(tx, ty):
     if not hasland and inl.area < 1 and not crossed: return None
     fine_g = patch_at(tx, ty) is not None; cells = SHORE.squares(x0, n0, TILE, finer.STEP if fine_g else 1) if sandy else grid_cells(x0, n0, TILE, 32 * (finer.STEP if fine_g else 1)); ct = STRtree(cells)
     # over finer ground a road bends more often, and each of its edges lies on the slope
-    step = 4 if sandy and SHORE.close(bx, False) else 6 if fine_g else 24; dense = (lambda c: denser(c, step, SHORE.banks, 4)) if sandy and step == 24 else (lambda c: densify(c, step));      # a bank is no beach: it makes only the roads on it finer, not all those of its tile
+    step = 4 if sandy and SHORE.close(bx, False) else 6 if fine_g else 24; dense = (lambda c: denser(c, step, SHORE.banks, 4)) if sandy and step > 4 else (lambda c: densify(c, step));      # a bank is no beach: it makes only the roads on it finer, not all those of its tile
     on = (lambda c: height) if fine_g else (lambda c: height(c[:, 0], c[:, 1])); lie = height if not fine_g else SHORE.over(patch_at(tx, ty).drawn) if sandy else patch_at(tx, ty).drawn; trod = lambda x, n: lie(x, n) + .2      # in open country a road or a trail bends less finely than the slope under it
     base, ov_, st, wa, sh_ = Mesh(), Mesh(), Mesh(), Mesh(), Mesh()
     cover_ = covered(land, bx)

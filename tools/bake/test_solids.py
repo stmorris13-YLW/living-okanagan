@@ -129,6 +129,7 @@ def test_a_told_deck():
     d.meet(lambda x, n: np.where(x < 200, 347.0, 350.0)); z = d.at(np.arange(0, 401.), np.full(401, 100.))
     assert abs(z[0] - 347) < 1e-6 and abs(z[-1] - 350) < 1e-6 and abs(z[200] - 362) < 1e-6 and np.abs(np.diff(z)).max() < .2      # down to the ground at both ends, with no step
     m = d.meta(); assert m['heights'][0] == [0.0, 347.0] and m['heights'][-1] == [400.0, 350.0] and m['line'] == [[0.0, 100.0], [400.0, 100.0]]
+    e = S.Deck(dict(name='s', line=[[0, 0], [20, 0]], heights=[[0, 4], [20, 4]]), 100).meet(lambda x, n: np.where(x < 10, 103.0, 105.0)); assert np.allclose(e.at([0, 20], [0, 0]), [103, 105])      # a short one too
     q = np.arange(0, 401.); assert np.abs(np.interp(q, *zip(*m['heights'])) - z).max() < .05      # what the page makes of that is the deck, also where it bends down to the ground
     low = np.full(5, 343.0); g = d.banked(np.array([-60., -25, 0, 0, 0]), np.array([105., 105, 105, 170, 100]), low)
     assert np.allclose(g, [343, 346.5, 350, 343, 350]) and np.allclose(d.banked(np.array([0.]), np.array([105.]), np.array([400.])), 400)      # it only ever fills

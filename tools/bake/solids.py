@@ -171,7 +171,7 @@ class Deck:
         e = [d.a + d.u * s + d.v * d.middle for s in (0, d.long)]; d.off = tuple(float(height(np.array([q[0]]), np.array([q[1]]))[0]) - d.water - float(np.interp(s, d.S, d.Z)) for q, s in zip(e, (0, d.long))); return d
     def above(d, s):
         """how high the deck is above the water, `s` metres along it"""
-        s = np.asarray(s, float); f = lambda t: (1 - np.clip(t / MEET, 0, 1)) ** 2 * (1 + 2 * np.clip(t / MEET, 0, 1)); return np.interp(s, d.S, d.Z) + d.off[0] * f(s) + d.off[1] * f(d.long - s)
+        s = np.asarray(s, float); m = min(MEET, d.long); f = lambda t: (1 - np.clip(t / m, 0, 1)) ** 2 * (1 + 2 * np.clip(t / m, 0, 1)); return np.interp(s, d.S, d.Z) + d.off[0] * f(s) + d.off[1] * f(d.long - s)
     def at(d, x, n): return d.water + d.above(d.along(x, n)[0])
     def meta(d):
         """what the page is told of it (web/src/engine/decks.ts)"""
