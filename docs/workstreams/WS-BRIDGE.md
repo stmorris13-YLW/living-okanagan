@@ -14,7 +14,7 @@
 | Authorisation | the user, on 1 January 2027: "We need to work on the bridge. The architecture is all wrong". That is a yes to the work and its pull request. Not to a merge, and not to a map release: neither was named |
 | Session | `session_01VtiR9Ngex5uzauABcGisbp` |
 | Worktree | the session's own container |
-| Agreed shared files | none |
+| Agreed shared files | `web/src/main.ts` (WS-TEN, agreed by the user on 1 January 2027: "Yes" to the lines of bus routes, highways and tours on the deck, two words in it) |
 | Modifies | `tools/bake/bake.py` `tools/bake/solids.py` `tools/bake/beach.py` `tools/bake/test_solids.py` `tools/bake/test_beach.py` `cities/kelowna/bake.json` `cities/kelowna/bake/test_kettle.py` `cities/kelowna/registry/sources.json` `cities/kelowna/tests/photos.test.ts` `web/src/engine/tiles.ts` `web/src/live/fleet.ts` `docs/NEW_CITY.md` |
 | Depends on | a map release, before anyone sees it on the live site |
 | Tests | on `818c176`: types clean; Kelowna 1838 passed, 3 skipped; Boston 2662 passed, 36 skipped; both builds pass; the 296 Python tests pass with `CITY=kelowna`. On `e09703d`, which changes a short deck's ends and two figures in the sources: Kelowna and the Python tests again, the same. Four tiles baked on `818c176` and compared with the published map: on the Tsinstikeptum reserve and 60 m round it no ground, road or path differs; 21 points of the height grid do, all at the two banks. Looked at on screen without a graphics card, on the bakes before the last repairs: from City Park, both ends, from below, by night, under snow and at 390x844, and the card. Not run: a whole bake, Boston's bake, Seattle's build (its tests pass: 1241, 35 skipped), a look at live buses on the deck (no feeds here) |
